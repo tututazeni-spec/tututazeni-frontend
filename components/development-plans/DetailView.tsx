@@ -37,6 +37,7 @@ import { cn } from '@/lib/cn';
 import { EventBadge } from '@/components/events/EventBadges';
 import { AlertCard } from '@/components/ui/AlertCard';
 import { Avatar } from '@/components/ui/Avatar';
+import { PeriodPills } from '@/components/ui/Pills';
 import { Button } from '@/components/ui/Button';
 import { Card, CardBody } from '@/components/ui/Card';
 import { ProgressBar } from '@/components/ui/ProgressBar';
@@ -342,7 +343,7 @@ export function DetailView({ planId, onBack }: DetailViewProps) {
               variant="pill"
             />
             {plan.period && (
-              <span className="font-body text-xs font-semibold text-brand-muted">
+              <span className="font-body text-xs font-semibold text-black">
                 {plan.period}
               </span>
             )}
@@ -357,32 +358,32 @@ export function DetailView({ planId, onBack }: DetailViewProps) {
               <Target size={28} strokeWidth={1.75} />
             </span>
             <div className="min-w-0">
-              <h1 className="break-words font-display text-[28px] font-bold leading-tight text-brand">
+              <h1 className="break-words font-display text-[28px] font-bold leading-tight text-black">
                 {plan.name}
               </h1>
               {plan.user && (
-                <p className="mt-0.5 break-words text-base text-brand-muted">
+                <p className="mt-0.5 break-words text-base text-black">
                   {plan.user.fullName}
                 </p>
               )}
             </div>
           </div>
 
-          <p className="whitespace-pre-line font-body text-sm leading-relaxed text-ink-muted">
+          <p className="whitespace-pre-line font-body text-sm leading-relaxed text-black">
             {plan.goal}
           </p>
 
-          <div className="flex flex-wrap items-center gap-y-3 divide-x divide-brand-line">
-            <Metric icon={Calendar}>Início: {fmtDate(plan.startDate)}</Metric>
-            <Metric icon={Calendar}>Fim: {fmtDate(plan.endDate)}</Metric>
-            <Metric icon={ClipboardList}>{plan._count.actions} Acções</Metric>
-            <Metric icon={Target}>{plan._count.goals} Metas</Metric>
+          <div className="flex flex-wrap items-center gap-y-3 divide-x divide-brand-line [&>div]:!text-black">
+            <Metric icon={Calendar} iconClassName="text-black">Início: {fmtDate(plan.startDate)}</Metric>
+            <Metric icon={Calendar} iconClassName="text-black">Fim: {fmtDate(plan.endDate)}</Metric>
+            <Metric icon={ClipboardList} iconClassName="text-black">{plan._count.actions} Acções</Metric>
+            <Metric icon={Target} iconClassName="text-black">{plan._count.goals} Metas</Metric>
           </div>
 
           <div className="border-t border-brand-line pt-4">
             <div className="flex flex-wrap items-center justify-between gap-4">
               {plan.manager ? (
-                <span className="inline-flex items-center gap-3 text-[15px] text-brand-muted">
+                <span className="inline-flex items-center gap-3 text-[15px] text-black">
                   <Avatar
                     name={plan.manager.fullName}
                     url={plan.manager.avatarUrl ?? undefined}
@@ -401,9 +402,9 @@ export function DetailView({ planId, onBack }: DetailViewProps) {
               )}
             </div>
             <div className="mt-4">
-              <div className="mb-1 flex justify-between font-body text-xs text-brand-muted">
+              <div className="mb-1 flex justify-between font-body text-xs text-black">
                 <span>Progresso geral</span>
-                <span className="font-body font-semibold text-brand">
+                <span className="font-body font-semibold text-black">
                   {pct}%
                 </span>
               </div>
@@ -449,20 +450,14 @@ export function DetailView({ planId, onBack }: DetailViewProps) {
       )}
 
       {/* Tabs */}
-      <div className="mb-5 flex gap-2">
-        {TABS.map((t) => (
-          <Button
-            key={t.id}
-            size="sm"
-            intent={activeTab === t.id ? 'primary' : 'ghost'}
-            aria-pressed={activeTab === t.id}
-            onClick={() => setActiveTab(t.id)}
-          >
-            <t.Icon size={14} strokeWidth={1.75} />
-            {t.label}
-          </Button>
-        ))}
-      </div>
+      <PeriodPills
+        label="Secções do plano"
+        className="mb-5"
+        idleClassName="border-brand text-brand"
+        options={TABS.map((t) => ({ value: t.id, label: t.label }))}
+        value={activeTab}
+        onChange={setActiveTab}
+      />
 
       {/* Actions */}
       {activeTab === 'actions' && (
@@ -738,6 +733,12 @@ export function DetailView({ planId, onBack }: DetailViewProps) {
                   <div className="font-body text-sm font-medium text-ink">
                     {cp.title}
                   </div>
+                  {cp.goal && (
+                    <div className="flex items-center gap-1 font-body text-xs text-ink-muted">
+                      <Target size={14} strokeWidth={1.75} />
+                      Meta: {cp.goal.title}
+                    </div>
+                  )}
                   <div className="flex items-center gap-2 font-body text-xs text-ink-faint">
                     <span className="flex items-center gap-1">
                       <Calendar size={14} strokeWidth={1.75} />
@@ -865,6 +866,7 @@ export function DetailView({ planId, onBack }: DetailViewProps) {
       {addModal === 'checkpoint' && (
         <AddCheckpointModal
           planId={planId}
+          goals={plan.goals ?? []}
           onClose={() => setAddModal(null)}
           onSuccess={() => void refetch()}
         />

@@ -177,6 +177,8 @@ export interface Goal {
 
 export interface Checkpoint {
   id: number;
+  goalId?: number | null;
+  goal?: { id: number; title: string } | null;
   title: string;
   type: string;
   status: string;
