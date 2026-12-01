@@ -34,17 +34,17 @@ import type { VacancyApplication } from './types';
 // Selo de estado: fundo claro, ponto colorido e texto escuro a negrito.
 const STATUS_PILL: Record<
   VacancyApplication['status'],
-  { bg: string; dot: string }
+  { bg: string; dot: string; text: string }
 > = {
-  PENDING: { bg: 'bg-[#FEF0D9]', dot: 'bg-[#F5821F]' },
-  REVIEWING: { bg: 'bg-[#E3EDFC]', dot: 'bg-[#2563EB]' },
-  SHORTLISTED: { bg: 'bg-[#FDF3C8]', dot: 'bg-[#D99A06]' },
-  ACCEPTED: { bg: 'bg-[#DDF3E4]', dot: 'bg-[#1E8E3E]' },
-  REJECTED: { bg: 'bg-[#FADEDF]', dot: 'bg-[#D32027]' },
+  PENDING: { bg: 'bg-[#F5821F]', dot: 'bg-white', text: 'text-white' },
+  REVIEWING: { bg: 'bg-[#2563EB]', dot: 'bg-white', text: 'text-white' },
+  SHORTLISTED: { bg: 'bg-[#7C3AED]', dot: 'bg-white', text: 'text-white' },
+  ACCEPTED: { bg: 'bg-[#1E8E3E]', dot: 'bg-white', text: 'text-white' },
+  REJECTED: { bg: 'bg-[#D32027]', dot: 'bg-white', text: 'text-white' },
 };
 
 const OUTLINE_BTN =
-  'inline-flex h-[38px] items-center gap-2 rounded-[10px] border-[1.5px] border-[#A9BAD8] bg-white px-4 font-body text-[13px] font-bold text-[#0F1F3D] transition-colors hover:bg-[#F3F6FC] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0D6EFD]/50 disabled:cursor-not-allowed disabled:opacity-60';
+  'inline-flex h-[38px] shrink-0 items-center gap-1.5 whitespace-nowrap rounded-[10px] border-[1.5px] border-[#A9BAD8] bg-white px-3 font-body text-[13px] font-bold text-[#0F1F3D] transition-colors hover:bg-[#F3F6FC] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0D6EFD]/50 disabled:cursor-not-allowed disabled:opacity-60';
 
 export interface VacancyApplicationsModalProps {
   vacancyId: number;
@@ -72,7 +72,7 @@ export function VacancyApplicationsModal({
       <ModalContent
         title={`Candidaturas — ${vacancyTitle}`}
         hideHeading
-        className="max-w-3xl overflow-hidden border-0 bg-[#E9EEF8] p-0"
+        className="max-w-[883px] overflow-hidden border-0 bg-[#E9EEF8] p-0"
       >
         <div className="flex max-h-[85vh]">
           {/* Painel azul marinho com ícone e curva verde */}
@@ -199,13 +199,14 @@ function ApplicationRow({
           </div>
           <span
             className={cn(
-              'inline-flex shrink-0 items-center gap-2 rounded-full px-4 py-1.5 font-body text-sm font-bold text-[#2B2417]',
+              'inline-flex shrink-0 items-center gap-[6px] rounded-full px-[11px] py-1 font-body text-[10px] font-bold',
               pill.bg,
+              pill.text,
             )}
           >
             <span
               aria-hidden="true"
-              className={cn('h-2 w-2 rounded-full', pill.dot)}
+              className={cn('h-1.5 w-1.5 rounded-full', pill.dot)}
             />
             {APPLICATION_STATUS_LABEL[app.status]}
           </span>
@@ -235,7 +236,7 @@ function ApplicationRow({
         )}
 
         {open && (
-          <div className="mt-3 flex flex-wrap items-center gap-2">
+          <div className="mt-3 flex flex-nowrap items-center gap-1.5">
             <button
               type="button"
               onClick={() => setShowFeedback((v) => !v)}
@@ -305,10 +306,10 @@ function SolidBtn({
       disabled={disabled}
       onClick={onClick}
       className={cn(
-        'inline-flex h-[38px] items-center gap-2 rounded-[10px] px-4 font-body text-[13px] font-bold text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0D6EFD]/50 disabled:cursor-not-allowed disabled:opacity-60',
+        'inline-flex h-[38px] shrink-0 items-center gap-1.5 whitespace-nowrap rounded-[10px] px-3 font-body text-[13px] font-bold text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0D6EFD]/50 disabled:cursor-not-allowed disabled:opacity-60',
         tone === 'success'
-          ? 'bg-[#1E8E3E] hover:bg-[#197A35]'
-          : 'bg-[#D32027] hover:bg-[#B91C22]',
+          ? 'bg-[hsl(140,55%,34%)] hover:bg-[hsl(140,55%,29%)]'
+          : 'bg-[hsl(358,63%,47%)] hover:bg-[hsl(358,63%,42%)]',
       )}
     >
       {icon}
