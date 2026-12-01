@@ -26,6 +26,7 @@ import { queryKeys } from '@/lib/queryKeys';
 import { STALE_TIME } from '@/lib/queryClient';
 import { EXECUTIVE_ROLES, isRoleAllowed, type Role } from '@/lib/roles';
 import { Button } from '@/components/ui/Button';
+import { PeriodPills } from '@/components/ui/Pills';
 import { Select } from '@/components/ui/Select';
 import { usePositionOptions } from '@/components/competencies/modelFormData';
 import { EmptyState } from '@/components/ui/EmptyState';
@@ -228,17 +229,14 @@ export function VacanciesView() {
 
       {canManage && (
         <div className="mb-5 flex flex-wrap items-center gap-2">
-          <span className="font-body text-xs text-ink-faint">Estado:</span>
-          {MANAGE_STATUS_FILTERS.map((s) => (
-            <Button
-              key={s.value}
-              size="sm"
-              intent={statusFilter === s.value ? 'secondary' : 'ghost'}
-              onClick={() => setStatusFilter(s.value)}
-            >
-              {s.label}
-            </Button>
-          ))}
+          <span className="font-body text-xs text-black">Estado:</span>
+          <PeriodPills
+            label="Estado das vagas"
+            idleClassName="text-black"
+            options={MANAGE_STATUS_FILTERS}
+            value={statusFilter}
+            onChange={setStatusFilter}
+          />
         </div>
       )}
 

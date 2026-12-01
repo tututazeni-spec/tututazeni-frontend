@@ -24,19 +24,17 @@ import { queryKeys } from '@/lib/queryKeys';
 import { STALE_TIME } from '@/lib/queryClient';
 import { useToast } from '@/providers/ToastProvider';
 import { useConfirm } from '@/providers/ConfirmProvider';
-import { cn } from '@/lib/cn';
 import { Avatar } from '@/components/ui/Avatar';
-import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { ProgressBar } from '@/components/ui/ProgressBar';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { AddSuccessorModal } from './AddSuccessorModal';
+import { CriticalPositionCard } from './CriticalPositionCard';
 import { NewCriticalPositionModal } from './NewCriticalPositionModal';
 import { SuccessionHistoryPanel } from './SuccessionHistoryPanel';
 import {
   BUSINESS_IMPACT_LABEL,
-  COVERAGE_LABEL,
   READINESS_LABEL,
   REPLACEMENT_TIME_LABEL,
   RISK_LABEL,
@@ -82,14 +80,6 @@ function ScoreBar({ label, value, color, tint }: ScoreBarProps) {
     </div>
   );
 }
-
-// Cores de estado do card ROI Total (verde / âmbar / vermelho).
-const RISK_COLOR: Record<string, string> = {
-  LOW: '#34D399',
-  MEDIUM: '#FBBF24',
-  HIGH: '#F87171',
-  CRITICAL: '#F87171',
-};
 
 const PRIORITY_LABEL: Record<string, string> = {
   PRIMARY: '1º sucessor',
@@ -210,71 +200,15 @@ export function CriticalPositionsView() {
           description="Classifica um cargo como crítico para começar a mapear a sucessão."
         />
       ) : (
-        <div className="grid grid-cols-[300px_1fr] gap-5">
-          <div className="space-y-2">
+        <div className="grid grid-cols-[480px_1fr] gap-5">
+          <div className="space-y-3">
             {positions.map((cp) => (
-              <div
+              <CriticalPositionCard
                 key={cp.id}
-                onClick={() => setSelectedId(cp.id)}
-                role="button"
-                tabIndex={0}
-                onKeyDown={(e) => {
-                  if (e.key === 'Enter' || e.key === ' ') {
-                    e.preventDefault();
-                    setSelectedId(cp.id);
-                  }
-                }}
-                className={cn(
-                  'cursor-pointer rounded-[18px] border p-4 shadow-[0_8px_24px_rgba(15,31,61,0.25)] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0D6EFD]/50',
-                  'border-transparent bg-gradient-to-br from-brand via-brand-mid to-brand-dark text-white',
-                  selectedId === cp.id && 'ring-2 ring-[#0D6EFD] ring-offset-2',
-                )}
-              >
-                <div className="flex items-center gap-3">
-                  <span
-                    aria-hidden="true"
-                    className="flex h-10 w-10 shrink-0 items-center justify-center rounded-control bg-[#075FE8]"
-                  >
-                    <Crown
-                      size={18}
-                      strokeWidth={1.75}
-                      fill="#FFFFFF"
-                      stroke="#0F1F3D"
-                    />
-                  </span>
-                  <div className="min-w-0 flex-1">
-                    <div className="break-words font-body text-sm font-semibold leading-snug">
-                      {cp.position.name}
-                    </div>
-                    <div className="mt-1 flex items-center justify-between gap-2 font-body text-xs opacity-70">
-                      <span className="truncate">
-                        {cp.position.users?.[0]?.fullName ?? 'Sem titular'}
-                      </span>
-                      <span className="shrink-0">
-                        {cp._count.successionPlans} sucessor(es)
-                      </span>
-                    </div>
-                  </div>
-                  <span
-                    className="flex shrink-0 items-center gap-1.5 font-display text-xs font-semibold"
-                    style={{ color: RISK_COLOR[cp.exitRisk] }}
-                  >
-                    <span
-                      className="h-2.5 w-2.5 rounded-full"
-                      style={{ backgroundColor: RISK_COLOR[cp.exitRisk] }}
-                    />
-                    {RISK_LABEL[cp.exitRisk]}
-                  </span>
-                </div>
-                <div className="mt-2 rounded-card bg-white/10 px-3 py-1 font-body text-xs text-white/80">
-                  {COVERAGE_LABEL[cp.coverageStatus]}
-                </div>
-                {cp.alert && (
-                  <div className="mt-2 rounded-control bg-warning-subtle px-2 py-1 font-body text-xs text-warning-ink">
-                    {cp.alert}
-                  </div>
-                )}
-              </div>
+                position={cp}
+                selected={selectedId === cp.id}
+                onSelect={() => setSelectedId(cp.id)}
+              />
             ))}
           </div>
 

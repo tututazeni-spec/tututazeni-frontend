@@ -45,12 +45,15 @@ export function PeriodPills<T extends string | number>({
   onChange,
   label = 'Período',
   className,
+  idleClassName,
 }: {
   options: readonly PeriodPillOption<T>[];
   value: T;
   onChange: (value: T) => void;
   label?: string;
   className?: string;
+  /** Classes extra só para as pílulas não seleccionadas (ex.: cor do texto). */
+  idleClassName?: string;
 }) {
   return (
     <div
@@ -71,7 +74,7 @@ export function PeriodPills<T extends string | number>({
               PILL,
               active
                 ? cn(PILL_ACTIVE, PILL_ACTIVE_HOVER_INVERT)
-                : cn(PILL_IDLE, PILL_HOVER_NAVY),
+                : cn(PILL_IDLE, idleClassName, PILL_HOVER_NAVY),
             )}
           >
             {o.label}

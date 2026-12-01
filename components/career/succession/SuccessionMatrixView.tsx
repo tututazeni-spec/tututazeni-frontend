@@ -9,7 +9,7 @@
 import { useApiQuery } from '@/hooks/useApiQuery';
 import { queryKeys } from '@/lib/queryKeys';
 import { STALE_TIME } from '@/lib/queryClient';
-import { Badge } from '@/components/ui/Badge';
+import { cn } from '@/lib/cn';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { Skeleton } from '@/components/ui/Skeleton';
 import {
@@ -20,7 +20,7 @@ import {
   TableHeaderCell,
   TableRow,
 } from '@/components/ui/Table';
-import { READINESS_LABEL, RISK_INTENT, RISK_LABEL } from './constants';
+import { READINESS_LABEL, RISK_BG, RISK_LABEL } from './constants';
 import type { SuccessionMatrixRow } from './types';
 
 export function SuccessionMatrixView() {
@@ -56,6 +56,7 @@ export function SuccessionMatrixView() {
         {rows.map((r, i) => (
           <TableRow
             key={`${r.criticalPositionId}-${r.sucessor ?? 'none'}-${i}`}
+            className="hover:bg-transparent"
           >
             <TableCell className="font-medium text-ink">{r.position}</TableCell>
             <TableCell className="text-ink-muted">{r.titular ?? '—'}</TableCell>
@@ -77,9 +78,14 @@ export function SuccessionMatrixView() {
                 : `${r.gap} competência${r.gap !== 1 ? 's' : ''}`}
             </TableCell>
             <TableCell>
-              <Badge intent={RISK_INTENT[r.exitRisk]}>
+              <span
+                className={cn(
+                  'inline-flex items-center rounded-full px-3 py-1 font-body text-xs font-bold text-white',
+                  RISK_BG[r.exitRisk],
+                )}
+              >
                 {RISK_LABEL[r.exitRisk]}
-              </Badge>
+              </span>
             </TableCell>
           </TableRow>
         ))}
