@@ -1,28 +1,50 @@
 // components/career/VacancyApplicationsModal.tsx
 // Modal "Candidaturas" (RH/Gestor/Admin) — Módulo Career, secção 5.
 // Revê/aceita/rejeita candidatos de uma vaga interna
-// (GET + PATCH /career/vacancies/:id/applications*). Antes desta modal,
-// PATCH /career/vacancies/applications/:appId/status não tinha nenhum
-// caminho de leitura no frontend — RH não conseguia ver quem se
-// candidatou.
+// (GET + PATCH /career/vacancies/:id/applications*). Desenho fiel a
+// public/images/candidatura.jpeg: painel azul marinho com ícone e curva
+// verde, cartão branco com avatares grandes, selo de estado, botões com
+// ícones e link "Fechar".
 
 'use client';
 
-import { useState } from 'react';
-import { AlertCircle } from 'lucide-react';
+import { useState, type ReactNode } from 'react';
+import {
+  AlertCircle,
+  Check,
+  Clock,
+  ContactRound,
+  MessageSquare,
+  Star,
+  X,
+} from 'lucide-react';
 import { useApiMutation, useApiQuery } from '@/hooks/useApiQuery';
 import { apiClient } from '@/lib/apiClient';
+import { cn } from '@/lib/cn';
 import { queryKeys } from '@/lib/queryKeys';
 import { STALE_TIME } from '@/lib/queryClient';
 import { Avatar } from '@/components/ui/Avatar';
-import { Badge } from '@/components/ui/Badge';
-import { Button } from '@/components/ui/Button';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { Modal, ModalContent } from '@/components/ui/Modal';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { Textarea } from '@/components/ui/Textarea';
-import { APPLICATION_STATUS_INTENT, APPLICATION_STATUS_LABEL } from './constants';
+import { APPLICATION_STATUS_LABEL } from './constants';
 import type { VacancyApplication } from './types';
+
+// Selo de estado: fundo claro, ponto colorido e texto escuro a negrito.
+const STATUS_PILL: Record<
+  VacancyApplication['status'],
+  { bg: string; dot: string }
+> = {
+  PENDING: { bg: 'bg-[#FEF0D9]', dot: 'bg-[#F5821F]' },
+  REVIEWING: { bg: 'bg-[#E3EDFC]', dot: 'bg-[#2563EB]' },
+  SHORTLISTED: { bg: 'bg-[#FDF3C8]', dot: 'bg-[#D99A06]' },
+  ACCEPTED: { bg: 'bg-[#DDF3E4]', dot: 'bg-[#1E8E3E]' },
+  REJECTED: { bg: 'bg-[#FADEDF]', dot: 'bg-[#D32027]' },
+};
+
+const OUTLINE_BTN =
+  'inline-flex h-[38px] items-center gap-2 rounded-[10px] border-[1.5px] border-[#A9BAD8] bg-white px-4 font-body text-[13px] font-bold text-[#0F1F3D] transition-colors hover:bg-[#F3F6FC] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0D6EFD]/50 disabled:cursor-not-allowed disabled:opacity-60';
 
 export interface VacancyApplicationsModalProps {
   vacancyId: number;
@@ -49,33 +71,64 @@ export function VacancyApplicationsModal({
     <Modal open onOpenChange={(open) => !open && onClose()}>
       <ModalContent
         title={`Candidaturas — ${vacancyTitle}`}
-        className="max-h-[85vh] max-w-2xl overflow-y-auto"
+        hideHeading
+        className="max-w-3xl overflow-hidden border-0 bg-[#E9EEF8] p-0"
       >
-        <div className="mt-4">
-          {loading ? (
-            <Skeleton rows={3} />
-          ) : applications.length === 0 ? (
-            <EmptyState
-              title="Sem candidaturas"
-              description="Ainda ninguém se candidatou a esta vaga."
+        <div className="flex max-h-[85vh]">
+          {/* Painel azul marinho com ícone e curva verde */}
+          <div
+            aria-hidden="true"
+            className="relative hidden w-[104px] shrink-0 overflow-hidden bg-[#0F1F3D] sm:block"
+          >
+            <ContactRound
+              size={44}
+              strokeWidth={1.75}
+              className="absolute left-1/2 top-12 -translate-x-1/2 text-white"
             />
-          ) : (
-            <div className="space-y-3">
-              {applications.map((app) => (
-                <ApplicationRow
-                  key={app.id}
-                  app={app}
-                  onChanged={() => refetch()}
-                />
-              ))}
-            </div>
-          )}
-        </div>
+            <div className="absolute -bottom-16 -left-10 h-56 w-56 rounded-full bg-gradient-to-t from-[#1FA64D] to-[#34C463]" />
+            <div className="absolute -bottom-20 -left-16 h-52 w-52 rounded-full bg-[#0F1F3D]" />
+          </div>
 
-        <div className="mt-6 flex justify-end border-t border-border pt-4">
-          <Button intent="ghost" onClick={onClose}>
-            Fechar
-          </Button>
+          {/* Cartão branco */}
+          <div className="relative flex min-w-0 flex-1 flex-col overflow-hidden rounded-[20px] bg-white shadow-[0_4px_24px_rgba(15,31,61,0.12)] sm:-ml-3">
+            <h2
+              aria-hidden="true"
+              className="px-7 pb-4 pr-14 pt-6 font-body text-xl font-extrabold text-[#0F1F3D]"
+            >
+              Candidaturas — {vacancyTitle}
+            </h2>
+
+            <div className="modal-scroll min-h-0 flex-1 overflow-y-auto px-7">
+              {loading ? (
+                <Skeleton rows={3} />
+              ) : applications.length === 0 ? (
+                <EmptyState
+                  title="Sem candidaturas"
+                  description="Ainda ninguém se candidatou a esta vaga."
+                />
+              ) : (
+                <div className="divide-y divide-[#DCE3F0]">
+                  {applications.map((app) => (
+                    <ApplicationRow
+                      key={app.id}
+                      app={app}
+                      onChanged={() => refetch()}
+                    />
+                  ))}
+                </div>
+              )}
+            </div>
+
+            <div className="flex justify-end px-7 pb-4 pt-3">
+              <button
+                type="button"
+                onClick={onClose}
+                className="font-body text-sm font-bold text-[#1D4ED8] hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0D6EFD]/50"
+              >
+                Fechar
+              </button>
+            </div>
+          </div>
         </div>
       </ModalContent>
     </Modal>
@@ -108,121 +161,158 @@ function ApplicationRow({
     },
   );
 
+  const run = (status: VacancyApplication['status']) => {
+    setError('');
+    updateStatus.mutate(status);
+  };
+  const busy = (status: VacancyApplication['status']) =>
+    updateStatus.isPending && updateStatus.variables === status;
+
+  const position = app.user.position?.name;
+  const department = app.user.department?.name;
+  const subtitle = position
+    ? department
+      ? `${position} · ${department}`
+      : position
+    : department
+      ? `— ${department}`
+      : '—';
+  const pill = STATUS_PILL[app.status];
+  const open = app.status !== 'ACCEPTED' && app.status !== 'REJECTED';
+
   return (
-    <div className="rounded-card border border-border p-3">
-      <div className="flex items-start gap-3">
-        <Avatar
-          name={app.user.fullName}
-          url={app.user.avatarUrl ?? undefined}
-          size="sm"
-        />
-        <div className="min-w-0 flex-1">
-          <div className="flex items-center justify-between gap-2">
-            <span className="truncate font-body text-sm font-medium text-ink">
+    <div className="flex items-start gap-4 py-4">
+      <Avatar
+        name={app.user.fullName}
+        url={app.user.avatarUrl ?? undefined}
+        className="!h-[76px] !w-[76px] shrink-0 text-xl ring-2 ring-[#E3E9F5]"
+      />
+      <div className="min-w-0 flex-1">
+        <div className="flex items-start justify-between gap-3">
+          <div className="min-w-0">
+            <div className="truncate font-body text-[19px] font-extrabold leading-tight text-[#0F1F3D]">
               {app.user.fullName}
-            </span>
-            <Badge intent={APPLICATION_STATUS_INTENT[app.status]}>
-              {APPLICATION_STATUS_LABEL[app.status]}
-            </Badge>
-          </div>
-          <div className="font-body text-xs text-ink-faint">
-            {app.user.position?.name ?? '—'} ·{' '}
-            {app.user.department?.name ?? '—'}
-          </div>
-          {app.motivation && (
-            <p className="mt-2 font-body text-xs text-ink-muted">
-              {app.motivation}
-            </p>
-          )}
-
-          {error && (
-            <div className="mt-2 flex items-center gap-1.5 font-body text-xs text-danger-ink">
-              <AlertCircle size={13} strokeWidth={1.75} />
-              {error}
             </div>
-          )}
-
-          {showFeedback && (
-            <Textarea
-              value={feedback}
-              onChange={(e) => setFeedback(e.target.value)}
-              placeholder="Feedback para o candidato (opcional)"
-              rows={2}
-              className="mt-2 w-full resize-none"
+            <div className="mt-0.5 truncate font-body text-[16px] text-[#6B7A99]">
+              {subtitle}
+            </div>
+          </div>
+          <span
+            className={cn(
+              'inline-flex shrink-0 items-center gap-2 rounded-full px-4 py-1.5 font-body text-sm font-bold text-[#2B2417]',
+              pill.bg,
+            )}
+          >
+            <span
+              aria-hidden="true"
+              className={cn('h-2 w-2 rounded-full', pill.dot)}
             />
-          )}
-
-          {app.status !== 'ACCEPTED' && app.status !== 'REJECTED' && (
-            <div className="mt-2 flex flex-wrap gap-2">
-              <Button
-                size="sm"
-                intent="secondary"
-                onClick={() => setShowFeedback((v) => !v)}
-              >
-                Feedback
-              </Button>
-              {app.status === 'PENDING' && (
-                <Button
-                  size="sm"
-                  intent="secondary"
-                  onClick={() => {
-                    setError('');
-                    updateStatus.mutate('REVIEWING');
-                  }}
-                  loading={
-                    updateStatus.isPending &&
-                    updateStatus.variables === 'REVIEWING'
-                  }
-                >
-                  Marcar em revisão
-                </Button>
-              )}
-              <Button
-                size="sm"
-                intent="secondary"
-                onClick={() => {
-                  setError('');
-                  updateStatus.mutate('SHORTLISTED');
-                }}
-                loading={
-                  updateStatus.isPending &&
-                  updateStatus.variables === 'SHORTLISTED'
-                }
-              >
-                Pré-seleccionar
-              </Button>
-              <Button
-                size="sm"
-                intent="success"
-                onClick={() => {
-                  setError('');
-                  updateStatus.mutate('ACCEPTED');
-                }}
-                loading={
-                  updateStatus.isPending &&
-                  updateStatus.variables === 'ACCEPTED'
-                }
-              >
-                Aceitar
-              </Button>
-              <Button
-                size="sm"
-                intent="danger"
-                onClick={() => {
-                  setError('');
-                  updateStatus.mutate('REJECTED');
-                }}
-                loading={
-                  updateStatus.isPending &&
-                  updateStatus.variables === 'REJECTED'
-                }
-              >
-                Rejeitar
-              </Button>
-            </div>
-          )}
+            {APPLICATION_STATUS_LABEL[app.status]}
+          </span>
         </div>
+
+        {app.motivation && (
+          <p className="mt-2 font-body text-xs text-[#6B7A99]">
+            {app.motivation}
+          </p>
+        )}
+
+        {error && (
+          <div className="mt-2 flex items-center gap-1.5 font-body text-xs text-danger-ink">
+            <AlertCircle size={13} strokeWidth={1.75} />
+            {error}
+          </div>
+        )}
+
+        {showFeedback && (
+          <Textarea
+            value={feedback}
+            onChange={(e) => setFeedback(e.target.value)}
+            placeholder="Feedback para o candidato (opcional)"
+            rows={2}
+            className="mt-2 w-full resize-none"
+          />
+        )}
+
+        {open && (
+          <div className="mt-3 flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setShowFeedback((v) => !v)}
+              className={cn(OUTLINE_BTN, showFeedback && 'border-[#0F1F3D]')}
+            >
+              <MessageSquare size={15} strokeWidth={1.75} /> Feedback
+            </button>
+            {app.status === 'PENDING' && (
+              <button
+                type="button"
+                disabled={updateStatus.isPending}
+                onClick={() => run('REVIEWING')}
+                className={OUTLINE_BTN}
+              >
+                <Clock size={15} strokeWidth={1.75} />
+                {busy('REVIEWING') ? 'A guardar…' : 'Marcar em revisão'}
+              </button>
+            )}
+            <button
+              type="button"
+              disabled={updateStatus.isPending}
+              onClick={() => run('SHORTLISTED')}
+              className={OUTLINE_BTN}
+            >
+              <Star size={15} strokeWidth={1.75} />
+              {busy('SHORTLISTED') ? 'A guardar…' : 'Pré-seleccionar'}
+            </button>
+            <SolidBtn
+              tone="success"
+              disabled={updateStatus.isPending}
+              onClick={() => run('ACCEPTED')}
+              icon={<Check size={15} strokeWidth={2.25} />}
+            >
+              {busy('ACCEPTED') ? 'A guardar…' : 'Aceitar'}
+            </SolidBtn>
+            <SolidBtn
+              tone="danger"
+              disabled={updateStatus.isPending}
+              onClick={() => run('REJECTED')}
+              icon={<X size={15} strokeWidth={2.25} />}
+            >
+              {busy('REJECTED') ? 'A guardar…' : 'Rejeitar'}
+            </SolidBtn>
+          </div>
+        )}
       </div>
     </div>
+  );
+}
+
+function SolidBtn({
+  tone,
+  icon,
+  children,
+  disabled,
+  onClick,
+}: {
+  tone: 'success' | 'danger';
+  icon: ReactNode;
+  children: ReactNode;
+  disabled?: boolean;
+  onClick: () => void;
+}) {
+  return (
+    <button
+      type="button"
+      disabled={disabled}
+      onClick={onClick}
+      className={cn(
+        'inline-flex h-[38px] items-center gap-2 rounded-[10px] px-4 font-body text-[13px] font-bold text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0D6EFD]/50 disabled:cursor-not-allowed disabled:opacity-60',
+        tone === 'success'
+          ? 'bg-[#1E8E3E] hover:bg-[#197A35]'
+          : 'bg-[#D32027] hover:bg-[#B91C22]',
+      )}
+    >
+      {icon}
+      {children}
+    </button>
   );
 }
