@@ -26,6 +26,15 @@ const MOVEMENT_LABELS: Record<string, string> = {
   MANAGER_CHANGE: 'Mudança de gestor',
 };
 
+const BAR_COLORS = [
+  '#0F1F3D',
+  '#1F6FB8',
+  '#2F9E63',
+  '#D6963A',
+  '#B3432E',
+  '#7C5CBF',
+];
+
 interface EvolutionListProps {
   title: string;
   items: Array<{ key: string; count: number }>;
@@ -56,7 +65,14 @@ function EvolutionList({ title, items, variant }: EvolutionListProps) {
             orientation={variant === 'bar-vertical' ? 'vertical' : 'horizontal'}
             height={variant === 'bar-vertical' ? 300 : undefined}
             categories={top.map((i) => i.key)}
-            series={[{ label: title, values: top.map((i) => i.count) }]}
+            series={[
+              {
+                label: title,
+                values: top.map((i) => i.count),
+                // Uma cor por barra (máx. 6): azul marinho primeiro.
+                barColors: BAR_COLORS,
+              },
+            ]}
           />
         )}
       </div>
@@ -86,7 +102,13 @@ export function OverviewTab() {
       {overview.alerts.length > 0 && (
         <div className="grid grid-cols-1 items-start gap-2 md:grid-cols-2">
           {overview.alerts.map((a, i) => (
-            <AlertCard key={i} variant="warning" title="Atenção" message={a} navyText />
+            <AlertCard
+              key={i}
+              variant="warning"
+              title="Atenção"
+              message={a}
+              navyText
+            />
           ))}
         </div>
       )}

@@ -7,7 +7,14 @@
 
 import { useState } from 'react';
 import { keepPreviousData } from '@tanstack/react-query';
-import { ClipboardList, Compass, Layers, Plus, Trash2 } from 'lucide-react';
+import {
+  ClipboardList,
+  Compass,
+  Layers,
+  Plus,
+  Send,
+  Trash2,
+} from 'lucide-react';
 import { useApiMutation, useApiQuery } from '@/hooks/useApiQuery';
 import { useToast } from '@/providers/ToastProvider';
 import { useConfirm } from '@/providers/ConfirmProvider';
@@ -20,6 +27,7 @@ import { EmptyState } from '@/components/ui/EmptyState';
 import { Select } from '@/components/ui/Select';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { NewCareerPlanModal } from '../NewCareerPlanModal';
+import { careerPlanStatusLabel } from './constants';
 import type { CareerPlan } from './types';
 
 function PlanAvatar({
@@ -99,6 +107,21 @@ export function PlansManagementView() {
     },
   );
 
+  // Rascunho → Activo (PATCH /career-plans/:id/activate).
+  const publishPlan = useApiMutation(
+    (id: number) => apiClient.patch(`/career-plans/${id}/activate`, {}),
+    {
+      // Resumo, "A minha carreira", histórico e plano pessoal consomem o
+      // estado Activo — sem isto ficavam com o valor antigo em cache.
+      invalidateKeys: [queryKeys.careerPlans.all, queryKeys.career.all],
+      onSuccess: () => {
+        refetch();
+        notify({ title: 'Plano de carreira publicado', intent: 'success' });
+      },
+      onError: (e) => notify({ title: e.message, intent: 'danger' }),
+    },
+  );
+
   const handleDelete = async (plan: CareerPlan) => {
     const ok = await confirm({
       title: 'Apagar plano de carreira',
@@ -155,9 +178,9 @@ export function PlansManagementView() {
                 .join('')
                 .toUpperCase();
               const statusTone =
-                plan.status === 'CANCELLED'
+                plan.status === 'ARCHIVED'
                   ? 'bg-danger'
-                  : plan.status === 'INACTIVE'
+                  : plan.status === 'PAUSED' || plan.status === 'DRAFT'
                     ? 'bg-warning'
                     : 'bg-[#34C04B]';
               const diagonal =
@@ -199,7 +222,7 @@ export function PlansManagementView() {
                         statusTone,
                       )}
                     >
-                      {plan.status}
+                      {careerPlanStatusLabel(plan.status)}
                     </span>
                   </div>
 
@@ -221,14 +244,26 @@ export function PlansManagementView() {
                           </div>
                         </div>
                       </div>
-                      <button
-                        type="button"
-                        disabled={deletePlan.isPending}
-                        onClick={() => handleDelete(plan)}
-                        className="inline-flex h-[29px] shrink-0 items-center gap-1.5 rounded-[9px] bg-brand px-[13px] font-body text-[11px] font-bold text-white transition-colors hover:bg-brand-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0D6EFD]/50 disabled:cursor-not-allowed disabled:opacity-60"
-                      >
-                        <Trash2 size={12} strokeWidth={1.75} /> Apagar
-                      </button>
+                      <div className="flex shrink-0 items-center gap-2">
+                        {plan.status === 'DRAFT' && (
+                          <button
+                            type="button"
+                            disabled={publishPlan.isPending}
+                            onClick={() => publishPlan.mutate(plan.id)}
+                            className="inline-flex h-[29px] shrink-0 items-center gap-1.5 rounded-[9px] bg-[#0F1F3D] px-[13px] font-body text-[11px] font-bold text-white transition-colors hover:bg-[#0A1630] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0D6EFD]/50 disabled:cursor-not-allowed disabled:opacity-60"
+                          >
+                            <Send size={12} strokeWidth={1.75} /> Publicar
+                          </button>
+                        )}
+                        <button
+                          type="button"
+                          disabled={deletePlan.isPending}
+                          onClick={() => handleDelete(plan)}
+                          className="inline-flex h-[29px] shrink-0 items-center gap-1.5 rounded-[9px] bg-brand px-[13px] font-body text-[11px] font-bold text-white transition-colors hover:bg-brand-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0D6EFD]/50 disabled:cursor-not-allowed disabled:opacity-60"
+                        >
+                          <Trash2 size={12} strokeWidth={1.75} /> Apagar
+                        </button>
+                      </div>
                     </div>
 
                     <div

@@ -28,6 +28,7 @@ import { Skeleton } from '@/components/ui/Skeleton';
 import { DepartmentUserPicker } from '@/components/departments/DepartmentUserPicker';
 import type { DirectoryUser } from '@/components/users/types';
 import type { CareerHistory } from './types';
+import { careerPlanStatusLabel } from './plans/constants';
 import { LinkButton } from '@/components/ui/LinkButton';
 import { IconButton } from '@/components/ui/Button';
 
@@ -204,7 +205,7 @@ function HistoryContent({ history }: { history: CareerHistory }) {
                     : 'neutral'
               }
             >
-              {p.status}
+              {careerPlanStatusLabel(p.status)}
             </Badge>
           </div>
         ))}
