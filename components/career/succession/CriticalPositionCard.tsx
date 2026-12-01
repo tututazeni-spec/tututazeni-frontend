@@ -1,17 +1,11 @@
 // components/career/succession/CriticalPositionCard.tsx
 // Card de uma posição crítica na lista de Sucessão — desenho fiel a
 // public/images/sucess.jpeg: painel azul-marinho com diagonal luminosa,
-// pessoas ao fundo à direita, ícone de coroa, risco com ponto, titular e
+// pessoas ao fundo à direita, risco com ponto, titular e
 // nº de sucessores, cobertura e faixa branca de alerta. Mostra toda a
 // informação da posição sem truncar (texto quebra em várias linhas).
 
-import {
-  AlertTriangle,
-  Crown,
-  User,
-  Users,
-  UsersRound,
-} from 'lucide-react';
+import { AlertTriangle, User, Users, UsersRound } from 'lucide-react';
 import { cn } from '@/lib/cn';
 import {
   BUSINESS_IMPACT_LABEL,
@@ -78,12 +72,6 @@ export function CriticalPositionCard({
 
       <div className="relative w-[68%] py-5 pl-5">
         <div className="flex items-start gap-3">
-          <span
-            aria-hidden="true"
-            className="flex h-14 w-14 shrink-0 items-center justify-center rounded-[14px] bg-gradient-to-br from-[#2F7BF5] to-[#1457D6] shadow-[0_6px_16px_rgba(37,99,235,0.4)]"
-          >
-            <Crown size={28} strokeWidth={1.75} fill="#FFFFFF" stroke="#FFFFFF" />
-          </span>
           <div className="min-w-0 flex-1 break-words font-body text-xl font-extrabold leading-tight">
             {cp.position.name}
           </div>
@@ -116,42 +104,45 @@ export function CriticalPositionCard({
           {COVERAGE_LABEL[cp.coverageStatus]}
         </div>
 
-        {/* Restante informação da posição crítica */}
-        <dl className="mt-3 grid grid-cols-2 gap-x-4 gap-y-1.5 font-body text-xs">
-          <div>
-            <dt className="text-white/60">Impacto no negócio</dt>
-            <dd className="font-semibold">
-              {BUSINESS_IMPACT_LABEL[cp.businessImpact]}
-            </dd>
+        {/* Restante informação da posição crítica, em pares rótulo/valor */}
+        <dl className="mt-3 divide-y divide-white/10 rounded-[14px] bg-white/[0.05] px-4 font-body text-xs">
+          <div className="grid grid-cols-2 gap-x-4 py-2.5">
+            <InfoItem
+              label="Impacto no negócio"
+              value={BUSINESS_IMPACT_LABEL[cp.businessImpact]}
+            />
+            <InfoItem
+              label="Tempo de substituição"
+              value={REPLACEMENT_TIME_LABEL[cp.replacementTime]}
+            />
           </div>
-          <div>
-            <dt className="text-white/60">Tempo de substituição</dt>
-            <dd className="font-semibold">
-              {REPLACEMENT_TIME_LABEL[cp.replacementTime]}
-            </dd>
+          <div className="grid grid-cols-2 gap-x-4 py-2.5">
+            <InfoItem
+              label="Mínimo de sucessores"
+              value={String(cp.minSuccessorsRequired)}
+            />
+            {cp.expectedExitDate && (
+              <InfoItem
+                label="Saída prevista"
+                value={`${new Date(cp.expectedExitDate).toLocaleDateString('pt-AO')}${
+                  cp.daysUntilExit !== null ? ` (${cp.daysUntilExit} dias)` : ''
+                }`}
+              />
+            )}
           </div>
-          {cp.expectedExitDate && (
-            <div>
-              <dt className="text-white/60">Saída prevista</dt>
-              <dd className="font-semibold">
-                {new Date(cp.expectedExitDate).toLocaleDateString('pt-AO')}
-                {cp.daysUntilExit !== null && ` (${cp.daysUntilExit} dias)`}
-              </dd>
+          {(cp.keyPersonRisk || cp.criticalReason) && (
+            <div className="py-2.5">
+              <InfoItem
+                label={
+                  cp.keyPersonRisk
+                    ? 'Risco de pessoa-chave'
+                    : 'Motivo da criticidade'
+                }
+                value={cp.criticalReason ?? 'Sim'}
+              />
             </div>
           )}
-          <div>
-            <dt className="text-white/60">Mínimo de sucessores</dt>
-            <dd className="font-semibold">{cp.minSuccessorsRequired}</dd>
-          </div>
-          {cp.keyPersonRisk && (
-            <div className="col-span-2 font-semibold">Risco de pessoa-chave</div>
-          )}
         </dl>
-        {cp.criticalReason && (
-          <p className="mt-2 break-words font-body text-xs text-white/80">
-            {cp.criticalReason}
-          </p>
-        )}
 
         {cp.alert && (
           <div
@@ -169,6 +160,15 @@ export function CriticalPositionCard({
           </div>
         )}
       </div>
+    </div>
+  );
+}
+
+function InfoItem({ label, value }: { label: string; value: string }) {
+  return (
+    <div className="min-w-0">
+      <dt className="text-white/60">{label}</dt>
+      <dd className="mt-0.5 break-words text-sm font-semibold">{value}</dd>
     </div>
   );
 }

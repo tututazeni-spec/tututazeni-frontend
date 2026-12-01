@@ -21,14 +21,25 @@ import { useCurrentUser } from '@/hooks/useCurrentUser';
 import { queryKeys } from '@/lib/queryKeys';
 import { STALE_TIME } from '@/lib/queryClient';
 import { EXECUTIVE_ROLES, isRoleAllowed, type Role } from '@/lib/roles';
-import { Badge } from '@/components/ui/Badge';
+import { cn } from '@/lib/cn';
 import { Card } from '@/components/ui/Card';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { DepartmentUserPicker } from '@/components/departments/DepartmentUserPicker';
 import type { DirectoryUser } from '@/components/users/types';
 import type { CareerHistory } from './types';
-import { careerPlanStatusLabel } from './plans/constants';
+import {
+  CAREER_PLAN_STATUS_BG,
+  careerPlanStatusLabel,
+} from './plans/constants';
+import {
+  APPLICATION_STATUS_BG,
+  APPLICATION_STATUS_LABEL,
+  CERTIFICATE_TYPE_LABEL,
+  ORG_CHANGE_BG,
+  ORG_CHANGE_LABEL,
+  type ApplicationStatus,
+} from './constants';
 import { LinkButton } from '@/components/ui/LinkButton';
 import { IconButton } from '@/components/ui/Button';
 
@@ -39,6 +50,20 @@ function fmt(date: string | null | undefined): string {
     month: 'short',
     year: 'numeric',
   });
+}
+
+// Selo de estado: cor sólida e letras brancas (padrão dos estados do módulo).
+function StatusPill({ bg, children }: { bg: string; children: ReactNode }) {
+  return (
+    <span
+      className={cn(
+        'inline-flex shrink-0 items-center rounded-full px-3 py-1 font-body text-xs font-bold text-white',
+        bg,
+      )}
+    >
+      {children}
+    </span>
+  );
 }
 
 interface SectionProps {
@@ -59,7 +84,7 @@ function Section({ icon: Icon, title, count, children }: SectionProps) {
         </span>
       </div>
       {count === 0 ? (
-        <div className="px-4 py-6 text-center font-body text-xs text-ink-faint">
+        <div className="px-4 py-6 text-center font-body text-xs text-[#0F1F3D]">
           Sem registos
         </div>
       ) : (
@@ -155,7 +180,7 @@ function HistoryContent({ history }: { history: CareerHistory }) {
               <div className="font-body text-sm font-medium text-ink">
                 {p.position?.title}
               </div>
-              <div className="font-body text-xs text-ink-faint">
+              <div className="font-body text-xs text-[#0F1F3D]">
                 {fmt(p.startedAt)}{' '}
                 {p.endedAt ? `→ ${fmt(p.endedAt)}` : '(actual)'}
               </div>
@@ -172,12 +197,14 @@ function HistoryContent({ history }: { history: CareerHistory }) {
         {orgChanges.map((c) => (
           <div key={c.id} className="px-4 py-2.5">
             <div className="flex items-center gap-2">
-              <Badge intent="info">{c.changeType}</Badge>
-              <span className="font-body text-xs text-ink-faint">
+              <StatusPill bg={ORG_CHANGE_BG[c.changeType] ?? 'bg-[#64748B]'}>
+                {ORG_CHANGE_LABEL[c.changeType] ?? c.changeType}
+              </StatusPill>
+              <span className="font-body text-xs text-[#0F1F3D]">
                 {fmt(c.effectiveDate)}
               </span>
             </div>
-            <div className="mt-1 font-body text-xs text-ink-muted">
+            <div className="mt-1 font-body text-xs text-[#0F1F3D]">
               {c.fromDepartment?.name ?? c.fromPosition?.name ?? '—'} →{' '}
               {c.toDepartment?.name ?? c.toPosition?.name ?? '—'}
             </div>
@@ -192,21 +219,19 @@ function HistoryContent({ history }: { history: CareerHistory }) {
               <div className="truncate font-body text-sm font-medium text-ink">
                 {p.title}
               </div>
-              <div className="font-body text-xs text-ink-faint">
+              <div className="font-body text-xs text-[#0F1F3D]">
                 {p.currentRole?.name ?? '—'} → {p.targetRole?.name ?? '—'}
               </div>
             </div>
-            <Badge
-              intent={
-                p.status === 'ACTIVE'
-                  ? 'info'
-                  : p.status === 'COMPLETED'
-                    ? 'success'
-                    : 'neutral'
+            <StatusPill
+              bg={
+                CAREER_PLAN_STATUS_BG[
+                  p.status as keyof typeof CAREER_PLAN_STATUS_BG
+                ] ?? 'bg-[#64748B]'
               }
             >
               {careerPlanStatusLabel(p.status)}
-            </Badge>
+            </StatusPill>
           </div>
         ))}
       </Section>
@@ -222,21 +247,19 @@ function HistoryContent({ history }: { history: CareerHistory }) {
               <div className="truncate font-body text-sm font-medium text-ink">
                 {a.vacancy.title}
               </div>
-              <div className="font-body text-xs text-ink-faint">
+              <div className="font-body text-xs text-[#0F1F3D]">
                 {fmt(a.appliedAt)}
               </div>
             </div>
-            <Badge
-              intent={
-                a.status === 'ACCEPTED'
-                  ? 'success'
-                  : a.status === 'REJECTED'
-                    ? 'danger'
-                    : 'neutral'
+            <StatusPill
+              bg={
+                APPLICATION_STATUS_BG[a.status as ApplicationStatus] ??
+                'bg-[#64748B]'
               }
             >
-              {a.status}
-            </Badge>
+              {APPLICATION_STATUS_LABEL[a.status as ApplicationStatus] ??
+                a.status}
+            </StatusPill>
           </div>
         ))}
       </Section>
@@ -246,9 +269,12 @@ function HistoryContent({ history }: { history: CareerHistory }) {
           <div key={c.id} className="flex items-center gap-3 px-4 py-2.5">
             <div className="min-w-0 flex-1">
               <div className="truncate font-body text-sm font-medium text-ink">
-                {c.course?.title ?? c.program?.name ?? c.type}
+                {c.course?.title ??
+                  c.program?.name ??
+                  CERTIFICATE_TYPE_LABEL[c.type] ??
+                  c.type}
               </div>
-              <div className="font-body text-xs text-ink-faint">
+              <div className="font-body text-xs text-[#0F1F3D]">
                 {fmt(c.issuedAt)}
               </div>
             </div>

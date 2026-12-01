@@ -32,6 +32,7 @@ import { usePositionOptions } from '@/components/competencies/modelFormData';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { Skeleton } from '@/components/ui/Skeleton';
 import {
+  APPLICATION_STATUS_BG,
   APPLICATION_STATUS_LABEL,
   VACANCY_TYPE,
   type ApplicationStatus,
@@ -55,15 +56,6 @@ const VACANCY_STATUS_BG: Record<string, string> = {
   CLOSED: 'bg-[#D32027]',
   FILLED: 'bg-[#2563EB]',
 };
-// Estado da candidatura (igual ao modal de candidaturas).
-const APPLICATION_STATUS_BG: Record<string, string> = {
-  PENDING: 'bg-[#F5821F]',
-  REVIEWING: 'bg-[#2563EB]',
-  SHORTLISTED: 'bg-[#7C3AED]',
-  ACCEPTED: 'bg-[#1E8E3E]',
-  REJECTED: 'bg-[#D32027]',
-};
-
 const MANAGE_STATUS_FILTERS = [
   { value: '', label: 'Abertas' },
   { value: 'DRAFT', label: 'Rascunhos' },
