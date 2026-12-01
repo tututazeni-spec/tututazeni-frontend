@@ -37,6 +37,8 @@ import { ProgressBar } from '@/components/ui/ProgressBar';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { LEVEL_CFG } from '@/components/departments/constants';
 import type { PosLevel } from '@/components/departments/types';
+import { CATEGORY_CFG } from '@/components/competencies/constants';
+import type { CompetencyCategory } from '@/components/competencies/types';
 import { READINESS_CFG } from './constants';
 import { RequirementChecksPanel } from './RequirementChecksPanel';
 import type {
@@ -51,6 +53,11 @@ function estimatedDate(months: number): string {
   const d = new Date();
   d.setMonth(d.getMonth() + months);
   return d.toLocaleDateString('pt-PT', { month: 'short', year: 'numeric' });
+}
+
+// A API devolve o enum cru (HARD_SKILL, SOFT_SKILL…); mostrar sempre em português.
+function categoryLabel(category: string): string {
+  return CATEGORY_CFG[category as CompetencyCategory]?.label ?? category;
 }
 
 interface GapListProps {
@@ -87,7 +94,7 @@ function GapList({ title, tone, gaps }: GapListProps) {
                 {g.competency.name}
               </div>
               <div className="font-body text-xs text-ink-faint">
-                {g.competency.category}
+                {categoryLabel(g.competency.category)}
               </div>
             </div>
             <span className="font-data text-xs font-semibold text-ink">
@@ -273,7 +280,7 @@ export function DashboardView() {
                       {g.competency.name}
                     </div>
                     <div className="font-body text-xs text-ink-faint">
-                      {g.competency.category}
+                      {categoryLabel(g.competency.category)}
                     </div>
                   </div>
                   <div className="flex flex-shrink-0 items-center gap-2">
@@ -541,7 +548,7 @@ export function DashboardView() {
                 </span>
                 <div className="min-w-0">
                   <p className="font-body text-sm font-bold">
-                    Prontidão para &quot;{simulation.targetPosition.name}&quot;
+                    Prontidão para {simulation.targetPosition.name}
                   </p>
                   <p
                     className={cn(

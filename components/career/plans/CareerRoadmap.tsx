@@ -9,9 +9,11 @@ import type { CareerPlan } from './types';
 
 interface CareerRoadmapProps {
   plan: CareerPlan;
+  /** Abre a aba "Percursos de Carreira"; quando omitido os passos não são clicáveis. */
+  onOpenPaths?: () => void;
 }
 
-export function CareerRoadmap({ plan }: CareerRoadmapProps) {
+export function CareerRoadmap({ plan, onOpenPaths }: CareerRoadmapProps) {
   const steps = plan.careerPath?.steps ?? [];
   if (!steps.length) {
     return (
@@ -35,25 +37,24 @@ export function CareerRoadmap({ plan }: CareerRoadmapProps) {
             className="flex items-center gap-2 flex-shrink-0"
           >
             <div className={`flex flex-col items-center`}>
-              <div
-                className={`w-10 h-10 rounded-control flex items-center justify-center text-xs font-bold border-2 transition-all ${
-                  isCurrent
-                    ? 'bg-primary text-canvas border-primary shadow-hover'
-                    : isTarget
-                      ? 'bg-success-subtle text-success-ink border-success border-dashed'
-                      : isPast
-                        ? 'bg-surface-sunken text-ink-muted border-border-strong'
-                        : 'bg-surface text-ink-faint border-border'
-                }`}
+              <button
+                type="button"
+                onClick={onOpenPaths}
+                disabled={!onOpenPaths}
+                aria-label={`Abrir Percursos de Carreira — ${step.role.name}`}
+                title={onOpenPaths ? 'Abrir Percursos de Carreira' : undefined}
+                className={`w-10 h-10 rounded-control flex items-center justify-center text-xs font-bold border-2 border-[#0F1F3D] bg-[#0F1F3D] text-white transition-all ${
+                  isCurrent ? 'shadow-hover' : isTarget ? 'border-dashed' : ''
+                } ${onOpenPaths ? 'cursor-pointer hover:opacity-85' : 'cursor-default'}`}
               >
                 {isPast ? (
                   <Check size={14} strokeWidth={1.75} />
                 ) : (
                   <span>{step.role.level}</span>
                 )}
-              </div>
+              </button>
               <p
-                className={`mt-1 max-w-16 truncate text-center font-body text-xs font-medium ${isCurrent ? 'text-primary' : isTarget ? 'text-success' : 'text-ink-faint'}`}
+                className={`mt-1 max-w-16 truncate text-center font-body text-xs font-medium text-[#0F1F3D]`}
               >
                 {step.role.name}
               </p>

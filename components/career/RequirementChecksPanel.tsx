@@ -23,7 +23,7 @@ const CATEGORY_ORDER: Array<{ key: RequirementCategory; title: string }> = [
 
 const STATUS: Record<RequirementStatus, { label: string; cls: string }> = {
   MET: { label: 'Cumpre', cls: 'bg-[#075FE8] text-white' },
-  NOT_MET: { label: 'Não cumpre', cls: 'bg-danger-subtle text-danger-ink' },
+  NOT_MET: { label: 'Não cumpre', cls: 'bg-[#DC2626] text-white' },
   NO_DATA: { label: 'Sem dados', cls: 'bg-brand-soft text-brand/70' },
 };
 
