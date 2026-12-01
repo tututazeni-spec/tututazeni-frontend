@@ -21,6 +21,7 @@ import {
 import { useApiMutation, useApiQuery } from '@/hooks/useApiQuery';
 import { apiClient } from '@/lib/apiClient';
 import { cn } from '@/lib/cn';
+import { useCurrentUser } from '@/hooks/useCurrentUser';
 import { queryKeys } from '@/lib/queryKeys';
 import { STALE_TIME } from '@/lib/queryClient';
 import { Avatar } from '@/components/ui/Avatar';
@@ -142,6 +143,7 @@ function ApplicationRow({
   app: VacancyApplication;
   onChanged: () => void;
 }) {
+  const { data: me } = useCurrentUser();
   const [feedback, setFeedback] = useState(app.feedback ?? '');
   const [showFeedback, setShowFeedback] = useState(false);
   const [error, setError] = useState('');
@@ -178,7 +180,9 @@ function ApplicationRow({
       ? `— ${department}`
       : '—';
   const pill = STATUS_PILL[app.status];
-  const open = app.status !== 'ACCEPTED' && app.status !== 'REJECTED';
+  // Quem se candidata não pode avaliar a própria candidatura.
+  const isOwn = me?.id === app.user.id;
+  const open = app.status !== 'ACCEPTED' && app.status !== 'REJECTED' && !isOwn;
 
   return (
     <div className="flex items-start gap-4 py-4">
@@ -233,6 +237,12 @@ function ApplicationRow({
             rows={2}
             className="mt-2 w-full resize-none"
           />
+        )}
+
+        {isOwn && (
+          <p className="mt-3 font-body text-xs text-[#6B7A99]">
+            Esta é a sua candidatura — só outro responsável a pode avaliar.
+          </p>
         )}
 
         {open && (

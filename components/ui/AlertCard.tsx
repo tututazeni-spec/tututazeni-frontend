@@ -86,6 +86,8 @@ export interface AlertCardProps {
   compact?: boolean;
   /** título, mensagem e detalhe em azul-marinho (#0F1F3D) em vez da cor da variante */
   navyText?: boolean;
+  /** fundo branco com barra lateral laranja (#F8984A) a 100% com título e mensagem em azul-marinho e ícone laranja */
+  orangeTint?: boolean;
   className?: string;
 }
 
@@ -99,18 +101,30 @@ export function AlertCard({
   actionLabel = 'Ver →',
   compact = false,
   navyText = false,
+  orangeTint = false,
   className,
 }: AlertCardProps) {
   const base = VARIANTS[variant];
-  const v = navyText
+  const v = orangeTint
     ? {
         ...base,
-        iconColor: 'text-[#0F1F3D]',
+        box: 'border-border bg-white',
+        accent: 'border-l-[12px] border-l-[#F8984A]',
+        iconWrap: 'bg-transparent',
+        iconColor: 'text-[#F8984A]',
         title: 'text-[#0F1F3D]',
         message: 'text-[#0F1F3D]',
         detail: 'text-[#0F1F3D]/80',
       }
-    : base;
+    : navyText
+      ? {
+          ...base,
+          iconColor: 'text-[#0F1F3D]',
+          title: 'text-[#0F1F3D]',
+          message: 'text-[#0F1F3D]',
+          detail: 'text-[#0F1F3D]/80',
+        }
+      : base;
   const Icon = v.icon;
   return (
     <div
