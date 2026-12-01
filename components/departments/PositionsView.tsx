@@ -26,7 +26,6 @@ import { STALE_TIME } from '@/lib/queryClient';
 import { ADMIN_ROLES } from '@/lib/roles';
 import { LEVEL_CFG } from './constants';
 import type { PosLevel } from './types';
-import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { SearchInput } from '@/components/ui/SearchInput';
@@ -350,14 +349,10 @@ export function PositionsView() {
                   <TableCell className="text-sm text-ink-muted">
                     {pos.department?.name ?? '—'}
                   </TableCell>
-                  <TableCell>
-                    {pos.level ? (
-                      <Badge intent="neutral">
-                        {LEVEL_CFG[pos.level as PosLevel]?.label ?? pos.level}
-                      </Badge>
-                    ) : (
-                      '—'
-                    )}
+                  <TableCell className="text-sm text-ink-muted">
+                    {pos.level
+                      ? (LEVEL_CFG[pos.level as PosLevel]?.label ?? pos.level)
+                      : '—'}
                   </TableCell>
                   <TableCell className="text-sm text-ink-muted">
                     {pos.reportsTo?.name ?? '—'}
@@ -372,12 +367,13 @@ export function PositionsView() {
                     {pos.vacancies}
                   </TableCell>
                   <TableCell>
-                    <Badge
-                      intent={pos.active ? 'success' : 'neutral'}
-                      className="px-1.5 text-[10px]"
+                    <span
+                      className={`inline-flex items-center rounded-full px-2 py-0.5 text-[10px] font-semibold text-white ${
+                        pos.active ? 'bg-[#22A559]' : 'bg-[#DC2626]'
+                      }`}
                     >
                       {pos.active ? 'Activo' : 'Inactivo'}
-                    </Badge>
+                    </span>
                   </TableCell>
                 </TableRow>
               ))

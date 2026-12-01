@@ -19,12 +19,14 @@ interface MyCareerTabProps {
   loading: boolean;
   myPlan: CareerPlan | null;
   onGoalProgress: (goalId: number, progress: number) => void;
+  onOpenPaths?: () => void;
 }
 
 export function MyCareerTab({
   loading,
   myPlan,
   onGoalProgress,
+  onOpenPaths,
 }: MyCareerTabProps) {
   if (loading) {
     return (
@@ -53,7 +55,7 @@ export function MyCareerTab({
           Trilha de Carreira
         </div>
         <CardBody>
-          <CareerRoadmap plan={myPlan} />
+          <CareerRoadmap plan={myPlan} onOpenPaths={onOpenPaths} />
         </CardBody>
       </Card>
 

@@ -176,6 +176,7 @@ export default function CareerPage() {
               loading={plansLoading}
               myPlan={myPlan}
               onGoalProgress={handleGoalProgress}
+              onOpenPaths={() => setTab('paths')}
             />
             {/* Dados que o Simulador compara com os requisitos do cargo. */}
             {me?.id !== undefined && (
