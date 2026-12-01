@@ -35,6 +35,38 @@ const CHECKPOINT_TYPE_ITEMS = [
   { value: 'STRUCTURED', label: 'Estruturado' },
 ];
 
+const GOAL_TYPES = [
+  'Desenvolvimento de competência técnica',
+  'Desenvolvimento de competência comportamental',
+  'Conclusão de formação ou certificação',
+  'Melhoria de desempenho',
+  'Preparação para nova função',
+  'Liderança e gestão de equipas',
+  'Aprendizagem de idiomas',
+  'Gestão de projectos',
+  'Inovação e melhoria de processos',
+  'Networking e mentoria',
+];
+const NO_GOAL = '__none__';
+const GOAL_TYPE_OTHER = '__other__';
+const GOAL_TYPE_ITEMS = [
+  ...GOAL_TYPES.map((t) => ({ value: t, label: t })),
+  { value: GOAL_TYPE_OTHER, label: 'Outro (escrever manualmente)' },
+];
+
+const SUCCESS_INDICATORS = [
+  'Conclusão do curso ou formação',
+  'Certificado obtido',
+  'Nota de avaliação igual ou superior a 80%',
+  'Melhoria na avaliação de desempenho',
+  'Feedback positivo do gestor',
+  'Projecto entregue dentro do prazo',
+  'Aplicação prática no trabalho',
+  'Aumento de produtividade',
+  'Apresentação ou partilha à equipa',
+  'Redução de erros ou retrabalho',
+];
+
 /** Número inteiro não negativo a partir de texto, ou undefined se vazio. */
 function toInt(v: string): number | undefined {
   if (v.trim() === '') return undefined;
@@ -221,20 +253,36 @@ export function AddActionModal({ planId, onClose, onSuccess }: BaseModalProps) {
 // ── Meta ──────────────────────────────────────────────────────────────────────
 
 export function AddGoalModal({ planId, onClose, onSuccess }: BaseModalProps) {
-  const [title, setTitle] = useState('');
+  const [goalType, setGoalType] = useState(GOAL_TYPES[0]);
+  const [customTitle, setCustomTitle] = useState('');
   const [description, setDescription] = useState('');
-  const [indicator, setIndicator] = useState('');
+  const [indicators, setIndicators] = useState<string[]>([]);
+  const [customIndicator, setCustomIndicator] = useState('');
   const [dueDate, setDueDate] = useState('');
   const [error, setError] = useState('');
+
+  const title =
+    goalType === GOAL_TYPE_OTHER ? customTitle.trim() : goalType;
+
+  const toggleIndicator = (value: string) =>
+    setIndicators((prev) =>
+      prev.includes(value) ? prev.filter((i) => i !== value) : [...prev, value],
+    );
+
+  const addCustomIndicator = () => {
+    const v = customIndicator.trim();
+    if (v && !indicators.includes(v)) setIndicators((prev) => [...prev, v]);
+    setCustomIndicator('');
+  };
 
   const create = useCreate(
     planId,
     'goals',
     () => ({
       planId,
-      title: title.trim(),
+      title,
       description: description.trim() || undefined,
-      successIndicator: indicator.trim() || undefined,
+      successIndicator: indicators.length ? indicators.join('; ') : undefined,
       dueDate: dueDate || undefined,
     }),
     { onClose, onSuccess },
@@ -242,8 +290,8 @@ export function AddGoalModal({ planId, onClose, onSuccess }: BaseModalProps) {
   );
 
   const submit = () => {
-    if (!title.trim()) {
-      setError('Indique o título da meta');
+    if (!title) {
+      setError('Indique o tipo de meta');
       return;
     }
     setError('');
@@ -259,22 +307,71 @@ export function AddGoalModal({ planId, onClose, onSuccess }: BaseModalProps) {
       onClose={onClose}
       onSubmit={submit}
     >
-      <FormField label="Título *" htmlFor="pi-goal-title">
-        <Input
-          id="pi-goal-title"
-          value={title}
-          maxLength={200}
-          onChange={(e) => setTitle(e.target.value)}
+      <FormField label="Tipo de meta *" htmlFor="pi-goal-type">
+        <Select
+          items={GOAL_TYPE_ITEMS}
+          value={goalType}
+          onValueChange={setGoalType}
           className="w-full"
         />
       </FormField>
-      <FormField label="Indicador de sucesso" htmlFor="pi-goal-indicator">
-        <Input
-          id="pi-goal-indicator"
-          value={indicator}
-          onChange={(e) => setIndicator(e.target.value)}
-          className="w-full"
-        />
+      {goalType === GOAL_TYPE_OTHER && (
+        <FormField label="Tipo de meta (manual) *" htmlFor="pi-goal-title">
+          <Input
+            id="pi-goal-title"
+            value={customTitle}
+            maxLength={200}
+            onChange={(e) => setCustomTitle(e.target.value)}
+            className="w-full"
+          />
+        </FormField>
+      )}
+      <FormField label="Indicadores de sucesso" htmlFor="pi-goal-indicator">
+        <div className="space-y-2">
+          <div className="max-h-48 space-y-1.5 overflow-y-auto rounded-card border border-border p-3">
+            {SUCCESS_INDICATORS.map((opt) => (
+              <label
+                key={opt}
+                className="flex items-center gap-2 text-sm text-ink-muted"
+              >
+                <Checkbox
+                  checked={indicators.includes(opt)}
+                  onChange={() => toggleIndicator(opt)}
+                />
+                {opt}
+              </label>
+            ))}
+            {indicators
+              .filter((i) => !SUCCESS_INDICATORS.includes(i))
+              .map((opt) => (
+                <label
+                  key={opt}
+                  className="flex items-center gap-2 text-sm text-ink-muted"
+                >
+                  <Checkbox checked onChange={() => toggleIndicator(opt)} />
+                  {opt}
+                </label>
+              ))}
+          </div>
+          <div className="flex gap-2">
+            <Input
+              id="pi-goal-indicator"
+              value={customIndicator}
+              placeholder="Escrever outro indicador"
+              onChange={(e) => setCustomIndicator(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter') {
+                  e.preventDefault();
+                  addCustomIndicator();
+                }
+              }}
+              className="w-full"
+            />
+            <Button intent="ghost" onClick={addCustomIndicator}>
+              Adicionar
+            </Button>
+          </div>
+        </div>
       </FormField>
       <FormField label="Prazo" htmlFor="pi-goal-due">
         <Input
@@ -302,9 +399,11 @@ export function AddGoalModal({ planId, onClose, onSuccess }: BaseModalProps) {
 
 export function AddCheckpointModal({
   planId,
+  goals = [],
   onClose,
   onSuccess,
-}: BaseModalProps) {
+}: BaseModalProps & { goals?: { id: number; title: string }[] }) {
+  const [goalId, setGoalId] = useState(NO_GOAL);
   const [title, setTitle] = useState('');
   const [type, setType] = useState('QUICK');
   const [scheduledAt, setScheduledAt] = useState('');
@@ -316,6 +415,7 @@ export function AddCheckpointModal({
     'checkpoints',
     () => ({
       planId,
+      goalId: goalId === NO_GOAL ? undefined : Number(goalId),
       title: title.trim(),
       type,
       scheduledAt,
@@ -347,6 +447,17 @@ export function AddCheckpointModal({
       onClose={onClose}
       onSubmit={submit}
     >
+      <FormField label="Meta associada" htmlFor="pi-cp-goal">
+        <Select
+          items={[
+            { value: NO_GOAL, label: 'Sem meta (checkpoint geral)' },
+            ...goals.map((g) => ({ value: String(g.id), label: g.title })),
+          ]}
+          value={goalId}
+          onValueChange={setGoalId}
+          className="w-full"
+        />
+      </FormField>
       <FormField label="Título *" htmlFor="pi-cp-title">
         <Input
           id="pi-cp-title"
