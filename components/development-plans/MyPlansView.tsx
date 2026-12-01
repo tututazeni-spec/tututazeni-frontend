@@ -105,7 +105,7 @@ export function MyPlansView({ onSelect }: MyPlansViewProps) {
 
       {/* Plans */}
       <section className="pt-3">
-        <h2 className="mb-6 mt-0 inline-block rounded-full bg-brand px-5 py-1.5 text-sm font-bold uppercase tracking-wide text-white">
+        <h2 className="mb-3 font-display text-base font-semibold text-ink">
           Os meus PDIs
         </h2>
         {plans.length === 0 ? (
@@ -114,7 +114,7 @@ export function MyPlansView({ onSelect }: MyPlansViewProps) {
             description="Ainda não tens nenhum PDI criado."
           />
         ) : (
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
             {plans.map((p) => (
               <PlanCard
                 key={p.id}

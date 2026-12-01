@@ -20,6 +20,7 @@ import {
   MapPin,
   MessageCircle,
   Paperclip,
+  Plus,
   Layers,
   type LucideIcon,
   Star,
@@ -54,6 +55,11 @@ import {
   STATUS_ON_DARK_CFG,
 } from './constants';
 import { planPalette } from './PlanCard';
+import {
+  AddActionModal,
+  AddCheckpointModal,
+  AddGoalModal,
+} from './PlanItemModals';
 import { Metric } from '@/components/events/EventListCard';
 import { isOverdue } from './utils';
 import type { Action, Plan } from './types';
@@ -192,6 +198,9 @@ export function DetailView({ planId, onBack }: DetailViewProps) {
   const [activeTab, setActiveTab] = useState<
     'actions' | 'goals' | 'checkpoints' | 'diagnosis'
   >('actions');
+  const [addModal, setAddModal] = useState<
+    'action' | 'goal' | 'checkpoint' | null
+  >(null);
 
   const {
     data: plan,
@@ -260,6 +269,8 @@ export function DetailView({ planId, onBack }: DetailViewProps) {
 
   if (loading || !plan) return <Skeleton rows={5} />;
 
+  // Só em rascunho: depois de submetido/publicado o plano deixa de aceitar itens novos.
+  const canAddItems = plan.status === 'DRAFT';
   const pct = plan.actionProgress ?? plan.overallProgress;
   // Mesma cor-base do PDI; cada cartão do diagnóstico avança na paleta.
   const hasDiagnosis =
@@ -283,7 +294,9 @@ export function DetailView({ planId, onBack }: DetailViewProps) {
           a toda a altura, com recorte inclinado. */}
       <div className="relative mb-5 overflow-hidden rounded-[24px] border border-brand-line bg-surface shadow-[0_8px_24px_rgba(21,47,89,0.10)]">
         <SlantedCover
-          src={plan.imageUrl}
+          src="/images/PDIS.jpeg"
+          tint={palette[0]}
+          imagePosition="30% center"
           from={palette[0]}
           to={palette[2]}
           fallback={<Target size={48} strokeWidth={1.25} />}
@@ -363,11 +376,11 @@ export function DetailView({ planId, onBack }: DetailViewProps) {
             <div className="mt-4">
               <div className="mb-1 flex justify-between font-body text-xs text-brand-muted">
                 <span>Progresso geral</span>
-                <span className="font-data font-semibold text-brand">
+                <span className="font-body font-semibold text-brand">
                   {pct}%
                 </span>
               </div>
-              <ProgressBar value={pct} color={palette[0]} />
+              <ProgressBar value={pct} color="#0F1F3D" />
             </div>
           </div>
         </div>
@@ -427,6 +440,14 @@ export function DetailView({ planId, onBack }: DetailViewProps) {
       {/* Actions */}
       {activeTab === 'actions' && (
         <div className="space-y-6">
+          {canAddItems && (
+            <div className="flex justify-end">
+              <Button size="sm" onClick={() => setAddModal('action')}>
+                <Plus size={14} strokeWidth={1.75} />
+                Adicionar acção
+              </Button>
+            </div>
+          )}
           {plan.actions &&
             plan.actions.length > 0 &&
             actionsToGanttRows(plan.actions, plan.startDate).length > 0 && (
@@ -553,6 +574,14 @@ export function DetailView({ planId, onBack }: DetailViewProps) {
       {/* Goals */}
       {activeTab === 'goals' && (
         <div className="space-y-3">
+          {canAddItems && (
+            <div className="flex justify-end">
+              <Button size="sm" onClick={() => setAddModal('goal')}>
+                <Plus size={14} strokeWidth={1.75} />
+                Adicionar meta
+              </Button>
+            </div>
+          )}
           {plan.goals?.map((goal) => (
             <Card key={goal.id}>
               <CardBody>
@@ -575,7 +604,7 @@ export function DetailView({ planId, onBack }: DetailViewProps) {
                     )}
                   </div>
                   <div className="flex-shrink-0 text-right">
-                    <div className="font-data text-2xl font-bold text-info-ink">
+                    <div className="font-body text-2xl font-bold text-info-ink">
                       {goal.progress}%
                     </div>
                     {goal.completedAt && (
@@ -630,6 +659,14 @@ export function DetailView({ planId, onBack }: DetailViewProps) {
       {/* Checkpoints */}
       {activeTab === 'checkpoints' && (
         <div className="space-y-3">
+          {canAddItems && (
+            <div className="flex justify-end">
+              <Button size="sm" onClick={() => setAddModal('checkpoint')}>
+                <Plus size={14} strokeWidth={1.75} />
+                Agendar checkpoint
+              </Button>
+            </div>
+          )}
           {plan.checkpoints?.map((cp) => (
             <Card
               key={cp.id}
@@ -766,6 +803,28 @@ export function DetailView({ planId, onBack }: DetailViewProps) {
             </div>
           )}
         </div>
+      )}
+
+      {addModal === 'action' && (
+        <AddActionModal
+          planId={planId}
+          onClose={() => setAddModal(null)}
+          onSuccess={() => void refetch()}
+        />
+      )}
+      {addModal === 'goal' && (
+        <AddGoalModal
+          planId={planId}
+          onClose={() => setAddModal(null)}
+          onSuccess={() => void refetch()}
+        />
+      )}
+      {addModal === 'checkpoint' && (
+        <AddCheckpointModal
+          planId={planId}
+          onClose={() => setAddModal(null)}
+          onSuccess={() => void refetch()}
+        />
       )}
     </div>
   );

@@ -16,6 +16,10 @@ interface SlantedCoverProps {
   to: string;
   /** Largura da imagem, em % do cartão (por omissão 43). */
   width?: number;
+  /** Cor aplicada por cima da imagem com 35% de opacidade. */
+  tint?: string;
+  /** Posição horizontal da imagem (object-position), por omissão centrada. */
+  imagePosition?: string;
 }
 
 export function SlantedCover({
@@ -24,6 +28,8 @@ export function SlantedCover({
   from,
   to,
   width = 43,
+  tint,
+  imagePosition,
 }: SlantedCoverProps) {
   return (
     <div
@@ -35,7 +41,7 @@ export function SlantedCover({
       }}
     >
       <div
-        className="flex h-full w-full items-center justify-center text-white/70"
+        className="relative flex h-full w-full items-center justify-center text-white/70"
         style={{
           clipPath: 'polygon(calc(23% + 6px) 0, 100% 0, 100% 100%, 6px 100%)',
           background: src
@@ -50,9 +56,18 @@ export function SlantedCover({
             src={src}
             alt=""
             className="h-full w-full object-cover"
+            style={
+              imagePosition ? { objectPosition: imagePosition } : undefined
+            }
           />
         ) : (
           fallback
+        )}
+        {src && tint && (
+          <div
+            className="absolute inset-0"
+            style={{ background: tint, opacity: 0.35 }}
+          />
         )}
       </div>
     </div>
