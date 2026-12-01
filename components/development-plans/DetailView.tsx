@@ -35,6 +35,7 @@ import { queryKeys } from '@/lib/queryKeys';
 import { STALE_TIME } from '@/lib/queryClient';
 import { cn } from '@/lib/cn';
 import { EventBadge } from '@/components/events/EventBadges';
+import { AlertCard } from '@/components/ui/AlertCard';
 import { Avatar } from '@/components/ui/Avatar';
 import { Button } from '@/components/ui/Button';
 import { Card, CardBody } from '@/components/ui/Card';
@@ -74,6 +75,32 @@ function textLines(text?: string | null): string[] {
     .split('\n')
     .map((l) => l.trim())
     .filter(Boolean);
+}
+
+// A descrição das acções vem como um único texto "Objetivo: … Indicador de
+// sucesso: … Formação recomendada: …". Separa-o em pares rótulo/valor para
+// poder ser lido por linhas; sem rótulos conhecidos devolve null (texto simples).
+const DESCRIPTION_LABELS = [
+  'Objetivo',
+  'Objectivo',
+  'Indicador de sucesso',
+  'Formação recomendada',
+];
+
+function parseActionDescription(
+  text: string,
+): Array<{ label: string; value: string }> | null {
+  const re = new RegExp(`(${DESCRIPTION_LABELS.join('|')})\\s*:\\s*`, 'g');
+  const matches = [...text.matchAll(re)];
+  if (matches.length === 0) return null;
+  const rows: Array<{ label: string; value: string }> = [];
+  matches.forEach((m, i) => {
+    const start = (m.index ?? 0) + m[0].length;
+    const end = matches[i + 1]?.index ?? text.length;
+    const value = text.slice(start, end).trim();
+    if (value) rows.push({ label: m[1], value });
+  });
+  return rows.length > 0 ? rows : null;
 }
 
 function dayOffset(dateStr: string, referenceStr: string): number {
@@ -152,7 +179,7 @@ function DiagnosisCard({
         <span
           aria-hidden
           className="flex h-[52px] w-[52px] shrink-0 items-center justify-center rounded-full text-white"
-          style={{ background: palette[3] }}
+          style={{ background: '#0F1F3D' }}
         >
           <Icon size={24} strokeWidth={1.75} />
         </span>
@@ -168,7 +195,7 @@ function DiagnosisCard({
               <span
                 aria-hidden
                 className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-brand-soft"
-                style={{ color: palette[0] }}
+                style={{ color: '#0F1F3D' }}
               >
                 <r.icon size={18} strokeWidth={1.75} />
               </span>
@@ -470,42 +497,59 @@ export function DetailView({ planId, onBack }: DetailViewProps) {
               const statusCfg = ACTION_STATUS[action.status];
               const overdue = isOverdue(action.dueDate, action.status);
               return (
-                <Card
-                  key={action.id}
-                  className={overdue ? 'border-danger' : undefined}
-                >
+                <Card key={action.id}>
                   <CardBody>
                     <div className="flex items-start gap-3">
                       <div className="min-w-0 flex-1">
-                        <div className="mb-1 flex items-center gap-2">
+                        <div className="flex items-start gap-2">
                           <span
-                            className={cn('flex items-center', statusCfg.cls)}
+                            className={cn(
+                              'mt-0.5 flex shrink-0 items-center',
+                              statusCfg.cls,
+                            )}
                           >
-                            <statusCfg.icon size={16} strokeWidth={1.75} />
+                            <statusCfg.icon size={18} strokeWidth={1.75} />
                           </span>
                           <span
                             className={cn(
-                              'font-body text-sm font-medium',
-                              action.status === 'COMPLETED'
-                                ? 'text-ink-faint line-through'
-                                : 'text-ink',
+                              'font-body text-base font-semibold leading-snug text-black',
+                              action.status === 'COMPLETED' && 'line-through',
                             )}
                           >
                             {action.title}
                           </span>
                           {action.mandatory && (
-                            <span className="font-body text-xs text-danger">
+                            <span className="mt-0.5 shrink-0 rounded-full border border-[#0F1F3D] px-2 py-0.5 font-body text-[11px] font-semibold text-black">
                               Obrigatória
                             </span>
                           )}
                         </div>
-                        {action.description && (
-                          <p className="mb-2 font-body text-xs text-ink-muted">
-                            {action.description}
-                          </p>
-                        )}
-                        <div className="flex flex-wrap items-center gap-3 font-body text-xs text-ink-faint">
-                          <span>{typeCfg.label}</span>
+                        {action.description &&
+                          (() => {
+                            const rows = parseActionDescription(
+                              action.description,
+                            );
+                            return rows ? (
+                              <dl className="mt-3 grid grid-cols-[max-content_1fr] gap-x-4 gap-y-1.5 border-l-2 border-[#0F1F3D]/20 pl-3 font-body text-sm">
+                                {rows.map((row) => (
+                                  <div key={row.label} className="contents">
+                                    <dt className="font-semibold text-[#0F1F3D]">
+                                      {row.label}
+                                    </dt>
+                                    <dd className="text-black">{row.value}</dd>
+                                  </div>
+                                ))}
+                              </dl>
+                            ) : (
+                              <p className="mt-3 font-body text-sm text-black">
+                                {action.description}
+                              </p>
+                            );
+                          })()}
+                        <div className="mt-3 flex flex-wrap items-center gap-2 font-body text-xs text-black">
+                          <span className="rounded-full bg-[#0F1F3D]/10 px-2.5 py-1 font-semibold">
+                            {typeCfg.label}
+                          </span>
                           {action.workloadHours && (
                             <span className="flex items-center gap-1">
                               <Clock size={14} strokeWidth={1.75} />
@@ -513,24 +557,13 @@ export function DetailView({ planId, onBack }: DetailViewProps) {
                             </span>
                           )}
                           {action.dueDate && (
-                            <span
-                              className={cn(
-                                'flex items-center gap-1',
-                                overdue && 'font-medium text-danger',
-                              )}
-                            >
-                              {overdue && (
-                                <TriangleAlert size={14} strokeWidth={1.75} />
-                              )}
+                            <span className="flex items-center gap-1">
                               <Calendar size={14} strokeWidth={1.75} />
                               {fmtDate(action.dueDate)}
                             </span>
                           )}
-                          <span className="text-accent">
-                            +{action.xpReward} XP
-                          </span>
                           {action.evidence && action.evidence.length > 0 && (
-                            <span className="flex items-center gap-1 text-info">
+                            <span className="flex items-center gap-1">
                               <Paperclip size={14} strokeWidth={1.75} />
                               {action.evidence.length} evidência(s)
                             </span>
@@ -540,7 +573,7 @@ export function DetailView({ planId, onBack }: DetailViewProps) {
                           <div className="mt-2">
                             <ProgressBar
                               value={action.progress}
-                              intent={overdue ? 'danger' : 'accent'}
+                              color="#0F1F3D"
                             />
                           </div>
                         )}
@@ -560,6 +593,16 @@ export function DetailView({ planId, onBack }: DetailViewProps) {
                           </Button>
                         )}
                     </div>
+                    {overdue && (
+                      <AlertCard
+                        solid
+                        compact
+                        variant="danger"
+                        title="Acção atrasada"
+                        message={`O prazo terminou em ${fmtDate(action.dueDate)}`}
+                        className="mt-3 w-fit max-w-full !py-1.5 shadow-none"
+                      />
+                    )}
                   </CardBody>
                 </Card>
               );
