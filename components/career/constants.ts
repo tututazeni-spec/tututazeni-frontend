@@ -52,11 +52,7 @@ export const TITLES: Record<View, string> = {
 };
 
 export type ApplicationStatus =
-  | 'PENDING'
-  | 'REVIEWING'
-  | 'SHORTLISTED'
-  | 'ACCEPTED'
-  | 'REJECTED';
+  'PENDING' | 'REVIEWING' | 'SHORTLISTED' | 'ACCEPTED' | 'REJECTED';
 
 export const APPLICATION_STATUS_INTENT: Record<
   ApplicationStatus,
@@ -75,4 +71,40 @@ export const APPLICATION_STATUS_LABEL: Record<ApplicationStatus, string> = {
   SHORTLISTED: 'Pré-seleccionado',
   ACCEPTED: 'Aceite',
   REJECTED: 'Rejeitado',
+};
+
+// Cor sólida (letras brancas) de cada estado da candidatura — a mesma no
+// modal de candidaturas, no card das Oportunidades e no Histórico.
+export const APPLICATION_STATUS_BG: Record<ApplicationStatus, string> = {
+  PENDING: 'bg-[#F5821F]',
+  REVIEWING: 'bg-[#2563EB]',
+  SHORTLISTED: 'bg-[#7C3AED]',
+  ACCEPTED: 'bg-[#1E8E3E]',
+  REJECTED: 'bg-[#D32027]',
+};
+
+// Movimentações organizacionais (enum OrgChangeType do backend).
+export const ORG_CHANGE_LABEL: Record<string, string> = {
+  PROMOTION: 'Promoção',
+  TRANSFER: 'Transferência',
+  RESTRUCTURE: 'Reestruturação',
+  HIRE: 'Contratação',
+  TERMINATION: 'Cessação',
+  MANAGER_CHANGE: 'Mudança de gestor',
+};
+export const ORG_CHANGE_BG: Record<string, string> = {
+  PROMOTION: 'bg-[#1E8E3E]',
+  TRANSFER: 'bg-[#2563EB]',
+  RESTRUCTURE: 'bg-[#7C3AED]',
+  HIRE: 'bg-[#0E9F9F]',
+  TERMINATION: 'bg-[#D32027]',
+  MANAGER_CHANGE: 'bg-[#F5821F]',
+};
+
+// Tipo de certificado (enum CertificateType do backend).
+export const CERTIFICATE_TYPE_LABEL: Record<string, string> = {
+  COURSE: 'Curso',
+  TRAINING: 'Formação',
+  LEADERSHIP: 'Liderança',
+  DEVELOPMENT: 'Desenvolvimento',
 };

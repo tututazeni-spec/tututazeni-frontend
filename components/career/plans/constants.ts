@@ -47,6 +47,15 @@ export const CAREER_PLAN_STATUS_LABEL: Record<CareerPlanStatus, string> = {
   ARCHIVED: 'Arquivado',
 };
 
+// Cor sólida (letras brancas) de cada estado do plano de carreira.
+export const CAREER_PLAN_STATUS_BG: Record<CareerPlanStatus, string> = {
+  DRAFT: 'bg-[#64748B]',
+  ACTIVE: 'bg-[#1E8E3E]',
+  COMPLETED: 'bg-[#2563EB]',
+  PAUSED: 'bg-[#F5821F]',
+  ARCHIVED: 'bg-[#D32027]',
+};
+
 export function careerPlanStatusLabel(status: string): string {
   return CAREER_PLAN_STATUS_LABEL[status as CareerPlanStatus] ?? status;
 }
