@@ -18,7 +18,12 @@ import {
 } from './PayslipAmountBreakdown';
 import type { CompareResult } from './types';
 
-type Amount = { a: number; b: number; delta: number; pct: number | null };
+interface Amount {
+  a: number;
+  b: number;
+  delta: number;
+  pct: number | null;
+}
 
 /** Monta o recibo de um dos dois meses a partir do resultado da comparação. */
 function toPayslip(
