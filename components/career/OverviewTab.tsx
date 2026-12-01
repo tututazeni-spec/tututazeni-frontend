@@ -105,9 +105,9 @@ export function OverviewTab() {
             <AlertCard
               key={i}
               variant="warning"
+              orangeTint
               title="Atenção"
               message={a}
-              navyText
             />
           ))}
         </div>
