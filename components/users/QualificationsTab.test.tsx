@@ -20,6 +20,7 @@ const profile = {
   ],
   languages: [{ id: 2, language: 'Inglês', level: 'C1' }],
   certifications: [],
+  priorExperiences: [],
   priorExperienceYears: null,
 };
 
@@ -41,10 +42,9 @@ describe('QualificationsTab', () => {
     expect(screen.getByText('Inglês')).toBeTruthy();
   });
 
-  test('experiência nunca preenchida (null) aparece com o campo vazio', () => {
+  test('experiência nunca preenchida (null) mostra o estado vazio', () => {
     useApiQuery.mockReturnValue({ data: profile, isLoading: false, isError: false });
     render(<QualificationsTab userId={5} />);
-    const input = screen.getByLabelText('Anos de experiência anterior') as HTMLInputElement;
-    expect(input.value).toBe('');
+    expect(screen.getByText('Sem experiência anterior registada')).toBeTruthy();
   });
 });
