@@ -41,12 +41,15 @@ export interface CareerGoal {
   skillId?: number;
 }
 
+export type CareerPlanStatus =
+  'DRAFT' | 'ACTIVE' | 'COMPLETED' | 'PAUSED' | 'ARCHIVED';
+
 export interface CareerPlan {
   id: number;
   userId: number;
   user?: { id: number; fullName: string; avatarUrl?: string | null };
   title: string;
-  status: 'ACTIVE' | 'INACTIVE' | 'COMPLETED' | 'CANCELLED';
+  status: CareerPlanStatus;
   targetDate?: string;
   mentoringNotes?: string | null;
   coachingNotes?: string | null;

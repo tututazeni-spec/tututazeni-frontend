@@ -20,18 +20,19 @@ import { useCurrentUser } from '@/hooks/useCurrentUser';
 import { useToast } from '@/providers/ToastProvider';
 import { useConfirm } from '@/providers/ConfirmProvider';
 import { apiClient } from '@/lib/apiClient';
+import { cn } from '@/lib/cn';
 import { reportError } from '@/lib/errorReporting';
 import { queryKeys } from '@/lib/queryKeys';
 import { STALE_TIME } from '@/lib/queryClient';
 import { EXECUTIVE_ROLES, isRoleAllowed, type Role } from '@/lib/roles';
-import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
+import { PeriodPills } from '@/components/ui/Pills';
 import { Select } from '@/components/ui/Select';
 import { usePositionOptions } from '@/components/competencies/modelFormData';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { Skeleton } from '@/components/ui/Skeleton';
 import {
-  APPLICATION_STATUS_INTENT,
+  APPLICATION_STATUS_BG,
   APPLICATION_STATUS_LABEL,
   VACANCY_TYPE,
   type ApplicationStatus,
@@ -42,6 +43,19 @@ import type { InternalVacancy } from './types';
 
 // Só visível a quem gere vagas — colaboradores só veem vagas OPEN, que é o
 // que o backend já devolve por omissão quando `status` não é enviado.
+// Estado da vaga: cor sólida + letras brancas.
+const VACANCY_STATUS_LABEL: Record<string, string> = {
+  DRAFT: 'Rascunho',
+  OPEN: 'Aberta',
+  CLOSED: 'Fechada',
+  FILLED: 'Preenchida',
+};
+const VACANCY_STATUS_BG: Record<string, string> = {
+  DRAFT: 'bg-[#64748B]',
+  OPEN: 'bg-[#1E8E3E]',
+  CLOSED: 'bg-[#D32027]',
+  FILLED: 'bg-[#2563EB]',
+};
 const MANAGE_STATUS_FILTERS = [
   { value: '', label: 'Abertas' },
   { value: 'DRAFT', label: 'Rascunhos' },
@@ -207,17 +221,14 @@ export function VacanciesView() {
 
       {canManage && (
         <div className="mb-5 flex flex-wrap items-center gap-2">
-          <span className="font-body text-xs text-ink-faint">Estado:</span>
-          {MANAGE_STATUS_FILTERS.map((s) => (
-            <Button
-              key={s.value}
-              size="sm"
-              intent={statusFilter === s.value ? 'secondary' : 'ghost'}
-              onClick={() => setStatusFilter(s.value)}
-            >
-              {s.label}
-            </Button>
-          ))}
+          <span className="font-body text-xs text-black">Estado:</span>
+          <PeriodPills
+            label="Estado das vagas"
+            idleClassName="text-black"
+            options={MANAGE_STATUS_FILTERS}
+            value={statusFilter}
+            onChange={setStatusFilter}
+          />
         </div>
       )}
 
@@ -276,12 +287,13 @@ export function VacanciesView() {
                       {typeCfg.label}
                     </span>
                     {v.status !== 'OPEN' && (
-                      <span className="rounded-full bg-[#1B2E66] px-3.5 py-1 text-white">
-                        {v.status === 'DRAFT'
-                          ? 'Rascunho'
-                          : v.status === 'CLOSED'
-                            ? 'Fechada'
-                            : 'Preenchida'}
+                      <span
+                        className={cn(
+                          'rounded-full px-3.5 py-1 text-white',
+                          VACANCY_STATUS_BG[v.status] ?? 'bg-[#64748B]',
+                        )}
+                      >
+                        {VACANCY_STATUS_LABEL[v.status] ?? v.status}
                       </span>
                     )}
                     {v.matchScore !== undefined && (
@@ -347,23 +359,29 @@ export function VacanciesView() {
                     </button>
                   ) : v.status === 'OPEN' ? (
                     v.applied && v.applicationStatus === 'PENDING' ? (
-                      <span className="inline-flex h-9 items-center justify-center rounded-full bg-[#F97316] px-6 font-body text-sm font-bold text-white">
+                      <span
+                        className={cn(
+                          'inline-flex h-9 items-center justify-center rounded-full px-6 font-body text-sm font-bold text-white',
+                          APPLICATION_STATUS_BG.PENDING,
+                        )}
+                      >
                         {APPLICATION_STATUS_LABEL.PENDING}
                       </span>
                     ) : v.applied ? (
-                      <Badge
-                        intent={
-                          APPLICATION_STATUS_INTENT[
+                      <span
+                        className={cn(
+                          'inline-flex h-9 items-center justify-center rounded-full px-6 font-body text-sm font-bold text-white',
+                          APPLICATION_STATUS_BG[
                             v.applicationStatus as ApplicationStatus
-                          ] ?? 'neutral'
-                        }
+                          ] ?? 'bg-[#64748B]',
+                        )}
                       >
                         {APPLICATION_STATUS_LABEL[
                           v.applicationStatus as ApplicationStatus
                         ] ??
                           v.applicationStatus ??
                           'Candidatado'}
-                      </Badge>
+                      </span>
                     ) : (
                       <button
                         type="button"

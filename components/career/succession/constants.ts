@@ -24,14 +24,13 @@ export const READINESS_LABEL: Record<ReadinessLevel, string> = {
 // Módulo Career, secção 7, acrescento 2: "Risco de sucessão" — Baixo,
 // médio, alto, calculado (computeExitRisk), nunca atribuído manualmente
 // como CRITICAL pelo motor automático.
-export const RISK_INTENT: Record<
-  RiskLevel,
-  NonNullable<BadgeProps['intent']>
-> = {
-  LOW: 'success',
-  MEDIUM: 'warning',
-  HIGH: 'danger',
-  CRITICAL: 'danger',
+// Cor sólida de cada nível de risco (letras sempre brancas). Os 4 níveis têm
+// cores próprias — antes Alto e Crítico partilhavam o mesmo vermelho.
+export const RISK_BG: Record<RiskLevel, string> = {
+  LOW: 'bg-[#1E8E3E]',
+  MEDIUM: 'bg-[#C27803]',
+  HIGH: 'bg-[#EA580C]',
+  CRITICAL: 'bg-[#B91C1C]',
 };
 
 export const RISK_LABEL: Record<RiskLevel, string> = {

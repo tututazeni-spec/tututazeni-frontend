@@ -20,11 +20,13 @@ import { Button } from '@/components/ui/Button';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { CAREER_PATH_TYPE } from './constants';
+import { CareerPathDetailModal } from './CareerPathDetailModal';
 import { NewCareerPathModal } from './NewCareerPathModal';
 import type { CareerPath } from './types';
 
 export function PathsView() {
   const [showNew, setShowNew] = useState(false);
+  const [selected, setSelected] = useState<CareerPath | null>(null);
   const notify = useToast();
   const confirm = useConfirm();
   const { data: me } = useCurrentUser();
@@ -80,11 +82,24 @@ export function PathsView() {
             return (
               <div
                 key={path.id}
+                role="button"
+                tabIndex={0}
+                aria-label={`Ver detalhes do percurso ${path.name}`}
+                onClick={() => setSelected(path)}
+                onKeyDown={(e) => {
+                  if (
+                    e.target === e.currentTarget &&
+                    (e.key === 'Enter' || e.key === ' ')
+                  ) {
+                    e.preventDefault();
+                    setSelected(path);
+                  }
+                }}
                 style={{
                   backgroundImage:
                     'radial-gradient(ellipse 22% 140% at 0% 50%, rgba(140,160,198,0.55) 0%, rgba(176,192,222,0.30) 55%, rgba(255,255,255,0) 100%), linear-gradient(90deg, #E9EFFA 0%, #F8FAFE 28%, #F3F7FE 62%, #E3EBFA 100%)',
                 }}
-                className="grid h-[78px] grid-cols-[auto_minmax(0,1.35fr)_minmax(0,1fr)_auto] items-center gap-x-5 rounded-[16px] border border-brand-line pl-5 pr-4 shadow-[0_6px_24px_rgba(11,61,145,0.10)]"
+                className="grid h-[78px] cursor-pointer grid-cols-[auto_minmax(0,1.35fr)_minmax(0,1fr)_auto] items-center gap-x-5 rounded-[16px] border border-brand-line pl-5 pr-4 shadow-[0_6px_24px_rgba(11,61,145,0.10)]"
               >
                 <span
                   aria-hidden="true"
@@ -135,7 +150,10 @@ export function PathsView() {
                   <button
                     type="button"
                     disabled={deletePath.isPending}
-                    onClick={() => handleDelete(path)}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      void handleDelete(path);
+                    }}
                     className="inline-flex h-[40px] shrink-0 items-center gap-2 rounded-[11px] bg-brand px-5 font-body text-sm font-bold text-white transition-colors hover:bg-brand-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0D6EFD]/50 disabled:cursor-not-allowed disabled:opacity-60"
                   >
                     <Trash2 size={16} strokeWidth={1.75} /> Apagar
@@ -154,6 +172,17 @@ export function PathsView() {
           )}
         </div>
       </div>
+
+      {selected && (
+        <CareerPathDetailModal
+          // Reabre com dados frescos depois de guardar.
+          key={selected.id}
+          path={paths.find((p) => p.id === selected.id) ?? selected}
+          canEdit={canManage}
+          onClose={() => setSelected(null)}
+          onSuccess={() => refetch()}
+        />
+      )}
 
       {showNew && (
         <NewCareerPathModal

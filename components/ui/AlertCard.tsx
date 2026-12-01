@@ -86,6 +86,10 @@ export interface AlertCardProps {
   compact?: boolean;
   /** título, mensagem e detalhe em azul-marinho (#0F1F3D) em vez da cor da variante */
   navyText?: boolean;
+  /** fundo na cor sólida da variante, com título, mensagem e ícone a branco */
+  solid?: boolean;
+  /** fundo branco com barra lateral laranja (#F8984A) a 100% com título e mensagem em azul-marinho e ícone laranja */
+  orangeTint?: boolean;
   className?: string;
 }
 
@@ -99,18 +103,48 @@ export function AlertCard({
   actionLabel = 'Ver →',
   compact = false,
   navyText = false,
+  orangeTint = false,
+  solid = false,
   className,
 }: AlertCardProps) {
   const base = VARIANTS[variant];
-  const v = navyText
+  const SOLID_BG: Record<AlertCardVariant, string> = {
+    warning: 'border-transparent bg-warning',
+    danger: 'border-transparent bg-danger',
+    info: 'border-transparent bg-brand',
+    success: 'border-transparent bg-success',
+  };
+  const v = solid
     ? {
         ...base,
-        iconColor: 'text-[#0F1F3D]',
-        title: 'text-[#0F1F3D]',
-        message: 'text-[#0F1F3D]',
-        detail: 'text-[#0F1F3D]/80',
+        box: SOLID_BG[variant],
+        accent: 'border-l-white/40',
+        iconWrap: 'bg-transparent',
+        iconColor: 'text-white',
+        title: 'text-white',
+        message: 'text-white',
+        detail: 'text-white/80',
       }
-    : base;
+    : orangeTint
+      ? {
+          ...base,
+          box: 'border-border bg-white',
+          accent: 'border-l-[12px] border-l-[#F8984A]',
+          iconWrap: 'bg-transparent',
+          iconColor: 'text-[#F8984A]',
+          title: 'text-[#0F1F3D]',
+          message: 'text-[#0F1F3D]',
+          detail: 'text-[#0F1F3D]/80',
+        }
+      : navyText
+        ? {
+            ...base,
+            iconColor: 'text-[#0F1F3D]',
+            title: 'text-[#0F1F3D]',
+            message: 'text-[#0F1F3D]',
+            detail: 'text-[#0F1F3D]/80',
+          }
+        : base;
   const Icon = v.icon;
   return (
     <div

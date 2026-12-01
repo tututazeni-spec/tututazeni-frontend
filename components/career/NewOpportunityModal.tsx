@@ -37,7 +37,7 @@ const CAREER_LEVEL_OPTIONS = [
   { value: 'JUNIOR', label: 'Júnior' },
   { value: 'MID', label: 'Pleno' },
   { value: 'SENIOR', label: 'Sénior' },
-  { value: 'LEAD', label: 'Lead' },
+  { value: 'LEAD', label: 'Líder de Equipa' },
   { value: 'MANAGER', label: 'Gestor' },
   { value: 'DIRECTOR', label: 'Director' },
   { value: 'EXECUTIVE', label: 'Executivo' },

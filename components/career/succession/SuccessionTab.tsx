@@ -10,8 +10,8 @@ import { AlertTriangle, Target } from 'lucide-react';
 import { useApiQuery } from '@/hooks/useApiQuery';
 import { queryKeys } from '@/lib/queryKeys';
 import { STALE_TIME } from '@/lib/queryClient';
-import { cn } from '@/lib/cn';
 import { AlertCard } from '@/components/ui/AlertCard';
+import { PeriodPills } from '@/components/ui/Pills';
 import { KpiCard } from '@/components/ui/KpiCard';
 import { Skeleton } from '@/components/ui/Skeleton';
 import {
@@ -21,6 +21,10 @@ import {
 import { CriticalPositionsView } from './CriticalPositionsView';
 import { SuccessionMatrixView } from './SuccessionMatrixView';
 import type { SuccessionDashboard } from './types';
+
+// Os textos de alerta não levam emojis (também limpa respostas antigas em cache).
+const stripEmoji = (text: string) =>
+  text.replace(/\p{Extended_Pictographic}️?\s*/gu, '').trim();
 
 type SubView = 'positions' | 'matrix';
 
@@ -85,8 +89,9 @@ export function SuccessionTab() {
                   <AlertCard
                     key={a.id}
                     variant={a.exitRisk === 'CRITICAL' ? 'danger' : 'warning'}
+                    orangeTint
                     title="Alertas Críticos"
-                    message={`${a.position}${a.alert ? ` — ${a.alert}` : ''}`}
+                    message={`${a.position}${a.alert ? ` — ${stripEmoji(a.alert)}` : ''}`}
                   />
                 ))}
               </div>
@@ -95,23 +100,13 @@ export function SuccessionTab() {
         )
       )}
 
-      <div className="flex gap-2 border-b border-border">
-        {SUB_TABS.map((t) => (
-          <button
-            key={t.id}
-            type="button"
-            onClick={() => setSubView(t.id)}
-            className={cn(
-              'border-b-2 px-3 py-2 font-body text-sm font-medium transition-colors duration-150',
-              subView === t.id
-                ? 'border-primary text-primary'
-                : 'border-transparent text-ink-muted hover:text-ink',
-            )}
-          >
-            {t.label}
-          </button>
-        ))}
-      </div>
+      <PeriodPills
+        label="Vistas de sucessão"
+        options={SUB_TABS.map((t) => ({ value: t.id, label: t.label }))}
+        value={subView}
+        onChange={setSubView}
+        idleClassName="text-black"
+      />
 
       {subView === 'positions' ? (
         <CriticalPositionsView />

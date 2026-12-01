@@ -97,16 +97,26 @@ export interface CareerPathStep {
     name?: string;
     competencies?: Array<{ competency: { id: number; name: string } }>;
   };
-  minMonthsRequired?: number;
-  minPerformanceScore?: number;
+  positionId?: number;
+  minMonthsRequired?: number | null;
+  minExperienceMonths?: number | null;
+  minPerformanceScore?: number | null;
+  isLateralMove?: boolean;
+  certifications?: string[];
   requiredCourseIds?: number[];
+  requiredCompetencyIds?: number[];
 }
 
 export interface CareerPath {
   id: number;
   name: string;
+  code?: string | null;
   type: 'LINEAR' | 'Y_SHAPED' | 'T_SHAPED' | 'W_SHAPED' | 'LATTICE';
   description: string | null;
+  departmentId?: number | null;
+  jobFamilyId?: number | null;
+  department?: { id: number; name: string } | null;
+  jobFamily?: { id: number; name: string; code?: string | null } | null;
   steps: CareerPathStep[];
 }
 

@@ -92,7 +92,7 @@ export const LEVEL_CFG: StatusBadgeMap<PosLevel> = {
   JUNIOR: { label: 'Júnior', cls: 'bg-success-subtle text-success-ink' },
   MID: { label: 'Pleno', cls: 'bg-info-subtle text-info-ink' },
   SENIOR: { label: 'Sénior', cls: 'bg-primary-subtle text-primary' },
-  LEAD: { label: 'Lead', cls: 'bg-accent-subtle text-accent' },
+  LEAD: { label: 'Líder de Equipa', cls: 'bg-accent-subtle text-accent' },
   MANAGER: { label: 'Gestor', cls: 'bg-warning-subtle text-warning-ink' },
   DIRECTOR: { label: 'Director', cls: 'bg-danger-subtle text-danger-ink' },
   EXECUTIVE: { label: 'Executivo', cls: 'bg-danger-subtle text-danger-ink' },

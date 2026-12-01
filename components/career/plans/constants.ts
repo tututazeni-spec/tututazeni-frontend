@@ -11,7 +11,7 @@ import {
   Zap,
   type LucideIcon,
 } from 'lucide-react';
-import type { GoalType, ReadinessLevel } from './types';
+import type { CareerPlanStatus, GoalType, ReadinessLevel } from './types';
 
 // Cor da barra de progresso deixou de existir aqui — o ProgressBar da
 // fundação é mono-cor (bg-accent); o sentido (pronto/em desenvolvimento/
@@ -37,6 +37,28 @@ export const READINESS_CONFIG: Record<
     bg: 'bg-danger-subtle border-danger',
   },
 };
+
+// Estados do plano de carreira (enum CareerPlanStatus do backend).
+export const CAREER_PLAN_STATUS_LABEL: Record<CareerPlanStatus, string> = {
+  DRAFT: 'Rascunho',
+  ACTIVE: 'Activo',
+  COMPLETED: 'Concluído',
+  PAUSED: 'Em pausa',
+  ARCHIVED: 'Arquivado',
+};
+
+// Cor sólida (letras brancas) de cada estado do plano de carreira.
+export const CAREER_PLAN_STATUS_BG: Record<CareerPlanStatus, string> = {
+  DRAFT: 'bg-[#64748B]',
+  ACTIVE: 'bg-[#1E8E3E]',
+  COMPLETED: 'bg-[#2563EB]',
+  PAUSED: 'bg-[#F5821F]',
+  ARCHIVED: 'bg-[#D32027]',
+};
+
+export function careerPlanStatusLabel(status: string): string {
+  return CAREER_PLAN_STATUS_LABEL[status as CareerPlanStatus] ?? status;
+}
 
 export const GOAL_TYPE_LABELS: Record<GoalType, string> = {
   COURSE: 'Curso',

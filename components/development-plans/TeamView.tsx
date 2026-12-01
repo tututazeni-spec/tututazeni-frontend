@@ -36,7 +36,7 @@ export function TeamView({ onSelect }: TeamViewProps) {
           description="Ainda não há planos de desenvolvimento activos para os teus colaboradores."
         />
       ) : (
-        <div className="grid grid-cols-3 gap-4">
+        <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
           {plans.map((p) => (
             <PlanCard
               key={p.id}

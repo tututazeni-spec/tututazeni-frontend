@@ -108,11 +108,17 @@ export function PositionDetailModal({ positionId, onClose }: PositionDetailModal
           <div className="mt-5 space-y-6">
             <div className="flex flex-wrap items-center gap-2">
               {p.level && (
-                <Badge intent="neutral">{LEVEL_CFG[p.level as PosLevel]?.label ?? p.level}</Badge>
+                <span className="text-sm font-medium text-ink">
+                  {LEVEL_CFG[p.level as PosLevel]?.label ?? p.level}
+                </span>
               )}
-              <Badge intent={p.active ? 'success' : 'neutral'}>
+              <span
+                className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold text-white ${
+                  p.active ? 'bg-[#22A559]' : 'bg-[#DC2626]'
+                }`}
+              >
                 {p.active ? 'Activo' : 'Inactivo'}
-              </Badge>
+              </span>
               {p.jobFamily && <Badge intent="info">{p.jobFamily}</Badge>}
             </div>
 
@@ -175,13 +181,9 @@ export function PositionDetailModal({ positionId, onClose }: PositionDetailModal
 
             {p.subordinates.length > 0 && (
               <Field label="Cargos subordinados">
-                <div className="flex flex-wrap gap-1.5">
-                  {p.subordinates.map((s) => (
-                    <Badge key={s.id} intent="neutral">
-                      {s.name}
-                    </Badge>
-                  ))}
-                </div>
+                <p className="text-sm text-ink">
+                  {p.subordinates.map((s) => s.name).join(', ')}
+                </p>
               </Field>
             )}
 
