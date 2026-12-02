@@ -813,3 +813,74 @@ export function CompleteCheckpointModal({
     </ModalShell>
   );
 }
+
+// Decisão do gestor/RH sobre um PDI pendente: aprovar activa o plano; devolver
+// volta a rascunho e o comentário diz ao colaborador o que corrigir.
+export function DecidePlanModal({
+  planId,
+  decision,
+  planName,
+  onClose,
+  onSuccess,
+}: BaseModalProps & { decision: 'approve' | 'reject'; planName: string }) {
+  const [comment, setComment] = useState('');
+  const [error, setError] = useState('');
+  const approving = decision === 'approve';
+
+  const decide = useApiMutation(
+    () =>
+      apiClient.post('/development-plans/approve', {
+        planId,
+        decision,
+        comment: comment.trim() || undefined,
+      }),
+    {
+      invalidateKeys: [
+        queryKeys.developmentPlans.detail(planId),
+        queryKeys.developmentPlans.all,
+      ],
+      onSuccess: () => {
+        onSuccess();
+        onClose();
+      },
+      onError: (e) => setError(e.message),
+    },
+  );
+
+  return (
+    <ModalShell
+      title={approving ? 'Aprovar PDI' : 'Devolver PDI para revisão'}
+      submitLabel={approving ? 'Aprovar' : 'Devolver'}
+      loading={decide.isPending}
+      error={error}
+      onClose={onClose}
+      onSubmit={() => {
+        if (!approving && !comment.trim()) {
+          setError('Indique o motivo para o colaborador saber o que corrigir');
+          return;
+        }
+        setError('');
+        decide.mutate(undefined);
+      }}
+    >
+      <p className="font-body text-sm font-semibold text-black">{planName}</p>
+      <FormField
+        label={approving ? 'Comentário (opcional)' : 'Motivo'}
+        htmlFor="pi-decide-comment"
+      >
+        <Textarea
+          id="pi-decide-comment"
+          value={comment}
+          onChange={(e) => setComment(e.target.value)}
+          rows={4}
+          placeholder={
+            approving
+              ? 'Nota para o colaborador'
+              : 'O que deve ser corrigido antes de voltar a submeter'
+          }
+          className="w-full resize-none"
+        />
+      </FormField>
+    </ModalShell>
+  );
+}
