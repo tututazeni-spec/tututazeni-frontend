@@ -472,6 +472,21 @@ export const HR_STATUS_MAP: StatusBadgeMap<HrStatus> = {
   TERMINATED: { label: 'Desligado', cls: 'bg-danger-subtle text-danger-ink' },
 };
 
+// Variantes sólidas (cor a 100% e letra branca) para a lista de utilizadores.
+export const ACCOUNT_STATUS_SOLID_MAP: StatusBadgeMap<AccountStatus> = {
+  ACTIVE: { label: 'Activo', cls: 'bg-success text-white' },
+  INACTIVE: { label: 'Inactivo', cls: 'bg-ink-muted text-white' },
+  SUSPENDED: { label: 'Suspenso', cls: 'bg-warning text-white' },
+  BLOCKED: { label: 'Bloqueado', cls: 'bg-danger text-white' },
+  PENDING: { label: 'Pendente', cls: 'bg-info text-white' },
+};
+
+export const HR_STATUS_SOLID_MAP: StatusBadgeMap<HrStatus> = {
+  ACTIVE: { label: 'Activo', cls: 'bg-success text-white' },
+  ON_LEAVE: { label: 'Em licença', cls: 'bg-warning text-white' },
+  TERMINATED: { label: 'Desligado', cls: 'bg-danger text-white' },
+};
+
 // ─── Tipos das restantes views (List/Create/Dashboard/Directory) ──────────────
 // Extraído de app/(platform)/users/page.tsx.
 
