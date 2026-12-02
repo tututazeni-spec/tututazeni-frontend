@@ -36,7 +36,11 @@ import {
 } from '@/components/ui/DropdownMenu';
 import { Card } from '@/components/ui/Card';
 import { Input } from '@/components/ui/Input';
-import { AdminEnrollmentCard } from './AdminEnrollmentCard';
+import {
+  AdminEnrollmentCard,
+  ADMIN_ENROLLMENT_BTN_GHOST,
+  ADMIN_ENROLLMENT_BTN_PRIMARY,
+} from './AdminEnrollmentCard';
 import { Select } from '@/components/ui/Select';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { Skeleton } from '@/components/ui/Skeleton';
@@ -419,6 +423,7 @@ export function AdminView({ initialCourseId }: AdminViewProps) {
                       type="button"
                       intent="primary"
                       size="sm"
+                      className={ADMIN_ENROLLMENT_BTN_PRIMARY}
                       disabled={rowBusy(e.id)}
                       onClick={() => remind.mutate(e.id)}
                     >
@@ -431,6 +436,7 @@ export function AdminView({ initialCourseId }: AdminViewProps) {
                           type="button"
                           intent="secondary"
                           size="sm"
+                          className={ADMIN_ENROLLMENT_BTN_GHOST}
                           disabled={rowBusy(e.id)}
                         >
                           <MoreHorizontal size={16} strokeWidth={1.75} />

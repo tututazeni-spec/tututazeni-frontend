@@ -26,7 +26,7 @@ import { ProgressCard } from './ProgressCard';
 import type { DepartmentProgressRow, ProgressByDepartment } from './types';
 
 interface ProgressTableProps {
-  title: string;
+  title?: string;
   tag: string;
   rows: DepartmentProgressRow[];
   pillClassName?: string;
@@ -40,7 +40,9 @@ function ProgressTable({
 }: ProgressTableProps) {
   return (
     <div>
-      <span className={`${PILL} mb-3 ${pillClassName}`}>{title}</span>
+      {title && (
+        <span className={`${PILL} mb-3 ${pillClassName}`}>{title}</span>
+      )}
 
       {rows.length === 0 ? (
         <EmptyState variant="inline" title="Sem inscrições registadas" />
@@ -158,7 +160,6 @@ export function DepartmentProgressView() {
       )}
       {departmentId && (
         <ProgressTable
-          title="Progresso por departamento"
           tag="Departamento"
           rows={only(data.byDepartment, departmentId)}
         />
