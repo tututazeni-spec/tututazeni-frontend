@@ -42,10 +42,14 @@ const TIER_ALERT_DOT: Record<Tier, string> = {
   DEVELOPING: 'bg-[#FB7185]',
 };
 
+// Colunas: colaborador | departamento | progresso do PDI | pontuação | classificação.
+const POOL_GRID =
+  'grid-cols-1 gap-x-4 px-4 md:grid-cols-[minmax(0,2.2fr)_minmax(0,1.4fr)_minmax(0,1.6fr)_4.5rem_8.5rem]';
+
 function buildItems(names: (string | undefined)[], allLabel: string) {
-  const unique = Array.from(new Set(names.filter((n): n is string => !!n))).sort(
-    (a, b) => a.localeCompare(b, 'pt'),
-  );
+  const unique = Array.from(
+    new Set(names.filter((n): n is string => !!n)),
+  ).sort((a, b) => a.localeCompare(b, 'pt'));
   return [
     { value: 'ALL', label: allLabel },
     ...unique.map((n) => ({ value: n, label: n })),
@@ -79,11 +83,19 @@ export function PoolTab() {
   const all = useMemo(() => data?.data ?? [], [data]);
 
   const departmentItems = useMemo(
-    () => buildItems(all.map((u) => u.user.department?.name), 'Todos os departamentos'),
+    () =>
+      buildItems(
+        all.map((u) => u.user.department?.name),
+        'Todos os departamentos',
+      ),
     [all],
   );
   const areaItems = useMemo(
-    () => buildItems(all.map((u) => u.user.position?.name), 'Todas as áreas'),
+    () =>
+      buildItems(
+        all.map((u) => u.user.position?.name),
+        'Todas as áreas',
+      ),
     [all],
   );
 
@@ -162,52 +174,65 @@ export function PoolTab() {
             />
           </div>
 
-          <div className="max-h-[520px] divide-y divide-border overflow-y-auto">
-            {filtered.map((t) => (
-              <div
-                key={t.user.id}
-                className="flex items-center gap-3 px-4 py-3 cursor-pointer"
-              >
-                <Avatar
-                  name={t.user.fullName}
-                  url={t.user.avatarUrl}
-                  size="sm"
-                />
-                <div className="min-w-0 flex-1">
-                  <p className="truncate font-body text-sm font-semibold text-black">
-                    {t.user.fullName}
-                  </p>
-                  <p className="truncate font-body text-xs">
-                    <span className="text-black">{t.user.position?.name}</span>
-                    <span className="ml-2 font-medium text-black">
-                      {t.user.department?.name}
-                    </span>
-                  </p>
-                  {t.activePlan && (
-                    <div className="mt-1 flex items-center gap-2">
-                      <ProgressBar
-                        value={t.activePlan.overallProgress}
-                        className="h-1"
-                        color="#0F1F3D"
-                      />
-                      <span className="shrink-0 font-body text-micro text-black">
-                        {t.activePlan.overallProgress}%
-                      </span>
+          <div className="max-h-[520px] overflow-y-auto">
+            <div
+              className={`sticky top-0 z-10 hidden ${POOL_GRID} bg-brand-dark py-2.5 font-body text-xs font-medium text-white md:grid`}
+            >
+              <span>Colaborador</span>
+              <span>Departamento</span>
+              <span>Progresso do PDI</span>
+              <span className="text-center">Pontuação</span>
+              <span className="text-center">Classificação</span>
+            </div>
+            <div className="divide-y divide-border">
+              {filtered.map((t) => (
+                <div
+                  key={t.user.id}
+                  className={`grid ${POOL_GRID} cursor-pointer items-center gap-y-2 py-3 font-body text-black`}
+                >
+                  <div className="flex min-w-0 items-center gap-3">
+                    <Avatar
+                      name={t.user.fullName}
+                      url={t.user.avatarUrl}
+                      size="sm"
+                    />
+                    <div className="min-w-0">
+                      <p className="truncate text-sm font-semibold">
+                        {t.user.fullName}
+                      </p>
+                      <p className="truncate text-xs">
+                        {t.user.position?.name ?? '–'}
+                      </p>
                     </div>
-                  )}
-                </div>
-                <div className="shrink-0 text-right">
-                  <span
-                    className="font-display text-sm font-bold text-black"
-                  >
+                  </div>
+                  <p className="truncate text-sm">
+                    {t.user.department?.name ?? '–'}
+                  </p>
+                  <div className="flex items-center gap-2">
+                    {t.activePlan ? (
+                      <>
+                        <ProgressBar
+                          value={t.activePlan.overallProgress}
+                          className="h-1.5"
+                          color="#0F1F3D"
+                        />
+                        <span className="w-9 shrink-0 text-right text-xs font-semibold">
+                          {t.activePlan.overallProgress}%
+                        </span>
+                      </>
+                    ) : (
+                      <span className="text-xs">Sem plano ativo</span>
+                    )}
+                  </div>
+                  <span className="font-display text-sm font-bold md:text-center">
                     {t.scores.talent.toFixed(1)}
                   </span>
-                  <div className="mt-1">
+                  <div className="md:flex md:justify-center">
                     <StatusBadge value={t.tier} map={TIER_CFG} variant="pill" />
                   </div>
                 </div>
-              </div>
-            ))}
+              ))}
+            </div>
             {hasFilters && matches.length === 0 && (
               <p className="px-4 py-6 text-center font-body text-xs text-ink-faint">
                 Nenhum colaborador encontrado com estes filtros

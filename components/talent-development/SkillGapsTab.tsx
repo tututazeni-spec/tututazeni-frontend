@@ -22,7 +22,7 @@ import { Building2, Sparkles } from 'lucide-react';
 import { useApiQuery } from '@/hooks/useApiQuery';
 import { queryKeys } from '@/lib/queryKeys';
 import { STALE_TIME } from '@/lib/queryClient';
-import { Button } from '@/components/ui/Button';
+import { PeriodPills } from '@/components/ui/Pills';
 import { Card } from '@/components/ui/Card';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { Select } from '@/components/ui/Select';
@@ -30,6 +30,11 @@ import { ProgressBar } from '@/components/ui/ProgressBar';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { AlertCard } from '@/components/ui/AlertCard';
 import type { SkillHeatmapRow, TrainingNeed } from './types';
+
+const VIEW_OPTIONS = [
+  { value: 'needs', label: 'Necessidades de Formação' },
+  { value: 'heatmap', label: 'Mapa de Calor de Competências' },
+] as const;
 
 // Categorias vindas do backend como enum (CompetencyCategory / SkillType).
 const CATEGORY_LABEL: Record<string, string> = {
@@ -54,17 +59,27 @@ const CATEGORY_LABEL: Record<string, string> = {
 const NEEDS_GRID =
   'grid-cols-[2rem_1fr] gap-x-3 px-4 md:grid-cols-[2rem_minmax(0,2fr)_minmax(0,1.5fr)_6.5rem_minmax(0,1.5fr)_6rem]';
 
+// Legenda do mapa de calor — mesmas cores de heatmapCellClass.
+const HEATMAP_LEGEND = [
+  { color: '#15803D', text: 'Nível mais alto da habilidade' },
+  { color: '#4D9F2F', text: 'Nível acima da média' },
+  { color: '#D97706', text: 'Nível abaixo da média' },
+  { color: '#DC2626', text: 'Nível mais baixo — maior lacuna' },
+  { color: '#6B7A90', text: 'Sem avaliações' },
+];
+
 function heatmapCellClass(
   level: number | null,
   min: number,
   max: number,
 ): string {
-  if (level === null) return 'bg-surface-sunken';
+  // Cores cheias (100%) com letra branca.
+  if (level === null) return 'bg-[#6B7A90] text-white';
   const t = max > min ? (level - min) / (max - min) : level / 5;
-  if (t >= 0.75) return 'bg-[#58D68D] text-success-ink';
-  if (t >= 0.5) return 'bg-success-subtle text-success-ink';
-  if (t >= 0.25) return 'bg-warning-subtle text-warning-ink';
-  return 'bg-danger-subtle text-danger-ink';
+  if (t >= 0.75) return 'bg-[#15803D] text-white';
+  if (t >= 0.5) return 'bg-[#4D9F2F] text-white';
+  if (t >= 0.25) return 'bg-[#D97706] text-white';
+  return 'bg-[#DC2626] text-white';
 }
 
 export function SkillGapsTab() {
@@ -137,20 +152,13 @@ export function SkillGapsTab() {
   return (
     <div className="space-y-4">
       {/* Toggle */}
-      <div className="flex gap-2">
-        {(['needs', 'heatmap'] as const).map((v) => (
-          <Button
-            key={v}
-            size="sm"
-            intent={view === v ? 'primary' : 'secondary'}
-            onClick={() => setView(v)}
-          >
-            {v === 'needs'
-              ? 'Necessidades de Formação'
-              : 'Mapa de Calor de Competências'}
-          </Button>
-        ))}
-      </div>
+      <PeriodPills
+        label="Vista"
+        idleClassName="text-[#0F1F3D]"
+        options={VIEW_OPTIONS}
+        value={view}
+        onChange={setView}
+      />
 
       {activeQuery.isError && (
         <AlertCard
@@ -321,6 +329,30 @@ export function SkillGapsTab() {
               />
             )}
           </Card>
+          <div>
+            <p className="font-body text-xs font-bold text-black">
+              O que significa cada cor
+            </p>
+            <ul className="mt-2 grid grid-cols-1 gap-x-6 gap-y-1.5 sm:grid-cols-2 lg:grid-cols-3">
+              {HEATMAP_LEGEND.map((l) => (
+                <li
+                  key={l.color}
+                  className="flex items-center gap-2 font-body text-xs text-black"
+                >
+                  <span
+                    aria-hidden="true"
+                    className="h-3.5 w-3.5 shrink-0 rounded-sm"
+                    style={{ backgroundColor: l.color }}
+                  />
+                  {l.text}
+                </li>
+              ))}
+            </ul>
+            <p className="mt-2 font-body text-xs text-black">
+              A cor compara cada departamento com os restantes na mesma
+              habilidade; o número é o nível médio avaliado.
+            </p>
+          </div>
         </>
       )}
     </div>
