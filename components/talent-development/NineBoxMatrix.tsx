@@ -15,15 +15,15 @@ import { Card, CardBody } from '@/components/ui/Card';
 import type { NineBoxCell } from './types';
 
 const BOX_COLORS: Record<string, { bg: string; border: string }> = {
-  '3_3': { bg: '#f0fdfa', border: '#a7f3d0' },
-  '3_2': { bg: '#f0fdf9', border: '#99f6e4' },
-  '3_1': { bg: '#f0f9ff', border: '#bae6fd' },
-  '2_3': { bg: '#faf5ff', border: '#ddd6fe' },
-  '2_2': { bg: '#f8fafc', border: '#e2e8f0' },
-  '2_1': { bg: '#fffbeb', border: '#fed7aa' },
-  '1_3': { bg: '#eff6ff', border: '#bfdbfe' },
-  '1_2': { bg: '#fff7ed', border: '#fed7aa' },
-  '1_1': { bg: '#fef2f2', border: '#fecaca' },
+  '3_3': { bg: '#047857', border: '#047857' },
+  '3_2': { bg: '#0D9488', border: '#0D9488' },
+  '3_1': { bg: '#0284C7', border: '#0284C7' },
+  '2_3': { bg: '#7C3AED', border: '#7C3AED' },
+  '2_2': { bg: '#475569', border: '#475569' },
+  '2_1': { bg: '#D97706', border: '#D97706' },
+  '1_3': { bg: '#2563EB', border: '#2563EB' },
+  '1_2': { bg: '#EA580C', border: '#EA580C' },
+  '1_1': { bg: '#DC2626', border: '#DC2626' },
 };
 
 export interface NineBoxMatrixProps {
@@ -36,7 +36,7 @@ export function NineBoxMatrix({ matrix }: NineBoxMatrixProps) {
       <CardBody>
         <div className="mb-4 flex items-center justify-between">
           <h3 className="font-display font-semibold text-ink">Matriz 9-Box</h3>
-          <span className="font-body text-xs text-ink-faint">
+          <span className="font-body text-xs text-black">
             Performance × Competência
           </span>
         </div>
@@ -44,7 +44,7 @@ export function NineBoxMatrix({ matrix }: NineBoxMatrixProps) {
         {/* Y label */}
         <div className="flex gap-3">
           <div className="flex w-6 flex-col items-center justify-center">
-            <span className="writing-mode-vertical -rotate-90 whitespace-nowrap font-body text-micro text-ink-faint">
+            <span className="writing-mode-vertical -rotate-90 whitespace-nowrap font-body text-micro text-black">
               ← Performance →
             </span>
           </div>
@@ -57,8 +57,8 @@ export function NineBoxMatrix({ matrix }: NineBoxMatrixProps) {
                   const cell = matrix.find((m) => m.box === key);
                   const labelShort = cell?.label.split(' — ')[0] ?? '';
                   const colors = BOX_COLORS[key] ?? {
-                    bg: '#f8fafc',
-                    border: '#e2e8f0',
+                    bg: '#475569',
+                    border: '#475569',
                   };
                   return (
                     <div
@@ -71,11 +71,11 @@ export function NineBoxMatrix({ matrix }: NineBoxMatrixProps) {
                     >
                       <p
                         lang="pt"
-                        className="hyphens-auto break-words font-body text-micro font-semibold leading-tight text-ink-muted"
+                        className="hyphens-auto break-words font-body text-micro font-semibold leading-tight text-white"
                       >
                         {labelShort}
                       </p>
-                      <p className="mt-auto pt-1 font-display text-2xl font-bold leading-none text-ink">
+                      <p className="mt-auto pt-1 font-display text-2xl font-bold leading-none text-white">
                         {cell?.count ?? 0}
                       </p>
                     </div>
@@ -85,7 +85,7 @@ export function NineBoxMatrix({ matrix }: NineBoxMatrixProps) {
             </div>
 
             {/* X label */}
-            <p className="mt-2 text-center font-body text-micro text-ink-faint">
+            <p className="mt-2 text-center font-body text-micro text-black">
               ← Competência →
             </p>
           </div>
