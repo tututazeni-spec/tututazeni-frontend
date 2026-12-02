@@ -115,25 +115,17 @@ export function NineBoxGrid({ entries }: NineBoxGridProps) {
                 key={key}
                 className="rounded-control p-3 min-h-28 relative"
                 style={{
-                  backgroundColor: style.bg,
-                  borderColor: style.border,
+                  backgroundColor: style.border,
+                  borderColor: `color-mix(in srgb, ${style.border} 65%, black)`,
                   borderWidth: performanceBorderWidth[performance],
                   borderStyle: 'solid',
                 }}
               >
-                <div
-                  className="text-xs font-bold uppercase tracking-wider mb-2"
-                  style={{ color: style.text }}
-                >
+                <div className="mb-2 text-xs font-bold uppercase tracking-wider text-white">
                   {boxLabel[key]}
                 </div>
-                <div
-                  className="text-2xl font-bold"
-                  style={{ color: style.text }}
-                >
-                  {count}
-                </div>
-                <div className="text-xs text-ink-faint">
+                <div className="text-2xl font-bold text-white">{count}</div>
+                <div className="text-xs text-white">
                   {count === 1 ? 'colaborador' : 'colaboradores'}
                 </div>
               </div>
