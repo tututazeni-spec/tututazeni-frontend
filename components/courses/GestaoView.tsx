@@ -56,6 +56,7 @@ const STATUS_ITEMS = [
   { value: 'PUBLISHED', label: 'Publicado' },
   { value: 'PAUSED', label: 'Em pausa' },
   { value: 'ARCHIVED', label: 'Arquivado' },
+  { value: 'RECYCLE', label: 'Reciclagem' },
 ];
 
 const TYPE_ITEMS = [
@@ -316,9 +317,11 @@ export function GestaoView({
               icon={MapPin}
               items={STATUS_ITEMS}
               value={filters.status || 'ALL'}
-              onValueChange={(v) =>
-                updateFilters({ status: v === 'ALL' ? '' : v })
-              }
+              onValueChange={(v) => {
+                // "Reciclagem" não é um estado: abre a reciclagem de cursos.
+                if (v === 'RECYCLE') setShowRecycle(true);
+                else updateFilters({ status: v === 'ALL' ? '' : v });
+              }}
               className="lg:col-span-4"
             />
             <Select
@@ -335,12 +338,7 @@ export function GestaoView({
               className="sm:col-span-2 lg:col-span-6"
             />
           </div>
-          <div className="flex items-center justify-between gap-3">
-            <ShortcutPills
-              items={[
-                { label: 'Reciclagem', onClick: () => setShowRecycle(true) },
-              ]}
-            />
+          <div className="flex items-center justify-end gap-3">
             <span className="text-sm text-ink">{data?.total ?? 0} cursos</span>
           </div>
         </CardBody>

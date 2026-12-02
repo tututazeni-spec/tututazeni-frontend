@@ -67,7 +67,7 @@ describe('CourseListCard', () => {
     expect(screen.getByRole('progressbar')).toBeInTheDocument();
     expect(screen.getByText('40%')).toBeInTheDocument();
     expect(screen.getByRole('progressbar').firstElementChild).toHaveStyle({
-      backgroundColor: '#0E8794',
+      width: '40%',
     });
     expect(screen.getByText('Obrigatório')).toBeInTheDocument();
     expect(screen.getByText('Em progresso')).toBeInTheDocument();

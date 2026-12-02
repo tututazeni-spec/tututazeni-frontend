@@ -14,7 +14,7 @@
 
 import { SlantedCover } from '@/components/ui/SlantedCover';
 import { PALETTE } from '@/components/onboarding/TemplateCard';
-import { useState, type ComponentType, type ReactNode } from 'react';
+import { Fragment, useState, type ComponentType, type ReactNode } from 'react';
 import {
   ArrowLeft,
   Check,
@@ -42,8 +42,9 @@ import { StatusBadge } from '@/components/ui/StatusBadge';
 import { Textarea } from '@/components/ui/Textarea';
 import {
   COURSE_LEVEL_MAP,
-  COURSE_STATUS_MAP,
   EnrollBadge,
+  SOLID_COURSE_LEVEL_MAP,
+  SOLID_COURSE_STATUS_MAP,
   LessonIcon,
   Skeleton,
   fmtDuration,
@@ -164,6 +165,9 @@ export function CourseDetailView({
   // PATCH /courses/enrollments/:id/approve). Ver secção "2. Botão principal"
   // de docs/06-modulo-courses.md.
   const palette = PALETTE[Math.abs(course.id) % PALETTE.length];
+  // Como no cartão do PDI: a foto inteira (original) preenche o painel; cursos
+  // antigos, sem original guardado, mostram o recorte que já tinham.
+  const coverSrc = course.thumbnailOriginalUrl || course.thumbnailUrl;
   const pendingApproval = progress?.enrollment.status === 'PENDING_APPROVAL';
   // Curso terminado: o cabeçalho ganha a foto ao centro e o painel verde "Concluído".
   const courseCompleted =
@@ -338,16 +342,16 @@ export function CourseDetailView({
                 className="absolute inset-y-0 right-[14%] hidden w-[46%] items-center justify-center text-white/70 sm:flex"
                 style={{
                   clipPath: 'polygon(14% 0, 100% 0, 100% 100%, 0 100%)',
-                  background: course.thumbnailUrl
+                  background: coverSrc
                     ? undefined
                     : `linear-gradient(160deg, ${palette[0]} 0%, ${palette[2]} 100%)`,
                 }}
               >
-                {course.thumbnailUrl ? (
+                {coverSrc ? (
                   // eslint-disable-next-line @next/next/no-img-element
                   <img
                     decoding="async"
-                    src={course.thumbnailUrl}
+                    src={coverSrc}
                     alt=""
                     className="h-full w-full object-cover"
                   />
@@ -357,7 +361,7 @@ export function CourseDetailView({
               </div>
             ) : (
               <SlantedCover
-                src={course.thumbnailUrl}
+                src={coverSrc}
                 from={palette[0]}
                 to={palette[2]}
                 fallback={<GraduationCap size={64} strokeWidth={1.25} />}
@@ -400,23 +404,28 @@ export function CourseDetailView({
               className={`relative space-y-5 p-6 ${courseCompleted ? 'sm:pr-[58%]' : 'sm:min-h-[320px] sm:pr-[44%]'}`}
             >
               <div className="flex flex-wrap items-center gap-2">
-                <StatusBadge value={course.level} map={COURSE_LEVEL_MAP} />
                 <StatusBadge
-                  value={course.status}
-                  map={COURSE_STATUS_MAP}
-                  variant="dot"
+                  variant="pill"
+                  value={course.level}
+                  map={SOLID_COURSE_LEVEL_MAP}
                 />
-                {course.mandatory && <Badge intent="danger">Obrigatório</Badge>}
+                <StatusBadge
+                  variant="pill"
+                  value={course.status}
+                  map={SOLID_COURSE_STATUS_MAP}
+                />
+                {course.mandatory && (
+                  <Badge
+                    intent="danger"
+                    dot={false}
+                    className="bg-[#DC2626] text-white"
+                  >
+                    Obrigatório
+                  </Badge>
+                )}
               </div>
 
               <div className="flex items-center gap-4">
-                <span
-                  aria-hidden
-                  className="flex h-[60px] w-[60px] shrink-0 items-center justify-center rounded-full text-white"
-                  style={{ background: palette[3] }}
-                >
-                  <GraduationCap size={28} strokeWidth={1.75} />
-                </span>
                 <div className="min-w-0">
                   <h1 className="break-words font-display text-[28px] font-bold leading-tight text-brand">
                     {course.title}
@@ -549,14 +558,14 @@ export function CourseDetailView({
 
       {/* Estado pós-conclusão — docs/06-modulo-courses.md secção 16 */}
       {isEnrolled && progress?.enrollment.status === 'COMPLETED' && (
-        <Card className="p-5 mb-6 bg-success-subtle">
+        <Card className="mb-6 !border-success bg-success p-5 text-white">
           <div className="flex items-center justify-between flex-wrap gap-3">
             <div>
-              <p className="m-0 text-sm font-semibold text-ink flex items-center gap-2">
+              <p className="m-0 flex items-center gap-2 text-sm font-semibold text-white">
                 <Check size={16} strokeWidth={1.75} /> Curso concluído
               </p>
               {progress.enrollment.completedAt && (
-                <p className="m-0 mt-1 text-xs text-ink">
+                <p className="m-0 mt-1 text-xs text-white">
                   Concluído em{' '}
                   {new Date(progress.enrollment.completedAt).toLocaleDateString(
                     'pt',
@@ -569,7 +578,7 @@ export function CourseDetailView({
               <button
                 type="button"
                 onClick={continueOrReviewLesson}
-                className={actionPillClass}
+                className={`${actionPillClass} !text-black hover:!text-white`}
               >
                 Rever curso
               </button>
@@ -581,7 +590,7 @@ export function CourseDetailView({
                     onClick={() =>
                       void viewCertificate(progress.enrollment.certificate!.id)
                     }
-                    className={actionPillClass}
+                    className={`${actionPillClass} !text-black hover:!text-white`}
                   >
                     {openingCertificate ? 'A abrir…' : 'Ver certificado'}
                   </button>
@@ -589,7 +598,7 @@ export function CourseDetailView({
                     <a
                       href={progress.enrollment.certificate.fileUrl}
                       download
-                      className="inline-flex items-center gap-1.5 rounded-control bg-primary px-4 py-2 text-sm font-semibold text-canvas hover:bg-primary/90"
+                      className="inline-flex items-center gap-1.5 rounded-control bg-white px-4 py-2 text-sm font-semibold text-success hover:bg-white/90"
                     >
                       <Download size={14} strokeWidth={1.75} /> Descarregar
                       certificado
@@ -608,29 +617,32 @@ export function CourseDetailView({
           {(course.description ||
             course.targetAudience.length > 0 ||
             course.requiredCourse) && (
-            <Section title="Sobre o curso" soft>
+            <Section title="Sobre o curso">
               {course.description && (
-                <p className="mb-4 max-w-[68ch] whitespace-pre-wrap text-sm leading-relaxed text-ink">
+                <p className="mb-4 max-w-[68ch] whitespace-pre-wrap text-sm leading-relaxed text-black">
                   {course.description}
                 </p>
               )}
               {course.targetAudience.length > 0 && (
                 <div className="mb-4">
-                  <div className="mb-1.5 text-xs font-semibold text-ink-muted">
+                  <div className="mb-1.5 text-xs font-semibold text-black">
                     Para quem se destina
                   </div>
-                  <div className="flex flex-wrap gap-1.5">
+                  <p className="m-0 text-sm text-black">
                     {course.targetAudience.map((t, i) => (
-                      <Badge key={i} intent="neutral">
-                        {t}
-                      </Badge>
+                      <Fragment key={i}>
+                        {i > 0 && ' · '}
+                        <span>{t}</span>
+                      </Fragment>
                     ))}
-                  </div>
+                  </p>
                 </div>
               )}
               {course.requiredCourse && (
-                <div className="rounded-control bg-surface-sunken px-3 py-2 text-xs text-ink-muted">
-                  <span className="font-semibold text-ink">Pré-requisito:</span>{' '}
+                <div className="rounded-control bg-surface-sunken px-3 py-2 text-xs text-black">
+                  <span className="font-semibold text-black">
+                    Pré-requisito:
+                  </span>{' '}
                   {course.requiredCourse.title}
                 </div>
               )}
@@ -699,13 +711,11 @@ export function CourseDetailView({
                       )}
                     </div>
                     <div className="p-2">
-                      <div className="truncate text-xs font-medium text-ink">
+                      <div className="truncate text-xs font-medium text-black">
                         {rc.title}
                       </div>
                       {rc.category && (
-                        <div className="text-xs text-ink-faint">
-                          {rc.category}
-                        </div>
+                        <div className="text-xs text-black">{rc.category}</div>
                       )}
                     </div>
                   </div>
@@ -729,7 +739,7 @@ export function CourseDetailView({
                       className={
                         s <= rating
                           ? 'fill-current text-warning-ink'
-                          : 'text-ink-faint'
+                          : 'text-black'
                       }
                     />
                   </button>
@@ -760,7 +770,7 @@ export function CourseDetailView({
                     className="border-b border-border pb-3 last:border-0 last:pb-0"
                   >
                     <div className="mb-1 flex items-center gap-2">
-                      <span className="text-sm font-medium text-ink">
+                      <span className="text-sm font-medium text-black">
                         {f.user.fullName}
                       </span>
                       <span className="flex items-center gap-0.5">
@@ -774,7 +784,7 @@ export function CourseDetailView({
                         ))}
                       </span>
                     </div>
-                    <p className="text-xs text-ink-muted">{f.comment}</p>
+                    <p className="text-xs text-black">{f.comment}</p>
                   </div>
                 ))}
               </div>
@@ -783,7 +793,7 @@ export function CourseDetailView({
         </div>
 
         <div className="space-y-6">
-          <Section title="Informações adicionais" soft>
+          <Section title="Informações adicionais">
             <dl className="-my-2 text-sm">
               {[
                 [
@@ -806,8 +816,8 @@ export function CourseDetailView({
                     key={k}
                     className="flex items-baseline justify-between gap-4 border-b border-border py-2.5 last:border-0"
                   >
-                    <dt className="text-ink-muted">{k}</dt>
-                    <dd className="font-medium text-ink">{v}</dd>
+                    <dt className="text-black">{k}</dt>
+                    <dd className="font-medium text-black">{v}</dd>
                   </div>
                 ))}
             </dl>
@@ -815,7 +825,7 @@ export function CourseDetailView({
 
           {(course.primaryInstructor ||
             (course.instructors?.length ?? 0) > 0) && (
-            <Section title="Instrutor(es)" soft icon={GraduationCap}>
+            <Section title="Instrutor(es)" icon={GraduationCap}>
               <div className="space-y-3">
                 {course.primaryInstructor && (
                   <InstructorRow
@@ -839,7 +849,7 @@ export function CourseDetailView({
 
           {course.certificateEnabled && (
             <Section title="Certificação" icon={Award}>
-              <ul className="space-y-1.5 text-sm text-ink-muted">
+              <ul className="space-y-1.5 text-sm text-black">
                 {course.certificateCriteria && (
                   <li>{course.certificateCriteria}</li>
                 )}
@@ -859,9 +869,9 @@ export function CourseDetailView({
           {(course.learningPaths?.length ?? 0) > 0 && (
             <Section title="Percursos de aprendizagem" icon={Route}>
               {course.learningPaths!.map((lp) => (
-                <p key={lp.id} className="text-sm text-ink-muted">
+                <p key={lp.id} className="text-sm text-black">
                   Este curso faz parte de:{' '}
-                  <span className="font-medium text-ink">{lp.title}</span>
+                  <span className="font-medium text-black">{lp.title}</span>
                 </p>
               ))}
             </Section>
@@ -930,13 +940,13 @@ function InstructorRow({ name, avatarUrl, role }: InstructorRowProps) {
           className="h-10 w-10 rounded-full object-cover"
         />
       ) : (
-        <div className="flex h-10 w-10 items-center justify-center rounded-full bg-primary-subtle text-xs font-semibold text-primary">
+        <div className="flex h-10 w-10 items-center justify-center rounded-full bg-primary-subtle text-xs font-semibold text-black">
           {name.slice(0, 2).toUpperCase()}
         </div>
       )}
       <div>
-        <div className="text-sm font-medium text-ink">{name}</div>
-        {role && <div className="text-xs text-ink-faint">{role}</div>}
+        <div className="text-sm font-medium text-black">{name}</div>
+        {role && <div className="text-xs text-black">{role}</div>}
       </div>
     </div>
   );

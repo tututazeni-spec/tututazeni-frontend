@@ -88,8 +88,9 @@ export async function resizeCourseImageToDataUrl(file: File): Promise<string> {
 // `CARD_IMAGE_RATIO` é o rácio largura/altura dessa faixa.
 
 export const CARD_IMAGE_RATIO = 0.45;
-const CARD_OUT_W = 360;
-const CARD_OUT_H = Math.round(CARD_OUT_W / CARD_IMAGE_RATIO);
+/** Rácio do painel inclinado da imagem no cartão que abre com o curso. */
+export const DETAIL_IMAGE_RATIO = 1.35;
+const CARD_OUT_W = 450;
 
 export interface CropAdjust {
   /** 1 = a imagem preenche a faixa (cover); >1 aproxima. */
@@ -101,14 +102,23 @@ export interface CropAdjust {
 
 export const DEFAULT_ADJUST: CropAdjust = { zoom: 1, x: 0.5, y: 0.5 };
 
-/** Área de origem (px) a desenhar para o ajuste pedido. */
+/**
+ * Zoom mínimo: a imagem inteira cabe no quadro (sobram margens). A ferramenta
+ * começa aqui, para o utilizador ir aproximando em vez de começar já cortado.
+ */
+export function minZoomFor(w: number, h: number, ratio: number): number {
+  const r = w / h;
+  return Math.min(1, ratio / r, r / ratio);
+}
+
+/** Área de origem (px) do recorte; pode exceder a imagem quando zoom < 1. */
 export function computeAdjustedCrop(
   w: number,
   h: number,
   { zoom, x, y }: CropAdjust,
   ratio = CARD_IMAGE_RATIO,
 ): { sx: number; sy: number; sw: number; sh: number } {
-  const z = Math.max(1, zoom);
+  const z = Math.max(0.1, zoom);
   let sw: number;
   let sh: number;
   if (w / h > ratio) {
@@ -131,30 +141,110 @@ export function loadImageElement(src: string): Promise<HTMLImageElement> {
   return loadImage(src);
 }
 
-/** Desenha o recorte ajustado e devolve JPEG ≤ MAX_COURSE_IMAGE_DATA_URL_LEN. */
+/**
+ * Desenha o recorte ajustado e devolve JPEG ≤ MAX_COURSE_IMAGE_DATA_URL_LEN.
+ * `previewWidth` gera uma versão leve (sem limite de tamanho) para o ecrã de ajuste.
+ */
 export function renderAdjustedCard(
   img: HTMLImageElement,
   adjust: CropAdjust,
+  ratio = CARD_IMAGE_RATIO,
+  previewWidth?: number,
 ): string {
-  const { sx, sy, sw, sh } = computeAdjustedCrop(
-    img.naturalWidth,
-    img.naturalHeight,
-    adjust,
-  );
-  const attempt = (outW: number, outH: number, quality: number) => {
+  const iw = img.naturalWidth;
+  const ih = img.naturalHeight;
+  const { sx, sy, sw, sh } = computeAdjustedCrop(iw, ih, adjust, ratio);
+  const baseW = previewWidth ?? (ratio < 1 ? CARD_OUT_W : 960);
+  const attempt = (outW: number, quality: number) => {
+    const outH = Math.round(outW / ratio);
     const canvas = document.createElement('canvas');
     canvas.width = outW;
     canvas.height = outH;
     const ctx = canvas.getContext('2d');
     if (!ctx) throw new Error('Canvas 2D indisponível');
-    ctx.drawImage(img, sx, sy, sw, sh, 0, 0, outW, outH);
+    // Margens (zoom < 1): a própria imagem desfocada, ou azul-marinho se o
+    // browser não suportar filtros no canvas.
+    ctx.fillStyle = '#0F1F3D';
+    ctx.fillRect(0, 0, outW, outH);
+    if (sx < 0 || sy < 0 || sx + sw > iw || sy + sh > ih) {
+      const bg = computeCoverCrop(iw, ih, ratio);
+      try {
+        ctx.filter = 'blur(18px)';
+        ctx.drawImage(
+          img,
+          bg.sx,
+          bg.sy,
+          bg.sw,
+          bg.sh,
+          -20,
+          -20,
+          outW + 40,
+          outH + 40,
+        );
+        ctx.filter = 'none';
+      } catch {
+        /* sem filtro: fica o fundo liso */
+      }
+    }
+    const ix0 = Math.max(sx, 0);
+    const iy0 = Math.max(sy, 0);
+    const ix1 = Math.min(sx + sw, iw);
+    const iy1 = Math.min(sy + sh, ih);
+    const k = outW / sw;
+    ctx.drawImage(
+      img,
+      ix0,
+      iy0,
+      ix1 - ix0,
+      iy1 - iy0,
+      (ix0 - sx) * k,
+      (iy0 - sy) * k,
+      (ix1 - ix0) * k,
+      (iy1 - iy0) * k,
+    );
     return canvas.toDataURL('image/jpeg', quality);
   };
-  let out = attempt(CARD_OUT_W, CARD_OUT_H, 0.85);
-  if (out.length > 550_000) out = attempt(CARD_OUT_W, CARD_OUT_H, 0.7);
+  if (previewWidth) return attempt(baseW, 0.8);
+  let out = attempt(baseW, 0.9);
+  if (out.length > 550_000) out = attempt(baseW, 0.8);
+  if (out.length > MAX_COURSE_IMAGE_DATA_URL_LEN) out = attempt(baseW, 0.7);
   if (out.length > MAX_COURSE_IMAGE_DATA_URL_LEN)
-    out = attempt(270, Math.round(270 / CARD_IMAGE_RATIO), 0.7);
+    out = attempt(Math.round(baseW * 0.75), 0.7);
   if (out.length > MAX_COURSE_IMAGE_DATA_URL_LEN)
+    throw new Error('IMAGE_TOO_LARGE');
+  return out;
+}
+
+/** Teto do original guardado no curso (≤ FILE_POLICIES.IMAGE no backend: 2 MB). */
+export const MAX_ORIGINAL_DATA_URL_LEN = 2_000_000;
+
+/**
+ * Reduz a imagem original (lado maior ≤ 1600 px, JPEG) para ser guardada no
+ * curso como `thumbnailOriginalUrl` — inteira, sem recorte, para o enquadramento
+ * poder ser reajustado e o detalhe do curso mostrar a foto toda.
+ */
+export async function downscaleOriginalToDataUrl(
+  dataUrl: string,
+  maxSide = 1600,
+): Promise<string> {
+  const img = await loadImage(dataUrl);
+  const scale = Math.min(
+    1,
+    maxSide / Math.max(img.naturalWidth, img.naturalHeight),
+  );
+  const attempt = (k: number, quality: number) => {
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.max(1, Math.round(img.naturalWidth * scale * k));
+    canvas.height = Math.max(1, Math.round(img.naturalHeight * scale * k));
+    const ctx = canvas.getContext('2d');
+    if (!ctx) throw new Error('Canvas 2D indisponível');
+    ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+    return canvas.toDataURL('image/jpeg', quality);
+  };
+  let out = attempt(1, 0.88);
+  if (out.length > MAX_ORIGINAL_DATA_URL_LEN) out = attempt(1, 0.75);
+  if (out.length > MAX_ORIGINAL_DATA_URL_LEN) out = attempt(0.7, 0.75);
+  if (out.length > MAX_ORIGINAL_DATA_URL_LEN)
     throw new Error('IMAGE_TOO_LARGE');
   return out;
 }
