@@ -42,7 +42,7 @@ import { EmptyState } from '@/components/ui/EmptyState';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { useConfirm } from '@/providers/ConfirmProvider';
 import { useToast } from '@/providers/ToastProvider';
-import { ORIGIN_LABELS, STATUS_CFG, STATUS_TONE } from './constants';
+import { STATUS_CFG, STATUS_TONE } from './constants';
 import { useCourseOptions, useDepartmentOptions } from './enrollData';
 import { deadlineCountdown } from './utils';
 import { RunsModal } from './RunsModal';
@@ -382,10 +382,7 @@ export function AdminView({ initialCourseId }: AdminViewProps) {
                   label: STATUS_CFG[e.status]?.label ?? e.status,
                   tone: STATUS_TONE[e.status] ?? 'neutral',
                 }}
-                tags={[
-                  ...(e.mandatory ? ['Obrigatório'] : []),
-                  ...(ORIGIN_LABELS[e.origin] ? [ORIGIN_LABELS[e.origin]] : []),
-                ]}
+                tags={e.mandatory ? ['Obrigatório'] : []}
                 infos={[
                   {
                     icon: Mail,
