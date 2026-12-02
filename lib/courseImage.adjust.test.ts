@@ -1,5 +1,9 @@
 import { describe, expect, test } from 'vitest';
-import { CARD_IMAGE_RATIO, computeAdjustedCrop } from './courseImage';
+import {
+  CARD_IMAGE_RATIO,
+  computeAdjustedCrop,
+  minZoomFor,
+} from './courseImage';
 
 describe('computeAdjustedCrop', () => {
   test('imagem larga, zoom 1, centrada — recorta as laterais no rácio da faixa', () => {
@@ -22,5 +26,22 @@ describe('computeAdjustedCrop', () => {
     const c = computeAdjustedCrop(400, 1600, { zoom: 1, x: 9, y: -3 });
     expect(c.sw).toBe(400);
     expect(c.sy).toBe(0);
+  });
+});
+
+describe('zoom mínimo (imagem inteira visível)', () => {
+  test('minZoomFor encolhe a janela até a imagem caber toda no quadro', () => {
+    const w = 1600;
+    const h = 900;
+    const z = minZoomFor(w, h, CARD_IMAGE_RATIO);
+    const c = computeAdjustedCrop(w, h, { zoom: z, x: 0.5, y: 0.5 });
+    expect(z).toBeLessThan(1);
+    expect(c.sw).toBeCloseTo(w); // a largura inteira cabe
+    expect(c.sx).toBeCloseTo(0);
+    expect(c.sy).toBeLessThan(0); // sobra margem em cima/baixo
+  });
+
+  test('imagem já no rácio do quadro: minZoom = 1', () => {
+    expect(minZoomFor(450, 1000, 0.45)).toBeCloseTo(1);
   });
 });

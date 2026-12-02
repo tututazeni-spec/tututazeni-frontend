@@ -167,6 +167,7 @@ function EditCourseForm({ course, onClose, onSuccess }: EditCourseFormProps) {
       startDate: course.startDate ? course.startDate.slice(0, 10) : '',
       endDate: course.endDate ? course.endDate.slice(0, 10) : '',
       thumbnailUrl: course.thumbnailUrl ?? '',
+      thumbnailOriginalUrl: course.thumbnailOriginalUrl ?? '',
       tags: (course.tags ?? []).join(', '),
       targetAudience: (course.targetAudience ?? []).join(', '),
       unit: course.unit ?? '',
@@ -252,6 +253,10 @@ function EditCourseForm({ course, onClose, onSuccess }: EditCourseFormProps) {
         startDate: form.startDate || null,
         endDate: form.endDate || null,
         thumbnailUrl: form.thumbnailUrl || null,
+        thumbnailOriginalUrl:
+          form.thumbnailUrl && form.thumbnailOriginalUrl
+            ? form.thumbnailOriginalUrl
+            : null,
         unit: form.unit.trim() || null,
         departmentId:
           form.departmentId !== NO_DEPT ? Number(form.departmentId) : null,
@@ -470,6 +475,10 @@ function EditCourseForm({ course, onClose, onSuccess }: EditCourseFormProps) {
                 }}
                 value={form.thumbnailUrl || null}
                 onChange={(v) => setField('thumbnailUrl', v ?? '')}
+                originalValue={form.thumbnailOriginalUrl || null}
+                onOriginalChange={(v) =>
+                  setField('thumbnailOriginalUrl', v ?? '')
+                }
               />
             </FormField>
           </div>

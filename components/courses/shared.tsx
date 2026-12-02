@@ -100,6 +100,32 @@ export const ENROLLMENT_STATUS_MAP: StatusBadgeMap<EnrollmentStatus> = {
   EXPIRED: { label: 'Expirado', cls: 'bg-danger-subtle text-danger-ink' },
 };
 
+// No cartão e no detalhe do curso cada estado tem a sua própria cor, totalmente preenchida e com
+// letras brancas (os mapas de `./shared` ficam para as restantes vistas).
+const W = 'text-white';
+export const SOLID_COURSE_STATUS_MAP: StatusBadgeMap<CourseStatus> = {
+  DRAFT: { label: 'Rascunho', cls: `bg-[#64748B] ${W}` },
+  PUBLISHED: { label: 'Publicado', cls: `bg-[#16A34A] ${W}` },
+  PAUSED: { label: 'Em pausa', cls: `bg-[#D97706] ${W}` },
+  ARCHIVED: { label: 'Arquivado', cls: `bg-[#374151] ${W}` },
+};
+export const SOLID_COURSE_LEVEL_MAP: StatusBadgeMap<CourseLevel> = {
+  BEGINNER: { label: 'Iniciante', cls: `bg-[#0891B2] ${W}` },
+  INTERMEDIATE: { label: 'Intermédio', cls: `bg-[#7C3AED] ${W}` },
+  ADVANCED: { label: 'Avançado', cls: `bg-[#DC2626] ${W}` },
+};
+export const SOLID_ENROLLMENT_MAP: StatusBadgeMap<EnrollmentStatus> = {
+  PENDING_APPROVAL: {
+    label: 'Pendente de aprovação',
+    cls: `bg-[#D97706] ${W}`,
+  },
+  NOT_STARTED: { label: 'Não iniciado', cls: `bg-[#64748B] ${W}` },
+  IN_PROGRESS: { label: 'Em progresso', cls: `bg-[#2563EB] ${W}` },
+  COMPLETED: { label: 'Concluído', cls: `bg-[#16A34A] ${W}` },
+  CANCELLED: { label: 'Cancelado', cls: `bg-[#374151] ${W}` },
+  EXPIRED: { label: 'Expirado', cls: `bg-[#DC2626] ${W}` },
+};
+
 export interface EnrollBadgeProps {
   status: EnrollmentStatus;
   deadline: string | null;
@@ -109,7 +135,7 @@ export function EnrollBadge({ status, deadline }: EnrollBadgeProps) {
   const overdue = isOverdue(deadline);
   return (
     <div className="flex items-center gap-1.5">
-      <StatusBadge value={status} map={ENROLLMENT_STATUS_MAP} variant="dot" />
+      <StatusBadge value={status} map={SOLID_ENROLLMENT_MAP} variant="pill" />
       {overdue && status !== 'COMPLETED' && (
         <span className="flex items-center gap-1 text-xs font-medium text-danger">
           <AlertTriangle size={12} strokeWidth={1.75} />

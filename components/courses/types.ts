@@ -47,6 +47,8 @@ export interface Course {
   knowledgeArea: string | null;
   tags: string[];
   thumbnailUrl: string | null;
+  /** Imagem inteira sem recorte; só vem no detalhe (GET /courses/:id). */
+  thumbnailOriginalUrl?: string | null;
   workloadHours: number | null;
   estimatedDurationDays: number | null;
   language: string;
