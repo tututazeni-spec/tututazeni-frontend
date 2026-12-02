@@ -332,13 +332,6 @@ export function DetailView({ planId, onBack }: DetailViewProps) {
           </div>
 
           <div className="flex items-center gap-4">
-            <span
-              aria-hidden
-              className="flex h-[60px] w-[60px] shrink-0 items-center justify-center rounded-full text-white"
-              style={{ background: palette[3] }}
-            >
-              <Target size={28} strokeWidth={1.75} />
-            </span>
             <div className="min-w-0">
               <h1 className="break-words font-display text-[28px] font-bold leading-tight text-black">
                 {plan.name}
