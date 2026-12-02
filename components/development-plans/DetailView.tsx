@@ -265,21 +265,21 @@ export function DetailView({ planId, onBack }: DetailViewProps) {
     }
   };
 
-  // Arquivar = cancelar o PDI (o backend não tem estado "arquivado"); só ADMIN/RH.
-  const handleArchive = async () => {
+  // Cancelar o PDI (estado CANCELLED); só ADMIN/RH.
+  const handleCancel = async () => {
     const ok = await confirm({
-      title: 'Arquivar PDI',
-      message: `Arquivar "${plan?.name}"? O plano passa a Cancelado e deixa de ser editável.`,
-      confirmLabel: 'Arquivar',
+      title: 'Cancelar PDI',
+      message: `Cancelar "${plan?.name}"? O plano deixa de ser editável.`,
+      confirmLabel: 'Cancelar PDI',
       destructive: true,
     });
     if (!ok) return;
     try {
       await apiClient.patch(`/development-plans/${planId}/cancel`, {});
       await refetch();
-      notify({ title: 'PDI arquivado', intent: 'success' });
+      notify({ title: 'PDI cancelado', intent: 'success' });
     } catch (e) {
-      reportError(e, { source: 'DevelopmentPlanDetailView.handleArchive' });
+      reportError(e, { source: 'DevelopmentPlanDetailView.handleCancel' });
       notify({
         title: e instanceof Error ? e.message : String(e),
         intent: 'danger',
@@ -294,7 +294,7 @@ export function DetailView({ planId, onBack }: DetailViewProps) {
   const canDecide =
     plan.status === 'PENDING_APPROVAL' &&
     (isAdminRh || (role === 'GESTOR' && plan.manager?.id === me?.id));
-  const canArchive =
+  const canCancel =
     isAdminRh && (plan.status === 'PENDING_APPROVAL' || plan.status === 'DRAFT');
 
   // Só em rascunho: depois de submetido/publicado o plano deixa de aceitar itens novos.
@@ -414,15 +414,21 @@ export function DetailView({ planId, onBack }: DetailViewProps) {
                     <Button
                       size="sm"
                       intent="ghost"
+                      className="hover:!bg-danger hover:!text-white"
                       onClick={() => setDecision('reject')}
                     >
                       Rejeitar
                     </Button>
                   </>
                 )}
-                {canArchive && (
-                  <Button size="sm" intent="ghost" onClick={handleArchive}>
-                    Arquivar
+                {canCancel && (
+                  <Button
+                    size="sm"
+                    intent="ghost"
+                    className="hover:!bg-[#EA6A12] hover:!text-white"
+                    onClick={handleCancel}
+                  >
+                    Cancelar
                   </Button>
                 )}
               </div>
