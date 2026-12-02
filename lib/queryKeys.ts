@@ -1362,6 +1362,8 @@ export const queryKeys = {
       [...queryKeys.talentDevelopment.all, 'skill-heatmap'] as const,
     mentoring: (status: string) =>
       [...queryKeys.talentDevelopment.all, 'mentoring', status] as const,
+    mentoringDetail: (id: number) =>
+      [...queryKeys.talentDevelopment.all, 'mentoring-detail', id] as const,
     analytics: () => [...queryKeys.talentDevelopment.all, 'analytics'] as const,
     health: () => [...queryKeys.talentDevelopment.all, 'health'] as const,
   },

@@ -93,13 +93,36 @@ export interface SkillHeatmapRow {
   departments: Array<{ department: string; avgLevel: number | null }>;
 }
 
+export type MentoringSessionStatus = 'PENDING' | 'AWAITING_APPROVAL' | 'DONE';
+
+export interface MentoringPerson {
+  id: number;
+  fullName: string;
+  avatarUrl?: string | null;
+}
+
 export interface MentoringPair {
   id: number;
   status: string;
   reverseMentoring?: boolean;
   objective?: string | null;
   durationMonths?: number | null;
-  mentor: { fullName: string; avatarUrl?: string };
-  mentee: { fullName: string; avatarUrl?: string };
+  totalSessions?: number | null;
+  mentor: MentoringPerson;
+  mentee: MentoringPerson;
+  sessions?: Array<{ id: number; status: MentoringSessionStatus }>;
   _count?: { sessions: number };
+}
+
+export interface MentoringSessionRow {
+  id: number;
+  number: number | null;
+  status: MentoringSessionStatus;
+  completedAt?: string | null;
+  summary?: string;
+  markedById?: number | null;
+}
+
+export interface MentoringDetail extends MentoringPair {
+  sessions: MentoringSessionRow[];
 }
