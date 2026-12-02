@@ -55,3 +55,12 @@ export const GRADE_COLOR: Record<string, { text: string; border: string }> = {
   C: { text: 'text-warning-ink', border: 'border-warning' },
   D: { text: 'text-danger-ink', border: 'border-danger' },
 };
+
+export const SESSION_STATUS_CFG: StatusBadgeMap<string> = {
+  PENDING: { label: 'Por realizar', cls: 'bg-surface-sunken text-ink-muted' },
+  AWAITING_APPROVAL: {
+    label: 'A aguardar aprovação',
+    cls: 'bg-warning-subtle text-warning-ink',
+  },
+  DONE: { label: 'Feita', cls: 'bg-success-subtle text-success-ink' },
+};
