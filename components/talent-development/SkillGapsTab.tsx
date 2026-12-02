@@ -83,6 +83,15 @@ export function SkillGapsTab() {
     { staleTime: STALE_TIME.SEMI_STATIC },
   );
 
+  // Lista completa de departamentos (não só os que já têm habilidades avaliadas).
+  const deptParams = { limit: 200 };
+  const departmentsQuery = useApiQuery<{
+    data: { id: number; name: string }[];
+  }>(queryKeys.departments.list(deptParams), '/departments', {
+    params: deptParams,
+    staleTime: STALE_TIME.SEMI_STATIC,
+  });
+
   const needs = needsQuery.data ?? [];
   const heatmap = heatmapQuery.data ?? [];
 
@@ -98,7 +107,10 @@ export function SkillGapsTab() {
     );
 
   const allDepts = Array.from(
-    new Set(heatmap.flatMap((h) => h.departments.map((d) => d.department))),
+    new Set([
+      ...(departmentsQuery.data?.data ?? []).map((d) => d.name),
+      ...heatmap.flatMap((h) => h.departments.map((d) => d.department)),
+    ]),
   ).sort((a, b) => a.localeCompare(b, 'pt'));
   const departmentItems = [
     { value: 'ALL', label: 'Todos os departamentos' },
