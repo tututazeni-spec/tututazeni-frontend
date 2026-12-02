@@ -7,6 +7,7 @@
 
 import { SlantedCover } from '@/components/ui/SlantedCover';
 import { useState } from 'react';
+import { useCurrentUser } from '@/hooks/useCurrentUser';
 import { useToast } from '@/providers/ToastProvider';
 import {
   ArrowLeft,
@@ -95,6 +96,9 @@ function parseActionDescription(
   const matches = [...text.matchAll(re)];
   if (matches.length === 0) return null;
   const rows: Array<{ label: string; value: string }> = [];
+  // Texto livre escrito antes das linhas rotuladas.
+  const lead = text.slice(0, matches[0].index ?? 0).trim();
+  if (lead) rows.push({ label: 'Descrição', value: lead });
   matches.forEach((m, i) => {
     const start = (m.index ?? 0) + m[0].length;
     const end = matches[i + 1]?.index ?? text.length;
@@ -145,8 +149,8 @@ interface DetailViewProps {
 }
 
 const TABS = [
-  { id: 'actions', label: 'Acções', Icon: CheckCircle2 },
   { id: 'goals', label: 'Metas', Icon: Target },
+  { id: 'actions', label: 'Acções', Icon: CheckCircle2 },
   { id: 'checkpoints', label: 'Checkpoints', Icon: MapPin },
   { id: 'diagnosis', label: 'Diagnóstico', Icon: FileText },
 ] as const;
@@ -184,7 +188,7 @@ function DiagnosisCard({
         >
           <Icon size={24} strokeWidth={1.75} />
         </span>
-        <h3 className="min-w-0 flex-1 break-words font-display text-xl font-bold text-brand">
+        <h3 className="min-w-0 flex-1 break-words font-display text-xl font-bold text-black">
           {title}
         </h3>
         {badge}
@@ -195,17 +199,16 @@ function DiagnosisCard({
             <div key={i} className="flex items-center gap-3 px-6 py-3.5">
               <span
                 aria-hidden
-                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-brand-soft"
-                style={{ color: '#0F1F3D' }}
+                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-brand-soft text-black"
               >
                 <r.icon size={18} strokeWidth={1.75} />
               </span>
               <div className="min-w-0">
-                <div className="break-words font-body text-[15px] font-medium text-brand">
+                <div className="break-words font-body text-[15px] font-medium text-black">
                   {r.value}
                 </div>
                 {r.label && (
-                  <div className="break-words font-body text-xs text-brand-muted">
+                  <div className="break-words font-body text-xs text-black">
                     {r.label}
                   </div>
                 )}
@@ -221,8 +224,8 @@ function DiagnosisCard({
 
 export function DetailView({ planId, onBack }: DetailViewProps) {
   const notify = useToast();
+  const { data: me } = useCurrentUser();
   const [updatingAction, setUpdatingAction] = useState<number | null>(null);
-  const [updatingGoal, setUpdatingGoal] = useState<number | null>(null);
   const [activeTab, setActiveTab] = useState<
     'actions' | 'goals' | 'checkpoints' | 'diagnosis'
   >('actions');
@@ -258,27 +261,6 @@ export function DetailView({ planId, onBack }: DetailViewProps) {
       });
     } finally {
       setUpdatingAction(null);
-    }
-  };
-
-  const handleGoalProgress = async (goalId: number, progress: number) => {
-    setUpdatingGoal(goalId);
-    try {
-      await apiClient.patch('/development-plans/goals/progress', {
-        goalId,
-        progress,
-      });
-      await refetch();
-    } catch (e) {
-      reportError(e, {
-        source: 'DevelopmentPlanDetailView.handleGoalProgress',
-      });
-      notify({
-        title: e instanceof Error ? e.message : String(e),
-        intent: 'danger',
-      });
-    } finally {
-      setUpdatingGoal(null);
     }
   };
 
@@ -374,10 +356,18 @@ export function DetailView({ planId, onBack }: DetailViewProps) {
           </p>
 
           <div className="flex flex-wrap items-center gap-y-3 divide-x divide-brand-line [&>div]:!text-black">
-            <Metric icon={Calendar} iconClassName="text-black">Início: {fmtDate(plan.startDate)}</Metric>
-            <Metric icon={Calendar} iconClassName="text-black">Fim: {fmtDate(plan.endDate)}</Metric>
-            <Metric icon={ClipboardList} iconClassName="text-black">{plan._count.actions} Acções</Metric>
-            <Metric icon={Target} iconClassName="text-black">{plan._count.goals} Metas</Metric>
+            <Metric icon={Calendar} iconClassName="text-black">
+              Início: {fmtDate(plan.startDate)}
+            </Metric>
+            <Metric icon={Calendar} iconClassName="text-black">
+              Fim: {fmtDate(plan.endDate)}
+            </Metric>
+            <Metric icon={ClipboardList} iconClassName="text-black">
+              {plan._count.actions} Acções
+            </Metric>
+            <Metric icon={Target} iconClassName="text-black">
+              {plan._count.goals} Metas
+            </Metric>
           </div>
 
           <div className="border-t border-brand-line pt-4">
@@ -542,9 +532,15 @@ export function DetailView({ planId, onBack }: DetailViewProps) {
                             );
                           })()}
                         <div className="mt-3 flex flex-wrap items-center gap-2 font-body text-xs text-black">
-                          <span className="rounded-full bg-[#0F1F3D]/10 px-2.5 py-1 font-semibold">
+                          <span className="rounded-full bg-[#0F1F3D] px-2.5 py-1 font-semibold text-white">
                             {typeCfg.label}
                           </span>
+                          {action.goal && (
+                            <span className="flex items-center gap-1">
+                              <Target size={14} strokeWidth={1.75} />
+                              Meta: {action.goal.title}
+                            </span>
+                          )}
                           {action.workloadHours && (
                             <span className="flex items-center gap-1">
                               <Clock size={14} strokeWidth={1.75} />
@@ -621,70 +617,94 @@ export function DetailView({ planId, onBack }: DetailViewProps) {
             </div>
           )}
           {plan.goals?.map((goal) => (
-            <Card key={goal.id}>
+<Card key={goal.id}>
               <CardBody>
-                <div className="mb-3 flex items-start justify-between gap-4">
-                  <div>
-                    <div className="mb-0.5 font-body text-sm font-semibold text-ink">
-                      {goal.title}
-                    </div>
-                    {goal.successIndicator && (
-                      <div className="flex items-center gap-1 font-body text-xs text-ink-muted">
-                        <BarChart3 size={13} strokeWidth={1.75} />
-                        {goal.successIndicator}
-                      </div>
+                <div className="flex items-start gap-2">
+                  <span
+                    className={cn(
+                      'font-body text-base font-semibold leading-snug text-black',
+                      goal.progress >= 100 && 'line-through',
                     )}
-                    {goal.dueDate && (
-                      <div className="mt-0.5 flex items-center gap-1 font-body text-xs text-ink-faint">
-                        <Calendar size={14} strokeWidth={1.75} />
-                        {fmtDate(goal.dueDate)}
-                      </div>
-                    )}
-                  </div>
-                  <div className="flex-shrink-0 text-right">
-                    <div className="font-body text-2xl font-bold text-info-ink">
-                      {goal.progress}%
-                    </div>
-                    {goal.completedAt && (
-                      <div className="flex items-center gap-1 font-body text-xs text-success">
-                        <CheckCircle2 size={14} strokeWidth={1.75} />
-                        Concluída
-                      </div>
-                    )}
-                  </div>
+                  >
+                    {goal.title}
+                  </span>
+                  <span className="ml-auto shrink-0 rounded-full bg-[#0F1F3D] px-2.5 py-1 font-body text-xs font-semibold text-white">
+                    Meta
+                  </span>
                 </div>
-                <ProgressBar
-                  value={goal.progress}
-                  intent={
-                    goal.progress >= 100
-                      ? 'success'
-                      : goal.dueDate &&
-                          isOverdue(
-                            goal.dueDate,
-                            goal.completedAt ? 'COMPLETED' : 'ACTIVE',
-                          )
-                        ? 'danger'
-                        : 'accent'
-                  }
-                />
-                {goal.progress < 100 && (
-                  <div className="mt-3 flex gap-2">
-                    {[25, 50, 75, 100].map((v) => {
-                      const reached = goal.progress >= v;
-                      return (
-                        <Button
-                          key={v}
-                          size="sm"
-                          intent={reached ? 'ghost' : 'secondary'}
-                          disabled={reached || updatingGoal === goal.id}
-                          onClick={() => handleGoalProgress(goal.id, v)}
-                        >
-                          {v}%
-                        </Button>
-                      );
-                    })}
-                  </div>
+                {goal.description && (
+                  <p className="mt-3 font-body text-sm text-black">
+                    {goal.description}
+                  </p>
                 )}
+                <dl className="mt-3 grid grid-cols-[max-content_1fr] items-center gap-x-4 gap-y-2 border-l-2 border-[#0F1F3D]/20 pl-3 font-body text-sm">
+                  {goal.successIndicator && (
+                    <>
+                      <dt className="font-semibold text-black">
+                        Indicadores de sucesso
+                      </dt>
+                      <dd className="text-black">
+                        {goal.successIndicator
+                          .split(';')
+                          .map((s) => s.trim())
+                          .filter(Boolean)
+                          .map((s) => (
+                            <div key={s}>{s}</div>
+                          ))}
+                      </dd>
+                    </>
+                  )}
+                  {goal.dueDate && (
+                    <>
+                      <dt className="font-semibold text-black">Prazo</dt>
+                      <dd className="text-black">{fmtDate(goal.dueDate)}</dd>
+                    </>
+                  )}
+                  {(goal.actions?.length ?? 0) > 0 && (
+                    <>
+                      <dt className="font-semibold text-black">Acções</dt>
+                      <dd className="text-black">
+                        {goal.actions?.filter((a) => a.status === 'COMPLETED').length}
+                        /{goal.actions?.length}{' '}
+                        {goal.actions?.length === 1 ? 'concluída' : 'concluídas'}
+                      </dd>
+                    </>
+                  )}
+                  {goal.careerGoal && (
+                    <>
+                      <dt className="font-semibold text-black">
+                        Meta de carreira
+                      </dt>
+                      <dd className="text-black">
+                        {goal.careerGoal.title} ({goal.careerGoal.progress}%)
+                      </dd>
+                    </>
+                  )}
+                  <dt className="font-semibold text-black">Progresso</dt>
+                  <dd className="flex items-center gap-3">
+                    <div className="flex-1">
+                      <ProgressBar value={goal.progress} color="#0F1F3D" />
+                    </div>
+                    <span className="w-10 text-right font-semibold text-black">
+                      {goal.progress}%
+                    </span>
+                  </dd>
+                </dl>
+                {goal.dueDate &&
+                  goal.progress < 100 &&
+                  isOverdue(
+                    goal.dueDate,
+                    goal.completedAt ? 'COMPLETED' : 'ACTIVE',
+                  ) && (
+                    <AlertCard
+                      solid
+                      compact
+                      variant="danger"
+                      title="Meta atrasada"
+                      message={`O prazo terminou em ${fmtDate(goal.dueDate)}`}
+                      className="mt-3 w-fit max-w-full !py-1.5 shadow-none"
+                    />
+                  )}
               </CardBody>
             </Card>
           ))}
@@ -716,9 +736,7 @@ export function DetailView({ planId, onBack }: DetailViewProps) {
                 <div
                   className={cn(
                     'flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-control',
-                    cp.status === 'COMPLETED'
-                      ? 'bg-success-subtle text-success'
-                      : 'bg-info-subtle text-info',
+                    'bg-surface-sunken text-black',
                   )}
                 >
                   {cp.status === 'COMPLETED' ? (
@@ -730,16 +748,16 @@ export function DetailView({ planId, onBack }: DetailViewProps) {
                   )}
                 </div>
                 <div className="flex-1">
-                  <div className="font-body text-sm font-medium text-ink">
+                  <div className="font-body text-sm font-medium text-black">
                     {cp.title}
                   </div>
                   {cp.goal && (
-                    <div className="flex items-center gap-1 font-body text-xs text-ink-muted">
+                    <div className="flex items-center gap-1 font-body text-xs text-black">
                       <Target size={14} strokeWidth={1.75} />
                       Meta: {cp.goal.title}
                     </div>
                   )}
-                  <div className="flex items-center gap-2 font-body text-xs text-ink-faint">
+                  <div className="flex items-center gap-2 font-body text-xs text-black">
                     <span className="flex items-center gap-1">
                       <Calendar size={14} strokeWidth={1.75} />
                       {fmtDate(cp.scheduledAt)}
@@ -852,6 +870,7 @@ export function DetailView({ planId, onBack }: DetailViewProps) {
       {addModal === 'action' && (
         <AddActionModal
           planId={planId}
+          goals={plan.goals ?? []}
           onClose={() => setAddModal(null)}
           onSuccess={() => void refetch()}
         />
@@ -859,6 +878,7 @@ export function DetailView({ planId, onBack }: DetailViewProps) {
       {addModal === 'goal' && (
         <AddGoalModal
           planId={planId}
+          showCareerGoals={me?.id === plan.user?.id}
           onClose={() => setAddModal(null)}
           onSuccess={() => void refetch()}
         />

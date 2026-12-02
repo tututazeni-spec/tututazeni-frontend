@@ -7,7 +7,8 @@
 
 import { useState } from 'react';
 import { AlertCircle } from 'lucide-react';
-import { useApiMutation } from '@/hooks/useApiQuery';
+import { useApiMutation, useApiQuery } from '@/hooks/useApiQuery';
+import { STALE_TIME } from '@/lib/queryClient';
 import { apiClient } from '@/lib/apiClient';
 import { queryKeys } from '@/lib/queryKeys';
 import { Button } from '@/components/ui/Button';
@@ -66,6 +67,92 @@ const SUCCESS_INDICATORS = [
   'Apresentação ou partilha à equipa',
   'Redução de erros ou retrabalho',
 ];
+
+const ACTION_OBJECTIVES = [
+  'Desenvolver competência técnica',
+  'Desenvolver competência comportamental',
+  'Obter certificação profissional',
+  'Melhorar o desempenho na função actual',
+  'Preparar para uma nova função',
+  'Reforçar a liderança e gestão de equipas',
+  'Melhorar a comunicação e o trabalho em equipa',
+  'Dominar uma ferramenta ou tecnologia',
+  'Melhorar a gestão do tempo e das prioridades',
+  'Cumprir requisitos legais ou de conformidade',
+];
+
+const ACTION_INDICATORS = SUCCESS_INDICATORS;
+
+const ACTION_TRAININGS = [
+  'Liderança e gestão de equipas',
+  'Comunicação eficaz',
+  'Gestão de projectos',
+  'Excel avançado',
+  'Atendimento ao cliente',
+  'Gestão do tempo e produtividade',
+  'Segurança e saúde no trabalho',
+  'Inglês profissional',
+  'Análise de dados',
+  'Negociação e resolução de conflitos',
+];
+
+const PRESET_NONE = '__none__';
+const PRESET_OTHER = '__other__';
+
+interface PresetFieldProps {
+  label: string;
+  id: string;
+  options: string[];
+  /** Escolha actual: PRESET_NONE, PRESET_OTHER ou uma das opções. */
+  choice: string;
+  onChoiceChange: (v: string) => void;
+  custom: string;
+  onCustomChange: (v: string) => void;
+}
+
+/** Lista de 10 opções + "Outro" com campo de texto manual. */
+function PresetField({
+  label,
+  id,
+  options,
+  choice,
+  onChoiceChange,
+  custom,
+  onCustomChange,
+}: PresetFieldProps) {
+  const items = [
+    { value: PRESET_NONE, label: 'Não definir' },
+    ...options.map((o) => ({ value: o, label: o })),
+    { value: PRESET_OTHER, label: 'Outro (escrever manualmente)' },
+  ];
+  return (
+    <FormField label={label} htmlFor={id}>
+      <div className="space-y-2">
+        <Select
+          items={items}
+          value={choice}
+          onValueChange={onChoiceChange}
+          className="w-full"
+        />
+        {choice === PRESET_OTHER && (
+          <Input
+            id={id}
+            value={custom}
+            maxLength={200}
+            placeholder="Escrever manualmente"
+            onChange={(e) => onCustomChange(e.target.value)}
+            className="w-full"
+          />
+        )}
+      </div>
+    </FormField>
+  );
+}
+
+function presetValue(choice: string, custom: string): string {
+  if (choice === PRESET_NONE) return '';
+  return (choice === PRESET_OTHER ? custom : choice).trim();
+}
 
 /** Número inteiro não negativo a partir de texto, ou undefined se vazio. */
 function toInt(v: string): number | undefined {
@@ -149,14 +236,54 @@ function useCreate(
 
 // ── Acção ─────────────────────────────────────────────────────────────────────
 
-export function AddActionModal({ planId, onClose, onSuccess }: BaseModalProps) {
+export function AddActionModal({
+  planId,
+  goals = [],
+  onClose,
+  onSuccess,
+}: BaseModalProps & { goals?: { id: number; title: string }[] }) {
+  const [goalId, setGoalId] = useState(NO_GOAL);
+  const [courseId, setCourseId] = useState(NO_GOAL);
   const [title, setTitle] = useState('');
   const [type, setType] = useState('COURSE');
   const [description, setDescription] = useState('');
   const [dueDate, setDueDate] = useState('');
   const [hours, setHours] = useState('');
   const [mandatory, setMandatory] = useState(false);
+  const [objChoice, setObjChoice] = useState(PRESET_NONE);
+  const [objCustom, setObjCustom] = useState('');
+  const [indChoice, setIndChoice] = useState(PRESET_NONE);
+  const [indCustom, setIndCustom] = useState('');
+  const [trnChoice, setTrnChoice] = useState(PRESET_NONE);
+  const [trnCustom, setTrnCustom] = useState('');
   const [error, setError] = useState('');
+
+  const courses = useApiQuery<{ data: { id: number; title: string }[] }>(
+    ['development-plans', 'action-modal', 'courses'],
+    '/courses',
+    {
+      params: { limit: 100 },
+      staleTime: STALE_TIME.SEMI_STATIC,
+      enabled: type === 'COURSE',
+    },
+  );
+
+  // O card lê estas linhas "Etiqueta: valor" da descrição (DetailView).
+  const buildDescription = () => {
+    const parts = [
+      description.trim(),
+      ...(
+        [
+          ['Objectivo', presetValue(objChoice, objCustom)],
+          ['Indicador de sucesso', presetValue(indChoice, indCustom)],
+          ['Formação recomendada', presetValue(trnChoice, trnCustom)],
+        ] as const
+      )
+        .filter(([, v]) => v)
+        .map(([l, v]) => `${l}: ${v}`),
+    ].filter(Boolean);
+    return parts.length ? parts.join('\n') : undefined;
+  };
 
   const create = useCreate(
     planId,
@@ -164,8 +291,13 @@ export function AddActionModal({ planId, onClose, onSuccess }: BaseModalProps) {
     () => ({
       planId,
       title: title.trim(),
+      goalId: goalId === NO_GOAL ? undefined : Number(goalId),
+      courseId:
+        type === 'COURSE' && courseId !== NO_GOAL
+          ? Number(courseId)
+          : undefined,
       type,
-      description: description.trim() || undefined,
+      description: buildDescription(),
       dueDate: dueDate || undefined,
       workloadHours: toInt(hours),
       mandatory,
@@ -201,6 +333,17 @@ export function AddActionModal({ planId, onClose, onSuccess }: BaseModalProps) {
           className="w-full"
         />
       </FormField>
+      <FormField label="Meta associada" htmlFor="pi-action-goal">
+        <Select
+          items={[
+            { value: NO_GOAL, label: 'Sem meta' },
+            ...goals.map((g) => ({ value: String(g.id), label: g.title })),
+          ]}
+          value={goalId}
+          onValueChange={setGoalId}
+          className="w-full"
+        />
+      </FormField>
       <FormField label="Tipo *" htmlFor="pi-action-type">
         <Select
           items={ACTION_TYPE_ITEMS}
@@ -209,6 +352,22 @@ export function AddActionModal({ planId, onClose, onSuccess }: BaseModalProps) {
           className="w-full"
         />
       </FormField>
+      {type === 'COURSE' && (
+        <FormField label="Curso (progresso automático)" htmlFor="pi-action-course">
+          <Select
+            items={[
+              { value: NO_GOAL, label: 'Sem curso associado' },
+              ...(courses.data?.data ?? []).map((c) => ({
+                value: String(c.id),
+                label: c.title,
+              })),
+            ]}
+            value={courseId}
+            onValueChange={setCourseId}
+            className="w-full"
+          />
+        </FormField>
+      )}
       <div className="grid grid-cols-2 gap-3">
         <FormField label="Prazo" htmlFor="pi-action-due">
           <Input
@@ -230,6 +389,33 @@ export function AddActionModal({ planId, onClose, onSuccess }: BaseModalProps) {
           />
         </FormField>
       </div>
+      <PresetField
+        label="Objectivo"
+        id="pi-action-objective"
+        options={ACTION_OBJECTIVES}
+        choice={objChoice}
+        onChoiceChange={setObjChoice}
+        custom={objCustom}
+        onCustomChange={setObjCustom}
+      />
+      <PresetField
+        label="Indicador de sucesso"
+        id="pi-action-indicator"
+        options={ACTION_INDICATORS}
+        choice={indChoice}
+        onChoiceChange={setIndChoice}
+        custom={indCustom}
+        onCustomChange={setIndCustom}
+      />
+      <PresetField
+        label="Formação recomendada"
+        id="pi-action-training"
+        options={ACTION_TRAININGS}
+        choice={trnChoice}
+        onChoiceChange={setTrnChoice}
+        custom={trnCustom}
+        onCustomChange={setTrnCustom}
+      />
       <FormField label="Descrição" htmlFor="pi-action-desc">
         <Textarea
           id="pi-action-desc"
@@ -252,7 +438,19 @@ export function AddActionModal({ planId, onClose, onSuccess }: BaseModalProps) {
 
 // ── Meta ──────────────────────────────────────────────────────────────────────
 
-export function AddGoalModal({ planId, onClose, onSuccess }: BaseModalProps) {
+export function AddGoalModal({
+  planId,
+  showCareerGoals = false,
+  onClose,
+  onSuccess,
+}: BaseModalProps & { showCareerGoals?: boolean }) {
+  const [careerGoalId, setCareerGoalId] = useState(NO_GOAL);
+  const careerPlan = useApiQuery<{
+    goals?: { id: number; title: string }[];
+  } | null>(['development-plans', 'goal-modal', 'career-plan'], '/career/me/plan', {
+    staleTime: STALE_TIME.DYNAMIC,
+    enabled: showCareerGoals,
+  });
   const [goalType, setGoalType] = useState(GOAL_TYPES[0]);
   const [customTitle, setCustomTitle] = useState('');
   const [description, setDescription] = useState('');
@@ -261,8 +459,7 @@ export function AddGoalModal({ planId, onClose, onSuccess }: BaseModalProps) {
   const [dueDate, setDueDate] = useState('');
   const [error, setError] = useState('');
 
-  const title =
-    goalType === GOAL_TYPE_OTHER ? customTitle.trim() : goalType;
+  const title = goalType === GOAL_TYPE_OTHER ? customTitle.trim() : goalType;
 
   const toggleIndicator = (value: string) =>
     setIndicators((prev) =>
@@ -281,6 +478,7 @@ export function AddGoalModal({ planId, onClose, onSuccess }: BaseModalProps) {
     () => ({
       planId,
       title,
+      careerGoalId: careerGoalId === NO_GOAL ? undefined : Number(careerGoalId),
       description: description.trim() || undefined,
       successIndicator: indicators.length ? indicators.join('; ') : undefined,
       dueDate: dueDate || undefined,
@@ -373,6 +571,25 @@ export function AddGoalModal({ planId, onClose, onSuccess }: BaseModalProps) {
           </div>
         </div>
       </FormField>
+      {showCareerGoals && (
+        <FormField
+          label="Meta de carreira (progresso automático)"
+          htmlFor="pi-goal-career"
+        >
+          <Select
+            items={[
+              { value: NO_GOAL, label: 'Sem meta de carreira' },
+              ...(careerPlan.data?.goals ?? []).map((g) => ({
+                value: String(g.id),
+                label: g.title,
+              })),
+            ]}
+            value={careerGoalId}
+            onValueChange={setCareerGoalId}
+            className="w-full"
+          />
+        </FormField>
+      )}
       <FormField label="Prazo" htmlFor="pi-goal-due">
         <Input
           id="pi-goal-due"
