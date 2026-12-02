@@ -19,7 +19,6 @@ import {
   Clock,
   FileText,
   MapPin,
-  MessageCircle,
   Paperclip,
   Plus,
   Layers,
@@ -61,6 +60,7 @@ import { planPalette } from './PlanCard';
 import {
   AddActionModal,
   AddCheckpointModal,
+  CompleteCheckpointModal,
   AddGoalModal,
 } from './PlanItemModals';
 import { Metric } from '@/components/events/EventListCard';
@@ -229,6 +229,10 @@ export function DetailView({ planId, onBack }: DetailViewProps) {
   const [activeTab, setActiveTab] = useState<
     'actions' | 'goals' | 'checkpoints' | 'diagnosis'
   >('actions');
+  const [completeCp, setCompleteCp] = useState<{
+    id: number;
+    title: string;
+  } | null>(null);
   const [addModal, setAddModal] = useState<
     'action' | 'goal' | 'checkpoint' | null
   >(null);
@@ -718,67 +722,104 @@ export function DetailView({ planId, onBack }: DetailViewProps) {
               </Button>
             </div>
           )}
-          {plan.checkpoints?.map((cp) => (
-            <Card
-              key={cp.id}
-              className={
-                cp.status === 'COMPLETED' ? 'border-success' : undefined
-              }
-            >
-              <CardBody className="flex items-center gap-4">
-                <div
-                  className={cn(
-                    'flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-control',
-                    'bg-surface-sunken text-black',
-                  )}
-                >
-                  {cp.status === 'COMPLETED' ? (
-                    <CheckCircle2 size={20} strokeWidth={1.75} />
-                  ) : cp.type === 'STRUCTURED' ? (
-                    <FileText size={20} strokeWidth={1.75} />
-                  ) : (
-                    <MessageCircle size={20} strokeWidth={1.75} />
-                  )}
-                </div>
-                <div className="flex-1">
-                  <div className="font-body text-sm font-medium text-black">
-                    {cp.title}
-                  </div>
-                  {cp.goal && (
-                    <div className="flex items-center gap-1 font-body text-xs text-black">
-                      <Target size={14} strokeWidth={1.75} />
-                      Meta: {cp.goal.title}
-                    </div>
-                  )}
-                  <div className="flex items-center gap-2 font-body text-xs text-black">
-                    <span className="flex items-center gap-1">
-                      <Calendar size={14} strokeWidth={1.75} />
-                      {fmtDate(cp.scheduledAt)}
+          {plan.checkpoints?.map((cp) => {
+            const done = cp.status === 'COMPLETED';
+            const overdueCp = !done && isOverdue(cp.scheduledAt, 'ACTIVE');
+            return (
+              <Card key={cp.id}>
+                <CardBody>
+                  <div className="flex items-start gap-2">
+                    <span
+                      className={cn(
+                        'font-body text-base font-semibold leading-snug text-black',
+                        done && 'line-through',
+                      )}
+                    >
+                      {cp.title}
                     </span>
-                    {cp.selfScore && (
-                      <span className="flex items-center gap-1">
-                        <Star size={14} strokeWidth={1.75} />
-                        {cp.selfScore}/5
-                      </span>
+                    <span className="ml-auto shrink-0 rounded-full bg-[#0F1F3D] px-2.5 py-1 font-body text-xs font-semibold text-white">
+                      Checkpoint
+                    </span>
+                    {!done && (
+                      <Button
+                        size="sm"
+                        intent="success"
+                        className="shrink-0"
+                        onClick={() =>
+                          setCompleteCp({ id: cp.id, title: cp.title })
+                        }
+                      >
+                        Registar realização
+                      </Button>
                     )}
                   </div>
-                </div>
-                <StatusBadge
-                  value={cp.status === 'COMPLETED' ? 'COMPLETED' : 'PENDING'}
-                  map={{
-                    COMPLETED: {
-                      label: 'Concluído',
-                      cls: 'bg-success-subtle text-success-ink',
-                    },
-                    PENDING: {
-                      label: 'Pendente',
-                      cls: 'bg-surface-sunken text-ink-muted',
-                    },
-                  }}
-                />
-              </CardBody>
-            </Card>
-          ))}
+                  {cp.description && (
+                    <p className="mt-3 font-body text-sm text-black">
+                      {cp.description}
+                    </p>
+                  )}
+                  <dl className="mt-3 grid grid-cols-[max-content_1fr] items-center gap-x-4 gap-y-2 border-l-2 border-[#0F1F3D]/20 pl-3 font-body text-sm">
+                    {cp.goal && (
+                      <>
+                        <dt className="font-semibold text-black">Meta</dt>
+                        <dd className="text-black">{cp.goal.title}</dd>
+                      </>
+                    )}
+                    <dt className="font-semibold text-black">Data</dt>
+                    <dd className="text-black">{fmtDate(cp.scheduledAt)}</dd>
+                    {cp.completedAt && (
+                      <>
+                        <dt className="font-semibold text-black">Realizado em</dt>
+                        <dd className="text-black">{fmtDate(cp.completedAt)}</dd>
+                      </>
+                    )}
+                    {cp.selfScore && (
+                      <>
+                        <dt className="font-semibold text-black">
+                          Autoavaliação
+                        </dt>
+                        <dd className="text-black">{cp.selfScore}/5</dd>
+                      </>
+                    )}
+                    {cp.notes && (
+                      <>
+                        <dt className="font-semibold text-black">Notas</dt>
+                        <dd className="whitespace-pre-line text-black">
+                          {cp.notes}
+                        </dd>
+                      </>
+                    )}
+                    <dt className="font-semibold text-black">Estado</dt>
+                    <dd>
+                      <StatusBadge
+                        value={done ? 'COMPLETED' : 'PENDING'}
+                        map={{
+                          COMPLETED: {
+                            label: 'Concluído',
+                            cls: 'bg-[#12A150] text-white',
+                          },
+                          PENDING: {
+                            label: 'Pendente',
+                            cls: 'bg-[#EA6A12] text-white',
+                          },
+                        }}
+                      />
+                    </dd>
+                  </dl>
+                  {overdueCp && (
+                    <AlertCard
+                      solid
+                      compact
+                      variant="danger"
+                      title="Checkpoint atrasado"
+                      message={`A data era ${fmtDate(cp.scheduledAt)}`}
+                      className="mt-3 w-fit max-w-full !py-1.5 shadow-none"
+                    />
+                  )}
+                </CardBody>
+              </Card>
+            );
+          })}
           {(!plan.checkpoints || plan.checkpoints.length === 0) && (
             <EmptyState variant="inline" title="Sem checkpoints agendados" />
           )}
@@ -876,6 +917,15 @@ export function DetailView({ planId, onBack }: DetailViewProps) {
           onSuccess={() => void refetch()}
         />
       )}
+      {completeCp && (
+        <CompleteCheckpointModal
+          planId={plan.id}
+          checkpoint={completeCp}
+          onClose={() => setCompleteCp(null)}
+          onSuccess={() => void refetch()}
+        />
+      )}
+
       {addModal === 'checkpoint' && (
         <AddCheckpointModal
           planId={planId}

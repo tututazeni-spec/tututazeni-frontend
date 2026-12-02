@@ -184,11 +184,13 @@ export interface Checkpoint {
   goalId?: number | null;
   goal?: { id: number; title: string } | null;
   title: string;
+  description?: string | null;
   type: string;
   status: string;
   scheduledAt: string;
   completedAt: string | null;
   selfScore: number | null;
+  notes?: string | null;
 }
 
 export interface MyStats {
