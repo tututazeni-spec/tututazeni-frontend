@@ -10,8 +10,8 @@
 import { useApiQuery } from '@/hooks/useApiQuery';
 import { queryKeys } from '@/lib/queryKeys';
 import { STALE_TIME } from '@/lib/queryClient';
-import { Badge } from '@/components/ui/Badge';
 import { Card, CardBody } from '@/components/ui/Card';
+import type { ReactNode } from 'react';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { QueryError } from '@/components/ui/QueryError';
 import {
@@ -23,6 +23,77 @@ import {
   TYPE_CFG,
 } from './constants';
 import type { LiveClassesSettings } from './types';
+
+// Tudo em azul-marinho, sem cores de realce; só o cabeçalho de cada cartão é branco.
+const INK = 'text-[#0F1F3D]';
+
+const NOTIFY_LABEL: Record<string, string> = {
+  onEnroll: 'Ao inscrever',
+  reminder24h: 'Lembrete 24 h antes',
+  reminder1h: 'Lembrete 1 h antes',
+  onStart: 'Ao iniciar',
+  onReschedule: 'Ao reagendar',
+  onCancel: 'Ao cancelar',
+  onRecordingAvailable: 'Gravação disponível',
+};
+
+const CHANNEL_LABEL: Record<string, string> = {
+  INNOVA: 'INNOVA',
+  EMAIL: 'E-mail',
+  PUSH: 'Notificação push',
+  SMS: 'SMS',
+  WHATSAPP: 'WhatsApp',
+};
+
+const ROLE_LABEL: Record<string, string> = {
+  ADMIN: 'Administrador',
+  RH: 'Recursos Humanos',
+  LIDER: 'Líder',
+  INSTRUCTOR: 'Formador',
+};
+
+function Section({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <Card className="overflow-hidden">
+      <div className="border-b border-border bg-brand-dark px-4 py-3 text-xs font-medium uppercase tracking-wide text-white">
+        {title}
+      </div>
+      <CardBody>{children}</CardBody>
+    </Card>
+  );
+}
+
+function Chips({ items }: { items: string[] }) {
+  return (
+    <div className="flex flex-wrap gap-2">
+      {items.map((t) => (
+        <span
+          key={t}
+          className={`rounded-full border border-[#0F1F3D]/30 px-3 py-1 font-body text-xs font-medium ${INK}`}
+        >
+          {t}
+        </span>
+      ))}
+    </div>
+  );
+}
+
+function Rule({ label, value }: { label: string; value: string }) {
+  return (
+    <div className="flex items-center justify-between gap-4 py-2.5">
+      <span className={`font-body text-sm ${INK}`}>{label}</span>
+      <span className={`font-body text-sm font-bold ${INK}`}>{value}</span>
+    </div>
+  );
+}
+
+function Note({ children }: { children: ReactNode }) {
+  return (
+    <p className={`mt-3 border-t border-border pt-3 font-body text-xs ${INK}`}>
+      {children}
+    </p>
+  );
+}
 
 export function SettingsView() {
   const { data, isLoading, error, refetch } = useApiQuery<LiveClassesSettings>(
@@ -44,214 +115,111 @@ export function SettingsView() {
     return <QueryError error={error} onRetry={refetch} />;
   }
 
+  const yn = (v: boolean) => (v ? 'Sim' : 'Não');
   return (
     <div className="space-y-4">
-      <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-        <Card className="overflow-hidden">
-          <div className="px-4 py-3 border-b border-border bg-brand-dark text-xs font-medium text-white uppercase tracking-wide">
-            Tipos de aula
-          </div>
-          <CardBody>
-            <div className="flex flex-wrap gap-2">
-              {data.types.map((t) => (
-                <Badge key={t} intent="neutral" className={TYPE_CFG[t]?.cls}>
-                  {TYPE_CFG[t]?.label ?? t}
-                </Badge>
-              ))}
-            </div>
-          </CardBody>
-        </Card>
-        <Card className="overflow-hidden">
-          <div className="px-4 py-3 border-b border-border bg-brand-dark text-xs font-medium text-white uppercase tracking-wide">
-            Modalidades
-          </div>
-          <CardBody>
-            <div className="flex flex-wrap gap-2">
-              {data.modalities.map((m) => (
-                <Badge key={m} intent="neutral">
-                  {MODALITY_CFG[m]?.label ?? m}
-                </Badge>
-              ))}
-            </div>
-          </CardBody>
-        </Card>
-        <Card className="overflow-hidden">
-          <div className="px-4 py-3 border-b border-border bg-brand-dark text-xs font-medium text-white uppercase tracking-wide">
-            Estados
-          </div>
-          <CardBody>
-            <div className="flex flex-wrap gap-2">
-              {data.statuses.map((s) => (
-                <Badge key={s} intent="neutral" className={STATUS_CFG[s]?.cls}>
-                  {STATUS_CFG[s]?.label ?? s}
-                </Badge>
-              ))}
-            </div>
-          </CardBody>
-        </Card>
-        <Card className="overflow-hidden">
-          <div className="px-4 py-3 border-b border-border bg-brand-dark text-xs font-medium text-white uppercase tracking-wide">
-            Recorrência
-          </div>
-          <CardBody>
-            <div className="flex flex-wrap gap-2">
-              {data.recurrences.map((r) => (
-                <Badge key={r} intent="neutral">
-                  {RECURRENCE_CFG[r]?.label ?? r}
-                </Badge>
-              ))}
-            </div>
-          </CardBody>
-        </Card>
-        <Card className="overflow-hidden">
-          <div className="px-4 py-3 border-b border-border bg-brand-dark text-xs font-medium text-white uppercase tracking-wide">
-            Inscrição
-          </div>
-          <CardBody>
-            <div className="flex flex-wrap gap-2">
-              {data.enrollmentModes.map((m) => (
-                <Badge key={m} intent="neutral">
-                  {ENROLLMENT_MODE_CFG[m]?.label ?? m}
-                </Badge>
-              ))}
-            </div>
-          </CardBody>
-        </Card>
-        <Card className="overflow-hidden">
-          <div className="px-4 py-3 border-b border-border bg-brand-dark text-xs font-medium text-white uppercase tracking-wide">
-            Estados de presença
-          </div>
-          <CardBody>
-            <div className="flex flex-wrap gap-2">
-              {data.attendanceStatuses.map((s) => (
-                <Badge
-                  key={s}
-                  intent="neutral"
-                  className={LIVE_ATTENDANCE_STATUS_CFG[s]?.cls}
-                >
-                  {LIVE_ATTENDANCE_STATUS_CFG[s]?.label ?? s}
-                </Badge>
-              ))}
-            </div>
-          </CardBody>
-        </Card>
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
+        <Section title="Tipos de aula">
+          <Chips items={data.types.map((t) => TYPE_CFG[t]?.label ?? t)} />
+        </Section>
+        <Section title="Modalidades">
+          <Chips
+            items={data.modalities.map((m) => MODALITY_CFG[m]?.label ?? m)}
+          />
+        </Section>
+        <Section title="Estados">
+          <Chips items={data.statuses.map((s) => STATUS_CFG[s]?.label ?? s)} />
+        </Section>
+        <Section title="Recorrência">
+          <Chips
+            items={data.recurrences.map((r) => RECURRENCE_CFG[r]?.label ?? r)}
+          />
+        </Section>
+        <Section title="Inscrição">
+          <Chips
+            items={data.enrollmentModes.map(
+              (m) => ENROLLMENT_MODE_CFG[m]?.label ?? m,
+            )}
+          />
+        </Section>
+        <Section title="Estados de presença">
+          <Chips
+            items={data.attendanceStatuses.map(
+              (s) => LIVE_ATTENDANCE_STATUS_CFG[s]?.label ?? s,
+            )}
+          />
+        </Section>
       </div>
 
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-        <Card className="overflow-hidden">
-          <div className="px-4 py-3 border-b border-border bg-brand-dark text-xs font-medium text-white uppercase tracking-wide">
-            Regras de presença (por omissão)
+        <Section title="Regras de presença (por omissão)">
+          <div className="divide-y divide-border">
+            <Rule
+              label="Percentagem mínima de presença"
+              value={`${data.attendanceDefaults.minAttendancePercent}%`}
+            />
+            <Rule
+              label="Tolerância de atraso"
+              value={`${data.attendanceDefaults.lateToleranceMinutes} min`}
+            />
           </div>
-          <CardBody>
-            <div className="space-y-2 font-body text-sm text-ink-muted">
-              <div className="flex justify-between">
-                <span>Percentagem mínima de presença</span>
-                <span className="font-medium text-ink">
-                  {data.attendanceDefaults.minAttendancePercent}%
-                </span>
-              </div>
-              <div className="flex justify-between">
-                <span>Tolerância de atraso</span>
-                <span className="font-medium text-ink">
-                  {data.attendanceDefaults.lateToleranceMinutes} min
-                </span>
-              </div>
-            </div>
-            <p className="mt-2 font-body text-xs text-ink-faint">
-              Valores aplicados a novas aulas — ajustáveis por aula na Etapa 6
-              do assistente.
-            </p>
-          </CardBody>
-        </Card>
-        <Card className="overflow-hidden">
-          <div className="px-4 py-3 border-b border-border bg-brand-dark text-xs font-medium text-white uppercase tracking-wide">
-            Política de gravação (por omissão)
+          <Note>
+            Valores aplicados a novas aulas — ajustáveis por aula na Etapa 6 do
+            assistente.
+          </Note>
+        </Section>
+        <Section title="Política de gravação (por omissão)">
+          <div className="divide-y divide-border">
+            <Rule
+              label="Gravar sessão"
+              value={yn(data.recordingDefaults.recordSession)}
+            />
+            <Rule
+              label="Permitir descarregamento"
+              value={yn(data.recordingDefaults.allowRecordingDownload)}
+            />
           </div>
-          <CardBody>
-            <div className="space-y-2 font-body text-sm text-ink-muted">
-              <div className="flex justify-between">
-                <span>Gravar sessão</span>
-                <Badge
-                  intent={
-                    data.recordingDefaults.recordSession ? 'success' : 'neutral'
-                  }
-                >
-                  {data.recordingDefaults.recordSession ? 'Sim' : 'Não'}
-                </Badge>
-              </div>
-              <div className="flex justify-between">
-                <span>Permitir descarregamento</span>
-                <Badge
-                  intent={
-                    data.recordingDefaults.allowRecordingDownload
-                      ? 'success'
-                      : 'neutral'
-                  }
-                >
-                  {data.recordingDefaults.allowRecordingDownload
-                    ? 'Sim'
-                    : 'Não'}
-                </Badge>
-              </div>
-            </div>
-            <p className="mt-2 font-body text-xs text-ink-faint">
-              Gravações vão para Object Storage / CDN — nunca para o servidor da
-              aplicação (ver docs/aulas-ao-vivo.md).
-            </p>
-          </CardBody>
-        </Card>
+          <Note>
+            As gravações vão para o armazenamento de objetos / CDN — nunca para
+            o servidor da aplicação (ver docs/aulas-ao-vivo.md).
+          </Note>
+        </Section>
       </div>
 
-      <Card className="overflow-hidden">
-        <div className="px-4 py-3 border-b border-border bg-brand-dark text-xs font-medium text-white uppercase tracking-wide">
-          Notificações
+      <Section title="Notificações">
+        <p className={`mb-3 font-body text-xs ${INK}`}>
+          Eventos configuráveis por aula (Etapa 9) e canais disponíveis conforme
+          as integrações ativas.
+        </p>
+        <p className={`mb-1.5 font-body text-xs font-bold ${INK}`}>Eventos</p>
+        <div className="mb-4">
+          <Chips
+            items={data.notifySettingsKeys.map((k) => NOTIFY_LABEL[k] ?? k)}
+          />
         </div>
-        <CardBody>
-          <p className="mb-2 font-body text-xs text-ink-faint">
-            Eventos configuráveis por aula (Etapa 9) e canais disponíveis
-            conforme as integrações activas.
-          </p>
-          <div className="mb-2 flex flex-wrap gap-2">
-            {data.notifySettingsKeys.map((k) => (
-              <Badge key={k} intent="info">
-                {k}
-              </Badge>
-            ))}
-          </div>
-          <div className="flex flex-wrap gap-2">
-            {data.notificationChannels.map((c) => (
-              <Badge key={c} intent="neutral">
-                {c}
-              </Badge>
-            ))}
-          </div>
-        </CardBody>
-      </Card>
+        <p className={`mb-1.5 font-body text-xs font-bold ${INK}`}>Canais</p>
+        <Chips
+          items={data.notificationChannels.map((c) => CHANNEL_LABEL[c] ?? c)}
+        />
+      </Section>
 
-      <Card className="overflow-hidden">
-        <div className="px-4 py-3 border-b border-border bg-brand-dark text-xs font-medium text-white uppercase tracking-wide">
-          Permissões
+      <Section title="Permissões">
+        <div className="divide-y divide-border">
+          {data.permissions.map((p) => (
+            <div
+              key={p.action}
+              className="grid grid-cols-1 gap-1 py-3 md:grid-cols-[2fr_3fr] md:gap-4"
+            >
+              <span className={`font-body text-sm font-medium ${INK}`}>
+                {p.action}
+              </span>
+              <span className={`font-body text-sm ${INK}`}>
+                {p.roles.map((r) => ROLE_LABEL[r] ?? r).join(' · ')}
+              </span>
+            </div>
+          ))}
         </div>
-        <CardBody>
-          <div className="space-y-2">
-            {data.permissions.map((p) => (
-              <div
-                key={p.action}
-                className="flex flex-wrap items-center justify-between gap-2 rounded-control bg-surface-sunken px-3 py-2"
-              >
-                <span className="font-body text-sm text-ink">{p.action}</span>
-                <div className="flex flex-wrap gap-1.5">
-                  {p.roles.map((r) => (
-                    <Badge key={r} intent="neutral">
-                      {r}
-                    </Badge>
-                  ))}
-                </div>
-              </div>
-            ))}
-          </div>
-        </CardBody>
-      </Card>
+      </Section>
     </div>
   );
 }

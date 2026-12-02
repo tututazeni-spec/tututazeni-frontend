@@ -296,7 +296,7 @@ export function LiveClassesView({
           </div>
         ) : (
           <>
-            <div className="grid grid-cols-[repeat(auto-fill,minmax(300px,1fr))] gap-3.5">
+            <div className="grid auto-rows-fr grid-cols-1 gap-4 lg:grid-cols-2">
               {filtered.map((lc) => (
                 <ClassCard
                   key={lc.id}

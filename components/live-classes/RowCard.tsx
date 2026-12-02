@@ -22,7 +22,8 @@ export const ROW_BTN_ICON =
   'inline-flex h-8 w-8 items-center justify-center rounded-full border border-[#0F1F3D]/30 bg-white/70 text-[#0F1F3D] hover:bg-white disabled:opacity-50';
 
 export interface RowCardInfo {
-  icon: LucideIcon;
+  /** Sem ícone, só o texto. */
+  icon?: LucideIcon;
   value: string;
   label: string;
 }
@@ -127,11 +128,13 @@ export function RowCard({
                 key={info.label + i}
                 className={`flex min-w-[6rem] flex-auto items-center justify-center gap-2 px-2 ${i > 0 ? 'sm:border-l-2 sm:border-[#2F7BEA]/40' : ''}`}
               >
-                <info.icon
-                  size={16}
-                  strokeWidth={1.75}
-                  className={`shrink-0 ${ink}`}
-                />
+                {info.icon && (
+                  <info.icon
+                    size={16}
+                    strokeWidth={1.75}
+                    className={`shrink-0 ${ink}`}
+                  />
+                )}
                 <div className="min-w-0">
                   <div
                     className={`break-words text-xs font-bold leading-tight ${ink}`}
