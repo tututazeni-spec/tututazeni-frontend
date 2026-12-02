@@ -12,9 +12,9 @@ import type { StatusBadgeMap } from '@/lib/statusBadge';
 import type { Tier } from './types';
 
 export const TIER_CFG: StatusBadgeMap<Tier> = {
-  HIGH: { label: 'HiPo', cls: 'bg-success-subtle text-success-ink' },
-  MEDIUM: { label: 'Médio', cls: 'bg-warning-subtle text-warning-ink' },
-  DEVELOPING: { label: 'Dev.', cls: 'bg-surface-sunken text-ink-muted' },
+  HIGH: { label: 'Alto Potencial', cls: 'bg-success text-white' },
+  MEDIUM: { label: 'Médio', cls: 'bg-warning text-white' },
+  DEVELOPING: { label: 'Em Desenvolvimento', cls: 'bg-danger text-white' },
 };
 
 export const TIER_LABEL: Record<Tier, string> = {

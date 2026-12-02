@@ -11,13 +11,15 @@
 
 'use client';
 
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
+import { Briefcase, Building2 } from 'lucide-react';
 import { useApiQuery } from '@/hooks/useApiQuery';
 import { queryKeys } from '@/lib/queryKeys';
 import { STALE_TIME } from '@/lib/queryClient';
 import { Avatar } from '@/components/ui/Avatar';
 import { Card } from '@/components/ui/Card';
-import { Input } from '@/components/ui/Input';
+import { SearchInput } from '@/components/ui/SearchInput';
+import { Select } from '@/components/ui/Select';
 import { ProgressBar } from '@/components/ui/ProgressBar';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { StatusBadge } from '@/components/ui/StatusBadge';
@@ -42,15 +44,21 @@ const TIER_ALERT_DOT: Record<Tier, string> = {
 
 const MAX_LISTED_WITHOUT_SEARCH = 10;
 
-function scoreIntent(score: number): string {
-  if (score >= 4) return 'text-success-ink';
-  if (score >= 2.5) return 'text-warning-ink';
-  return 'text-ink-faint';
+function buildItems(names: (string | undefined)[], allLabel: string) {
+  const unique = Array.from(new Set(names.filter((n): n is string => !!n))).sort(
+    (a, b) => a.localeCompare(b, 'pt'),
+  );
+  return [
+    { value: 'ALL', label: allLabel },
+    ...unique.map((n) => ({ value: n, label: n })),
+  ];
 }
 
 export function PoolTab() {
   const [search, setSearch] = useState('');
   const [tier, setTier] = useState<string>('');
+  const [department, setDepartment] = useState('ALL');
+  const [area, setArea] = useState('ALL');
 
   const poolParams = { limit: 100, ...(tier ? { tier } : {}) };
   const poolQuery = useApiQuery<{ data: TalentUser[]; meta: PoolMeta }>(
@@ -70,11 +78,26 @@ export function PoolTab() {
   // Sem pesquisa só os primeiros 10 colaboradores; os restantes aparecem
   // apenas quando pesquisados.
   const term = search.trim().toLowerCase();
-  const all = data?.data ?? [];
-  const filtered = term
-    ? all.filter((u) => u.user.fullName.toLowerCase().includes(term))
-    : all.slice(0, MAX_LISTED_WITHOUT_SEARCH);
-  const hiddenCount = term ? 0 : all.length - filtered.length;
+  const all = useMemo(() => data?.data ?? [], [data]);
+
+  const departmentItems = useMemo(
+    () => buildItems(all.map((u) => u.user.department?.name), 'Todos os departamentos'),
+    [all],
+  );
+  const areaItems = useMemo(
+    () => buildItems(all.map((u) => u.user.position?.name), 'Todas as áreas'),
+    [all],
+  );
+
+  const hasFilters = !!term || department !== 'ALL' || area !== 'ALL';
+  const matches = all.filter(
+    (u) =>
+      (!term || u.user.fullName.toLowerCase().includes(term)) &&
+      (department === 'ALL' || u.user.department?.name === department) &&
+      (area === 'ALL' || u.user.position?.name === area),
+  );
+  const filtered = hasFilters ? matches : matches.slice(0, MAX_LISTED_WITHOUT_SEARCH);
+  const hiddenCount = hasFilters ? 0 : matches.length - filtered.length;
 
   if (poolQuery.isLoading || matrixQuery.isLoading)
     return (
@@ -115,24 +138,38 @@ export function PoolTab() {
       <div className="grid grid-cols-1 gap-6 xl:grid-cols-3">
         {/* Table */}
         <Card className="xl:col-span-2">
-          <div className="flex items-center gap-3 border-b border-border p-4">
-            <div className="relative flex-1">
-              <Input
-                variant="underline"
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
-                placeholder="Pesquisar colaborador..."
-                showIcon={false}
-                className="w-full"
-              />
-            </div>
+          <div className="grid grid-cols-1 gap-x-6 gap-y-4 border-b border-border p-4 sm:grid-cols-3">
+            <SearchInput
+              variant="underline"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              placeholder="Pesquisar colaborador..."
+              aria-label="Pesquisar colaborador"
+              className="[&_input]:text-black [&_input]:placeholder:text-black [&_svg]:text-black"
+            />
+            <Select
+              variant="underline"
+              icon={Building2}
+              items={departmentItems}
+              value={department}
+              className="text-black [&_svg]:text-black"
+              onValueChange={setDepartment}
+            />
+            <Select
+              variant="underline"
+              icon={Briefcase}
+              items={areaItems}
+              value={area}
+              className="text-black [&_svg]:text-black"
+              onValueChange={setArea}
+            />
           </div>
 
           <div className="max-h-[520px] divide-y divide-border overflow-y-auto">
             {filtered.map((t) => (
               <div
                 key={t.user.id}
-                className="flex items-center gap-3 px-4 py-3 transition-colors hover:bg-surface-sunken"
+                className="flex items-center gap-3 px-4 py-3 cursor-pointer"
               >
                 <Avatar
                   name={t.user.fullName}
@@ -140,19 +177,24 @@ export function PoolTab() {
                   size="sm"
                 />
                 <div className="min-w-0 flex-1">
-                  <p className="truncate font-body text-sm font-medium text-ink">
+                  <p className="truncate font-body text-sm font-semibold text-black">
                     {t.user.fullName}
                   </p>
-                  <p className="truncate font-body text-xs text-ink-faint">
-                    {t.user.position?.name} · {t.user.department?.name}
+                  <p className="truncate font-body text-xs">
+                    <span className="text-black">{t.user.position?.name}</span>
+                    <span className="text-black"> · </span>
+                    <span className="font-medium text-black">
+                      {t.user.department?.name}
+                    </span>
                   </p>
                   {t.activePlan && (
                     <div className="mt-1 flex items-center gap-2">
                       <ProgressBar
                         value={t.activePlan.overallProgress}
                         className="h-1"
+                        color="#0F1F3D"
                       />
-                      <span className="shrink-0 font-body text-micro text-ink-faint">
+                      <span className="shrink-0 font-body text-micro text-black">
                         {t.activePlan.overallProgress}%
                       </span>
                     </div>
@@ -160,7 +202,7 @@ export function PoolTab() {
                 </div>
                 <div className="shrink-0 text-right">
                   <span
-                    className={`font-display text-sm font-bold ${scoreIntent(t.scores.talent)}`}
+                    className="font-display text-sm font-bold text-black"
                   >
                     {t.scores.talent.toFixed(1)}
                   </span>
@@ -170,9 +212,14 @@ export function PoolTab() {
                 </div>
               </div>
             ))}
+            {hasFilters && matches.length === 0 && (
+              <p className="px-4 py-6 text-center font-body text-xs text-ink-faint">
+                Nenhum colaborador encontrado com estes filtros
+              </p>
+            )}
             {hiddenCount > 0 && (
               <p className="px-4 py-3 text-center font-body text-xs text-ink-faint">
-                + {hiddenCount} colaboradores — usa a pesquisa para os encontrar
+                + {hiddenCount} colaboradores — usa a pesquisa ou os filtros para os encontrar
               </p>
             )}
           </div>
