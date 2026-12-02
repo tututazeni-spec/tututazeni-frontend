@@ -44,6 +44,33 @@ import type {
   EnrollmentStatus,
 } from './types';
 import { formatDateNumeric } from '@/lib/format';
+import type { StatusBadgeMap } from '@/lib/statusBadge';
+
+// No cartão cada estado tem a sua própria cor, totalmente preenchida e com
+// letras brancas (os mapas de `./shared` ficam para as restantes vistas).
+const W = 'text-white';
+const SOLID_STATUS_MAP: StatusBadgeMap<CourseStatus> = {
+  DRAFT: { label: 'Rascunho', cls: `bg-[#64748B] ${W}` },
+  PUBLISHED: { label: 'Publicado', cls: `bg-[#16A34A] ${W}` },
+  PAUSED: { label: 'Em pausa', cls: `bg-[#D97706] ${W}` },
+  ARCHIVED: { label: 'Arquivado', cls: `bg-[#374151] ${W}` },
+};
+const SOLID_LEVEL_MAP: StatusBadgeMap<CourseLevel> = {
+  BEGINNER: { label: 'Iniciante', cls: `bg-[#0891B2] ${W}` },
+  INTERMEDIATE: { label: 'Intermédio', cls: `bg-[#7C3AED] ${W}` },
+  ADVANCED: { label: 'Avançado', cls: `bg-[#DC2626] ${W}` },
+};
+const SOLID_ENROLLMENT_MAP: StatusBadgeMap<EnrollmentStatus> = {
+  PENDING_APPROVAL: {
+    label: 'Pendente de aprovação',
+    cls: `bg-[#D97706] ${W}`,
+  },
+  NOT_STARTED: { label: 'Não iniciado', cls: `bg-[#64748B] ${W}` },
+  IN_PROGRESS: { label: 'Em progresso', cls: `bg-[#2563EB] ${W}` },
+  COMPLETED: { label: 'Concluído', cls: `bg-[#16A34A] ${W}` },
+  CANCELLED: { label: 'Cancelado', cls: `bg-[#374151] ${W}` },
+  EXPIRED: { label: 'Expirado', cls: `bg-[#DC2626] ${W}` },
+};
 
 /** Campos do curso que o cartão usa — comum a `Course` e `MyEnrollment.course`. */
 export interface CourseCardData {
@@ -156,7 +183,7 @@ export function CourseListCard({
   actions,
   progressLabel,
 }: CourseListCardProps) {
-  // Cada curso mantém a sua cor própria, escolhida pelo id.
+  // Cor da barra de progresso própria de cada curso, escolhida pelo id.
   const palette = PALETTE[Math.abs(courseId) % PALETTE.length];
   const modality = c.modality ? COURSE_MODALITY_LABELS[c.modality] : null;
   const managing = c.status !== undefined;
@@ -164,13 +191,8 @@ export function CourseListCard({
     .filter(Boolean)
     .join(' · ');
   const title = (
-    <h3 className="font-body text-2xl font-extrabold uppercase leading-tight tracking-wide">
-      {titleLines(c.title).map((line, i) => (
-        <Fragment key={i}>
-          {i > 0 && ' '}
-          <span className="block whitespace-nowrap">{line}</span>
-        </Fragment>
-      ))}
+    <h3 className="break-normal pr-3 font-body text-xl font-extrabold leading-tight [hyphens:none] [overflow-wrap:normal] [text-wrap:pretty]">
+      {c.title}
     </h3>
   );
 
@@ -188,160 +210,210 @@ export function CourseListCard({
           onSelect();
         }
       }}
-      className={cn(
-        'relative flex h-full cursor-pointer flex-col overflow-hidden rounded-panel border border-white/10 text-white shadow-[0_4px_14px_rgba(21,47,89,0.25)] transition-all duration-200 ease-out hover:scale-[1.03] hover:shadow-[0_10px_24px_rgba(21,47,89,0.4)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 motion-reduce:hover:scale-100',
-      )}
-      style={{
-        background: `linear-gradient(165deg, ${palette[1]} 0%, ${palette[2]} 60%, ${palette[2]} 100%)`,
-      }}
+      style={{ backgroundColor: palette[2] }}
+      className="relative h-[440px] cursor-pointer overflow-hidden rounded-[22px] text-white shadow-[0_8px_24px_rgba(15,31,61,0.25)] transition-all duration-200 ease-out hover:scale-[1.02] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0D6EFD]/50 motion-reduce:hover:scale-100"
     >
-      {/* Zona de topo: texto à esquerda, imagem recortada à direita */}
-      <div className="relative min-h-[240px] shrink-0">
-        <div
-          aria-hidden
-          className="absolute -right-6 -top-4 h-[231px] w-[62%] rotate-6 rounded-[48px] opacity-80"
-          style={{ background: palette[0] }}
+      {/* Fundo: imagem do curso à direita, separada do painel por uma diagonal luminosa */}
+      <div className="absolute inset-y-0 right-0 w-[36%] overflow-hidden bg-white/10">
+        <CourseThumbnail
+          src={c.thumbnailUrl}
+          alt={`Imagem do curso ${c.title}`}
+          className="object-cover"
+          fallbackClassName="text-white/60"
         />
-        <div className="absolute right-0 top-0 h-[220px] w-[57%] overflow-hidden rounded-bl-[56px] rounded-tl-[48px] bg-white/10">
-          <CourseThumbnail
-            src={c.thumbnailUrl}
-            alt={`Imagem do curso ${c.title}`}
-            className="object-cover"
-            fallbackClassName="text-white/60"
-          />
+      </div>
+      <div
+        aria-hidden="true"
+        className="absolute inset-0"
+        style={{
+          backgroundColor: palette[0],
+          clipPath: 'polygon(0 0, 82% 0, 70% 100%, 0 100%)',
+        }}
+      />
+      <div
+        aria-hidden="true"
+        className="absolute inset-0"
+        style={{
+          background: `linear-gradient(135deg, ${palette[1]} 0%, ${palette[2]} 100%)`,
+          clipPath: 'polygon(0 0, 81.4% 0, 69.4% 100%, 0 100%)',
+        }}
+      />
+
+      {actions && (
+        <div
+          className="absolute right-3 top-3 z-20 rounded-full bg-brand/70"
+          onClick={(ev) => ev.stopPropagation()}
+          onKeyDown={(ev) => ev.stopPropagation()}
+        >
+          {actions}
         </div>
-        {actions && (
-          <div
-            className="absolute right-3 top-3 z-20 rounded-full bg-brand/70"
-            onClick={(ev) => ev.stopPropagation()}
-            onKeyDown={(ev) => ev.stopPropagation()}
-          >
-            {actions}
-          </div>
-        )}
-        <div className="relative z-10 w-[56%] px-5 pt-5">
-          <div className="flex items-center gap-3">
-            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white/15">
-              <GraduationCap size={20} strokeWidth={1.75} />
-            </span>
-            <span className="line-clamp-2 text-sm font-medium leading-tight">
-              {c.department?.name || c.category || 'Curso'}
-            </span>
-          </div>
-          <div className="pt-5">
-            {actions ? (
-              <button type="button" className="block max-w-full text-left">
-                {title}
-              </button>
-            ) : (
-              title
-            )}
-            {c.shortDescription && (
-              <p className="line-clamp-2 pt-2 text-sm text-on-brand-muted">
-                {c.shortDescription}
-              </p>
-            )}
-          </div>
+      )}
+
+      <div className="relative flex h-full w-[70%] flex-col py-5 pl-5">
+        <span className="flex items-center gap-1.5 font-body text-xs font-bold uppercase tracking-wide text-white/85">
+          <GraduationCap size={14} strokeWidth={1.75} className="shrink-0" />
+          <span className="line-clamp-1">
+            {c.department?.name || c.category || 'Curso'}
+          </span>
+        </span>
+        <div className="mt-1.5 min-h-[3.1rem]">
+          {actions ? (
+            <button type="button" className="block max-w-full text-left">
+              {title}
+            </button>
+          ) : (
+            title
+          )}
         </div>
-      </div>
-
-      <div className="flex min-h-[28px] flex-wrap items-center gap-2 px-5 pt-3">
-        {c.status && <StatusBadge value={c.status} map={COURSE_STATUS_MAP} />}
-        {mandatory && <Badge intent="danger">Obrigatório</Badge>}
-        {c.level && <StatusBadge value={c.level} map={COURSE_LEVEL_MAP} />}
-      </div>
-
-      <div className="space-y-3 px-5 pt-4">
-        <Metric icon={Clock}>{fmtDuration(c.workloadHours)}</Metric>
-        {c._count && (
-          <Metric icon={Users}>
-            {managing
-              ? `Formandos: ${c._count.enrollments}`
-              : c._count.enrollments}
-          </Metric>
+        {c.shortDescription && (
+          <p className="mt-2 line-clamp-2 break-normal pr-3 font-body text-sm text-white/75 [hyphens:none] [overflow-wrap:normal] [text-wrap:pretty]">
+            {c.shortDescription}
+          </p>
         )}
-        {c.publishedAt !== undefined && (
-          <Metric icon={CalendarDays}>
-            {c.publishedAt
-              ? formatDateNumeric(c.publishedAt)
-              : '—'}
-          </Metric>
-        )}
-      </div>
 
-      <div className="mx-5 mt-4 flex-1 divide-y divide-white/10 border-t border-white/15">
+        <div className="mt-3 flex min-h-[28px] flex-wrap items-center gap-2 pr-3">
+          {c.status && (
+            <StatusBadge
+              variant="pill"
+              value={c.status}
+              map={SOLID_STATUS_MAP}
+            />
+          )}
+          {mandatory && (
+            <Badge
+              intent="danger"
+              dot={false}
+              className="bg-[#DC2626] text-white"
+            >
+              Obrigatório
+            </Badge>
+          )}
+          {c.level && (
+            <StatusBadge variant="pill" value={c.level} map={SOLID_LEVEL_MAP} />
+          )}
+        </div>
+
         {c.primaryInstructor !== undefined && (
-          <InfoRow
-            leading={
-              <Avatar
-                name={c.primaryInstructor?.fullName ?? '?'}
-                url={c.primaryInstructor?.avatarUrl ?? undefined}
-                size="sm"
-              />
-            }
-          >
+          <div className="mt-3 flex items-center gap-2 font-body text-sm text-white/90">
+            <Avatar
+              name={c.primaryInstructor?.fullName ?? '?'}
+              url={c.primaryInstructor?.avatarUrl ?? undefined}
+              size="sm"
+            />
             <span className="line-clamp-1">
               {c.primaryInstructor?.fullName ?? 'Sem instrutor'}
             </span>
-          </InfoRow>
+          </div>
         )}
-        {/* Linhas sempre presentes (com "—" se vazias) para alinhar os cartões */}
-        {managing && (
-          <InfoRow icon={Tag}>
-            <span className="line-clamp-1">{categoryLine || '—'}</span>
-          </InfoRow>
-        )}
-        <InfoRow icon={BookOpen}>
-          <span className="line-clamp-1">
-            {c.type ? COURSE_TYPE_LABELS[c.type] : '—'}
-          </span>
-        </InfoRow>
-        <InfoRow icon={Building2}>
-          <span className="line-clamp-1">{c.department?.name || '—'}</span>
-        </InfoRow>
-        <InfoRow icon={MonitorPlay}>
-          <span className="line-clamp-1">{modality || '—'}</span>
-        </InfoRow>
-      </div>
 
-      {(myStatus || deadlineLabel || progress !== undefined) && (
-        <div className="m-4 mt-2 space-y-2 rounded-panel bg-white/10 px-4 py-3">
-          {(myStatus || deadlineLabel) && (
-            <div className="flex items-center justify-between font-body text-xs">
-              {deadlineLabel ? (
-                <span
-                  className={cn(
-                    'font-medium',
-                    overdue ? 'text-[#FF9AA8]' : 'text-on-brand-muted',
-                  )}
-                >
-                  {deadlineLabel}
-                </span>
-              ) : (
-                <span />
-              )}
-              {myStatus && (
-                <StatusBadge value={myStatus} map={ENROLLMENT_STATUS_MAP} />
-              )}
-            </div>
+        <div className="mt-3 h-px" style={{ backgroundColor: palette[0] }} />
+
+        {(progress !== undefined || myStatus || deadlineLabel) && (
+          <div className="mt-3 space-y-1.5 pr-3 font-body">
+            {(myStatus || deadlineLabel) && (
+              <div className="flex items-center justify-between text-xs">
+                {deadlineLabel ? (
+                  <span
+                    className={cn(
+                      'font-medium',
+                      overdue ? 'text-[#FF9AA8]' : 'text-white/70',
+                    )}
+                  >
+                    {deadlineLabel}
+                  </span>
+                ) : (
+                  <span />
+                )}
+                {myStatus && (
+                  <StatusBadge
+                    variant="pill"
+                    value={myStatus}
+                    map={SOLID_ENROLLMENT_MAP}
+                  />
+                )}
+              </div>
+            )}
+            {progress !== undefined && (
+              <>
+                <div className="flex items-baseline justify-between text-xs text-white/70">
+                  <span>{progressLabel ?? 'Progresso'}</span>
+                  <span className="text-base font-extrabold tabular-nums text-white">
+                    {progress}%
+                  </span>
+                </div>
+                <ProgressBar value={progress} color={palette[3]} />
+              </>
+            )}
+          </div>
+        )}
+
+        <dl className="mt-3 flex flex-wrap gap-2 pr-3 font-body">
+          <Stat
+            icon={Clock}
+            label="Duração"
+            value={fmtDuration(c.workloadHours)}
+          />
+          {c._count && (
+            <Stat
+              icon={Users}
+              label={managing ? 'Formandos' : 'Inscritos'}
+              value={String(c._count.enrollments)}
+            />
           )}
-          {progress !== undefined && progressLabel && (
-            <p className="text-xs text-on-brand-muted">{progressLabel}</p>
+          {c.publishedAt !== undefined && (
+            <Stat
+              icon={CalendarDays}
+              label="Publicado"
+              value={c.publishedAt ? formatDateNumeric(c.publishedAt) : '—'}
+            />
           )}
-          {progress !== undefined && (
-            <div className="flex items-center gap-3">
-              <ProgressBar
-                value={progress}
-                color={palette[3]}
-                className="flex-1"
-              />
-              <span className="text-xs tabular-nums text-on-brand-muted">
-                {progress}%
-              </span>
-            </div>
-          )}
-        </div>
-      )}
+        </dl>
+
+        {/* Linhas sempre presentes (com "—" se vazias) para alinhar os cartões */}
+        <ul className="mt-3 grid grid-cols-2 gap-x-3 gap-y-1.5 pr-3 pb-1 font-body text-sm text-white/90">
+          {managing && <Line icon={Tag}>{categoryLine || '—'}</Line>}
+          <Line icon={BookOpen}>
+            {c.type ? COURSE_TYPE_LABELS[c.type] : '—'}
+          </Line>
+          <Line icon={Building2}>{c.department?.name || '—'}</Line>
+          <Line icon={MonitorPlay}>{modality || '—'}</Line>
+        </ul>
+      </div>
     </div>
+  );
+}
+
+function Stat({
+  icon: Icon,
+  label,
+  value,
+}: {
+  icon: LucideIcon;
+  label: string;
+  value: string;
+}) {
+  return (
+    <div className="shrink-0 whitespace-nowrap rounded-[12px] bg-white/[0.07] px-3 py-2">
+      <dt className="flex items-center gap-1.5 whitespace-nowrap text-[11px] text-white/60">
+        <Icon size={12} strokeWidth={1.75} className="shrink-0" />
+        {label}
+      </dt>
+      <dd className="mt-0.5 whitespace-nowrap text-sm font-bold">{value}</dd>
+    </div>
+  );
+}
+
+function Line({
+  icon: Icon,
+  children,
+}: {
+  icon: LucideIcon;
+  children: ReactNode;
+}) {
+  return (
+    <li className="flex items-center gap-2">
+      <Icon size={15} strokeWidth={1.75} className="shrink-0 text-white/60" />
+      <span className="line-clamp-1 min-w-0 break-words">{children}</span>
+    </li>
   );
 }

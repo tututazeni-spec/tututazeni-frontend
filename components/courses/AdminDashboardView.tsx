@@ -73,15 +73,15 @@ function CourseRankList({
             className="flex items-start gap-3 px-4 py-2.5 border-b border-border last:border-0 cursor-pointer hover:bg-surface-sunken"
             onClick={() => onSelect(c.id)}
           >
-            <span className="text-sm font-bold font-mono text-ink-faint w-5 text-center">
+            <span className="text-sm font-bold font-mono text-black w-5 text-center">
               {idx + 1}
             </span>
             <div className="flex-1 min-w-0">
-              <div className="break-words text-xs font-medium text-ink">
+              <div className="break-words text-xs font-medium text-black">
                 {c.title}
               </div>
             </div>
-            <div className="text-xs text-ink-muted flex-shrink-0">
+            <div className="text-xs text-black flex-shrink-0">
               {c.value}
               {suffix}
             </div>
@@ -111,7 +111,8 @@ export function AdminDashboardView({ onSelect }: AdminDashboardViewProps) {
           {data.alerts.map((a, i) => (
             <AlertCard
               key={i}
-              variant={a.severity}
+              variant="danger"
+              solid
               compact
               title={ALERT_TITLE[a.severity]}
               message={a.message}
@@ -267,13 +268,13 @@ export function AdminDashboardView({ onSelect }: AdminDashboardViewProps) {
               className="flex items-center justify-between px-4 py-2.5 border-b border-border last:border-0"
             >
               <div>
-                <div className="text-xs font-medium text-ink">{s.title}</div>
-                <div className="text-xs text-ink-faint">
+                <div className="text-xs font-medium text-black">{s.title}</div>
+                <div className="text-xs text-black">
                   {s.course.title}
                   {s.instructor ? ` · ${s.instructor}` : ''}
                 </div>
               </div>
-              <div className="text-xs text-ink-muted">
+              <div className="text-xs text-black">
                 {s.liveDate
                   ? new Date(s.liveDate).toLocaleString('pt', {
                       dateStyle: 'short',
@@ -300,9 +301,11 @@ export function AdminDashboardView({ onSelect }: AdminDashboardViewProps) {
                 key={e.id}
                 className="px-4 py-2 border-b border-border last:border-0 text-xs"
               >
-                <span className="font-medium text-ink">{e.user.fullName}</span>{' '}
-                <span className="text-ink-faint">inscreveu-se em</span>{' '}
-                <span className="text-ink-muted">{e.course.title}</span>
+                <span className="font-medium text-black">
+                  {e.user.fullName}
+                </span>{' '}
+                <span className="text-black">inscreveu-se em</span>{' '}
+                <span className="text-black">{e.course.title}</span>
               </div>
             ))
           )}
@@ -319,9 +322,11 @@ export function AdminDashboardView({ onSelect }: AdminDashboardViewProps) {
                 key={e.id}
                 className="px-4 py-2 border-b border-border last:border-0 text-xs"
               >
-                <span className="font-medium text-ink">{e.user.fullName}</span>{' '}
-                <span className="text-ink-faint">concluiu</span>{' '}
-                <span className="text-ink-muted">{e.course.title}</span>
+                <span className="font-medium text-black">
+                  {e.user.fullName}
+                </span>{' '}
+                <span className="text-black">concluiu</span>{' '}
+                <span className="text-black">{e.course.title}</span>
               </div>
             ))
           )}
@@ -338,10 +343,12 @@ export function AdminDashboardView({ onSelect }: AdminDashboardViewProps) {
                 key={f.id}
                 className="px-4 py-2 border-b border-border last:border-0 text-xs"
               >
-                <span className="font-medium text-ink">{f.user.fullName}</span>{' '}
-                <span className="text-ink-faint">avaliou</span>{' '}
-                <span className="text-ink-muted">{f.course.title}</span>{' '}
-                <span className="text-warning-ink">({f.rating}★)</span>
+                <span className="font-medium text-black">
+                  {f.user.fullName}
+                </span>{' '}
+                <span className="text-black">avaliou</span>{' '}
+                <span className="text-black">{f.course.title}</span>{' '}
+                <span className="text-black">({f.rating}★)</span>
               </div>
             ))
           )}
@@ -358,11 +365,11 @@ export function AdminDashboardView({ onSelect }: AdminDashboardViewProps) {
                 key={c.id}
                 className="px-4 py-2 border-b border-border last:border-0 text-xs"
               >
-                <span className="font-medium text-ink">
+                <span className="font-medium text-black">
                   {c.user?.fullName ?? '—'}
                 </span>{' '}
-                <span className="text-ink-faint">certificado em</span>{' '}
-                <span className="text-ink-muted">{c.course?.title ?? '—'}</span>
+                <span className="text-black">certificado em</span>{' '}
+                <span className="text-black">{c.course?.title ?? '—'}</span>
               </div>
             ))
           )}
@@ -378,7 +385,7 @@ export function AdminDashboardView({ onSelect }: AdminDashboardViewProps) {
           {data.recentlyCreated.map((c) => (
             <div
               key={c.id}
-              className="px-4 py-2 border-b border-border last:border-0 text-xs text-ink-muted break-words cursor-pointer hover:bg-surface-sunken"
+              className="px-4 py-2 border-b border-border last:border-0 text-xs text-black break-words cursor-pointer hover:bg-surface-sunken"
               onClick={() => onSelect(c.id)}
             >
               {c.title}
@@ -392,7 +399,7 @@ export function AdminDashboardView({ onSelect }: AdminDashboardViewProps) {
           {data.recentlyUpdated.map((c) => (
             <div
               key={c.id}
-              className="px-4 py-2 border-b border-border last:border-0 text-xs text-ink-muted break-words cursor-pointer hover:bg-surface-sunken"
+              className="px-4 py-2 border-b border-border last:border-0 text-xs text-black break-words cursor-pointer hover:bg-surface-sunken"
               onClick={() => onSelect(c.id)}
             >
               {c.title}
@@ -409,11 +416,11 @@ export function AdminDashboardView({ onSelect }: AdminDashboardViewProps) {
             data.endingSoon.map((c) => (
               <div
                 key={c.id}
-                className="px-4 py-2 border-b border-border last:border-0 text-xs text-ink-muted break-words cursor-pointer hover:bg-surface-sunken flex items-start justify-between gap-2"
+                className="px-4 py-2 border-b border-border last:border-0 text-xs text-black break-words cursor-pointer hover:bg-surface-sunken flex items-start justify-between gap-2"
                 onClick={() => onSelect(c.id)}
               >
                 <span className="min-w-0 break-words">{c.title}</span>
-                <span className="text-ink-faint flex-shrink-0">
+                <span className="text-black flex-shrink-0">
                   {formatDateNumeric(c.endDate)}
                 </span>
               </div>

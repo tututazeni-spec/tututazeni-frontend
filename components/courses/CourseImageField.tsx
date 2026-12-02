@@ -7,13 +7,18 @@
 'use client';
 
 import { useRef, useState, type ChangeEvent } from 'react';
-import { ImageIcon } from 'lucide-react';
+import { Eye, ImageIcon } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { useToast } from '@/providers/ToastProvider';
 import {
   resizeCourseImageToDataUrl,
+  readFileAsDataUrlPublic,
   MAX_UPLOAD_BYTES,
 } from '@/lib/courseImage';
+import {
+  CourseImageAdjustModal,
+  type CoursePreviewData,
+} from './CourseImageAdjustModal';
 
 interface CourseImageFieldProps {
   /** data URL da imagem actual, ou null/'' se não houver. */
@@ -21,16 +26,28 @@ interface CourseImageFieldProps {
   onChange: (dataUrl: string | null) => void;
   /** Texto alternativo da pré-visualização (omisso: imagem do curso). */
   alt?: string;
+  /**
+   * Activa a ferramenta de ajuste (arrastar/zoom) e o olho de pré-visualização
+   * no cartão do curso. Só para o formulário de curso; sem isto o campo mantém
+   * o recorte automático 16:9 usado pelos restantes módulos.
+   */
+  adjustable?: boolean;
+  /** Dados do curso mostrados no cartão de pré-visualização. */
+  preview?: CoursePreviewData;
 }
 
 export function CourseImageField({
   value,
   onChange,
   alt = 'Pré-visualização da imagem do curso',
+  adjustable = false,
+  preview,
 }: CourseImageFieldProps) {
   const inputRef = useRef<HTMLInputElement>(null);
   const notify = useToast();
   const [processing, setProcessing] = useState(false);
+  // Imagem em ajuste: o original acabado de escolher, ou a imagem actual (olho).
+  const [adjustSrc, setAdjustSrc] = useState<string | null>(null);
 
   async function onFileChange(e: ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];
@@ -47,6 +64,10 @@ export function CourseImageField({
 
     setProcessing(true);
     try {
+      if (adjustable) {
+        setAdjustSrc(await readFileAsDataUrlPublic(file));
+        return;
+      }
       onChange(await resizeCourseImageToDataUrl(file));
     } catch (err) {
       const tooLarge =
@@ -97,6 +118,18 @@ export function CourseImageField({
         >
           {value ? 'Alterar imagem' : 'Carregar imagem'}
         </Button>
+        {adjustable && value && (
+          <Button
+            type="button"
+            intent="secondary"
+            size="sm"
+            disabled={processing}
+            onClick={() => setAdjustSrc(value)}
+          >
+            <Eye size={14} strokeWidth={1.75} className="mr-1.5" />
+            Pré-visualizar e ajustar
+          </Button>
+        )}
         {value && (
           <Button
             type="button"
@@ -110,6 +143,18 @@ export function CourseImageField({
         )}
         <p className="text-xs text-ink-faint">Opcional · PNG, JPEG ou WebP</p>
       </div>
+      {adjustable && adjustSrc && (
+        <CourseImageAdjustModal
+          open
+          src={adjustSrc}
+          preview={preview}
+          onApply={(dataUrl) => {
+            onChange(dataUrl);
+            setAdjustSrc(null);
+          }}
+          onClose={() => setAdjustSrc(null)}
+        />
+      )}
     </div>
   );
 }
