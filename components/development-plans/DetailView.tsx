@@ -12,7 +12,6 @@ import { useToast } from '@/providers/ToastProvider';
 import {
   ArrowLeft,
   ArrowRight,
-  BarChart3,
   Calendar,
   CheckCircle2,
   ClipboardList,
@@ -21,11 +20,7 @@ import {
   MapPin,
   Paperclip,
   Plus,
-  Layers,
-  type LucideIcon,
-  Star,
   Target,
-  TrendingUp,
   TriangleAlert,
 } from 'lucide-react';
 import { useApiQuery } from '@/hooks/useApiQuery';
@@ -46,7 +41,6 @@ import { StatusBadge } from '@/components/ui/StatusBadge';
 import { GanttChart, type GanttRow } from '@/components/ui/charts/GanttChart';
 import { formatDate as fmtDate } from '@/lib/format';
 import {
-  ACTION_CFG,
   ACTION_STATUS,
   FINAL_RESULT_CFG,
   GAP_PRIORITY_CFG,
@@ -156,24 +150,21 @@ const TABS = [
 ] as const;
 
 interface DiagnosisRow {
-  icon: LucideIcon;
   value: string;
   label: string;
 }
 
 interface DiagnosisCardProps {
   palette: readonly string[];
-  icon: LucideIcon;
   title: string;
   badge?: React.ReactNode;
   rows: DiagnosisRow[];
 }
 
-// Cartão claro do separador Diagnóstico: círculo com ícone na cor do PDI,
-// título azul-marinho, etiqueta opcional e linhas com valor + legenda.
+// Cartão claro do separador Diagnóstico (sem ícones): título azul-marinho,
+// etiqueta opcional e linhas com valor + legenda.
 function DiagnosisCard({
   palette,
-  icon: Icon,
   title,
   badge,
   rows,
@@ -181,13 +172,6 @@ function DiagnosisCard({
   return (
     <section className="overflow-hidden rounded-[24px] border border-brand-line bg-surface shadow-[0_8px_24px_rgba(21,47,89,0.10)]">
       <div className="flex flex-wrap items-center gap-4 px-6 pt-6">
-        <span
-          aria-hidden
-          className="flex h-[52px] w-[52px] shrink-0 items-center justify-center rounded-full text-white"
-          style={{ background: '#0F1F3D' }}
-        >
-          <Icon size={24} strokeWidth={1.75} />
-        </span>
         <h3 className="min-w-0 flex-1 break-words font-display text-xl font-bold text-black">
           {title}
         </h3>
@@ -197,12 +181,6 @@ function DiagnosisCard({
         <div className="mt-4 divide-y divide-brand-line border-t border-brand-line">
           {rows.map((r, i) => (
             <div key={i} className="flex items-center gap-3 px-6 py-3.5">
-              <span
-                aria-hidden
-                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-brand-soft text-black"
-              >
-                <r.icon size={18} strokeWidth={1.75} />
-              </span>
               <div className="min-w-0">
                 <div className="break-words font-body text-[15px] font-medium text-black">
                   {r.value}
@@ -475,7 +453,6 @@ export function DetailView({ planId, onBack }: DetailViewProps) {
             )}
           <div className="space-y-3">
             {plan.actions?.map((action) => {
-              const typeCfg = ACTION_CFG[action.type];
               const statusCfg = ACTION_STATUS[action.status];
               const overdue = isOverdue(action.dueDate, action.status);
               return (
@@ -529,9 +506,6 @@ export function DetailView({ planId, onBack }: DetailViewProps) {
                             );
                           })()}
                         <div className="mt-3 flex flex-wrap items-center gap-2 font-body text-xs text-black">
-                          <span className="rounded-full bg-[#0F1F3D] px-2.5 py-1 font-semibold text-white">
-                            {typeCfg.label}
-                          </span>
                           {action.goal && (
                             <span className="flex items-center gap-1">
                               <Target size={14} strokeWidth={1.75} />
@@ -624,9 +598,6 @@ export function DetailView({ planId, onBack }: DetailViewProps) {
                     )}
                   >
                     {goal.title}
-                  </span>
-                  <span className="ml-auto shrink-0 rounded-full bg-[#0F1F3D] px-2.5 py-1 font-body text-xs font-semibold text-white">
-                    Meta
                   </span>
                 </div>
                 {goal.description && (
@@ -737,14 +708,11 @@ export function DetailView({ planId, onBack }: DetailViewProps) {
                     >
                       {cp.title}
                     </span>
-                    <span className="ml-auto shrink-0 rounded-full bg-[#0F1F3D] px-2.5 py-1 font-body text-xs font-semibold text-white">
-                      Checkpoint
-                    </span>
                     {!done && (
                       <Button
                         size="sm"
                         intent="success"
-                        className="shrink-0"
+                        className="ml-auto shrink-0"
                         onClick={() =>
                           setCompleteCp({ id: cp.id, title: cp.title })
                         }
@@ -834,7 +802,6 @@ export function DetailView({ planId, onBack }: DetailViewProps) {
           {hasDiagnosis && (
             <DiagnosisCard
               palette={palette}
-              icon={FileText}
               title="Diagnóstico"
               badge={
                 plan.origin ? (
@@ -845,22 +812,18 @@ export function DetailView({ planId, onBack }: DetailViewProps) {
               }
               rows={[
                 ...textLines(plan.originJustification).map((l) => ({
-                  icon: FileText,
                   value: l,
                   label: 'Justificação',
                 })),
                 ...textLines(plan.strengths).map((l) => ({
-                  icon: Star,
                   value: l,
                   label: 'Ponto forte',
                 })),
                 ...textLines(plan.developmentNeeds).map((l) => ({
-                  icon: Target,
                   value: l,
                   label: 'Necessidade de desenvolvimento',
                 })),
                 ...(plan.competencyGaps ?? []).map((g) => ({
-                  icon: Layers,
                   value: g.competency?.name ?? `Competência #${g.competencyId}`,
                   label: `Nível ${g.currentLevel ?? '—'} → ${g.targetLevel ?? '—'} · ${GAP_PRIORITY_CFG[g.priority]}`,
                 })),
@@ -870,11 +833,9 @@ export function DetailView({ planId, onBack }: DetailViewProps) {
           {plan.careerPlan && (
             <DiagnosisCard
               palette={palette}
-              icon={TrendingUp}
               title="Objectivo de carreira associado"
               rows={[
                 {
-                  icon: TrendingUp,
                   value: plan.careerPlan.title,
                   label:
                     plan.careerPlan.currentRole && plan.careerPlan.targetRole
@@ -884,7 +845,6 @@ export function DetailView({ planId, onBack }: DetailViewProps) {
                 ...(plan.careerReadinessPercent != null
                   ? [
                       {
-                        icon: BarChart3,
                         value: `${plan.careerReadinessPercent}%`,
                         label: 'Prontidão actual',
                       },
