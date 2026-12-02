@@ -158,21 +158,21 @@ export const PARTICIPANT_STATUS: StatusBadgeMap<ParticipantStatus> = {
 };
 
 export const SESSION_STATUS_CFG: StatusBadgeMap<EventSessionStatus> = {
-  SCHEDULED: { label: 'Agendada', cls: 'bg-info-subtle text-info-ink' },
-  IN_PROGRESS: { label: 'Em curso', cls: 'bg-danger-subtle text-danger-ink' },
-  COMPLETED: { label: 'Concluída', cls: 'bg-success-subtle text-success-ink' },
-  CANCELLED: { label: 'Cancelada', cls: 'bg-surface-sunken text-ink-faint' },
+  SCHEDULED: { label: 'Agendada', cls: 'bg-info text-white' },
+  IN_PROGRESS: { label: 'Em curso', cls: 'bg-danger text-white' },
+  COMPLETED: { label: 'Concluída', cls: 'bg-success text-white' },
+  CANCELLED: { label: 'Cancelada', cls: 'bg-ink-faint text-white' },
 };
 
 export const LOGISTICS_STATUS_CFG: StatusBadgeMap<EventLogisticsStatus> = {
-  PLANNED: { label: 'Planeado', cls: 'bg-surface-sunken text-ink-muted' },
+  PLANNED: { label: 'Planeado', cls: 'bg-ink-muted text-white' },
   IN_PROGRESS: {
     label: 'Em preparação',
-    cls: 'bg-warning-subtle text-warning-ink',
+    cls: 'bg-warning text-white',
   },
-  CONFIRMED: { label: 'Confirmado', cls: 'bg-info-subtle text-info-ink' },
-  COMPLETED: { label: 'Concluído', cls: 'bg-success-subtle text-success-ink' },
-  CANCELLED: { label: 'Cancelado', cls: 'bg-danger-subtle text-danger-ink' },
+  CONFIRMED: { label: 'Confirmado', cls: 'bg-info text-white' },
+  COMPLETED: { label: 'Concluído', cls: 'bg-success text-white' },
+  CANCELLED: { label: 'Cancelado', cls: 'bg-danger text-white' },
 };
 
 export const EQUIPMENT_CFG: Record<EventEquipmentType, { label: string }> = {
@@ -199,10 +199,10 @@ export const SPEAKER_TYPE_CFG: Record<EventSpeakerType, { label: string }> = {
 };
 
 export const SPEAKER_STATUS_CFG: StatusBadgeMap<EventSpeakerStatus> = {
-  INVITED: { label: 'Convidado', cls: 'bg-info-subtle text-info-ink' },
-  CONFIRMED: { label: 'Confirmado', cls: 'bg-success-subtle text-success-ink' },
-  DECLINED: { label: 'Recusado', cls: 'bg-danger-subtle text-danger-ink' },
-  CANCELLED: { label: 'Cancelado', cls: 'bg-surface-sunken text-ink-faint' },
+  INVITED: { label: 'Convidado', cls: 'bg-info text-white' },
+  CONFIRMED: { label: 'Confirmado', cls: 'bg-success text-white' },
+  DECLINED: { label: 'Recusado', cls: 'bg-danger text-white' },
+  CANCELLED: { label: 'Cancelado', cls: 'bg-ink-faint text-white' },
 };
 
 export const COMMUNICATION_TYPE_CFG: Record<
@@ -232,9 +232,9 @@ export const COMMUNICATION_CHANNEL_CFG: Record<
 
 export const COMMUNICATION_STATUS_CFG: StatusBadgeMap<EventCommunicationStatus> =
   {
-    DRAFT: { label: 'Rascunho', cls: 'bg-surface-sunken text-ink-muted' },
-    SENT: { label: 'Enviado', cls: 'bg-success-subtle text-success-ink' },
-    FAILED: { label: 'Falhou', cls: 'bg-danger-subtle text-danger-ink' },
+    DRAFT: { label: 'Rascunho', cls: 'bg-ink-muted text-white' },
+    SENT: { label: 'Enviado', cls: 'bg-success text-white' },
+    FAILED: { label: 'Falhou', cls: 'bg-danger text-white' },
   };
 
 export const CHECKIN_METHOD_CFG: Record<EventCheckinMethod, { label: string }> =
@@ -246,16 +246,16 @@ export const CHECKIN_METHOD_CFG: Record<EventCheckinMethod, { label: string }> =
   };
 
 export const CHECKIN_STATE_CFG: StatusBadgeMap<EventCheckinState> = {
-  PENDENTE: { label: 'Pendente', cls: 'bg-surface-sunken text-ink-muted' },
-  PRESENTE: { label: 'Presente', cls: 'bg-success-subtle text-success-ink' },
-  AUSENTE: { label: 'Ausente', cls: 'bg-danger-subtle text-danger-ink' },
+  PENDENTE: { label: 'Pendente', cls: 'bg-ink-muted text-white' },
+  PRESENTE: { label: 'Presente', cls: 'bg-success text-white' },
+  AUSENTE: { label: 'Ausente', cls: 'bg-danger text-white' },
   ENTRADA_REGISTADA: {
     label: 'Entrada registada',
-    cls: 'bg-info-subtle text-info-ink',
+    cls: 'bg-info text-white',
   },
   SAIDA_REGISTADA: {
     label: 'Saída registada',
-    cls: 'bg-success-subtle text-success-ink',
+    cls: 'bg-success text-white',
   },
 };
 
