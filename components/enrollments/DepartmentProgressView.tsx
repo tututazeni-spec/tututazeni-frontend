@@ -23,6 +23,7 @@ import { Select } from '@/components/ui/Select';
 import { PILL } from '@/components/courses/cardStyles';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { ProgressCard } from './ProgressCard';
+import { DepartmentProgressCard } from './DepartmentProgressCard';
 import type { DepartmentProgressRow, ProgressByDepartment } from './types';
 
 interface ProgressTableProps {
@@ -48,27 +49,38 @@ function ProgressTable({
         <EmptyState variant="inline" title="Sem inscrições registadas" />
       ) : (
         <div className="space-y-3">
-          {rows.map((r) => (
-            <ProgressCard
-              key={r.id}
-              seed={r.id}
-              tag={tag}
-              title={r.name}
-              infos={[
-                { icon: ListChecks, text: `Total: ${r.total}` },
-                { icon: CircleCheck, text: `Concluídas: ${r.completed}` },
-                {
-                  icon: AlertTriangle,
-                  text: `Atrasadas: ${r.overdue}`,
-                  danger: r.overdue > 0,
-                },
-              ]}
-              progress={{
-                value: r.completionRate,
-                label: 'Taxa de conclusão',
-              }}
-            />
-          ))}
+          {rows.map((r) =>
+            tag === 'Departamento' ? (
+              <DepartmentProgressCard
+                key={r.id}
+                name={r.name}
+                total={r.total}
+                completed={r.completed}
+                overdue={r.overdue}
+                completionRate={r.completionRate}
+              />
+            ) : (
+              <ProgressCard
+                key={r.id}
+                seed={r.id}
+                tag={tag}
+                title={r.name}
+                infos={[
+                  { icon: ListChecks, text: `Total: ${r.total}` },
+                  { icon: CircleCheck, text: `Concluídas: ${r.completed}` },
+                  {
+                    icon: AlertTriangle,
+                    text: `Atrasadas: ${r.overdue}`,
+                    danger: r.overdue > 0,
+                  },
+                ]}
+                progress={{
+                  value: r.completionRate,
+                  label: 'Taxa de conclusão',
+                }}
+              />
+            ),
+          )}
         </div>
       )}
     </div>
