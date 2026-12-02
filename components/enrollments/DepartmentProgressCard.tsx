@@ -4,10 +4,15 @@
 // e friso verde), nome + etiqueta verde "Departamento",
 // três métricas separadas por linhas finas e taxa de conclusão com barra à direita.
 
+import type { LucideIcon } from 'lucide-react';
 import { Briefcase } from 'lucide-react';
 
 interface DepartmentProgressCardProps {
   name: string;
+  /** Etiqueta verde sob o nome (por omissão "Departamento"). */
+  tag?: string;
+  /** Ícone da etiqueta. */
+  tagIcon?: LucideIcon;
   total: number;
   completed: number;
   overdue: number;
@@ -33,6 +38,8 @@ function Stat({ label, value }: StatProps) {
 
 export function DepartmentProgressCard({
   name,
+  tag = 'Departamento',
+  tagIcon: TagIcon = Briefcase,
   total,
   completed,
   overdue,
@@ -80,8 +87,8 @@ export function DepartmentProgressCard({
               {name}
             </h3>
             <span className="mt-1 inline-flex items-center gap-1 rounded-full bg-[#1FA24A] px-2.5 py-0.5 text-[11px] font-semibold text-white shadow-[0_0_0_1px_rgba(255,255,255,0.25)_inset]">
-              <Briefcase size={11} strokeWidth={2} />
-              Departamento
+              <TagIcon size={11} strokeWidth={2} />
+              {tag}
             </span>
           </div>
         </div>
