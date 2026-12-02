@@ -19,7 +19,6 @@ import {
   User,
   UserPlus,
   Users,
-  Video,
 } from 'lucide-react';
 import { keepPreviousData } from '@tanstack/react-query';
 import { useApiMutation, useApiQuery } from '@/hooks/useApiQuery';
@@ -30,8 +29,7 @@ import { formatDateTime } from '@/lib/format';
 import { useConfirm } from '@/providers/ConfirmProvider';
 import { useToast } from '@/providers/ToastProvider';
 import { Button } from '@/components/ui/Button';
-import { NavyBadge, type NavyTone } from '@/components/courses/NavyCard';
-import { PhotoCard } from '@/components/courses/PhotoCard';
+import { LIVE_BTN_PRIMARY, LiveListCard } from './LiveListCard';
 import { CourseImageField } from '@/components/courses/CourseImageField';
 import { Combobox } from '@/components/ui/Combobox';
 import {
@@ -48,7 +46,7 @@ import { Modal, ModalContent } from '@/components/ui/Modal';
 import { Select } from '@/components/ui/Select';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { Textarea } from '@/components/ui/Textarea';
-import { STATUS_CFG } from './constants';
+import { STATUS_CFG, STATUS_DOT } from './constants';
 import { useInstructorOptions } from './wizard/wizardData';
 import { SessionAttendanceModal } from './SessionAttendanceModal';
 import type {
@@ -57,15 +55,6 @@ import type {
   MeetingProvider,
   PaginatedSessions,
 } from './types';
-
-const STATUS_TONE: Record<string, NavyTone> = {
-  AGENDADA: 'info',
-  EM_PREPARACAO: 'warning',
-  EM_CURSO: 'danger',
-  CONCLUIDA: 'success',
-  CANCELADA: 'neutral',
-  ADIADA: 'warning',
-};
 
 interface SessionFormState {
   liveClassId: string;
@@ -283,113 +272,119 @@ export function SessionsView({ canManage }: { canManage: boolean }) {
         />
       ) : (
         <>
-          <div className="grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3">
+          <div className="grid auto-rows-fr grid-cols-1 gap-4 lg:grid-cols-2">
             {sessions.map((s) => (
-              <PhotoCard
+              <LiveListCard
                 key={s.id}
-                seed={s.id}
-                kicker={`Sessão ${s.seq}`}
-                kickerIcon={Video}
-                title={s.liveClass?.topic ?? `Aula #${s.liveClassId}`}
-                caption={s.liveClass?.course?.title}
-                image={s.thumbnailUrl}
-                fallback={<Video size={56} strokeWidth={1.25} />}
-                badges={
-                  <NavyBadge tone={STATUS_TONE[s.status] ?? 'neutral'}>
-                    {s.status === 'EM_PREPARACAO'
-                      ? 'Rascunho'
-                      : (STATUS_CFG[s.status]?.label ?? s.status)}
-                  </NavyBadge>
+                stateLabel={
+                  s.status === 'EM_PREPARACAO'
+                    ? 'Rascunho'
+                    : (STATUS_CFG[s.status]?.label ?? s.status)
                 }
-                metrics={[
+                stateColor={STATUS_DOT[s.status] ?? '#9CA3AF'}
+                stateExtra={
+                  <span className="rounded-full bg-white/15 px-2 py-0.5 text-[11px] font-semibold">
+                    Sessão {s.seq}
+                  </span>
+                }
+                title={s.liveClass?.topic ?? `Aula #${s.liveClassId}`}
+                subtitle={s.liveClass?.course?.title}
+                thumbnailUrl={s.thumbnailUrl}
+                imageAlt={`Imagem da sessão ${s.seq}`}
+                person={s.instructor?.name ?? 'Sem formador'}
+                headline={{
+                  icon: Clock,
+                  text: formatDateTime(s.sessionDate),
+                }}
+                stats={[
                   {
                     icon: Clock,
-                    text: `${formatDateTime(s.sessionDate)} (${s.durationMinutes}min)`,
+                    label: 'Duração',
+                    value: `${s.durationMinutes} min`,
                   },
                   {
                     icon: Users,
-                    text: `${s._count?.attendances ?? 0} presenças`,
+                    label: 'Presenças',
+                    value: String(s._count?.attendances ?? 0),
                   },
                 ]}
-                rows={[
-                  { icon: User, text: s.instructor?.name ?? 'Sem formador' },
+                lines={[
                   { icon: MapPin, text: s.location || '—' },
                   { icon: BookOpen, text: s.liveClass?.course?.title ?? '—' },
                 ]}
-                actions={
-                  canManage && (
-                    <>
-                      {s.status === 'EM_PREPARACAO' && (
+                footer={
+                  canManage && s.status === 'EM_PREPARACAO' ? (
+                    <button
+                      type="button"
+                      className={LIVE_BTN_PRIMARY}
+                      onClick={() => publish.mutate(s)}
+                    >
+                      Publicar
+                    </button>
+                  ) : undefined
+                }
+                menu={
+                  canManage ? (
+                    <DropdownMenu>
+                      <DropdownMenuTrigger asChild>
                         <Button
                           type="button"
                           intent="onDarkGhost"
-                          size="sm"
-                          onClick={() => publish.mutate(s)}
+                          size="icon"
+                          aria-label="Mais ações"
+                          title="Mais ações"
                         >
-                          Publicar
+                          <MoreVertical size={15} strokeWidth={1.75} />
                         </Button>
-                      )}
-                      <DropdownMenu>
-                        <DropdownMenuTrigger asChild>
-                          <Button
-                            type="button"
-                            intent="onDarkGhost"
-                            size="icon"
-                            aria-label="Mais ações"
-                            title="Mais ações"
-                          >
-                            <MoreVertical size={15} strokeWidth={1.75} />
-                          </Button>
-                        </DropdownMenuTrigger>
-                        <DropdownMenuContent align="end">
-                          <DropdownMenuItem onSelect={() => openEdit(s)}>
-                            <Pencil
-                              size={13}
-                              strokeWidth={1.75}
-                              className="mr-2 inline"
-                            />
-                            Editar
-                          </DropdownMenuItem>
-                          <DropdownMenuItem
-                            onSelect={() => {
-                              setInstructorId(
-                                s.instructor?.id ? String(s.instructor.id) : '',
-                              );
-                              setInstructorFor(s);
-                            }}
-                          >
-                            <UserPlus
-                              size={13}
-                              strokeWidth={1.75}
-                              className="mr-2 inline"
-                            />
-                            Adicionar formadores
-                          </DropdownMenuItem>
-                          <DropdownMenuItem
-                            onSelect={() => {
-                              setAttendanceFor(s);
-                            }}
-                          >
-                            <Users
-                              size={13}
-                              strokeWidth={1.75}
-                              className="mr-2 inline"
-                            />
-                            Adicionar presenças
-                          </DropdownMenuItem>
-                          <DropdownMenuSeparator />
-                          <DropdownMenuItem onSelect={() => onDelete(s)}>
-                            <Trash2
-                              size={13}
-                              strokeWidth={1.75}
-                              className="mr-2 inline"
-                            />
-                            Eliminar
-                          </DropdownMenuItem>
-                        </DropdownMenuContent>
-                      </DropdownMenu>
-                    </>
-                  )
+                      </DropdownMenuTrigger>
+                      <DropdownMenuContent align="end">
+                        <DropdownMenuItem onSelect={() => openEdit(s)}>
+                          <Pencil
+                            size={13}
+                            strokeWidth={1.75}
+                            className="mr-2 inline"
+                          />
+                          Editar
+                        </DropdownMenuItem>
+                        <DropdownMenuItem
+                          onSelect={() => {
+                            setInstructorId(
+                              s.instructor?.id ? String(s.instructor.id) : '',
+                            );
+                            setInstructorFor(s);
+                          }}
+                        >
+                          <UserPlus
+                            size={13}
+                            strokeWidth={1.75}
+                            className="mr-2 inline"
+                          />
+                          Adicionar formadores
+                        </DropdownMenuItem>
+                        <DropdownMenuItem
+                          onSelect={() => {
+                            setAttendanceFor(s);
+                          }}
+                        >
+                          <Users
+                            size={13}
+                            strokeWidth={1.75}
+                            className="mr-2 inline"
+                          />
+                          Adicionar presenças
+                        </DropdownMenuItem>
+                        <DropdownMenuSeparator />
+                        <DropdownMenuItem onSelect={() => onDelete(s)}>
+                          <Trash2
+                            size={13}
+                            strokeWidth={1.75}
+                            className="mr-2 inline"
+                          />
+                          Eliminar
+                        </DropdownMenuItem>
+                      </DropdownMenuContent>
+                    </DropdownMenu>
+                  ) : undefined
                 }
               />
             ))}
