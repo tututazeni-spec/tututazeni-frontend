@@ -82,3 +82,79 @@ export async function resizeCourseImageToDataUrl(file: File): Promise<string> {
     throw new Error('IMAGE_TOO_LARGE');
   return out;
 }
+
+// ── Ajuste manual para a faixa de imagem do cartão de curso ──────────────
+// O cartão mostra a imagem numa faixa vertical (≈36 % da largura × 440 px);
+// `CARD_IMAGE_RATIO` é o rácio largura/altura dessa faixa.
+
+export const CARD_IMAGE_RATIO = 0.45;
+const CARD_OUT_W = 360;
+const CARD_OUT_H = Math.round(CARD_OUT_W / CARD_IMAGE_RATIO);
+
+export interface CropAdjust {
+  /** 1 = a imagem preenche a faixa (cover); >1 aproxima. */
+  zoom: number;
+  /** Posição do recorte, 0–1, no espaço livre horizontal / vertical. */
+  x: number;
+  y: number;
+}
+
+export const DEFAULT_ADJUST: CropAdjust = { zoom: 1, x: 0.5, y: 0.5 };
+
+/** Área de origem (px) a desenhar para o ajuste pedido. */
+export function computeAdjustedCrop(
+  w: number,
+  h: number,
+  { zoom, x, y }: CropAdjust,
+  ratio = CARD_IMAGE_RATIO,
+): { sx: number; sy: number; sw: number; sh: number } {
+  const z = Math.max(1, zoom);
+  let sw: number;
+  let sh: number;
+  if (w / h > ratio) {
+    sh = h / z;
+    sw = sh * ratio;
+  } else {
+    sw = w / z;
+    sh = sw / ratio;
+  }
+  const cx = Math.min(1, Math.max(0, x));
+  const cy = Math.min(1, Math.max(0, y));
+  return { sx: (w - sw) * cx, sy: (h - sh) * cy, sw, sh };
+}
+
+export function readFileAsDataUrlPublic(file: File): Promise<string> {
+  return readFileAsDataUrl(file);
+}
+
+export function loadImageElement(src: string): Promise<HTMLImageElement> {
+  return loadImage(src);
+}
+
+/** Desenha o recorte ajustado e devolve JPEG ≤ MAX_COURSE_IMAGE_DATA_URL_LEN. */
+export function renderAdjustedCard(
+  img: HTMLImageElement,
+  adjust: CropAdjust,
+): string {
+  const { sx, sy, sw, sh } = computeAdjustedCrop(
+    img.naturalWidth,
+    img.naturalHeight,
+    adjust,
+  );
+  const attempt = (outW: number, outH: number, quality: number) => {
+    const canvas = document.createElement('canvas');
+    canvas.width = outW;
+    canvas.height = outH;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) throw new Error('Canvas 2D indisponível');
+    ctx.drawImage(img, sx, sy, sw, sh, 0, 0, outW, outH);
+    return canvas.toDataURL('image/jpeg', quality);
+  };
+  let out = attempt(CARD_OUT_W, CARD_OUT_H, 0.85);
+  if (out.length > 550_000) out = attempt(CARD_OUT_W, CARD_OUT_H, 0.7);
+  if (out.length > MAX_COURSE_IMAGE_DATA_URL_LEN)
+    out = attempt(270, Math.round(270 / CARD_IMAGE_RATIO), 0.7);
+  if (out.length > MAX_COURSE_IMAGE_DATA_URL_LEN)
+    throw new Error('IMAGE_TOO_LARGE');
+  return out;
+}

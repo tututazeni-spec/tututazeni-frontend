@@ -461,6 +461,13 @@ function EditCourseForm({ course, onClose, onSuccess }: EditCourseFormProps) {
 
             <FormField label="Imagem do curso" htmlFor="ec-thumbnail">
               <CourseImageField
+                adjustable
+                preview={{
+                  title: form.title,
+                  shortDescription: form.shortDescription,
+                  category: form.category.trim() || null,
+                  workloadHours: Number(form.workloadHours) || null,
+                }}
                 value={form.thumbnailUrl || null}
                 onChange={(v) => setField('thumbnailUrl', v ?? '')}
               />

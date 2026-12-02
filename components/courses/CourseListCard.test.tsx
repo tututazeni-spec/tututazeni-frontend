@@ -104,7 +104,8 @@ describe('CourseListCard', () => {
     expect(screen.getByText('Rascunho')).toBeInTheDocument();
     expect(screen.getByText('Sem instrutor')).toBeInTheDocument();
     expect(screen.getByText('Compliance')).toBeInTheDocument();
-    expect(screen.getByText('Formandos: 3')).toBeInTheDocument();
+    expect(screen.getByText('Formandos')).toBeInTheDocument();
+    expect(screen.getByText('3')).toBeInTheDocument();
     expect(screen.getByText('Progresso médio')).toBeInTheDocument();
     // clicar no menu não abre o curso; clicar no título abre
     fireEvent.click(screen.getByRole('button', { name: 'Menu' }));
