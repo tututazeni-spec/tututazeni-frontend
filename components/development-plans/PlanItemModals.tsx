@@ -649,7 +649,7 @@ export function AddCheckpointModal({
     () => ({
       planId,
       goalId: goalId === NO_GOAL ? undefined : Number(goalId),
-      title: [frequency, modality, focus].join(' · '),
+      title: [frequency, modality, focus].filter(Boolean).join(' · '),
       scheduledAt,
       description: description.trim() || undefined,
     }),
@@ -658,8 +658,8 @@ export function AddCheckpointModal({
   );
 
   const submit = () => {
-    if (!frequency || !modality || !focus) {
-      setError('Escolha a periodicidade, a modalidade e o tipo de checkpoint');
+    if (!frequency) {
+      setError('Escolha a periodicidade do checkpoint');
       return;
     }
     if (!scheduledAt) {
@@ -699,7 +699,7 @@ export function AddCheckpointModal({
           className="w-full"
         />
       </FormField>
-      <FormField label="Modalidade *" htmlFor="pi-cp-modality">
+      <FormField label="Modalidade" htmlFor="pi-cp-modality">
         <Select
           items={CP_MODALITY_ITEMS}
           value={modality}
@@ -708,7 +708,7 @@ export function AddCheckpointModal({
           className="w-full"
         />
       </FormField>
-      <FormField label="Checkpoint *" htmlFor="pi-cp-focus">
+      <FormField label="Checkpoint" htmlFor="pi-cp-focus">
         <Select
           items={CP_FOCUS_ITEMS}
           value={focus}
@@ -732,6 +732,81 @@ export function AddCheckpointModal({
           value={description}
           onChange={(e) => setDescription(e.target.value)}
           rows={3}
+          className="w-full resize-none"
+        />
+      </FormField>
+    </ModalShell>
+  );
+}
+
+// ── Registar realização do checkpoint ─────────────────────────────────────────
+
+const SELF_SCORE_ITEMS = [
+  { value: '1', label: '1 — Muito abaixo do esperado' },
+  { value: '2', label: '2 — Abaixo do esperado' },
+  { value: '3', label: '3 — Dentro do esperado' },
+  { value: '4', label: '4 — Acima do esperado' },
+  { value: '5', label: '5 — Muito acima do esperado' },
+];
+
+export function CompleteCheckpointModal({
+  planId,
+  checkpoint,
+  onClose,
+  onSuccess,
+}: BaseModalProps & { checkpoint: { id: number; title: string } }) {
+  const [notes, setNotes] = useState('');
+  const [selfScore, setSelfScore] = useState('');
+  const [error, setError] = useState('');
+
+  const complete = useApiMutation(
+    () =>
+      apiClient.patch('/development-plans/checkpoints/complete', {
+        checkpointId: checkpoint.id,
+        notes: notes.trim() || undefined,
+        selfScore: selfScore ? Number(selfScore) : undefined,
+      }),
+    {
+      invalidateKeys: [queryKeys.developmentPlans.detail(planId)],
+      onSuccess: () => {
+        onSuccess();
+        onClose();
+      },
+      onError: (e) => setError(e.message),
+    },
+  );
+
+  return (
+    <ModalShell
+      title="Registar realização do checkpoint"
+      submitLabel="Marcar como realizado"
+      loading={complete.isPending}
+      error={error}
+      onClose={onClose}
+      onSubmit={() => {
+        setError('');
+        complete.mutate(undefined);
+      }}
+    >
+      <p className="font-body text-sm font-semibold text-black">
+        {checkpoint.title}
+      </p>
+      <FormField label="Autoavaliação" htmlFor="pi-cpc-score">
+        <Select
+          items={SELF_SCORE_ITEMS}
+          value={selfScore}
+          onValueChange={setSelfScore}
+          placeholder="Escolher nota de 1 a 5"
+          className="w-full"
+        />
+      </FormField>
+      <FormField label="Notas" htmlFor="pi-cpc-notes">
+        <Textarea
+          id="pi-cpc-notes"
+          value={notes}
+          onChange={(e) => setNotes(e.target.value)}
+          rows={4}
+          placeholder="O que foi tratado, conclusões e próximos passos"
           className="w-full resize-none"
         />
       </FormField>
