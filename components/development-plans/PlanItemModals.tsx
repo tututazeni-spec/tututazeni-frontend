@@ -31,10 +31,25 @@ const ACTION_TYPE_ITEMS = Object.entries(ACTION_CFG).map(([value, c]) => ({
   label: c.label,
 }));
 
-const CHECKPOINT_TYPE_ITEMS = [
-  { value: 'QUICK', label: 'Rápido' },
-  { value: 'STRUCTURED', label: 'Estruturado' },
-];
+// O tipo do checkpoint combina um item de cada grupo.
+const CP_FREQUENCY_ITEMS = [
+  'Quinzenal',
+  'Mensal',
+  'Trimestral',
+  'Semestral',
+  'Anual',
+].map((l) => ({ value: l, label: l }));
+const CP_MODALITY_ITEMS = [
+  'Autoavaliação (Individual)',
+  'Reuniões 1:1 com o Líder',
+  'Sessões com Mentor ou Coach',
+  'Feedback 360º ou de Pares',
+].map((l) => ({ value: l, label: l }));
+const CP_FOCUS_ITEMS = [
+  'Checkpoint de Execução (Outputs)',
+  'Checkpoint de Impacto (Outcomes)',
+  'Checkpoint de Recalibração',
+].map((l) => ({ value: l, label: l }));
 
 const GOAL_TYPES = [
   'Desenvolvimento de competência técnica',
@@ -621,8 +636,9 @@ export function AddCheckpointModal({
   onSuccess,
 }: BaseModalProps & { goals?: { id: number; title: string }[] }) {
   const [goalId, setGoalId] = useState(NO_GOAL);
-  const [title, setTitle] = useState('');
-  const [type, setType] = useState('QUICK');
+  const [frequency, setFrequency] = useState('');
+  const [modality, setModality] = useState('');
+  const [focus, setFocus] = useState('');
   const [scheduledAt, setScheduledAt] = useState('');
   const [description, setDescription] = useState('');
   const [error, setError] = useState('');
@@ -633,8 +649,7 @@ export function AddCheckpointModal({
     () => ({
       planId,
       goalId: goalId === NO_GOAL ? undefined : Number(goalId),
-      title: title.trim(),
-      type,
+      title: [frequency, modality, focus].join(' · '),
       scheduledAt,
       description: description.trim() || undefined,
     }),
@@ -643,8 +658,8 @@ export function AddCheckpointModal({
   );
 
   const submit = () => {
-    if (!title.trim()) {
-      setError('Indique o título do checkpoint');
+    if (!frequency || !modality || !focus) {
+      setError('Escolha a periodicidade, a modalidade e o tipo de checkpoint');
       return;
     }
     if (!scheduledAt) {
@@ -675,34 +690,42 @@ export function AddCheckpointModal({
           className="w-full"
         />
       </FormField>
-      <FormField label="Título *" htmlFor="pi-cp-title">
-        <Input
-          id="pi-cp-title"
-          value={title}
-          maxLength={200}
-          onChange={(e) => setTitle(e.target.value)}
+      <FormField label="Periodicidade *" htmlFor="pi-cp-frequency">
+        <Select
+          items={CP_FREQUENCY_ITEMS}
+          value={frequency}
+          onValueChange={setFrequency}
+          placeholder="Escolher periodicidade"
           className="w-full"
         />
       </FormField>
-      <div className="grid grid-cols-2 gap-3">
-        <FormField label="Data *" htmlFor="pi-cp-date">
-          <Input
-            id="pi-cp-date"
-            type="date"
-            value={scheduledAt}
-            onChange={(e) => setScheduledAt(e.target.value)}
-            className="w-full"
-          />
-        </FormField>
-        <FormField label="Tipo" htmlFor="pi-cp-type">
-          <Select
-            items={CHECKPOINT_TYPE_ITEMS}
-            value={type}
-            onValueChange={setType}
-            className="w-full"
-          />
-        </FormField>
-      </div>
+      <FormField label="Modalidade *" htmlFor="pi-cp-modality">
+        <Select
+          items={CP_MODALITY_ITEMS}
+          value={modality}
+          onValueChange={setModality}
+          placeholder="Escolher modalidade"
+          className="w-full"
+        />
+      </FormField>
+      <FormField label="Checkpoint *" htmlFor="pi-cp-focus">
+        <Select
+          items={CP_FOCUS_ITEMS}
+          value={focus}
+          onValueChange={setFocus}
+          placeholder="Escolher checkpoint"
+          className="w-full"
+        />
+      </FormField>
+      <FormField label="Data *" htmlFor="pi-cp-date">
+        <Input
+          id="pi-cp-date"
+          type="date"
+          value={scheduledAt}
+          onChange={(e) => setScheduledAt(e.target.value)}
+          className="w-full"
+        />
+      </FormField>
       <FormField label="Descrição" htmlFor="pi-cp-desc">
         <Textarea
           id="pi-cp-desc"
