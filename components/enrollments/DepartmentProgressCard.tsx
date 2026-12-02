@@ -1,10 +1,10 @@
 // components/enrollments/DepartmentProgressCard.tsx
 // Cartão de departamento da aba "Progresso", fiel a public/images/departamento2.jpeg:
 // faixa azul-marinho horizontal com foto do edifício à esquerda (corte diagonal
-// e friso verde), hexágono com ícone, nome + etiqueta verde "Departamento",
+// e friso verde), nome + etiqueta verde "Departamento",
 // três métricas separadas por linhas finas e taxa de conclusão com barra à direita.
 
-import { Briefcase, Building2 } from 'lucide-react';
+import { Briefcase } from 'lucide-react';
 
 interface DepartmentProgressCardProps {
   name: string;
@@ -14,8 +14,6 @@ interface DepartmentProgressCardProps {
   /** Taxa de conclusão, 0–100. */
   completionRate: number;
 }
-
-const HEX = 'polygon(50% 0%, 93% 25%, 93% 75%, 50% 100%, 7% 75%, 7% 25%)';
 
 interface StatProps {
   label: string;
@@ -60,16 +58,8 @@ export function DepartmentProgressCard({
         }}
       />
 
-      {/* Foto do edifício com corte diagonal e friso verde */}
+      {/* Foto do edifício com corte diagonal */}
       <div className="relative hidden w-[124px] shrink-0 sm:block">
-        <span
-          aria-hidden
-          className="absolute inset-y-0 left-0 w-[110px] bg-[#1FA24A]"
-          style={{
-            clipPath: 'polygon(0 0, 100% 0, 78% 100%, 0 100%)',
-            left: 9,
-          }}
-        />
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           src="/images/departamento-edificio.jpg"
@@ -83,19 +73,8 @@ export function DepartmentProgressCard({
       </div>
 
       <div className="relative flex flex-1 flex-wrap items-center gap-y-2 py-2 pl-4 pr-5 sm:pl-2">
-        {/* Hexágono + nome + etiqueta */}
+        {/* Nome + etiqueta */}
         <div className="flex min-w-[200px] items-center gap-3 pr-4 sm:w-[300px] sm:shrink-0">
-          <span
-            className="flex h-[46px] w-[46px] shrink-0 items-center justify-center bg-gradient-to-b from-white/80 to-white/30"
-            style={{ clipPath: HEX }}
-          >
-            <span
-              className="flex h-[42px] w-[42px] items-center justify-center bg-[#0A2A63]"
-              style={{ clipPath: HEX }}
-            >
-              <Building2 size={20} strokeWidth={1.6} className="text-white" />
-            </span>
-          </span>
           <div className="min-w-0">
             <h3 className="truncate text-base font-bold leading-tight text-white">
               {name}
