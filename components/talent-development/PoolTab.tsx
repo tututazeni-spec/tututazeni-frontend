@@ -42,8 +42,6 @@ const TIER_ALERT_DOT: Record<Tier, string> = {
   DEVELOPING: 'bg-[#FB7185]',
 };
 
-const MAX_LISTED_WITHOUT_SEARCH = 10;
-
 function buildItems(names: (string | undefined)[], allLabel: string) {
   const unique = Array.from(new Set(names.filter((n): n is string => !!n))).sort(
     (a, b) => a.localeCompare(b, 'pt'),
@@ -75,8 +73,8 @@ export function PoolTab() {
   const data = poolQuery.data ?? null;
   const matrix = matrixQuery.data ?? null;
 
-  // Sem pesquisa só os primeiros 10 colaboradores; os restantes aparecem
-  // apenas quando pesquisados.
+  // A lista mostra todos os colaboradores do banco; pesquisa e filtros só a
+  // restringem.
   const term = search.trim().toLowerCase();
   const all = useMemo(() => data?.data ?? [], [data]);
 
@@ -96,8 +94,7 @@ export function PoolTab() {
       (department === 'ALL' || u.user.department?.name === department) &&
       (area === 'ALL' || u.user.position?.name === area),
   );
-  const filtered = hasFilters ? matches : matches.slice(0, MAX_LISTED_WITHOUT_SEARCH);
-  const hiddenCount = hasFilters ? 0 : matches.length - filtered.length;
+  const filtered = matches;
 
   if (poolQuery.isLoading || matrixQuery.isLoading)
     return (
@@ -182,8 +179,7 @@ export function PoolTab() {
                   </p>
                   <p className="truncate font-body text-xs">
                     <span className="text-black">{t.user.position?.name}</span>
-                    <span className="text-black"> · </span>
-                    <span className="font-medium text-black">
+                    <span className="ml-2 font-medium text-black">
                       {t.user.department?.name}
                     </span>
                   </p>
@@ -215,11 +211,6 @@ export function PoolTab() {
             {hasFilters && matches.length === 0 && (
               <p className="px-4 py-6 text-center font-body text-xs text-ink-faint">
                 Nenhum colaborador encontrado com estes filtros
-              </p>
-            )}
-            {hiddenCount > 0 && (
-              <p className="px-4 py-3 text-center font-body text-xs text-ink-faint">
-                + {hiddenCount} colaboradores — usa a pesquisa ou os filtros para os encontrar
               </p>
             )}
           </div>

@@ -80,7 +80,10 @@ export interface ListMeta {
 export interface TrainingNeed {
   skill?: { name: string } | null;
   competency?: { name: string } | null;
-  category: string;
+  category: string | null;
+  kind?: 'SKILL' | 'COMPETENCY';
+  /** Escala do item (nível máximo) — base da barra de progresso. */
+  maxLevel?: number;
   count: number;
   avgGap: number;
 }
