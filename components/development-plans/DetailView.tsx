@@ -8,6 +8,8 @@
 import { SlantedCover } from '@/components/ui/SlantedCover';
 import { useState } from 'react';
 import { useCurrentUser } from '@/hooks/useCurrentUser';
+import { useCurrentRole } from '@/hooks/useCurrentRole';
+import { useConfirm } from '@/providers/ConfirmProvider';
 import { useToast } from '@/providers/ToastProvider';
 import {
   ArrowLeft,
@@ -56,6 +58,7 @@ import {
   AddCheckpointModal,
   CompleteCheckpointModal,
   AddGoalModal,
+  DecidePlanModal,
 } from './PlanItemModals';
 import { Metric } from '@/components/events/EventListCard';
 import { isOverdue } from './utils';
@@ -203,6 +206,9 @@ function DiagnosisCard({
 export function DetailView({ planId, onBack }: DetailViewProps) {
   const notify = useToast();
   const { data: me } = useCurrentUser();
+  const role = useCurrentRole();
+  const confirm = useConfirm();
+  const [decision, setDecision] = useState<'approve' | 'reject' | null>(null);
   const [updatingAction, setUpdatingAction] = useState<number | null>(null);
   const [activeTab, setActiveTab] = useState<
     'actions' | 'goals' | 'checkpoints' | 'diagnosis'
@@ -259,7 +265,37 @@ export function DetailView({ planId, onBack }: DetailViewProps) {
     }
   };
 
+  // Arquivar = cancelar o PDI (o backend não tem estado "arquivado"); só ADMIN/RH.
+  const handleArchive = async () => {
+    const ok = await confirm({
+      title: 'Arquivar PDI',
+      message: `Arquivar "${plan?.name}"? O plano passa a Cancelado e deixa de ser editável.`,
+      confirmLabel: 'Arquivar',
+      destructive: true,
+    });
+    if (!ok) return;
+    try {
+      await apiClient.patch(`/development-plans/${planId}/cancel`, {});
+      await refetch();
+      notify({ title: 'PDI arquivado', intent: 'success' });
+    } catch (e) {
+      reportError(e, { source: 'DevelopmentPlanDetailView.handleArchive' });
+      notify({
+        title: e instanceof Error ? e.message : String(e),
+        intent: 'danger',
+      });
+    }
+  };
+
   if (loading || !plan) return <Skeleton rows={5} />;
+
+  const isAdminRh = role === 'ADMIN' || role === 'RH';
+  // O backend só deixa decidir ADMIN/RH ou o gestor designado do plano.
+  const canDecide =
+    plan.status === 'PENDING_APPROVAL' &&
+    (isAdminRh || (role === 'GESTOR' && plan.manager?.id === me?.id));
+  const canArchive =
+    isAdminRh && (plan.status === 'PENDING_APPROVAL' || plan.status === 'DRAFT');
 
   // Só em rascunho: depois de submetido/publicado o plano deixa de aceitar itens novos.
   const canAddItems = plan.status === 'DRAFT';
@@ -359,12 +395,37 @@ export function DetailView({ planId, onBack }: DetailViewProps) {
               ) : (
                 <span />
               )}
-              {plan.status === 'DRAFT' && (
-                <Button size="sm" onClick={handleSubmit}>
-                  Submeter para aprovação
-                  <ArrowRight size={14} strokeWidth={1.75} />
-                </Button>
-              )}
+              <div className="flex flex-wrap items-center gap-2">
+                {plan.status === 'DRAFT' && (
+                  <Button size="sm" onClick={handleSubmit}>
+                    Submeter para aprovação
+                    <ArrowRight size={14} strokeWidth={1.75} />
+                  </Button>
+                )}
+                {canDecide && (
+                  <>
+                    <Button
+                      size="sm"
+                      intent="success"
+                      onClick={() => setDecision('approve')}
+                    >
+                      Aprovar
+                    </Button>
+                    <Button
+                      size="sm"
+                      intent="ghost"
+                      onClick={() => setDecision('reject')}
+                    >
+                      Rejeitar
+                    </Button>
+                  </>
+                )}
+                {canArchive && (
+                  <Button size="sm" intent="ghost" onClick={handleArchive}>
+                    Arquivar
+                  </Button>
+                )}
+              </div>
             </div>
             <div className="mt-4">
               <div className="mb-1 flex justify-between font-body text-xs text-black">
@@ -874,6 +935,15 @@ export function DetailView({ planId, onBack }: DetailViewProps) {
           planId={planId}
           showCareerGoals={me?.id === plan.user?.id}
           onClose={() => setAddModal(null)}
+          onSuccess={() => void refetch()}
+        />
+      )}
+      {decision && (
+        <DecidePlanModal
+          planId={planId}
+          planName={plan.name}
+          decision={decision}
+          onClose={() => setDecision(null)}
           onSuccess={() => void refetch()}
         />
       )}
