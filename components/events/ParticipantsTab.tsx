@@ -71,6 +71,18 @@ interface Paginated<T> {
   meta: { total: number; page: number; limit: number; totalPages: number };
 }
 
+// Banners de estado desta aba: fundo na cor do estado, letra branca.
+const PARTICIPANT_STATUS_SOLID: typeof PARTICIPANT_STATUS = {
+  PENDING: { label: 'Pendente', cls: 'bg-warning text-white' },
+  CONFIRMED: { label: 'Confirmado ✓', cls: 'bg-success text-white' },
+  WAITLIST: { label: 'Lista de espera', cls: 'bg-info text-white' },
+  PRESENT: { label: 'Presente', cls: 'bg-success text-white' },
+  ABSENT: { label: 'Ausente', cls: 'bg-danger text-white' },
+  CANCELLED: { label: 'Cancelado', cls: 'bg-ink-faint text-white' },
+  NO_SHOW: { label: 'Não apareceu', cls: 'bg-danger text-white' },
+  REJECTED: { label: 'Rejeitado', cls: 'bg-danger text-white' },
+};
+
 const STATUS_ITEMS = [
   { value: 'ALL', label: 'Todos os estados' },
   ...Object.entries(PARTICIPANT_STATUS).map(([value, cfg]) => ({
@@ -340,12 +352,12 @@ export function ParticipantsTab() {
                 </div>
                 <div className="hidden shrink-0 gap-1 xl:flex">
                   {p.hasCertificate && (
-                    <span className="rounded bg-success-subtle px-1.5 py-0.5 font-body text-micro text-success-ink">
+                    <span className="rounded bg-success px-1.5 py-0.5 font-body text-micro text-white">
                       Certificado
                     </span>
                   )}
                   {p.hasEvaluation && (
-                    <span className="rounded bg-info-subtle px-1.5 py-0.5 font-body text-micro text-info-ink">
+                    <span className="rounded bg-info px-1.5 py-0.5 font-body text-micro text-white">
                       Avaliado
                     </span>
                   )}
@@ -363,7 +375,7 @@ export function ParticipantsTab() {
                 )}
                 <StatusBadge
                   value={p.status}
-                  map={PARTICIPANT_STATUS}
+                  map={PARTICIPANT_STATUS_SOLID}
                   variant="dot"
                 />
 
