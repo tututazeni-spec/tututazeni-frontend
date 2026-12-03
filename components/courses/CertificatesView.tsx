@@ -8,20 +8,23 @@
 
 import { useMemo, useState } from 'react';
 import {
-  CalendarDays,
-  Check,
-  Copy,
+  ChevronRight,
   Download,
-  Mail,
-  Trash2,
+  GraduationCap,
+  MoreVertical,
 } from 'lucide-react';
 import { usePdfDownload } from '@/hooks/usePdfDownload';
 import { Badge } from '@/components/ui/Badge';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from '@/components/ui/DropdownMenu';
 import { useApiMutation, useApiQuery } from '@/hooks/useApiQuery';
 import { apiClient } from '@/lib/apiClient';
 import { queryKeys } from '@/lib/queryKeys';
 import { STALE_TIME } from '@/lib/queryClient';
-import { cn } from '@/lib/cn';
 import { formatDate as fmtDate } from '@/lib/format';
 import { useConfirm } from '@/providers/ConfirmProvider';
 import { useToast } from '@/providers/ToastProvider';
@@ -35,6 +38,7 @@ import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { Input } from '@/components/ui/Input';
+import { BannerCard } from '@/components/certificates/BannerCard';
 import { Skeleton } from './shared';
 import type { Certificate, CertificateVerifyResult } from './types';
 
@@ -127,7 +131,7 @@ export function CertificatesView({
         />
       ) : (
         <>
-          <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+          <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
             {sorted.map((cert) => (
               <CertificateCard
                 key={cert.id}
@@ -141,7 +145,7 @@ export function CertificatesView({
 
       {/* Verificar certificado */}
       <Card className="p-4">
-        <div className="text-xs font-medium text-ink-muted uppercase tracking-wide mb-3">
+        <div className="text-xs font-medium text-black uppercase tracking-wide mb-3">
           Verificar certificado
         </div>
         <div className="flex gap-3">
@@ -150,7 +154,7 @@ export function CertificatesView({
             placeholder="Código do certificado (ex: CERT-1-42-1234567890)"
             value={verifyCode}
             onChange={(e) => setVerifyCode(e.target.value)}
-            className="flex-1"
+            className="flex-1 text-black placeholder:text-black"
           />
           <Button onClick={verify}>Verificar</Button>
         </div>
@@ -247,211 +251,165 @@ function CertificateCard({
     if (ok) emailMe.mutate(undefined);
   }
 
-  const pill = STATUS_PILL[badge.intent];
-  // Botões altos, ícone à esquerda e rótulo em duas linhas (desenho de referência).
-  const BTN =
-    'group transition-colors hover:border-brand hover:bg-brand hover:text-white active:border-brand active:bg-brand active:text-white h-8 min-h-0 w-fit shrink-0 justify-start gap-2 whitespace-nowrap rounded-control px-3 py-0 text-left text-sm font-semibold';
-  const OUTLINE = `${BTN} border-[1.5px] border-brand bg-surface text-brand`;
+  // Botões em pílula (certificado.jpeg): principal branco, restantes em contorno.
+  const PRIMARY =
+    'inline-flex items-center gap-[1.8cqh] whitespace-nowrap rounded-full bg-white px-[5cqh] py-[3cqh] text-[5.6cqh] font-semibold text-[#0F1F3D] shadow-md transition-colors hover:bg-white/90 disabled:opacity-60';
+  const ICON = 'h-[6.6cqh] w-[6.6cqh] shrink-0';
 
   return (
-    <div className="relative overflow-hidden rounded-[22px] border border-brand-line bg-gradient-to-br from-brand-soft/60 via-surface to-surface p-6 shadow-[0_8px_24px_rgba(15,31,61,0.10)]">
-      {/* Ilustração do certificado (canto superior direito) */}
-      <CertificateIllustration className="pointer-events-none absolute right-2 top-2 hidden h-[150px] w-[200px] sm:block" />
-
-      <div className="relative flex items-start gap-4 sm:pr-[190px]">
-        <div
-          aria-hidden
-          className="flex h-[68px] w-[68px] shrink-0 items-center justify-center rounded-full bg-success text-white"
-        >
-          <Check size={38} strokeWidth={3.25} />
+    <BannerCard
+      src="/images/certificado.jpeg"
+      box={[18, 15, 1566, 850]}
+      split={0.485}
+    >
+      {(shareable ||
+        cert.status === 'REVOKED' ||
+        cert.linkedInUrl ||
+        (emailEnabled && cert.status === 'ACTIVE')) && (
+        <div className="absolute right-[1.6cqh] top-[1.6cqh] z-10">
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <button
+                type="button"
+                aria-label="Mais opções"
+                className="flex h-[10cqh] w-[10cqh] min-h-8 min-w-8 items-center justify-center rounded-full text-white transition-colors hover:bg-white/15"
+              >
+                <MoreVertical
+                  className="h-[6cqh] w-[6cqh] min-h-5 min-w-5"
+                  strokeWidth={2}
+                />
+              </button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end">
+              {cert.status === 'REVOKED' && (
+                <DropdownMenuItem
+                  className="text-danger"
+                  disabled={hide.isPending}
+                  onSelect={() => void onDelete()}
+                >
+                  Remover da lista
+                </DropdownMenuItem>
+              )}
+              {shareable && (
+                <DropdownMenuItem onSelect={() => void copyLink()}>
+                  Copiar ligação
+                </DropdownMenuItem>
+              )}
+              {cert.linkedInUrl && (
+                <DropdownMenuItem
+                  onSelect={() =>
+                    window.open(
+                      cert.linkedInUrl,
+                      '_blank',
+                      'noopener,noreferrer',
+                    )
+                  }
+                >
+                  Adicionar ao LinkedIn
+                </DropdownMenuItem>
+              )}
+              {emailEnabled && cert.status === 'ACTIVE' && (
+                <DropdownMenuItem
+                  disabled={emailMe.isPending}
+                  onSelect={() => void onEmail()}
+                >
+                  Enviar por e-mail
+                </DropdownMenuItem>
+              )}
+            </DropdownMenuContent>
+          </DropdownMenu>
         </div>
-        <div className="min-w-0">
-          <div className="text-[15px] text-ink-muted">
-            {cert.origin === 'EXTERNAL'
-              ? 'Certificado externo'
-              : 'Certificado de conclusão'}
-          </div>
-          <div className="mt-1 font-display text-2xl font-bold leading-tight text-brand">
+      )}
+      <div className="flex h-full flex-col justify-between py-[2.5%] pr-[3%]">
+        {/* 1. Identificação: título e código */}
+        <div className="min-w-0 pr-[12cqh]">
+          {cert.origin === 'EXTERNAL' && (
+            <span className="mb-[1.6cqh] inline-flex items-center gap-[1.4cqh] rounded-full bg-[#16A34A] px-[4.2cqh] py-[1.4cqh] text-[4.4cqh] font-semibold">
+              <GraduationCap
+                className="h-[5.4cqh] w-[5.4cqh]"
+                strokeWidth={1.75}
+              />
+              Certificado externo
+            </span>
+          )}
+          <div className="break-words font-display text-[10.9cqh] font-extrabold leading-[1.02]">
             {cert.displayTitle}
           </div>
-          <div className="mt-2 break-all text-[15px] uppercase tracking-wide text-ink-muted">
+          <div className="mt-[1cqh] break-all text-[3.2cqh] uppercase tracking-wide text-white/70">
             {cert.validationCode}
           </div>
         </div>
-      </div>
 
-      <div className="relative mt-5 sm:w-[62%]">
-        <div className="border-t border-brand-line" />
-      </div>
-
-      <div className="relative mt-4 flex flex-wrap items-center justify-between gap-2">
-        <div className="space-y-0.5 text-[15px] text-ink">
-          <div className="flex items-center gap-2.5">
-            <CalendarDays size={22} strokeWidth={1.5} className="text-brand" />
-            Emitido: {fmtDate(cert.issuedAt)}
+        {/* 2. Mensagem */}
+        <div>
+          <div className="mb-[2cqh] h-px w-full bg-white/20">
+            <div className="h-px w-1/6 bg-[#16A34A]" />
           </div>
-          {cert.expiresAt && (
-            <div className="pl-8 text-xs text-ink-muted">
-              Validade: {fmtDate(cert.expiresAt)}
-            </div>
+          {cert.status === 'ACTIVE' && (
+            <>
+              <div className="text-[6.1cqh] font-bold leading-tight">
+                Parabéns por concluir o curso!
+              </div>
+            </>
           )}
         </div>
-        <span
-          className={`inline-flex items-center gap-2 rounded-pill px-4 py-1 text-[15px] font-semibold ${pill.box}`}
-        >
-          <span className={`h-2.5 w-2.5 rounded-full ${pill.dot}`} />
-          {badge.label}
-        </span>
+
+        {/* 3. Dados: emissão, validade e estado */}
+        <dl className="grid grid-cols-3 gap-[3cqh]">
+          <div className="min-w-0">
+            <dt className="text-[3.2cqh] uppercase tracking-wide text-white/65">
+              Emitido
+            </dt>
+            <dd className="text-[4.4cqh] font-semibold">
+              {fmtDate(cert.issuedAt)}
+            </dd>
+          </div>
+          <div className="min-w-0">
+            <dt className="text-[3.2cqh] uppercase tracking-wide text-white/65">
+              Validade
+            </dt>
+            <dd className="text-[4.4cqh] font-semibold">
+              {cert.expiresAt ? fmtDate(cert.expiresAt) : 'Sem validade'}
+            </dd>
+          </div>
+          <div className="min-w-0">
+            <dt className="text-[3.2cqh] uppercase tracking-wide text-white/65">
+              Estado
+            </dt>
+            <dd className="flex items-center gap-[1.1cqh] text-[4.4cqh] font-semibold">
+              <span
+                className={`h-[2.8cqh] w-[2.8cqh] shrink-0 rounded-full ${STATUS_DOT[badge.intent]}`}
+              />
+              {badge.label}
+            </dd>
+          </div>
+        </dl>
+
+        {/* 4. Acção principal */}
+        <div>
+          {downloadable && (
+            <button
+              type="button"
+              className={PRIMARY}
+              onClick={() => void download()}
+              disabled={loading}
+            >
+              <Download className={ICON} strokeWidth={1.75} />
+              {loading ? 'A gerar…' : 'Transferir Certificado'}
+              <ChevronRight className={ICON} strokeWidth={2} />
+            </button>
+          )}
+          {error && <p className="mt-1 text-xs text-red-300">{error}</p>}
+        </div>
       </div>
-
-      <div className="relative mt-4 grid grid-cols-2 justify-items-start gap-3">
-        {downloadable && (
-          <Button
-            size="sm"
-            className={`${BTN} border-[1.5px] border-primary bg-primary text-white`}
-            onClick={() => void download()}
-            disabled={loading}
-          >
-            <Download size={18} strokeWidth={1.75} className="shrink-0" />
-            <span>{loading ? 'A gerar…' : 'Download PDF'}</span>
-          </Button>
-        )}
-        {shareable && (
-          <Button
-            intent="secondary"
-            size="sm"
-            className={OUTLINE}
-            onClick={() => void copyLink()}
-          >
-            <Copy size={18} strokeWidth={1.75} className="shrink-0" />
-            <span>Copiar ligação</span>
-          </Button>
-        )}
-        {cert.linkedInUrl && (
-          <Button
-            intent="secondary"
-            size="sm"
-            className={OUTLINE}
-            onClick={() =>
-              window.open(cert.linkedInUrl, '_blank', 'noopener,noreferrer')
-            }
-          >
-            <LinkedInMark />
-            <span>Adicionar ao LinkedIn</span>
-          </Button>
-        )}
-        {cert.status === 'REVOKED' && (
-          <Button
-            intent="secondary"
-            size="sm"
-            className={cn(
-              BTN,
-              'border-[1.5px] border-danger bg-surface text-danger hover:border-danger hover:bg-danger hover:text-white active:border-danger active:bg-danger active:text-white',
-            )}
-            onClick={() => void onDelete()}
-            disabled={hide.isPending}
-          >
-            <Trash2 size={18} strokeWidth={1.75} className="shrink-0" />
-            Remover da lista
-          </Button>
-        )}
-        {emailEnabled && cert.status === 'ACTIVE' && (
-          <Button
-            intent="secondary"
-            size="sm"
-            className={OUTLINE}
-            onClick={() => void onEmail()}
-            disabled={emailMe.isPending}
-          >
-            <Mail size={18} strokeWidth={1.75} className="shrink-0" />
-            Enviar por e-mail
-          </Button>
-        )}
-      </div>
-      {error && <p className="relative mt-2 text-xs text-danger">{error}</p>}
-    </div>
+    </BannerCard>
   );
 }
 
-const STATUS_PILL: Record<
-  'success' | 'warning' | 'danger' | 'neutral',
-  { box: string; dot: string }
-> = {
-  success: { box: 'bg-success-subtle text-success-ink', dot: 'bg-success' },
-  warning: { box: 'bg-warning-subtle text-warning-ink', dot: 'bg-warning' },
-  danger: { box: 'bg-danger-subtle text-danger-ink', dot: 'bg-danger' },
-  neutral: { box: 'bg-brand-line text-brand-muted', dot: 'bg-brand-muted' },
-};
-
-/** Quadrado azul com "in" (marca do LinkedIn). */
-function LinkedInMark() {
-  return (
-    <svg aria-hidden viewBox="0 0 24 24" className="h-[18px] w-[18px] shrink-0">
-      <rect
-        width="24"
-        height="24"
-        rx="4"
-        className="fill-primary group-hover:fill-white group-active:fill-white"
-      />
-      <path
-        d="M7.2 10.2v6.6M7.2 7.4v.1M10.6 16.8v-6.6m0 3.1c0-1.9 1.2-3.2 2.8-3.2 1.5 0 2.4 1 2.4 2.9v3.8"
-        className="stroke-white group-hover:stroke-brand group-active:stroke-brand"
-        strokeWidth="2.1"
-        strokeLinecap="round"
-        fill="none"
-      />
-    </svg>
-  );
-}
-
-/** Pergaminho inclinado com linhas, medalha dourada e brilhos — ilustração do cartão. */
-function CertificateIllustration({ className }: { className?: string }) {
-  return (
-    <svg aria-hidden viewBox="0 0 220 165" fill="none" className={className}>
-      <ellipse cx="108" cy="92" rx="88" ry="66" fill="#E6EAF2" />
-      <g transform="rotate(-7 100 80)">
-        <rect x="52" y="22" width="86" height="102" rx="9" fill="#FFFFFF" />
-        <rect
-          x="52"
-          y="22"
-          width="86"
-          height="102"
-          rx="9"
-          stroke="#0F1F3D"
-          strokeWidth="5"
-        />
-        <rect x="52" y="22" width="86" height="15" rx="7" fill="#0F1F3D" />
-        <rect x="64" y="48" width="56" height="7" rx="3.5" fill="#1B2F57" />
-        <rect x="64" y="63" width="44" height="7" rx="3.5" fill="#8A97B3" />
-        <rect x="64" y="78" width="52" height="7" rx="3.5" fill="#8A97B3" />
-        <path
-          d="M52 124c10 0 14 8 24 8h62"
-          stroke="#0F1F3D"
-          strokeWidth="5"
-          strokeLinecap="round"
-        />
-      </g>
-      <path d="M140 96l-12 34 14-6 7 14 12-42z" fill="#F2833B" />
-      <path d="M156 94l8 38 8-12 12 6-7-38z" fill="#E86A25" />
-      <circle cx="150" cy="86" r="22" fill="#F5B731" />
-      <circle
-        cx="150"
-        cy="86"
-        r="15"
-        fill="#F9D262"
-        stroke="#E7A21C"
-        strokeWidth="2.5"
-      />
-      <path
-        d="M150 76l3 6.3 6.9 1-5 4.8 1.2 6.9-6.1-3.2-6.1 3.2 1.2-6.9-5-4.8 6.9-1z"
-        fill="#F5B731"
-      />
-      <path
-        d="M186 22l3 9M198 34l-8 5M176 14l-1 8"
-        stroke="#0F1F3D"
-        strokeWidth="3"
-        strokeLinecap="round"
-      />
-    </svg>
-  );
-}
+const STATUS_DOT: Record<'success' | 'warning' | 'danger' | 'neutral', string> =
+  {
+    success: 'bg-emerald-300',
+    warning: 'bg-amber-300',
+    danger: 'bg-red-400',
+    neutral: 'bg-white/60',
+  };

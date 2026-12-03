@@ -6,7 +6,15 @@
 'use client';
 
 import { useState } from 'react';
-import { Box, CalendarDays, GraduationCap, Pencil, Plus } from 'lucide-react';
+import {
+  BarChart3,
+  CalendarDays,
+  Check as CheckIcon,
+  ChevronRight,
+  ClipboardCheck,
+  Plus,
+  Settings,
+} from 'lucide-react';
 import { useApiMutation, useApiQuery } from '@/hooks/useApiQuery';
 import { apiClient } from '@/lib/apiClient';
 import { queryKeys } from '@/lib/queryKeys';
@@ -22,6 +30,7 @@ import { Modal, ModalContent } from '@/components/ui/Modal';
 import { QueryError } from '@/components/ui/QueryError';
 import { Select } from '@/components/ui/Select';
 import { Skeleton } from '@/components/ui/Skeleton';
+import { BannerCard } from './BannerCard';
 import { describeCriteria, KIND_LABEL, MODE_LABEL } from './labels';
 import type {
   ActivityKind,
@@ -517,94 +526,116 @@ export function RulesTab({ canEdit }: { canEdit: boolean }) {
           description="Ainda não há regras de emissão personalizadas."
         />
       ) : (
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+        <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
           {data.map((r) => (
-            <article
+            <BannerCard
               key={r.id}
-              className="relative overflow-hidden rounded-3xl bg-[var(--color-brand-ink)] text-white shadow-md"
+              src="/images/regras .jpeg"
+              box={[30, 25, 1542, 843]}
+              split={0.44}
             >
-              <svg
-                aria-hidden="true"
-                viewBox="0 0 400 200"
-                preserveAspectRatio="none"
-                className="pointer-events-none absolute bottom-0 right-0 h-3/4 w-3/4 opacity-60"
-              >
-                <path
-                  d="M400 20 C300 80 220 150 120 200 L400 200 Z"
-                  fill="#1B2F57"
-                />
-              </svg>
-              <div className="relative flex gap-3 px-4 py-3">
-                <div
-                  aria-hidden="true"
-                  className="flex w-[70px] shrink-0 items-center justify-center self-stretch border-r border-white/25 pr-3"
-                >
-                  <RuleIllustration />
-                </div>
-                <div className="min-w-0 flex-1 space-y-1.5">
-                  <div className="flex items-start justify-between gap-3">
-                    <h3 className="text-[17px] font-bold leading-tight">
-                      {r.activityTitle ??
-                        `${KIND_LABEL[r.activityKind as ActivityKind]} #${r.activityId}`}
-                    </h3>
-                    <span
-                      className={`inline-flex shrink-0 items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-bold ${
-                        r.active
-                          ? 'bg-green-200 text-green-900'
-                          : 'bg-white/20 text-white'
-                      }`}
-                    >
+              <div className="flex h-full flex-col justify-between py-[2.5%] pr-[3%]">
+                {/* 1. Título */}
+                <h3 className="break-words font-display text-[10.5cqh] font-extrabold leading-[1.05]">
+                  {r.activityTitle ??
+                    `${KIND_LABEL[r.activityKind as ActivityKind]} #${r.activityId}`}
+                </h3>
+
+                {/* 2. Emissão, modelo e estado */}
+                <dl className="grid grid-cols-[auto_1fr_auto] gap-x-[4cqh]">
+                  <div>
+                    <dt className="text-[3.1cqh] uppercase tracking-wide text-white/65">
+                      Emissão
+                    </dt>
+                    <dd className="text-[4.4cqh] font-semibold">
+                      {MODE_LABEL[r.mode]}
+                    </dd>
+                  </div>
+                  <div className="min-w-0">
+                    <dt className="text-[3.1cqh] uppercase tracking-wide text-white/65">
+                      Modelo
+                    </dt>
+                    <dd className="truncate text-[4.4cqh] font-semibold">
+                      {templateName(r.templateId)}
+                    </dd>
+                  </div>
+                  <div>
+                    <dt className="text-[3.1cqh] uppercase tracking-wide text-white/65">
+                      Estado
+                    </dt>
+                    <dd className="flex items-center gap-[1.1cqh] text-[4.4cqh] font-semibold">
                       <span
-                        className={`h-2 w-2 rounded-full ${r.active ? 'bg-green-600' : 'bg-white/60'}`}
+                        className={`h-[2.8cqh] w-[2.8cqh] rounded-full ${r.active ? 'bg-emerald-300' : 'bg-white/60'}`}
                       />
                       {r.active ? 'Activa' : 'Inactiva'}
-                    </span>
+                    </dd>
                   </div>
-                  <div className="flex items-center gap-2 text-xs">
-                    <GraduationCap size={14} strokeWidth={1.75} />
-                    <span>
-                      {KIND_LABEL[r.activityKind as ActivityKind]} ·{' '}
-                      {MODE_LABEL[r.mode]}
-                    </span>
+                </dl>
+
+                {/* 3. Critérios */}
+                <div>
+                  <div className="h-px w-full bg-white/20">
+                    <div className="h-px w-1/6 bg-[#16A34A]" />
                   </div>
-                  <ul className="flex flex-wrap items-start gap-1">
-                    {describeCriteria(r.criteria).map((c) => (
-                      <li
-                        key={c}
-                        className="inline-flex items-center gap-1.5 rounded-full bg-green-200 px-2.5 py-0.5 text-xs font-semibold text-green-950"
-                      >
-                        <span className="h-2 w-2 rounded-full bg-green-600" />
-                        {c}
-                      </li>
-                    ))}
+                  <ul className="mt-[1cqh] divide-y divide-white/15">
+                    {describeCriteria(r.criteria).map((c) => {
+                      const Icon = /Conteúdo/.test(c)
+                        ? CheckIcon
+                        : /Nota|Presença/.test(c)
+                          ? BarChart3
+                          : ClipboardCheck;
+                      return (
+                        <li
+                          key={c}
+                          className="flex items-center gap-[2.5cqh] py-[0.8cqh]"
+                        >
+                          <span className="flex h-[8cqh] w-[8cqh] shrink-0 items-center justify-center rounded-full bg-[#14346F]">
+                            <Icon
+                              className="h-[4.2cqh] w-[4.2cqh]"
+                              strokeWidth={2}
+                            />
+                          </span>
+                          <span className="text-[4.6cqh] font-semibold leading-tight">
+                            {c}
+                          </span>
+                        </li>
+                      );
+                    })}
                   </ul>
-                  <div className="flex items-center gap-2 text-xs">
-                    <Box size={14} strokeWidth={1.75} />
-                    <span>Modelo: {templateName(r.templateId)}</span>
+                </div>
+
+                {/* 4. Validade e acção */}
+                <div className="flex items-end justify-between gap-[2.1cqh]">
+                  {canEdit && (
+                    <button
+                      type="button"
+                      onClick={() => setEditing(r)}
+                      aria-label="Editar regra"
+                      className="inline-flex shrink-0 items-center gap-[1.7cqh] whitespace-nowrap rounded-full border-2 border-white/85 px-[4.2cqh] py-[2cqh] text-[5cqh] font-semibold text-white transition-colors hover:bg-white hover:text-[#0F1F3D]"
+                    >
+                      <Settings className="h-[6cqh] w-[6cqh]" strokeWidth={2} />
+                      Configurar Regras
+                      <ChevronRight
+                        className="h-[6cqh] w-[6cqh]"
+                        strokeWidth={2}
+                      />
+                    </button>
+                  )}
+                  <div className="ml-auto space-y-[0.4cqh] text-right text-[3.6cqh] text-white/80">
+                    <div className="flex items-center justify-end gap-[1.1cqh]">
+                      <CalendarDays
+                        className="h-[4cqh] w-[4cqh]"
+                        strokeWidth={1.75}
+                      />
+                      {r.validityDays
+                        ? `Validade ${r.validityDays} dias`
+                        : 'Sem expiração'}
+                    </div>
+                    <div>Actualizada em {formatDate(r.updatedAt)}</div>
                   </div>
                 </div>
               </div>
-              <div className="relative flex items-center justify-between gap-3 bg-black/25 px-4 py-2 text-xs">
-                <span className="flex items-center gap-2">
-                  <CalendarDays size={14} strokeWidth={1.75} />
-                  {r.validityDays
-                    ? `Validade ${r.validityDays} dias`
-                    : 'Sem expiração'}
-                  {' · '}
-                  Actualizada em {formatDate(r.updatedAt)}
-                </span>
-                {canEdit && (
-                  <button
-                    type="button"
-                    onClick={() => setEditing(r)}
-                    className="inline-flex items-center gap-2 rounded-xl bg-white px-3.5 py-1 text-sm font-bold text-[#0F1F3D] hover:bg-white/90"
-                  >
-                    <Pencil size={14} strokeWidth={1.75} />
-                    Editar
-                  </button>
-                )}
-              </div>
-            </article>
+            </BannerCard>
           ))}
         </div>
       )}

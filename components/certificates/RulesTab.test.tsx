@@ -127,10 +127,8 @@ describe('RulesTab — modelo de certificado', () => {
       }),
     ];
     render(<RulesTab canEdit />);
-    expect(screen.getByText(/Modelo: Executivo premium/)).toBeInTheDocument();
-    expect(
-      screen.getByText(/Modelo: Corporativo clássico/),
-    ).toBeInTheDocument();
+    expect(screen.getByText('Executivo premium')).toBeInTheDocument();
+    expect(screen.getByText('Corporativo clássico')).toBeInTheDocument();
     expect(screen.queryByText(/tpl-/)).not.toBeInTheDocument();
   });
 
