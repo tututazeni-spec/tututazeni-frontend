@@ -140,7 +140,6 @@ export function EventListCard({
   publishing,
 }: EventListCardProps) {
   const typeCfg = TYPE_CFG[e.type] ?? TYPE_CFG.CORPORATE;
-  const TypeIcon = typeCfg.icon;
   const place = e.location ?? (e.modalidade === 'ONLINE' ? 'Online' : null);
   const subtitle = [
     e.category ?? typeCfg.label,
@@ -176,11 +175,7 @@ export function EventListCard({
             alt={`Imagem do evento ${e.title}`}
             className="absolute inset-0 h-full w-full object-cover"
           />
-        ) : (
-          <div className="flex h-full w-full items-center justify-center text-white/50">
-            <TypeIcon size={56} strokeWidth={1.25} aria-hidden />
-          </div>
-        )}
+        ) : null}
         <div
           aria-hidden
           className="absolute inset-0"

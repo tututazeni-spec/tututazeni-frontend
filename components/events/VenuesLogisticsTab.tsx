@@ -11,7 +11,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { MapPin, Plus, X } from 'lucide-react';
+import { Plus, X } from 'lucide-react';
 import { useApiMutation, useApiQuery } from '@/hooks/useApiQuery';
 import { useHasRole } from '@/hooks/useCurrentRole';
 import { useToast } from '@/providers/ToastProvider';
@@ -369,7 +369,6 @@ export function VenuesLogisticsTab() {
           className="max-w-lg"
         />
         <EmptyState
-          icon={MapPin}
           title="Escolhe um evento"
           description="Selecciona um evento acima para gerir os seus locais e recursos de logística."
         />

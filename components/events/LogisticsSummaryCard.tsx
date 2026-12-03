@@ -5,25 +5,60 @@
 // restrito a ADMIN/RH/GESTOR — para os restantes papéis o cartão não é pedido
 // nem renderizado. Sem registo de logística, também não aparece.
 
-import { Boxes, ClipboardList } from 'lucide-react';
+import { Boxes, ClipboardList, type LucideIcon } from 'lucide-react';
 import { useApiQuery } from '@/hooks/useApiQuery';
 import { useHasRole } from '@/hooks/useCurrentRole';
 import { queryKeys } from '@/lib/queryKeys';
 import { STALE_TIME } from '@/lib/queryClient';
 import { ADMIN_RH_GESTOR_ROLES, Role } from '@/lib/roles';
+import { EventBadge } from './EventBadges';
 import { Card, CardBody } from '@/components/ui/Card';
-import { StatusBadge } from '@/components/ui/StatusBadge';
 import { EQUIPMENT_CFG, LOGISTICS_STATUS_CFG } from './constants';
 import type { EventLogistics } from './types';
-import { EmptyState } from '@/components/ui/EmptyState';
+
+const STATUS_COLOR: Record<string, string> = {
+  PLANNED: '#5B6B82',
+  IN_PROGRESS: '#D97706',
+  CONFIRMED: '#1267B8',
+  COMPLETED: '#16A765',
+  CANCELLED: '#C23A52',
+};
 
 const VIEW_ROLES: readonly Role[] = ADMIN_RH_GESTOR_ROLES;
 
-function Pill({ children }: { children: string }) {
+function ItemList({
+  icon: Icon,
+  title,
+  items,
+  empty,
+}: {
+  icon: LucideIcon;
+  title: string;
+  items: string[];
+  empty: string;
+}) {
   return (
-    <span className="rounded-full bg-brand-soft px-2.5 py-1 font-body text-xs font-medium text-brand">
-      {children}
-    </span>
+    <section className="rounded-[14px] border border-brand-line p-4">
+      <h3 className="mb-3 flex items-center gap-2 border-b border-brand-line pb-2 font-body text-sm font-semibold text-brand">
+        <Icon size={18} strokeWidth={1.75} aria-hidden />
+        {title} ({items.length})
+      </h3>
+      {items.length === 0 ? (
+        <p className="font-body text-sm text-brand">{empty}</p>
+      ) : (
+        <ul className="grid grid-cols-1 gap-x-6 gap-y-1.5 font-body text-sm text-brand sm:grid-cols-2">
+          {items.map((item) => (
+            <li key={item} className="flex items-start gap-2">
+              <span
+                aria-hidden
+                className="mt-[7px] h-1 w-1 shrink-0 rounded-full bg-brand"
+              />
+              <span className="min-w-0 break-words">{item}</span>
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
   );
 }
 
@@ -51,49 +86,26 @@ export function LogisticsSummaryCard({ eventId }: { eventId: number }) {
     <Card className="mt-4 rounded-[24px] border-brand-line bg-surface shadow-[0_8px_24px_rgba(21,47,89,0.10)]">
       <CardBody>
         <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
-          <div className="font-body text-base font-semibold text-brand">
+          <h2 className="font-body text-base font-semibold text-brand">
             Equipamentos e recursos
-          </div>
-          <StatusBadge
-            value={logistics.status}
-            map={LOGISTICS_STATUS_CFG}
-            variant="dot"
-          />
+          </h2>
+          <EventBadge color={STATUS_COLOR[logistics.status] ?? '#5B6B82'}>
+            {LOGISTICS_STATUS_CFG[logistics.status]?.label ?? logistics.status}
+          </EventBadge>
         </div>
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-          <div>
-            <div className="mb-2 flex items-center gap-1.5 font-body text-xs font-semibold text-brand-muted">
-              <Boxes size={14} strokeWidth={1.75} />
-              Equipamentos ({equipment.length})
-            </div>
-            {equipment.length === 0 ? (
-              <EmptyState
-                variant="inline"
-                title="Nenhum equipamento guardado"
-              />
-            ) : (
-              <div className="flex flex-wrap gap-2">
-                {equipment.map((e) => (
-                  <Pill key={e}>{e}</Pill>
-                ))}
-              </div>
-            )}
-          </div>
-          <div>
-            <div className="mb-2 flex items-center gap-1.5 font-body text-xs font-semibold text-brand-muted">
-              <ClipboardList size={14} strokeWidth={1.75} />
-              Recursos necessários ({resources.length})
-            </div>
-            {resources.length === 0 ? (
-              <EmptyState variant="inline" title="Nenhum recurso guardado" />
-            ) : (
-              <div className="flex flex-wrap gap-2">
-                {resources.map((r) => (
-                  <Pill key={r}>{r}</Pill>
-                ))}
-              </div>
-            )}
-          </div>
+        <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+          <ItemList
+            icon={Boxes}
+            title="Equipamentos"
+            items={equipment}
+            empty="Nenhum equipamento guardado"
+          />
+          <ItemList
+            icon={ClipboardList}
+            title="Recursos necessários"
+            items={resources}
+            empty="Nenhum recurso guardado"
+          />
         </div>
       </CardBody>
     </Card>

@@ -323,7 +323,6 @@ export function SpeakersGuestsTab() {
           className="max-w-lg"
         />
         <EmptyState
-          icon={Mic2}
           title="Escolhe um evento"
           description="Selecciona um evento acima para gerir os seus oradores, convidados e moderadores."
         />
@@ -463,7 +462,8 @@ export function SpeakersGuestsTab() {
                 <StatusBadge
                   value={s.status}
                   map={SPEAKER_STATUS_CFG}
-                  variant="dot"
+                  variant="pill"
+                  className="px-2.5 font-semibold"
                 />
                 {canManage && (
                   <div

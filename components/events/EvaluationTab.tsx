@@ -194,7 +194,6 @@ export function EvaluationTab() {
         <Skeleton rows={5} />
       ) : rows.length === 0 ? (
         <EmptyState
-          icon={Star}
           title="Sem avaliações"
           description="Ainda não há avaliações para os filtros escolhidos."
         />
@@ -256,7 +255,8 @@ export function EvaluationTab() {
                 <StatusBadge
                   value={p.evaluationStatus}
                   map={EVALUATION_STATUS_CFG}
-                  variant="dot"
+                  variant="pill"
+                  className="px-2.5 font-semibold"
                 />
 
                 {p.evaluation?.comment && (

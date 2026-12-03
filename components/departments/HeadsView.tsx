@@ -84,10 +84,8 @@ export function HeadsView() {
             key={tab}
             type="button"
             onClick={() => setSubTab(tab)}
-            className={`flex items-center gap-1.5 rounded-control px-3 py-1 text-xs font-medium uppercase transition-colors ${
-              subTab === tab
-                ? 'bg-brand text-white'
-                : 'text-brand hover:bg-white'
+            className={`flex cursor-pointer items-center gap-1.5 rounded-control px-3 py-1 text-xs font-medium uppercase transition-colors ${
+              subTab === tab ? 'bg-brand text-white' : 'text-black'
             }`}
           >
             <Icon size={14} strokeWidth={1.75} />
@@ -197,7 +195,7 @@ export function HeadsView() {
                     <TableRow>
                       <TableCell
                         colSpan={canManage ? 10 : 9}
-                        className="py-8 text-center text-ink-faint"
+                        className="py-8 text-center text-black"
                       >
                         Sem departamentos activos
                       </TableCell>
@@ -207,7 +205,7 @@ export function HeadsView() {
                       <TableRow
                         key={row.departmentId}
                         onClick={() => setPreviewId(row.departmentId)}
-                        className={`cursor-pointer ${previewId === row.departmentId ? 'bg-brand-soft' : ''}`}
+                        className={`cursor-pointer ${previewId === row.departmentId ? 'bg-brand-soft hover:bg-brand-soft' : 'hover:bg-transparent'}`}
                       >
                         <TableCell>
                           <span className="flex items-center gap-1.5">
@@ -229,23 +227,23 @@ export function HeadsView() {
                           {row.head ? (
                             <span className="flex items-center gap-1">
                               <Avatar name={row.head.fullName} size="sm" />
-                              <span className="text-[11px] leading-tight text-ink">
+                              <span className="text-[11px] leading-tight text-black">
                                 {row.head.fullName}
                               </span>
                             </span>
                           ) : (
-                            <span className="text-xs text-ink-faint">
+                            <span className="text-xs text-black">
                               Por atribuir
                             </span>
                           )}
                         </TableCell>
-                        <TableCell className="text-ink-muted">
+                        <TableCell className="text-black">
                           {row.position ?? '—'}
                         </TableCell>
-                        <TableCell className="text-ink-muted">
+                        <TableCell className="text-black">
                           {row.deputyHead?.fullName ?? '—'}
                         </TableCell>
-                        <TableCell className="text-ink-muted">
+                        <TableCell className="text-black">
                           {formatDateNumeric(row.startedAt)}
                         </TableCell>
                         <TableCell>
@@ -255,15 +253,15 @@ export function HeadsView() {
                             label={STATUS_LABEL[row.status] ?? row.status}
                           />
                         </TableCell>
-                        <TableCell className="text-ink-muted">
+                        <TableCell className="text-black">
                           <span className="break-all">
                             {row.contact ?? '—'}
                           </span>
                         </TableCell>
-                        <TableCell className="text-ink-muted">
+                        <TableCell className="text-black">
                           {row.usersUnderResponsibility}
                         </TableCell>
-                        <TableCell className="text-ink-muted">
+                        <TableCell className="text-black">
                           {row.subdepartmentsUnderResponsibility}
                         </TableCell>
                         {canManage && (
@@ -271,6 +269,7 @@ export function HeadsView() {
                             <Button
                               size="sm"
                               intent="ghost"
+                              className="text-black"
                               title="Alterar responsável"
                               aria-label="Alterar responsável"
                               onClick={(e) => {
@@ -326,30 +325,30 @@ export function HeadsView() {
                   <TableRow>
                     <TableCell
                       colSpan={6}
-                      className="py-8 text-center text-ink-faint"
+                      className="py-8 text-center text-black"
                     >
                       Sem alterações de responsável registadas
                     </TableCell>
                   </TableRow>
                 ) : (
                   history.map((h) => (
-                    <TableRow key={h.id}>
+                    <TableRow key={h.id} className="hover:bg-transparent">
                       <TableCell className="text-sm text-ink">
                         {h.department.name}
                       </TableCell>
-                      <TableCell className="text-sm text-ink-muted">
+                      <TableCell className="text-sm text-black">
                         {h.previousHead?.fullName ?? '—'}
                       </TableCell>
-                      <TableCell className="text-sm text-ink">
+                      <TableCell className="text-sm text-black">
                         {h.newHead.fullName}
                       </TableCell>
-                      <TableCell className="text-xs text-ink-muted">
+                      <TableCell className="text-xs text-black">
                         {formatDateNumeric(h.changedAt)}
                       </TableCell>
-                      <TableCell className="text-sm text-ink-muted">
+                      <TableCell className="text-sm text-black">
                         {h.reason ?? '—'}
                       </TableCell>
-                      <TableCell className="text-sm text-ink-muted">
+                      <TableCell className="text-sm text-black">
                         {h.changedBy?.fullName ?? '—'}
                       </TableCell>
                     </TableRow>

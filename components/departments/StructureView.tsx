@@ -11,15 +11,9 @@
 import { useMemo, useState, type ReactNode } from 'react';
 import {
   ArrowRight,
-  Briefcase,
   ChevronDown,
   ChevronRight,
   Filter,
-  GitBranch,
-  GraduationCap,
-  Network,
-  User,
-  Users,
   X,
   type LucideIcon,
 } from 'lucide-react';
@@ -321,7 +315,8 @@ export function HeaderIllustration() {
 const PREVIEW_FIELD_ICON = 'h-[18px] w-[18px]';
 
 interface PreviewFieldProps {
-  icon: LucideIcon;
+  /** Sem ícone, o campo mostra só o rótulo e o valor. */
+  icon?: LucideIcon;
   label: string;
   children: ReactNode;
 }
@@ -333,9 +328,11 @@ export function PreviewField({
 }: PreviewFieldProps) {
   return (
     <div className="flex items-center gap-3 border-b border-brand-line py-3 last:border-b-0">
-      <span className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-card bg-brand-soft text-brand">
-        <Icon className={PREVIEW_FIELD_ICON} strokeWidth={1.75} />
-      </span>
+      {Icon && (
+        <span className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-card bg-brand-soft text-brand">
+          <Icon className={PREVIEW_FIELD_ICON} strokeWidth={1.75} />
+        </span>
+      )}
       <div className="min-w-0 flex-1">
         <dt className="text-xs font-medium uppercase tracking-wide text-[#7186A8]">
           {label}
@@ -361,9 +358,18 @@ function PreviewPanel({ node, onViewDetail, onClose }: PreviewPanelProps) {
       aria-label={`Resumo de ${node.name}`}
       className="sticky top-4 self-start overflow-hidden rounded-[24px] border border-brand-line bg-brand-soft shadow-[0_8px_24px_rgba(15,31,61,0.10)]"
     >
-      <div className="relative h-44 overflow-hidden bg-gradient-to-br from-brand to-[#0756D9] px-5 pt-5 sm:h-52">
-        <span className="pointer-events-none absolute -right-10 -top-10 h-40 w-40 rounded-full bg-[#078BFF]/20" />
-        <span className="pointer-events-none absolute -bottom-12 left-1/3 h-32 w-32 rotate-45 rounded-panel bg-white/5" />
+      <div className="relative h-44 overflow-hidden bg-brand px-5 pt-5 sm:h-52">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src="/images/departamento-edificio-hd.jpg"
+          alt=""
+          aria-hidden
+          className="absolute inset-0 h-full w-full object-cover"
+        />
+        <span
+          aria-hidden
+          className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#0F1F3D]/70 via-[#0F1F3D]/40 to-[#0F1F3D]/80"
+        />
         <button
           type="button"
           onClick={onClose}
@@ -372,48 +378,42 @@ function PreviewPanel({ node, onViewDetail, onClose }: PreviewPanelProps) {
         >
           <X size={16} strokeWidth={1.75} />
         </button>
-        <div className="relative flex items-center gap-3 pr-8">
-          <span className="flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-full bg-[#078BFF] text-white">
-            <GraduationCap size={24} strokeWidth={1.75} />
-          </span>
+        <div className="relative pr-8">
           <div className="min-w-0">
             <div className="break-words text-xl font-bold leading-tight text-white">
               {node.name}
             </div>
-            <div className="mt-0.5 text-sm tracking-wider text-[#BFDBFF]">
+            <div className="mt-0.5 text-sm tracking-wider text-white/80">
               {node.code}
             </div>
           </div>
-        </div>
-        <div className="absolute -bottom-2 right-2 h-28 w-36 sm:h-32 sm:w-40">
-          <HeaderIllustration />
         </div>
       </div>
 
       <div className="relative -mt-5 rounded-t-[24px] bg-surface px-5 pb-5 pt-2">
         <dl>
-          <PreviewField icon={User} label="Responsável">
+          <PreviewField label="Responsável">
             {node.head ? (
               <span className="flex items-center gap-2">
-                <Avatar name={node.head.fullName} size="sm" />
+                <Avatar
+                  name={node.head.fullName}
+                  url={node.head.avatarUrl ?? undefined}
+                  size="sm"
+                />
                 {node.head.fullName}
               </span>
             ) : (
               '—'
             )}
           </PreviewField>
-          <PreviewField icon={Users} label="Colaboradores">
-            {node._count.users}
-          </PreviewField>
-          <PreviewField icon={Network} label="Subdepartamentos">
+          <PreviewField label="Colaboradores">{node._count.users}</PreviewField>
+          <PreviewField label="Subdepartamentos">
             {node.children.length === 0
               ? 'Nenhum'
               : node.children.map((c) => c.name).join(', ')}
           </PreviewField>
-          <PreviewField icon={Briefcase} label="Cargos">
-            {node.positionsCount}
-          </PreviewField>
-          <PreviewField icon={GitBranch} label="Estrutura descendente">
+          <PreviewField label="Cargos">{node.positionsCount}</PreviewField>
+          <PreviewField label="Estrutura descendente">
             {descendants === 0
               ? 'Sem sub-estrutura'
               : `${descendants} departamento(s) abaixo`}

@@ -21,12 +21,10 @@ import {
   MapPin,
   Megaphone,
   Radio,
-  Receipt,
   ThumbsUp,
   UserCheck,
   UserPlus,
   UserX,
-  Wallet,
   XCircle,
 } from 'lucide-react';
 import { useApiQuery } from '@/hooks/useApiQuery';
@@ -36,6 +34,7 @@ import { formatKz } from '@/lib/format';
 import { Card } from '@/components/ui/Card';
 import { Combobox } from '@/components/ui/Combobox';
 import { KpiCard } from '@/components/ui/KpiCard';
+import { WalletStat } from '@/components/roi-impact/WalletStat';
 import {
   RATE_BANDS,
   SpeedometerStatCard,
@@ -108,7 +107,7 @@ function RankedList({
 }) {
   if (rows.length === 0) {
     return (
-      <p className="px-4 py-6 text-center font-body text-sm text-ink-faint">
+      <p className="px-4 py-6 text-center font-body text-sm text-black">
         {empty}
       </p>
     );
@@ -119,7 +118,7 @@ function RankedList({
       {rows.map((r, i) => (
         <div key={r.label} className="flex items-center gap-3">
           <span
-            className="w-32 shrink-0 truncate font-body text-xs text-ink-muted"
+            className="w-32 shrink-0 truncate font-body text-xs text-black"
             title={r.label}
           >
             {r.label}
@@ -133,7 +132,7 @@ function RankedList({
               }}
             />
           </div>
-          <span className="w-8 text-right font-mono text-xs text-ink-faint">
+          <span className="w-8 text-right font-body text-xs text-black">
             {r.count}
           </span>
         </div>
@@ -384,17 +383,25 @@ export function ReportsTab() {
               Custos
             </h3>
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-              <KpiCard
-                icon={Wallet}
+              <WalletStat
+                zoom
+                tight
+                plainValue
+                image="/images/carteira.png"
+                money="bills"
+                tone="blue"
                 label="Orçamento"
                 value={formatKz(data.costs.budget)}
-                intent="primary"
               />
-              <KpiCard
-                icon={Receipt}
+              <WalletStat
+                zoom
+                tight
+                plainValue
+                image="/images/carteira-vermelha.png"
+                money="coins"
+                tone="red"
                 label="Custo real"
                 value={formatKz(data.costs.actualCost)}
-                intent="warning"
               />
               <ThermometerStatCard
                 label="Execução orçamental"
