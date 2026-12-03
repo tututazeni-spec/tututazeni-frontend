@@ -13,7 +13,6 @@ import { useApiQuery } from '@/hooks/useApiQuery';
 import { useDebounce } from '@/hooks/useDebounce';
 import { queryKeys } from '@/lib/queryKeys';
 import { STALE_TIME } from '@/lib/queryClient';
-import { Avatar } from '@/components/ui/Avatar';
 import { StatusPill } from './StatusPill';
 import { Button } from '@/components/ui/Button';
 import { Skeleton } from '@/components/ui/Skeleton';
@@ -215,10 +214,7 @@ export function ListView({ onSelect }: ListViewProps) {
               </span>
               <div className="min-w-0 text-xs font-semibold text-brand">
                 {d.head ? (
-                  <span className="flex items-center gap-1.5">
-                    <Avatar name={d.head.fullName} size="sm" />
-                    <span className="truncate">{d.head.fullName}</span>
-                  </span>
+                  <span className="truncate">{d.head.fullName}</span>
                 ) : (
                   <span className="text-brand-muted">—</span>
                 )}

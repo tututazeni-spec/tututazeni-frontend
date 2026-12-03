@@ -161,21 +161,18 @@ export function HeadsView() {
               >
                 <TableHead className="bg-brand-dark [&_th]:text-white">
                   <TableRow className="hover:bg-transparent">
-                    <TableHeaderCell className="w-[13%]">
+                    <TableHeaderCell className="w-[15%]">
                       Departamento
                     </TableHeaderCell>
-                    <TableHeaderCell className="w-[14%] !pl-5">
+                    <TableHeaderCell className="w-[16%] !pl-5">
                       Responsável
                     </TableHeaderCell>
-                    <TableHeaderCell className="w-[10%]">Cargo</TableHeaderCell>
-                    <TableHeaderCell className="w-[11%]">
+                    <TableHeaderCell className="w-[12%]">Cargo</TableHeaderCell>
+                    <TableHeaderCell className="w-[13%]">
                       Substituto
                     </TableHeaderCell>
-                    <TableHeaderCell className="w-[8%]">Desde</TableHeaderCell>
-                    <TableHeaderCell className="w-[8%]">Estado</TableHeaderCell>
-                    <TableHeaderCell className="w-[10%]">
-                      Contacto
-                    </TableHeaderCell>
+                    <TableHeaderCell className="w-[9%]">Desde</TableHeaderCell>
+                    <TableHeaderCell className="w-[9%]">Estado</TableHeaderCell>
                     <TableHeaderCell className="w-[11%]">
                       Colaboradores
                     </TableHeaderCell>
@@ -193,7 +190,7 @@ export function HeadsView() {
                   {heads.length === 0 ? (
                     <TableRow>
                       <TableCell
-                        colSpan={canManage ? 10 : 9}
+                        colSpan={canManage ? 9 : 8}
                         className="py-8 text-center text-black"
                       >
                         Sem departamentos activos
@@ -248,11 +245,6 @@ export function HeadsView() {
                             status={row.status}
                             label={STATUS_LABEL[row.status] ?? row.status}
                           />
-                        </TableCell>
-                        <TableCell className="text-black">
-                          <span className="break-all">
-                            {row.contact ?? '—'}
-                          </span>
                         </TableCell>
                         <TableCell className="text-black">
                           {row.usersUnderResponsibility}
