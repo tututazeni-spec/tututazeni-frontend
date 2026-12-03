@@ -60,6 +60,7 @@ export function ListView({ onSelect }: ListViewProps) {
     limit: 20,
     search: debouncedSearch,
     active: activeFilter || undefined,
+    rootOnly: true, // sub-departamentos só aparecem no detalhe do pai
   };
 
   const {
@@ -110,6 +111,7 @@ export function ListView({ onSelect }: ListViewProps) {
             const all = await fetchAllRows<Department>('/departments', {
               search: debouncedSearch,
               active: activeFilter || undefined,
+              rootOnly: true,
             });
             return {
               title: 'Departamentos',

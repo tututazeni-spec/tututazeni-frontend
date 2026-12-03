@@ -48,6 +48,8 @@ export interface CreateDepartmentModalProps {
    * pré-seleccionado e bloqueado.
    */
   defaultParentId?: number;
+  /** Cria um «setor» (nível abaixo de um sub-departamento) em vez de um departamento. */
+  asSector?: boolean;
 }
 
 const NO_PARENT = 'NONE';
@@ -126,6 +128,7 @@ export function CreateDepartmentModal({
   endpoint,
   invalidateKeys,
   defaultParentId,
+  asSector = false,
 }: CreateDepartmentModalProps) {
   const notify = useToast();
 
@@ -215,7 +218,10 @@ export function CreateDepartmentModal({
     {
       invalidateKeys,
       onSuccess: () => {
-        notify({ title: 'Departamento criado', intent: 'success' });
+        notify({
+          title: asSector ? 'Setor criado' : 'Departamento criado',
+          intent: 'success',
+        });
         onClose();
       },
       onError: (e) =>
@@ -293,8 +299,12 @@ export function CreateDepartmentModal({
   return (
     <Modal open onOpenChange={(open) => !open && onClose()}>
       <ModalContent
-        title="Novo departamento"
-        description="Cria um departamento. Podes associá-lo a um departamento pai para formar a hierarquia."
+        title={asSector ? 'Criar setor' : 'Novo departamento'}
+        description={
+          asSector
+            ? 'Cria um setor dentro deste sub-departamento.'
+            : 'Cria um departamento. Podes associá-lo a um departamento pai para formar a hierarquia.'
+        }
         className="max-w-2xl max-h-[90vh] overflow-y-auto"
       >
         <div className="mt-5 space-y-6">
@@ -452,7 +462,9 @@ export function CreateDepartmentModal({
               htmlFor="cd-parent"
               hint={
                 parentLocked
-                  ? 'Fixo — o novo departamento é criado como sub-departamento deste.'
+                  ? asSector
+                    ? 'Fixo — o novo setor é criado dentro deste sub-departamento.'
+                    : 'Fixo — o novo departamento é criado como sub-departamento deste.'
                   : undefined
               }
             >

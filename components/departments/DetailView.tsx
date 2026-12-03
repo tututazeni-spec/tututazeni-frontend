@@ -11,7 +11,6 @@ import { useToast } from '@/providers/ToastProvider';
 import { useConfirm } from '@/providers/ConfirmProvider';
 import {
   ArrowLeft,
-  AlertTriangle,
   ArrowLeftRight,
   ChevronRight,
   Building2,
@@ -63,27 +62,8 @@ import { formatDateNumeric, formatMoney } from '@/lib/format';
 interface DetailViewProps {
   deptId: number;
   onBack: () => void;
-}
-
-function Breadcrumb({
-  items,
-}: {
-  items: Array<{ id: number; name: string; code: string }>;
-}) {
-  return (
-    <div className="flex flex-wrap items-center gap-1 text-xs text-ink-faint">
-      {items.map((item, i) => (
-        <span key={item.id} className="flex items-center gap-1">
-          {i > 0 && <span>›</span>}
-          <span
-            className={i === items.length - 1 ? 'font-medium text-ink' : ''}
-          >
-            {item.name}
-          </span>
-        </span>
-      ))}
-    </div>
-  );
+  /** Abre outro departamento (ex.: um sub-departamento). */
+  onOpen?: (id: number) => void;
 }
 
 // Lista plana (com indentação por nível) dos departamentos, sem o actual.
@@ -111,7 +91,7 @@ function HeaderIcon({
   return <Icon size={24} strokeWidth={1.75} />;
 }
 
-export function DetailView({ deptId, onBack }: DetailViewProps) {
+export function DetailView({ deptId, onBack, onOpen }: DetailViewProps) {
   const notify = useToast();
   const confirm = useConfirm();
   const [activeTab, setActiveTab] = useState<
@@ -316,9 +296,15 @@ export function DetailView({ deptId, onBack }: DetailViewProps) {
       </div>
     );
 
+  // Um sub-departamento (tem pai) agrupa «setores», não sub-departamentos.
+  const isSub = dept.parent != null;
+
   const tabs: Array<{ id: typeof activeTab; label: string }> = [
     { id: 'members', label: `Membros (${dept._count.users})` },
-    { id: 'subdepts', label: `Sub-departamentos (${dept._count.children})` },
+    {
+      id: 'subdepts',
+      label: `${isSub ? 'Setores' : 'Sub-departamentos'} (${dept._count.children})`,
+    },
     { id: 'metrics', label: 'Métricas' },
     { id: 'history', label: 'Histórico gestores' },
   ];
@@ -329,13 +315,6 @@ export function DetailView({ deptId, onBack }: DetailViewProps) {
         <ArrowLeft size={14} strokeWidth={1.75} />
         Voltar
       </Button>
-
-      {/* Breadcrumb */}
-      {metrics && (
-        <div className="mb-4">
-          <Breadcrumb items={metrics.breadcrumb} />
-        </div>
-      )}
 
       {/* Header — desenho de public/images/main.jpeg */}
       <div className="mb-5 flex items-stretch overflow-hidden rounded-[24px] border border-white/80 bg-gradient-to-r from-[#EEF3FB] via-[#E3ECF9] to-[#D3E2F6] shadow-[0_8px_24px_rgba(21,47,89,0.12)]">
@@ -414,7 +393,11 @@ export function DetailView({ deptId, onBack }: DetailViewProps) {
                     type="button"
                     onClick={handleToggleActive}
                     disabled={actionLoading}
-                    className="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-[#0F1F3D] px-8 font-body text-sm font-bold text-white shadow-md transition hover:brightness-125 disabled:opacity-60"
+                    className={`inline-flex min-h-[44px] items-center gap-2 rounded-full px-8 font-body text-sm font-bold text-white shadow-md transition hover:brightness-110 disabled:opacity-60 ${
+                      pendingDeactivation || dept.active
+                        ? 'bg-danger'
+                        : 'bg-[#0F1F3D]'
+                    }`}
                   >
                     {pendingDeactivation
                       ? 'Aprovar desactivação'
@@ -428,17 +411,6 @@ export function DetailView({ deptId, onBack }: DetailViewProps) {
           </div>
         </div>
       </div>
-
-      {!dept.head && (
-        <div
-          role="alert"
-          className="mb-5 flex w-fit max-w-full items-center gap-3 rounded-[16px] bg-warning px-5 py-3 font-body text-white shadow-sm"
-        >
-          <AlertTriangle size={16} strokeWidth={1.75} className="shrink-0" />
-          <span className="text-sm font-bold">Atenção</span>
-          <span className="text-xs">Departamento sem gestor definido</span>
-        </div>
-      )}
 
       {metrics && (
         <div className="mb-5">
@@ -550,6 +522,12 @@ export function DetailView({ deptId, onBack }: DetailViewProps) {
             </div>
           ) : (
             <div className="overflow-hidden rounded-[24px] border border-brand-line bg-surface shadow-[0_8px_24px_rgba(21,47,89,0.10)]">
+              <div className="flex w-full items-center gap-3 bg-[#0F1F3D] px-5 py-3 text-xs font-medium uppercase tracking-wide text-white">
+                <span className="w-8 shrink-0" aria-hidden />
+                <div className="min-w-0 flex-1">Nome do colaborador</div>
+                <div className="hidden w-48 shrink-0 sm:block">Função</div>
+                <div className="w-20 shrink-0 text-center">Estado</div>
+              </div>
               {(dept.users as Member[]).map((u) => (
                 <div
                   key={u.id}
@@ -571,7 +549,9 @@ export function DetailView({ deptId, onBack }: DetailViewProps) {
                   <div className="hidden w-48 shrink-0 truncate font-body text-xs text-brand-muted sm:block">
                     {u.position?.name ?? '—'}
                   </div>
-                  <StatusPill active={u.active} />
+                  <div className="flex w-20 shrink-0 justify-center">
+                    <StatusPill active={u.active} />
+                  </div>
                 </div>
               ))}
             </div>
@@ -585,13 +565,14 @@ export function DetailView({ deptId, onBack }: DetailViewProps) {
           <div className="mb-3 flex justify-end">
             <Button size="sm" onClick={() => setCreateSubOpen(true)}>
               <Plus size={14} strokeWidth={1.75} />
-              Criar sub-departamento
+              {isSub ? 'Criar setor' : 'Criar sub-departamento'}
             </Button>
           </div>
           {createSubOpen && (
             <CreateDepartmentModal
               endpoint="/departments"
               defaultParentId={deptId}
+              asSector={isSub}
               invalidateKeys={[
                 ...reloadKeys,
                 queryKeys.departments.tree(),
@@ -601,34 +582,49 @@ export function DetailView({ deptId, onBack }: DetailViewProps) {
             />
           )}
           {dept.children.length === 0 ? (
-            <EmptyState variant="inline" title="Sem sub-departamentos" />
+            <EmptyState
+              variant="inline"
+              title={isSub ? 'Sem setores' : 'Sem sub-departamentos'}
+            />
           ) : (
             dept.children.map((child) => (
-              <Card key={child.id} className="flex items-center gap-3 p-4">
+              <div
+                key={child.id}
+                className="flex items-stretch overflow-hidden rounded-[20px] border border-white/80 bg-gradient-to-r from-[#EEF3FB] via-[#E3ECF9] to-[#D3E2F6] shadow-[0_4px_14px_rgba(21,47,89,0.10)]"
+              >
                 <div
-                  className="h-2.5 w-2.5 rounded-full"
+                  aria-hidden
+                  className="hidden w-[10%] min-w-[72px] bg-cover bg-center sm:block"
                   style={{
-                    background: child.color ?? 'var(--color-ink-faint)',
+                    backgroundImage: "url('/images/departamento-edificio.jpg')",
+                    clipPath: 'polygon(0 0, 100% 0, 72% 100%, 0 100%)',
                   }}
                 />
-                <div className="flex-1">
-                  <div className="flex items-center gap-2">
-                    <span className="text-sm font-medium text-ink">
+                <div className="flex min-w-0 flex-1 items-center gap-4 px-4 py-3">
+                  <div className="min-w-0 flex-1">
+                    <StatusPill
+                      active={child.active}
+                      className="mb-0.5 text-[10px] uppercase tracking-wide"
+                    />
+                    <div className="truncate font-body text-base font-bold text-[#0F1F3D]">
                       {child.name}
-                    </span>
-                    <span className="text-xs text-ink-faint">{child.code}</span>
-                    <StatusPill active={child.active} />
-                  </div>
-                  {child.head && (
-                    <div className="mt-0.5 text-xs text-ink-faint">
-                      {child.head.fullName}
                     </div>
+                    <div className="truncate text-xs text-ink-faint">
+                      {isSub ? 'Setor' : 'Sub-departamento'}
+                    </div>
+                  </div>
+                  {onOpen && (
+                    <button
+                      type="button"
+                      onClick={() => onOpen(child.id)}
+                      className="inline-flex min-h-[40px] items-center gap-2 rounded-full bg-[#0F1F3D] px-6 font-body text-sm font-bold text-white shadow-md transition hover:brightness-125"
+                    >
+                      Consultar
+                      <ChevronRight size={16} strokeWidth={2} />
+                    </button>
                   )}
                 </div>
-                <div className="text-sm text-ink-faint">
-                  {child._count.users} membros
-                </div>
-              </Card>
+              </div>
             ))
           )}
         </div>
@@ -664,12 +660,6 @@ export function DetailView({ deptId, onBack }: DetailViewProps) {
               sub={`↓ saídas: ${metrics.transfers.out}`}
             />
           </div>
-          <Card className="p-4">
-            <div className="-mx-4 -mt-4 mb-3 rounded-t-[inherit] bg-brand-dark px-4 py-3 text-xs font-medium uppercase tracking-wide text-white">
-              Hierarquia organizacional
-            </div>
-            <Breadcrumb items={metrics.breadcrumb} />
-          </Card>
         </div>
       )}
 

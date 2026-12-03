@@ -10,7 +10,7 @@ import { useApiMutation } from '@/hooks/useApiQuery';
 import { useCurrentUser } from '@/hooks/useCurrentUser';
 import { apiClient } from '@/lib/apiClient';
 import { Button } from '@/components/ui/Button';
-import { Card } from '@/components/ui/Card';
+import { ChevronRight, Users } from 'lucide-react';
 import { Input } from '@/components/ui/Input';
 import type { QueryKey } from '@tanstack/react-query';
 import { ADMIN_ROLES } from '@/lib/roles';
@@ -69,14 +69,24 @@ export function HeadcountCard({
   const full = max != null && activeUsers >= max;
   const gap = expected != null ? expected - activeUsers : null;
 
+  const pct =
+    max != null && max > 0 ? Math.min(100, (activeUsers / max) * 100) : 100;
+  const ringStyle = {
+    background: `conic-gradient(#22C55E ${pct * 3.6}deg, rgba(255,255,255,0.15) 0deg)`,
+  };
+
+  const stat = (label: string, value: number | null, color: string) => (
+    <div className="flex flex-col items-center px-5 first:pl-0">
+      <span className="text-sm font-semibold text-white">{label}</span>
+      <span className={`text-3xl font-extrabold ${color}`}>{value ?? '—'}</span>
+    </div>
+  );
+
   return (
-    <Card className="p-4">
-      <div className="-mx-4 -mt-4 mb-3 rounded-t-[inherit] bg-[#0F1F3D] px-4 py-3 text-xs font-medium uppercase tracking-wide text-white">
-        Número de colaboradores
-      </div>
+    <div className="mb-5 overflow-hidden rounded-[24px] bg-gradient-to-br from-[#0B1A3F] via-[#0F2A6B] to-[#0A1530] p-5 shadow-[0_8px_24px_rgba(15,31,61,0.35)]">
       {editing ? (
         <div className="flex flex-wrap items-end gap-3">
-          <label className="min-w-[160px] flex-1 text-xs text-ink-faint">
+          <label className="min-w-[160px] flex-1 text-xs font-semibold text-white">
             Previsto
             <Input
               type="number"
@@ -86,7 +96,7 @@ export function HeadcountCard({
               placeholder="Sem previsão"
             />
           </label>
-          <label className="min-w-[160px] flex-1 text-xs text-ink-faint">
+          <label className="min-w-[160px] flex-1 text-xs font-semibold text-white">
             Limite máximo
             <Input
               type="number"
@@ -100,46 +110,55 @@ export function HeadcountCard({
             onClick={() => save.mutate(undefined)}
             loading={save.isPending}
             disabled={save.isPending}
+            className="bg-white text-[#0F1F3D] hover:bg-white/90"
           >
             Guardar
           </Button>
-          <Button intent="ghost" onClick={() => setEditing(false)}>
+          <Button
+            intent="ghost"
+            onClick={() => setEditing(false)}
+            className="text-white hover:bg-white/10"
+          >
             Cancelar
           </Button>
         </div>
       ) : (
-        <div className="flex flex-wrap items-center justify-between gap-4">
-          <div className="flex flex-wrap gap-6 text-sm">
-            <span className="text-ink-faint">
-              Actual: <strong className="text-ink">{activeUsers}</strong>
-            </span>
-            <span className="text-ink-faint">
-              Previsto: <strong className="text-ink">{expected ?? '—'}</strong>
-              {gap != null && gap !== 0 && (
-                <span className="ml-1 text-xs">
-                  ({gap > 0 ? `faltam ${gap}` : `${-gap} acima`})
-                </span>
-              )}
-            </span>
-            <span className="text-ink-faint">
-              Limite: <strong className="text-ink">{max ?? '—'}</strong>
-              {full && (
-                <span className="ml-1 text-xs text-danger">(atingido)</span>
-              )}
-            </span>
+        <div className="flex flex-wrap items-center gap-5">
+          <div
+            className="flex h-[76px] w-[76px] shrink-0 items-center justify-center rounded-full"
+            style={ringStyle}
+          >
+            <div className="flex h-[62px] w-[62px] items-center justify-center rounded-full bg-[#0B1A3F] text-white">
+              <Users size={30} strokeWidth={1.75} />
+            </div>
           </div>
+          <div className="flex flex-wrap items-center divide-x divide-white/20">
+            {stat('Actual', activeUsers, 'text-[#22C55E]')}
+            {stat('Previsto', expected, 'text-[#60A5FA]')}
+            {stat('Limite', max, 'text-[#FB923C]')}
+          </div>
+          {full && (
+            <span className="text-xs font-semibold text-[#FCA5A5]">
+              Limite atingido
+            </span>
+          )}
+          {gap != null && gap !== 0 && (
+            <span className="text-xs text-white/70">
+              {gap > 0 ? `Faltam ${gap}` : `${-gap} acima do previsto`}
+            </span>
+          )}
           {canEdit && (
-            <Button
-              intent="secondary"
-              size="sm"
+            <button
+              type="button"
               onClick={startEdit}
-              className="bg-[#0F1F3D] text-white hover:bg-[#0F1F3D]/90"
+              className="ml-auto inline-flex min-h-[52px] items-center gap-3 rounded-[18px] bg-white px-5 text-left font-body text-sm font-bold leading-tight text-[#0F1F3D] shadow-md transition hover:brightness-95"
             >
               Definir número de colaboradores
-            </Button>
+              <ChevronRight size={16} strokeWidth={2} />
+            </button>
           )}
         </div>
       )}
-    </Card>
+    </div>
   );
 }
