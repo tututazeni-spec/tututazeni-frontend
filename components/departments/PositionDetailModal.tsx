@@ -19,6 +19,7 @@ import { LEVEL_CFG } from './constants';
 import type { PosLevel } from './types';
 import { Avatar } from '@/components/ui/Avatar';
 import { Badge } from '@/components/ui/Badge';
+import { StatusPill } from './StatusPill';
 import { Button } from '@/components/ui/Button';
 import { DepartmentUserPicker } from './DepartmentUserPicker';
 import type { DirectoryUser } from './departmentFormData';
@@ -202,7 +203,7 @@ export function PositionDetailModal({ positionId, onClose }: PositionDetailModal
                         <div className="text-sm text-ink">{u.fullName}</div>
                         <div className="text-xs text-ink-faint">{u.email}</div>
                       </div>
-                      {!u.active && <Badge intent="neutral">Inactivo</Badge>}
+                      {!u.active && <StatusPill active={false} />}
                       {canManage && (
                         <button
                           type="button"

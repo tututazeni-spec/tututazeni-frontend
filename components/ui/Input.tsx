@@ -14,7 +14,7 @@ export interface InputProps extends InputHTMLAttributes<HTMLInputElement> {
   /** Só para campos de pesquisa: esconde a lupa. */
   showIcon?: boolean;
   /** `underline` = design dos filtros (pesquisa: ver SearchInput; texto: só linha por baixo). */
-  variant?: 'capsule' | 'underline';
+  variant?: 'capsule' | 'underline' | 'dark';
 }
 
 export const Input = forwardRef<HTMLInputElement, InputProps>(
@@ -44,7 +44,9 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
         ref={ref}
         aria-invalid={invalid || undefined}
         className={cn(
-          variant === 'underline'
+          variant === 'dark'
+            ? 'min-h-[44px] rounded-full border-0 bg-white/10 px-4 font-body text-sm text-white placeholder:text-white/70 focus:bg-white/15 focus:outline-none focus:ring-0 disabled:cursor-not-allowed disabled:opacity-50'
+            : variant === 'underline'
             ? 'min-h-[44px] rounded-none border-0 border-b border-brand-line bg-transparent px-1 pb-2.5 pt-3 font-body text-sm text-field-ink placeholder:text-ink-muted transition-colors hover:border-brand-muted focus:border-brand focus:outline-none focus:ring-0 disabled:cursor-not-allowed disabled:opacity-50'
             : [
                 'rounded-lg border border-gray-200 bg-white px-3 py-2 font-body text-sm text-field-ink',

@@ -24,7 +24,7 @@ import { queryKeys } from '@/lib/queryKeys';
 import { STALE_TIME } from '@/lib/queryClient';
 import { CONTRACT_LABELS } from '@/components/employees/constants';
 import { Avatar } from '@/components/ui/Avatar';
-import { Badge } from '@/components/ui/Badge';
+import { StatusPill } from './StatusPill';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { SearchInput } from '@/components/ui/SearchInput';
@@ -401,9 +401,7 @@ export function EmployeesView() {
                     {formatDateNumeric(u.hireDate)}
                   </TableCell>
                   <TableCell>
-                    <Badge intent={u.active ? 'success' : 'neutral'}>
-                      {u.active ? 'Activo' : 'Inactivo'}
-                    </Badge>
+                    <StatusPill active={u.active} />
                   </TableCell>
                 </TableRow>
               ))

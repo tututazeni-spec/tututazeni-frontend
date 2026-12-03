@@ -25,7 +25,7 @@ export interface SelectProps {
    * `underline`: filtro minimalista — ícone à esquerda, só uma linha por baixo
    * e seta à direita (design dos filtros).
    */
-  variant?: 'box' | 'underline';
+  variant?: 'box' | 'underline' | 'dark';
   /** Só na variante `underline`: ícone à esquerda do filtro. */
   icon?: LucideIcon;
   /**
@@ -58,12 +58,14 @@ export function Select({
       onValueChange={onValueChange}
       disabled={disabled}
     >
-      {variant === 'underline' ? (
+      {variant !== 'box' ? (
         <RadixSelect.Trigger
           aria-invalid={invalid || undefined}
           className={cn(
-            'group flex min-h-[44px] min-w-[10rem] max-w-full items-center gap-3 border-b border-brand-line bg-transparent px-1 pb-2.5 pt-3 text-left font-body text-sm text-brand',
-            'transition-colors hover:border-brand-muted focus-visible:border-brand focus-visible:outline-none',
+            'group flex min-h-[44px] min-w-[10rem] max-w-full items-center gap-3 text-left font-body text-sm',
+            variant === 'dark'
+              ? 'rounded-full bg-white/10 px-4 text-white transition-colors hover:bg-white/15 focus-visible:bg-white/15 focus-visible:outline-none'
+              : 'border-b border-brand-line bg-transparent px-1 pb-2.5 pt-3 text-brand transition-colors hover:border-brand-muted focus-visible:border-brand focus-visible:outline-none',
             'disabled:cursor-not-allowed disabled:opacity-50',
             invalid && 'border-danger',
             className,
@@ -74,7 +76,10 @@ export function Select({
               aria-hidden
               size={20}
               strokeWidth={1.5}
-              className="shrink-0 text-brand-muted"
+              className={cn(
+                'shrink-0',
+                variant === 'dark' ? 'text-white' : 'text-brand-muted',
+              )}
             />
           )}
           {/* Reserva a largura do rótulo mais comprido: não salta ao mudar de opção. */}
@@ -96,7 +101,10 @@ export function Select({
             <ChevronDown
               size={16}
               strokeWidth={1.75}
-              className="shrink-0 text-brand-muted"
+              className={cn(
+                'shrink-0',
+                variant === 'dark' ? 'text-white' : 'text-brand-muted',
+              )}
             />
           </RadixSelect.Icon>
         </RadixSelect.Trigger>

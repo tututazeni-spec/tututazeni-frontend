@@ -9,6 +9,7 @@ export interface Department {
   name: string;
   description: string | null;
   active: boolean;
+  deactivationRequestedById?: number | null;
   color: string | null;
   icon: string | null;
   costCenter: string | null;
@@ -38,6 +39,7 @@ export interface Member {
   id: number;
   fullName: string;
   email: string;
+  avatarUrl?: string | null;
   active: boolean;
   position: { name: string } | null;
 }

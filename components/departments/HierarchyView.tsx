@@ -15,7 +15,7 @@ import { useDebounce } from '@/hooks/useDebounce';
 import { queryKeys } from '@/lib/queryKeys';
 import { STALE_TIME } from '@/lib/queryClient';
 import { Avatar } from '@/components/ui/Avatar';
-import { Badge } from '@/components/ui/Badge';
+import { StatusPill } from './StatusPill';
 import { Button } from '@/components/ui/Button';
 import { SearchInput } from '@/components/ui/SearchInput';
 import { Select } from '@/components/ui/Select';
@@ -250,9 +250,7 @@ export function HierarchyView() {
                       />
                       <span className="text-xs text-ink">{u.fullName}</span>
                       {!u.active && (
-                        <Badge intent="neutral" className="text-micro">
-                          Inactivo
-                        </Badge>
+                        <StatusPill active={false} />
                       )}
                     </div>
                   </TableCell>
