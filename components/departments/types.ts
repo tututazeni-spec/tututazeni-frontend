@@ -89,7 +89,12 @@ export interface HeadRow {
   departmentId: number;
   departmentName: string;
   departmentCode: string;
-  head: { id: number; fullName: string; email: string } | null;
+  head: {
+    id: number;
+    fullName: string;
+    email: string;
+    avatarUrl?: string | null;
+  } | null;
   position: string | null;
   deputyHead: { id: number; fullName: string } | null;
   startedAt: string | null;
