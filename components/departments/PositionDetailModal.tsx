@@ -6,7 +6,7 @@
 'use client';
 
 import { useState } from 'react';
-import { Briefcase, X } from 'lucide-react';
+import { X } from 'lucide-react';
 import { useApiMutation, useApiQuery } from '@/hooks/useApiQuery';
 import { apiClient } from '@/lib/apiClient';
 import { useConfirm } from '@/providers/ConfirmProvider';
@@ -18,7 +18,6 @@ import { STALE_TIME } from '@/lib/queryClient';
 import { LEVEL_CFG } from './constants';
 import type { PosLevel } from './types';
 import { Avatar } from '@/components/ui/Avatar';
-import { Badge } from '@/components/ui/Badge';
 import { StatusPill } from './StatusPill';
 import { Button } from '@/components/ui/Button';
 import { DepartmentUserPicker } from './DepartmentUserPicker';
@@ -41,10 +40,42 @@ function fmtMoney(value: number | null) {
 function Field({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <div>
-      <dt className="text-xs uppercase tracking-wide text-ink-label">{label}</dt>
-      <dd className="mt-1 text-sm text-ink">{children}</dd>
+      <dt className="text-xs font-semibold uppercase tracking-wide text-black">
+        {label}
+      </dt>
+      <dd className="mt-1 text-sm text-black">{children}</dd>
     </div>
   );
+}
+
+/** Secção com título e filete, para separar blocos do cartão. */
+function Section({ title, children }: { title: string; children: React.ReactNode }) {
+  return (
+    <section className="border-t border-brand-line pt-4">
+      <h4 className="mb-2 text-xs font-bold uppercase tracking-wide text-black">
+        {title}
+      </h4>
+      {children}
+    </section>
+  );
+}
+
+/** Texto multilinha (uma ideia por linha) apresentado como lista. */
+function BulletList({ items }: { items: string[] }) {
+  return (
+    <ul className="list-disc space-y-1 pl-5 text-sm text-black marker:text-black">
+      {items.map((t, i) => (
+        <li key={i}>{t}</li>
+      ))}
+    </ul>
+  );
+}
+
+function toLines(text: string): string[] {
+  return text
+    .split(/\r?\n/)
+    .map((l) => l.replace(/^\s*[-•*]\s*/, '').trim())
+    .filter(Boolean);
 }
 
 export function PositionDetailModal({ positionId, onClose }: PositionDetailModalProps) {
@@ -106,10 +137,10 @@ export function PositionDetailModal({ positionId, onClose }: PositionDetailModal
             itemClassName="h-10 rounded-card bg-surface-sunken"
           />
         ) : (
-          <div className="mt-5 space-y-6">
-            <div className="flex flex-wrap items-center gap-2">
+          <div className="mt-5 space-y-4 text-black">
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
               {p.level && (
-                <span className="text-sm font-medium text-ink">
+                <span className="text-sm font-semibold text-black">
                   {LEVEL_CFG[p.level as PosLevel]?.label ?? p.level}
                 </span>
               )}
@@ -120,10 +151,9 @@ export function PositionDetailModal({ positionId, onClose }: PositionDetailModal
               >
                 {p.active ? 'Activo' : 'Inactivo'}
               </span>
-              {p.jobFamily && <Badge intent="info">{p.jobFamily}</Badge>}
             </div>
 
-            <dl className="grid grid-cols-2 gap-4">
+            <dl className="grid grid-cols-2 gap-x-6 gap-y-4 rounded-card border border-brand-line p-4">
               <Field label="Função">{p.jobFunction ?? '—'}</Field>
               <Field label="Departamento">{p.department?.name ?? '—'}</Field>
               <Field label="Reporta a">{p.reportsTo?.name ?? '—'}</Field>
@@ -139,39 +169,39 @@ export function PositionDetailModal({ positionId, onClose }: PositionDetailModal
             </dl>
 
             {p.description && (
-              <Field label="Descrição da função">
-                <p className="whitespace-pre-wrap text-ink-muted">{p.description}</p>
-              </Field>
+              <Section title="Descrição da função">
+                <p className="whitespace-pre-wrap text-sm text-black">
+                  {p.description}
+                </p>
+              </Section>
             )}
             {p.responsibilities && (
-              <Field label="Responsabilidades">
-                <p className="whitespace-pre-wrap text-ink-muted">{p.responsibilities}</p>
-              </Field>
+              <Section title="Responsabilidades">
+                <BulletList items={toLines(p.responsibilities)} />
+              </Section>
             )}
             {p.requirements && (
-              <Field label="Requisitos">
-                <p className="whitespace-pre-wrap text-ink-muted">{p.requirements}</p>
-              </Field>
+              <Section title="Requisitos">
+                <BulletList items={toLines(p.requirements)} />
+              </Section>
             )}
-            <div className="grid grid-cols-2 gap-4">
-              {p.requiredTraining && (
-                <Field label="Formação necessária">{p.requiredTraining}</Field>
-              )}
-              {p.requiredExperience && (
-                <Field label="Experiência necessária">{p.requiredExperience}</Field>
-              )}
-            </div>
+            {(p.requiredTraining || p.requiredExperience) && (
+              <div className="grid grid-cols-2 gap-x-6 gap-y-4 border-t border-brand-line pt-4">
+                {p.requiredTraining && (
+                  <Field label="Formação necessária">{p.requiredTraining}</Field>
+                )}
+                {p.requiredExperience && (
+                  <Field label="Experiência necessária">
+                    {p.requiredExperience}
+                  </Field>
+                )}
+              </div>
+            )}
 
             {p.competencies.length > 0 && (
-              <Field label="Competências">
-                <div className="flex flex-wrap gap-1.5">
-                  {p.competencies.map((c) => (
-                    <Badge key={c.competency.id} intent="warning">
-                      {c.competency.name}
-                    </Badge>
-                  ))}
-                </div>
-              </Field>
+              <Section title="Competências">
+                <BulletList items={p.competencies.map((c) => c.competency.name)} />
+              </Section>
             )}
 
             <PositionRequirementsPanel
@@ -181,17 +211,12 @@ export function PositionDetailModal({ positionId, onClose }: PositionDetailModal
             />
 
             {p.subordinates.length > 0 && (
-              <Field label="Cargos subordinados">
-                <p className="text-sm text-ink">
-                  {p.subordinates.map((s) => s.name).join(', ')}
-                </p>
-              </Field>
+              <Section title="Cargos subordinados">
+                <BulletList items={p.subordinates.map((s) => s.name)} />
+              </Section>
             )}
 
-            <div>
-              <dt className="mb-2 text-xs uppercase tracking-wide text-ink-label">
-                Colaboradores neste cargo ({p.users.length})
-              </dt>
+            <Section title={`Colaboradores neste cargo (${p.users.length})`}>
               {p.users.length === 0 ? (
                 <EmptyState variant="inline" title="Sem colaboradores atribuídos" />
               ) : (
@@ -199,10 +224,7 @@ export function PositionDetailModal({ positionId, onClose }: PositionDetailModal
                   {p.users.map((u) => (
                     <div key={u.id} className="flex items-center gap-2">
                       <Avatar name={u.fullName} size="sm" />
-                      <div>
-                        <div className="text-sm text-ink">{u.fullName}</div>
-                        <div className="text-xs text-ink-faint">{u.email}</div>
-                      </div>
+                      <div className="text-sm text-black">{u.fullName}</div>
                       {!u.active && <StatusPill active={false} />}
                       {canManage && (
                         <button
@@ -241,28 +263,24 @@ export function PositionDetailModal({ positionId, onClose }: PositionDetailModal
                   </Button>
                 </div>
               )}
-            </div>
+            </Section>
 
             {p.internalVacancies.length > 0 && (
-              <div>
-                <dt className="mb-2 flex items-center gap-1.5 text-xs uppercase tracking-wide text-ink-label">
-                  <Briefcase size={13} strokeWidth={1.75} />
-                  Vagas associadas
-                </dt>
+              <Section title="Vagas associadas">
                 <div className="space-y-1.5">
                   {p.internalVacancies.map((v) => (
                     <div
                       key={v.id}
                       className="flex items-center justify-between rounded-card border border-border p-2 text-sm"
                     >
-                      <span className="text-ink">{v.title}</span>
-                      <span className="text-xs text-ink-faint">
+                      <span className="text-black">{v.title}</span>
+                      <span className="text-xs text-black">
                         {v.slots} vaga(s) · {v.status}
                       </span>
                     </div>
                   ))}
                 </div>
-              </div>
+              </Section>
             )}
           </div>
         )}

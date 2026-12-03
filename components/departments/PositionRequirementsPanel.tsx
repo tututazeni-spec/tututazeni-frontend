@@ -16,7 +16,6 @@ import { useConfirm } from '@/providers/ConfirmProvider';
 import { apiClient } from '@/lib/apiClient';
 import { queryKeys } from '@/lib/queryKeys';
 import { STALE_TIME } from '@/lib/queryClient';
-import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
 import { Select } from '@/components/ui/Select';
@@ -253,7 +252,7 @@ export function PositionRequirementsPanel({
           return (
             <section key={key}>
               <div className="mb-2 flex items-center justify-between">
-                <h4 className="font-body text-xs font-semibold uppercase tracking-wide text-brand/70">
+                <h4 className="font-body text-xs font-semibold uppercase tracking-wide text-black">
                   {title}
                 </h4>
                 {canManage && adding !== key && (
@@ -272,26 +271,26 @@ export function PositionRequirementsPanel({
 
               <div className="space-y-1.5">
                 {empty && adding !== key && (
-                  <p className="font-body text-xs text-brand/50">
+                  <p className="font-body text-xs text-black">
                     Sem requisitos definidos.
                   </p>
                 )}
                 {reqRows.map((r) => (
                   <div key={r.id} className={rowClass}>
                     <div className="min-w-0">
-                      <div className="truncate font-body text-sm font-medium text-brand">
+                      <div className="truncate font-body text-sm font-medium text-black">
                         {r.title}
                       </div>
                       {levelText(r) && (
-                        <div className="font-body text-xs text-brand/60">
+                        <div className="font-body text-xs text-black">
                           {levelText(r)}
                         </div>
                       )}
                     </div>
                     <div className="flex shrink-0 items-center gap-2">
-                      <Badge intent={r.mandatory ? 'info' : 'neutral'}>
+                      <span className="font-body text-xs text-black">
                         {r.mandatory ? 'Obrigatório' : 'Diferencial'}
-                      </Badge>
+                      </span>
                       {canManage && (
                         <button
                           type="button"
@@ -312,23 +311,21 @@ export function PositionRequirementsPanel({
                 {compRows.map((c) => (
                   <div key={c.competency.id} className={rowClass}>
                     <div className="min-w-0">
-                      <div className="truncate font-body text-sm font-medium text-brand">
+                      <div className="truncate font-body text-sm font-medium text-black">
                         {c.competency.name}
                       </div>
                       {c.requiredLevel !== undefined && (
-                        <div className="font-body text-xs text-brand/60">
+                        <div className="font-body text-xs text-black">
                           Nível {c.requiredLevel}
                         </div>
                       )}
                     </div>
                     <div className="flex shrink-0 items-center gap-2">
-                      <Badge
-                        intent={c.priority === 'OPTIONAL' ? 'neutral' : 'info'}
-                      >
+                      <span className="font-body text-xs text-black">
                         {c.priority === 'OPTIONAL'
                           ? 'Diferencial'
                           : 'Obrigatória'}
-                      </Badge>
+                      </span>
                       {canManage && (
                         <button
                           type="button"
