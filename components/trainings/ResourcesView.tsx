@@ -6,17 +6,7 @@
 'use client';
 
 import { useState } from 'react';
-import {
-  Boxes,
-  CalendarClock,
-  MapPin,
-  Pencil,
-  Plus,
-  Tag,
-  Trash2,
-  Users,
-  type LucideIcon,
-} from 'lucide-react';
+import { Pencil, Plus, Trash2 } from 'lucide-react';
 import { useApiMutation, useApiQuery } from '@/hooks/useApiQuery';
 import { apiClient } from '@/lib/apiClient';
 import { queryKeys } from '@/lib/queryKeys';
@@ -26,6 +16,14 @@ import { useToast } from '@/providers/ToastProvider';
 import { Button } from '@/components/ui/Button';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { Skeleton } from '@/components/ui/Skeleton';
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeaderCell,
+  TableRow,
+} from '@/components/ui/Table';
 import { INVERT_ON_HOVER } from './buttonStyles';
 import { RESOURCE_KIND_LABEL, RESOURCE_STATUS_CFG } from './constants';
 import type { TrainingResourceItem } from './types';
@@ -93,107 +91,89 @@ export function ResourcesView() {
           description="Regista salas, equipamento e outros recursos para os reservar em turmas e sessões."
         />
       ) : (
-        <div className="space-y-3">
-          {list.map((r) => {
-            const active = r.status === 'AVAILABLE';
-            const deleting = remove.isPending && remove.variables === r.id;
-            const meta = [
-              { icon: Tag, text: RESOURCE_KIND_LABEL[r.kind] },
-              r.location ? { icon: MapPin, text: r.location } : null,
-              r.capacity
-                ? { icon: Users, text: `Capacidade: ${r.capacity}` }
-                : null,
-              r.kind !== 'ROOM'
-                ? { icon: Boxes, text: `Qtd: ${r.quantity}` }
-                : null,
-              r._count
-                ? {
-                    icon: CalendarClock,
-                    text: `${r._count.bookings} reserva(s) activa(s)`,
-                  }
-                : null,
-            ].filter((m): m is { icon: LucideIcon; text: string } => !!m);
-            return (
-              <div
-                key={r.id}
-                role="button"
-                tabIndex={0}
-                onClick={() => setViewResource(r)}
-                onKeyDown={(e) => {
-                  if (e.target === e.currentTarget && e.key === 'Enter')
-                    setViewResource(r);
-                }}
-                className="flex cursor-pointer flex-wrap items-center gap-4 rounded-2xl bg-[var(--color-brand-ink)] px-4 py-3 text-white shadow-sm transition-opacity hover:opacity-95"
-              >
-                <div className="flex h-12 w-12 flex-shrink-0 items-center justify-center overflow-hidden rounded-xl bg-white text-[var(--color-brand-ink)]">
-                  {r.kind === 'ROOM' ? (
-                    <MapPin size={22} strokeWidth={1.75} />
-                  ) : (
-                    <Boxes size={22} strokeWidth={1.75} />
-                  )}
-                </div>
-
-                <div className="min-w-0 flex-1">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <span className="truncate text-base font-semibold">
-                      {r.name}
-                    </span>
-                    <span
-                      className={`inline-flex items-center gap-1.5 rounded-full px-3 py-0.5 text-xs font-medium ${
-                        active
-                          ? 'bg-teal-500/80 text-white'
-                          : 'bg-white/15 text-white'
-                      }`}
-                    >
+        <Table>
+          <TableHead>
+            <tr>
+              <TableHeaderCell>Nome</TableHeaderCell>
+              <TableHeaderCell>Tipo</TableHeaderCell>
+              <TableHeaderCell>Localização</TableHeaderCell>
+              <TableHeaderCell>Capacidade</TableHeaderCell>
+              <TableHeaderCell>Quantidade</TableHeaderCell>
+              <TableHeaderCell>Reservas activas</TableHeaderCell>
+              <TableHeaderCell>Estado</TableHeaderCell>
+              <TableHeaderCell className="text-right">Acções</TableHeaderCell>
+            </tr>
+          </TableHead>
+          <TableBody>
+            {list.map((r) => {
+              const deleting = remove.isPending && remove.variables === r.id;
+              return (
+                <TableRow
+                  key={r.id}
+                  tabIndex={0}
+                  onClick={() => setViewResource(r)}
+                  onKeyDown={(e) => {
+                    if (e.target === e.currentTarget && e.key === 'Enter')
+                      setViewResource(r);
+                  }}
+                  className="cursor-pointer hover:bg-transparent"
+                >
+                  <TableCell className="font-body text-sm font-semibold text-black">
+                    {r.name}
+                  </TableCell>
+                  <TableCell className="font-body text-sm text-black">
+                    {RESOURCE_KIND_LABEL[r.kind]}
+                  </TableCell>
+                  <TableCell className="font-body text-sm text-black">
+                    {r.location || '—'}
+                  </TableCell>
+                  <TableCell className="font-body text-sm text-black">
+                    {r.capacity ?? '—'}
+                  </TableCell>
+                  <TableCell className="font-body text-sm text-black">
+                    {r.kind !== 'ROOM' ? r.quantity : '—'}
+                  </TableCell>
+                  <TableCell className="font-body text-sm text-black">
+                    {r._count ? r._count.bookings : '—'}
+                  </TableCell>
+                  <TableCell className="whitespace-nowrap font-body text-sm text-black">
+                    <span className="inline-flex items-center gap-1.5">
                       <span
-                        className={`h-1.5 w-1.5 rounded-full ${
-                          active ? 'bg-emerald-300' : 'bg-white/60'
+                        className={`h-2 w-2 rounded-full ${
+                          r.status === 'AVAILABLE'
+                            ? 'bg-emerald-500'
+                            : 'bg-gray-400'
                         }`}
                       />
                       {RESOURCE_STATUS_CFG[r.status].label}
                     </span>
-                  </div>
-                  <div className="mt-1 flex flex-wrap items-center text-sm text-white/85">
-                    {meta.map((m, i) => (
-                      <span
-                        key={m.text}
-                        className={`inline-flex items-center gap-1.5 ${
-                          i > 0 ? 'ml-3 border-l border-white/25 pl-3' : ''
-                        }`}
+                  </TableCell>
+                  <TableCell onClick={(e) => e.stopPropagation()}>
+                    <div className="flex items-center justify-end gap-2">
+                      <button
+                        type="button"
+                        aria-label={`Editar ${r.name}`}
+                        onClick={() => setEditResource(r)}
+                        className="flex h-9 w-9 items-center justify-center rounded-full border border-[var(--color-brand-ink)] text-[var(--color-brand-ink)] transition-colors hover:bg-[var(--color-brand-ink)] hover:text-white"
                       >
-                        <m.icon size={14} strokeWidth={1.75} />
-                        {m.text}
-                      </span>
-                    ))}
-                  </div>
-                </div>
-
-                <div
-                  className="flex flex-shrink-0 items-center gap-2 border-l border-white/25 pl-4"
-                  onClick={(e) => e.stopPropagation()}
-                >
-                  <button
-                    type="button"
-                    aria-label={`Editar ${r.name}`}
-                    onClick={() => setEditResource(r)}
-                    className="flex h-10 w-10 items-center justify-center rounded-full border border-white/70 text-white transition-colors hover:bg-white hover:text-[var(--color-brand-ink)]"
-                  >
-                    <Pencil size={16} strokeWidth={1.75} />
-                  </button>
-                  <button
-                    type="button"
-                    aria-label={`Eliminar ${r.name}`}
-                    disabled={deleting}
-                    onClick={() => onRemove(r)}
-                    className="flex h-10 w-10 items-center justify-center rounded-full border border-white/70 text-white transition-colors hover:bg-white hover:text-[var(--color-brand-ink)] disabled:opacity-50"
-                  >
-                    <Trash2 size={16} strokeWidth={1.75} />
-                  </button>
-                </div>
-              </div>
-            );
-          })}
-        </div>
+                        <Pencil size={16} strokeWidth={1.75} />
+                      </button>
+                      <button
+                        type="button"
+                        aria-label={`Eliminar ${r.name}`}
+                        disabled={deleting}
+                        onClick={() => onRemove(r)}
+                        className="flex h-9 w-9 items-center justify-center rounded-full border border-[var(--color-brand-ink)] text-[var(--color-brand-ink)] transition-colors hover:bg-[var(--color-brand-ink)] hover:text-white disabled:opacity-50"
+                      >
+                        <Trash2 size={16} strokeWidth={1.75} />
+                      </button>
+                    </div>
+                  </TableCell>
+                </TableRow>
+              );
+            })}
+          </TableBody>
+        </Table>
       )}
 
       {showCreate && (

@@ -1,32 +1,18 @@
 // components/trainings/ResourceDetailModal.tsx
 // Ficha completa da sala / recurso — mesmo desenho da ficha do Formador
-// (TrainerDetailModal): mostra todos os dados preenchidos em "Nova sala /
-// recurso" (ResourceFormModal) e as reservas activas. Abre ao clicar no cartão.
+// (TrainerDetailModal): fotografia (recursos.jpeg) com curva verde à esquerda,
+// dados principais à direita e painéis de igual dimensão. Mostra todos os
+// dados preenchidos em "Nova sala / recurso" (ResourceFormModal) e as
+// reservas activas. Abre ao clicar na linha da tabela.
 
 'use client';
 
 import type { ReactNode } from 'react';
-import {
-  Boxes,
-  CalendarClock,
-  Coins,
-  Hash,
-  MapPin,
-  MessageSquareText,
-  Tag,
-  Unlock,
-  UserCog,
-  Users,
-  Wrench,
-  type LucideIcon,
-} from 'lucide-react';
 import { useApiMutation, useApiQuery } from '@/hooks/useApiQuery';
 import { apiClient } from '@/lib/apiClient';
 import { STALE_TIME } from '@/lib/queryClient';
 import { queryKeys } from '@/lib/queryKeys';
 import { useToast } from '@/providers/ToastProvider';
-import { Button } from '@/components/ui/Button';
-import { EmptyState } from '@/components/ui/EmptyState';
 import { Modal, ModalContent } from '@/components/ui/Modal';
 import { RESOURCE_KIND_LABEL, RESOURCE_STATUS_CFG } from './constants';
 import { fmtDate } from './utils';
@@ -38,61 +24,30 @@ export interface ResourceDetailModalProps {
   onEdit: (resource: TrainingResourceItem) => void;
 }
 
-const NAVY = 'var(--color-brand-ink)';
+const GREEN = '#16A34A';
+const RESOURCE_IMAGE = '/images/recursos.jpeg';
+const PANEL = 'rounded-2xl border border-white/15 bg-white/5 p-4';
 
-function InfoRow({
-  icon: Icon,
-  label,
-  children,
-}: {
-  icon: LucideIcon;
-  label: string;
-  children: ReactNode;
-}) {
+function InfoRow({ label, children }: { label: string; children: ReactNode }) {
   return (
-    <div className="flex items-start gap-3">
-      <span
-        className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-full text-white"
-        style={{ backgroundColor: NAVY }}
-      >
-        <Icon size={16} strokeWidth={1.75} />
-      </span>
-      <div className="min-w-0">
-        <div className="text-sm font-semibold" style={{ color: NAVY }}>
-          {label}
-        </div>
-        <div className="break-words text-sm text-ink">{children}</div>
-      </div>
+    <div className="min-w-0">
+      <div className="text-base font-semibold leading-tight">{label}</div>
+      <div className="break-words text-sm text-white/90">{children}</div>
     </div>
   );
 }
 
-function SectionRow({
-  icon: Icon,
+function InfoPanel({
   label,
   children,
 }: {
-  icon: LucideIcon;
   label: string;
   children: ReactNode;
 }) {
   return (
-    <div className="flex items-start gap-3">
-      <span
-        className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-full"
-        style={{
-          backgroundColor: `color-mix(in srgb, ${NAVY} 10%, white)`,
-          color: NAVY,
-        }}
-      >
-        <Icon size={18} strokeWidth={1.75} />
-      </span>
-      <div className="min-w-0 flex-1">
-        <div className="text-sm font-semibold" style={{ color: NAVY }}>
-          {label}
-        </div>
-        <div className="mt-0.5 text-sm text-ink">{children}</div>
-      </div>
+    <div className={PANEL}>
+      <div className="mb-2 font-display text-base font-bold">{label}</div>
+      <div className="text-sm text-white/90">{children}</div>
     </div>
   );
 }
@@ -111,6 +66,7 @@ export function ResourceDetailModal({
   const r = { ...base, ...(detail ?? {}) };
   const bookings = detail?.bookings ?? [];
   const statusCfg = RESOURCE_STATUS_CFG[r.status];
+  const active = r.status === 'AVAILABLE';
   const isRoom = r.kind === 'ROOM';
 
   const release = useApiMutation(
@@ -132,169 +88,143 @@ export function ResourceDetailModal({
       <ModalContent
         title={r.name}
         hideHeading
-        className="max-w-4xl max-h-[90vh] overflow-y-auto"
+        navyClose
+        className="max-h-[90vh] max-w-4xl overflow-y-auto !border-0 !bg-[#0F1F3D] !p-0 text-white"
       >
-        <div
-          className="relative -mx-6 -mt-6 overflow-hidden px-6 py-6"
-          style={{
-            background: `linear-gradient(110deg, #ffffff 55%, color-mix(in srgb, ${NAVY} 12%, white) 100%)`,
-          }}
-        >
-          <div
-            aria-hidden
-            className="pointer-events-none absolute -right-16 -top-24 h-72 w-56 rotate-[28deg] rounded-[40%]"
-            style={{
-              background: `linear-gradient(180deg, color-mix(in srgb, ${NAVY} 55%, white), ${NAVY})`,
-              opacity: 0.9,
-            }}
-          />
-          <div className="relative flex items-center gap-5 pr-14">
-            <span
-              className="flex h-24 w-24 flex-shrink-0 items-center justify-center rounded-full p-1.5"
-              style={{ background: `color-mix(in srgb, ${NAVY} 25%, white)` }}
+        <div className="flex min-h-[340px] flex-col md:flex-row">
+          <div className="relative min-h-[260px] md:w-[42%] md:shrink-0">
+            <div
+              aria-hidden
+              className="absolute inset-y-0 left-0 w-[106%]"
+              style={{
+                background: GREEN,
+                clipPath: 'ellipse(100% 125% at 0% 0%)',
+              }}
+            />
+            <div
+              className="absolute inset-y-0 left-0 w-[103%] bg-slate-200"
+              style={{ clipPath: 'ellipse(100% 125% at 0% 0%)' }}
             >
-              <span
-                className="flex h-full w-full items-center justify-center rounded-full text-white"
-                style={{ backgroundColor: NAVY }}
-              >
-                {isRoom ? (
-                  <MapPin size={36} strokeWidth={1.5} />
-                ) : (
-                  <Boxes size={36} strokeWidth={1.5} />
-                )}
-              </span>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={RESOURCE_IMAGE}
+                alt={r.name}
+                className="h-full w-full object-cover"
+              />
+            </div>
+          </div>
+
+          <div className="flex min-w-0 flex-1 flex-col gap-3 py-6 pl-8 pr-14">
+            <span
+              className="inline-flex w-fit items-center rounded-full px-4 py-1.5 text-base font-semibold text-white"
+              style={{ background: GREEN }}
+            >
+              {isRoom ? 'Sala' : 'Recurso'}
             </span>
-            <div className="min-w-0">
-              <h2
-                className="break-words font-display text-3xl font-bold"
-                style={{ color: NAVY }}
-              >
-                {r.name}
-              </h2>
-              <div className="mt-3 flex flex-wrap items-center gap-2">
+            <h2 className="break-words font-display text-4xl font-extrabold leading-tight">
+              {r.name}
+            </h2>
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="inline-flex items-center rounded-full bg-white/15 px-4 py-1.5 text-sm font-semibold text-white">
+                {RESOURCE_KIND_LABEL[r.kind]}
+              </span>
+              <span className="inline-flex items-center gap-1.5 px-1 py-1.5 text-sm font-semibold text-white">
                 <span
-                  className="inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-sm font-medium"
-                  style={{
-                    backgroundColor: `color-mix(in srgb, ${NAVY} 10%, white)`,
-                    color: NAVY,
-                  }}
-                >
-                  <Tag size={14} strokeWidth={2} />
-                  {RESOURCE_KIND_LABEL[r.kind]}
-                </span>
-                <span
-                  className={`inline-flex items-center rounded-full px-3 py-1 text-sm font-medium ${statusCfg.cls}`}
-                >
-                  {statusCfg.label}
-                </span>
-              </div>
+                  className={`h-2.5 w-2.5 rounded-full ${
+                    active ? 'bg-emerald-300' : 'bg-white/60'
+                  }`}
+                />
+                {statusCfg.label}
+              </span>
+            </div>
+            <div className="my-1 h-px w-full bg-white/20">
+              <div className="h-px w-1/6" style={{ background: GREEN }} />
+            </div>
+            <div className="space-y-3">
+              <InfoRow label="Código">{r.code || '—'}</InfoRow>
+              <InfoRow label={isRoom ? 'Tipo de sala' : 'Categoria'}>
+                {r.category || '—'}
+              </InfoRow>
+              <InfoRow label="Localização / Unidade">
+                {r.location || '—'}
+              </InfoRow>
+              {isRoom ? (
+                <InfoRow label="Capacidade">{r.capacity ?? '—'}</InfoRow>
+              ) : (
+                <InfoRow label="Quantidade">{r.quantity}</InfoRow>
+              )}
             </div>
           </div>
         </div>
 
-        <div className="mt-6 grid gap-6 md:grid-cols-[1fr_auto_1fr]">
-          <div className="space-y-4">
-            <InfoRow icon={Hash} label="Código">
-              {r.code || '—'}
-            </InfoRow>
-            <InfoRow icon={Tag} label={isRoom ? 'Tipo de sala' : 'Categoria'}>
-              {r.category || '—'}
-            </InfoRow>
-            <InfoRow icon={MapPin} label="Localização / Unidade">
-              {r.location || '—'}
-            </InfoRow>
-            {isRoom ? (
-              <InfoRow icon={Users} label="Capacidade">
-                {r.capacity ?? '—'}
-              </InfoRow>
+        <div className="grid auto-rows-fr gap-3 px-6 pt-2 md:grid-cols-3 [&>div]:min-h-[120px]">
+          <InfoPanel label="Custo (AOA)">
+            {r.cost != null ? r.cost.toLocaleString('pt-PT') : '—'}
+          </InfoPanel>
+          <InfoPanel label="Responsável">
+            {r.responsible?.fullName ?? '—'}
+          </InfoPanel>
+          <InfoPanel label="Equipamentos disponíveis">
+            {r.equipment.length === 0 ? (
+              '—'
             ) : (
-              <InfoRow icon={Boxes} label="Quantidade">
-                {r.quantity}
-              </InfoRow>
+              <ul className="space-y-0.5">
+                {r.equipment.map((e) => (
+                  <li key={e}>• {e}</li>
+                ))}
+              </ul>
             )}
-            <InfoRow icon={Coins} label="Custo (AOA)">
-              {r.cost != null ? r.cost.toLocaleString('pt-PT') : '—'}
-            </InfoRow>
-            <InfoRow icon={UserCog} label="Responsável">
-              {r.responsible?.fullName ?? '—'}
-            </InfoRow>
-            <InfoRow icon={MessageSquareText} label="Observações">
-              <span className="whitespace-pre-wrap">{r.notes || '—'}</span>
-            </InfoRow>
-          </div>
-
-          <div
-            aria-hidden
-            className="hidden w-px md:block"
-            style={{
-              backgroundColor: `color-mix(in srgb, ${NAVY} 20%, white)`,
-            }}
-          />
-
-          <div className="space-y-4">
-            <SectionRow icon={Wrench} label="Equipamentos disponíveis">
-              {r.equipment.length === 0 ? (
-                '—'
-              ) : (
-                <div className="flex flex-wrap gap-1.5">
-                  {r.equipment.map((e) => (
-                    <span
-                      key={e}
-                      className="rounded-full px-3 py-0.5 text-xs text-ink"
-                      style={{
-                        backgroundColor: `color-mix(in srgb, ${NAVY} 8%, white)`,
-                      }}
-                    >
-                      {e}
-                    </span>
-                  ))}
-                </div>
-              )}
-            </SectionRow>
-            <SectionRow icon={CalendarClock} label="Reservas activas">
-              {bookings.length === 0 ? (
-                <EmptyState variant="inline" title="Sem reservas activas" />
-              ) : (
-                <div className="space-y-1.5">
-                  {bookings.map((b) => (
-                    <div
-                      key={b.id}
-                      className="flex items-center justify-between gap-3 text-xs"
-                    >
-                      <span className="text-ink-muted">
-                        {b.training?.title ?? `Sessão #${b.sessionId}`} —{' '}
-                        {fmtDate(b.startAt)} – {fmtDate(b.endAt)}
-                      </span>
-                      <Button
-                        intent="ghost"
-                        size="sm"
-                        onClick={() => release.mutate(b.id)}
-                        loading={
-                          release.isPending && release.variables === b.id
-                        }
-                      >
-                        <Unlock size={12} strokeWidth={1.75} />
-                        Libertar
-                      </Button>
-                    </div>
-                  ))}
-                </div>
-              )}
-            </SectionRow>
-          </div>
+          </InfoPanel>
+          <InfoPanel label="Observações">
+            <span className="whitespace-pre-wrap">{r.notes || '—'}</span>
+          </InfoPanel>
         </div>
 
-        <div className="mt-6 flex gap-3 border-t border-border pt-4">
-          <Button
-            intent="secondary"
-            className="flex-1 justify-center"
+        <div className="px-6 pt-3">
+          <InfoPanel label="Reservas activas">
+            {bookings.length === 0 ? (
+              'Sem reservas activas'
+            ) : (
+              <div className="space-y-2">
+                {bookings.map((b) => (
+                  <div
+                    key={b.id}
+                    className="flex items-center justify-between gap-3"
+                  >
+                    <span>
+                      {b.training?.title ?? `Sessão #${b.sessionId}`} —{' '}
+                      {fmtDate(b.startAt)} – {fmtDate(b.endAt)}
+                    </span>
+                    <button
+                      type="button"
+                      disabled={release.isPending && release.variables === b.id}
+                      onClick={() => release.mutate(b.id)}
+                      className="rounded-full border border-white/70 px-3 py-1 text-xs font-semibold text-white transition-colors hover:bg-white/10 disabled:opacity-50"
+                    >
+                      Libertar
+                    </button>
+                  </div>
+                ))}
+              </div>
+            )}
+          </InfoPanel>
+        </div>
+
+        <div className="flex gap-3 p-6">
+          <button
+            type="button"
             onClick={onClose}
+            className="flex-1 rounded-full border border-white/70 px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-white/10"
           >
             Fechar
-          </Button>
-          <Button className="flex-1 justify-center" onClick={() => onEdit(r)}>
+          </button>
+          <button
+            type="button"
+            onClick={() => onEdit(r)}
+            className="flex-1 rounded-full bg-white px-4 py-2.5 text-sm font-semibold text-[#0F1F3D] transition-colors hover:bg-white/90"
+          >
             Editar
-          </Button>
+          </button>
         </div>
       </ModalContent>
     </Modal>
