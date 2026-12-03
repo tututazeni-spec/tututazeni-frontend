@@ -79,6 +79,7 @@ export function ManageTrainingView({
           <PeriodPills
             label="Separadores da formação"
             options={TABS}
+            idleClassName="text-black"
             value={tab}
             onChange={setTab}
             className="mb-4"

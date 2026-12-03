@@ -12,9 +12,16 @@ import { queryKeys } from '@/lib/queryKeys';
 import { STALE_TIME } from '@/lib/queryClient';
 import { formatDateTime } from '@/lib/format';
 import { Avatar } from '@/components/ui/Avatar';
-import { Card } from '@/components/ui/Card';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { Skeleton } from '@/components/ui/Skeleton';
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeaderCell,
+  TableRow,
+} from '@/components/ui/Table';
 import type { TrainingHistoryEntry } from '../types';
 
 const ACTION_LABEL: Record<string, string> = {
@@ -72,28 +79,39 @@ export function HistoryTab({ trainingId }: HistoryTabProps) {
   }
 
   return (
-    <Card className="overflow-hidden p-0">
-      {data.map((entry) => (
-        <div
-          key={entry.id}
-          className="flex items-center gap-3 border-b border-border px-4 py-3 last:border-0"
-        >
-          <Avatar
-            name={entry.user?.fullName ?? 'Sistema'}
-            url={entry.user?.avatarUrl ?? undefined}
-            size="sm"
-          />
-          <div className="min-w-0 flex-1">
-            <div className="font-body text-sm text-ink">
-              {ACTION_LABEL[entry.action] ?? entry.action}
-            </div>
-            <div className="font-body text-xs text-ink-faint">
-              {entry.user?.fullName ?? 'Sistema'} ·{' '}
+    <Table>
+      <TableHead>
+        <tr>
+          <TableHeaderCell>Data e hora</TableHeaderCell>
+          <TableHeaderCell>Acção</TableHeaderCell>
+          <TableHeaderCell>Utilizador</TableHeaderCell>
+        </tr>
+      </TableHead>
+      <TableBody>
+        {data.map((entry) => (
+          <TableRow key={entry.id} className="hover:bg-transparent">
+            <TableCell className="whitespace-nowrap font-body text-sm text-black">
               {formatDateTime(entry.timestamp)}
-            </div>
-          </div>
-        </div>
-      ))}
-    </Card>
+            </TableCell>
+            <TableCell className="font-body text-sm font-semibold text-black">
+              {ACTION_LABEL[entry.action] ?? entry.action}
+            </TableCell>
+            <TableCell>
+              <div className="flex items-center gap-3">
+                <Avatar
+                  name={entry.user?.fullName ?? 'Sistema'}
+                  url={entry.user?.avatarUrl ?? undefined}
+                  size="sm"
+                  className="shrink-0"
+                />
+                <span className="font-body text-sm text-black">
+                  {entry.user?.fullName ?? 'Sistema'}
+                </span>
+              </div>
+            </TableCell>
+          </TableRow>
+        ))}
+      </TableBody>
+    </Table>
   );
 }
