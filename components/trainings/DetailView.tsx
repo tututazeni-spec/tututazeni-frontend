@@ -74,9 +74,7 @@ function StarPicker({
           <Star
             size={24}
             strokeWidth={1.75}
-            className={
-              s <= rating ? 'fill-accent text-accent' : 'text-ink-faint'
-            }
+            className={s <= rating ? 'fill-accent text-accent' : 'text-black'}
           />
         </button>
       ))}
@@ -196,13 +194,6 @@ export function DetailView({ trainingId, onBack }: DetailViewProps) {
           </div>
 
           <div className="flex items-center gap-4">
-            <span
-              aria-hidden
-              className="flex h-[60px] w-[60px] shrink-0 items-center justify-center rounded-full text-white"
-              style={{ background: palette[3] }}
-            >
-              <GraduationCap size={28} strokeWidth={1.75} />
-            </span>
             <div className="min-w-0">
               <h1 className="break-words font-display text-[28px] font-bold leading-tight text-brand">
                 {training.title}
@@ -257,7 +248,7 @@ export function DetailView({ trainingId, onBack }: DetailViewProps) {
       {/* Sessões */}
       {training.sessions && training.sessions.length > 0 && (
         <Card className="mb-5 overflow-hidden">
-          <div className="bg-brand-dark px-4 py-3 font-body text-xs font-medium uppercase tracking-wide text-white">
+          <div className="border-b border-brand-line bg-surface px-4 py-3 font-body text-sm font-semibold text-black">
             Sessões disponíveis ({training.sessions.length})
           </div>
           {training.sessions.map((session) => {
@@ -266,6 +257,11 @@ export function DetailView({ trainingId, onBack }: DetailViewProps) {
                 ? session.maxParticipants - (session._count.participants ?? 0)
                 : null;
             const isFull = vacancies !== null && vacancies <= 0;
+            const startMs = new Date(session.sessionDate).getTime();
+            const endMs = session.sessionEndDate
+              ? new Date(session.sessionEndDate).getTime()
+              : startMs + session.durationMinutes * 60000;
+            const ended = endMs < Date.now();
             const mine = training.myParticipations?.find(
               (p) => p.sessionId === session.id,
             );
@@ -275,11 +271,11 @@ export function DetailView({ trainingId, onBack }: DetailViewProps) {
                 className="flex items-center gap-4 border-b border-border px-4 py-4 last:border-0"
               >
                 <div className="flex-1">
-                  <div className="font-body text-sm font-medium text-ink">
+                  <div className="font-body text-sm font-semibold text-black">
                     {fmtDate(session.sessionDate)}
                   </div>
-                  <div className="mt-1 flex items-center gap-3 font-body text-xs text-ink-faint">
-                    <span>
+                  <div className="mt-1.5 flex flex-wrap items-center gap-x-4 gap-y-1 font-body text-xs text-black">
+                    <span className="inline-flex items-center gap-1">
                       {TYPE_CFG[session.modality as TrainingType]?.icon}{' '}
                       {TYPE_CFG[session.modality as TrainingType]?.label}
                     </span>
@@ -298,14 +294,14 @@ export function DetailView({ trainingId, onBack }: DetailViewProps) {
                         href={safeHref(session.meetingUrl)}
                         target="_blank"
                         rel="noreferrer"
-                        className="text-primary hover:underline"
+                        className="font-medium text-black underline"
                         onClick={(e) => e.stopPropagation()}
                       >
                         Link
                       </a>
                     )}
                   </div>
-                  {vacancies !== null && (
+                  {!ended && vacancies !== null && (
                     <div className="mt-1 font-body text-xs">
                       {isFull ? (
                         <span className="text-danger">
@@ -321,7 +317,11 @@ export function DetailView({ trainingId, onBack }: DetailViewProps) {
                     </div>
                   )}
                 </div>
-                {training.mySessionIds?.includes(session.id) ? (
+                {ended ? (
+                  <span className="flex-shrink-0 rounded-pill bg-danger px-2 py-0.5 font-body text-[11px] font-semibold text-white">
+                    Sessão terminada
+                  </span>
+                ) : training.mySessionIds?.includes(session.id) ? (
                   mine && JOINABLE_STATUSES.includes(mine.status) ? (
                     <SessionJoinButton
                       trainingId={training.id}
@@ -374,7 +374,7 @@ export function DetailView({ trainingId, onBack }: DetailViewProps) {
 
       {/* Avaliar */}
       <Card className="mb-5 overflow-hidden">
-        <div className="bg-brand-dark px-4 py-3 font-body text-sm font-semibold text-white">
+        <div className="border-b border-brand-line bg-surface px-4 py-3 font-body text-sm font-semibold text-black">
           Avaliar este treinamento
         </div>
         <div className="p-5">
