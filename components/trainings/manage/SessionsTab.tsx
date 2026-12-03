@@ -28,6 +28,7 @@ import { Select } from '@/components/ui/Select';
 import { Textarea } from '@/components/ui/Textarea';
 import { INVERT_ON_HOVER } from '../buttonStyles';
 import { fmtDate } from '../utils';
+import { RowCard, RowCardIconButton, RowPill } from './RowCard';
 import type { Session, Training } from '../types';
 import { Checkbox } from '@/components/ui/Checkbox';
 
@@ -198,98 +199,73 @@ export function SessionsTab({ training }: SessionsTabProps) {
           {sessions.map((s) => {
             const busy = remove.isPending && remove.variables === s.id;
             return (
-              <div
+              <RowCard
                 key={s.id}
-                className="flex flex-wrap items-center gap-4 rounded-2xl border border-[#0F1F3D] bg-[#F3F7FE] px-4 py-3"
-              >
-                <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-[#0F1F3D] text-white">
-                  <CalendarClock size={26} strokeWidth={1.75} />
-                </div>
-                <div className="hidden h-14 w-px bg-[#0F1F3D]/40 sm:block" />
-                <div className="min-w-0 flex-1 space-y-2">
-                  {s.title && (
-                    <p className="truncate text-base font-semibold text-[#0F1F3D]">
-                      {s.title}
-                    </p>
-                  )}
-                  <div className="flex flex-wrap items-center gap-2">
-                    <span className="text-lg font-bold text-[#0F1F3D]">
-                      {fmtDate(s.sessionDate)}
-                    </span>
-                    <span className="inline-flex items-center gap-1.5 rounded-full bg-[#0F1F3D] px-3 py-1 text-sm font-semibold text-white">
-                      <span className="h-2 w-2 rounded-full bg-white" />
+                variant="bar"
+                icon={CalendarClock}
+                title={
+                  s.title
+                    ? `${s.title} · ${fmtDate(s.sessionDate)}`
+                    : fmtDate(s.sessionDate)
+                }
+                badges={
+                  <>
+                    <RowPill color="#0E9AA7">
                       {MODALITY_LABEL[s.modality] ?? s.modality}
-                    </span>
+                    </RowPill>
                     {s.published === false && (
-                      <span className="inline-flex items-center gap-1.5 rounded-full bg-[#FDE9C8] px-3 py-1 text-sm font-semibold text-[#8A5A00]">
-                        <span className="h-2 w-2 rounded-full bg-[#D98E04]" />
-                        Rascunho
-                      </span>
+                      <RowPill color="#F28C28">Rascunho</RowPill>
                     )}
                     {s.waitlistEnabled && (
-                      <span className="inline-flex items-center gap-1.5 rounded-full bg-[#E3E9F5] px-3 py-1 text-sm font-semibold text-[#0F1F3D]">
-                        <span className="h-2 w-2 rounded-full bg-[#7A869E]" />
-                        Lista de espera
-                      </span>
+                      <RowPill color="#64748B">Lista de espera</RowPill>
                     )}
-                  </div>
-                  <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-[#0F1F3D]">
-                    <span className="inline-flex items-center gap-1.5">
-                      <Clock size={16} strokeWidth={1.75} />
-                      <b>{s.durationMinutes} min</b>
-                      <span className="text-[#4B5873]">Duração</span>
-                    </span>
-                    <span className="h-4 w-px bg-[#0F1F3D]/40" />
-                    <span className="inline-flex items-center gap-1.5">
-                      <MapPin size={16} strokeWidth={1.75} />
-                      <b>{s.location ?? '—'}</b>
-                      <span className="text-[#4B5873]">Local</span>
-                    </span>
-                    <span className="h-4 w-px bg-[#0F1F3D]/40" />
-                    <span className="inline-flex items-center gap-1.5">
-                      <Users size={16} strokeWidth={1.75} />
-                      <b>
-                        {s.maxParticipants > 0
-                          ? `${s._count.participants}/${s.maxParticipants}`
-                          : s._count.participants}
-                      </b>
-                      <span className="text-[#4B5873]">inscritos</span>
-                    </span>
-                  </div>
-                </div>
-                <div className="hidden h-14 w-px bg-[#0F1F3D]/40 sm:block" />
-                <div className="flex shrink-0 items-center gap-2">
-                  {s.published === false && (
-                    <button
-                      type="button"
-                      className="inline-flex h-11 items-center justify-center rounded-full bg-[#0F1F3D] px-5 text-sm font-bold text-white transition hover:bg-[#1E3A5F] disabled:opacity-50"
-                      disabled={publish.isPending && publish.variables === s.id}
-                      onClick={() => publish.mutate(s.id)}
-                    >
-                      Publicar
-                    </button>
-                  )}
-                  <button
-                    type="button"
-                    className="flex h-11 w-11 items-center justify-center rounded-full bg-[#0F1F3D] text-white transition hover:bg-[#1E3A5F]"
-                    aria-label={`Editar sessão de ${fmtDate(s.sessionDate)}`}
-                    title="Editar"
-                    onClick={() => openEdit(s)}
-                  >
-                    <Pencil size={18} strokeWidth={1.75} />
-                  </button>
-                  <button
-                    type="button"
-                    className="flex h-11 w-11 items-center justify-center rounded-full bg-[#0F1F3D] text-white transition hover:bg-red-500 disabled:opacity-50"
-                    aria-label={`Eliminar sessão de ${fmtDate(s.sessionDate)}`}
-                    title="Eliminar"
-                    disabled={busy}
-                    onClick={() => onDelete(s)}
-                  >
-                    <Trash2 size={18} strokeWidth={1.75} />
-                  </button>
-                </div>
-              </div>
+                  </>
+                }
+                meta={[
+                  {
+                    icon: Clock,
+                    value: `${s.durationMinutes} min`,
+                    label: 'Duração',
+                  },
+                  { icon: MapPin, value: s.location ?? '—', label: 'Local' },
+                  {
+                    icon: Users,
+                    value:
+                      s.maxParticipants > 0
+                        ? `${s._count.participants}/${s.maxParticipants}`
+                        : s._count.participants,
+                    label: 'inscritos',
+                  },
+                ]}
+                actions={
+                  <>
+                    {s.published === false && (
+                      <button
+                        type="button"
+                        className="inline-flex h-11 items-center justify-center rounded-full bg-white px-5 text-sm font-bold text-[#0F1F3D] transition hover:bg-white/90 disabled:opacity-50"
+                        disabled={
+                          publish.isPending && publish.variables === s.id
+                        }
+                        onClick={() => publish.mutate(s.id)}
+                      >
+                        Publicar
+                      </button>
+                    )}
+                    <RowCardIconButton
+                      icon={Pencil}
+                      label={`Editar sessão de ${fmtDate(s.sessionDate)}`}
+                      onClick={() => openEdit(s)}
+                    />
+                    <RowCardIconButton
+                      icon={Trash2}
+                      label={`Eliminar sessão de ${fmtDate(s.sessionDate)}`}
+                      danger
+                      disabled={busy}
+                      onClick={() => onDelete(s)}
+                    />
+                  </>
+                }
+              />
             );
           })}
         </div>

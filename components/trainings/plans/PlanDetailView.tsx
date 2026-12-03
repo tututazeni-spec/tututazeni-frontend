@@ -9,13 +9,11 @@ import { PlanExportMenu } from './PlanExportMenu';
 import { useState } from 'react';
 import {
   ArrowLeft,
-  BadgeCheck,
   CalendarDays,
   ClipboardList,
   Clock,
   Download,
   Plus,
-  UserCheck,
 } from 'lucide-react';
 import { useApiMutation, useApiQuery } from '@/hooks/useApiQuery';
 import { apiClient } from '@/lib/apiClient';
@@ -42,7 +40,7 @@ import { ProgressBar } from '@/components/ui/ProgressBar';
 import { AddTrainingToPlanModal } from './AddTrainingToPlanModal';
 import { NavyPanel } from './NavyPanel';
 import { PLAN_TONE, PRIORITY_TONE } from './planTones';
-import { TONE_COLOR } from '../trainingTones';
+import { STATUS_TONE, TONE_COLOR } from '../trainingTones';
 import { parsePickValue } from './MultiPickField';
 
 interface PlanDetailViewProps {
@@ -146,13 +144,6 @@ export function PlanDetailView({ planId, onBack }: PlanDetailViewProps) {
           </div>
 
           <div className="flex items-center gap-4">
-            <span
-              aria-hidden
-              className="flex h-[60px] w-[60px] shrink-0 items-center justify-center rounded-full text-white"
-              style={{ background: palette[3] }}
-            >
-              <ClipboardList size={28} strokeWidth={1.75} />
-            </span>
             <div className="min-w-0">
               <h1 className="break-words font-display text-[28px] font-bold leading-tight text-brand">
                 {plan.name}
@@ -178,46 +169,43 @@ export function PlanDetailView({ planId, onBack }: PlanDetailViewProps) {
               {plan.endDate?.slice(0, 10) ?? '—'}
             </Metric>
           </div>
-          <div className="flex flex-wrap items-center gap-x-8 gap-y-3">
-            <Metric icon={UserCheck}>
+          <div className="flex flex-wrap items-center gap-x-8 gap-y-3 text-[15px] text-brand">
+            <span>
               {plan.responsible?.fullName ?? '—'}{' '}
               <span className="text-brand-muted">· Responsável</span>
-            </Metric>
-            <Metric icon={BadgeCheck}>
+            </span>
+            <span>
               {plan.approver?.fullName ?? '—'}{' '}
               <span className="text-brand-muted">· Aprovador</span>
-            </Metric>
+            </span>
           </div>
 
-          <div className="border-t border-brand-line pt-4">
-            <div className="flex flex-wrap items-center justify-between gap-4">
-              {overallRate != null ? (
-                <div className="min-w-[200px] flex-1">
-                  <div className="mb-1 flex justify-between text-xs text-brand-muted">
-                    <span>Execução do plano</span>
-                    <span className="font-data font-semibold text-brand">
-                      {overallRate}%
-                    </span>
-                  </div>
-                  <ProgressBar value={overallRate} color={palette[0]} />
-                </div>
-              ) : (
-                <span />
-              )}
-              <PlanExportMenu planId={plan.id}>
-                <Button
-                  type="button"
-                  intent="secondary"
-                  size="sm"
-                  aria-label="Exportar plano"
-                  title="Exportar"
-                >
-                  <Download size={15} strokeWidth={1.75} />
-                  Exportar
-                </Button>
-              </PlanExportMenu>
+          {overallRate != null && (
+            <div className="border-t border-brand-line pt-4">
+              <div className="mb-1 flex justify-between font-body text-xs text-brand-muted">
+                <span>Execução do plano</span>
+                <span className="font-body font-semibold text-brand">
+                  {overallRate}%
+                </span>
+              </div>
+              <ProgressBar value={overallRate} color="#0F1F3D" />
             </div>
-          </div>
+          )}
+        </div>
+
+        <div className="absolute right-4 top-4 z-20">
+          <PlanExportMenu planId={plan.id}>
+            <Button
+              type="button"
+              intent="secondary"
+              size="sm"
+              aria-label="Exportar plano"
+              title="Exportar"
+            >
+              <Download size={15} strokeWidth={1.75} />
+              Exportar
+            </Button>
+          </PlanExportMenu>
         </div>
       </div>
       {plan.status === 'REJECTED' && plan.rejectionReason && (
@@ -231,14 +219,9 @@ export function PlanDetailView({ planId, onBack }: PlanDetailViewProps) {
         <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
           {detailBlocks.map((b) => (
             <NavyPanel key={b.label} seed={plan.id} title={b.label}>
-              <ul className="space-y-1.5 font-body text-[15px] font-medium text-brand">
+              <ul className="space-y-2 font-body text-[15px] font-medium text-brand">
                 {b.items.map((it) => (
-                  <li key={it} className="flex gap-2">
-                    <span
-                      aria-hidden
-                      className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full"
-                      style={{ background: palette[0] }}
-                    />
+                  <li key={it} className="break-words">
                     {it}
                   </li>
                 ))}
@@ -330,11 +313,9 @@ export function PlanDetailView({ planId, onBack }: PlanDetailViewProps) {
                     {t.workloadHours ?? 0}h
                   </div>
                 </div>
-                <span
-                  className={`rounded px-2 py-0.5 font-body text-xs font-medium ${STATUS_CFG[t.status].cls}`}
-                >
+                <EventBadge color={TONE_COLOR[STATUS_TONE[t.status]]}>
                   {STATUS_CFG[t.status].label}
-                </span>
+                </EventBadge>
                 <Button
                   intent="danger"
                   size="sm"

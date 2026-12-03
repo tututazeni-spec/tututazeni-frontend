@@ -12,11 +12,23 @@ import { STALE_TIME } from '@/lib/queryClient';
 import { Button } from '@/components/ui/Button';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { Skeleton } from '@/components/ui/Skeleton';
-import { StatusBadge } from '@/components/ui/StatusBadge';
+import { EventBadge } from '@/components/events/EventBadges';
 import { PARTICIPANT_CFG } from './constants';
 import { SessionJoinButton } from './SessionJoinButton';
 import { TrainingCard } from './TrainingCard';
 import type { MyTrainingEntry, ParticipantStatus } from './types';
+
+// Cor sólida de cada estado de inscrição (letra branca).
+const PARTICIPANT_COLOR: Record<ParticipantStatus, string> = {
+  WAITLIST: '#64748B',
+  PENDING_APPROVAL: '#F28C28',
+  REGISTERED: '#1267B8',
+  ATTENDED: '#16A765',
+  ABSENT: '#C23A52',
+  CANCELLED: '#64748B',
+  REJECTED: '#C23A52',
+  COMPLETED: '#16A765',
+};
 
 interface MyTrainingsViewProps {
   onSelect: (id: number) => void;
@@ -60,7 +72,7 @@ export function MyTrainingsView({ onSelect }: MyTrainingsViewProps) {
         )}
       </div>
 
-      <div className="grid grid-cols-3 gap-4">
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
         {filtered.map((entry) => {
           const training = entry.session?.training;
           if (!training) return null;
@@ -86,7 +98,11 @@ export function MyTrainingsView({ onSelect }: MyTrainingsViewProps) {
               }
               mine={{
                 badge: (
-                  <StatusBadge value={entry.status} map={PARTICIPANT_CFG} />
+                  <EventBadge
+                    color={PARTICIPANT_COLOR[entry.status] ?? '#64748B'}
+                  >
+                    {PARTICIPANT_CFG[entry.status]?.label ?? entry.status}
+                  </EventBadge>
                 ),
                 sessionDate: entry.session?.sessionDate ?? null,
                 finalScore: entry.finalScore,
@@ -95,7 +111,7 @@ export function MyTrainingsView({ onSelect }: MyTrainingsViewProps) {
           );
         })}
         {filtered.length === 0 && (
-          <div className="col-span-3">
+          <div className="col-span-full">
             <EmptyState
               title="Sem treinamentos neste estado"
               description="Não há inscrições que correspondam ao filtro seleccionado."
