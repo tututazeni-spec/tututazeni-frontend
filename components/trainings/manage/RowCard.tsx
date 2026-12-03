@@ -25,9 +25,95 @@ interface RowCardProps {
   className?: string;
   /** Metade da altura: uma só linha, sem círculo grande. */
   compact?: boolean;
+  /** `bar`: faixa azul-marinho (desenho de public/images/formadores.jpeg). */
+  variant?: 'light' | 'bar';
 }
 
-export function RowCard({
+/** Etiqueta com ponto, cor própria e letra branca (faixa `bar`). */
+export function RowPill({
+  color,
+  children,
+}: {
+  color: string;
+  children: ReactNode;
+}) {
+  return (
+    <span
+      className="inline-flex items-center gap-1.5 rounded-full px-3 py-1 font-body text-sm font-semibold text-white ring-1 ring-white/40"
+      style={{ background: color }}
+    >
+      <span aria-hidden className="h-2 w-2 rounded-full bg-white" />
+      {children}
+    </span>
+  );
+}
+
+function BarRowCard({
+  icon: Icon,
+  leading,
+  title,
+  badges,
+  meta = [],
+  actions,
+  className = '',
+}: RowCardProps) {
+  return (
+    <div
+      className={`flex flex-wrap items-center gap-4 rounded-[20px] bg-gradient-to-br from-[#0A1B3F] via-[#0B2352] to-[#071433] px-5 py-4 text-white shadow-[0_8px_24px_rgba(15,31,61,0.25)] ${className}`}
+    >
+      {leading ?? (
+        <span
+          aria-hidden
+          className="flex h-14 w-14 shrink-0 items-center justify-center rounded-[14px] bg-white text-[#0F1F3D]"
+        >
+          {Icon && <Icon size={26} strokeWidth={1.75} />}
+        </span>
+      )}
+      <div className="min-w-0 flex-1 space-y-2">
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+          <span className="min-w-0 break-words font-display text-xl font-bold leading-tight">
+            {title}
+          </span>
+          {badges}
+        </div>
+        {meta.length > 0 && (
+          <div className="flex flex-wrap items-center gap-y-1.5 text-[15px] text-white">
+            {meta.map((m, i) => (
+              <span
+                key={i}
+                className={`inline-flex items-center gap-2 px-3 first:pl-0 ${i > 0 ? 'border-l border-white/30' : ''}`}
+              >
+                {m.icon && (
+                  <m.icon size={18} strokeWidth={1.75} className="shrink-0" />
+                )}
+                <b className="font-semibold">{m.value}</b>
+                {m.label && <span className="text-white/70">{m.label}</span>}
+              </span>
+            ))}
+          </div>
+        )}
+      </div>
+      {actions && (
+        <>
+          <div className="hidden h-14 w-px bg-white/30 sm:block" />
+          <div className="flex shrink-0 flex-wrap items-center gap-2">
+            {actions}
+          </div>
+        </>
+      )}
+    </div>
+  );
+}
+
+export function RowCard(props: RowCardProps) {
+  return props.variant === 'bar' ? (
+    <BarRowCard {...props} />
+  ) : (
+    <LightRowCard {...props} />
+  );
+}
+
+function LightRowCard({
   icon: Icon,
   leading,
   title,
@@ -110,8 +196,8 @@ export function RowCardIconButton({
   return (
     <button
       type="button"
-      className={`flex h-11 w-11 items-center justify-center rounded-full bg-[#0F1F3D] text-white transition disabled:opacity-50 ${
-        danger ? 'hover:bg-red-500' : 'hover:bg-[#1E3A5F]'
+      className={`flex h-11 w-11 items-center justify-center rounded-full border border-white/70 text-white transition disabled:opacity-50 ${
+        danger ? 'hover:border-red-500 hover:bg-red-500' : 'hover:bg-white/15'
       }`}
       aria-label={label}
       title={label}

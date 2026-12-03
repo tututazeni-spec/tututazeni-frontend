@@ -10,7 +10,7 @@
 
 import { CalendarClock, Clock, Users } from 'lucide-react';
 import { Avatar } from '@/components/ui/Avatar';
-import { RowCard } from './RowCard';
+import { RowCard, RowPill } from './RowCard';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { fmtHours } from '../utils';
 import type { Training } from '../types';
@@ -54,6 +54,7 @@ export function FormadoresTab({ training }: FormadoresTabProps) {
         </h3>
         {principal ? (
           <RowCard
+            variant="bar"
             leading={
               <Avatar
                 name={principal.name}
@@ -63,12 +64,7 @@ export function FormadoresTab({ training }: FormadoresTabProps) {
               />
             }
             title={principal.name}
-            badges={
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-[#0F1F3D] px-3 py-1 text-sm font-semibold text-white">
-                <span className="h-2 w-2 rounded-full bg-white" />
-                {principal.sub}
-              </span>
-            }
+            badges={<RowPill color="#0E9AA7">{principal.sub}</RowPill>}
             meta={[
               { icon: CalendarClock, value: sessionsCount, label: 'sessões' },
               { icon: Clock, value: fmtHours(hours), label: 'horas' },
@@ -97,6 +93,7 @@ export function FormadoresTab({ training }: FormadoresTabProps) {
           <div className="space-y-3">
             {(training.coInstructors ?? []).map((c) => (
               <RowCard
+                variant="bar"
                 key={c.id}
                 leading={
                   <Avatar
@@ -107,12 +104,7 @@ export function FormadoresTab({ training }: FormadoresTabProps) {
                   />
                 }
                 title={c.user.fullName}
-                badges={
-                  <span className="inline-flex items-center gap-1.5 rounded-full bg-[#E3E9F5] px-3 py-1 text-sm font-semibold text-[#0F1F3D]">
-                    <span className="h-2 w-2 rounded-full bg-[#7A869E]" />
-                    Apoio
-                  </span>
-                }
+                badges={<RowPill color="#64748B">Apoio</RowPill>}
               />
             ))}
           </div>

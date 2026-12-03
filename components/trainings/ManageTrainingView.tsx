@@ -7,24 +7,15 @@
 
 'use client';
 
-import {
-  ArrowLeft,
-  CalendarDays,
-  Clock,
-  GraduationCap,
-  UserCheck,
-  Users,
-} from 'lucide-react';
+import { useState } from 'react';
+import { ArrowLeft } from 'lucide-react';
 import { useApiQuery } from '@/hooks/useApiQuery';
 import { queryKeys } from '@/lib/queryKeys';
 import { STALE_TIME } from '@/lib/queryClient';
-import { NavyBadge, NavyCard } from '@/components/courses/NavyCard';
 import { Button } from '@/components/ui/Button';
 import { Skeleton } from '@/components/ui/Skeleton';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/Tabs';
-import { LEVEL_CFG, STATUS_CFG, TYPE_CFG } from './constants';
-import { LEVEL_TONE, STATUS_TONE } from './trainingTones';
-import { fmtDate, fmtHours } from './utils';
+import { PeriodPills } from '@/components/ui/Pills';
+import { TrainingHeaderBar } from './TrainingHeaderBar';
 import { SessionsTab } from './manage/SessionsTab';
 import { ParticipantsTab } from './manage/ParticipantsTab';
 import { OperationTab } from './manage/OperationTab';
@@ -36,6 +27,20 @@ import { DocumentsTab } from './manage/DocumentsTab';
 import { HistoryTab } from './manage/HistoryTab';
 import type { Training } from './types';
 
+const TABS = [
+  { value: 'sessions', label: 'Sessões' },
+  { value: 'participants', label: 'Participantes' },
+  { value: 'formadores', label: 'Formadores' },
+  { value: 'operation', label: 'Operação' },
+  { value: 'assessments', label: 'Avaliação' },
+  { value: 'costs', label: 'Custos' },
+  { value: 'results', label: 'Resultados' },
+  { value: 'documents', label: 'Documentos' },
+  { value: 'history', label: 'Histórico' },
+] as const;
+
+type TabValue = (typeof TABS)[number]['value'];
+
 interface ManageTrainingViewProps {
   trainingId: number;
   onBack: () => void;
@@ -45,6 +50,7 @@ export function ManageTrainingView({
   trainingId,
   onBack,
 }: ManageTrainingViewProps) {
+  const [tab, setTab] = useState<TabValue>('sessions');
   const { data: training, isLoading } = useApiQuery<Training>(
     queryKeys.trainings.detail(trainingId),
     `/trainings/${trainingId}`,
@@ -67,109 +73,26 @@ export function ManageTrainingView({
       ) : (
         <>
           <div className="mb-5">
-            <NavyCard
-              seed={training.colorIndex ?? training.id}
-              image={training.thumbnailUrl}
-              flushFirstInfo
-              compact
-              kicker={training.category ?? TYPE_CFG[training.type]?.label}
-              kickerIcon={GraduationCap}
-              title={training.title}
-              subtitle={
-                training.shortDescription ?? training.thematicArea ?? undefined
-              }
-              badge={
-                <>
-                  <NavyBadge tone={STATUS_TONE[training.status]}>
-                    {STATUS_CFG[training.status].label}
-                  </NavyBadge>
-                  <NavyBadge tone={LEVEL_TONE[training.level]}>
-                    {LEVEL_CFG[training.level].label}
-                  </NavyBadge>
-                  <NavyBadge tone="neutral">
-                    {TYPE_CFG[training.type]?.label ?? training.type}
-                  </NavyBadge>
-                  {training.code && (
-                    <NavyBadge tone="neutral">{training.code}</NavyBadge>
-                  )}
-                  {training.requiresApproval && (
-                    <NavyBadge tone="warning">
-                      Inscrições requerem aprovação
-                    </NavyBadge>
-                  )}
-                </>
-              }
-              infos={[
-                {
-                  icon: Clock,
-                  value: fmtHours(training.workloadHours),
-                  label: 'Carga horária',
-                },
-                {
-                  icon: CalendarDays,
-                  value: training.startDate ? fmtDate(training.startDate) : '—',
-                  label: training.endDate
-                    ? `até ${fmtDate(training.endDate)}`
-                    : 'Data de início',
-                },
-                {
-                  icon: Users,
-                  value: String(training._count.participants),
-                  label: 'Inscritos',
-                },
-                {
-                  icon: UserCheck,
-                  value:
-                    training.instructor?.fullName ??
-                    training.externalInstructor?.name ??
-                    'Sem formador',
-                  label: training.instructor ? 'Formador' : 'Formador externo',
-                },
-              ]}
-            />
+            <TrainingHeaderBar training={training} />
           </div>
 
-          <Tabs defaultValue="sessions">
-            <TabsList className="flex-wrap">
-              <TabsTrigger value="sessions">Sessões</TabsTrigger>
-              <TabsTrigger value="participants">Participantes</TabsTrigger>
-              <TabsTrigger value="formadores">Formadores</TabsTrigger>
-              <TabsTrigger value="operation">Operação</TabsTrigger>
-              <TabsTrigger value="assessments">Avaliação</TabsTrigger>
-              <TabsTrigger value="costs">Custos</TabsTrigger>
-              <TabsTrigger value="results">Resultados</TabsTrigger>
-              <TabsTrigger value="documents">Documentos</TabsTrigger>
-              <TabsTrigger value="history">Histórico</TabsTrigger>
-            </TabsList>
+          <PeriodPills
+            label="Separadores da formação"
+            options={TABS}
+            value={tab}
+            onChange={setTab}
+            className="mb-4"
+          />
 
-            <TabsContent value="sessions">
-              <SessionsTab training={training} />
-            </TabsContent>
-            <TabsContent value="participants">
-              <ParticipantsTab training={training} />
-            </TabsContent>
-            <TabsContent value="formadores">
-              <FormadoresTab training={training} />
-            </TabsContent>
-            <TabsContent value="operation">
-              <OperationTab training={training} />
-            </TabsContent>
-            <TabsContent value="assessments">
-              <AssessmentsTab training={training} />
-            </TabsContent>
-            <TabsContent value="costs">
-              <CostsTab training={training} />
-            </TabsContent>
-            <TabsContent value="results">
-              <ResultsTab trainingId={training.id} />
-            </TabsContent>
-            <TabsContent value="documents">
-              <DocumentsTab training={training} />
-            </TabsContent>
-            <TabsContent value="history">
-              <HistoryTab trainingId={training.id} />
-            </TabsContent>
-          </Tabs>
+          {tab === 'sessions' && <SessionsTab training={training} />}
+          {tab === 'participants' && <ParticipantsTab training={training} />}
+          {tab === 'formadores' && <FormadoresTab training={training} />}
+          {tab === 'operation' && <OperationTab training={training} />}
+          {tab === 'assessments' && <AssessmentsTab training={training} />}
+          {tab === 'costs' && <CostsTab training={training} />}
+          {tab === 'results' && <ResultsTab trainingId={training.id} />}
+          {tab === 'documents' && <DocumentsTab training={training} />}
+          {tab === 'history' && <HistoryTab trainingId={training.id} />}
         </>
       )}
     </div>

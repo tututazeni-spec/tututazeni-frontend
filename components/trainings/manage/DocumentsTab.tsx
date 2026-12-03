@@ -25,7 +25,7 @@ import { Input } from '@/components/ui/Input';
 import { ChoiceOrCustom } from '@/components/avatar-training/ChoiceOrCustom';
 import { FileOrLinkField } from '../FileOrLinkField';
 import type { Training } from '../types';
-import { RowCard, RowCardIconButton } from './RowCard';
+import { RowCard, RowCardIconButton, RowPill } from './RowCard';
 
 const BASE_CATEGORIES = [
   'Programa',
@@ -167,6 +167,7 @@ export function DocumentsTab({ training }: DocumentsTabProps) {
         <div className="space-y-3">
           {documents.map((d) => (
             <RowCard
+              variant="bar"
               key={d.id}
               icon={FileText}
               title={
@@ -189,10 +190,7 @@ export function DocumentsTab({ training }: DocumentsTabProps) {
               }
               badges={
                 d.category ? (
-                  <span className="inline-flex items-center gap-1.5 rounded-full bg-[#0F1F3D] px-3 py-1 text-sm font-semibold text-white">
-                    <span className="h-2 w-2 rounded-full bg-white" />
-                    {d.category}
-                  </span>
+                  <RowPill color="#7B5CD6">{d.category}</RowPill>
                 ) : undefined
               }
               meta={[

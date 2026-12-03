@@ -8,19 +8,7 @@
 
 import { PlanActionsMenu } from './PlanActionsMenu';
 import { useState } from 'react';
-import {
-  Archive,
-  BookOpen,
-  CalendarDays,
-  ClipboardList,
-  Clock,
-  Copy,
-  Download,
-  Pencil,
-  Plus,
-  Users,
-  Wallet,
-} from 'lucide-react';
+import { Plus } from 'lucide-react';
 import { useCurrentRole } from '@/hooks/useCurrentRole';
 import { useApiMutation, useApiQuery } from '@/hooks/useApiQuery';
 import { apiClient } from '@/lib/apiClient';
@@ -28,18 +16,15 @@ import { queryKeys } from '@/lib/queryKeys';
 import { STALE_TIME } from '@/lib/queryClient';
 import { useConfirm } from '@/providers/ConfirmProvider';
 import { useToast } from '@/providers/ToastProvider';
-import { formatKz } from '@/lib/format';
-import { NAVY_ACTION, NavyBadge } from '@/components/courses/NavyCard';
-import { PHOTO_CARD_ACTION, PhotoCard } from '@/components/courses/PhotoCard';
+import { NAVY_ACTION } from '@/components/courses/NavyCard';
 import { Button } from '@/components/ui/Button';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { Skeleton } from '@/components/ui/Skeleton';
-import { PLAN_PERIOD_LABEL, PLAN_STATUS_CFG, PRIORITY_CFG } from '../constants';
 import type { TrainingPlan } from '../types';
 import { INVERT_ON_HOVER } from '../buttonStyles';
 import { AddTrainingToPlanModal } from './AddTrainingToPlanModal';
 import { PlanFormModal } from './PlanFormModal';
-import { PLAN_TONE, PRIORITY_TONE } from './planTones';
+import { PlanListCard } from './PlanListCard';
 
 interface PlansResponse {
   data: TrainingPlan[];
@@ -182,52 +167,11 @@ export function PlansView({ onOpen }: PlansViewProps) {
         <div className="grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3">
           {list.map((p) => {
             const busy = rowBusy(p.id);
-            const trainingsCount = p._count?.trainings ?? 0;
             return (
-              <PhotoCard
+              <PlanListCard
                 key={p.id}
-                seed={p.id}
-                onSelect={() => onOpen(p.id)}
-                kicker={p.code ?? `Plano ${p.year}`}
-                kickerIcon={ClipboardList}
-                title={p.name}
-                subtitle={p.description}
-                image={p.imageUrl}
-                fallback={<ClipboardList size={64} strokeWidth={1.25} />}
-                badges={
-                  <>
-                    <NavyBadge tone={PLAN_TONE[p.status]}>
-                      {PLAN_STATUS_CFG[p.status].label}
-                    </NavyBadge>
-                    <NavyBadge tone={PRIORITY_TONE[p.priority]}>
-                      {PRIORITY_CFG[p.priority].label}
-                    </NavyBadge>
-                  </>
-                }
-                metrics={[
-                  {
-                    icon: CalendarDays,
-                    text: `${p.year} · ${PLAN_PERIOD_LABEL[p.period] ?? p.period}`,
-                  },
-                  { icon: BookOpen, text: `Formações: ${trainingsCount}` },
-                  {
-                    icon: Users,
-                    text: `Participantes: ${p.expectedParticipants ?? '—'}`,
-                  },
-                ]}
-                rows={[
-                  {
-                    icon: Wallet,
-                    text:
-                      p.plannedBudget != null
-                        ? `Orçamento · ${formatKz(p.plannedBudget)}`
-                        : 'Orçamento · —',
-                  },
-                  {
-                    icon: Clock,
-                    text: `Horas previstas · ${p.expectedHours ?? '—'}`,
-                  },
-                ]}
+                plan={p}
+                onOpen={() => onOpen(p.id)}
                 actions={
                   <PlanActionsMenu
                     planId={p.id}

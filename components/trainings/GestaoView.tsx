@@ -160,7 +160,7 @@ export function GestaoView({ onManage }: GestaoViewProps) {
           description="As formações que crias (ou, se fores ADMIN/RH, todas as formações) aparecem aqui."
         />
       ) : (
-        <div className="grid grid-cols-3 gap-4">
+        <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
           {list.map((t) => {
             const busy = rowBusy(t.id);
             const closed =

@@ -17,7 +17,7 @@ import {
   User,
   Users,
 } from 'lucide-react';
-import { RowCard, RowCardIconButton } from './RowCard';
+import { RowCard, RowCardIconButton, RowPill } from './RowCard';
 import { FileOrLinkField } from '../FileOrLinkField';
 import { openDataUrl } from '@/lib/openDataUrl';
 import { useApiMutation, useApiQuery } from '@/hooks/useApiQuery';
@@ -188,18 +188,15 @@ export function OperationTab({ training }: OperationTabProps) {
           />
         ) : (
           <RowCard
+            variant="bar"
             icon={Package}
             title={`${training.requiredResources.length} ${
               training.requiredResources.length === 1 ? 'recurso' : 'recursos'
             }`}
             badges={training.requiredResources.map((r) => (
-              <span
-                key={r}
-                className="inline-flex items-center gap-1.5 rounded-full bg-[#0F1F3D] px-3 py-1 text-sm font-semibold text-white"
-              >
-                <span className="h-2 w-2 rounded-full bg-white" />
+              <RowPill key={r} color="#0E9AA7">
                 {r}
-              </span>
+              </RowPill>
             ))}
           />
         )}
@@ -219,15 +216,15 @@ export function OperationTab({ training }: OperationTabProps) {
           <div className="mb-4 space-y-3">
             {bookings.map((b) => (
               <RowCard
+                variant="bar"
                 key={b.id}
                 icon={CalendarClock}
                 title={b.resource?.name ?? '—'}
                 badges={
                   b.resource && (
-                    <span className="inline-flex items-center gap-1.5 rounded-full bg-[#0F1F3D] px-3 py-1 text-sm font-semibold text-white">
-                      <span className="h-2 w-2 rounded-full bg-white" />
+                    <RowPill color="#7B5CD6">
                       {RESOURCE_KIND_LABEL[b.resource.kind]}
-                    </span>
+                    </RowPill>
                   )
                 }
                 meta={[
@@ -291,6 +288,7 @@ export function OperationTab({ training }: OperationTabProps) {
           <div className="mb-4 space-y-3">
             {(training.documents ?? []).map((d) => (
               <RowCard
+                variant="bar"
                 key={d.id}
                 icon={FileText}
                 title={
@@ -402,6 +400,7 @@ export function OperationTab({ training }: OperationTabProps) {
             </div>
             {communications.map((c, i) => (
               <RowCard
+                variant="bar"
                 key={`${c.sentAt}-${i}`}
                 icon={Send}
                 title={<span className="whitespace-normal">{c.message}</span>}
