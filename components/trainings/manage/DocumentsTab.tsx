@@ -27,7 +27,7 @@ import { FileOrLinkField } from '../FileOrLinkField';
 import type { Training } from '../types';
 import { RowCard, RowCardIconButton, RowPill } from './RowCard';
 
-const BASE_CATEGORIES = [
+export const BASE_CATEGORIES = [
   'Programa',
   'Materiais',
   'Presenças',

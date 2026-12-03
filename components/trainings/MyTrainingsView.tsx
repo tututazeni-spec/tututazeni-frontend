@@ -14,21 +14,10 @@ import { EmptyState } from '@/components/ui/EmptyState';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { EventBadge } from '@/components/events/EventBadges';
 import { PARTICIPANT_CFG } from './constants';
+import { PARTICIPANT_COLOR } from './trainingTones';
 import { SessionJoinButton } from './SessionJoinButton';
 import { TrainingCard } from './TrainingCard';
 import type { MyTrainingEntry, ParticipantStatus } from './types';
-
-// Cor sólida de cada estado de inscrição (letra branca).
-const PARTICIPANT_COLOR: Record<ParticipantStatus, string> = {
-  WAITLIST: '#64748B',
-  PENDING_APPROVAL: '#F28C28',
-  REGISTERED: '#1267B8',
-  ATTENDED: '#16A765',
-  ABSENT: '#C23A52',
-  CANCELLED: '#64748B',
-  REJECTED: '#C23A52',
-  COMPLETED: '#16A765',
-};
 
 interface MyTrainingsViewProps {
   onSelect: (id: number) => void;

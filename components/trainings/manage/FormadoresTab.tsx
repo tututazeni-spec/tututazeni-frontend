@@ -60,7 +60,7 @@ export function FormadoresTab({ training }: FormadoresTabProps) {
                 name={principal.name}
                 url={principal.avatarUrl ?? undefined}
                 size="lg"
-                className="!h-14 !w-14 shrink-0"
+                className="!h-20 !w-20 shrink-0"
               />
             }
             title={principal.name}
@@ -85,7 +85,6 @@ export function FormadoresTab({ training }: FormadoresTabProps) {
         </h3>
         {(training.coInstructors ?? []).length === 0 ? (
           <EmptyState
-            icon={Users}
             title="Sem formadores adicionais"
             description="Formadores de apoio associados a esta formação aparecem aqui."
           />
@@ -100,7 +99,7 @@ export function FormadoresTab({ training }: FormadoresTabProps) {
                     name={c.user.fullName}
                     url={c.user.avatarUrl ?? undefined}
                     size="lg"
-                    className="!h-14 !w-14 shrink-0"
+                    className="!h-20 !w-20 shrink-0"
                   />
                 }
                 title={c.user.fullName}

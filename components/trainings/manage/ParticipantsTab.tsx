@@ -12,7 +12,6 @@ import { useState } from 'react';
 import {
   Award,
   CalendarClock,
-  ListChecks,
   CheckCircle2,
   Download,
   Plus,
@@ -39,8 +38,9 @@ import {
   TableHeaderCell,
   TableRow,
 } from '@/components/ui/Table';
-import { StatusBadge } from '@/components/ui/StatusBadge';
+import { EventBadge } from '@/components/events/EventBadges';
 import { PARTICIPANT_CFG } from '../constants';
+import { PARTICIPANT_COLOR } from '../trainingTones';
 import { fmtDate } from '../utils';
 import type { Participant, Training } from '../types';
 import { Checkbox } from '@/components/ui/Checkbox';
@@ -331,7 +331,7 @@ export function ParticipantsTab({ training }: ParticipantsTabProps) {
             {participants
               .filter((p) => p.status !== 'PENDING_APPROVAL')
               .map((p) => (
-                <TableRow key={p.id}>
+                <TableRow key={p.id} className="hover:bg-transparent">
                   {training.issueCertificate && (
                     <TableCell>
                       <Checkbox
@@ -357,7 +357,11 @@ export function ParticipantsTab({ training }: ParticipantsTabProps) {
                   </TableCell>
                   <TableCell>{p.user.department?.name ?? '—'}</TableCell>
                   <TableCell>
-                    <StatusBadge value={p.status} map={PARTICIPANT_CFG} />
+                    <EventBadge
+                      color={PARTICIPANT_COLOR[p.status] ?? '#64748B'}
+                    >
+                      {PARTICIPANT_CFG[p.status]?.label ?? p.status}
+                    </EventBadge>
                   </TableCell>
                   <TableCell>{p.finalScore ?? '—'}</TableCell>
                   <TableCell>
@@ -376,7 +380,6 @@ export function ParticipantsTab({ training }: ParticipantsTabProps) {
                   <TableCell>
                     <Select
                       variant="underline"
-                      icon={ListChecks}
                       items={STATUS_ITEMS}
                       value={p.status}
                       onValueChange={(status) =>
@@ -388,8 +391,8 @@ export function ParticipantsTab({ training }: ParticipantsTabProps) {
                   {otherSessions.length > 0 && (
                     <TableCell className="text-right">
                       <Button
-                        intent="ghost"
                         size="sm"
+                        className="cursor-pointer !bg-black !text-white hover:!bg-black hover:!text-white"
                         onClick={() => setTransferring(p)}
                       >
                         Transferir

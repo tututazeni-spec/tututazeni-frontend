@@ -29,6 +29,8 @@ import { useToast } from '@/providers/ToastProvider';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { Combobox } from '@/components/ui/Combobox';
+import { ChoiceOrCustom } from '@/components/avatar-training/ChoiceOrCustom';
+import { BASE_CATEGORIES } from './DocumentsTab';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { FormField } from '@/components/ui/FormField';
 import { Input } from '@/components/ui/Input';
@@ -56,6 +58,15 @@ export function OperationTab({ training }: OperationTabProps) {
   const [docName, setDocName] = useState('');
   const [docUrl, setDocUrl] = useState('');
   const [docCategory, setDocCategory] = useState('');
+  // Lista base + categorias já usadas nesta formação.
+  const docCategoryOptions = [
+    ...new Set([
+      ...BASE_CATEGORIES,
+      ...(training.documents ?? [])
+        .map((d) => d.category)
+        .filter((c): c is string => !!c),
+    ]),
+  ];
   const [message, setMessage] = useState('');
   const [resourceId, setResourceId] = useState('');
 
@@ -175,10 +186,10 @@ export function OperationTab({ training }: OperationTabProps) {
   }
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 text-black [&_label]:!text-black [&_p]:!text-black">
       {/* Recursos necessários */}
       <Card className="p-4">
-        <div className="mb-2 font-body text-sm font-semibold text-ink">
+        <div className="mb-2 font-body text-sm font-semibold text-black">
           Recursos necessários
         </div>
         {training.requiredResources.length === 0 ? (
@@ -204,7 +215,7 @@ export function OperationTab({ training }: OperationTabProps) {
 
       {/* Salas e recursos reservados (docs/trainings-detalhado.md pt.8) */}
       <Card className="p-4">
-        <div className="mb-3 font-body text-sm font-semibold text-ink">
+        <div className="mb-3 font-body text-sm font-semibold text-black">
           Salas e recursos reservados
         </div>
         {bookings.length === 0 ? (
@@ -276,7 +287,7 @@ export function OperationTab({ training }: OperationTabProps) {
 
       {/* Documentos administrativos */}
       <Card className="p-4">
-        <div className="mb-3 font-body text-sm font-semibold text-ink">
+        <div className="mb-3 font-body text-sm font-semibold text-black">
           Documentos administrativos
         </div>
         {(training.documents ?? []).length === 0 ? (
@@ -347,12 +358,15 @@ export function OperationTab({ training }: OperationTabProps) {
             />
           </FormField>
           <FormField label="Categoria" htmlFor="op-doc-category">
-            <Input
-              variant="underline"
+            <ChoiceOrCustom
               id="op-doc-category"
+              label="Categoria"
+              variant="underline"
               value={docCategory}
-              onChange={(e) => setDocCategory(e.target.value)}
-              className="w-full"
+              options={docCategoryOptions}
+              onChange={setDocCategory}
+              emptyLabel="Sem categoria"
+              placeholder="Escreva a categoria"
             />
           </FormField>
         </div>
@@ -370,10 +384,10 @@ export function OperationTab({ training }: OperationTabProps) {
 
       {/* Comunicação / notificações */}
       <Card className="p-4">
-        <div className="mb-2 font-body text-sm font-semibold text-ink">
+        <div className="mb-2 font-body text-sm font-semibold text-black">
           Comunicação / notificações
         </div>
-        <p className="mb-2 text-xs text-ink-faint">
+        <p className="mb-2 text-xs text-black">
           Envia uma mensagem a todos os participantes com inscrição activa.
         </p>
         <Textarea
@@ -395,7 +409,7 @@ export function OperationTab({ training }: OperationTabProps) {
         </Button>
         {communications.length > 0 && (
           <div className="mt-4 space-y-3 border-t border-border pt-4">
-            <div className="font-body text-sm font-semibold text-ink">
+            <div className="font-body text-sm font-semibold text-black">
               Comunicações enviadas
             </div>
             {communications.map((c, i) => (
