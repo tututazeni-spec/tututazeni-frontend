@@ -20,6 +20,7 @@ import { Modal, ModalContent } from '@/components/ui/Modal';
 import { Select } from '@/components/ui/Select';
 import { Textarea } from '@/components/ui/Textarea';
 import { FileOrLinkField } from './FileOrLinkField';
+import { TrainerPhotoField } from './TrainerPhotoField';
 import { MultiPickField, parsePickValue } from './plans/MultiPickField';
 import {
   TRAINER_AREA_OPTIONS,
@@ -122,6 +123,7 @@ export function TrainerFormModal({
       availTimeTo: initialAvail.timeTo,
       hourlyCost: trainer?.hourlyCost?.toString() ?? '',
       documentUrl: trainer?.documentUrl ?? '',
+      photoUrl: trainer?.photoUrl ?? '',
       status: trainer?.status ?? 'ACTIVE',
       notes: trainer?.notes ?? '',
     },
@@ -161,6 +163,8 @@ export function TrainerFormModal({
       str('availability');
     }
     str('documentUrl');
+    if (form.photoUrl) payload.photoUrl = form.photoUrl;
+    else if (editing && trainer?.photoUrl) payload.photoUrl = null;
     str('notes');
     if (form.hourlyCost) payload.hourlyCost = n(form.hourlyCost);
     return payload;
@@ -255,6 +259,13 @@ export function TrainerFormModal({
               </FormField>
             )}
           </div>
+
+          <FormField label="Fotografia" htmlFor="tf-photo">
+            <TrainerPhotoField
+              value={form.photoUrl}
+              onChange={(v) => setField('photoUrl', v)}
+            />
+          </FormField>
 
           <FormField label="Nome *" htmlFor="tf-name">
             <Input

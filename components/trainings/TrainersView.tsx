@@ -11,7 +11,6 @@ import {
   Mail,
   Pencil,
   Plus,
-  Tag,
   Trash2,
   UserCog,
   type LucideIcon,
@@ -22,13 +21,13 @@ import { queryKeys } from '@/lib/queryKeys';
 import { STALE_TIME } from '@/lib/queryClient';
 import { useConfirm } from '@/providers/ConfirmProvider';
 import { useToast } from '@/providers/ToastProvider';
-import { Avatar } from '@/components/ui/Avatar';
 import { Button } from '@/components/ui/Button';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { INVERT_ON_HOVER } from './buttonStyles';
-import { TRAINER_STATUS_CFG, TRAINER_TYPE_LABEL } from './constants';
+import { TRAINER_TYPE_LABEL } from './constants';
 import type { Trainer } from './types';
+import { TrainerCard } from './TrainerCard';
 import { TrainerDetailModal } from './TrainerDetailModal';
 import { TrainerFormModal } from './TrainerFormModal';
 
@@ -89,95 +88,51 @@ export function TrainersView() {
           description="Regista formadores internos ou externos para os atribuir a formações e turmas."
         />
       ) : (
-        <div className="space-y-3">
+        <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
           {list.map((t) => {
-            const active = t.status === 'ACTIVE';
             const deleting = remove.isPending && remove.variables === t.id;
-            const meta = [
+            const info = [
               { icon: UserCog, text: TRAINER_TYPE_LABEL[t.type] },
               t.entity ? { icon: Building2, text: t.entity } : null,
-              t.trainingAreas.length > 0
-                ? { icon: Tag, text: t.trainingAreas.join(', ') }
-                : null,
               t.email ? { icon: Mail, text: t.email } : null,
             ].filter((m): m is { icon: LucideIcon; text: string } => !!m);
+            const subtitle =
+              t.specialties.length > 0
+                ? t.specialties.join(', ')
+                : t.trainingAreas.join(', ');
+            const btn =
+              'flex h-8 w-8 items-center justify-center rounded-full border border-white/70 bg-[#0F1F3D]/60 text-white transition-colors hover:bg-white hover:text-[#0F1F3D] disabled:opacity-50';
             return (
-              <div
+              <TrainerCard
                 key={t.id}
-                role="button"
-                tabIndex={0}
-                onClick={() => setViewTrainer(t)}
-                onKeyDown={(e) => {
-                  if (e.target === e.currentTarget && e.key === 'Enter')
-                    setViewTrainer(t);
-                }}
-                className="flex cursor-pointer flex-wrap items-center gap-4 rounded-2xl bg-[var(--color-brand-ink)] px-4 py-3 text-white shadow-sm transition-opacity hover:opacity-95"
-              >
-                <Avatar
-                  name={t.name}
-                  url={t.user?.avatarUrl ?? undefined}
-                  size="lg"
-                  className="shrink-0 !rounded-xl"
-                />
-
-                <div className="min-w-0 flex-1">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <span className="truncate text-base font-semibold">
-                      {t.name}
-                    </span>
-                    <span
-                      className={`inline-flex items-center gap-1.5 rounded-full px-3 py-0.5 text-xs font-medium ${
-                        active
-                          ? 'bg-teal-500/80 text-white'
-                          : 'bg-white/15 text-white'
-                      }`}
+                name={t.name}
+                photoUrl={t.photoUrl ?? t.user?.avatarUrl}
+                subtitle={subtitle || undefined}
+                info={info}
+                inactive={t.status !== 'ACTIVE'}
+                onOpen={() => setViewTrainer(t)}
+                actions={
+                  <>
+                    <button
+                      type="button"
+                      aria-label={`Editar ${t.name}`}
+                      onClick={() => setEditTrainer(t)}
+                      className={btn}
                     >
-                      <span
-                        className={`h-1.5 w-1.5 rounded-full ${
-                          active ? 'bg-emerald-300' : 'bg-white/60'
-                        }`}
-                      />
-                      {TRAINER_STATUS_CFG[t.status].label}
-                    </span>
-                  </div>
-                  <div className="mt-1 flex flex-wrap items-center text-sm text-white/85">
-                    {meta.map((m, i) => (
-                      <span
-                        key={m.text}
-                        className={`inline-flex items-center gap-1.5 ${
-                          i > 0 ? 'ml-3 border-l border-white/25 pl-3' : ''
-                        }`}
-                      >
-                        <m.icon size={14} strokeWidth={1.75} />
-                        {m.text}
-                      </span>
-                    ))}
-                  </div>
-                </div>
-
-                <div
-                  className="flex flex-shrink-0 items-center gap-2 border-l border-white/25 pl-4"
-                  onClick={(e) => e.stopPropagation()}
-                >
-                  <button
-                    type="button"
-                    aria-label={`Editar ${t.name}`}
-                    onClick={() => setEditTrainer(t)}
-                    className="flex h-10 w-10 items-center justify-center rounded-full border border-white/70 text-white transition-colors hover:bg-white hover:text-[var(--color-brand-ink)]"
-                  >
-                    <Pencil size={16} strokeWidth={1.75} />
-                  </button>
-                  <button
-                    type="button"
-                    aria-label={`Eliminar ${t.name}`}
-                    disabled={deleting}
-                    onClick={() => onRemove(t)}
-                    className="flex h-10 w-10 items-center justify-center rounded-full border border-white/70 text-white transition-colors hover:bg-white hover:text-[var(--color-brand-ink)] disabled:opacity-50"
-                  >
-                    <Trash2 size={16} strokeWidth={1.75} />
-                  </button>
-                </div>
-              </div>
+                      <Pencil size={14} strokeWidth={1.75} />
+                    </button>
+                    <button
+                      type="button"
+                      aria-label={`Eliminar ${t.name}`}
+                      disabled={deleting}
+                      onClick={() => onRemove(t)}
+                      className={btn}
+                    >
+                      <Trash2 size={14} strokeWidth={1.75} />
+                    </button>
+                  </>
+                }
+              />
             );
           })}
         </div>
