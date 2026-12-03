@@ -309,7 +309,8 @@ export function CheckinAttendanceTab() {
                 <StatusBadge
                   value={p.checkinState}
                   map={CHECKIN_STATE_CFG}
-                  variant="dot"
+                  variant="pill"
+                  className="px-2.5 font-semibold"
                 />
 
                 {(canCheckIn || canCheckOut) && (

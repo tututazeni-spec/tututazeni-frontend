@@ -127,6 +127,8 @@ export interface WalletStatProps {
   check?: boolean;
   /** Aproxima o título da carteira (título alinhado ao fundo, sem folga). */
   tight?: boolean;
+  /** Valor na letra padrão da plataforma (font-body) e a preto. */
+  plainValue?: boolean;
 }
 
 export function WalletStat({
@@ -139,6 +141,7 @@ export function WalletStat({
   image,
   check = false,
   tight = false,
+  plainValue = false,
 }: WalletStatProps) {
   const t = TONES[tone];
   return (
@@ -205,8 +208,8 @@ export function WalletStat({
         </svg>
       )}
       <p
-        className="font-display text-2xl font-bold leading-none"
-        style={{ color: image ? NAVY : t.body }}
+        className={`text-2xl font-bold leading-none ${plainValue ? 'font-body text-black' : 'font-display'}`}
+        style={plainValue ? undefined : { color: image ? NAVY : t.body }}
       >
         {value}
       </p>
