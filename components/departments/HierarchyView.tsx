@@ -135,6 +135,18 @@ export function HierarchyView() {
             }}
           />
         </div>
+        <div className="min-w-[210px]">
+          <Select
+            variant="underline"
+            icon={Briefcase}
+            items={positionItems}
+            value={positionId || 'ALL'}
+            onValueChange={(v) => {
+              setPositionId(v === 'ALL' ? '' : v);
+              setPage(1);
+            }}
+          />
+        </div>
         <DepartmentExportMenu
           disabled={!hasFilter}
           build={async () => {
@@ -175,18 +187,6 @@ export function HierarchyView() {
             };
           }}
         />
-        <div className="min-w-[210px]">
-          <Select
-            variant="underline"
-            icon={Briefcase}
-            items={positionItems}
-            value={positionId || 'ALL'}
-            onValueChange={(v) => {
-              setPositionId(v === 'ALL' ? '' : v);
-              setPage(1);
-            }}
-          />
-        </div>
       </div>
 
       {hasFilter && isLoading && (
@@ -239,7 +239,7 @@ export function HierarchyView() {
                 <TableRow
                   key={u.id}
                   onClick={() => setPreviewId(u.id)}
-                  className={`cursor-pointer ${previewId === u.id ? 'bg-brand-soft' : ''}`}
+                  className={`cursor-pointer ${previewId === u.id ? 'bg-brand-soft hover:bg-brand-soft' : 'hover:bg-transparent'}`}
                 >
                   <TableCell>
                     <div className="flex items-center gap-1.5">
@@ -248,20 +248,20 @@ export function HierarchyView() {
                         url={u.avatarUrl ?? undefined}
                         size="sm"
                       />
-                      <span className="text-xs text-ink">{u.fullName}</span>
+                      <span className="text-xs text-black">{u.fullName}</span>
                       {!u.active && (
                         <StatusPill active={false} />
                       )}
                     </div>
                   </TableCell>
-                  <TableCell className="text-xs text-ink-muted">
+                  <TableCell className="text-xs text-black">
                     {u.position?.name ?? '—'}
                   </TableCell>
-                  <TableCell className="text-xs text-ink-muted">
+                  <TableCell className="text-xs text-black">
                     {u.department?.name ?? '—'}
                     {u.subdepartment ? ` · ${u.subdepartment}` : ''}
                   </TableCell>
-                  <TableCell className="text-xs text-ink-muted">
+                  <TableCell className="text-xs text-black">
                     <span className="flex items-center gap-1">
                       <span>{u.manager?.fullName ?? '—'}</span>
                       {canManage && (
@@ -291,17 +291,17 @@ export function HierarchyView() {
                       )}
                     </span>
                   </TableCell>
-                  <TableCell className="text-xs text-ink-muted">
+                  <TableCell className="text-xs text-black">
                     {u.level}
                   </TableCell>
-                  <TableCell className="text-xs text-ink-muted">
+                  <TableCell className="text-xs text-black">
                     {u.directReportsCount}
                   </TableCell>
-                  <TableCell className="text-xs text-ink-muted">
+                  <TableCell className="text-xs text-black">
                     {u.indirectReportsCount}
                   </TableCell>
                   <TableCell
-                    className="max-w-[9rem] break-words text-micro text-ink-faint"
+                    className="max-w-[9rem] break-words text-micro text-black"
                     title={u.reportingChain.join(' → ')}
                   >
                     {u.reportingChain.join(' → ')}

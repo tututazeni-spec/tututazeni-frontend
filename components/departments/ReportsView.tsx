@@ -8,6 +8,7 @@
 
 'use client';
 
+import { CONTRACT_LABELS } from '@/components/employees/constants';
 import { useState } from 'react';
 import {
   Briefcase,
@@ -384,7 +385,12 @@ export function ReportsView() {
             />
             <BarList
               title="Distribuição por tipo de vínculo"
-              items={data.employeeDistribution.byContractType}
+              items={data.employeeDistribution.byContractType.map((b) => ({
+                ...b,
+                label:
+                  (CONTRACT_LABELS as Record<string, string>)[b.label] ??
+                  b.label,
+              }))}
             />
             <BarList
               title="Antiguidade (distribuição)"

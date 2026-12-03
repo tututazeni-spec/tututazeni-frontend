@@ -144,7 +144,7 @@ export function HistoryView() {
             className="w-full"
           />
         </div>
-        <label className="flex items-center gap-2 text-xs font-medium text-ink-muted">
+        <label className="flex items-center gap-2 text-xs font-medium text-black">
           De
           <Input
             type="date"
@@ -159,7 +159,7 @@ export function HistoryView() {
             className="w-[150px]"
           />
         </label>
-        <label className="flex items-center gap-2 text-xs font-medium text-ink-muted">
+        <label className="flex items-center gap-2 text-xs font-medium text-black">
           Até
           <Input
             type="date"
@@ -238,26 +238,26 @@ export function HistoryView() {
           <TableBody>
             {data.data.map((e) => (
               <TableRow key={e.id}>
-                <TableCell className="text-ink-faint">
+                <TableCell className="text-black">
                   {fmtDateTime(e.date)}
                 </TableCell>
-                <TableCell className="text-ink">{e.type}</TableCell>
-                <TableCell className="text-ink-muted">
+                <TableCell className="text-black">{e.type}</TableCell>
+                <TableCell className="text-black">
                   {e.department
                     ? `${e.department.name}${e.department.code ? ` (${e.department.code})` : ''}`
                     : '—'}
                 </TableCell>
-                <TableCell className="text-ink-muted">
+                <TableCell className="text-black">
                   {e.field ?? '—'}
                 </TableCell>
-                <TableCell className="text-ink-faint">
+                <TableCell className="text-black">
                   {fmtValue(e.before)}
                 </TableCell>
-                <TableCell className="text-ink">{fmtValue(e.after)}</TableCell>
-                <TableCell className="text-ink-muted">
+                <TableCell className="text-black">{fmtValue(e.after)}</TableCell>
+                <TableCell className="text-black">
                   {e.changedBy?.fullName ?? '—'}
                 </TableCell>
-                <TableCell className="text-ink-faint">
+                <TableCell className="text-black">
                   {e.reason ?? '—'}
                 </TableCell>
               </TableRow>
@@ -268,7 +268,7 @@ export function HistoryView() {
 
       {data && data.totalPages > 1 && (
         <div className="mt-4 flex items-center justify-between">
-          <span className="text-xs text-ink-faint">
+          <span className="text-xs text-black">
             Página {data.page} de {data.totalPages}
           </span>
           <div className="flex gap-2">
