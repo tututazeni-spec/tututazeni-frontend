@@ -11,13 +11,12 @@ import { keepPreviousData } from '@tanstack/react-query';
 import {
   ArrowUpDown,
   Building2,
-  Download,
   FileUp,
   Filter,
   Layers,
   MapPin,
+  MoreVertical,
   Route,
-  Trash2,
 } from 'lucide-react';
 import { useApiMutation, useApiQuery } from '@/hooks/useApiQuery';
 import { usePdfDownload } from '@/hooks/usePdfDownload';
@@ -30,6 +29,12 @@ import { useToast } from '@/providers/ToastProvider';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from '@/components/ui/DropdownMenu';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { Input } from '@/components/ui/Input';
 import { Pagination } from '@/components/ui/Pagination';
@@ -82,6 +87,15 @@ const SORT_ITEMS = [
   { value: 'holderName:asc', label: 'Nome do titular (A–Z)' },
 ];
 
+// Estado com a cor cheia e letras brancas.
+const SOLID_BADGE = {
+  success: '!bg-success !text-white',
+  warning: '!bg-warning !text-white',
+  danger: '!bg-danger !text-white',
+  info: '!bg-primary !text-white',
+  neutral: '!bg-ink-muted !text-white',
+} as const;
+
 type RowAction = 'approve' | 'revoke' | 'reissue' | 'resend' | 'delete';
 
 interface RowActionsProps {
@@ -99,63 +113,69 @@ function RowActions({ row, canManage, canApprove, onAction }: RowActionsProps) {
   const downloadable = row.status === 'ACTIVE' || row.status === 'EXPIRED';
   const live = row.status !== 'REVOKED';
   const reissuable = row.origin === 'INTERNAL' && downloadable;
+  const hasActions =
+    downloadable ||
+    (canApprove && row.status === 'PENDING_APPROVAL') ||
+    (canManage &&
+      (row.status === 'ACTIVE' ||
+        reissuable ||
+        live ||
+        row.status === 'REVOKED'));
+  if (!hasActions) return <span className="text-ink-faint">—</span>;
   return (
     <div className="flex flex-col items-end gap-1">
-      <div className="flex flex-wrap justify-end gap-2">
-        {downloadable && (
-          <Button
-            intent="secondary"
-            size="sm"
-            onClick={() => void download()}
-            disabled={loading}
+      <DropdownMenu>
+        <DropdownMenuTrigger asChild>
+          <button
+            type="button"
+            aria-label={`Acções de ${row.holderName}`}
+            className="flex h-8 w-8 items-center justify-center rounded-full text-ink transition-colors hover:bg-surface-sunken"
           >
-            <Download size={14} strokeWidth={1.75} />
-            Descarregar PDF
-          </Button>
-        )}
-        {canApprove && row.status === 'PENDING_APPROVAL' && (
-          <Button size="sm" onClick={() => onAction('approve', row)}>
-            Aprovar
-          </Button>
-        )}
-        {canManage && row.status === 'ACTIVE' && (
-          <Button
-            intent="secondary"
-            size="sm"
-            onClick={() => onAction('resend', row)}
-          >
-            Reenviar
-          </Button>
-        )}
-        {canManage && reissuable && (
-          <Button
-            intent="secondary"
-            size="sm"
-            onClick={() => onAction('reissue', row)}
-          >
-            Reemitir
-          </Button>
-        )}
-        {canManage && live && (
-          <Button
-            intent="danger"
-            size="sm"
-            onClick={() => onAction('revoke', row)}
-          >
-            Revogar
-          </Button>
-        )}
-        {canManage && row.status === 'REVOKED' && (
-          <Button
-            intent="danger"
-            size="sm"
-            onClick={() => onAction('delete', row)}
-          >
-            <Trash2 size={14} strokeWidth={1.75} />
-            Remover da lista
-          </Button>
-        )}
-      </div>
+            <MoreVertical size={18} strokeWidth={1.75} />
+          </button>
+        </DropdownMenuTrigger>
+        <DropdownMenuContent align="end">
+          {downloadable && (
+            <DropdownMenuItem
+              disabled={loading}
+              onSelect={() => void download()}
+            >
+              Descarregar PDF
+            </DropdownMenuItem>
+          )}
+          {canApprove && row.status === 'PENDING_APPROVAL' && (
+            <DropdownMenuItem onSelect={() => onAction('approve', row)}>
+              Aprovar
+            </DropdownMenuItem>
+          )}
+          {canManage && row.status === 'ACTIVE' && (
+            <DropdownMenuItem onSelect={() => onAction('resend', row)}>
+              Reenviar
+            </DropdownMenuItem>
+          )}
+          {canManage && reissuable && (
+            <DropdownMenuItem onSelect={() => onAction('reissue', row)}>
+              Reemitir
+            </DropdownMenuItem>
+          )}
+          {canManage && live && (
+            <DropdownMenuItem
+              className="text-danger"
+              onSelect={() => onAction('revoke', row)}
+            >
+              Revogar
+            </DropdownMenuItem>
+          )}
+          {canManage && row.status === 'REVOKED' && (
+            <DropdownMenuItem
+              className="text-danger"
+              onSelect={() => onAction('delete', row)}
+            >
+              Remover da lista
+            </DropdownMenuItem>
+          )}
+        </DropdownMenuContent>
+      </DropdownMenu>
       {error && <span className="text-xs text-danger">{error}</span>}
     </div>
   );
@@ -470,7 +490,10 @@ export function CertificatesTab({
                   <TableCell>{formatDate(row.issuedAt)}</TableCell>
                   <TableCell>{formatDate(row.expiresAt)}</TableCell>
                   <TableCell>
-                    <Badge intent={STATUS_INTENT[row.status]}>
+                    <Badge
+                      intent={STATUS_INTENT[row.status]}
+                      className={SOLID_BADGE[STATUS_INTENT[row.status]]}
+                    >
                       {STATUS_LABEL[row.status]}
                     </Badge>
                   </TableCell>
