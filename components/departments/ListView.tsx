@@ -14,7 +14,7 @@ import { useDebounce } from '@/hooks/useDebounce';
 import { queryKeys } from '@/lib/queryKeys';
 import { STALE_TIME } from '@/lib/queryClient';
 import { Avatar } from '@/components/ui/Avatar';
-import { Badge } from '@/components/ui/Badge';
+import { StatusPill } from './StatusPill';
 import { Button } from '@/components/ui/Button';
 import { Skeleton } from '@/components/ui/Skeleton';
 import type { Department, PaginatedDepts } from './types';
@@ -225,9 +225,13 @@ export function ListView({ onSelect }: ListViewProps) {
                 {d._count.users}
               </span>
               <span className="pl-4">
-                <Badge intent={d.active ? 'success' : 'neutral'}>
+                <span
+                  className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-bold text-white ${
+                    d.active ? 'bg-success' : 'bg-danger'
+                  }`}
+                >
                   {d.active ? 'Activo' : 'Inactivo'}
-                </Badge>
+                </span>
               </span>
               <span className="text-xs font-semibold text-brand">
                 {d._count.children}
@@ -263,9 +267,7 @@ export function ListView({ onSelect }: ListViewProps) {
                     {d.code}
                   </div>
                 </div>
-                <Badge intent={d.active ? 'success' : 'neutral'}>
-                  {d.active ? 'Activo' : 'Inactivo'}
-                </Badge>
+                <StatusPill active={d.active} />
               </div>
               <div className="mb-2 truncate text-xs text-brand">
                 {d.head ? d.head.fullName : 'Sem gestor'}

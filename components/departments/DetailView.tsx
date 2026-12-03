@@ -11,7 +11,9 @@ import { useToast } from '@/providers/ToastProvider';
 import { useConfirm } from '@/providers/ConfirmProvider';
 import {
   ArrowLeft,
+  AlertTriangle,
   ArrowLeftRight,
+  ChevronRight,
   Building2,
   Check,
   Network,
@@ -24,9 +26,11 @@ import { useApiMutation, useApiQuery } from '@/hooks/useApiQuery';
 import { apiClient } from '@/lib/apiClient';
 import { queryKeys } from '@/lib/queryKeys';
 import { STALE_TIME } from '@/lib/queryClient';
-import { AlertCard } from '@/components/ui/AlertCard';
 import { Avatar } from '@/components/ui/Avatar';
-import { Badge } from '@/components/ui/Badge';
+import { StatusPill } from './StatusPill';
+import { PeriodPills } from '@/components/ui/Pills';
+import { useCurrentUser } from '@/hooks/useCurrentUser';
+import { MemberActionBar, ReasonField } from './MemberActionBar';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { Input } from '@/components/ui/Input';
@@ -154,29 +158,57 @@ export function DetailView({ deptId, onBack }: DetailViewProps) {
     queryKeys.departments.metrics(deptId),
   ];
 
+  const me = useCurrentUser();
+  const isAdmin = me.data?.role?.name === 'ADMIN';
+  const pendingDeactivation =
+    !!dept?.active && dept?.deactivationRequestedById != null;
+  const requestedByMe =
+    pendingDeactivation && dept?.deactivationRequestedById === me.data?.id;
+
   const toggleActive = useApiMutation(
     (action: 'activate' | 'deactivate') =>
-      apiClient.patch(`/departments/${deptId}/${action}`, {}),
+      apiClient.patch<{ pendingApproval?: boolean }>(
+        `/departments/${deptId}/${action}`,
+        {},
+      ),
     {
-      invalidateKeys: reloadKeys,
-      optimistic: {
-        key: queryKeys.departments.detail(deptId),
-        update: (
-          prev:
-            | (Department & {
-                users: Member[];
-                headHistory: HeadHistoryEntry[];
-              })
-            | undefined,
-          action: 'activate' | 'deactivate',
-        ) => prev && { ...prev, active: action === 'activate' },
+      invalidateKeys: [...reloadKeys, queryKeys.departments.all],
+      onSuccess: (res) => {
+        if (res?.pendingApproval) {
+          notify({
+            title:
+              'Pedido de desactivação enviado. Aguarda a aprovação de outro administrador.',
+            intent: 'success',
+          });
+        }
       },
       onError: (e) => notify({ title: e.message, intent: 'danger' }),
     },
   );
+  const cancelDeactivation = useApiMutation(
+    () => apiClient.patch(`/departments/${deptId}/deactivate/cancel`, {}),
+    {
+      invalidateKeys: [...reloadKeys, queryKeys.departments.all],
+      onError: (e) => notify({ title: e.message, intent: 'danger' }),
+    },
+  );
   const actionLoading = toggleActive.isPending;
-  const handleToggleActive = () => {
-    if (dept) toggleActive.mutate(dept.active ? 'deactivate' : 'activate');
+  const handleToggleActive = async () => {
+    if (!dept) return;
+    if (dept.active) {
+      const ok = await confirm({
+        title: pendingDeactivation
+          ? 'Aprovar desactivação'
+          : 'Pedir desactivação do departamento',
+        message: pendingDeactivation
+          ? `Aprovas a desactivação do departamento ${dept.name}?`
+          : `A desactivação de ${dept.name} tem de ser aprovada por outro administrador. Queres enviar o pedido?`,
+        confirmLabel: pendingDeactivation ? 'Aprovar' : 'Pedir desactivação',
+        destructive: true,
+      });
+      if (!ok) return;
+    }
+    toggleActive.mutate(dept.active ? 'deactivate' : 'activate');
   };
 
   const transferMutation = useApiMutation(
@@ -305,92 +337,108 @@ export function DetailView({ deptId, onBack }: DetailViewProps) {
         </div>
       )}
 
-      {/* Header */}
-      <div className="mb-5 overflow-hidden rounded-[24px] border border-brand-line bg-surface shadow-[0_8px_24px_rgba(21,47,89,0.10)]">
-        <div className="flex items-start justify-between gap-4 border-b border-brand-line px-5 py-4">
-          <div className="flex items-start gap-4">
-            <span className="flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-full bg-brand text-white">
-              <HeaderIcon
-                name={dept.name}
-                hasChildren={dept._count.children > 0}
-              />
-            </span>
-            <div>
-              <div className="mb-1 flex flex-wrap items-center gap-2">
-                <Badge intent={dept.active ? 'success' : 'neutral'}>
-                  {dept.active ? 'Activo' : 'Inactivo'}
-                </Badge>
-              </div>
-              <h2 className="text-lg font-semibold text-ink">{dept.name}</h2>
-              {dept.description && (
-                <p className="mt-1 text-sm text-ink-muted">
-                  {dept.description}
-                </p>
+      {/* Header — desenho de public/images/main.jpeg */}
+      <div className="mb-5 flex items-stretch overflow-hidden rounded-[24px] border border-white/80 bg-gradient-to-r from-[#EEF3FB] via-[#E3ECF9] to-[#D3E2F6] shadow-[0_8px_24px_rgba(21,47,89,0.12)]">
+        <div
+          aria-hidden
+          className="hidden w-[16%] min-w-[120px] bg-cover bg-center sm:block"
+          style={{
+            backgroundImage: "url('/images/departamento-edificio.jpg')",
+            clipPath: 'polygon(0 0, 100% 0, 72% 100%, 0 100%)',
+          }}
+        />
+        <div className="flex min-w-0 flex-1 flex-wrap items-center gap-5 px-6 py-5">
+          <span className="flex h-[72px] w-[72px] flex-shrink-0 items-center justify-center rounded-full bg-white text-[#0F1F3D] shadow-md">
+            <HeaderIcon
+              name={dept.name}
+              hasChildren={dept._count.children > 0}
+            />
+          </span>
+          <div className="min-w-0 flex-1">
+            <StatusPill
+              active={dept.active}
+              className="mb-1 text-[11px] uppercase tracking-wide"
+            />
+            <h2 className="font-body text-2xl font-bold text-[#0F1F3D]">
+              {dept.name}
+            </h2>
+            {dept.description && (
+              <p className="mt-1 text-sm text-ink-muted">{dept.description}</p>
+            )}
+            <div className="mt-2 flex flex-wrap gap-4 text-xs text-ink-faint">
+              {dept.parent && (
+                <span>
+                  Pertence a:{' '}
+                  <strong className="text-ink">{dept.parent.name}</strong>
+                </span>
               )}
-              <div className="mt-2 flex flex-wrap gap-4 text-xs text-ink-faint">
-                {dept.parent && (
-                  <span>
-                    Pertence a:{' '}
-                    <strong className="text-ink">{dept.parent.name}</strong>
-                  </span>
-                )}
-                {dept.costCenter && (
-                  <span>
-                    Centro de custo:{' '}
-                    <strong className="text-ink">{dept.costCenter}</strong>
-                  </span>
-                )}
-                {dept.trainingBudget && (
-                  <span>
-                    Budget formação:{' '}
-                    <strong className="text-ink">
-                      {formatMoney(dept.trainingBudget)}
-                    </strong>
-                  </span>
-                )}
-              </div>
+              {dept.costCenter && (
+                <span>
+                  Centro de custo:{' '}
+                  <strong className="text-ink">{dept.costCenter}</strong>
+                </span>
+              )}
+              {dept.trainingBudget && (
+                <span>
+                  Budget formação:{' '}
+                  <strong className="text-ink">
+                    {formatMoney(dept.trainingBudget)}
+                  </strong>
+                </span>
+              )}
             </div>
           </div>
 
-          <div className="flex flex-col gap-2">
-            <Button
-              intent={dept.active ? 'danger' : 'success'}
-              size="sm"
-              disabled={actionLoading}
-              loading={actionLoading}
-              onClick={handleToggleActive}
-            >
-              {dept.active ? 'Desactivar' : 'Reactivar'}
-            </Button>
+          <div className="flex flex-col items-end gap-2">
+            {pendingDeactivation && (
+              <span className="max-w-[260px] text-right text-xs font-semibold text-warning-ink">
+                {requestedByMe
+                  ? 'Pedido de desactivação enviado. Aguarda a aprovação de outro administrador.'
+                  : 'Desactivação pedida por outro utilizador. Aguarda a tua aprovação.'}
+              </span>
+            )}
+            <div className="flex flex-wrap justify-end gap-2">
+              {pendingDeactivation && (requestedByMe || isAdmin) && (
+                <button
+                  type="button"
+                  onClick={() => cancelDeactivation.mutate(undefined)}
+                  disabled={cancelDeactivation.isPending}
+                  className="inline-flex min-h-[44px] items-center rounded-full border-[1.5px] border-[#0F1F3D] bg-white px-6 font-body text-sm font-bold text-[#0F1F3D] transition-colors hover:bg-[#0F1F3D] hover:text-white disabled:opacity-60"
+                >
+                  {requestedByMe ? 'Cancelar pedido' : 'Rejeitar'}
+                </button>
+              )}
+              {!(pendingDeactivation && requestedByMe) &&
+                !(pendingDeactivation && !isAdmin) && (
+                  <button
+                    type="button"
+                    onClick={handleToggleActive}
+                    disabled={actionLoading}
+                    className="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-[#0F1F3D] px-8 font-body text-sm font-bold text-white shadow-md transition hover:brightness-125 disabled:opacity-60"
+                  >
+                    {pendingDeactivation
+                      ? 'Aprovar desactivação'
+                      : dept.active
+                        ? 'Desactivar'
+                        : 'Reactivar'}
+                    <ChevronRight size={16} strokeWidth={2} />
+                  </button>
+                )}
+            </div>
           </div>
         </div>
-
-        {/* Gestor */}
-        {dept.head && (
-          <div className="flex w-full flex-wrap items-center gap-3 bg-surface px-5 py-3">
-            <Avatar name={dept.head.fullName} size="sm" />
-            <div className="min-w-0 flex-1">
-              <div className="truncate font-body text-sm font-semibold text-brand">
-                {dept.head.fullName}
-              </div>
-              <div className="truncate font-body text-xs text-brand-muted">
-                {dept.head.email} · Responsável
-              </div>
-            </div>
-          </div>
-        )}
-        {!dept.head && (
-          <div className="px-5 py-3">
-            <AlertCard
-              compact
-              variant="warning"
-              title="Atenção"
-              message="Departamento sem gestor definido"
-              className="[&_p]:text-brand"
-            />
-          </div>
-        )}
       </div>
+
+      {!dept.head && (
+        <div
+          role="alert"
+          className="mb-5 flex w-fit max-w-full items-center gap-3 rounded-[16px] bg-warning px-5 py-3 font-body text-white shadow-sm"
+        >
+          <AlertTriangle size={16} strokeWidth={1.75} className="shrink-0" />
+          <span className="text-sm font-bold">Atenção</span>
+          <span className="text-xs">Departamento sem gestor definido</span>
+        </div>
+      )}
 
       {metrics && (
         <div className="mb-5">
@@ -405,124 +453,95 @@ export function DetailView({ deptId, onBack }: DetailViewProps) {
       )}
 
       {/* Tabs */}
-      <div className="mb-5 flex w-fit flex-wrap gap-1 rounded-control p-1">
-        {tabs.map((t) => (
-          <button
-            key={t.id}
-            type="button"
-            onClick={() => setActiveTab(t.id)}
-            className="rounded-control border border-[#0F1F3D] bg-white px-3 py-1.5 text-sm font-medium text-[#0F1F3D] transition-colors hover:bg-[#0F1F3D] hover:text-white"
-          >
-            {t.label}
-          </button>
-        ))}
-      </div>
+      <PeriodPills
+        label="Secções do departamento"
+        className="mb-5"
+        options={tabs.map((t) => ({ value: t.id, label: t.label }))}
+        value={activeTab}
+        onChange={setActiveTab}
+      />
 
       {/* Members tab */}
       {activeTab === 'members' && (
         <div>
           {/* Add member form */}
-          <Card className="mb-4 border-success bg-success-subtle p-4">
-            <div className="-mx-4 -mt-4 mb-3 rounded-t-[inherit] bg-[#0F1F3D] px-4 py-3 text-xs font-medium uppercase tracking-wide text-white">
-              Adicionar colaborador ao departamento
-            </div>
-            <div className="flex flex-wrap gap-3">
-              <div className="min-w-[220px] flex-1">
-                <DepartmentUserPicker
-                  underline
-                  label="Colaborador"
-                  htmlFor="dept-add-user"
-                  value={addUser}
-                  onChange={setAddUser}
-                  departmentId={
-                    addDeptFilter === 'ALL' ? undefined : Number(addDeptFilter)
-                  }
-                />
-              </div>
-              <Select
-                variant="underline"
-                icon={Network}
-                items={filterItems}
-                value={addDeptFilter}
-                onValueChange={setAddDeptFilter}
-                placeholder="Departamento"
-                className="min-w-[200px] flex-1"
+          <MemberActionBar
+            icon={Users}
+            title="Adicionar colaborador ao departamento"
+            actionLabel="Adicionar"
+            actionIcon={Plus}
+            onAction={handleAddMember}
+            disabled={!canAddMember || addMemberLoading}
+            loading={addMemberLoading}
+          >
+            <div className="min-w-[220px] flex-1">
+              <DepartmentUserPicker
+                dark
+                label="Colaborador"
+                htmlFor="dept-add-user"
+                value={addUser}
+                onChange={setAddUser}
+                departmentId={
+                  addDeptFilter === 'ALL' ? undefined : Number(addDeptFilter)
+                }
               />
-              <Input
-                variant="underline"
-                type="text"
-                placeholder="Motivo (opcional)"
-                value={addReason}
-                onChange={(e) => setAddReason(e.target.value)}
-                className="min-w-[160px] flex-1"
-              />
-              <Button
-                onClick={handleAddMember}
-                disabled={!canAddMember || addMemberLoading}
-                loading={addMemberLoading}
-                className="bg-[#0F1F3D] text-white hover:bg-[#0F1F3D]/90"
-              >
-                Adicionar
-              </Button>
             </div>
-          </Card>
+            <Select
+              variant="dark"
+              icon={Network}
+              items={filterItems}
+              value={addDeptFilter}
+              onValueChange={setAddDeptFilter}
+              placeholder="Departamento"
+              className="min-w-[200px] flex-1"
+            />
+            <ReasonField value={addReason} onChange={setAddReason} />
+          </MemberActionBar>
 
           {/* Transfer form */}
-          <Card className="mb-4 border-info bg-info-subtle p-4">
-            <div className="-mx-4 -mt-4 mb-3 rounded-t-[inherit] bg-[#0F1F3D] px-4 py-3 text-xs font-medium uppercase tracking-wide text-white">
-              Transferir colaborador
+          <MemberActionBar
+            icon={ArrowLeftRight}
+            title="Transferir colaborador"
+            actionLabel="Transferir"
+            actionIcon={ArrowLeftRight}
+            onAction={handleTransfer}
+            disabled={!canTransfer || transferLoading}
+            loading={transferLoading}
+          >
+            <div className="min-w-[220px] flex-1">
+              <DepartmentUserPicker
+                dark
+                label="Colaborador"
+                htmlFor="dept-transfer-user"
+                value={transferUser}
+                onChange={setTransferUser}
+                departmentId={
+                  transferDeptFilter === 'ALL'
+                    ? undefined
+                    : Number(transferDeptFilter)
+                }
+              />
             </div>
-            <div className="flex flex-wrap gap-3">
-              <div className="min-w-[220px] flex-1">
-                <DepartmentUserPicker
-                  underline
-                  label="Colaborador"
-                  htmlFor="dept-transfer-user"
-                  value={transferUser}
-                  onChange={setTransferUser}
-                  departmentId={
-                    transferDeptFilter === 'ALL'
-                      ? undefined
-                      : Number(transferDeptFilter)
-                  }
-                />
-              </div>
-              <Select
-                variant="underline"
-                icon={Network}
-                items={filterItems}
-                value={transferDeptFilter}
-                onValueChange={setTransferDeptFilter}
-                placeholder="Departamento do colaborador"
-                className="min-w-[200px] flex-1"
-              />
-              <Select
-                variant="underline"
-                icon={Building2}
-                items={targetItems}
-                value={transferTargetId}
-                onValueChange={setTransferTargetId}
-                placeholder="Departamento destino"
-                className="min-w-[200px] flex-1"
-              />
-              <Input
-                variant="underline"
-                type="text"
-                placeholder="Motivo (opcional)"
-                value={transferReason}
-                onChange={(e) => setTransferReason(e.target.value)}
-                className="min-w-[160px] flex-1"
-              />
-              <Button
-                onClick={handleTransfer}
-                disabled={!canTransfer || transferLoading}
-                loading={transferLoading}
-                className="bg-[#0F1F3D] text-white hover:bg-[#0F1F3D]/90"
-              >
-                Transferir
-              </Button>
-            </div>
-          </Card>
+            <Select
+              variant="dark"
+              icon={Network}
+              items={filterItems}
+              value={transferDeptFilter}
+              onValueChange={setTransferDeptFilter}
+              placeholder="Departamento do colaborador"
+              className="min-w-[200px] flex-1"
+            />
+            <Select
+              variant="dark"
+              icon={Building2}
+              items={targetItems}
+              value={transferTargetId}
+              onValueChange={setTransferTargetId}
+              placeholder="Departamento destino"
+              className="min-w-[200px] flex-1"
+            />
+            <ReasonField value={transferReason} onChange={setTransferReason} />
+          </MemberActionBar>
 
           {/* Members list */}
           {(dept.users as Member[]).length === 0 ? (
@@ -536,7 +555,11 @@ export function DetailView({ deptId, onBack }: DetailViewProps) {
                   key={u.id}
                   className="relative flex w-full flex-wrap items-center gap-3 border-b border-brand-line bg-surface px-5 py-3 last:border-0"
                 >
-                  <Avatar name={u.fullName} size="sm" />
+                  <Avatar
+                    name={u.fullName}
+                    url={u.avatarUrl ?? undefined}
+                    size="sm"
+                  />
                   <div className="min-w-0 flex-1">
                     <div className="truncate font-body text-sm font-semibold text-brand">
                       {u.fullName}
@@ -548,9 +571,7 @@ export function DetailView({ deptId, onBack }: DetailViewProps) {
                   <div className="hidden w-48 shrink-0 truncate font-body text-xs text-brand-muted sm:block">
                     {u.position?.name ?? '—'}
                   </div>
-                  <Badge intent={u.active ? 'success' : 'neutral'}>
-                    {u.active ? 'Activo' : 'Inactivo'}
-                  </Badge>
+                  <StatusPill active={u.active} />
                 </div>
               ))}
             </div>
@@ -596,9 +617,7 @@ export function DetailView({ deptId, onBack }: DetailViewProps) {
                       {child.name}
                     </span>
                     <span className="text-xs text-ink-faint">{child.code}</span>
-                    <Badge intent={child.active ? 'success' : 'neutral'}>
-                      {child.active ? 'Activo' : 'Inactivo'}
-                    </Badge>
+                    <StatusPill active={child.active} />
                   </div>
                   {child.head && (
                     <div className="mt-0.5 text-xs text-ink-faint">

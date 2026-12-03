@@ -13,7 +13,7 @@ import { queryKeys } from '@/lib/queryKeys';
 import { STALE_TIME } from '@/lib/queryClient';
 import { ADMIN_ROLES } from '@/lib/roles';
 import { Avatar } from '@/components/ui/Avatar';
-import { Badge } from '@/components/ui/Badge';
+import { StatusPill } from './StatusPill';
 import { Button } from '@/components/ui/Button';
 import { Skeleton } from '@/components/ui/Skeleton';
 import {
@@ -249,9 +249,11 @@ export function HeadsView() {
                           {formatDateNumeric(row.startedAt)}
                         </TableCell>
                         <TableCell>
-                          <Badge intent={row.active ? 'success' : 'neutral'}>
-                            {STATUS_LABEL[row.status] ?? row.status}
-                          </Badge>
+                          <StatusPill
+                            active={row.active}
+                            status={row.status}
+                            label={STATUS_LABEL[row.status] ?? row.status}
+                          />
                         </TableCell>
                         <TableCell className="text-ink-muted">
                           <span className="break-all">
