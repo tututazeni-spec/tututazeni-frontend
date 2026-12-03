@@ -3,17 +3,6 @@
 
 'use client';
 
-import {
-  Briefcase,
-  Building2,
-  GitBranch,
-  Layers,
-  Pencil,
-  UserCheck,
-  UserRound,
-  Users,
-  Waypoints,
-} from 'lucide-react';
 import { Avatar } from '@/components/ui/Avatar';
 import { PREVIEW_ACTION_BUTTON, PreviewCard } from './PreviewCard';
 import type { HierarchyRow } from './types';
@@ -32,60 +21,52 @@ export function HierarchyPreviewPanel({
   return (
     <PreviewCard
       ariaLabel={`Resumo de ${row.fullName}`}
-      lead={
-        <Avatar
-          name={row.fullName}
-          url={row.avatarUrl ?? undefined}
-          size="md"
-        />
+      image={
+        row.avatarUrl ? (
+          <Avatar
+            name={row.fullName}
+            url={row.avatarUrl}
+            className="!h-full !w-full"
+          />
+        ) : undefined
       }
+      lead={null}
       title={row.fullName}
       subtitle={row.position?.name}
       onClose={onClose}
       fields={[
         {
-          icon: UserRound,
           label: 'Colaborador',
           value: (
-            <span className="flex items-center gap-2">
-              <Avatar
-                name={row.fullName}
-                url={row.avatarUrl ?? undefined}
-                size="sm"
-              />
+            <>
               {row.fullName}
               {!row.active && (
-                <span className="text-xs font-normal text-brand-muted">
+                <span className="ml-2 text-xs font-normal text-brand-muted">
                   (Inactivo)
                 </span>
               )}
-            </span>
+            </>
           ),
         },
-        { icon: Briefcase, label: 'Cargo', value: row.position?.name ?? '—' },
+        { label: 'Cargo', value: row.position?.name ?? '—' },
         {
-          icon: Building2,
           label: 'Departamento',
           value: `${row.department?.name ?? '—'}${row.subdepartment ? ` · ${row.subdepartment}` : ''}`,
         },
         {
-          icon: UserCheck,
           label: 'Responsável directo',
           value: row.manager?.fullName ?? '—',
         },
-        { icon: Layers, label: 'Nível', value: row.level },
+        { label: 'Nível', value: row.level },
         {
-          icon: Users,
           label: 'Subordinados directos',
           value: row.directReportsCount,
         },
         {
-          icon: GitBranch,
           label: 'Subordinados indirectos',
           value: row.indirectReportsCount,
         },
         {
-          icon: Waypoints,
           label: 'Cadeia de reporte',
           value:
             row.reportingChain.length > 0
@@ -98,9 +79,8 @@ export function HierarchyPreviewPanel({
           <button
             type="button"
             onClick={() => onChangeManager(row)}
-            className={PREVIEW_ACTION_BUTTON}
+            className={`${PREVIEW_ACTION_BUTTON} !border-[#0F1F3D] !bg-[#0F1F3D] !text-white`}
           >
-            <Pencil size={18} strokeWidth={1.75} />
             Alterar responsável directo
           </button>
         )
