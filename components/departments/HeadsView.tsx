@@ -12,7 +12,6 @@ import { useHasRole } from '@/hooks/useCurrentRole';
 import { queryKeys } from '@/lib/queryKeys';
 import { STALE_TIME } from '@/lib/queryClient';
 import { ADMIN_ROLES } from '@/lib/roles';
-import { Avatar } from '@/components/ui/Avatar';
 import { StatusPill } from './StatusPill';
 import { Button } from '@/components/ui/Button';
 import { Skeleton } from '@/components/ui/Skeleton';
@@ -225,11 +224,8 @@ export function HeadsView() {
                         </TableCell>
                         <TableCell className="!pl-5">
                           {row.head ? (
-                            <span className="flex items-center gap-1">
-                              <Avatar name={row.head.fullName} size="sm" />
-                              <span className="text-[11px] leading-tight text-black">
-                                {row.head.fullName}
-                              </span>
+                            <span className="text-[11px] leading-tight text-black">
+                              {row.head.fullName}
                             </span>
                           ) : (
                             <span className="text-xs text-black">
