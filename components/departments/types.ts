@@ -9,6 +9,7 @@ export interface Department {
   name: string;
   description: string | null;
   active: boolean;
+  deactivationRequestedById?: number | null;
   color: string | null;
   icon: string | null;
   costCenter: string | null;
@@ -19,7 +20,12 @@ export interface Department {
   headId: number | null;
   createdAt: string;
   updatedAt: string;
-  head: { id: number; fullName: string; email: string } | null;
+  head: {
+    id: number;
+    fullName: string;
+    email: string;
+    avatarUrl?: string | null;
+  } | null;
   parent: { id: number; name: string; code: string } | null;
   children: DepartmentNode[];
   _count: { users: number; children: number };
@@ -38,6 +44,7 @@ export interface Member {
   id: number;
   fullName: string;
   email: string;
+  avatarUrl?: string | null;
   active: boolean;
   position: { name: string } | null;
 }
@@ -82,7 +89,12 @@ export interface HeadRow {
   departmentId: number;
   departmentName: string;
   departmentCode: string;
-  head: { id: number; fullName: string; email: string } | null;
+  head: {
+    id: number;
+    fullName: string;
+    email: string;
+    avatarUrl?: string | null;
+  } | null;
   position: string | null;
   deputyHead: { id: number; fullName: string } | null;
   startedAt: string | null;
@@ -205,7 +217,12 @@ export interface PositionDetail {
   department: { id: number; name: string } | null;
   reportsTo: { id: number; name: string } | null;
   subordinates: Array<{ id: number; name: string }>;
-  users: Array<{ id: number; fullName: string; email: string; active: boolean }>;
+  users: Array<{
+    id: number;
+    fullName: string;
+    email: string;
+    active: boolean;
+  }>;
   competencies: Array<{
     requiredLevel?: number;
     priority?: string;
@@ -276,7 +293,13 @@ export interface ReportsData {
     expected: number | null;
     max: number | null;
   }>;
-  headcountByUnit: Array<{ id: number; name: string; actual: number; expected: number; max: number }>;
+  headcountByUnit: Array<{
+    id: number;
+    name: string;
+    actual: number;
+    expected: number;
+    max: number;
+  }>;
   headcountByPosition: Array<{
     id: number;
     name: string;
@@ -285,7 +308,11 @@ export interface ReportsData {
     occupied: number;
     vacancies: number;
   }>;
-  positionsOccupiedVsVacant: { planned: number; occupied: number; vacancies: number };
+  positionsOccupiedVsVacant: {
+    planned: number;
+    occupied: number;
+    vacancies: number;
+  };
   employeeDistribution: {
     total: number;
     active: number;
@@ -293,7 +320,10 @@ export interface ReportsData {
     byLocation: CountBucket[];
     byContractType: CountBucket[];
   };
-  admissions: { total: number; byMonth: Array<{ month: string; count: number }> };
+  admissions: {
+    total: number;
+    byMonth: Array<{ month: string; count: number }>;
+  };
   exits: { total: number; byMonth: Array<{ month: string; count: number }> };
   turnoverRate: number;
   seniority: { avgYears: number; buckets: CountBucket[] };

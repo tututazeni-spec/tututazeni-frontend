@@ -2,19 +2,23 @@
 // Resumo pessoal do colaborador: certificados a aguardar aprovação, a expirar em
 // breve e formações obrigatórias por concluir. Só mostra os blocos com dados.
 
+import { useState } from 'react';
 import { AlertCard } from '@/components/ui/AlertCard';
 import { formatDate } from '@/lib/format';
 import type { MySummary } from './types';
 
 export function MySummaryPanel({ summary }: { summary: MySummary }) {
   const { pending, expiringSoon, mandatoryMissing } = summary;
+  const [hidden, setHidden] = useState<Record<string, boolean>>({});
+  const close = (k: string) => () => setHidden((h) => ({ ...h, [k]: true }));
   if (!pending.length && !expiringSoon.length && !mandatoryMissing.length)
     return null;
 
   return (
     <div className="space-y-3">
-      {mandatoryMissing.length > 0 && (
+      {mandatoryMissing.length > 0 && !hidden.mandatory && (
         <AlertCard
+          onDismiss={close('mandatory')}
           variant="warning"
           title="Formações obrigatórias por concluir"
           message={
@@ -31,8 +35,9 @@ export function MySummaryPanel({ summary }: { summary: MySummary }) {
             .join(' · ')}
         />
       )}
-      {expiringSoon.length > 0 && (
+      {expiringSoon.length > 0 && !hidden.expiring && (
         <AlertCard
+          onDismiss={close('expiring')}
           variant="info"
           title="A expirar em breve"
           message={
@@ -45,8 +50,9 @@ export function MySummaryPanel({ summary }: { summary: MySummary }) {
             .join(' · ')}
         />
       )}
-      {pending.length > 0 && (
+      {pending.length > 0 && !hidden.pending && (
         <AlertCard
+          onDismiss={close('pending')}
           variant="info"
           title="A aguardar aprovação"
           message={

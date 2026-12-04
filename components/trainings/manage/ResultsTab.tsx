@@ -98,6 +98,8 @@ export function ResultsTab({ trainingId }: ResultsTabProps) {
         />
         <WalletStat
           zoom
+          tight
+          image="/images/carteira-vermelha.png"
           money="bills"
           tone="red"
           label="Custo por participante"

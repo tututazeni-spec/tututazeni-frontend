@@ -26,7 +26,7 @@ import { formatDateTime } from '@/lib/format';
 import { useConfirm } from '@/providers/ConfirmProvider';
 import { useToast } from '@/providers/ToastProvider';
 import { Button, IconButton } from '@/components/ui/Button';
-import { NAVY_ACTION, NavyCard } from '@/components/courses/NavyCard';
+import { ROW_BTN_OUTLINE, RowCard } from './RowCard';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { FormField } from '@/components/ui/FormField';
 import { Input } from '@/components/ui/Input';
@@ -39,14 +39,6 @@ function formatFileSize(bytes: number | null) {
   if (!bytes) return '—';
   if (bytes < 1024 * 1024) return `${Math.round(bytes / 1024)} KB`;
   return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
-}
-
-/** Número estável para a cor do cartão (ids de LibraryItem são texto). */
-function seedOf(id: number | string) {
-  if (typeof id === 'number') return id;
-  let h = 0;
-  for (let i = 0; i < id.length; i++) h = (h * 31 + id.charCodeAt(i)) | 0;
-  return Math.abs(h);
 }
 
 interface PickedMaterial {
@@ -312,35 +304,41 @@ export function MaterialsView({ canManage }: { canManage: boolean }) {
           description="Os materiais aparecem aqui quando são associados a uma aula ou sessão (Etapa 5 do assistente, ou 'Adicionar material')."
         />
       ) : (
-        <div className="grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3">
+        <div className="flex flex-col gap-4">
           {rows.map((row) => (
-            <NavyCard
+            <RowCard
+              navy
               key={`${row.source}-${row.document.id}`}
-              seed={seedOf(row.document.id)}
-              kicker={row.document.category}
-              kickerIcon={FileText}
+              name={row.document.category}
+              icon={FileText}
               title={row.document.title}
               subtitle={`${formatFileSize(row.document.fileSize)} · ${formatDateTime(row.document.createdAt)}`}
-              badge={row.referencedBy.map((ref) => (
-                <span
-                  key={`${ref.liveClassId}-${ref.sessionId ?? 0}`}
-                  className="inline-flex items-center gap-1 rounded-full bg-white/85 px-3 py-1 text-xs font-semibold text-brand"
-                >
-                  {ref.topic}
-                  {ref.sessionSeq ? ` · Sessão ${ref.sessionSeq}` : ''}
-                  {canManage && (
-                    <IconButton
-                      icon={Trash2}
-                      label={`Remover de ${ref.topic}`}
-                      intent="ghostDanger"
-                      size="xs"
-                      className="ml-1"
-                      type="button"
-                      onClick={() => onRemove(row, ref)}
-                    />
-                  )}
-                </span>
-              ))}
+              badge={
+                row.referencedBy.length > 0 ? (
+                  <span className="flex flex-wrap gap-1.5">
+                    {row.referencedBy.map((ref) => (
+                      <span
+                        key={`${ref.liveClassId}-${ref.sessionId ?? 0}`}
+                        className="inline-flex items-center gap-1 rounded-full bg-[#0F1F3D]/10 px-3 py-1 text-xs font-semibold text-[#0F1F3D]"
+                      >
+                        {ref.topic}
+                        {ref.sessionSeq ? ` · Sessão ${ref.sessionSeq}` : ''}
+                        {canManage && (
+                          <IconButton
+                            icon={Trash2}
+                            label={`Remover de ${ref.topic}`}
+                            intent="ghostDanger"
+                            size="xs"
+                            className="ml-1"
+                            type="button"
+                            onClick={() => onRemove(row, ref)}
+                          />
+                        )}
+                      </span>
+                    ))}
+                  </span>
+                ) : undefined
+              }
               infos={[
                 { icon: Tag, value: row.document.category, label: 'Categoria' },
                 {
@@ -359,11 +357,12 @@ export function MaterialsView({ canManage }: { canManage: boolean }) {
                   href={row.document.fileUrl}
                   target="_blank"
                   rel="noreferrer"
-                  className={NAVY_ACTION}
+                  className={ROW_BTN_OUTLINE}
                   aria-label="Abrir ficheiro"
                   title="Abrir ficheiro"
                 >
-                  <ExternalLink size={15} strokeWidth={1.75} />
+                  <ExternalLink size={14} strokeWidth={1.75} />
+                  Abrir
                 </a>
               }
             />

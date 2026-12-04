@@ -147,6 +147,8 @@ export interface Training {
     id: number;
     name: string;
     entity: string | null;
+    photoUrl?: string | null;
+    user?: { avatarUrl: string | null } | null;
   } | null;
   responsible?: { id: number; fullName: string } | null;
   createdBy: { id: number; fullName: string } | null;
@@ -436,6 +438,7 @@ export interface Trainer {
   availability: string | null;
   hourlyCost: number | null;
   documentUrl: string | null;
+  photoUrl?: string | null;
   status: TrainingInstructorStatus;
   notes: string | null;
   user?: { id: number; fullName: string; avatarUrl: string | null } | null;

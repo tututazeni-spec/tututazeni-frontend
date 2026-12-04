@@ -24,9 +24,8 @@ import { queryKeys } from '@/lib/queryKeys';
 import { STALE_TIME } from '@/lib/queryClient';
 import { CONTRACT_LABELS } from '@/components/employees/constants';
 import { Avatar } from '@/components/ui/Avatar';
-import { Badge } from '@/components/ui/Badge';
+import { StatusPill } from './StatusPill';
 import { Button } from '@/components/ui/Button';
-import { Card } from '@/components/ui/Card';
 import { SearchInput } from '@/components/ui/SearchInput';
 import { Select } from '@/components/ui/Select';
 import { NavyStatCard } from '@/components/ui/NavyStatCard';
@@ -43,7 +42,7 @@ import type { DepartmentNode, EmployeeRow, PaginatedEmployees } from './types';
 import { DepartmentExportMenu, fetchAllRows } from './DepartmentExportMenu';
 
 import { EmployeePreviewPanel } from './EmployeePreviewPanel';
-import { EmptyState } from '@/components/ui/EmptyState';
+import { BreakdownCard } from './BreakdownCard';
 import { formatDateNumeric } from '@/lib/format';
 
 function flattenTree(
@@ -59,36 +58,6 @@ function flattenTree(
 function contractLabel(value: string | null) {
   if (!value) return '—';
   return (CONTRACT_LABELS as Record<string, string>)[value] ?? value;
-}
-
-function BreakdownCard({
-  title,
-  buckets,
-}: {
-  title: string;
-  buckets: Array<{ label: string; count: number }>;
-}) {
-  const top = [...buckets].sort((a, b) => b.count - a.count).slice(0, 6);
-  return (
-    <Card className="overflow-hidden p-0">
-      <div className="bg-brand-dark px-4 py-2 text-xs font-medium uppercase tracking-wide text-white">
-        {title}
-      </div>
-      <div className="p-4">
-        {top.length === 0 ? (
-          <EmptyState variant="inline" title="Sem dados" />
-        ) : (
-          <div className="flex flex-wrap gap-x-4 gap-y-1">
-            {top.map((b) => (
-              <span key={b.label} className="text-xs text-ink">
-                {b.label} <strong>{b.count}</strong>
-              </span>
-            ))}
-          </div>
-        )}
-      </div>
-    </Card>
-  );
 }
 
 export function EmployeesView() {
@@ -369,41 +338,35 @@ export function EmployeesView() {
                         size="sm"
                       />
                       <div>
-                        <div className="text-[11px] leading-tight text-ink">
+                        <div className="text-[11px] leading-tight text-black">
                           {u.fullName}
-                        </div>
-                        <div className="break-all text-micro text-ink-faint">
-                          {u.employeeNumber ? `${u.employeeNumber} · ` : ''}
-                          {u.email}
                         </div>
                       </div>
                     </div>
                   </TableCell>
-                  <TableCell className="text-xs text-ink-muted">
+                  <TableCell className="text-xs text-black">
                     {u.position?.name ?? '—'}
                   </TableCell>
-                  <TableCell className="text-xs text-ink-muted">
+                  <TableCell className="text-xs text-black">
                     {u.department?.name ?? '—'}
                   </TableCell>
-                  <TableCell className="text-xs text-ink-muted">
+                  <TableCell className="text-xs text-black">
                     {u.subdepartment ?? '—'}
                   </TableCell>
-                  <TableCell className="text-xs text-ink-muted">
+                  <TableCell className="text-xs text-black">
                     {u.manager?.fullName ?? '—'}
                   </TableCell>
-                  <TableCell className="text-xs text-ink-muted">
+                  <TableCell className="text-xs text-black">
                     {u.location ?? '—'}
                   </TableCell>
-                  <TableCell className="text-xs text-ink-muted">
+                  <TableCell className="text-xs text-black">
                     {contractLabel(u.contractType)}
                   </TableCell>
-                  <TableCell className="text-xs text-ink-muted">
+                  <TableCell className="text-xs text-black">
                     {formatDateNumeric(u.hireDate)}
                   </TableCell>
                   <TableCell>
-                    <Badge intent={u.active ? 'success' : 'neutral'}>
-                      {u.active ? 'Activo' : 'Inactivo'}
-                    </Badge>
+                    <StatusPill active={u.active} />
                   </TableCell>
                 </TableRow>
               ))

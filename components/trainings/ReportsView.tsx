@@ -64,12 +64,26 @@ const MODALITY_ITEMS = [
   })),
 ];
 
+const BAR_COLORS = [
+  '#0F1F3D',
+  '#1877F2',
+  '#16A34A',
+  '#E99A16',
+  '#EF4657',
+  '#7C3AED',
+  '#0E9AA7',
+  '#DB2777',
+];
+
 function RankedList({
   rows,
   empty,
+  colorOffset,
 }: {
   rows: { label: string; count: number }[];
   empty: string;
+  /** Se definido, cada barra tem a sua cor (rodada por este desvio em cada card). */
+  colorOffset?: number;
 }) {
   if (rows.length === 0) {
     return (
@@ -81,21 +95,37 @@ function RankedList({
   const max = Math.max(...rows.map((r) => r.count), 1);
   return (
     <div className="space-y-2 p-4">
-      {rows.map((r) => (
+      {rows.map((r, idx) => (
         <div key={r.label} className="flex items-center gap-3">
           <span
-            className="w-32 shrink-0 truncate font-body text-xs text-ink-muted"
+            className={`w-32 shrink-0 truncate font-body text-xs ${
+              colorOffset === undefined ? 'text-ink-muted' : 'text-black'
+            }`}
             title={r.label}
           >
             {r.label}
           </span>
           <div className="h-2 flex-1 overflow-hidden rounded-full bg-surface-sunken">
             <div
-              className="h-full rounded-full bg-primary"
-              style={{ width: `${Math.round((r.count / max) * 100)}%` }}
+              className={`h-full rounded-full ${
+                colorOffset === undefined ? 'bg-primary' : ''
+              }`}
+              style={{
+                width: `${Math.round((r.count / max) * 100)}%`,
+                ...(colorOffset !== undefined && {
+                  backgroundColor:
+                    BAR_COLORS[(idx + colorOffset) % BAR_COLORS.length],
+                }),
+              }}
             />
           </div>
-          <span className="w-8 text-right font-mono text-xs text-ink-faint">
+          <span
+            className={`w-8 text-right font-body text-xs ${
+              colorOffset === undefined
+                ? 'font-mono text-ink-faint'
+                : 'text-black'
+            }`}
+          >
             {r.count}
           </span>
         </div>
@@ -264,22 +294,31 @@ export function ReportsView() {
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
               <WalletStat
                 zoom
-                money="stack"
+                tight
+                plainValue
+                image="/images/carteira.png"
+                money="bills"
                 tone="blue"
                 label="Custo total"
                 value={formatKz(data.costs.total)}
               />
               <WalletStat
                 zoom
-                money="mixed"
-                tone="green"
+                tight
+                plainValue
+                image="/images/carteira.png"
+                money="bills"
+                tone="blue"
                 label="Custo/participante"
                 value={formatKz(data.costs.perParticipant)}
               />
               <WalletStat
                 zoom
+                tight
+                plainValue
+                image="/images/carteira-vermelha.png"
                 money="coins"
-                tone="orange"
+                tone="red"
                 label="Custo/hora"
                 value={formatKz(data.costs.perHour)}
               />
@@ -345,6 +384,7 @@ export function ReportsView() {
                   count: c.count,
                 }))}
                 empty="Sem categorias"
+                colorOffset={0}
               />
             </Card>
             <Card className="overflow-hidden p-0">
@@ -359,6 +399,7 @@ export function ReportsView() {
                   count: m.count,
                 }))}
                 empty="Sem modalidades"
+                colorOffset={3}
               />
             </Card>
             <Card className="overflow-hidden p-0">
@@ -371,6 +412,7 @@ export function ReportsView() {
                   count: i.count,
                 }))}
                 empty="Sem formadores"
+                colorOffset={5}
               />
             </Card>
           </div>

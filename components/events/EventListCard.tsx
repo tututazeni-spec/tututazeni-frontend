@@ -23,9 +23,24 @@ import {
   DropdownMenuContent,
   DropdownMenuTrigger,
 } from '@/components/ui/DropdownMenu';
-import { StatusBadge } from '@/components/ui/StatusBadge';
-import { PARTICIPANT_STATUS, STATUS_CFG, TYPE_CFG } from './constants';
-import type { Event, ParticipantStatus } from './types';
+import { PARTICIPANT_STATUS, TYPE_CFG } from './constants';
+import {
+  EVENT_BADGE_COLORS,
+  EVENT_STATUS_ON_DARK,
+  EventBadge,
+} from './EventBadges';
+
+const PARTICIPANT_BADGE_COLOR: Record<string, string> = {
+  PENDING: '#C77D0A',
+  CONFIRMED: '#16A765',
+  WAITLIST: '#1267B8',
+  PRESENT: '#16A765',
+  ABSENT: '#C23A52',
+  CANCELLED: '#6B7280',
+  NO_SHOW: '#C23A52',
+  REJECTED: '#C23A52',
+};
+import type { Event, EventStatus, ParticipantStatus } from './types';
 
 /** Azul-marinho da marca (--color-brand-ink no tema claro). */
 const NAVY = '#0F1F3D';
@@ -125,7 +140,6 @@ export function EventListCard({
   publishing,
 }: EventListCardProps) {
   const typeCfg = TYPE_CFG[e.type] ?? TYPE_CFG.CORPORATE;
-  const TypeIcon = typeCfg.icon;
   const place = e.location ?? (e.modalidade === 'ONLINE' ? 'Online' : null);
   const subtitle = [
     e.category ?? typeCfg.label,
@@ -161,11 +175,7 @@ export function EventListCard({
             alt={`Imagem do evento ${e.title}`}
             className="absolute inset-0 h-full w-full object-cover"
           />
-        ) : (
-          <div className="flex h-full w-full items-center justify-center text-white/50">
-            <TypeIcon size={56} strokeWidth={1.25} aria-hidden />
-          </div>
-        )}
+        ) : null}
         <div
           aria-hidden
           className="absolute inset-0"
@@ -175,14 +185,30 @@ export function EventListCard({
         />
         <div className="absolute right-4 top-4 flex items-center gap-2">
           {e.mandatory && (
-            <span className="rounded-full bg-white/90 px-2 py-0.5 text-xs font-semibold text-danger">
+            <EventBadge color={EVENT_BADGE_COLORS.mandatory}>
               Obrigatório
-            </span>
+            </EventBadge>
           )}
           {myStatus && (
-            <StatusBadge value={myStatus} map={PARTICIPANT_STATUS} />
+            <EventBadge color={PARTICIPANT_BADGE_COLOR[myStatus] ?? '#1267B8'}>
+              {PARTICIPANT_STATUS[myStatus]?.label ?? myStatus}
+            </EventBadge>
           )}
-          <StatusBadge value={e.status} map={STATUS_CFG} />
+          <EventBadge
+            color={
+              (
+                EVENT_STATUS_ON_DARK[e.status as EventStatus] ??
+                EVENT_STATUS_ON_DARK.PUBLISHED
+              ).color
+            }
+          >
+            {
+              (
+                EVENT_STATUS_ON_DARK[e.status as EventStatus] ??
+                EVENT_STATUS_ON_DARK.PUBLISHED
+              ).label
+            }
+          </EventBadge>
           {menu && (
             <DropdownMenu>
               <DropdownMenuTrigger asChild>

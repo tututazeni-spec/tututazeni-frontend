@@ -220,6 +220,8 @@ export function DashboardView() {
           />
           <WalletStat
             zoom
+            tight
+            image="/images/carteira-vermelha.png"
             money="bills"
             tone="red"
             label="Custo/participante"
@@ -227,6 +229,8 @@ export function DashboardView() {
           />
           <WalletStat
             zoom
+            tight
+            image="/images/carteira-vermelha.png"
             money="coins"
             tone="red"
             label="Custo/hora"
@@ -271,7 +275,7 @@ export function DashboardView() {
               type="button"
               key={t.id}
               onClick={() => setEnrolleesOf({ id: t.id, title: t.title })}
-              className="flex w-full items-center gap-4 border-b border-border px-4 py-3 text-left transition-colors last:border-0 hover:bg-surface-sunken"
+              className="flex w-full items-center gap-4 border-b border-border cursor-pointer px-4 py-3 text-left last:border-0"
             >
               <span className="w-6 text-center font-mono text-lg font-bold text-ink-faint">
                 {idx + 1}

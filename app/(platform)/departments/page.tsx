@@ -158,7 +158,11 @@ export default function DepartmentsPage() {
       )}
       {nav.view === 'relatorios' && <ReportsView />}
       {nav.view === 'detail' && (
-        <DetailView deptId={nav.selectedId} onBack={handleBack} />
+        <DetailView
+          deptId={nav.selectedId}
+          onBack={handleBack}
+          onOpen={handleSelect}
+        />
       )}
       {nav.view === 'dashboard' && <DashboardView onSelect={handleSelect} />}
     </div>

@@ -31,14 +31,7 @@ import { useCourseOptions } from '@/components/enrollments/enrollData';
 import { CohortDetailModal } from './CohortDetailModal';
 import { CreateCohortModal } from './CreateCohortModal';
 import { Skeleton } from './shared';
-import {
-  NAVY_ACTION,
-  NavyBadge,
-  NavyCard,
-  PHOTO_ACCENT_DEFAULT,
-  type NavyTone,
-  type PhotoAccent,
-} from './NavyCard';
+import { NAVY_ACTION, NavyBadge, NavyCard, type PhotoAccent } from './NavyCard';
 import { PeriodPills } from '@/components/ui/Pills';
 import { cn } from '@/lib/cn';
 import type { Cohort, CohortDetail, CohortStatus } from './types';
@@ -56,30 +49,15 @@ const COHORT_STATUS_MAP: Record<CohortStatus, { label: string; cls: string }> =
 /** Foto do cartão de turma aberta (recorte do desenho em public/images). */
 export const OPEN_COHORT_PHOTO = '/images/turma-aberta-foto.jpg';
 
-/** Botões redondos escuros do cartão de turma aberta. */
+/** Botões redondos escuros (cartão de turma aberta, tamanho normal). */
 export const OPEN_ROUND_BTN =
   'h-10 w-10 rounded-full bg-[#0F1F3D]/85 p-0 text-white hover:bg-[#0F1F3D]';
 
-/**
- * Cores do cartão de turma aberta: a primeira turma de um curso fica no azul
- * padrão; cada turma seguinte do mesmo curso muda para outra cor.
- */
-const OTHER_ACCENTS: PhotoAccent[] = [
-  { light: '#5B2BC0', base: '#34156F', deep: '#220D4C', circle: '#7C4DDB' },
-  { light: '#0E8C86', base: '#0B5A56', deep: '#063A37', circle: '#14B3AB' },
-  { light: '#C0264D', base: '#7A1432', deep: '#520C21', circle: '#E0476E' },
-  { light: '#12915A', base: '#0B5D3A', deep: '#073D26', circle: '#1FB874' },
-  { light: '#C2680F', base: '#7A400A', deep: '#522A06', circle: '#E08A2E' },
-  { light: '#B0289E', base: '#6E1763', deep: '#490F42', circle: '#D44BC1' },
-];
+/** Botões redondos do cartão de turma (versão reduzida). */
+const COHORT_ROUND_BTN =
+  'h-8 w-8 rounded-full bg-[#0F1F3D]/85 p-0 text-white hover:bg-[#0F1F3D]';
 
-/** Posição 0 → azul padrão; 1, 2, … → as outras cores, por ordem (e a repetir). */
-export function accentForRank(rank: number): PhotoAccent {
-  if (rank <= 0) return PHOTO_ACCENT_DEFAULT;
-  return OTHER_ACCENTS[(rank - 1) % OTHER_ACCENTS.length];
-}
-
-/** Turmas activas: azul marinho da marca (--color-brand-ink, #0F1F3D). */
+/** Todas as turmas: azul marinho da marca (--color-brand-ink, #0F1F3D). */
 export const NAVY_ACCENT: PhotoAccent = {
   light: '#1E3A5F',
   base: '#0F1F3D',
@@ -87,34 +65,8 @@ export const NAVY_ACCENT: PhotoAccent = {
   circle: '#1E3A5F',
 };
 
-/** rank de cada turma dentro do seu curso (mais antiga = 0), por id crescente. */
-function cohortRanks(
-  list: Array<{ id: number; courseId: number }>,
-): Map<number, number> {
-  const seen = new Map<number, number>();
-  const ranks = new Map<number, number>();
-  [...list]
-    .sort((a, b) => a.id - b.id)
-    .forEach((c) => {
-      const n = seen.get(c.courseId) ?? 0;
-      ranks.set(c.id, n);
-      seen.set(c.courseId, n + 1);
-    });
-  return ranks;
-}
-
-const COHORT_TONE: Record<CohortStatus, NavyTone> = {
-  DRAFT: 'neutral',
-  OPEN: 'info',
-  ACTIVE: 'success',
-  CLOSED: 'neutral',
-  CANCELLED: 'danger',
-};
-
 interface CohortCardProps {
   c: Cohort;
-  /** Posição da turma entre as do mesmo curso (0 = primeira → azul padrão). */
-  rank?: number;
   /** Nome do curso da turma — numa linha; o nome da turma fica na linha por baixo. */
   courseTitle?: string;
   onOpen?: () => void;
@@ -128,7 +80,6 @@ interface CohortCardProps {
 
 export function CohortCard({
   c,
-  rank = 0,
   courseTitle,
   onOpen,
   onDelete,
@@ -138,13 +89,13 @@ export function CohortCard({
 }: CohortCardProps) {
   const place = [c.location, c.room].filter(Boolean).join(' • ');
   const statusCfg = COHORT_STATUS_MAP[c.status];
-  // Turmas abertas e activas: desenho "turmas abertas" (foto + azul profundo).
-  const open = c.status === 'OPEN' || c.status === 'ACTIVE';
   return (
     <NavyCard
-      variant={open ? 'photo' : 'default'}
-      accent={c.status === 'ACTIVE' ? NAVY_ACCENT : accentForRank(rank)}
-      image={open ? OPEN_COHORT_PHOTO : undefined}
+      // Todas as turmas: desenho "turmas abertas" (foto + azul marinho).
+      variant="photo"
+      slim
+      accent={NAVY_ACCENT}
+      image={OPEN_COHORT_PHOTO}
       onClick={onOpen}
       seed={c.id}
       kicker={c.instructor?.fullName ?? 'Sem formador'}
@@ -170,14 +121,7 @@ export function CohortCard({
           label: 'Vagas',
         },
       ]}
-      badge={
-        <NavyBadge
-          tone={open ? 'light' : (COHORT_TONE[c.status] ?? 'neutral')}
-          large={open}
-        >
-          {statusCfg?.label ?? c.status}
-        </NavyBadge>
-      }
+      badge={<NavyBadge tone="light">{statusCfg?.label ?? c.status}</NavyBadge>}
       actions={
         readOnly ? undefined : (
           <>
@@ -187,10 +131,10 @@ export function CohortCard({
               size="sm"
               aria-label="Ver participantes"
               title="Ver participantes"
-              className={open ? OPEN_ROUND_BTN : undefined}
+              className={COHORT_ROUND_BTN}
               onClick={onOpen}
             >
-              <Users2 size={15} strokeWidth={1.75} />
+              <Users2 size={14} strokeWidth={1.75} />
             </Button>
             <Button
               type="button"
@@ -198,7 +142,7 @@ export function CohortCard({
               size="sm"
               aria-label={`Eliminar turma ${c.name}`}
               title="Eliminar turma"
-              className={open ? OPEN_ROUND_BTN : undefined}
+              className={COHORT_ROUND_BTN}
               onClick={onDelete}
             >
               <Trash2 size={15} strokeWidth={1.75} />
@@ -217,11 +161,7 @@ export function CohortCard({
               c.status !== 'CANCELLED' && (
                 <button
                   type="button"
-                  className={
-                    open
-                      ? 'inline-flex h-10 items-center justify-center rounded-full bg-[#0F1F3D]/85 px-5 text-sm font-bold text-white hover:bg-[#0F1F3D]'
-                      : `${NAVY_ACTION} border border-white/25`
-                  }
+                  className="inline-flex h-10 items-center justify-center rounded-full bg-[#0F1F3D]/85 px-5 text-sm font-bold text-white hover:bg-[#0F1F3D]"
                   onClick={onClose}
                 >
                   Encerrar
@@ -312,20 +252,11 @@ export function TurmasView() {
     }
   }
 
-  // Turmas do mesmo curso ficam com cores diferentes (a primeira no azul padrão).
-  const panelRanks = cohortRanks([
-    ...(openQuery.data ?? []),
-    ...(activeQuery.data ?? []),
-    ...(closedQuery.data ?? []),
-  ]);
-
   const { data = [], isLoading } = useApiQuery<Cohort[]>(
     queryKeys.courses.cohorts(Number(courseId)),
     `/courses/${courseId}/cohorts`,
     { staleTime: STALE_TIME.DYNAMIC, enabled: !!courseId },
   );
-
-  const courseRanks = cohortRanks(data);
 
   const close = useApiMutation(
     (id: number) => apiClient.patch(`/courses/cohorts/${id}/close`),
@@ -478,7 +409,6 @@ export function TurmasView() {
                 <CohortCard
                   key={c.id}
                   c={c}
-                  rank={panelRanks.get(c.id)}
                   courseTitle={c.course.title}
                   onOpen={() => setDetailId(c.id)}
                   onDelete={() => onDelete(c)}
@@ -513,7 +443,6 @@ export function TurmasView() {
               <CohortCard
                 key={c.id}
                 c={c}
-                rank={courseRanks.get(c.id)}
                 courseTitle={selectedCourseTitle}
                 onOpen={() => setDetailId(c.id)}
                 onDelete={() => onDelete(c)}

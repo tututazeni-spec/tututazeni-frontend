@@ -3,6 +3,42 @@ import { render, screen } from '@testing-library/react';
 import { CertificatesTab } from './CertificatesTab';
 import type { AdminCertificateRow } from './types';
 
+// O menu de acções (DropdownMenu, Radix) é substituído por um mock simples que
+// renderiza sempre o conteúdo, como em courses/GestaoView.test.tsx — abrir o
+// popover a sério exigiria polyfills de pointer capture.
+vi.mock('@/components/ui/DropdownMenu', () => ({
+  DropdownMenu: ({ children }: { children: React.ReactNode }) => (
+    <div>{children}</div>
+  ),
+  DropdownMenuTrigger: ({ children }: { children: React.ReactNode }) => (
+    <div>{children}</div>
+  ),
+  DropdownMenuContent: ({ children }: { children: React.ReactNode }) => (
+    <div>{children}</div>
+  ),
+  DropdownMenuItem: ({
+    children,
+    onSelect,
+    disabled,
+    className,
+  }: {
+    children: React.ReactNode;
+    onSelect?: () => void;
+    disabled?: boolean;
+    className?: string;
+  }) => (
+    <button
+      type="button"
+      disabled={disabled}
+      className={className}
+      onClick={() => onSelect?.()}
+    >
+      {children}
+    </button>
+  ),
+  DropdownMenuSeparator: () => <hr />,
+}));
+
 const row = (over: Partial<AdminCertificateRow> = {}): AdminCertificateRow => ({
   id: 1,
   holderName: 'Ana Silva',

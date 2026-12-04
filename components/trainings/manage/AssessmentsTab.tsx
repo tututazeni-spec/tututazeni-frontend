@@ -94,17 +94,18 @@ export function AssessmentsTab({ training }: AssessmentsTabProps) {
             key={r.id}
             className="flex flex-wrap items-center gap-3 px-4 py-4"
           >
-            <div className="w-56 flex-shrink-0 font-body text-sm font-medium text-ink">
+            <div className="w-56 flex-shrink-0 font-body text-sm font-medium text-black">
               {r.label}
             </div>
             {existing ? (
               <div className="flex flex-1 items-center justify-between gap-3">
-                <span className="font-body text-sm text-ink-muted">
+                <span className="font-body text-sm text-black">
                   {existing.assessment.title}
                 </span>
                 <Button
                   intent="ghost"
                   size="sm"
+                  className="!text-black"
                   onClick={() => unlink.mutate(r.id)}
                   loading={unlink.isPending && unlink.variables === r.id}
                 >

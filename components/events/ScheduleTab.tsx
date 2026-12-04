@@ -356,7 +356,8 @@ export function ScheduleTab() {
               <StatusBadge
                 value={s.status}
                 map={SESSION_STATUS_CFG}
-                variant="dot"
+                variant="pill"
+                className="px-2.5 font-semibold"
               />
               {canManage && (
                 <DropdownMenu>

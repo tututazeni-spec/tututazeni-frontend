@@ -82,7 +82,7 @@ export function MyEnrollmentsView({ onSelect }: MyEnrollmentsViewProps) {
           description="Inscreve-te num curso do catálogo para começares a aprender."
         />
       ) : (
-        <div className="grid auto-rows-fr grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
+        <div className="grid auto-rows-fr grid-cols-1 gap-4 lg:grid-cols-2">
           {filtered.map((e) => (
             <CourseListCard
               key={e.id}

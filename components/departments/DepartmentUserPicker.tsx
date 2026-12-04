@@ -38,6 +38,8 @@ export interface DepartmentUserPickerProps {
   departmentId?: number;
   /** Campo de pesquisa no desenho dos Filtros Underline. */
   underline?: boolean;
+  /** Campo em cápsula translúcida para fundos azul-marinho. */
+  dark?: boolean;
 }
 
 export function DepartmentUserPicker({
@@ -49,6 +51,7 @@ export function DepartmentUserPicker({
   managerOfDepartmentId,
   departmentId,
   underline = false,
+  dark = false,
 }: DepartmentUserPickerProps) {
   const [search, setSearch] = useState('');
   const [open, setOpen] = useState(false);
@@ -84,18 +87,31 @@ export function DepartmentUserPicker({
   };
 
   return (
+    <div className={dark ? '[&_label]:text-white' : undefined}>
     <FormField label={label} htmlFor={htmlFor}>
       {value ? (
-        <div className="flex items-center gap-2 rounded-control border-[1.5px] border-border-strong bg-surface px-2 py-1.5">
+        <div
+          className={
+            dark
+              ? 'flex min-h-[44px] items-center gap-2 rounded-full bg-white/10 px-3 py-1.5'
+              : 'flex items-center gap-2 rounded-control border-[1.5px] border-border-strong bg-surface px-2 py-1.5'
+          }
+        >
           <Avatar
             name={value.fullName}
             url={value.avatarUrl ?? undefined}
             size="sm"
           />
           <div className="min-w-0 flex-1">
-            <div className="truncate text-sm text-ink">{value.fullName}</div>
+            <div
+              className={`truncate text-sm ${dark ? 'text-white' : 'text-ink'}`}
+            >
+              {value.fullName}
+            </div>
             {(value.position?.name || value.department?.name) && (
-              <div className="truncate text-xs text-ink-faint">
+              <div
+                className={`truncate text-xs ${dark ? 'text-white/70' : 'text-ink-faint'}`}
+              >
                 {[value.position?.name, value.department?.name]
                   .filter(Boolean)
                   .join(' · ')}
@@ -116,7 +132,7 @@ export function DepartmentUserPicker({
           <Popover.Anchor asChild>
             <Input
               id={htmlFor}
-              variant={underline ? 'underline' : undefined}
+              variant={dark ? 'dark' : underline ? 'underline' : undefined}
               value={search}
               onChange={(e) => {
                 const v = e.target.value;
@@ -187,5 +203,6 @@ export function DepartmentUserPicker({
         </Popover.Root>
       )}
     </FormField>
+    </div>
   );
 }

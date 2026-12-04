@@ -97,7 +97,7 @@ export function CatalogView({ onSelect }: CatalogViewProps) {
         />
       ) : (
         <>
-          <div className="mb-5 grid grid-cols-3 gap-4">
+          <div className="mb-5 grid grid-cols-1 gap-4 lg:grid-cols-2">
             {data?.data.map((t) => (
               <TrainingCard
                 key={t.id}
@@ -118,7 +118,7 @@ export function CatalogView({ onSelect }: CatalogViewProps) {
               />
             ))}
             {data?.data.length === 0 && (
-              <div className="col-span-3">
+              <div className="col-span-full">
                 <EmptyState
                   title="Sem treinamentos disponíveis"
                   description="Não há treinamentos que correspondam aos filtros seleccionados."

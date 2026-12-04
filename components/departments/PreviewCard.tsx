@@ -10,7 +10,7 @@ import { X, type LucideIcon } from 'lucide-react';
 import { HeaderIllustration, PreviewField } from './StructureView';
 
 export interface PreviewCardField {
-  icon: LucideIcon;
+  icon?: LucideIcon;
   label: string;
   value: ReactNode;
 }
@@ -20,6 +20,8 @@ interface PreviewCardProps {
   ariaLabel: string;
   /** Avatar / ícone circular do cabeçalho. */
   lead: ReactNode;
+  /** Imagem grande no cabeçalho (ex.: foto do utilizador); sem ela, mostra a ilustração. */
+  image?: ReactNode;
   title: string;
   subtitle?: string | null;
   fields: PreviewCardField[];
@@ -34,6 +36,7 @@ export const PREVIEW_ACTION_BUTTON =
 export function PreviewCard({
   ariaLabel,
   lead,
+  image,
   title,
   subtitle,
   fields,
@@ -70,9 +73,15 @@ export function PreviewCard({
               )}
             </div>
           </div>
-          <div className="absolute -bottom-2 right-2 h-28 w-36 sm:h-32 sm:w-40">
-            <HeaderIllustration />
-          </div>
+          {image ? (
+            <div className="absolute -bottom-2 right-4 h-[140px] w-[140px] overflow-hidden rounded-full border-4 border-white/30 shadow-lg sm:h-40 sm:w-40">
+              {image}
+            </div>
+          ) : (
+            <div className="absolute -bottom-2 right-2 h-28 w-36 sm:h-32 sm:w-40">
+              <HeaderIllustration />
+            </div>
+          )}
         </div>
 
         <div className="relative -mt-5 rounded-t-[24px] bg-surface px-5 pb-5 pt-2">

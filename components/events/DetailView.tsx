@@ -237,7 +237,7 @@ export function DetailView({ eventId, onBack }: DetailViewProps) {
           src={event.bannerUrl}
           from={palette[0]}
           to={palette[2]}
-          fallback={<TypeIcon size={64} strokeWidth={1.25} />}
+          fallback={null}
         />
 
         <div className="relative space-y-5 p-6 sm:min-h-[320px] sm:pr-[44%]">
@@ -297,50 +297,43 @@ export function DetailView({ eventId, onBack }: DetailViewProps) {
           </div>
 
           <div className="flex items-center gap-4">
-            <span
-              aria-hidden
-              className="flex h-[60px] w-[60px] shrink-0 items-center justify-center rounded-full text-white"
-              style={{ background: '#0F1F3D' }}
-            >
-              <TypeIcon size={28} strokeWidth={1.75} />
-            </span>
             <div className="min-w-0">
               <h1 className="break-words font-display text-[28px] font-bold leading-tight text-brand">
                 {event.title}
               </h1>
-              <p className="mt-0.5 break-words text-base text-brand-muted">
+              <p className="mt-0.5 break-words text-base text-brand">
                 {subtitle}
               </p>
             </div>
           </div>
 
           {event.description && (
-            <p className="font-body text-sm leading-relaxed text-ink-muted">
+            <p className="font-body text-sm leading-relaxed text-brand">
               {event.description}
             </p>
           )}
 
           <div className="flex flex-wrap items-center gap-y-3 divide-x divide-brand-line">
-            <Metric icon={CalendarDays}>
+            <Metric icon={CalendarDays} iconClassName="text-brand">
               {fmtDateTime(event.startAt)} → {fmtDateTime(event.endAt)}
             </Metric>
-            <Metric icon={Users}>
+            <Metric icon={Users} iconClassName="text-brand">
               {event._count.participants}/{event.maxCapacity} inscritos
             </Metric>
             {event.avgNps && (
-              <span className="px-3 font-body text-xs text-ink-faint">
+              <span className="px-3 font-body text-xs text-brand">
                 NPS: {event.avgNps}/10
               </span>
             )}
             {event.avgRating && (
-              <span className="px-3 font-body text-xs text-ink-faint">
+              <span className="px-3 font-body text-xs text-brand">
                 {event.avgRating}/5
               </span>
             )}
           </div>
           {event.location && (
             <div className="flex flex-wrap items-center gap-x-8 gap-y-3">
-              <Metric icon={MapPin}>{event.location}</Metric>
+              <Metric icon={MapPin} iconClassName="text-brand">{event.location}</Metric>
             </div>
           )}
 
@@ -349,7 +342,7 @@ export function DetailView({ eventId, onBack }: DetailViewProps) {
               {event.tags.map((t: string) => (
                 <span
                   key={t}
-                  className="rounded bg-surface-sunken px-2 py-0.5 font-body text-xs text-ink-muted"
+                  className="rounded bg-surface-sunken px-2 py-0.5 font-body text-xs text-brand"
                 >
                   {t}
                 </span>
@@ -359,7 +352,7 @@ export function DetailView({ eventId, onBack }: DetailViewProps) {
 
           <div className="border-t border-brand-line pt-4">
             <div className="flex flex-wrap items-center justify-between gap-3">
-              <span className="inline-flex items-center gap-3 text-[15px] text-brand-muted">
+              <span className="inline-flex items-center gap-3 text-[15px] text-brand">
                 <User size={22} strokeWidth={1.75} aria-hidden />
                 {event.organizer.fullName}
               </span>

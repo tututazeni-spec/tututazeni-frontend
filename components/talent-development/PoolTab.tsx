@@ -11,13 +11,15 @@
 
 'use client';
 
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
+import { Briefcase, Building2 } from 'lucide-react';
 import { useApiQuery } from '@/hooks/useApiQuery';
 import { queryKeys } from '@/lib/queryKeys';
 import { STALE_TIME } from '@/lib/queryClient';
 import { Avatar } from '@/components/ui/Avatar';
 import { Card } from '@/components/ui/Card';
-import { Input } from '@/components/ui/Input';
+import { SearchInput } from '@/components/ui/SearchInput';
+import { Select } from '@/components/ui/Select';
 import { ProgressBar } from '@/components/ui/ProgressBar';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { StatusBadge } from '@/components/ui/StatusBadge';
@@ -40,17 +42,25 @@ const TIER_ALERT_DOT: Record<Tier, string> = {
   DEVELOPING: 'bg-[#FB7185]',
 };
 
-const MAX_LISTED_WITHOUT_SEARCH = 10;
+// Colunas: colaborador | departamento | progresso do PDI | pontuação | classificação.
+const POOL_GRID =
+  'grid-cols-1 gap-x-4 px-4 md:grid-cols-[minmax(0,2.2fr)_minmax(0,1.4fr)_minmax(0,1.6fr)_4.5rem_8.5rem]';
 
-function scoreIntent(score: number): string {
-  if (score >= 4) return 'text-success-ink';
-  if (score >= 2.5) return 'text-warning-ink';
-  return 'text-ink-faint';
+function buildItems(names: (string | undefined)[], allLabel: string) {
+  const unique = Array.from(
+    new Set(names.filter((n): n is string => !!n)),
+  ).sort((a, b) => a.localeCompare(b, 'pt'));
+  return [
+    { value: 'ALL', label: allLabel },
+    ...unique.map((n) => ({ value: n, label: n })),
+  ];
 }
 
 export function PoolTab() {
   const [search, setSearch] = useState('');
   const [tier, setTier] = useState<string>('');
+  const [department, setDepartment] = useState('ALL');
+  const [area, setArea] = useState('ALL');
 
   const poolParams = { limit: 100, ...(tier ? { tier } : {}) };
   const poolQuery = useApiQuery<{ data: TalentUser[]; meta: PoolMeta }>(
@@ -67,14 +77,36 @@ export function PoolTab() {
   const data = poolQuery.data ?? null;
   const matrix = matrixQuery.data ?? null;
 
-  // Sem pesquisa só os primeiros 10 colaboradores; os restantes aparecem
-  // apenas quando pesquisados.
+  // A lista mostra todos os colaboradores do banco; pesquisa e filtros só a
+  // restringem.
   const term = search.trim().toLowerCase();
-  const all = data?.data ?? [];
-  const filtered = term
-    ? all.filter((u) => u.user.fullName.toLowerCase().includes(term))
-    : all.slice(0, MAX_LISTED_WITHOUT_SEARCH);
-  const hiddenCount = term ? 0 : all.length - filtered.length;
+  const all = useMemo(() => data?.data ?? [], [data]);
+
+  const departmentItems = useMemo(
+    () =>
+      buildItems(
+        all.map((u) => u.user.department?.name),
+        'Todos os departamentos',
+      ),
+    [all],
+  );
+  const areaItems = useMemo(
+    () =>
+      buildItems(
+        all.map((u) => u.user.position?.name),
+        'Todas as áreas',
+      ),
+    [all],
+  );
+
+  const hasFilters = !!term || department !== 'ALL' || area !== 'ALL';
+  const matches = all.filter(
+    (u) =>
+      (!term || u.user.fullName.toLowerCase().includes(term)) &&
+      (department === 'ALL' || u.user.department?.name === department) &&
+      (area === 'ALL' || u.user.position?.name === area),
+  );
+  const filtered = matches;
 
   if (poolQuery.isLoading || matrixQuery.isLoading)
     return (
@@ -115,64 +147,95 @@ export function PoolTab() {
       <div className="grid grid-cols-1 gap-6 xl:grid-cols-3">
         {/* Table */}
         <Card className="xl:col-span-2">
-          <div className="flex items-center gap-3 border-b border-border p-4">
-            <div className="relative flex-1">
-              <Input
-                variant="underline"
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
-                placeholder="Pesquisar colaborador..."
-                showIcon={false}
-                className="w-full"
-              />
-            </div>
+          <div className="grid grid-cols-1 gap-x-6 gap-y-4 border-b border-border p-4 sm:grid-cols-3">
+            <SearchInput
+              variant="underline"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              placeholder="Pesquisar colaborador..."
+              aria-label="Pesquisar colaborador"
+              className="[&_input]:text-black [&_input]:placeholder:text-black [&_svg]:text-black"
+            />
+            <Select
+              variant="underline"
+              icon={Building2}
+              items={departmentItems}
+              value={department}
+              className="text-black [&_svg]:text-black"
+              onValueChange={setDepartment}
+            />
+            <Select
+              variant="underline"
+              icon={Briefcase}
+              items={areaItems}
+              value={area}
+              className="text-black [&_svg]:text-black"
+              onValueChange={setArea}
+            />
           </div>
 
-          <div className="max-h-[520px] divide-y divide-border overflow-y-auto">
-            {filtered.map((t) => (
-              <div
-                key={t.user.id}
-                className="flex items-center gap-3 px-4 py-3 transition-colors hover:bg-surface-sunken"
-              >
-                <Avatar
-                  name={t.user.fullName}
-                  url={t.user.avatarUrl}
-                  size="sm"
-                />
-                <div className="min-w-0 flex-1">
-                  <p className="truncate font-body text-sm font-medium text-ink">
-                    {t.user.fullName}
-                  </p>
-                  <p className="truncate font-body text-xs text-ink-faint">
-                    {t.user.position?.name} · {t.user.department?.name}
-                  </p>
-                  {t.activePlan && (
-                    <div className="mt-1 flex items-center gap-2">
-                      <ProgressBar
-                        value={t.activePlan.overallProgress}
-                        className="h-1"
-                      />
-                      <span className="shrink-0 font-body text-micro text-ink-faint">
-                        {t.activePlan.overallProgress}%
-                      </span>
+          <div className="max-h-[520px] overflow-y-auto">
+            <div
+              className={`sticky top-0 z-10 hidden ${POOL_GRID} bg-brand-dark py-2.5 font-body text-xs font-medium text-white md:grid`}
+            >
+              <span>Colaborador</span>
+              <span>Departamento</span>
+              <span>Progresso do PDI</span>
+              <span className="text-center">Pontuação</span>
+              <span className="text-center">Classificação</span>
+            </div>
+            <div className="divide-y divide-border">
+              {filtered.map((t) => (
+                <div
+                  key={t.user.id}
+                  className={`grid ${POOL_GRID} cursor-pointer items-center gap-y-2 py-3 font-body text-black`}
+                >
+                  <div className="flex min-w-0 items-center gap-3">
+                    <Avatar
+                      name={t.user.fullName}
+                      url={t.user.avatarUrl}
+                      size="sm"
+                    />
+                    <div className="min-w-0">
+                      <p className="truncate text-sm font-semibold">
+                        {t.user.fullName}
+                      </p>
+                      <p className="truncate text-xs">
+                        {t.user.position?.name ?? '–'}
+                      </p>
                     </div>
-                  )}
-                </div>
-                <div className="shrink-0 text-right">
-                  <span
-                    className={`font-display text-sm font-bold ${scoreIntent(t.scores.talent)}`}
-                  >
+                  </div>
+                  <p className="truncate text-sm">
+                    {t.user.department?.name ?? '–'}
+                  </p>
+                  <div className="flex items-center gap-2">
+                    {t.activePlan ? (
+                      <>
+                        <ProgressBar
+                          value={t.activePlan.overallProgress}
+                          className="h-1.5"
+                          color="#0F1F3D"
+                        />
+                        <span className="w-9 shrink-0 text-right text-xs font-semibold">
+                          {t.activePlan.overallProgress}%
+                        </span>
+                      </>
+                    ) : (
+                      <span className="text-xs">Sem plano ativo</span>
+                    )}
+                  </div>
+                  <span className="font-display text-sm font-bold md:text-center">
                     {t.scores.talent.toFixed(1)}
                   </span>
-                  <div className="mt-1">
+                  <div className="md:flex md:justify-center">
                     <StatusBadge value={t.tier} map={TIER_CFG} variant="pill" />
                   </div>
                 </div>
-              </div>
-            ))}
-            {hiddenCount > 0 && (
-              <p className="px-4 py-3 text-center font-body text-xs text-ink-faint">
-                + {hiddenCount} colaboradores — usa a pesquisa para os encontrar
+              ))}
+            </div>
+            {hasFilters && matches.length === 0 && (
+              <p className="px-4 py-6 text-center font-body text-xs text-ink-faint">
+                Nenhum colaborador encontrado com estes filtros
               </p>
             )}
           </div>

@@ -9,14 +9,22 @@ import { useState } from 'react';
 import { useApiQuery } from '@/hooks/useApiQuery';
 import { queryKeys } from '@/lib/queryKeys';
 import { STALE_TIME } from '@/lib/queryClient';
-import { Button } from '@/components/ui/Button';
+import { PeriodPills } from '@/components/ui/Pills';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { Skeleton } from '@/components/ui/Skeleton';
-import { StatusBadge } from '@/components/ui/StatusBadge';
+import { EventBadge } from '@/components/events/EventBadges';
 import { PARTICIPANT_CFG } from './constants';
+import { PARTICIPANT_COLOR } from './trainingTones';
 import { SessionJoinButton } from './SessionJoinButton';
 import { TrainingCard } from './TrainingCard';
 import type { MyTrainingEntry, ParticipantStatus } from './types';
+
+const FILTER_OPTIONS: { value: ParticipantStatus | ''; label: string }[] = [
+  { value: '', label: 'Todos' },
+  ...(['REGISTERED', 'ATTENDED', 'COMPLETED', 'WAITLIST'] as const).map(
+    (s) => ({ value: s, label: PARTICIPANT_CFG[s].label }),
+  ),
+];
 
 interface MyTrainingsViewProps {
   onSelect: (id: number) => void;
@@ -44,23 +52,16 @@ export function MyTrainingsView({ onSelect }: MyTrainingsViewProps) {
 
   return (
     <div>
-      <div className="mb-5 flex flex-wrap gap-2">
-        {(['', 'REGISTERED', 'ATTENDED', 'COMPLETED', 'WAITLIST'] as const).map(
-          (s) => (
-            <Button
-              key={s}
-              size="sm"
-              intent={filter === s ? 'primary' : 'secondary'}
-              className="border-brand"
-              onClick={() => setFilter(s)}
-            >
-              {s === '' ? 'Todos' : PARTICIPANT_CFG[s].label}
-            </Button>
-          ),
-        )}
-      </div>
+      <PeriodPills
+        label="Estado da inscrição"
+        className="mb-5"
+        idleClassName="text-black"
+        options={FILTER_OPTIONS}
+        value={filter}
+        onChange={setFilter}
+      />
 
-      <div className="grid grid-cols-3 gap-4">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
         {filtered.map((entry) => {
           const training = entry.session?.training;
           if (!training) return null;
@@ -86,7 +87,11 @@ export function MyTrainingsView({ onSelect }: MyTrainingsViewProps) {
               }
               mine={{
                 badge: (
-                  <StatusBadge value={entry.status} map={PARTICIPANT_CFG} />
+                  <EventBadge
+                    color={PARTICIPANT_COLOR[entry.status] ?? '#64748B'}
+                  >
+                    {PARTICIPANT_CFG[entry.status]?.label ?? entry.status}
+                  </EventBadge>
                 ),
                 sessionDate: entry.session?.sessionDate ?? null,
                 finalScore: entry.finalScore,
@@ -95,7 +100,7 @@ export function MyTrainingsView({ onSelect }: MyTrainingsViewProps) {
           );
         })}
         {filtered.length === 0 && (
-          <div className="col-span-3">
+          <div className="col-span-full">
             <EmptyState
               title="Sem treinamentos neste estado"
               description="Não há inscrições que correspondam ao filtro seleccionado."

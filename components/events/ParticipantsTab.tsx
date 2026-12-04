@@ -22,7 +22,7 @@ import {
   MapPin,
   MoreVertical,
   Plus,
-  Users as UsersIcon,
+  Users,
 } from 'lucide-react';
 import { useApiMutation, useApiQuery } from '@/hooks/useApiQuery';
 import { useDebounce } from '@/hooks/useDebounce';
@@ -70,6 +70,18 @@ interface Paginated<T> {
   data: T[];
   meta: { total: number; page: number; limit: number; totalPages: number };
 }
+
+// Banners de estado desta aba: fundo na cor do estado, letra branca.
+const PARTICIPANT_STATUS_SOLID: typeof PARTICIPANT_STATUS = {
+  PENDING: { label: 'Pendente', cls: 'bg-warning text-white' },
+  CONFIRMED: { label: 'Confirmado ✓', cls: 'bg-success text-white' },
+  WAITLIST: { label: 'Lista de espera', cls: 'bg-info text-white' },
+  PRESENT: { label: 'Presente', cls: 'bg-success text-white' },
+  ABSENT: { label: 'Ausente', cls: 'bg-danger text-white' },
+  CANCELLED: { label: 'Cancelado', cls: 'bg-ink-faint text-white' },
+  NO_SHOW: { label: 'Não apareceu', cls: 'bg-danger text-white' },
+  REJECTED: { label: 'Rejeitado', cls: 'bg-danger text-white' },
+};
 
 const STATUS_ITEMS = [
   { value: 'ALL', label: 'Todos os estados' },
@@ -195,7 +207,6 @@ export function ParticipantsTab() {
           className="max-w-lg"
         />
         <EmptyState
-          icon={UsersIcon}
           title="Escolhe um evento"
           description="Selecciona um evento acima para gerir as suas inscrições."
         />
@@ -313,11 +324,6 @@ export function ParticipantsTab() {
                 <div className="min-w-0 flex-1">
                   <div className="truncate font-body text-sm font-semibold text-brand">
                     {p.user.fullName}
-                    {p.user.employeeNumber && (
-                      <span className="ml-1.5 font-mono text-xs text-brand-muted">
-                        #{p.user.employeeNumber}
-                      </span>
-                    )}
                   </div>
                   <div className="truncate font-body text-xs text-brand-muted">
                     {p.user.position?.name ?? '—'}
@@ -340,12 +346,12 @@ export function ParticipantsTab() {
                 </div>
                 <div className="hidden shrink-0 gap-1 xl:flex">
                   {p.hasCertificate && (
-                    <span className="rounded bg-success-subtle px-1.5 py-0.5 font-body text-micro text-success-ink">
+                    <span className="rounded bg-success px-1.5 py-0.5 font-body text-micro text-white">
                       Certificado
                     </span>
                   )}
                   {p.hasEvaluation && (
-                    <span className="rounded bg-info-subtle px-1.5 py-0.5 font-body text-micro text-info-ink">
+                    <span className="rounded bg-info px-1.5 py-0.5 font-body text-micro text-white">
                       Avaliado
                     </span>
                   )}
@@ -363,8 +369,9 @@ export function ParticipantsTab() {
                 )}
                 <StatusBadge
                   value={p.status}
-                  map={PARTICIPANT_STATUS}
-                  variant="dot"
+                  map={PARTICIPANT_STATUS_SOLID}
+                  variant="pill"
+                  className="px-2.5 font-semibold"
                 />
 
                 {(canApprove || canReject || canCancel) && (
@@ -489,6 +496,45 @@ function AddParticipantsModal({
       return next;
     });
 
+  // Clicar num departamento junta todos os seus colaboradores activos à
+  // selecção (sem pesquisa, o diretório devolve o departamento inteiro).
+  const [loadingDept, setLoadingDept] = useState<string | null>(null);
+  const addDepartment = async (dept: { value: string; label: string }) => {
+    setLoadingDept(dept.value);
+    try {
+      const members = await apiClient.get<
+        Array<{ id: number; fullName: string; avatarUrl?: string | null }>
+      >('/users/directory', { params: { departmentId: dept.value } });
+      const valid = (members ?? []).filter((u) => u != null && u.id != null);
+      if (valid.length === 0) {
+        notify({
+          title: `${dept.label} não tem colaboradores activos`,
+          intent: 'danger',
+        });
+        return;
+      }
+      const added = valid.filter((u) => !selected.has(u.id)).length;
+      setSelected((prev) => {
+        const next = new Map(prev);
+        for (const u of valid)
+          next.set(u.id, {
+            id: u.id,
+            fullName: u.fullName,
+            avatarUrl: u.avatarUrl ?? null,
+          });
+        return next;
+      });
+      notify({
+        title: `${added} colaborador${added === 1 ? '' : 'es'} de ${dept.label} adicionado${added === 1 ? '' : 's'}`,
+        intent: 'success',
+      });
+    } catch (e) {
+      notify({ title: (e as Error).message, intent: 'danger' });
+    } finally {
+      setLoadingDept(null);
+    }
+  };
+
   const addMutation = useApiMutation<AddParticipantsResult, void>(
     () =>
       apiClient.post<AddParticipantsResult>(`/events/${eventId}/participants`, {
@@ -507,44 +553,69 @@ function AddParticipantsModal({
     <Modal open onOpenChange={(open) => !open && onClose()}>
       <ModalContent
         title="Adicionar/importar participantes"
-        description="Selecciona um ou mais colaboradores para inscrever directamente no evento (sem passar por aprovação)."
+        description="Selecciona colaboradores, ou clica num departamento para juntar todos os seus colaboradores, e inscreve-os directamente no evento (sem passar por aprovação)."
         className="max-h-[90vh] max-w-2xl overflow-y-auto"
       >
         {result ? (
-          <div className="mt-5 space-y-3">
-            <div className="rounded-card border border-border bg-surface-sunken p-4 text-sm">
-              <p className="font-medium text-success-ink">
+          <div className="mt-5 flex items-stretch gap-5 rounded-[24px] bg-gradient-to-r from-[#0B1B3B] to-[#14295A] px-6 py-5 text-white shadow-[0_8px_24px_rgba(21,47,89,0.25)]">
+            <div className="hidden items-center border-r border-white/20 pr-5 sm:flex">
+              <Users size={36} strokeWidth={1.75} aria-hidden />
+            </div>
+            <div className="min-w-0 flex-1">
+              <h3 className="font-body text-base font-bold">
                 {result.success} inscrito{result.success === 1 ? '' : 's'}
-              </p>
-              <p className="text-ink-muted">
+              </h3>
+              <p className="mt-1 font-body text-sm text-white/80">
                 {result.skipped} já inscrito{result.skipped === 1 ? '' : 's'} ·{' '}
                 {result.errors} erro
                 {result.errors === 1 ? '' : 's'} · {result.total} no total
               </p>
-            </div>
-            {result.details.errors.length > 0 && (
-              <div className="max-h-40 overflow-y-auto rounded-card border border-danger-subtle bg-danger-subtle p-3 text-xs text-danger-ink">
-                {result.details.errors.map((err) => (
-                  <div key={err.userId}>
-                    ID {err.userId}: {err.error}
-                  </div>
-                ))}
+              {result.details.errors.length > 0 && (
+                <div className="mt-3 max-h-40 space-y-1 overflow-y-auto rounded-[14px] bg-white/10 p-3 text-xs text-white">
+                  {result.details.errors.map((err) => (
+                    <div key={err.userId}>
+                      ID {err.userId}: {err.error}
+                    </div>
+                  ))}
+                </div>
+              )}
+              <div className="mt-4 flex justify-end">
+                <button
+                  type="button"
+                  onClick={() => {
+                    onDone();
+                    onClose();
+                  }}
+                  className="inline-flex min-h-[44px] items-center rounded-full bg-danger px-6 font-body text-sm font-bold text-white shadow-md transition hover:brightness-110"
+                >
+                  Fechar
+                </button>
               </div>
-            )}
-            <div className="flex justify-end border-t border-border pt-4">
-              <Button
-                onClick={() => {
-                  onDone();
-                  onClose();
-                }}
-              >
-                Fechar
-              </Button>
             </div>
           </div>
         ) : (
           <>
             <div className="mt-5 space-y-4">
+              {departmentOptions.length > 0 && (
+                <div>
+                  <div className="mb-2 text-sm font-medium text-ink">
+                    Adicionar por departamento
+                  </div>
+                  <div className="flex max-h-28 flex-wrap gap-2 overflow-y-auto">
+                    {departmentOptions.map((d) => (
+                      <button
+                        key={d.value}
+                        type="button"
+                        disabled={loadingDept !== null}
+                        onClick={() => addDepartment(d)}
+                        className="rounded-full border border-brand-line bg-surface px-3 py-1 text-xs font-medium text-brand hover:bg-surface-sunken disabled:opacity-60"
+                      >
+                        {loadingDept === d.value ? '…' : d.label}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                 <Select
                   items={[

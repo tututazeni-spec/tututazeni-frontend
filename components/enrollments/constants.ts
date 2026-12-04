@@ -37,14 +37,14 @@ export const STATUS_CFG: StatusBadgeMap<EnrollmentStatus> = {
 /** Tom da pílula de estado do cartão de inscrição (igual para todos os roles). */
 export const STATUS_TONE: Record<
   string,
-  'success' | 'danger' | 'warning' | 'info' | 'neutral'
+  'success' | 'danger' | 'orange' | 'warning' | 'info' | 'neutral'
 > = {
-  NOT_STARTED: 'warning',
+  NOT_STARTED: 'danger',
   IN_PROGRESS: 'info',
   COMPLETED: 'success',
-  OVERDUE: 'danger',
+  OVERDUE: 'orange',
   CANCELLED: 'neutral',
-  EXPIRED: 'neutral',
+  EXPIRED: 'warning',
 };
 
 /** Mapa de cor do card do learner por estado — só os estados com borda própria. */

@@ -9,8 +9,7 @@
 'use client';
 
 import { CalendarClock, Clock, Users } from 'lucide-react';
-import { Avatar } from '@/components/ui/Avatar';
-import { RowCard } from './RowCard';
+import { TrainerCard } from '../TrainerCard';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { fmtHours } from '../utils';
 import type { Training } from '../types';
@@ -36,12 +35,15 @@ export function FormadoresTab({ training }: FormadoresTabProps) {
     ? {
         name: training.instructor.fullName,
         avatarUrl: training.instructor.avatarUrl,
-        sub: 'Interno',
+        sub: training.instructor.position?.name ?? 'Interno',
       }
     : training.externalInstructor
       ? {
           name: training.externalInstructor.name,
-          avatarUrl: null,
+          avatarUrl:
+            training.externalInstructor.photoUrl ??
+            training.externalInstructor.user?.avatarUrl ??
+            null,
           sub: training.externalInstructor.entity ?? 'Externo',
         }
       : null;
@@ -53,25 +55,13 @@ export function FormadoresTab({ training }: FormadoresTabProps) {
           Formador principal
         </h3>
         {principal ? (
-          <RowCard
-            leading={
-              <Avatar
-                name={principal.name}
-                url={principal.avatarUrl ?? undefined}
-                size="lg"
-                className="!h-14 !w-14 shrink-0"
-              />
-            }
-            title={principal.name}
-            badges={
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-[#0F1F3D] px-3 py-1 text-sm font-semibold text-white">
-                <span className="h-2 w-2 rounded-full bg-white" />
-                {principal.sub}
-              </span>
-            }
-            meta={[
-              { icon: CalendarClock, value: sessionsCount, label: 'sessões' },
-              { icon: Clock, value: fmtHours(hours), label: 'horas' },
+          <TrainerCard
+            name={principal.name}
+            photoUrl={principal.avatarUrl}
+            subtitle={principal.sub}
+            info={[
+              { icon: CalendarClock, text: `${sessionsCount} sessões` },
+              { icon: Clock, text: `${fmtHours(hours)} horas` },
             ]}
           />
         ) : (
@@ -89,30 +79,17 @@ export function FormadoresTab({ training }: FormadoresTabProps) {
         </h3>
         {(training.coInstructors ?? []).length === 0 ? (
           <EmptyState
-            icon={Users}
             title="Sem formadores adicionais"
             description="Formadores de apoio associados a esta formação aparecem aqui."
           />
         ) : (
-          <div className="space-y-3">
+          <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
             {(training.coInstructors ?? []).map((c) => (
-              <RowCard
+              <TrainerCard
                 key={c.id}
-                leading={
-                  <Avatar
-                    name={c.user.fullName}
-                    url={c.user.avatarUrl ?? undefined}
-                    size="lg"
-                    className="!h-14 !w-14 shrink-0"
-                  />
-                }
-                title={c.user.fullName}
-                badges={
-                  <span className="inline-flex items-center gap-1.5 rounded-full bg-[#E3E9F5] px-3 py-1 text-sm font-semibold text-[#0F1F3D]">
-                    <span className="h-2 w-2 rounded-full bg-[#7A869E]" />
-                    Apoio
-                  </span>
-                }
+                name={c.user.fullName}
+                photoUrl={c.user.avatarUrl}
+                badge="Apoio"
               />
             ))}
           </div>

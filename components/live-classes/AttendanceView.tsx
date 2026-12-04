@@ -22,7 +22,6 @@ import { Button } from '@/components/ui/Button';
 import { ExportMenu } from '@/components/ui/ExportMenu';
 import { exportLiveParticipants } from './exportParticipants';
 import type { ExportFormat } from '@/lib/tableExport';
-import { NavyBadge, type NavyTone } from '@/components/courses/NavyCard';
 import { ROW_BTN_OUTLINE, ROW_BTN_PRIMARY, RowCard } from './RowCard';
 import { Combobox } from '@/components/ui/Combobox';
 import { EmptyState } from '@/components/ui/EmptyState';
@@ -38,14 +37,6 @@ import type {
   LiveParticipant,
   PaginatedMeta,
 } from './types';
-
-const ATTENDANCE_TONE: Record<string, NavyTone> = {
-  PRESENTE: 'success',
-  AUSENTE: 'danger',
-  ATRASADO: 'warning',
-  PARCIAL: 'warning',
-  JUSTIFICADO: 'info',
-};
 
 const STATUS_ITEMS = [
   { value: 'ALL', label: 'Todos os estados' },
@@ -252,12 +243,11 @@ export function AttendanceView({ canManage }: { canManage: boolean }) {
                       : undefined
                 }
                 badge={
-                  <NavyBadge
-                    tone={ATTENDANCE_TONE[p.computedStatus] ?? 'neutral'}
-                  >
+                  // Tipo de presença sem realce: texto simples
+                  <span className="text-xs text-[#0F1F3D]/70">
                     {LIVE_ATTENDANCE_STATUS_CFG[p.computedStatus]?.label ??
                       p.computedStatus}
-                  </NavyBadge>
+                  </span>
                 }
                 infos={[
                   {

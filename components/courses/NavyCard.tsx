@@ -98,23 +98,36 @@ function Info({
   flush,
   compact,
   large,
-}: NavyInfo & { flush?: boolean; compact?: boolean; large?: boolean }) {
+  slim,
+}: NavyInfo & {
+  flush?: boolean;
+  compact?: boolean;
+  large?: boolean;
+  slim?: boolean;
+}) {
   return (
     <div
-      className={`flex min-w-0 items-center text-left ${large ? 'gap-3 px-1 @2xl:gap-1.5 @2xl:px-0.5' : `px-2 ${compact ? 'gap-2' : 'gap-3'} ${flush ? 'pl-0 sm:pl-0 sm:pr-4' : 'sm:px-4'}`}`}
+      className={`flex min-w-0 items-center text-left ${large ? (slim ? 'gap-2 px-1 @2xl:gap-1 @2xl:px-0.5' : 'gap-3 px-1 @2xl:gap-1.5 @2xl:px-0.5') : `px-2 ${compact ? 'gap-2' : 'gap-3'} ${flush ? 'pl-0 sm:pl-0 sm:pr-4' : 'sm:px-4'}`}`}
     >
       <span
-        className={`flex shrink-0 items-center justify-center rounded-full bg-white/90 text-brand ${compact ? 'h-7 w-7' : large ? 'h-10 w-10 @2xl:h-8 @2xl:w-8' : 'h-9 w-9'}`}
+        className={`flex shrink-0 items-center justify-center rounded-full bg-white/90 text-brand ${compact ? 'h-7 w-7' : large ? (slim ? 'h-8 w-8 @2xl:h-6 @2xl:w-6' : 'h-10 w-10 @2xl:h-8 @2xl:w-8') : 'h-9 w-9'}`}
       >
-        <Icon size={compact ? 14 : large ? 16 : 18} strokeWidth={1.75} />
+        <Icon
+          size={compact ? 14 : large ? (slim ? 13 : 16) : 18}
+          strokeWidth={1.75}
+        />
       </span>
       <div className={`min-w-0 ${large ? '@2xl:max-w-[7rem]' : ''}`}>
         <div
-          className={`font-semibold leading-tight ${large ? 'text-base font-bold @2xl:text-sm' : 'text-sm'} ${danger ? 'text-red-300' : 'text-white'}`}
+          className={`font-semibold leading-tight ${large ? (slim ? 'text-sm font-bold @2xl:text-xs' : 'text-base font-bold @2xl:text-sm') : 'text-sm'} ${danger ? 'text-red-300' : 'text-white'}`}
         >
           {large ? keepTimesTogether(value) : value}
         </div>
-        <div className="text-xs leading-tight text-white/70">{label}</div>
+        <div
+          className={`leading-tight text-white/70 ${slim ? 'text-[11px]' : 'text-xs'}`}
+        >
+          {label}
+        </div>
       </div>
     </div>
   );
@@ -195,6 +208,8 @@ interface NavyCardProps {
   variant?: 'default' | 'photo';
   /** Cores da variante `photo` (por omissão, o azul padrão). */
   accent?: PhotoAccent;
+  /** Variante `photo` a ~75% da altura e dos componentes. */
+  slim?: boolean;
   infos: NavyInfo[];
   /** Encosta o ícone da 1.ª informação à esquerda do painel de vidro. */
   flushFirstInfo?: boolean;
@@ -223,6 +238,7 @@ export function NavyCard({
   imagePosition,
   variant = 'default',
   accent = PHOTO_ACCENT_DEFAULT,
+  slim,
   infos,
   flushFirstInfo,
   compact,
@@ -237,7 +253,7 @@ export function NavyCard({
   return (
     <div
       onClick={onClick}
-      className={`relative overflow-hidden rounded-panel text-white ${compact ? 'p-2' : photo ? '@container flex min-h-[300px] flex-col p-5 sm:p-6' : 'p-5'} shadow-[0_8px_24px_rgba(15,31,61,0.25)] ${onClick ? 'cursor-pointer' : ''}`}
+      className={`relative overflow-hidden rounded-panel text-white ${compact ? 'p-2' : photo ? `@container flex flex-col ${slim ? 'min-h-[225px] p-4 sm:p-4' : 'min-h-[300px] p-5 sm:p-6'}` : 'p-5'} shadow-[0_8px_24px_rgba(15,31,61,0.25)] ${onClick ? 'cursor-pointer' : ''}`}
       style={{
         background: photo
           ? `linear-gradient(115deg, ${accent.light} 0%, ${accent.base} 42%, ${accent.deep} 100%)`
@@ -353,13 +369,13 @@ export function NavyCard({
                 ) : (
                   kicker && (
                     <span
-                      className={`flex shrink-0 items-center justify-center rounded-full ${photo ? 'h-12 w-12' : `bg-white/15 ${compact ? 'h-7 w-7' : 'h-9 w-9'}`}`}
+                      className={`flex shrink-0 items-center justify-center rounded-full ${photo ? (slim ? 'h-9 w-9' : 'h-12 w-12') : `bg-white/15 ${compact ? 'h-7 w-7' : 'h-9 w-9'}`}`}
                       style={
                         photo ? { backgroundColor: accent.circle } : undefined
                       }
                     >
                       <KickerIcon
-                        size={compact ? 16 : photo ? 24 : 20}
+                        size={compact ? 16 : photo ? (slim ? 18 : 24) : 20}
                         strokeWidth={1.75}
                       />
                     </span>
@@ -367,7 +383,7 @@ export function NavyCard({
                 )}
                 {(avatar || kicker) && (
                   <span
-                    className={`truncate font-medium ${photo ? 'text-base font-semibold' : 'text-sm'}`}
+                    className={`truncate font-medium ${photo ? (slim ? 'text-sm font-semibold' : 'text-base font-semibold') : 'text-sm'}`}
                   >
                     {avatar?.name ?? kicker}
                   </span>
@@ -385,14 +401,14 @@ export function NavyCard({
           )}
 
           <h3
-            className={`break-words font-body font-extrabold uppercase leading-tight tracking-wide ${compact ? 'mt-1.5 text-lg' : photo ? 'mt-auto max-w-[68%] pt-5 text-[1.15rem] tracking-normal' : 'mt-4 text-2xl'}`}
+            className={`break-words font-body font-extrabold uppercase leading-tight tracking-wide ${compact ? 'mt-1.5 text-lg' : photo ? `mt-auto max-w-[68%] tracking-normal ${slim ? 'pt-3 text-[0.9rem]' : 'pt-5 text-[1.15rem]'}` : 'mt-4 text-2xl'}`}
           >
             {title}
             {titleBelow && <span className="mt-1 block">{titleBelow}</span>}
           </h3>
           {subtitle && !compact && (
             <div
-              className={`mt-1 flex items-center gap-1.5 text-white/80 ${photo ? 'text-lg' : 'text-sm'}`}
+              className={`mt-1 flex items-center gap-1.5 text-white/80 ${photo ? (slim ? 'text-sm' : 'text-lg') : 'text-sm'}`}
             >
               {SubIcon && (
                 <SubIcon size={14} strokeWidth={1.75} className="shrink-0" />
@@ -413,7 +429,7 @@ export function NavyCard({
             <div
               className={
                 photo
-                  ? 'mt-5 grid grid-cols-2 gap-y-3 rounded-[1.5rem] px-3 py-3.5 @2xl:grid-cols-4 shadow-[inset_0_0_0_1px_rgba(255,255,255,0.08)] backdrop-blur-md'
+                  ? `${slim ? 'mt-3 gap-y-2 rounded-[1.1rem] px-2.5 py-2.5' : 'mt-5 gap-y-3 rounded-[1.5rem] px-3 py-3.5'} grid grid-cols-2 @2xl:grid-cols-4 shadow-[inset_0_0_0_1px_rgba(255,255,255,0.08)] backdrop-blur-md`
                   : `grid grid-cols-2 gap-y-2 rounded-card bg-white/10 px-3 backdrop-blur-sm lg:gap-y-0 ${compact ? 'mt-2 py-1.5' : 'mt-4 gap-y-3 py-3'} ${COLS[Math.min(infos.length, 4)]}`
               }
               style={
@@ -446,6 +462,7 @@ export function NavyCard({
                         flush={flushFirstInfo && i === 0}
                         compact={compact}
                         large={photo}
+                        slim={slim}
                       />
                     </button>
                   ) : (
@@ -454,6 +471,7 @@ export function NavyCard({
                       flush={flushFirstInfo && i === 0}
                       compact={compact}
                       large={photo}
+                      slim={slim}
                     />
                   )}
                 </div>

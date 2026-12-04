@@ -147,6 +147,7 @@ export function CreateCourseModal({
       startDate: '',
       endDate: '',
       thumbnailUrl: '',
+      thumbnailOriginalUrl: '',
       tags: '',
       targetAudience: '',
       unit: NO_SELECTION,
@@ -293,6 +294,8 @@ export function CreateCourseModal({
       if (audiences.length) payload.targetAudience = audiences;
 
       if (form.thumbnailUrl) payload.thumbnailUrl = form.thumbnailUrl;
+      if (form.thumbnailUrl && form.thumbnailOriginalUrl)
+        payload.thumbnailOriginalUrl = form.thumbnailOriginalUrl;
       return apiClient.post('/courses', payload);
     },
     {
@@ -461,8 +464,20 @@ export function CreateCourseModal({
 
               <FormField label="Imagem do curso" htmlFor="cc-thumbnail">
                 <CourseImageField
+                  adjustable
+                  preview={{
+                    title: form.title,
+                    shortDescription: form.shortDescription,
+                    category:
+                      form.category === NO_SELECTION ? null : form.category,
+                    workloadHours: Number(form.workloadHours) || null,
+                  }}
                   value={form.thumbnailUrl || null}
                   onChange={(v) => setField('thumbnailUrl', v ?? '')}
+                  originalValue={form.thumbnailOriginalUrl || null}
+                  onOriginalChange={(v) =>
+                    setField('thumbnailOriginalUrl', v ?? '')
+                  }
                 />
               </FormField>
             </div>

@@ -27,7 +27,6 @@ import { ADMIN_ROLES } from '@/lib/roles';
 import { LEVEL_CFG } from './constants';
 import type { PosLevel } from './types';
 import { Button } from '@/components/ui/Button';
-import { Card } from '@/components/ui/Card';
 import { SearchInput } from '@/components/ui/SearchInput';
 import { Select } from '@/components/ui/Select';
 import { NavyStatCard } from '@/components/ui/NavyStatCard';
@@ -45,6 +44,7 @@ import { DepartmentExportMenu, fetchAllRows } from './DepartmentExportMenu';
 
 import { PositionDetailModal } from './PositionDetailModal';
 import { PositionFormModal } from './PositionFormModal';
+import { BreakdownCard } from './BreakdownCard';
 import { EmptyState } from '@/components/ui/EmptyState';
 
 function flattenTree(
@@ -55,36 +55,6 @@ function flattenTree(
     { value: String(n.id), label: `${'— '.repeat(depth)}${n.name}` },
     ...flattenTree(n.children ?? [], depth + 1),
   ]);
-}
-
-function BreakdownCard({
-  title,
-  buckets,
-}: {
-  title: string;
-  buckets: Array<{ label: string; count: number }>;
-}) {
-  const top = [...buckets].sort((a, b) => b.count - a.count).slice(0, 6);
-  return (
-    <Card className="overflow-hidden p-0">
-      <div className="bg-brand-dark px-4 py-2 text-xs font-medium uppercase tracking-wide text-white">
-        {title}
-      </div>
-      <div className="p-4">
-        {top.length === 0 ? (
-          <EmptyState variant="inline" title="Sem dados" />
-        ) : (
-          <div className="flex flex-wrap gap-x-4 gap-y-1">
-            {top.map((b) => (
-              <span key={b.label} className="text-xs text-ink">
-                {b.label} <strong>{b.count}</strong>
-              </span>
-            ))}
-          </div>
-        )}
-      </div>
-    </Card>
-  );
 }
 
 export function PositionsView() {
@@ -339,31 +309,31 @@ export function PositionsView() {
                   onClick={() => setDetailId(pos.id)}
                 >
                   <TableCell>
-                    <span className="text-sm font-medium text-ink">
+                    <span className="text-sm font-medium text-black">
                       {pos.name}
                     </span>
                   </TableCell>
-                  <TableCell className="text-sm text-ink-muted">
+                  <TableCell className="text-sm text-black">
                     {pos.jobFunction ?? '—'}
                   </TableCell>
-                  <TableCell className="text-sm text-ink-muted">
+                  <TableCell className="text-sm text-black">
                     {pos.department?.name ?? '—'}
                   </TableCell>
-                  <TableCell className="text-sm text-ink-muted">
+                  <TableCell className="text-sm text-black">
                     {pos.level
                       ? (LEVEL_CFG[pos.level as PosLevel]?.label ?? pos.level)
                       : '—'}
                   </TableCell>
-                  <TableCell className="text-sm text-ink-muted">
+                  <TableCell className="text-sm text-black">
                     {pos.reportsTo?.name ?? '—'}
                   </TableCell>
-                  <TableCell className="text-sm text-ink-muted">
+                  <TableCell className="text-sm text-black">
                     {pos.headcountPlanned}
                   </TableCell>
-                  <TableCell className="text-sm text-ink-muted">
+                  <TableCell className="text-sm text-black">
                     {pos.headcountOccupied}
                   </TableCell>
-                  <TableCell className="text-sm text-ink-muted">
+                  <TableCell className="text-sm text-black">
                     {pos.vacancies}
                   </TableCell>
                   <TableCell>

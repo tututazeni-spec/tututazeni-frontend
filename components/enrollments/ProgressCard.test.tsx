@@ -22,12 +22,13 @@ describe('ProgressCard', () => {
     expect(screen.getByRole('progressbar')).toBeInTheDocument();
   });
 
-  test('sem avatar — o painel mostra a taxa de conclusão', () => {
+  test('sem avatar — mostra a taxa de conclusão na barra e não mostra foto', () => {
     render(<ProgressCard {...base} />);
-    expect(screen.getAllByText('40%')).toHaveLength(2);
+    expect(screen.getByText('40%')).toBeInTheDocument();
+    expect(screen.queryByRole('img')).not.toBeInTheDocument();
   });
 
-  test('com avatar — o painel mostra a foto do membro', () => {
+  test('com avatar — mostra a foto do membro', () => {
     render(
       <ProgressCard
         {...base}

@@ -32,9 +32,6 @@ export function ProgressoView({ role }: ProgressoViewProps) {
       )}
       {showDepartment && (
         <section>
-          <h2 className="mb-3 text-sm font-semibold text-ink">
-            Progresso por departamento/unidade
-          </h2>
           <DepartmentProgressView />
         </section>
       )}

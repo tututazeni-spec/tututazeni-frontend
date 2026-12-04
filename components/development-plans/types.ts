@@ -152,6 +152,8 @@ export interface Action {
   completedAt: string | null;
   mandatory: boolean;
   workloadHours: number | null;
+  goalId?: number | null;
+  goal?: { id: number; title: string } | null;
   evidence?: Evidence[];
 }
 
@@ -173,16 +175,22 @@ export interface Goal {
   weight: number;
   dueDate: string | null;
   completedAt: string | null;
+  actions?: { id: number; title: string; status: ActionStatus; progress: number }[];
+  careerGoal?: { id: number; title: string; progress: number } | null;
 }
 
 export interface Checkpoint {
   id: number;
+  goalId?: number | null;
+  goal?: { id: number; title: string } | null;
   title: string;
+  description?: string | null;
   type: string;
   status: string;
   scheduledAt: string;
   completedAt: string | null;
   selfScore: number | null;
+  notes?: string | null;
 }
 
 export interface MyStats {

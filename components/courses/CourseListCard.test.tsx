@@ -67,7 +67,7 @@ describe('CourseListCard', () => {
     expect(screen.getByRole('progressbar')).toBeInTheDocument();
     expect(screen.getByText('40%')).toBeInTheDocument();
     expect(screen.getByRole('progressbar').firstElementChild).toHaveStyle({
-      backgroundColor: '#0E8794',
+      width: '40%',
     });
     expect(screen.getByText('Obrigatório')).toBeInTheDocument();
     expect(screen.getByText('Em progresso')).toBeInTheDocument();
@@ -104,7 +104,8 @@ describe('CourseListCard', () => {
     expect(screen.getByText('Rascunho')).toBeInTheDocument();
     expect(screen.getByText('Sem instrutor')).toBeInTheDocument();
     expect(screen.getByText('Compliance')).toBeInTheDocument();
-    expect(screen.getByText('Formandos: 3')).toBeInTheDocument();
+    expect(screen.getByText('Formandos')).toBeInTheDocument();
+    expect(screen.getByText('3')).toBeInTheDocument();
     expect(screen.getByText('Progresso médio')).toBeInTheDocument();
     // clicar no menu não abre o curso; clicar no título abre
     fireEvent.click(screen.getByRole('button', { name: 'Menu' }));

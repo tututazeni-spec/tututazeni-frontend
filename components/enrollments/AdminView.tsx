@@ -36,13 +36,17 @@ import {
 } from '@/components/ui/DropdownMenu';
 import { Card } from '@/components/ui/Card';
 import { Input } from '@/components/ui/Input';
-import { AdminEnrollmentCard } from './AdminEnrollmentCard';
+import {
+  AdminEnrollmentCard,
+  ADMIN_ENROLLMENT_BTN_GHOST,
+  ADMIN_ENROLLMENT_BTN_PRIMARY,
+} from './AdminEnrollmentCard';
 import { Select } from '@/components/ui/Select';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { useConfirm } from '@/providers/ConfirmProvider';
 import { useToast } from '@/providers/ToastProvider';
-import { ORIGIN_LABELS, STATUS_CFG, STATUS_TONE } from './constants';
+import { STATUS_CFG, STATUS_TONE } from './constants';
 import { useCourseOptions, useDepartmentOptions } from './enrollData';
 import { deadlineCountdown } from './utils';
 import { RunsModal } from './RunsModal';
@@ -382,10 +386,7 @@ export function AdminView({ initialCourseId }: AdminViewProps) {
                   label: STATUS_CFG[e.status]?.label ?? e.status,
                   tone: STATUS_TONE[e.status] ?? 'neutral',
                 }}
-                tags={[
-                  ...(e.mandatory ? ['Obrigatório'] : []),
-                  ...(ORIGIN_LABELS[e.origin] ? [ORIGIN_LABELS[e.origin]] : []),
-                ]}
+                tags={e.mandatory ? ['Obrigatório'] : []}
                 infos={[
                   {
                     icon: Mail,
@@ -422,6 +423,7 @@ export function AdminView({ initialCourseId }: AdminViewProps) {
                       type="button"
                       intent="primary"
                       size="sm"
+                      className={ADMIN_ENROLLMENT_BTN_PRIMARY}
                       disabled={rowBusy(e.id)}
                       onClick={() => remind.mutate(e.id)}
                     >
@@ -434,6 +436,7 @@ export function AdminView({ initialCourseId }: AdminViewProps) {
                           type="button"
                           intent="secondary"
                           size="sm"
+                          className={ADMIN_ENROLLMENT_BTN_GHOST}
                           disabled={rowBusy(e.id)}
                         >
                           <MoreHorizontal size={16} strokeWidth={1.75} />

@@ -168,6 +168,16 @@ export const STATUS_CFG: Record<
   ADIADA: { label: 'Adiada', cls: 'bg-warning-subtle text-warning-ink' },
 };
 
+/** Cor do ponto de estado nos cartões — uma cor por estado, igual nas abas Aulas e Sessões. */
+export const STATUS_DOT: Record<LiveClassStatus, string> = {
+  AGENDADA: '#60A5FA',
+  EM_PREPARACAO: '#FBBF24',
+  EM_CURSO: '#F04438',
+  CONCLUIDA: '#34D399',
+  CANCELADA: '#9CA3AF',
+  ADIADA: '#FB923C',
+};
+
 export const MODALITY_CFG: Record<SessionModality, { label: string }> = {
   ONLINE: { label: 'Online' },
   PRESENTIAL: { label: 'Presencial' },

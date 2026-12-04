@@ -30,7 +30,7 @@ import {
   TableHeaderCell,
   TableRow,
 } from '@/components/ui/Table';
-import { ACCOUNT_STATUS_MAP, HR_STATUS_MAP } from './types';
+import { ACCOUNT_STATUS_SOLID_MAP, HR_STATUS_SOLID_MAP } from './types';
 import type { PaginatedUsers } from './types';
 import { Checkbox } from '@/components/ui/Checkbox';
 import { NativeSelect } from '@/components/ui/NativeSelect';
@@ -287,12 +287,12 @@ export function UserListView({ onSelect }: UserListViewProps) {
                 <TableCell>
                   <StatusBadge
                     value={user.accountStatus}
-                    map={ACCOUNT_STATUS_MAP}
+                    map={ACCOUNT_STATUS_SOLID_MAP}
                     variant="dot"
                   />
                 </TableCell>
                 <TableCell>
-                  <StatusBadge value={user.hrStatus} map={HR_STATUS_MAP} />
+                  <StatusBadge value={user.hrStatus} map={HR_STATUS_SOLID_MAP} />
                 </TableCell>
                 <TableCell>
                   <IconButton

@@ -12,9 +12,7 @@
 
 import { useState } from 'react';
 import {
-  BookOpen,
   Building2,
-  CalendarCheck,
   CalendarDays,
   ExternalLink,
   Pencil,
@@ -22,7 +20,6 @@ import {
   Trash2,
   Users,
   Video,
-  Wrench,
 } from 'lucide-react';
 import { useApiMutation, useApiQuery } from '@/hooks/useApiQuery';
 import { apiClient } from '@/lib/apiClient';
@@ -34,7 +31,6 @@ import { useToast } from '@/providers/ToastProvider';
 import { Button } from '@/components/ui/Button';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { Skeleton } from '@/components/ui/Skeleton';
-import { StatusBadge } from '@/components/ui/StatusBadge';
 import { RESOURCE_STATUS_CFG } from '../trainings/constants';
 import { ResourceFormModal } from '../trainings/ResourceFormModal';
 import type { TrainingResourceItem } from '../trainings/types';
@@ -48,6 +44,32 @@ import {
 } from './RowCard';
 import type { PaginatedMeta, VirtualRoom } from './types';
 import { safeHref } from '@/lib/safeHref';
+
+// Selos de estado com a sua cor cheia e letra branca.
+const ROOM_STATUS_BG: Record<string, string> = {
+  AVAILABLE: '#15803D',
+  UNAVAILABLE: '#DC2626',
+  MAINTENANCE: '#D97706',
+};
+const CLASS_STATUS_BG: Record<string, string> = {
+  AGENDADA: '#2563EB',
+  EM_PREPARACAO: '#D97706',
+  EM_CURSO: '#DC2626',
+  CONCLUIDA: '#15803D',
+  CANCELADA: '#6B7A90',
+  ADIADA: '#EA580C',
+};
+
+function SolidBadge({ color, label }: { color: string; label: string }) {
+  return (
+    <span
+      className="rounded px-2 py-0.5 font-body text-xs font-medium text-white"
+      style={{ backgroundColor: color }}
+    >
+      {label}
+    </span>
+  );
+}
 
 type RoomsTab = 'physical' | 'virtual';
 
@@ -156,7 +178,10 @@ export function RoomsView({ canManage }: { canManage: boolean }) {
                 icon={Building2}
                 title={`${r.name}${r.code ? ` · ${r.code}` : ''}`}
                 badge={
-                  <StatusBadge value={r.status} map={RESOURCE_STATUS_CFG} />
+                  <SolidBadge
+                    color={ROOM_STATUS_BG[r.status] ?? '#6B7A90'}
+                    label={RESOURCE_STATUS_CFG[r.status]?.label ?? r.status}
+                  />
                 }
                 infos={[
                   {
@@ -165,13 +190,11 @@ export function RoomsView({ canManage }: { canManage: boolean }) {
                     label: 'Capacidade',
                   },
                   {
-                    icon: Wrench,
                     value:
                       r.equipment.length > 0 ? r.equipment.join(', ') : '—',
                     label: 'Equipamento',
                   },
                   {
-                    icon: CalendarCheck,
                     value: String(r._count?.bookings ?? 0),
                     label: 'Reservas activas',
                   },
@@ -224,15 +247,13 @@ export function RoomsView({ canManage }: { canManage: boolean }) {
                 title={v.topic}
                 subtitle={`${v.platform}${v.meetingId ? ` · ID ${v.meetingId}` : ''}`}
                 badge={
-                  <span
-                    className={`rounded px-2 py-0.5 font-body text-xs font-medium ${STATUS_CFG[v.status]?.cls ?? ''}`}
-                  >
-                    {STATUS_CFG[v.status]?.label ?? v.status}
-                  </span>
+                  <SolidBadge
+                    color={CLASS_STATUS_BG[v.status] ?? '#6B7A90'}
+                    label={STATUS_CFG[v.status]?.label ?? v.status}
+                  />
                 }
                 infos={[
                   {
-                    icon: BookOpen,
                     value: v.course?.title ?? '—',
                     label: 'Curso',
                   },

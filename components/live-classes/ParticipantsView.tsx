@@ -8,16 +8,7 @@
 'use client';
 
 import { useState } from 'react';
-import {
-  BookOpen,
-  CalendarDays,
-  Clock,
-  MapPin,
-  Plus,
-  Star,
-  Trash2,
-  UserCheck,
-} from 'lucide-react';
+import { Clock, MapPin, Plus, Trash2, UserCheck } from 'lucide-react';
 import { keepPreviousData } from '@tanstack/react-query';
 import { useApiMutation, useApiQuery } from '@/hooks/useApiQuery';
 import { apiClient } from '@/lib/apiClient';
@@ -321,21 +312,26 @@ export function ParticipantsView({ canManage }: { canManage: boolean }) {
                     .join(' · ') || undefined
                 }
                 badge={
-                  <NavyBadge
-                    tone={ATTENDANCE_TONE[p.computedStatus] ?? 'neutral'}
-                  >
-                    {LIVE_ATTENDANCE_STATUS_CFG[p.computedStatus]?.label ??
-                      p.computedStatus}
-                  </NavyBadge>
+                  p.computedStatus === 'PARCIAL' ? (
+                    // Presença parcial sem realce: texto simples, como os restantes
+                    <span className="text-xs text-[#0F1F3D]/70">
+                      {LIVE_ATTENDANCE_STATUS_CFG.PARCIAL.label}
+                    </span>
+                  ) : (
+                    <NavyBadge
+                      tone={ATTENDANCE_TONE[p.computedStatus] ?? 'neutral'}
+                    >
+                      {LIVE_ATTENDANCE_STATUS_CFG[p.computedStatus]?.label ??
+                        p.computedStatus}
+                    </NavyBadge>
+                  )
                 }
                 infos={[
                   {
-                    icon: BookOpen,
                     value: p.liveClass.course?.title ?? '—',
                     label: 'Curso',
                   },
                   {
-                    icon: CalendarDays,
                     value: p.session ? `Sessão ${p.session.seq}` : '—',
                     label: 'Sessão',
                   },
@@ -348,7 +344,6 @@ export function ParticipantsView({ canManage }: { canManage: boolean }) {
                     label: 'Duração',
                   },
                   {
-                    icon: Star,
                     value: p.liveClass.postEvaluation
                       ? `${p.liveClass.postEvaluation.averageScore.toFixed(1)}/5`
                       : '—',

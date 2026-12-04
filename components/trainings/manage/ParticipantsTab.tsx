@@ -9,12 +9,9 @@
 
 import { PdfFromCsvButton } from '@/components/ui/PdfFromCsvButton';
 import { useState } from 'react';
-import { RowCard } from './RowCard';
 import {
   Award,
-  Building2,
   CalendarClock,
-  ListChecks,
   CheckCircle2,
   Download,
   Plus,
@@ -33,8 +30,17 @@ import { Combobox } from '@/components/ui/Combobox';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { Modal, ModalContent } from '@/components/ui/Modal';
 import { Select } from '@/components/ui/Select';
-import { StatusBadge } from '@/components/ui/StatusBadge';
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeaderCell,
+  TableRow,
+} from '@/components/ui/Table';
+import { EventBadge } from '@/components/events/EventBadges';
 import { PARTICIPANT_CFG } from '../constants';
+import { PARTICIPANT_COLOR } from '../trainingTones';
 import { fmtDate } from '../utils';
 import type { Participant, Training } from '../types';
 import { Checkbox } from '@/components/ui/Checkbox';
@@ -304,56 +310,76 @@ export function ParticipantsTab({ training }: ParticipantsTabProps) {
           description="Ainda ninguém se inscreveu nesta sessão."
         />
       ) : (
-        <div className="space-y-1.5">
-          {participants
-            .filter((p) => p.status !== 'PENDING_APPROVAL')
-            .map((p) => (
-              <RowCard
-                key={p.id}
-                compact
-                leading={
-                  <Avatar
-                    name={p.user.fullName}
-                    url={p.user.avatarUrl ?? undefined}
-                    size="sm"
-                    className="shrink-0"
-                  />
-                }
-                title={p.user.fullName}
-                badges={<StatusBadge value={p.status} map={PARTICIPANT_CFG} />}
-                meta={[
-                  {
-                    icon: Building2,
-                    value: p.user.department?.name ?? '—',
-                    label: 'Departamento',
-                  },
-                  ...(p.finalScore != null
-                    ? [{ icon: Award, value: p.finalScore, label: 'Nota' }]
-                    : []),
-                ]}
-                actions={
-                  <>
-                    {training.issueCertificate && (
+        <Table>
+          <TableHead>
+            <tr>
+              {training.issueCertificate && (
+                <TableHeaderCell className="w-10" aria-label="Seleccionar" />
+              )}
+              <TableHeaderCell>Participante</TableHeaderCell>
+              <TableHeaderCell>Departamento</TableHeaderCell>
+              <TableHeaderCell>Estado</TableHeaderCell>
+              <TableHeaderCell>Nota</TableHeaderCell>
+              <TableHeaderCell>Certificado</TableHeaderCell>
+              <TableHeaderCell>Alterar estado</TableHeaderCell>
+              {otherSessions.length > 0 && (
+                <TableHeaderCell className="text-right">Acções</TableHeaderCell>
+              )}
+            </tr>
+          </TableHead>
+          <TableBody>
+            {participants
+              .filter((p) => p.status !== 'PENDING_APPROVAL')
+              .map((p) => (
+                <TableRow key={p.id} className="hover:bg-transparent">
+                  {training.issueCertificate && (
+                    <TableCell>
                       <Checkbox
                         aria-label={`Seleccionar ${p.user.fullName}`}
                         disabled={!completable.some((c) => c.id === p.id)}
                         checked={selected.includes(p.id)}
                         onChange={() => toggleSelected(p.id)}
                       />
-                    )}
-                    {p.certificate &&
-                      (p.certificate.status === 'ACTIVE' ||
-                        p.certificate.status === 'EXPIRED') && (
-                        <CertificateButton certificateId={p.certificate.id} />
-                      )}
-                    {p.certificate?.status === 'PENDING_APPROVAL' && (
-                      <span className="font-body text-xs text-warning-ink">
-                        Certificado a aguardar aprovação
+                    </TableCell>
+                  )}
+                  <TableCell>
+                    <div className="flex items-center gap-3">
+                      <Avatar
+                        name={p.user.fullName}
+                        url={p.user.avatarUrl ?? undefined}
+                        size="sm"
+                        className="shrink-0"
+                      />
+                      <span className="font-semibold text-ink">
+                        {p.user.fullName}
                       </span>
+                    </div>
+                  </TableCell>
+                  <TableCell>{p.user.department?.name ?? '—'}</TableCell>
+                  <TableCell>
+                    <EventBadge
+                      color={PARTICIPANT_COLOR[p.status] ?? '#64748B'}
+                    >
+                      {PARTICIPANT_CFG[p.status]?.label ?? p.status}
+                    </EventBadge>
+                  </TableCell>
+                  <TableCell>{p.finalScore ?? '—'}</TableCell>
+                  <TableCell>
+                    {p.certificate &&
+                    (p.certificate.status === 'ACTIVE' ||
+                      p.certificate.status === 'EXPIRED') ? (
+                      <CertificateButton certificateId={p.certificate.id} />
+                    ) : p.certificate?.status === 'PENDING_APPROVAL' ? (
+                      <span className="text-xs text-warning-ink">
+                        A aguardar aprovação
+                      </span>
+                    ) : (
+                      '—'
                     )}
+                  </TableCell>
+                  <TableCell>
                     <Select
                       variant="underline"
-                      icon={ListChecks}
                       items={STATUS_ITEMS}
                       value={p.status}
                       onValueChange={(status) =>
@@ -361,20 +387,22 @@ export function ParticipantsTab({ training }: ParticipantsTabProps) {
                       }
                       className="w-40 flex-shrink-0 !min-h-0 !pb-1 !pt-0"
                     />
-                    {otherSessions.length > 0 && (
+                  </TableCell>
+                  {otherSessions.length > 0 && (
+                    <TableCell className="text-right">
                       <Button
-                        intent="ghost"
                         size="sm"
+                        className="cursor-pointer !bg-black !text-white hover:!bg-black hover:!text-white"
                         onClick={() => setTransferring(p)}
                       >
                         Transferir
                       </Button>
-                    )}
-                  </>
-                }
-              />
-            ))}
-        </div>
+                    </TableCell>
+                  )}
+                </TableRow>
+              ))}
+          </TableBody>
+        </Table>
       )}
 
       {showAdd && (

@@ -6,14 +6,8 @@
 'use client';
 
 import { useState } from 'react';
-import {
-  AlertTriangle,
-  Briefcase,
-  Building2,
-  CircleCheck,
-  ListChecks,
-  MapPin,
-} from 'lucide-react';
+import type { LucideIcon } from 'lucide-react';
+import { Briefcase, Building2, MapPin } from 'lucide-react';
 import { useApiQuery } from '@/hooks/useApiQuery';
 import { queryKeys } from '@/lib/queryKeys';
 import { STALE_TIME } from '@/lib/queryClient';
@@ -22,13 +16,14 @@ import { EmptyState } from '@/components/ui/EmptyState';
 import { Select } from '@/components/ui/Select';
 import { PILL } from '@/components/courses/cardStyles';
 import { Skeleton } from '@/components/ui/Skeleton';
-import { ProgressCard } from './ProgressCard';
+import { DepartmentProgressCard } from './DepartmentProgressCard';
 import type { DepartmentProgressRow, ProgressByDepartment } from './types';
 
 interface ProgressTableProps {
-  title: string;
+  title?: string;
   tag: string;
   rows: DepartmentProgressRow[];
+  tagIcon?: LucideIcon;
   pillClassName?: string;
 }
 
@@ -36,35 +31,29 @@ function ProgressTable({
   title,
   tag,
   rows,
+  tagIcon,
   pillClassName = 'bg-blue-500/20 text-blue-700',
 }: ProgressTableProps) {
   return (
     <div>
-      <span className={`${PILL} mb-3 ${pillClassName}`}>{title}</span>
+      {title && (
+        <span className={`${PILL} mb-3 ${pillClassName}`}>{title}</span>
+      )}
 
       {rows.length === 0 ? (
         <EmptyState variant="inline" title="Sem inscrições registadas" />
       ) : (
         <div className="space-y-3">
           {rows.map((r) => (
-            <ProgressCard
+            <DepartmentProgressCard
               key={r.id}
-              seed={r.id}
+              name={r.name}
               tag={tag}
-              title={r.name}
-              infos={[
-                { icon: ListChecks, text: `Total: ${r.total}` },
-                { icon: CircleCheck, text: `Concluídas: ${r.completed}` },
-                {
-                  icon: AlertTriangle,
-                  text: `Atrasadas: ${r.overdue}`,
-                  danger: r.overdue > 0,
-                },
-              ]}
-              progress={{
-                value: r.completionRate,
-                label: 'Taxa de conclusão',
-              }}
+              tagIcon={tagIcon}
+              total={r.total}
+              completed={r.completed}
+              overdue={r.overdue}
+              completionRate={r.completionRate}
             />
           ))}
         </div>
@@ -158,23 +147,22 @@ export function DepartmentProgressView() {
       )}
       {departmentId && (
         <ProgressTable
-          title="Progresso por departamento"
           tag="Departamento"
           rows={only(data.byDepartment, departmentId)}
         />
       )}
       {unitId && (
         <ProgressTable
-          title="Progresso por unidade"
           tag="Unidade"
+          tagIcon={MapPin}
           rows={only(data.byUnit, unitId)}
           pillClassName="bg-emerald-500/20 text-emerald-700"
         />
       )}
       {positionId && (
         <ProgressTable
-          title="Progresso por função"
           tag="Função"
+          tagIcon={Briefcase}
           rows={only(byPosition, positionId)}
           pillClassName="bg-violet-500/20 text-violet-700"
         />
