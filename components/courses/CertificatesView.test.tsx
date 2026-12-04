@@ -4,6 +4,42 @@ import { CertificatesView } from './CertificatesView';
 import type { Certificate } from './types';
 import type { MySummary } from '@/components/certificates/types';
 
+// O menu de acções (DropdownMenu, Radix) é substituído por um mock simples que
+// renderiza sempre o conteúdo, como em courses/GestaoView.test.tsx — abrir o
+// popover a sério exigiria polyfills de pointer capture.
+vi.mock('@/components/ui/DropdownMenu', () => ({
+  DropdownMenu: ({ children }: { children: React.ReactNode }) => (
+    <div>{children}</div>
+  ),
+  DropdownMenuTrigger: ({ children }: { children: React.ReactNode }) => (
+    <div>{children}</div>
+  ),
+  DropdownMenuContent: ({ children }: { children: React.ReactNode }) => (
+    <div>{children}</div>
+  ),
+  DropdownMenuItem: ({
+    children,
+    onSelect,
+    disabled,
+    className,
+  }: {
+    children: React.ReactNode;
+    onSelect?: () => void;
+    disabled?: boolean;
+    className?: string;
+  }) => (
+    <button
+      type="button"
+      disabled={disabled}
+      className={className}
+      onClick={() => onSelect?.()}
+    >
+      {children}
+    </button>
+  ),
+  DropdownMenuSeparator: () => <hr />,
+}));
+
 const cert = (over: Partial<Certificate> = {}): Certificate => ({
   id: 1,
   code: 'AAAA1111BBBB2222',
