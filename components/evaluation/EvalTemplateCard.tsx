@@ -1,27 +1,25 @@
 // components/evaluation/EvalTemplateCard.tsx
 // Estrutura partilhada pelos cartões do módulo Avaliação (Avaliações, Ciclos,
-// Avaliações formais, Avaliações pendentes) no desenho do cartão de template
-// dos "Planos de Integração" (onboarding/TemplateCard): fundo em gradiente na
-// cor própria, topo com imagem tingida + etiqueta de estado, métricas em
-// grelha, linhas de informação e rodapé com barra de destaque, título e botão
-// circular. Cada cartão passa a sua informação e a sua imagem; aqui só vive o
-// desenho.
+// Avaliações formais, Avaliações pendentes) no desenho do cartão de "Os meus
+// PDIs" (development-plans/PlanCard): painel azul-marinho com diagonal
+// luminosa, imagem à direita, estado com ponto, título, métricas, linhas de
+// informação e painel de progresso/acções. Cada cartão passa a sua
+// informação e a sua imagem; aqui só vive o desenho.
 
 import type { KeyboardEvent, ReactNode } from 'react';
-import { ChevronRight, type LucideIcon } from 'lucide-react';
+import type { LucideIcon } from 'lucide-react';
 import { cn } from '@/lib/cn';
 import { CourseThumbnail } from '@/components/courses/CourseThumbnail';
-import { PALETTE } from '@/components/onboarding/TemplateCard';
 
 export type ChipTone =
   'success' | 'neutral' | 'warning' | 'danger' | 'info' | undefined;
 
 const DOT: Record<NonNullable<ChipTone>, string> = {
-  success: 'bg-[#16A765]',
-  neutral: 'bg-white/50',
-  warning: 'bg-[#F5A524]',
-  danger: 'bg-[#FF6B7D]',
-  info: 'bg-[#5AA9FF]',
+  success: '#34D399',
+  neutral: '#9CA3AF',
+  warning: '#FBBF24',
+  danger: '#F04438',
+  info: '#60A5FA',
 };
 
 export interface EvalCardMetric {
@@ -58,16 +56,13 @@ export interface EvalTemplateCardProps {
   subtitle?: string;
   /** Clique no cartão. Sem valor, o cartão não é clicável. */
   onSelect?: () => void;
-  /** Posição da imagem no cartão (por omissão, no topo). */
-  imagePosition?: 'top' | 'bottom';
   /** Enquadramento da imagem (classe object-*; por omissão, ao centro). */
   imageClassName?: string;
-  /** Classes do subtítulo (por omissão, 2 linhas em 15px). */
+  /** Classes do subtítulo (por omissão, 2 linhas). */
   subtitleClassName?: string;
 }
 
 export function EvalTemplateCard({
-  seed,
   imageUrl,
   imageAlt = '',
   fallback,
@@ -80,81 +75,10 @@ export function EvalTemplateCard({
   title,
   subtitle,
   onSelect,
-  imagePosition = 'top',
   imageClassName = 'object-center',
-  subtitleClassName = 'line-clamp-2 text-[15px]',
+  subtitleClassName = 'line-clamp-2 text-sm',
 }: EvalTemplateCardProps) {
-  const palette = PALETTE[Math.abs(seed) % PALETTE.length];
-  const clickable = !!onSelect;
-  const asButton = clickable && !actions;
-
-  const bottom = imagePosition === 'bottom';
-  const chipEl = chip ? (
-    <span
-      className={cn(
-        'z-10 inline-flex items-center gap-2 rounded-full bg-[#0F1F3D]/80 px-4 py-1.5 text-sm font-semibold text-white',
-        !bottom && 'absolute left-5 top-5',
-      )}
-    >
-      <span
-        aria-hidden
-        className={cn('h-2.5 w-2.5 rounded-full', DOT[chip.tone ?? 'neutral'])}
-      />
-      {chip.label}
-    </span>
-  ) : null;
-  const actionsEl = actions ? (
-    <div
-      className={cn(
-        'z-20 flex items-center gap-1',
-        !bottom && 'absolute right-3 top-3',
-      )}
-      onClick={(e) => e.stopPropagation()}
-      onKeyDown={(e) => e.stopPropagation()}
-    >
-      {actions}
-    </div>
-  ) : null;
-  const imageBlock = (
-    <div
-      className={cn(
-        'relative min-h-[170px] shrink-0 overflow-hidden',
-        bottom && 'mt-2',
-      )}
-    >
-      {imageUrl ? (
-        <CourseThumbnail
-          src={imageUrl}
-          alt={imageAlt}
-          className={cn('object-cover', imageClassName)}
-          fallbackClassName="text-white/60"
-        />
-      ) : (
-        <div className="absolute inset-0 flex items-center justify-center text-white/60">
-          {fallback}
-        </div>
-      )}
-      <div
-        aria-hidden
-        className="pointer-events-none absolute inset-0"
-        style={{
-          background: `linear-gradient(160deg, ${palette[0]}26 0%, ${palette[1]}26 100%)`,
-        }}
-      />
-      <div
-        aria-hidden
-        className={cn(
-          'pointer-events-none absolute inset-x-0 h-24',
-          bottom ? 'top-0' : 'bottom-0',
-        )}
-        style={{
-          background: `linear-gradient(${bottom ? 0 : 180}deg, transparent 0%, ${palette[2]} 100%)`,
-        }}
-      />
-      {!bottom && chipEl}
-      {!bottom && actionsEl}
-    </div>
-  );
+  const asButton = !!onSelect && !actions;
 
   return (
     <div
@@ -169,63 +93,89 @@ export function EvalTemplateCard({
         }
       }}
       className={cn(
-        'relative flex h-full flex-col overflow-hidden rounded-panel border border-white/10 text-white shadow-[0_4px_14px_rgba(21,47,89,0.25)] transition-all duration-200 ease-out hover:scale-[1.03] hover:shadow-[0_10px_24px_rgba(21,47,89,0.4)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 motion-reduce:hover:scale-100',
-        clickable && 'cursor-pointer',
+        'relative h-full overflow-hidden rounded-[22px] bg-[#071433] text-white shadow-[0_8px_24px_rgba(15,31,61,0.25)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0D6EFD]/50',
+        onSelect && 'cursor-pointer',
       )}
-      style={{
-        background: `linear-gradient(165deg, ${palette[1]} 0%, ${palette[2]} 60%, ${palette[2]} 100%)`,
-      }}
     >
-      {!bottom && imageBlock}
-      {bottom && (chip || actions) && (
-        <div className="flex items-start justify-between gap-3 px-5 pt-5">
-          {chipEl}
-          {actionsEl}
+      {/* Fundo: imagem à direita, separada do painel por uma diagonal luminosa */}
+      <div
+        aria-hidden={!imageUrl}
+        className="absolute inset-y-0 right-0 w-[36%] overflow-hidden bg-[#0B2352]"
+      >
+        {imageUrl ? (
+          <CourseThumbnail
+            src={imageUrl}
+            alt={imageAlt}
+            className={cn('object-cover', imageClassName)}
+            fallbackClassName="text-white/60"
+          />
+        ) : (
+          <div className="absolute inset-0 flex items-center justify-center pl-8 text-white/30">
+            {fallback}
+          </div>
+        )}
+      </div>
+      <div
+        aria-hidden="true"
+        className="absolute inset-0 bg-[#3B82F6]"
+        style={{ clipPath: 'polygon(0 0, 82% 0, 70% 100%, 0 100%)' }}
+      />
+      <div
+        aria-hidden="true"
+        className="absolute inset-0 bg-gradient-to-br from-[#0A1B3F] via-[#0B2352] to-[#071433]"
+        style={{ clipPath: 'polygon(0 0, 81.4% 0, 69.4% 100%, 0 100%)' }}
+      />
+
+      {actions && (
+        <div
+          className="absolute right-3 top-3 z-20 flex items-center gap-1"
+          onClick={(e) => e.stopPropagation()}
+          onKeyDown={(e) => e.stopPropagation()}
+        >
+          {actions}
         </div>
       )}
 
-      {badges && (
-        <div className="flex flex-wrap items-center gap-2 px-6 pt-1">
-          {badges}
-        </div>
-      )}
+      <div className="relative flex h-full w-[70%] flex-col py-5 pl-5">
+        {chip && (
+          <span className="flex items-center gap-1.5 font-body text-xs font-bold uppercase tracking-wide text-white/85">
+            <span
+              aria-hidden="true"
+              className="h-2.5 w-2.5 rounded-full"
+              style={{ backgroundColor: DOT[chip.tone ?? 'neutral'] }}
+            />
+            {chip.label}
+          </span>
+        )}
 
-      {/* Métricas */}
-      {metrics.length > 0 && (
-        <div className="grid grid-cols-2 gap-x-4 gap-y-4 px-6 pb-2 pt-3">
-          {metrics.map(({ icon: Icon, text, danger }, i) => (
-            <div
-              key={i}
-              className="flex items-center gap-3 text-[15px] font-medium text-white"
-            >
-              <Icon
-                size={22}
-                strokeWidth={1.5}
-                className="shrink-0 text-[#9DB8E0]"
-              />
-              <span
-                className={cn(
-                  'min-w-0 break-words',
-                  danger && 'text-[#FF9AA8]',
-                )}
-              >
-                {text}
-              </span>
-            </div>
-          ))}
-        </div>
-      )}
+        <h3 className="mt-1.5 break-normal pr-3 font-body text-xl font-extrabold leading-tight [hyphens:none] [overflow-wrap:normal] [text-wrap:pretty]">
+          {title}
+        </h3>
+        {subtitle && (
+          <p
+            className={cn(
+              'mt-2 break-normal pr-3 font-body text-white/75 [hyphens:none] [overflow-wrap:normal] [text-wrap:pretty]',
+              subtitleClassName,
+            )}
+          >
+            {subtitle}
+          </p>
+        )}
 
-      {/* Linhas de informação */}
-      {lines.length > 0 && (
-        <div className="px-6 pt-3">
-          <ul className="space-y-1.5 text-sm text-white/80">
+        {badges && (
+          <div className="mt-2.5 flex flex-wrap items-center gap-2 pr-3">
+            {badges}
+          </div>
+        )}
+
+        {lines.length > 0 && (
+          <ul className="mt-3 space-y-1.5 pr-3 font-body text-sm text-white/90">
             {lines.map(({ icon: Icon, leading, text }, i) => (
               <li key={i} className="flex items-center gap-2">
                 {leading ??
                   (Icon ? (
                     <Icon
-                      size={16}
+                      size={15}
                       strokeWidth={1.75}
                       className="shrink-0 text-[#9DB8E0]"
                     />
@@ -239,49 +189,44 @@ export function EvalTemplateCard({
               </li>
             ))}
           </ul>
-        </div>
-      )}
+        )}
 
-      {panel && (
-        <div className="mx-4 mt-4 space-y-3 rounded-panel bg-white/10 px-4 py-3">
-          {panel}
-        </div>
-      )}
+        {metrics.length > 0 && (
+          <>
+            <div className="mt-3 h-px bg-[#2F7BF5]/80" />
+            <dl className="mt-3 flex flex-wrap gap-2 pr-3 font-body">
+              {metrics.map(({ icon: Icon, text, danger }, i) => (
+                <div
+                  key={i}
+                  className="flex min-w-0 items-center gap-1.5 rounded-[12px] bg-white/[0.07] px-3 py-2 text-sm font-bold"
+                >
+                  <Icon
+                    size={14}
+                    strokeWidth={1.75}
+                    className="shrink-0 text-[#9DB8E0]"
+                  />
+                  <span
+                    className={cn(
+                      'min-w-0 break-words',
+                      danger && 'text-[#FF9AA8]',
+                    )}
+                  >
+                    {text}
+                  </span>
+                </div>
+              ))}
+            </dl>
+          </>
+        )}
 
-      {/* Rodapé: barra de destaque + título + botão circular */}
-      <div className="mt-auto flex items-center gap-4 px-6 pb-6 pt-6">
-        <span
-          aria-hidden
-          className="h-16 w-1 shrink-0 rounded-full"
-          style={{ background: palette[3] }}
-        />
-        <div className="min-w-0 flex-1">
-          <h3 className="break-words font-body text-2xl font-extrabold leading-tight">
-            {title}
-          </h3>
-          {subtitle && (
-            <p
-              className={cn(
-                'mt-1 break-words text-white/70',
-                subtitleClassName,
-              )}
-            >
-              {subtitle}
-            </p>
-          )}
-        </div>
-        {clickable && (
-          <span
-            aria-hidden
-            className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full text-white"
-            style={{ background: palette[0] }}
-          >
-            <ChevronRight size={22} strokeWidth={2.25} />
-          </span>
+        {panel && (
+          <div className="mt-auto pr-3 pt-4">
+            <div className="space-y-3 rounded-[14px] bg-white/[0.07] px-3.5 py-3">
+              {panel}
+            </div>
+          </div>
         )}
       </div>
-
-      {bottom && imageBlock}
     </div>
   );
 }

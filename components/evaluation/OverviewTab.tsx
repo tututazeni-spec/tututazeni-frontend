@@ -12,7 +12,6 @@
 'use client';
 
 import {
-  AlertTriangle,
   CalendarClock,
   ChevronRight,
   CheckCircle2,
@@ -28,6 +27,7 @@ import { useHasRole } from '@/hooks/useCurrentRole';
 import { queryKeys } from '@/lib/queryKeys';
 import { STALE_TIME } from '@/lib/queryClient';
 import { MGMT_ROLES } from '@/lib/roles';
+import { AlertCard } from '@/components/ui/AlertCard';
 import { Avatar } from '@/components/ui/Avatar';
 import { Badge } from '@/components/ui/Badge';
 import { Card, CardBody } from '@/components/ui/Card';
@@ -117,16 +117,11 @@ function OrganizationOverview() {
       </div>
 
       {data.alerts.length > 0 && (
-        <div className="bg-danger-subtle border border-danger rounded-card p-3 flex items-center gap-2">
-          <AlertTriangle
-            size={16}
-            strokeWidth={1.75}
-            className="text-danger-ink"
-          />
-          <p className="text-sm font-medium text-danger-ink">
-            {data.alerts[0].count} avaliação(ões) em atraso
-          </p>
-        </div>
+        <AlertCard
+          variant="danger"
+          title={`${data.alerts[0].count} ${data.alerts[0].count === 1 ? 'avaliação em atraso' : 'avaliações em atraso'}`}
+          message="Passaram do prazo e ainda não foram concluídas. Contacte os avaliadores para as fechar."
+        />
       )}
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -188,9 +183,7 @@ function OrganizationOverview() {
                     {d.evaluated.fullName}
                   </span>
                   <span className="text-xs text-ink-faint">
-                    {d.dueDate
-                      ? formatDateNumeric(d.dueDate)
-                      : '—'}
+                    {d.dueDate ? formatDateNumeric(d.dueDate) : '—'}
                   </span>
                 </div>
               ))}
@@ -279,18 +272,12 @@ export function OverviewTab({ userId }: OverviewTabProps) {
 
       {/* Pending evaluations urgent banner */}
       {pending.length > 0 && (
-        <div className="rounded-[18px] border border-brand-line bg-warning-subtle p-4 shadow-[0_4px_12px_rgba(21,47,89,0.10)]">
-          <div className="flex items-center gap-2 mb-3">
-            <AlertTriangle
-              size={16}
-              strokeWidth={1.75}
-              className="text-ink"
-            />
-            <p className="text-sm font-semibold text-ink">
-              {pending.length} avaliação{pending.length > 1 ? 'ões' : ''}{' '}
-              pendente{pending.length > 1 ? 's' : ''}
-            </p>
-          </div>
+        <div className="space-y-3">
+          <AlertCard
+            variant="warning"
+            title={`${pending.length} ${pending.length === 1 ? 'avaliação pendente' : 'avaliações pendentes'}`}
+            message="Aguardam a sua resposta. Abra cada uma para a preencher."
+          />
           <div className="space-y-3">
             {pending.slice(0, 3).map((r) => (
               <div

@@ -416,7 +416,7 @@ export function EvaluationsTab() {
       </div>
 
       {pendingCycles.length > 0 && (
-        <div className="grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3">
+        <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
           {pendingCycles.map((c) => (
             <PendingCycleCard
               key={c.id}
@@ -501,7 +501,7 @@ export function EvaluationsTab() {
           />
         )
       ) : (
-        <div className="grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3">
+        <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
           {data?.data.map((r) => {
             const isOverdue =
               !!r.dueDate &&
