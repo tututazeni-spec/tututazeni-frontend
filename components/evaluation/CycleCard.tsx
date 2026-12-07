@@ -6,7 +6,7 @@
 
 import type { ReactNode } from 'react';
 import { type LucideIcon } from 'lucide-react';
-import { Badge, type BadgeProps } from '@/components/ui/Badge';
+import type { BadgeProps } from '@/components/ui/Badge';
 import { ProgressBar } from '@/components/ui/ProgressBar';
 import { EvalTemplateCard, type ChipTone } from './EvalTemplateCard';
 
@@ -68,7 +68,11 @@ export function CycleCard({
       chip={{ label: status.label, tone }}
       actions={actions}
       onSelect={onSelect}
-      badges={<Badge intent="info">{kicker}</Badge>}
+      badges={
+        <span className="inline-flex items-center rounded-full border border-[#3B82F6] bg-[#0A1B3F] px-2.5 py-0.5 font-body text-xs font-semibold text-white">
+          {kicker}
+        </span>
+      }
       metrics={metrics.map(({ icon, label, value }) => ({
         icon,
         text: `${label}: ${value}`,

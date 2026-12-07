@@ -69,6 +69,8 @@ const ACTION_DONE = {
   remind: 'Lembretes enviados',
 } as const;
 
+const participation = (c: Cycle) => c.participation?.total ?? 0;
+
 export function CyclesTab() {
   const notify = useToast();
   const qc = useQueryClient();
@@ -153,7 +155,7 @@ export function CyclesTab() {
   const handleDelete = async (cycle: Cycle) => {
     const ok = await confirm({
       title: 'Eliminar ciclo de avaliação',
-      message: `Tens a certeza que queres eliminar "${cycle.name}"?`,
+      message: `Tens a certeza que queres eliminar "${cycle.name}"?${participation(cycle) > 0 ? ' As avaliações já atribuídas deixam de aparecer, mas os dados ficam guardados.' : ''}`,
       confirmLabel: 'Eliminar',
       destructive: true,
     });
@@ -299,7 +301,7 @@ export function CyclesTab() {
                       Publicar
                     </Button>
                   )}
-                  {canManageCycle && cycle.status === 'PUBLISHED' && (
+                  {canManageCycle && (cycle.status === 'PUBLISHED' || cycle.status === 'DRAFT') && (
                     <Button
                       type="button"
                       intent="onDark"
@@ -327,6 +329,16 @@ export function CyclesTab() {
                         <Play size={16} strokeWidth={1.75} />
                       </Button>
                     )}
+                  {canManageCycle && cycle.status === 'PAUSED' && (
+                    <Button
+                      type="button"
+                      intent="onDark"
+                      size="sm"
+                      onClick={() => runCycleAction(cycle.id, 'close', 'PATCH')}
+                    >
+                      Encerrar
+                    </Button>
+                  )}
                   {canManageCycle && cycle.status === 'ACTIVE' && (
                     <>
                       <Button
@@ -363,7 +375,7 @@ export function CyclesTab() {
                       </Button>
                     </>
                   )}
-                  {canManageCycle && participation.total === 0 && (
+                  {canManageCycle && (
                     <Button
                       type="button"
                       intent="onDarkGhost"
