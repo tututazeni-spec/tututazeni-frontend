@@ -13,6 +13,12 @@ import { NativeSelect } from '@/components/ui/NativeSelect';
 import { Textarea } from '@/components/ui/Textarea';
 import { RatingScale } from './RatingScale';
 import {
+  ACTION_SUGGESTIONS,
+  INDICATOR_SUGGESTIONS,
+  OBJECTIVE_SUGGESTIONS,
+  SuggestionInput,
+} from './SuggestionInput';
+import {
   ACTION_TYPE_LABELS,
   IMPROVEMENT_PRIORITY_LABELS,
   RECOMMENDATION_PRIORITY_LABELS,
@@ -132,7 +138,7 @@ function CompetencyField({
   const listId = `${id}-list`;
   return (
     <FormField label="Competência *" htmlFor={id}>
-      <>
+      <div>
         <Input
           id={id}
           list={listId}
@@ -152,7 +158,7 @@ function CompetencyField({
             <option key={o.id} value={o.name} />
           ))}
         </datalist>
-      </>
+      </div>
     </FormField>
   );
 }
@@ -454,25 +460,21 @@ export function RecommendationsSection({
           onRemove={() => onChange(items.filter((x) => x.key !== r.key))}
         >
           <FormField label="Ação recomendada *" htmlFor={`rc-act-${r.key}`}>
-            <Textarea
+            <SuggestionInput
               id={`rc-act-${r.key}`}
-              rows={2}
-              maxLength={2000}
+              options={ACTION_SUGGESTIONS}
+              multiline
               value={r.action}
-              onChange={(e) =>
-                onChange(patch(items, r.key, { action: e.target.value }))
-              }
+              onChange={(v) => onChange(patch(items, r.key, { action: v }))}
             />
           </FormField>
           <FormField label="Objetivo pretendido *" htmlFor={`rc-obj-${r.key}`}>
-            <Textarea
+            <SuggestionInput
               id={`rc-obj-${r.key}`}
-              rows={2}
-              maxLength={2000}
+              options={OBJECTIVE_SUGGESTIONS}
+              multiline
               value={r.objective}
-              onChange={(e) =>
-                onChange(patch(items, r.key, { objective: e.target.value }))
-              }
+              onChange={(v) => onChange(patch(items, r.key, { objective: v }))}
             />
           </FormField>
           <div className="grid gap-3 md:grid-cols-2">
@@ -616,14 +618,13 @@ export function RecommendationsSection({
               htmlFor={`rc-ind-${r.key}`}
               hint="Evidência ou métrica que mostra o resultado."
             >
-              <Input
+              <SuggestionInput
                 id={`rc-ind-${r.key}`}
                 maxLength={1000}
+                options={INDICATOR_SUGGESTIONS}
                 value={r.successIndicator}
-                onChange={(e) =>
-                  onChange(
-                    patch(items, r.key, { successIndicator: e.target.value }),
-                  )
+                onChange={(v) =>
+                  onChange(patch(items, r.key, { successIndicator: v }))
                 }
               />
             </FormField>

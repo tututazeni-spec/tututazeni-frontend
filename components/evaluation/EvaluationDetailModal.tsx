@@ -42,6 +42,7 @@ import {
   PURPOSE_LABEL,
   REQUEST_STATUS_MAP,
   STAGE_LABEL,
+  STAGE_ORDER,
 } from './constants';
 import type { StatusBadgeMap } from '@/lib/statusBadge';
 import type {
@@ -167,9 +168,10 @@ export function EvaluationDetailModal({
         queryKeys.evaluation.requestDetail(requestId),
       ],
       onSuccess: () => notify({ title: 'Etapa avançada', intent: 'success' }),
-      onError: () =>
+      onError: (e) =>
         notify({
-          title: 'Não foi possível avançar a etapa.',
+          title: 'Ainda não é possível avançar a etapa',
+          description: e.message || 'Não foi possível avançar a etapa.',
           intent: 'danger',
         }),
     },
@@ -465,11 +467,49 @@ export function EvaluationDetailModal({
             </div>
 
             <div className="mt-6 space-y-5">
+              {/* Etapa actual do fluxo: concluídas a azul-marinho, actual a azul, seguintes vazias */}
+              {data.stage && (
+                <div className="space-y-2">
+                  <p className="text-sm">
+                    Etapa atual:{' '}
+                    <span className="font-semibold">
+                      {STAGE_LABEL[data.stage] ?? data.stage}
+                    </span>
+                  </p>
+                  <div className="flex flex-wrap gap-2">
+                    {STAGE_ORDER.map((st, i) => {
+                      const cur = STAGE_ORDER.indexOf(
+                        data.stage as (typeof STAGE_ORDER)[number],
+                      );
+                      const state =
+                        i < cur ? 'done' : i === cur ? 'current' : 'next';
+                      return (
+                        <span
+                          key={st}
+                          aria-current={
+                            state === 'current' ? 'step' : undefined
+                          }
+                          className={`rounded-pill border-[1.5px] px-3.5 py-1.5 font-body text-sm font-semibold ${
+                            state === 'done'
+                              ? 'border-[#12A150] bg-[#12A150] !text-white'
+                              : state === 'current'
+                                ? 'border-[#2563EB] bg-[#2563EB] !text-white'
+                                : 'border-border-strong bg-surface text-[color:var(--detail-label)]'
+                          }`}
+                        >
+                          {STAGE_LABEL[st]}
+                        </span>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
+
               {/* Fluxo — docs/modulo_evaluation.md ponto 2 etapa 8 */}
               {editable && data.stage && data.stage !== 'DONE' && (
                 <button
                   type="button"
-                  className="rounded-pill border-[1.5px] border-border-strong bg-surface px-3.5 py-1.5 font-body text-sm font-semibold text-[color:var(--detail-label)] transition-colors hover:border-brand hover:bg-brand hover:!text-white disabled:pointer-events-none disabled:opacity-60"
+                  className="rounded-pill border-[1.5px] border-border-strong bg-surface px-3.5 py-1.5 font-body text-sm font-semibold text-[color:var(--detail-label)] cursor-pointer disabled:pointer-events-none disabled:opacity-60"
                   disabled={advanceStage.isPending}
                   onClick={() => advanceStage.mutate(undefined)}
                 >

@@ -11,6 +11,17 @@ import { Check } from 'lucide-react';
 import { cn } from '@/lib/cn';
 import { FALLBACK_RATING_LEVELS, type RatingLevel } from './types';
 
+/** Uma cor por nível, do vermelho (1 — Muito fraco) ao verde (5 — Excelente). */
+export const RATING_COLORS: Record<number, string> = {
+  1: '#E5384F',
+  2: '#EA6A12',
+  3: '#D99A0B',
+  4: '#6BA82D',
+  5: '#12A150',
+};
+export const ratingColor = (value: number): string =>
+  RATING_COLORS[value] ?? 'var(--color-brand-ink)';
+
 export interface RatingScaleProps {
   /** Nome acessível do grupo (ex.: "Nota de Comunicação"). */
   label: string;
@@ -82,13 +93,21 @@ export function RatingScale({
               onClick={() => onChange(l.value)}
               onKeyDown={(e) => onKeyDown(e, i)}
               className={cn(
-                'flex min-h-[52px] flex-col items-center justify-center gap-0.5 rounded-control border-[1.5px] px-1 py-1.5 text-center transition-colors',
+                'flex min-h-[52px] cursor-pointer flex-col items-center justify-center gap-0.5 rounded-control border-[1.5px] px-1 py-1.5 text-center transition-colors',
                 'focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-field-soft',
                 'disabled:cursor-not-allowed disabled:opacity-50',
                 active
-                  ? 'border-brand bg-brand text-white'
-                  : 'border-border-strong bg-surface text-ink-muted hover:border-brand hover:bg-surface-sunken',
+                  ? 'text-white'
+                  : 'border-border-strong bg-surface text-ink-muted',
               )}
+              style={
+                active
+                  ? {
+                      borderColor: ratingColor(l.value),
+                      backgroundColor: ratingColor(l.value),
+                    }
+                  : undefined
+              }
             >
               <span className="flex items-center gap-1 text-base font-semibold leading-none">
                 {active && <Check size={14} strokeWidth={2.5} aria-hidden />}
@@ -109,7 +128,10 @@ export function RatingScale({
       >
         {selected ? (
           <>
-            <span className="font-semibold text-ink">
+            <span
+              className="font-semibold"
+              style={{ color: ratingColor(selected.value) }}
+            >
               {selected.value} — {selected.label}.
             </span>{' '}
             {selected.description}
