@@ -83,73 +83,77 @@ export function CompetenciesTab() {
         />
       ) : (
         <IllustratedPanel ariaLabel="Competências — Esperado vs. Demonstrado">
-          <h3 className="mb-4 font-display text-xl font-bold leading-tight text-ink sm:text-2xl">
-            Competências — Esperado vs. Demonstrado
-          </h3>
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-            <DonutStatCard label="Prontidão" value={data!.readinessPercent} />
-            <NavyStatCard
-              icon={AlertTriangle}
-              label="Lacunas obrigatórias"
-              value={data!.mandatoryGaps}
-              tone="red"
-            />
-            <NavyStatCard
-              icon={Sigma}
-              label="Lacuna total"
-              value={data!.totalGap}
-              tone="orange"
-            />
-          </div>
+          <section
+            aria-label="Competências — Esperado vs. Demonstrado"
+            className="space-y-3"
+          >
+            <h3 className="font-display text-xl font-bold leading-tight text-ink sm:text-2xl">
+              Competências — Esperado vs. Demonstrado
+            </h3>
 
-          <div className="mt-4 space-y-2">
-            {data!.gaps.map((g) => (
-              <Card key={g.competency.id}>
-                <CardBody>
-                  <div className="flex items-center gap-4">
-                    <div className="flex-1 min-w-0">
-                      <div className="flex items-center gap-2 flex-wrap mb-1">
-                        <p className="text-sm font-semibold text-ink">
-                          {g.competency.name}
-                        </p>
-                        {g.priority === 'MANDATORY' && (
-                          <Badge intent="neutral">Obrigatória</Badge>
-                        )}
-                        {g.met ? (
-                          <Badge intent="success">
-                            <CheckCircle2
-                              size={11}
-                              strokeWidth={1.75}
-                              className="inline mr-1"
-                            />
-                            Cumprida
-                          </Badge>
-                        ) : (
-                          <Badge intent="warning">
-                            <AlertTriangle
-                              size={11}
-                              strokeWidth={1.75}
-                              className="inline mr-1"
-                            />
-                            Lacuna de {g.gap}
-                          </Badge>
-                        )}
-                      </div>
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+              <DonutStatCard label="Prontidão" value={data!.readinessPercent} />
+              <NavyStatCard
+                icon={AlertTriangle}
+                label="Lacunas obrigatórias"
+                value={data!.mandatoryGaps}
+                tone="red"
+              />
+              <NavyStatCard
+                icon={Sigma}
+                label="Lacuna total"
+                value={data!.totalGap}
+                tone="orange"
+              />
+            </div>
+
+            <ol className="space-y-2">
+              {data!.gaps.map((g) => (
+                <li
+                  key={g.competency.id}
+                  className="flex flex-wrap items-center justify-between gap-2 rounded-card border border-border bg-surface px-3 py-2 text-sm"
+                >
+                  <span className="flex flex-wrap items-center gap-2 text-ink">
+                    <span>{g.competency.name}</span>
+                    {g.priority === 'MANDATORY' && (
+                      <Badge intent="neutral">Obrigatória</Badge>
+                    )}
+                  </span>
+                  <span className="flex flex-wrap items-center gap-2">
+                    <Badge intent="info">
+                      {`Demonstrado: ${g.currentLevel} · Esperado: ${g.requiredLevel}`}
+                    </Badge>
+                    {g.met ? (
+                      <Badge intent="success">
+                        <CheckCircle2
+                          size={11}
+                          strokeWidth={1.75}
+                          className="mr-1 inline"
+                        />
+                        Cumprida
+                      </Badge>
+                    ) : (
+                      <Badge intent="warning">
+                        <AlertTriangle
+                          size={11}
+                          strokeWidth={1.75}
+                          className="mr-1 inline"
+                        />
+                        Lacuna de {g.gap}
+                      </Badge>
+                    )}
+                    <span className="w-28">
                       <ProgressBar
                         value={
                           (g.currentLevel / Math.max(1, g.requiredLevel)) * 100
                         }
                       />
-                      <p className="text-xs text-ink-faint mt-1">
-                        Demonstrado: {g.currentLevel} · Esperado:{' '}
-                        {g.requiredLevel}
-                      </p>
-                    </div>
-                  </div>
-                </CardBody>
-              </Card>
-            ))}
-          </div>
+                    </span>
+                  </span>
+                </li>
+              ))}
+            </ol>
+          </section>
         </IllustratedPanel>
       )}
     </div>
