@@ -103,13 +103,28 @@ export function CriteriaFormModal({
 
   // Ao criar a partir de um modelo, o critério novo é ligado a esse modelo:
   // o PATCH do modelo substitui os critérios, por isso reenviam-se os que já
-  // lá estavam e acrescenta-se o novo (com o peso padrão do critério).
+  // lá estavam e acrescenta-se o novo. Os pesos de um modelo somam sempre 100,
+  // por isso o novo critério fica com o que falta para 100.
   const save = useApiMutation(
     async () => {
       if (criteria)
         return apiClient.patch(
           `/evaluations/criteria/${criteria.id}`,
           payload(),
+        );
+      const remaining = template
+        ? Math.round(
+            (100 -
+              (template.criteria ?? []).reduce(
+                (sum, c) => sum + Number(c.weight ?? 0),
+                0,
+              )) *
+              100,
+          ) / 100
+        : 0;
+      if (template && remaining <= 0)
+        throw new Error(
+          'Este modelo já tem os 100 de peso distribuídos. Reduz o peso de outro critério em "Editar modelo" antes de acrescentar um novo.',
         );
       const created = await apiClient.post<{ id: number }>(
         '/evaluations/criteria',
@@ -122,7 +137,7 @@ export function CriteriaFormModal({
               criteriaId: c.criteriaId,
               weight: Number(c.weight ?? 1),
             })),
-            { criteriaId: created.id, weight: Number(form.weight) || 1 },
+            { criteriaId: created.id, weight: remaining },
           ],
         });
       }
