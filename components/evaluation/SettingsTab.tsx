@@ -26,6 +26,17 @@ import {
 import type { EvaluationSettings } from './types';
 import { EmptyState } from '@/components/ui/EmptyState';
 
+/** Estados do ciclo em cor sólida com letras brancas. */
+const STATUS_SOLID: Record<string, string> = {
+  DRAFT: 'bg-ink-muted text-white',
+  PUBLISHED: 'bg-info text-white',
+  ACTIVE: 'bg-success text-white',
+  PAUSED: 'bg-warning text-white',
+  CALIBRATING: 'bg-warning text-white',
+  COMPLETED: 'bg-primary text-white',
+  ARCHIVED: 'bg-ink-muted text-white',
+};
+
 const VISIBILITY_LABEL: Record<string, string> = {
   MANAGER_ONLY: 'Apenas o gestor',
   SELF_AND_MANAGER: 'Colaborador e gestor',
@@ -86,9 +97,11 @@ export function SettingsTab() {
           <div className="flex flex-wrap items-center gap-2">
             {data.approvalFlow.map((stage, i) => (
               <div key={stage} className="flex items-center gap-2">
-                <Badge intent="info">{STAGE_LABEL[stage] ?? stage}</Badge>
+                <Badge intent="info" className="bg-info text-white">
+                  {STAGE_LABEL[stage] ?? stage}
+                </Badge>
                 {i < data.approvalFlow.length - 1 && (
-                  <span className="text-ink-faint">→</span>
+                  <span className="text-black">→</span>
                 )}
               </div>
             ))}
@@ -104,7 +117,11 @@ export function SettingsTab() {
           <CardBody>
             <div className="flex flex-wrap gap-2">
               {data.evalPurposes.map((p) => (
-                <Badge key={p} intent="neutral">
+                <Badge
+                  key={p}
+                  intent="neutral"
+                  className="bg-primary text-white"
+                >
                   {PURPOSE_LABEL[p] ?? p}
                 </Badge>
               ))}
@@ -118,7 +135,7 @@ export function SettingsTab() {
           <CardBody>
             <div className="flex flex-wrap gap-2">
               {data.evalTypes.map((t) => (
-                <Badge key={t} intent="neutral">
+                <Badge key={t} intent="neutral" className="bg-info text-white">
                   {TYPE_LABEL[t] ?? t}
                 </Badge>
               ))}
@@ -132,7 +149,11 @@ export function SettingsTab() {
           <CardBody>
             <div className="flex flex-wrap gap-2">
               {data.cycleStatuses.map((s) => (
-                <Badge key={s} intent="neutral" className={STATUS_MAP[s]?.cls}>
+                <Badge
+                  key={s}
+                  intent="neutral"
+                  className={STATUS_SOLID[s] ?? 'bg-ink-muted text-white'}
+                >
                   {STATUS_MAP[s]?.label ?? s}
                 </Badge>
               ))}
@@ -146,7 +167,11 @@ export function SettingsTab() {
           <CardBody>
             <div className="flex flex-wrap gap-2">
               {data.resultsVisibilityOptions.map((v) => (
-                <Badge key={v} intent="neutral">
+                <Badge
+                  key={v}
+                  intent="neutral"
+                  className="bg-ink-muted text-white"
+                >
                   {VISIBILITY_LABEL[v] ?? v}
                 </Badge>
               ))}
@@ -167,13 +192,17 @@ export function SettingsTab() {
             {data.scales.map((s) => (
               <div
                 key={s.id}
-                className="flex items-center justify-between text-sm rounded-control bg-surface-sunken px-3 py-2"
+                className="flex items-center justify-between border-b border-border py-2 text-sm last:border-b-0"
               >
-                <span className="text-ink">
+                <span className="text-black">
                   {s.name}{' '}
-                  {s.isDefault && <Badge intent="success">Por omissão</Badge>}
+                  {s.isDefault && (
+                    <Badge intent="success" className="bg-success text-white">
+                      Por omissão
+                    </Badge>
+                  )}
                 </span>
-                <span className="text-xs text-ink-faint">
+                <span className="text-xs text-black">
                   {s.minValue}–{s.maxValue}
                 </span>
               </div>

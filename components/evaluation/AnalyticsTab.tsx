@@ -181,9 +181,7 @@ export function AnalyticsTab() {
                     >
                       {p.avgScore.toFixed(1)}
                     </p>
-                    <p className="text-micro text-ink-faint">
-                      P{p.percentile}
-                    </p>
+                    <p className="text-micro text-ink-faint">P{p.percentile}</p>
                   </div>
                 </div>
               ))}
@@ -208,7 +206,7 @@ export function AnalyticsTab() {
                       {d.avgScore.toFixed(1)}
                     </span>
                   </div>
-                  <ProgressBar value={(d.avgScore / 5) * 100} />
+                  <ProgressBar value={(d.avgScore / 5) * 100} color="#0F1F3D" />
                 </div>
               ))}
             </div>
