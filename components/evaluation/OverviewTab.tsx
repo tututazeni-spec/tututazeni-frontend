@@ -11,6 +11,8 @@
 
 'use client';
 
+import { useState } from 'react';
+import { useQueryClient } from '@tanstack/react-query';
 import {
   CalendarClock,
   ChevronRight,
@@ -40,6 +42,7 @@ import { NavyStatCard } from '@/components/ui/NavyStatCard';
 import { ProgressBar } from '@/components/ui/ProgressBar';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { RadarChart } from './RadarChart';
+import { SubmitEvaluationModal } from './SubmitEvaluationModal';
 import { SCORE_BG, SCORE_COLOR, TYPE_LABEL } from './constants';
 import type {
   EvalRequest,
@@ -203,6 +206,8 @@ export interface OverviewTabProps {
 }
 
 export function OverviewTab({ userId }: OverviewTabProps) {
+  const qc = useQueryClient();
+  const [toSubmit, setToSubmit] = useState<EvalRequest | null>(null);
   const isManagement = useHasRole(MGMT_ROLES);
   const progressQ = useApiQuery<MyProgress>(
     queryKeys.evaluation.myProgress(),
@@ -280,9 +285,12 @@ export function OverviewTab({ userId }: OverviewTabProps) {
           />
           <div className="space-y-3">
             {pending.slice(0, 3).map((r) => (
-              <div
+              <button
                 key={r.id}
-                className="relative flex cursor-pointer items-center gap-4 overflow-hidden rounded-[18px] border border-brand-line bg-surface px-4 py-[11px] shadow-[0_4px_12px_rgba(21,47,89,0.10)]"
+                type="button"
+                onClick={() => setToSubmit(r)}
+                aria-label={`Preencher avaliação de ${r.evaluated.fullName}`}
+                className="relative flex w-full cursor-pointer items-center gap-4 overflow-hidden rounded-[18px] border border-brand-line bg-surface px-4 py-[11px] text-left shadow-[0_4px_12px_rgba(21,47,89,0.10)] transition-colors hover:bg-surface-sunken focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0D6EFD]/50"
               >
                 <Avatar
                   name={r.evaluated.fullName}
@@ -306,10 +314,23 @@ export function OverviewTab({ userId }: OverviewTabProps) {
                   strokeWidth={1.75}
                   className="text-ink-faint"
                 />
-              </div>
+              </button>
             ))}
           </div>
         </div>
+      )}
+
+      {toSubmit && (
+        <SubmitEvaluationModal
+          requestId={toSubmit.id}
+          cycleId={toSubmit.cycle?.id}
+          evaluatedName={toSubmit.evaluated.fullName}
+          evaluatedId={toSubmit.evaluated.id}
+          onClose={() => setToSubmit(null)}
+          onSuccess={() =>
+            qc.invalidateQueries({ queryKey: queryKeys.evaluation.all })
+          }
+        />
       )}
 
       {/* My results radar */}
