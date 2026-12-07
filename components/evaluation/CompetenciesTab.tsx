@@ -24,6 +24,7 @@ import { ProgressBar } from '@/components/ui/ProgressBar';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { DepartmentUserPicker } from '@/components/departments/DepartmentUserPicker';
 import type { DirectoryUser } from '@/components/departments/departmentFormData';
+import { IllustratedPanel } from './IllustratedPanel';
 import type { CompetencyGapView } from './types';
 
 export function CompetenciesTab() {
@@ -46,12 +47,6 @@ export function CompetenciesTab() {
 
   return (
     <div className="space-y-4">
-      <div className="flex items-center justify-between">
-        <h3 className="font-display font-semibold text-ink">
-          Competências — Esperado vs. Demonstrado
-        </h3>
-      </div>
-
       {isMgmt && (
         <Card>
           <CardBody>
@@ -87,12 +82,12 @@ export function CompetenciesTab() {
           description="O cargo actual não tem competências requeridas configuradas."
         />
       ) : (
-        <>
+        <IllustratedPanel ariaLabel="Competências — Esperado vs. Demonstrado">
+          <h3 className="mb-4 font-display text-xl font-bold leading-tight text-ink sm:text-2xl">
+            Competências — Esperado vs. Demonstrado
+          </h3>
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-            <DonutStatCard
-              label="Prontidão"
-              value={data!.readinessPercent}
-            />
+            <DonutStatCard label="Prontidão" value={data!.readinessPercent} />
             <NavyStatCard
               icon={AlertTriangle}
               label="Lacunas obrigatórias"
@@ -107,7 +102,7 @@ export function CompetenciesTab() {
             />
           </div>
 
-          <div className="space-y-2">
+          <div className="mt-4 space-y-2">
             {data!.gaps.map((g) => (
               <Card key={g.competency.id}>
                 <CardBody>
@@ -155,7 +150,7 @@ export function CompetenciesTab() {
               </Card>
             ))}
           </div>
-        </>
+        </IllustratedPanel>
       )}
     </div>
   );

@@ -157,6 +157,7 @@ export function ModelsTab() {
               seed={t.id}
               kicker="Modelo"
               kickerIcon={LayoutTemplate}
+              hideKickerBadge
               title={t.name}
               subtitle={t.description || undefined}
               badge={
@@ -179,7 +180,11 @@ export function ModelsTab() {
                   value: String(t._count?.criteria ?? t.criteria?.length ?? 0),
                   label: 'Critérios',
                 },
-                { icon: Tag, value: t.type, label: 'Tipo' },
+                {
+                  icon: Tag,
+                  value: t.type === 'GENERIC' ? 'Genérico' : t.type,
+                  label: 'Tipo',
+                },
               ]}
               actions={
                 isAdmin && (
