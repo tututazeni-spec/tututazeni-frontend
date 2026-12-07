@@ -31,7 +31,6 @@ import { cn } from '@/lib/cn';
 import { queryKeys } from '@/lib/queryKeys';
 import { useToast } from '@/providers/ToastProvider';
 import { AlertCard } from '@/components/ui/AlertCard';
-import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { LinkButton } from '@/components/ui/LinkButton';
 import { Modal, ModalContent } from '@/components/ui/Modal';
@@ -62,25 +61,6 @@ export interface PerformanceDetailModalProps {
   evaluatedId?: number;
   onClose: () => void;
 }
-
-/** Selos em cor sólida com letras brancas. */
-const SOLID = {
-  success: 'bg-success text-white',
-  warning: 'bg-warning text-white',
-  danger: 'bg-danger text-white',
-  info: 'bg-info text-white',
-  neutral: 'bg-ink-muted text-white',
-} as const;
-
-const STATUS_INTENT: Record<
-  RecommendationStatus,
-  'neutral' | 'info' | 'success' | 'warning'
-> = {
-  PENDENTE: 'neutral',
-  EM_CURSO: 'info',
-  CONCLUIDA: 'success',
-  CANCELADA: 'warning',
-};
 
 const TRAINING_STATUS_LABELS: Record<string, string> = {
   WAITLIST: 'Em lista de espera',
@@ -114,23 +94,18 @@ interface FactProps {
 /** Campo da recomendação: ícone, rótulo pequeno em maiúsculas e valor. */
 function Fact({ icon: Icon, label, children, className }: FactProps) {
   return (
-    <div
-      className={cn(
-        'flex items-start gap-2.5 rounded-control bg-surface-sunken px-3 py-2',
-        className,
-      )}
-    >
+    <div className={cn('flex items-start gap-2.5', className)}>
       <Icon
         size={15}
         strokeWidth={1.75}
         aria-hidden
-        className="mt-0.5 shrink-0 text-brand-muted"
+        className="mt-0.5 shrink-0 text-[#0F1F3D]"
       />
       <div className="min-w-0">
-        <dt className="text-micro font-semibold uppercase tracking-wide text-ink-label">
+        <dt className="text-micro font-semibold uppercase tracking-wide text-[#0F1F3D]">
           {label}
         </dt>
-        <dd className="text-xs font-medium text-ink">{children}</dd>
+        <dd className="text-xs font-medium text-[#0F1F3D]">{children}</dd>
       </div>
     </div>
   );
@@ -145,32 +120,24 @@ function RecommendationRow({
   const trackable = canTrack && rec.source === 'RECOMENDACAO';
   return (
     <li className="space-y-3 rounded-card border border-border bg-surface p-4">
-      <div className="flex flex-wrap items-start justify-between gap-2">
-        <p className="min-w-0 flex-1 text-sm font-bold text-ink">
-          {rec.action}
-        </p>
-        <div className="flex flex-wrap gap-1.5">
-          <Badge
-            intent={STATUS_INTENT[rec.status]}
-            className={SOLID[STATUS_INTENT[rec.status]]}
-          >
-            {RECOMMENDATION_STATUS_LABELS[rec.status]}
-          </Badge>
+      <div className="space-y-1">
+        <p className="text-sm font-bold text-[#0F1F3D]">{rec.action}</p>
+        <p className="flex flex-wrap items-center gap-x-2 text-xs text-[#0F1F3D]">
+          <span>{RECOMMENDATION_STATUS_LABELS[rec.status]}</span>
           {rec.overdue && (
-            <Badge intent="danger" className={SOLID.danger}>
-              Em atraso
-            </Badge>
+            <>
+              <span aria-hidden>·</span>
+              <span>Em atraso</span>
+            </>
           )}
-          <Badge
-            intent={rec.priority >= 4 ? 'warning' : 'neutral'}
-            className={SOLID[rec.priority >= 4 ? 'warning' : 'neutral']}
-          >
+          <span aria-hidden>·</span>
+          <span>
             Prioridade {rec.priority} —{' '}
             {RECOMMENDATION_PRIORITY_LABELS[rec.priority]}
-          </Badge>
-        </div>
+          </span>
+        </p>
       </div>
-      <dl className="grid gap-2 sm:grid-cols-3">
+      <dl className="grid gap-x-4 gap-y-3 border-t border-border pt-3 sm:grid-cols-3">
         <Fact icon={Target} label="Objetivo" className="sm:col-span-3">
           {rec.objective}
         </Fact>
@@ -203,12 +170,12 @@ function RecommendationRow({
       </dl>
       <div className="flex flex-wrap items-center gap-3">
         {rec.source === 'PDI' ? (
-          <p className="text-xs text-ink-faint">
+          <p className="text-xs text-[#0F1F3D]">
             Estado gerido no PDI — atualize a ação no plano.
           </p>
         ) : (
           trackable && (
-            <div className="flex items-center gap-3 text-xs text-ink-muted">
+            <div className="flex items-center gap-3 text-xs text-[#0F1F3D]">
               <span>Estado</span>
               <Select
                 variant="underline"
@@ -232,7 +199,7 @@ function RecommendationRow({
             value={rec.progressPct}
             intent={rec.status === 'CONCLUIDA' ? 'success' : 'accent'}
           />
-          <span className="w-10 shrink-0 text-right text-xs text-ink-muted">
+          <span className="w-10 shrink-0 text-right text-xs text-[#0F1F3D]">
             {rec.progressPct}%
           </span>
         </div>
@@ -352,7 +319,7 @@ export function PerformanceDetailModal({
                     className={
                       tab === k
                         ? 'rounded-pill border-[1.5px] border-brand bg-brand px-3 py-1 text-xs font-semibold text-white'
-                        : 'rounded-pill border-[1.5px] border-border-strong bg-surface px-3 py-1 text-xs font-semibold text-ink-muted hover:bg-surface-sunken'
+                        : 'rounded-pill border-[1.5px] border-border-strong bg-surface px-3 py-1 text-xs font-semibold text-black hover:bg-surface-sunken'
                     }
                   >
                     {label}

@@ -34,14 +34,14 @@ function Delta({ value }: { value: number }) {
   // Texto + ícone + cor: a variação nunca depende só da cor.
   if (value === 0)
     return (
-      <span className="inline-flex items-center gap-1 text-ink-muted">
+      <span className="inline-flex items-center gap-1 rounded-pill bg-ink-muted px-2 py-0.5 text-white">
         <ArrowRight size={12} aria-hidden /> sem alteração
       </span>
     );
   const up = value > 0;
   return (
     <span
-      className={`inline-flex items-center gap-1 font-semibold ${up ? 'text-success-ink' : 'text-danger-ink'}`}
+      className={`inline-flex items-center gap-1 rounded-pill px-2 py-0.5 font-semibold text-white ${up ? 'bg-success' : 'bg-danger'}`}
     >
       {up ? (
         <ArrowUp size={12} aria-hidden />
@@ -228,62 +228,69 @@ export function PerformanceHistoryPanel({
             {[...q.data.entries].reverse().map((e) => (
               <li
                 key={e.evaluationId}
-                className="flex flex-wrap items-center justify-between gap-2 rounded-card border border-border bg-surface px-3 py-2 text-sm"
+                className="space-y-3 rounded-card border border-border bg-surface p-4"
               >
-                <span className="flex flex-wrap items-center gap-2 text-ink">
-                  <span>
-                    {e.period}
-                    {e.cycleName ? ` · ${e.cycleName}` : ''}
-                  </span>
-                  <Badge intent="neutral">
+                <p className="text-sm font-bold text-ink">
+                  {e.period}
+                  {e.cycleName ? ` · ${e.cycleName}` : ''}
+                </p>
+                <div className="flex flex-wrap items-center gap-2">
+                  <Badge intent="neutral" className="bg-ink-muted text-white">
                     Avaliador: {TYPE_LABEL[type] ?? type}
                   </Badge>
-                </span>
-                <span className="flex flex-wrap items-center gap-2">
                   {e.overallScore !== null && e.ratingLabel ? (
-                    <Badge intent="info">
+                    <Badge intent="info" className="bg-info text-white">
                       {e.overallScore.toFixed(2)} — {e.ratingLabel}
                     </Badge>
                   ) : (
-                    <Badge intent="neutral">Sem classificação final</Badge>
+                    <Badge intent="neutral" className="bg-ink-muted text-white">
+                      Sem classificação final
+                    </Badge>
                   )}
-                  <span className="text-xs text-ink-muted">
+                </div>
+                <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border pt-3">
+                  <span className="text-xs text-black">
                     Ações: {e.recommendations.done}/{e.recommendations.total}
                     {e.recommendations.overdue > 0 &&
                       ` · ${e.recommendations.overdue} em atraso`}
                   </span>
-                  <button
-                    type="button"
-                    disabled={exportingId === e.evaluationId}
-                    onClick={() => void exportPdf(e.evaluationId)}
-                    className={cn(
-                      actionPillClass,
-                      'inline-flex items-center gap-1 px-3 py-1 text-xs',
-                    )}
-                    aria-label={`Exportar avaliação de ${e.period}`}
-                  >
-                    <Download size={12} aria-hidden />
-                    {exportingId === e.evaluationId
-                      ? 'A exportar…'
-                      : 'Exportar PDF'}
-                  </button>
-                  {onOpenDetail && (
+                  <span className="flex flex-wrap items-center gap-2">
                     <button
                       type="button"
-                      onClick={() => onOpenDetail(e.evaluationId)}
-                      className={cn(actionPillClass, 'px-3 py-1 text-xs')}
+                      disabled={exportingId === e.evaluationId}
+                      onClick={() => void exportPdf(e.evaluationId)}
+                      className={cn(
+                        actionPillClass,
+                        'inline-flex items-center gap-1 px-3 py-1 text-xs text-black hover:text-white',
+                      )}
+                      aria-label={`Exportar avaliação de ${e.period}`}
                     >
-                      Ver detalhe
+                      <Download size={12} aria-hidden />
+                      {exportingId === e.evaluationId
+                        ? 'A exportar…'
+                        : 'Exportar PDF'}
                     </button>
-                  )}
-                </span>
+                    {onOpenDetail && (
+                      <button
+                        type="button"
+                        onClick={() => onOpenDetail(e.evaluationId)}
+                        className={cn(
+                          actionPillClass,
+                          'px-3 py-1 text-xs text-black hover:text-white',
+                        )}
+                      >
+                        Ver detalhe
+                      </button>
+                    )}
+                  </span>
+                </div>
               </li>
             ))}
           </ol>
           {q.data.comparison ? (
             <ComparisonView c={q.data.comparison} />
           ) : (
-            <p className="text-xs text-ink-faint">
+            <p className="text-xs text-black">
               São precisas duas avaliações do mesmo tipo para comparar.
             </p>
           )}
