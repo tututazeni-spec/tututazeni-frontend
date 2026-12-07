@@ -151,6 +151,8 @@ export interface PerformanceHistoryPanelProps {
   titleClassName?: string;
   /** Se definido, cada avaliação ganha o botão "Ver detalhe". */
   onOpenDetail?: (evaluationId: number) => void;
+  /** Painel exterior escuro: mensagens soltas em branco. */
+  onDark?: boolean;
 }
 
 export function PerformanceHistoryPanel({
@@ -158,7 +160,9 @@ export function PerformanceHistoryPanel({
   title = 'Evolução entre ciclos',
   titleClassName = 'text-sm font-semibold text-ink',
   onOpenDetail,
+  onDark = false,
 }: PerformanceHistoryPanelProps) {
+  const loose = onDark ? 'text-white' : 'text-black';
   const [type, setType] = useState('MANAGER');
   const notify = useToast();
   const [exportingId, setExportingId] = useState<number | null>(null);
@@ -219,7 +223,7 @@ export function PerformanceHistoryPanel({
       ) : q.isError ? (
         <QueryError error={q.error} onRetry={() => q.refetch()} />
       ) : q.data && q.data.entries.length === 0 ? (
-        <p className="text-sm text-ink-muted">
+        <p className={cn('text-sm', onDark ? 'text-white' : 'text-ink-muted')}>
           Ainda sem avaliações submetidas deste tipo.
         </p>
       ) : q.data ? (
@@ -228,9 +232,9 @@ export function PerformanceHistoryPanel({
             {[...q.data.entries].reverse().map((e) => (
               <li
                 key={e.evaluationId}
-                className="space-y-3 rounded-card border border-border bg-surface p-4"
+                className="space-y-3 rounded-[22px] bg-gradient-to-br from-[#0A1B3F] via-[#0B2352] to-[#071433] p-4 text-white shadow-[0_8px_24px_rgba(15,31,61,0.25)]"
               >
-                <p className="text-sm font-bold text-ink">
+                <p className="text-sm font-bold text-white">
                   {e.period}
                   {e.cycleName ? ` · ${e.cycleName}` : ''}
                 </p>
@@ -248,8 +252,8 @@ export function PerformanceHistoryPanel({
                     </Badge>
                   )}
                 </div>
-                <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border pt-3">
-                  <span className="text-xs text-black">
+                <div className="flex flex-wrap items-center justify-between gap-2 border-t border-white/15 pt-3">
+                  <span className="text-xs text-white/85">
                     Ações: {e.recommendations.done}/{e.recommendations.total}
                     {e.recommendations.overdue > 0 &&
                       ` · ${e.recommendations.overdue} em atraso`}
@@ -290,7 +294,7 @@ export function PerformanceHistoryPanel({
           {q.data.comparison ? (
             <ComparisonView c={q.data.comparison} />
           ) : (
-            <p className="text-xs text-black">
+            <p className={cn('text-xs', loose)}>
               São precisas duas avaliações do mesmo tipo para comparar.
             </p>
           )}

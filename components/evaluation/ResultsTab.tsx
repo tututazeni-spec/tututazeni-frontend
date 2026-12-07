@@ -458,7 +458,10 @@ export function ResultsTab() {
       {/* Avaliação de desempenho recebida (chefia, autoavaliação, etc.) —
           fora do bloco 360° para aparecer mesmo sem resultados 360°. */}
       {viewedUserId != null && (
-        <IllustratedPanel ariaLabel="Avaliação de desempenho recebida">
+        <IllustratedPanel
+          ariaLabel="Avaliação de desempenho recebida"
+          tone="navy"
+        >
           <PerformanceHistoryPanel
             userId={viewedUserId}
             title={
@@ -466,7 +469,8 @@ export function ResultsTab() {
                 ? 'A minha avaliação de desempenho recebida'
                 : `Avaliação de desempenho recebida${selectedUser ? ` — ${selectedUser.fullName}` : ''}`
             }
-            titleClassName="font-display text-xl font-bold leading-tight text-ink sm:text-2xl"
+            titleClassName="font-display text-xl font-bold leading-tight text-white sm:text-2xl"
+            onDark
             onOpenDetail={setDetailEvaluationId}
           />
         </IllustratedPanel>
