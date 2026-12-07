@@ -4,6 +4,7 @@
 'use client';
 
 import { Card } from '@/components/ui/Card';
+import { Lift } from '@/components/ui/Lift';
 import { SpeedometerChart } from './SpeedometerChart';
 
 // Faixas do velocímetro das taxas (escala 0–100).
@@ -79,9 +80,11 @@ export function SpeedometerStatCard({
     );
   }
   return (
-    <Card className="flex min-h-[155px] flex-col items-center justify-center gap-2 p-4 transition-all duration-200 ease-out hover:scale-[1.06] hover:shadow-[0_10px_24px_rgba(21,47,89,0.16)] motion-reduce:hover:scale-100">
-      {content}
-    </Card>
+    <Lift>
+      <Card className="flex min-h-[155px] flex-col items-center justify-center gap-2 p-4 transition-shadow duration-200 hover:shadow-[0_10px_24px_rgba(21,47,89,0.16)]">
+        {content}
+      </Card>
+    </Lift>
   );
 }
 

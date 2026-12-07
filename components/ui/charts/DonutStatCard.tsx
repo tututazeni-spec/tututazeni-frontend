@@ -3,6 +3,7 @@
 'use client';
 
 import { Card } from '@/components/ui/Card';
+import { Lift } from '@/components/ui/Lift';
 
 export interface DonutStatCardProps {
   label: string;
@@ -45,12 +46,12 @@ export function DonutStatCard({
   const gap = parts.length > 1 ? 1.5 : 0;
   let offset = 0;
   const Wrapper = bare ? 'div' : Card;
-  return (
+  const card = (
     <Wrapper
       className={
         bare
-          ? 'flex min-h-[155px] flex-col items-center justify-center gap-2 p-4 transition-transform duration-200 ease-out hover:scale-[1.06] motion-reduce:hover:scale-100'
-          : 'flex min-h-[155px] flex-col items-center justify-center gap-2 p-4 transition-all duration-200 ease-out hover:scale-[1.06] hover:shadow-[0_10px_24px_rgba(21,47,89,0.16)] motion-reduce:hover:scale-100'
+          ? 'flex min-h-[155px] flex-col items-center justify-center gap-2 p-4 '
+          : 'flex min-h-[155px] flex-col items-center justify-center gap-2 p-4 transition-shadow duration-200 hover:shadow-[0_10px_24px_rgba(21,47,89,0.16)]'
       }
     >
       <h3 className="font-body text-xs font-medium uppercase tracking-wide text-ink-label">
@@ -93,4 +94,5 @@ export function DonutStatCard({
       )}
     </Wrapper>
   );
+  return bare ? card : <Lift>{card}</Lift>;
 }
