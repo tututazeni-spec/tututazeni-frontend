@@ -29,6 +29,7 @@ import { useHasRole } from '@/hooks/useCurrentRole';
 import { useToast } from '@/providers/ToastProvider';
 import { MGMT_ROLES } from '@/lib/roles';
 import { cn } from '@/lib/cn';
+import { actionPillClass } from '@/components/ui/Pills';
 import { Avatar } from '@/components/ui/Avatar';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
@@ -47,7 +48,11 @@ import {
   TableHeaderCell,
   TableRow,
 } from '@/components/ui/Table';
-import { EVAL_TYPE_MAP, REQUEST_STATUS_MAP, SCORE_COLOR } from './constants';
+import {
+  EVAL_TYPE_MAP,
+  EVAL_TYPE_SOLID_MAP,
+  REQUEST_STATUS_MAP,
+} from './constants';
 import { SubmitEvaluationModal } from './SubmitEvaluationModal';
 import { PerformanceDetailModal } from './performance/PerformanceDetailModal';
 import type {
@@ -343,8 +348,11 @@ function MyCompletedAndFeedback() {
           </TableHead>
           <TableBody>
             {received.map((r) => (
-              <TableRow key={r.id}>
-                <TableCell className="text-ink-muted">{r.period}</TableCell>
+              <TableRow
+                key={r.id}
+                className="cursor-pointer text-[#0F1F3D] hover:bg-transparent"
+              >
+                <TableCell>{r.period}</TableCell>
                 <TableCell>
                   <div className="flex items-center gap-2">
                     <Avatar
@@ -352,30 +360,26 @@ function MyCompletedAndFeedback() {
                       url={r.evaluator.avatarUrl ?? undefined}
                       size="sm"
                     />
-                    <span className="text-ink">{r.evaluator.fullName}</span>
+                    <span>{r.evaluator.fullName}</span>
                   </div>
                 </TableCell>
                 <TableCell>
                   <StatusBadge
                     value={r.type}
-                    map={EVAL_TYPE_MAP}
+                    map={EVAL_TYPE_SOLID_MAP}
                     variant="pill"
                   />
                 </TableCell>
-                <TableCell className={SCORE_COLOR(r.overallScore)}>
-                  {r.overallScore.toFixed(1)}
-                </TableCell>
-                <TableCell className="text-ink-faint">
-                  {formatDateNumeric(r.createdAt)}
-                </TableCell>
+                <TableCell>{r.overallScore.toFixed(1)}</TableCell>
+                <TableCell>{formatDateNumeric(r.createdAt)}</TableCell>
                 <TableCell>
-                  <Button
-                    size="sm"
-                    intent="secondary"
+                  <button
+                    type="button"
                     onClick={() => setDetailEvalId(r.id)}
+                    className={cn(actionPillClass, 'px-3 py-1 text-xs')}
                   >
                     Plano de ação
-                  </Button>
+                  </button>
                 </TableCell>
               </TableRow>
             ))}

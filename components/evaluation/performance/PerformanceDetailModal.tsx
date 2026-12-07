@@ -63,6 +63,15 @@ export interface PerformanceDetailModalProps {
   onClose: () => void;
 }
 
+/** Selos em cor sólida com letras brancas. */
+const SOLID = {
+  success: 'bg-success text-white',
+  warning: 'bg-warning text-white',
+  danger: 'bg-danger text-white',
+  info: 'bg-info text-white',
+  neutral: 'bg-ink-muted text-white',
+} as const;
+
 const STATUS_INTENT: Record<
   RecommendationStatus,
   'neutral' | 'info' | 'success' | 'warning'
@@ -141,11 +150,21 @@ function RecommendationRow({
           {rec.action}
         </p>
         <div className="flex flex-wrap gap-1.5">
-          <Badge intent={STATUS_INTENT[rec.status]}>
+          <Badge
+            intent={STATUS_INTENT[rec.status]}
+            className={SOLID[STATUS_INTENT[rec.status]]}
+          >
             {RECOMMENDATION_STATUS_LABELS[rec.status]}
           </Badge>
-          {rec.overdue && <Badge intent="danger">Em atraso</Badge>}
-          <Badge intent={rec.priority >= 4 ? 'warning' : 'neutral'}>
+          {rec.overdue && (
+            <Badge intent="danger" className={SOLID.danger}>
+              Em atraso
+            </Badge>
+          )}
+          <Badge
+            intent={rec.priority >= 4 ? 'warning' : 'neutral'}
+            className={SOLID[rec.priority >= 4 ? 'warning' : 'neutral']}
+          >
             Prioridade {rec.priority} —{' '}
             {RECOMMENDATION_PRIORITY_LABELS[rec.priority]}
           </Badge>
@@ -388,7 +407,7 @@ export function PerformanceDetailModal({
                     {items.strengths.map((s) => (
                       <li
                         key={s.id}
-                        className="flex items-start gap-3 rounded-card bg-success-subtle px-4 py-2.5 text-success-ink"
+                        className="flex items-start gap-3 rounded-card bg-success px-4 py-2.5 text-white"
                       >
                         <CheckCircle2
                           size={18}
@@ -425,7 +444,7 @@ export function PerformanceDetailModal({
                     {items.improvements.map((a) => (
                       <li
                         key={a.id}
-                        className="flex items-start gap-3 rounded-card bg-warning-subtle px-4 py-2.5 text-warning-ink"
+                        className="flex items-start gap-3 rounded-card bg-warning px-4 py-2.5 text-white"
                       >
                         <AlertCircle
                           size={18}

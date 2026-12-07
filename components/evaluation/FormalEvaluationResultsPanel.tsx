@@ -94,39 +94,55 @@ export function FormalEvaluationResultsPanel({
         title={title}
         description="Nota gerada pela plataforma para cada participante. Clica numa linha para ver as respostas completas."
         hideHeading
-        className="max-w-6xl max-h-[85vh] overflow-hidden p-0"
+        className="max-w-6xl max-h-[85vh] overflow-hidden p-0 lg:left-[calc(50%+120px)] lg:w-[calc(100vw-240px-2rem)]"
       >
-        <div className="flex max-h-[85vh] min-h-[220px] bg-surface">
-          {/* Foto à esquerda com a faixa diagonal em azul marinho. */}
-          <div aria-hidden className="relative hidden w-44 shrink-0 sm:block">
+        <div className="flex max-h-[85vh] flex-col bg-white font-body text-[#0F1F3D]">
+          {/* Cabeçalho como no desenho: foto à esquerda, faixa diagonal azul
+              marinho, título e descrição, pontos decorativos à direita. */}
+          <div className="relative flex h-36 shrink-0 overflow-hidden border-b border-border">
             <div
-              className="absolute inset-0"
+              aria-hidden
+              className="pointer-events-none absolute right-4 top-3 h-24 w-40 opacity-40"
               style={{
-                backgroundColor: NAVY,
-                clipPath: 'polygon(0 0, 100% 0, 90% 100%, 0 100%)',
+                backgroundImage: `radial-gradient(${NAVY}33 1.5px, transparent 1.6px)`,
+                backgroundSize: '10px 10px',
+                maskImage: 'linear-gradient(225deg, #000, transparent 70%)',
+                WebkitMaskImage:
+                  'linear-gradient(225deg, #000, transparent 70%)',
               }}
             />
-            <div
-              className="absolute inset-0 bg-cover bg-no-repeat"
-              style={{
-                backgroundImage: `url("${RESULTS_IMAGE}")`,
-                backgroundPosition: '4% center',
-                clipPath: 'polygon(0 0, 95% 0, 85% 100%, 0 100%)',
-              }}
-            />
+            <div aria-hidden className="relative hidden w-52 shrink-0 sm:block">
+              <div
+                className="absolute inset-0"
+                style={{
+                  backgroundColor: NAVY,
+                  clipPath: 'polygon(0 0, 100% 0, 91% 100%, 0 100%)',
+                }}
+              />
+              <div
+                className="absolute inset-0 bg-no-repeat"
+                style={{
+                  backgroundImage: `url("${RESULTS_IMAGE}")`,
+                  backgroundSize: 'auto 100%',
+                  backgroundPosition: 'left center',
+                  clipPath: 'polygon(0 0, 95% 0, 86% 100%, 0 100%)',
+                }}
+              />
+            </div>
+            <div className="relative flex min-w-0 flex-1 flex-col justify-center px-6 pr-14">
+              <h3 className="truncate font-body text-2xl font-extrabold leading-tight text-[#0F1F3D]">
+                {title}
+              </h3>
+              <p className="mt-1 text-sm leading-snug text-[#0F1F3D]">
+                Nota gerada pela plataforma para cada participante.
+                <br />
+                Clica numa linha para ver as respostas completas.
+              </p>
+            </div>
           </div>
 
-          <div className="min-w-0 flex-1 overflow-y-auto p-6 pr-12 modal-scroll">
-            <h3 className="font-display text-xl font-extrabold leading-tight text-[#0F1F3D]">
-              {title}
-            </h3>
-            <p className="mt-1 text-sm text-[#0F1F3D]/80">
-              Nota gerada pela plataforma para cada participante.
-              <br />
-              Clica numa linha para ver as respostas completas.
-            </p>
-
-            <div className="mt-5">
+          <div className="min-h-0 flex-1 overflow-y-auto px-6 py-4 modal-scroll">
+            <div>
               {isLoading && <Skeleton rows={4} />}
               {data && data.roster.length === 0 && (
                 <EmptyState
@@ -138,7 +154,7 @@ export function FormalEvaluationResultsPanel({
                 <div role="table" aria-label="Resultados dos participantes">
                   <div
                     role="row"
-                    className={`${ROW_GRID} border-b border-border pb-2 text-xs text-ink-muted`}
+                    className={`${ROW_GRID} border-b border-border pb-2 text-xs text-[#0F1F3D]`}
                   >
                     <HeadCell icon={User}>Participante</HeadCell>
                     <HeadCell icon={Building2}>Departamento</HeadCell>
@@ -161,17 +177,18 @@ export function FormalEvaluationResultsPanel({
                             <span className="truncate font-semibold text-[#0F1F3D]">
                               {row.fullName}
                             </span>
-                            <span className="truncate text-ink-muted">
+                            <span className="truncate text-[#0F1F3D]">
                               {row.department ?? '—'}
                             </span>
-                            <span className="font-data font-semibold text-[#0F1F3D]">
+                            <span className="font-semibold tabular-nums text-[#0F1F3D]">
                               {row.displayGrade ?? '—'} /{' '}
                               {data.assessment.maxGrade}
                             </span>
                             <span>
                               <span
-                                className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-[11px] font-bold ${tone}`}
+                                className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-bold ${tone}`}
                               >
+                                <CheckCircle2 size={12} aria-hidden />
                                 {label}
                               </span>
                             </span>
