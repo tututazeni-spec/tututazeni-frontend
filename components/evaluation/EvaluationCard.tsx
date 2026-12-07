@@ -14,7 +14,6 @@ import {
   Users,
 } from 'lucide-react';
 import { Avatar } from '@/components/ui/Avatar';
-import { Badge } from '@/components/ui/Badge';
 import { ProgressBar } from '@/components/ui/ProgressBar';
 import { EvalTemplateCard, type ChipTone } from './EvalTemplateCard';
 import { PURPOSE_LABEL, REQUEST_STATUS_MAP } from './constants';
@@ -24,6 +23,10 @@ import { getInitials, formatDateNumeric } from '@/lib/format';
 /** Classe dos botões redondos de acção sobre a foto. */
 export const EVAL_CARD_ACTION =
   'inline-flex h-8 w-8 items-center justify-center rounded-full bg-brand/70 text-white/90 hover:bg-white/25 hover:text-white disabled:opacity-50';
+
+/** Pílula de alerta: fundo na cor do estado e letra branca. */
+const SOLID_PILL =
+  'inline-flex items-center rounded-full px-3 py-1 text-xs font-semibold text-white';
 
 interface EvaluationCardProps {
   row: EvaluationRequestRow;
@@ -69,9 +72,13 @@ export function EvaluationCard({
       badges={
         <>
           {r.purpose && (
-            <Badge intent="info">{PURPOSE_LABEL[r.purpose] ?? r.purpose}</Badge>
+            <span className={`${SOLID_PILL} bg-[#2563EB]`}>
+              {PURPOSE_LABEL[r.purpose] ?? r.purpose}
+            </span>
           )}
-          {overdue && <Badge intent="danger">Atrasada</Badge>}
+          {overdue && (
+            <span className={`${SOLID_PILL} bg-[#E5384F]`}>Atrasada</span>
+          )}
         </>
       }
       metrics={[
