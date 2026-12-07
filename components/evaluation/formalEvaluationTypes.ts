@@ -81,7 +81,16 @@ export interface AttemptReviewAnswer {
   isCorrect: boolean | null;
   textAnswer?: string | null;
   reviewComment?: string | null;
-  question?: { questionText: string };
+  /** JSON (string) com os índices das opções escolhidas. */
+  selectedIndices?: string | null;
+  question?: {
+    questionText: string;
+    type?: string;
+    /** JSON (string) com [{ text, isCorrect }]. */
+    options?: string | null;
+    correctAnswer?: string | null;
+    explanation?: string | null;
+  };
 }
 
 export interface AttemptReview {
@@ -90,7 +99,7 @@ export interface AttemptReview {
   status: string;
   qualitativeLabel: string | null;
   displayGrade: number | null;
-  user?: { id: number; fullName: string };
+  user?: { id: number; fullName: string; avatarUrl?: string | null };
   assessment: { title: string; maxGrade: number; passingScore: number };
   answers: AttemptReviewAnswer[];
 }
