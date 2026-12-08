@@ -4,7 +4,10 @@
 
 'use client';
 
+import { useEffect, useState } from 'react';
+import { animate } from 'framer-motion';
 import { CountUp } from '../CountUp';
+import { useChartReveal } from './useChartReveal';
 import { cn } from '@/lib/cn';
 
 export interface SpeedometerBand {
@@ -54,12 +57,37 @@ export function SpeedometerChart({
   const cy = size / 2;
   const stroke = Math.max(10, size * 0.1);
   const r = size / 2 - stroke / 2 - 4;
-  const needleAngle = toAngle(clamped);
+  const targetAngle = toAngle(clamped);
+  // Ponteiro em movimento: parte do mínimo e chega ao valor com mola (passa
+  // um pouco e assenta), sempre que o gráfico entra no ecrã.
+  const { ref, seen, reduce } = useChartReveal();
+  const [needleAngle, setNeedleAngle] = useState(
+    reduce ? targetAngle : toAngle(min),
+  );
+  useEffect(() => {
+    if (reduce) {
+      setNeedleAngle(targetAngle);
+      return;
+    }
+    if (!seen) {
+      setNeedleAngle(toAngle(min));
+      return;
+    }
+    const c = animate(toAngle(min), targetAngle, {
+      type: 'spring',
+      stiffness: 55,
+      damping: 7,
+      mass: 1,
+      onUpdate: setNeedleAngle,
+    });
+    return () => c.stop();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [seen, reduce, targetAngle]);
   const tip = polar(cx, cy, r - stroke / 2 - 2, needleAngle);
   const viewHeight = cy + 14;
 
   return (
-    <div className={cn('flex flex-col items-center', className)}>
+    <div ref={ref} className={cn('flex flex-col items-center', className)}>
       <svg
         width={size}
         height={viewHeight}
