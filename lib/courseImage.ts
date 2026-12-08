@@ -1,6 +1,6 @@
 // frontend/lib/courseImage.ts
 // Processamento da imagem do curso no browser: cover-crop 16:9 +
-// redimensionamento para 640×360 via <canvas>, devolvido como data URL JPEG.
+// redimensionamento para 1280×720 via <canvas>, devolvido como data URL JPEG.
 // Sem dependências — o backend guarda a string tal e qual em
 // Course.thumbnailUrl. Irmão de lib/image.ts (avatar), mas 16:9 em vez de
 // quadrado porque a imagem é sempre mostrada em `aspect-video object-cover`
@@ -12,8 +12,9 @@ export const MAX_COURSE_IMAGE_DATA_URL_LEN = 700_000;
 /** Rejeição rápida antes de sequer descodificar o ficheiro. */
 export const MAX_UPLOAD_BYTES = 8 * 1024 * 1024;
 
-const TARGET_W = 640;
-const TARGET_H = 360;
+// 1280×720 = 2x a largura típica de um card (~600 px) para ecrãs retina.
+const TARGET_W = 1280;
+const TARGET_H = 720;
 const TARGET_RATIO = TARGET_W / TARGET_H;
 
 /**
@@ -75,12 +76,20 @@ function draw(
 export async function resizeCourseImageToDataUrl(file: File): Promise<string> {
   const img = await loadImage(await readFileAsDataUrl(file));
 
-  let out = draw(img, TARGET_W, TARGET_H, 0.85);
-  if (out.length > 400_000) out = draw(img, TARGET_W, TARGET_H, 0.7);
-  if (out.length > 550_000) out = draw(img, 480, 270, 0.7);
-  if (out.length > MAX_COURSE_IMAGE_DATA_URL_LEN)
-    throw new Error('IMAGE_TOO_LARGE');
-  return out;
+  // Tenta a melhor qualidade primeiro e só degrada (qualidade, depois
+  // resolução) se o data URL exceder o tecto do backend.
+  const steps: Array<[number, number, number]> = [
+    [TARGET_W, TARGET_H, 0.88],
+    [TARGET_W, TARGET_H, 0.8],
+    [960, 540, 0.8],
+    [640, 360, 0.75],
+  ];
+  let out = '';
+  for (const [w, h, q] of steps) {
+    out = draw(img, w, h, q);
+    if (out.length <= MAX_COURSE_IMAGE_DATA_URL_LEN) return out;
+  }
+  throw new Error('IMAGE_TOO_LARGE');
 }
 
 // ── Ajuste manual para a faixa de imagem do cartão de curso ──────────────
@@ -90,7 +99,7 @@ export async function resizeCourseImageToDataUrl(file: File): Promise<string> {
 export const CARD_IMAGE_RATIO = 0.45;
 /** Rácio do painel inclinado da imagem no cartão que abre com o curso. */
 export const DETAIL_IMAGE_RATIO = 1.35;
-const CARD_OUT_W = 450;
+const CARD_OUT_W = 640;
 
 export interface CropAdjust {
   /** 1 = a imagem preenche a faixa (cover); >1 aproxima. */
