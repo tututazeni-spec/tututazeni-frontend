@@ -22,15 +22,19 @@ if (typeof globalThis.IntersectionObserver === 'undefined') {
   class MockIntersectionObserver {
     constructor(private cb: IntersectionObserverCallback) {}
     observe(target: Element) {
-      this.cb(
-        [
-          {
-            isIntersecting: true,
-            intersectionRatio: 1,
-            target,
-          } as IntersectionObserverEntry,
-        ],
-        this as unknown as IntersectionObserver,
+      // Assíncrono, como no browser (o useInView do framer-motion não tolera
+      // o callback síncrono dentro do observe).
+      queueMicrotask(() =>
+        this.cb(
+          [
+            {
+              isIntersecting: true,
+              intersectionRatio: 1,
+              target,
+            } as IntersectionObserverEntry,
+          ],
+          this as unknown as IntersectionObserver,
+        ),
       );
     }
     unobserve() {}
@@ -41,4 +45,20 @@ if (typeof globalThis.IntersectionObserver === 'undefined') {
   }
   globalThis.IntersectionObserver =
     MockIntersectionObserver as unknown as typeof IntersectionObserver;
+}
+
+// Testes sem animações: prefers-reduced-motion activo (CountUp, Collapse, gráficos
+// e Lift renderizam logo o estado final). Só afecta essa query; as outras
+// consultas continuam a não corresponder, como no jsdom por omissão.
+if (typeof window !== 'undefined' && typeof window.matchMedia === 'undefined') {
+  window.matchMedia = ((query: string) => ({
+    matches: query.includes('prefers-reduced-motion'),
+    media: query,
+    onchange: null,
+    addListener: () => {},
+    removeListener: () => {},
+    addEventListener: () => {},
+    removeEventListener: () => {},
+    dispatchEvent: () => false,
+  })) as unknown as typeof window.matchMedia;
 }

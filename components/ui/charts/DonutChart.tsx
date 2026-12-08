@@ -5,10 +5,13 @@
 
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
+import { AnimatePresence, animate } from 'framer-motion';
 import { cn } from '@/lib/cn';
 import { ChartTooltip } from './ChartTooltip';
 import { ChartLegend } from './ChartLegend';
+import { useChartReveal } from './useChartReveal';
+import { CountUp } from '../CountUp';
 import {
   CATEGORICAL,
   CATEGORICAL_OTHER_COLOR,
@@ -73,6 +76,21 @@ export function DonutChart({
   className,
 }: DonutChartProps) {
   const [hover, setHover] = useState<number | null>(null);
+  const { ref, seen, reduce } = useChartReveal();
+  // Efeito "fatias a desenhar-se": varredura de 0 a 360° ao entrar no ecrã.
+  const [sweep, setSweep] = useState(reduce ? 1 : 0);
+  useEffect(() => {
+    if (!seen || reduce) {
+      if (reduce) setSweep(1);
+      return;
+    }
+    const c = animate(0, 1, {
+      duration: 1,
+      ease: [0.22, 1, 0.36, 1],
+      onUpdate: setSweep,
+    });
+    return () => c.stop();
+  }, [seen, reduce]);
 
   const slices = useMemo(() => {
     const withValues = data.filter((d) => d.value > 0);
@@ -114,7 +132,7 @@ export function DonutChart({
 
   return (
     <div className={cn('flex flex-col items-center gap-3', className)}>
-      <div className="relative">
+      <div className="relative" ref={ref}>
         <svg
           width={size}
           height={size}
@@ -125,7 +143,9 @@ export function DonutChart({
           {withAngles.map((d, i) => {
             const hasGap = withAngles.length > 1;
             const start = hasGap ? d.startDeg + GAP_DEG / 2 : d.startDeg;
-            const end = hasGap ? d.endDeg - GAP_DEG / 2 : d.endDeg;
+            const fullEnd = hasGap ? d.endDeg - GAP_DEG / 2 : d.endDeg;
+            const end = Math.min(fullEnd, sweep * 360);
+            if (end - start <= 0.01) return null;
             return (
               <path
                 key={d.label}
@@ -140,6 +160,11 @@ export function DonutChart({
                   Math.min(start + 359.99, Math.max(start, end)),
                 )}
                 fill={d.color}
+                style={{
+                  transformOrigin: `${cx}px ${cy}px`,
+                  transform: hover === i ? 'scale(1.04)' : undefined,
+                  transition: 'transform 0.15s ease-out',
+                }}
                 onMouseEnter={() => setHover(i)}
                 onMouseLeave={() => setHover(null)}
               />
@@ -148,23 +173,24 @@ export function DonutChart({
         </svg>
         <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
           <p className="font-display text-xl font-bold text-ink">
-            {centerValue ?? valueFormat(total)}
+            <CountUp value={centerValue ?? valueFormat(total)} />
           </p>
           {centerLabel && (
-            <p className="font-body text-micro text-ink-faint">
-              {centerLabel}
-            </p>
+            <p className="font-body text-micro text-ink-faint">{centerLabel}</p>
           )}
         </div>
-        {hover != null && (
-          <ChartTooltip xPct={50} yPct={0}>
-            <p className="font-medium">{withAngles[hover].label}</p>
-            <p>{valueFormat(withAngles[hover].value)}</p>
-          </ChartTooltip>
-        )}
+        <AnimatePresence>
+          {hover != null && (
+            <ChartTooltip xPct={50} yPct={0}>
+              <p className="font-medium">{withAngles[hover].label}</p>
+              <p>{valueFormat(withAngles[hover].value)}</p>
+            </ChartTooltip>
+          )}
+        </AnimatePresence>
       </div>
       {!hideLegend && (
         <ChartLegend
+          delay={0.6}
           items={withAngles.map((d) => ({
             label: d.label,
             color: d.color,

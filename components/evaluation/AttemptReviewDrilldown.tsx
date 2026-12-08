@@ -17,6 +17,7 @@ import type {
   AttemptReview,
   AttemptReviewAnswer,
 } from './formalEvaluationTypes';
+import { Collapse } from '@/components/ui/Collapse';
 
 export interface AttemptReviewDrilldownProps {
   attemptId: number;
@@ -165,7 +166,7 @@ function AnswerItem({ ans }: { ans: AttemptReviewAnswer }) {
         <AnswerBadge isCorrect={ans.isCorrect} />
       </div>
 
-      {open && (
+      <Collapse open={open}>
         <div className="mt-2 space-y-2 rounded-card bg-white px-4 py-3 text-sm shadow-[inset_0_0_0_1px_rgba(15,31,61,0.12)]">
           {options.length > 0 && (
             <ul className="space-y-1.5">
@@ -236,7 +237,7 @@ function AnswerItem({ ans }: { ans: AttemptReviewAnswer }) {
             </p>
           )}
         </div>
-      )}
+      </Collapse>
     </li>
   );
 }

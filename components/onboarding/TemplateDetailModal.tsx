@@ -52,6 +52,7 @@ import type {
   TemplateTask,
 } from './types';
 import { EmptyState } from '@/components/ui/EmptyState';
+import { Collapse } from '@/components/ui/Collapse';
 
 export interface TemplateDetailModalProps {
   templateId: number;
@@ -213,7 +214,7 @@ export function TemplateDetailModal({
                         setOpenPhase((cur) => (cur === phase ? null : phase))
                       }
                     />
-                    {openPhase === phase && (
+                    <Collapse open={openPhase === phase}>
                       <>
                         {canManage && (
                           <div className="mb-2 flex justify-end">
@@ -303,7 +304,7 @@ export function TemplateDetailModal({
                           </ul>
                         )}
                       </>
-                    )}
+                    </Collapse>
                   </section>
                 );
               })}

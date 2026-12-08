@@ -10,6 +10,7 @@ import Image from 'next/image';
 import type { LucideIcon } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { cn } from '@/lib/cn';
+import { Parallax } from '@/components/ui/Parallax';
 
 /** Classe da barra de abas colocada logo a seguir ao banner. */
 export const BANNER_TABS_CLASS = 'relative z-10 -mt-8 mb-6 px-3 sm:px-6';
@@ -43,15 +44,17 @@ export function ModuleBanner({
         className,
       )}
     >
-      <Image
-        src={src}
-        alt=""
-        fill
-        priority
-        sizes="(min-width: 1280px) 1216px, 100vw"
-        className="object-cover"
-        style={{ objectPosition: position }}
-      />
+      <Parallax distance={22} className="absolute -inset-y-6 inset-x-0">
+        <Image
+          src={src}
+          alt=""
+          fill
+          priority
+          sizes="(min-width: 1280px) 1216px, 100vw"
+          className="object-cover"
+          style={{ objectPosition: position }}
+        />
+      </Parallax>
       <div
         aria-hidden
         className="absolute inset-0 bg-gradient-to-t from-brand/90 via-brand/35 to-transparent"

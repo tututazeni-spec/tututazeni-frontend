@@ -6,6 +6,7 @@
 
 import type { ReactNode } from 'react';
 import { cn } from '@/lib/cn';
+import { Parallax } from '@/components/ui/Parallax';
 
 export interface NavyHeroCardProps {
   children: ReactNode;
@@ -31,6 +32,7 @@ export function NavyHeroCard({
         surfaceClassName ?? 'border-[#0A2342]/80 bg-[#0A2342]/80',
       )}
     >
+      <Parallax distance={14} className="pointer-events-none absolute inset-0">
       <svg
         aria-hidden="true"
         viewBox="0 0 320 160"
@@ -159,6 +161,7 @@ export function NavyHeroCard({
           <circle cx="182" cy="136" r="3" />
         </g>
       </svg>
+      </Parallax>
       <div className={cn('relative flex w-full items-center gap-4', className)}>
         {children}
       </div>

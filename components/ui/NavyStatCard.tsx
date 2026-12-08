@@ -8,6 +8,7 @@ import { ChevronRight, type LucideIcon } from 'lucide-react';
 import { cn } from '@/lib/cn';
 import { goToTab } from '@/lib/tabNavigation';
 import { Lift } from '@/components/ui/Lift';
+import { CountUp } from '@/components/ui/CountUp';
 
 // Valores longos (ex.: montantes em AOA) encolhem para caberem inteiros no cartão.
 function valueSize(value: string | number): string {
@@ -116,7 +117,7 @@ function NavyStatCardBody({
         <p
           className={`flex items-baseline gap-2 whitespace-nowrap font-display font-bold leading-none ${valueSize(value)} ${t.text}`}
         >
-          {value}
+          <CountUp value={value} />
           {typeof trend === 'number' && trend !== 0 && (
             <span
               className={`font-body text-xs font-semibold ${trend > 0 ? 'text-success' : 'text-danger'}`}

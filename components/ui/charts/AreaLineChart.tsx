@@ -6,10 +6,12 @@
 'use client';
 
 import { useMemo, useState } from 'react';
+import { AnimatePresence, motion } from 'framer-motion';
 import { cn } from '@/lib/cn';
 import { ChartTooltip } from './ChartTooltip';
 import { ChartLegend } from './ChartLegend';
 import { CATEGORICAL } from './palette';
+import { useChartReveal } from './useChartReveal';
 
 export interface AreaLinePoint {
   x: number;
@@ -33,6 +35,7 @@ export interface AreaLineChartProps {
 const PADDING = { top: 16, right: 16, bottom: 28, left: 44 };
 const WIDTH = 640;
 const Y_TICKS = 4;
+const LINE_S = 0.9; // duração do desenho da linha (s)
 
 export function AreaLineChart({
   series,
@@ -47,6 +50,7 @@ export function AreaLineChart({
     cy: number;
   } | null>(null);
 
+  const { ref, seen, reduce } = useChartReveal();
   const { yMin, yMax, xMin, xMax } = useMemo(() => {
     const allPoints = series.flatMap((s) => s.points);
     const ys = allPoints.map((p) => p.y);
@@ -70,7 +74,7 @@ export function AreaLineChart({
   const labelStep = Math.max(1, Math.ceil(xLabels.length / 8));
 
   return (
-    <div className={cn('relative', className)}>
+    <div ref={ref} className={cn('relative', className)}>
       <svg
         viewBox={`0 0 ${WIDTH} ${height}`}
         className="w-full"
@@ -135,21 +139,66 @@ export function AreaLineChart({
             `L${scaleX(s.points[0].x)},${scaleY(yMin)} Z`;
           return (
             <g key={s.label}>
-              <path d={areaPath} fill={`url(#area-fill-${i})`} />
-              <path
+              {/* 1) linha a desenhar-se; 2) área em fade depois; 3) pontos com zoom */}
+              <motion.path
+                d={areaPath}
+                fill={`url(#area-fill-${i})`}
+                initial={reduce ? false : { opacity: 0 }}
+                animate={{ opacity: seen ? 1 : 0, d: areaPath }}
+                transition={{
+                  opacity: {
+                    duration: reduce ? 0 : 0.5,
+                    delay: reduce ? 0 : LINE_S + i * 0.1,
+                  },
+                  d: { duration: reduce ? 0 : 0.5 },
+                }}
+              />
+              <motion.path
                 d={linePath}
                 fill="none"
                 stroke={color}
                 strokeWidth={2}
                 strokeLinejoin="round"
                 strokeLinecap="round"
+                initial={reduce ? false : { pathLength: 0 }}
+                animate={{ pathLength: seen ? 1 : 0, d: linePath }}
+                transition={{
+                  pathLength: {
+                    duration: reduce ? 0 : LINE_S,
+                    delay: reduce ? 0 : i * 0.1,
+                    ease: 'easeInOut',
+                  },
+                  d: { duration: reduce ? 0 : 0.5 },
+                }}
               />
               {s.points.map((p, pi) => (
-                <circle
+                <motion.circle
                   key={pi}
-                  cx={scaleX(p.x)}
-                  cy={scaleY(p.y)}
                   r={3.5}
+                  initial={
+                    reduce
+                      ? false
+                      : { scale: 0, cx: scaleX(p.x), cy: scaleY(p.y) }
+                  }
+                  animate={{
+                    scale: seen ? 1 : 0,
+                    cx: scaleX(p.x),
+                    cy: scaleY(p.y),
+                  }}
+                  whileHover={{ scale: 1.5 }}
+                  transition={{
+                    scale: {
+                      type: 'spring',
+                      stiffness: 380,
+                      damping: 18,
+                      delay:
+                        reduce || !seen
+                          ? 0
+                          : LINE_S + 0.2 + (pi / s.points.length) * 0.5,
+                    },
+                    cx: { duration: reduce ? 0 : 0.5 },
+                    cy: { duration: reduce ? 0 : 0.5 },
+                  }}
                   fill={color}
                   stroke="var(--color-surface)"
                   strokeWidth={1.5}
@@ -184,20 +233,22 @@ export function AreaLineChart({
         )}
       </svg>
 
-      {hover && (
-        <ChartTooltip
-          xPct={(hover.cx / WIDTH) * 100}
-          yPct={(hover.cy / height) * 100}
-        >
-          <p className="font-medium">{series[hover.seriesIdx].label}</p>
-          <p>
-            {series[hover.seriesIdx].points[hover.pointIdx].xLabel ??
-              series[hover.seriesIdx].points[hover.pointIdx].x}
-            {' · '}
-            {yFormat(series[hover.seriesIdx].points[hover.pointIdx].y)}
-          </p>
-        </ChartTooltip>
-      )}
+      <AnimatePresence>
+        {hover && series[hover.seriesIdx]?.points[hover.pointIdx] && (
+          <ChartTooltip
+            xPct={(hover.cx / WIDTH) * 100}
+            yPct={(hover.cy / height) * 100}
+          >
+            <p className="font-medium">{series[hover.seriesIdx].label}</p>
+            <p>
+              {series[hover.seriesIdx].points[hover.pointIdx].xLabel ??
+                series[hover.seriesIdx].points[hover.pointIdx].x}
+              {' · '}
+              {yFormat(series[hover.seriesIdx].points[hover.pointIdx].y)}
+            </p>
+          </ChartTooltip>
+        )}
+      </AnimatePresence>
 
       <ChartLegend
         className="mt-2"

@@ -47,6 +47,7 @@ import {
 } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useMobileNavStore } from '@/lib/mobileNav';
+import { Collapse } from '@/components/ui/Collapse';
 
 interface NavItem {
   href: string;
@@ -403,7 +404,7 @@ const [collapsed, setCollapsed] = useState<Record<string, boolean>>(() =>
               </button>
 
               {/* Itens do grupo */}
-              {isOpen && (
+              <Collapse open={isOpen}>
                 <div style={{ padding: '6px 0 4px' }}>
                   {section.items.map((item) => {
                     const active = isActive(pathname, item.href);
@@ -438,7 +439,7 @@ const [collapsed, setCollapsed] = useState<Record<string, boolean>>(() =>
                     );
                   })}
                 </div>
-              )}
+              </Collapse>
             </div>
           );
         })}

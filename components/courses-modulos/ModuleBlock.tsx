@@ -26,6 +26,7 @@ import { ADMIN_ROLES } from '@/lib/roles';
 import type { CourseModule, Lesson, ModuleStatus } from './types';
 import { LessonRow } from './LessonRow';
 import { Button } from '@/components/ui/Button';
+import { Collapse } from '@/components/ui/Collapse';
 
 const STATUS_PILL: Record<ModuleStatus, { label: string; cls: string }> = {
   PUBLISHED: { label: 'Publicado', cls: 'bg-[#2B7FE8] text-white' },
@@ -44,7 +45,11 @@ const TYPE_LABEL: Record<string, string> = {
 function InfoLine({ icon: Icon, text }: { icon: LucideIcon; text: string }) {
   return (
     <div className="flex items-center gap-2">
-      <Icon size={16} strokeWidth={1.75} className="shrink-0 text-brand-muted" />
+      <Icon
+        size={16}
+        strokeWidth={1.75}
+        className="shrink-0 text-brand-muted"
+      />
       <span className="text-sm font-medium text-brand">{text}</span>
     </div>
   );
@@ -137,7 +142,7 @@ export function ModuleBlock({
         </button>
       </div>
 
-      {open && (
+      <Collapse open={open}>
         <div className="relative flex flex-col gap-2">
           {lessonCount === 0 ? (
             <p className="m-0 rounded-panel border border-dashed border-brand-line py-4 text-center text-sm text-brand-muted">
@@ -156,7 +161,7 @@ export function ModuleBlock({
             ))
           )}
         </div>
-      )}
+      </Collapse>
 
       {canManage && (
         <div className="relative flex flex-wrap items-center justify-end gap-2 border-t border-brand-line pt-3">

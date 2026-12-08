@@ -4,6 +4,7 @@
 
 import { Card } from '@/components/ui/Card';
 import { Lift } from '@/components/ui/Lift';
+import { CountUp } from '@/components/ui/CountUp';
 
 export interface DonutStatCardProps {
   label: string;
@@ -86,7 +87,7 @@ export function DonutStatCard({
           })}
         </svg>
         <span className="absolute inset-0 flex items-center justify-center font-display text-xl font-bold text-ink">
-          {Math.round(value)}%
+          <CountUp value={`${Math.round(value)}%`} />
         </span>
       </div>
       {sub && (

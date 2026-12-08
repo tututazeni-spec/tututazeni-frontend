@@ -7,6 +7,7 @@
 import type { LucideIcon } from 'lucide-react';
 import { Lift } from '@/components/ui/Lift';
 import { NAVY_TONES, type NavyStatTone } from '@/components/ui/NavyStatCard';
+import { CountUp } from '@/components/ui/CountUp';
 
 export interface NavyStatGroupItem {
   key: string;
@@ -54,7 +55,7 @@ export function NavyStatGroupCard({
                   <p
                     className={`font-display text-[32px] font-bold leading-none ${t.text}`}
                   >
-                    {value}
+                    <CountUp value={value} />
                   </p>
                   <p className="font-body text-xs font-medium text-ink-muted">
                     {label}

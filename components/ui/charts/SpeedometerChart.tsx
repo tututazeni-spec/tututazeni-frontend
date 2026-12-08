@@ -4,6 +4,7 @@
 
 'use client';
 
+import { CountUp } from '../CountUp';
 import { cn } from '@/lib/cn';
 
 export interface SpeedometerBand {
@@ -99,7 +100,7 @@ export function SpeedometerChart({
       </svg>
       {display && (
         <p className="font-display text-2xl font-bold leading-none text-ink">
-          {display}
+          <CountUp value={display} />
         </p>
       )}
       {label && (
