@@ -1,6 +1,6 @@
 // components/ui/Lift.tsx
 // Movimento (framer-motion) partilhado por todo o projecto: aparece ao entrar
-// no ecrã (whileInView, uma só vez) com stagger e elevação de 5px ao passar o cursor.
+// no ecrã (whileInView, repete sempre que volta a entrar no ecrã) com stagger e elevação de 5px ao passar o cursor.
 // Com rato, o conteúdo também se arrasta com retorno elástico (volta sempre à posição).
 // Respeita prefers-reduced-motion.
 // Lifts aninhados não se somam: só o mais exterior anima.
@@ -59,7 +59,7 @@ export function Lift({ children, i, className }: LiftProps) {
             ease: 'easeOut',
           },
         }}
-        viewport={{ once: true, amount: 0.15 }}
+        viewport={{ amount: 0.15 }}
         whileHover={{ y: -5, transition: { duration: 0.2, delay: 0 } }}
       >
         <motion.div

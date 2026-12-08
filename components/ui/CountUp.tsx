@@ -1,6 +1,6 @@
 // components/ui/CountUp.tsx
 // Efeito "números a contar": anima a parte numérica de um valor já formatado
-// ("1.234", "72%", "1,5M Kz") de 0 até ao valor, uma vez ao entrar no ecrã, e
+// ("1.234", "72%", "1,5M Kz") de 0 até ao valor, sempre que entra no ecrã (repete ao subir ou descer), e
 // de novo (a partir do valor anterior) quando o valor muda. Mantém prefixo,
 // sufixo, separadores e casas decimais. Respeita prefers-reduced-motion.
 
@@ -76,16 +76,22 @@ export function CountUp({ value, duration = 1.1, className }: CountUpProps) {
   const text = isText ? String(value) : '';
   const reduce = useReducedMotion();
   const ref = useRef<HTMLSpanElement>(null);
-  const inView = useInView(ref, { once: true, amount: 0.2 });
+  const inView = useInView(ref, { amount: 0.2 });
   const parsed = isText ? parseCountable(text) : null;
   const current = useRef(0);
   const animatable = !reduce && parsed !== null;
 
   useLayoutEffect(() => {
     const el = ref.current;
-    if (!el || !animatable || !parsed || !inView) return;
+    if (!el || !animatable || !parsed) return;
     const node = el.firstChild;
     if (!node) return;
+    if (!inView) {
+      // Saiu do ecrã: volta a 0 para a contagem repetir quando voltar a entrar.
+      current.current = 0;
+      node.nodeValue = format(parsed, 0);
+      return;
+    }
     const controls = animate(current.current, parsed.target, {
       duration,
       ease: [0.16, 1, 0.3, 1],

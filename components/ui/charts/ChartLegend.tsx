@@ -42,7 +42,7 @@ export function ChartLegend({
             y: 0,
             transition: { duration: 0.3, delay: delay + i * 0.07 },
           }}
-          viewport={{ once: true }}
+          viewport={{ amount: 0.5 }}
         >
           <span
             className="inline-block h-2.5 w-2.5 shrink-0 rounded-full"

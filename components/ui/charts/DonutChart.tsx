@@ -80,8 +80,12 @@ export function DonutChart({
   // Efeito "fatias a desenhar-se": varredura de 0 a 360° ao entrar no ecrã.
   const [sweep, setSweep] = useState(reduce ? 1 : 0);
   useEffect(() => {
-    if (!seen || reduce) {
-      if (reduce) setSweep(1);
+    if (reduce) {
+      setSweep(1);
+      return;
+    }
+    if (!seen) {
+      setSweep(0);
       return;
     }
     const c = animate(0, 1, {
