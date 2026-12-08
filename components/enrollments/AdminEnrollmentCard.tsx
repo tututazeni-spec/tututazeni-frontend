@@ -139,11 +139,14 @@ function AdminEnrollmentCardBody({
               </span>
             )}
           </div>
-          <div className="mt-2.5 flex flex-wrap items-center gap-y-1">
-            {infos.map(({ icon: Icon, text, danger }, i) => (
+          {/* O recuo -ml-4 + overflow-hidden esconde o separador do primeiro item de
+              cada linha, para os ícones ficarem alinhados na vertical ao quebrar. */}
+          <div className="mt-2.5 overflow-hidden">
+          <div className="-ml-4 flex flex-wrap items-center gap-y-1">
+            {infos.map(({ icon: Icon, text, danger }) => (
               <div
                 key={text}
-                className={`flex items-center gap-2 ${i > 0 ? 'ml-4 border-l border-white/20 pl-4' : ''}`}
+                className="flex items-center gap-2 border-l border-white/20 pl-4 pr-4"
               >
                 <Icon
                   size={16}
@@ -157,6 +160,7 @@ function AdminEnrollmentCardBody({
                 </span>
               </div>
             ))}
+          </div>
           </div>
         </div>
 

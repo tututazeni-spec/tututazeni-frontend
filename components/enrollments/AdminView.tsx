@@ -393,6 +393,11 @@ export function AdminView({ initialCourseId }: AdminViewProps) {
                     text: e.user?.email ?? '—',
                   },
                   {
+                    icon: e.isOverdue ? AlertTriangle : Hourglass,
+                    text: `Prazo limite: ${e.deadline ? deadlineCountdown(e.deadline) : '—'}`,
+                    danger: !!e.isOverdue,
+                  },
+                  {
                     icon: TrendingUp,
                     text: `Progresso: ${Math.round(e.progressPercent ?? 0)}% · Nota: ${
                       e.certificate?.score != null
@@ -405,11 +410,6 @@ export function AdminView({ initialCourseId }: AdminViewProps) {
                     text: `Inscrição: ${formatDateNumeric(e.enrolledAt)} → Conclusão: ${
                       e.completedAt ? formatDateNumeric(e.completedAt) : '—'
                     }`,
-                  },
-                  {
-                    icon: e.isOverdue ? AlertTriangle : Hourglass,
-                    text: `Prazo limite: ${e.deadline ? deadlineCountdown(e.deadline) : '—'}`,
-                    danger: !!e.isOverdue,
                   },
                 ]}
                 footerLabel={
