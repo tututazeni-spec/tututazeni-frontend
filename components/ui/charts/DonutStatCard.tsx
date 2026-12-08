@@ -95,5 +95,5 @@ export function DonutStatCard({
       )}
     </Wrapper>
   );
-  return bare ? card : <Lift>{card}</Lift>;
+  return <Lift>{card}</Lift>;
 }

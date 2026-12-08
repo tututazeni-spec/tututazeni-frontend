@@ -74,9 +74,11 @@ export function SpeedometerStatCard({
   );
   if (bare) {
     return (
-      <div className="flex min-h-[155px] flex-col items-center justify-center gap-2 p-4">
-        {content}
-      </div>
+      <Lift>
+        <div className="flex min-h-[155px] flex-col items-center justify-center gap-2 p-4">
+          {content}
+        </div>
+      </Lift>
     );
   }
   return (
