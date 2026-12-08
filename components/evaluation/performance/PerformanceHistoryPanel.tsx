@@ -201,7 +201,7 @@ export function PerformanceHistoryPanel({
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h3 className={titleClassName}>{title}</h3>
         <Select
-          variant="underline"
+          variant={onDark ? 'dark' : 'underline'}
           icon={Filter}
           placeholder="Tipo de avaliação"
           items={Object.entries(TYPE_LABELS).map(([value, label]) => ({

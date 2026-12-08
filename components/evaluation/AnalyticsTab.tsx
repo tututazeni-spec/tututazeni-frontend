@@ -11,6 +11,8 @@ import { queryKeys } from '@/lib/queryKeys';
 import { STALE_TIME } from '@/lib/queryClient';
 import { Avatar } from '@/components/ui/Avatar';
 import { Card, CardBody } from '@/components/ui/Card';
+import { CountUp } from '@/components/ui/CountUp';
+import { RingArc } from '@/components/ui/RingArc';
 import { EmptyState } from '@/components/ui/EmptyState';
 import {
   RATE_BANDS,
@@ -26,25 +28,25 @@ const DISTRIBUTION_CONFIG = [
   {
     key: 'exceptional',
     label: 'Excepcional',
-    bg: 'bg-success',
+    stroke: 'stroke-success',
     textColor: 'text-success-ink',
   },
   {
     key: 'above',
     label: 'Acima',
-    bg: 'bg-info',
+    stroke: 'stroke-info',
     textColor: 'text-info-ink',
   },
   {
     key: 'expected',
     label: 'Esperado',
-    bg: 'bg-warning',
+    stroke: 'stroke-warning',
     textColor: 'text-warning-ink',
   },
   {
     key: 'below',
     label: 'Abaixo',
-    bg: 'bg-danger',
+    stroke: 'stroke-danger',
     textColor: 'text-danger-ink',
   },
 ] as const;
@@ -111,7 +113,7 @@ export function AnalyticsTab() {
           Distribuição de Performance
         </div>
         <CardBody>
-          <div className="grid grid-cols-4 gap-3">
+          <div className="grid grid-cols-2 gap-y-6 md:grid-cols-4 md:gap-y-0 md:divide-x md:divide-border">
             {DISTRIBUTION_CONFIG.map((d) => {
               const total = Object.values(data.distribution).reduce(
                 (a, b) => a + b,
@@ -121,23 +123,52 @@ export function AnalyticsTab() {
                 total > 0
                   ? Math.round((data.distribution[d.key] / total) * 100)
                   : 0;
+              const R = 52;
+              const C = 2 * Math.PI * R;
               return (
-                <Card key={d.key} className="p-3 text-center">
-                  <div
-                    className={`w-12 h-12 rounded-full ${d.bg} mx-auto mb-2
-                    flex items-center justify-center`}
-                  >
-                    <span className="text-canvas font-bold text-sm">
-                      {pct}%
-                    </span>
+                <div
+                  key={d.key}
+                  className="flex flex-col items-center px-2 py-1"
+                >
+                  <div className="relative h-32 w-32">
+                    <svg
+                      viewBox="0 0 120 120"
+                      className="h-full w-full -rotate-90"
+                      aria-hidden
+                    >
+                      <circle
+                        cx="60"
+                        cy="60"
+                        r={R}
+                        fill="none"
+                        strokeWidth="9"
+                        className={`${d.stroke} opacity-20`}
+                      />
+                      <RingArc
+                        cx="60"
+                        cy="60"
+                        r={R}
+                        fill="none"
+                        strokeWidth="9"
+                        strokeLinecap="round"
+                        dash={`${(pct / 100) * C} ${C}`}
+                        circ={C}
+                        className={d.stroke}
+                      />
+                    </svg>
+                    <div className="absolute inset-0 flex flex-col items-center justify-center">
+                      <span className="text-2xl font-bold leading-none text-ink">
+                        <CountUp value={String(data.distribution[d.key])} />
+                      </span>
+                      <span className="mt-1 text-micro text-ink-muted">
+                        {d.label}
+                      </span>
+                      <span className={`text-micro font-medium ${d.textColor}`}>
+                        <CountUp value={`${pct}%`} />
+                      </span>
+                    </div>
                   </div>
-                  <p className="text-xl font-bold text-ink">
-                    {data.distribution[d.key]}
-                  </p>
-                  <p className={`text-micro font-medium ${d.textColor}`}>
-                    {d.label}
-                  </p>
-                </Card>
+                </div>
               );
             })}
           </div>
