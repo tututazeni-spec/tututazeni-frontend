@@ -5,6 +5,7 @@
 'use client';
 
 import { ExternalLink, FileText, FileWarning, Loader2 } from 'lucide-react';
+import { PdfViewer } from '@/components/viewers/PdfViewer';
 import { useStageMaximized } from '@/components/viewers/StageMaximizedContext';
 import { MaterialCard, materialActionClass } from './MaterialCard';
 import { useLessonPdf } from './useLessonPdf';
@@ -37,7 +38,28 @@ export function LessonPdf({ lesson }: { lesson: LessonProgress }) {
     );
   }
 
-  return <PdfOpenCard lesson={lesson} src={pdf.src} maximized={maximized} />;
+  return (
+    <div
+      className={
+        maximized
+          ? 'flex h-full min-h-0 flex-1 flex-col'
+          : 'flex h-[70vh] min-h-[420px] flex-col overflow-hidden rounded-card border border-border bg-surface'
+      }
+    >
+      <div className="min-h-0 flex-1">
+        <PdfViewer src={pdf.src} data={pdf.data} title={lesson.title} />
+      </div>
+      {lesson.allowDownload && (
+        <a
+          href={pdf.src}
+          download={`${lesson.title}.pdf`}
+          className="py-2 text-center font-body text-xs text-ink-muted underline"
+        >
+          Descarregar PDF
+        </a>
+      )}
+    </div>
+  );
 }
 
 /** Cartão "Abrir PDF": o documento abre num novo separador do navegador. */
