@@ -45,7 +45,7 @@ function BarRows({ rows, max }: { rows: BarRow[]; max: number }) {
               <span className="min-w-0 break-words text-xs text-ink-muted">
                 {row.label}
               </span>
-              <span className="flex-shrink-0 whitespace-nowrap text-right font-data text-xs text-ink">
+              <span className="flex-shrink-0 whitespace-nowrap text-right text-xs text-ink">
                 {row.display}
               </span>
             </span>
@@ -62,7 +62,7 @@ function BarRows({ rows, max }: { rows: BarRow[]; max: number }) {
             key={row.key}
             type="button"
             onClick={row.onClick}
-            className="block w-full rounded-control p-1 text-left hover:bg-surface-sunken focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+            className="block w-full rounded-control p-1 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
           >
             {content}
           </button>
@@ -151,13 +151,13 @@ export function CourseProgressList({
                 key={c.id}
                 type="button"
                 onClick={() => onSelect(c.id)}
-                className="block w-full rounded-control text-left hover:bg-surface-sunken focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                className="block w-full rounded-control text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
               >
                 <div className="mb-1 flex items-start justify-between gap-2">
                   <span className="min-w-0 break-words text-xs font-medium text-ink">
                     {c.title}
                   </span>
-                  <span className="flex-shrink-0 font-data text-xs text-ink">
+                  <span className="flex-shrink-0 text-xs text-ink">
                     {c.value}%
                   </span>
                 </div>
