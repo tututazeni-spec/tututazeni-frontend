@@ -22,7 +22,6 @@ import {
   MaterialCard,
   materialActionClass,
 } from '@/components/courses-learn/MaterialCard';
-import { PdfOpenCard } from '@/components/courses-learn/LessonPdf';
 import { useLessonPdf } from '@/components/courses-learn/useLessonPdf';
 
 interface Format {
@@ -99,6 +98,16 @@ const FORMATS: Record<string, Format> = {
   },
 };
 
+/** Ícone pequeno do tipo da aula (PDF, texto, áudio, vídeo, PPTX…) para listas. */
+export function LessonTypeIcon({ type }: { type: string }) {
+  const { Icon, label } = FORMATS[type] ?? FORMATS.PDF;
+  return (
+    <span title={label} className="flex shrink-0">
+      <Icon size={14} strokeWidth={1.75} />
+    </span>
+  );
+}
+
 /** Formatos presentes na aula, o principal (type) primeiro. */
 export function lessonFormats(lesson: LessonProgress): Format[] {
   const keys: string[] = [lesson.type];
@@ -111,7 +120,7 @@ export function lessonFormats(lesson: LessonProgress): Format[] {
 
 /** Formatos que usam o cartão de material (como o PDF); o leitor fica abaixo. */
 /** Formatos que mostram/ocultam o leitor ao clicar. */
-export const READER_FORMATS = ['TEXT', 'AUDIO', 'VIDEO', 'SLIDE'];
+export const READER_FORMATS = ['TEXT', 'PDF', 'AUDIO', 'VIDEO', 'SLIDE'];
 
 const CARD_TEXT: Record<
   string,
@@ -121,6 +130,11 @@ const CARD_TEXT: Record<
     action: 'Ler texto',
     hide: 'Ocultar texto',
     description: 'O texto da aula abre no leitor, logo abaixo.',
+  },
+  PDF: {
+    action: 'Ver PDF',
+    hide: 'Ocultar PDF',
+    description: 'O documento PDF abre no leitor, logo abaixo.',
   },
   AUDIO: {
     action: 'Ouvir áudio',
@@ -154,9 +168,6 @@ interface LessonMaterialsProps {
   lesson: LessonProgress;
   /** id do elemento do leitor para onde o clique faz scroll. */
   targetId: string;
-  /** Botão "Marcar como concluída" por baixo do cartão do PDF. */
-  onComplete?: () => void;
-  completing?: boolean;
   /** Leitor visível? Os cartões de texto/áudio/vídeo/PPTX alternam-no. */
   readerOpen?: boolean;
   onToggleReader?: () => void;
@@ -165,8 +176,6 @@ interface LessonMaterialsProps {
 export function LessonMaterials({
   lesson,
   targetId,
-  onComplete,
-  completing = false,
   readerOpen = true,
   onToggleReader,
 }: LessonMaterialsProps) {
@@ -180,41 +189,26 @@ export function LessonMaterials({
       </h3>
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         {formats.map(({ key, label, hint, color, Icon }, i) =>
-          key === 'PDF' && pdfCard ? (
-            <div key={key} className="col-span-full">
-              <PdfOpenCard lesson={lesson} src={pdfCard} />
-              {onComplete && (
-                <div className="mt-3 flex justify-end">
-                  <Button
-                    onClick={onComplete}
-                    disabled={completing || lesson.completed}
-                    intent="secondary"
-                    className={`!rounded-full !border-2 !border-[#0F1F3D] !px-5 transition-colors disabled:!opacity-100 ${
-                      lesson.completed || completing
-                        ? '!bg-[#0F1F3D] !text-white'
-                        : '!bg-white !text-[#0F1F3D] hover:!bg-[#0F1F3D] hover:!text-white'
-                    }`}
-                  >
-                    {lesson.completed ? (
-                      <>
-                        <Check size={16} strokeWidth={1.75} /> Concluída
-                      </>
-                    ) : completing ? (
-                      'A marcar…'
-                    ) : (
-                      'Marcar como concluída'
-                    )}
-                  </Button>
-                </div>
-              )}
-            </div>
-          ) : key in CARD_TEXT ? (
+          key in CARD_TEXT ? (
             <div key={key} className="col-span-full">
               <MaterialCard
                 icon={Icon}
                 title={lesson.title}
                 description={CARD_TEXT[key].description}
               >
+                {(key === 'SLIDE' || key === 'PDF') &&
+                  lesson.allowDownload &&
+                  pdfCard && (
+                    <a
+                      href={pdfCard}
+                      download={`${lesson.title}.${key === 'PDF' ? 'pdf' : 'pptx'}`}
+                      className="font-body text-xs text-ink-muted underline"
+                    >
+                      {key === 'PDF'
+                        ? 'Descarregar PDF'
+                        : 'Descarregar apresentação'}
+                    </a>
+                  )}
                 <button
                   type="button"
                   aria-expanded={readerOpen}

@@ -79,8 +79,12 @@ export function LessonFooter({
         <Button
           onClick={onComplete}
           disabled={completing || completed}
-          intent={completed ? 'secondary' : 'primary'}
-          className="max-sm:w-full"
+          intent="primary"
+          className={`max-sm:w-full ${
+            completed
+              ? '!cursor-default !border-[#0F1F3D] !bg-[#0F1F3D] !text-white !opacity-100'
+              : ''
+          }`}
         >
           {completed ? (
             <>

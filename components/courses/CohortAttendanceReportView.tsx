@@ -37,6 +37,28 @@ export interface CohortAttendanceReportViewProps {
   isPrivileged: boolean;
 }
 
+/** Pílula azul-marinho (cor do banner) com letras brancas; o ponto mantém a cor do estado. */
+function CountPill({
+  color,
+  label,
+  value,
+}: {
+  color: string;
+  label: string;
+  value: number;
+}) {
+  return (
+    <Badge dot={false} className="bg-[#0F1F3D] text-white">
+      <span
+        aria-hidden
+        className="h-1.5 w-1.5 rounded-full"
+        style={{ background: color }}
+      />
+      {label}: {value}
+    </Badge>
+  );
+}
+
 export function CohortAttendanceReportView({
   cohortId,
   isPrivileged,
@@ -156,11 +178,11 @@ export function CohortAttendanceReportView({
       </div>
 
       <div className="flex flex-wrap gap-2 text-sm">
-        <Badge intent="success">Presenças: {g.present}</Badge>
-        <Badge intent="warning">Atrasos: {g.late}</Badge>
-        <Badge intent="danger">Faltas: {g.absent}</Badge>
-        <Badge intent="info">Justificadas: {g.justified}</Badge>
-        <Badge intent="neutral">Sem registo: {g.unmarked}</Badge>
+        <CountPill color="#22C55E" label="Presenças" value={g.present} />
+        <CountPill color="#F5B731" label="Atrasos" value={g.late} />
+        <CountPill color="#EF4444" label="Faltas" value={g.absent} />
+        <CountPill color="#3B82F6" label="Justificadas" value={g.justified} />
+        <CountPill color="#9CA3AF" label="Sem registo" value={g.unmarked} />
       </div>
 
       <div className="overflow-hidden rounded-card border border-border">

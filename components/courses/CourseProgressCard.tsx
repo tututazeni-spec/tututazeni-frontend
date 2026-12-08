@@ -74,7 +74,7 @@ export function CourseProgressCard({
       <button
         type="button"
         onClick={onContinue}
-        className="flex w-full items-center justify-center gap-2 rounded-card bg-[#15803D] px-4 py-3 font-body text-base font-bold text-white transition-colors hover:bg-[#166534]"
+        className="flex w-full items-center justify-center gap-2 rounded-card bg-gradient-to-br from-[#0B1A3A] via-[#0F1F3D] to-[#14306B] px-4 py-3 font-body text-base font-bold text-white transition-all hover:brightness-125"
       >
         Continuar aula
         <ArrowRight size={18} strokeWidth={2} />

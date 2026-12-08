@@ -138,9 +138,6 @@ describe('CourseDetailView — secções do doc renderizadas com dados reais', (
         course={baseCourse}
         isEnrolled
         progressPct={100}
-        activeLesson={
-          { id: 1, title: 'Lição 1', type: 'TEXT', completed: true } as never
-        }
         progress={{
           enrollment: {
             id: 1,
@@ -159,12 +156,13 @@ describe('CourseDetailView — secções do doc renderizadas com dados reais', (
         }}
       />,
     );
-    const banner = screen.getByRole('region', { name: 'Curso concluído' });
-    expect(within(banner).getByText('Concluído')).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: /descarregar/i })).toHaveAttribute(
-      'href',
-      'https://cdn.example.com/cert.pdf',
-    );
+    expect(screen.getByText('Concluído')).toBeInTheDocument();
+    expect(
+      screen.getByRole('button', { name: /rever curso/i }),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByRole('region', { name: 'Curso concluído' }),
+    ).not.toBeInTheDocument();
   });
 
   describe('"Ver certificado"', () => {
@@ -193,9 +191,6 @@ describe('CourseDetailView — secções do doc renderizadas com dados reais', (
           course={baseCourse}
           isEnrolled
           progressPct={100}
-          activeLesson={
-            { id: 1, title: 'Lição 1', type: 'TEXT', completed: true } as never
-          }
           progress={completed}
         />,
       );
@@ -217,9 +212,6 @@ describe('CourseDetailView — secções do doc renderizadas com dados reais', (
           course={baseCourse}
           isEnrolled
           progressPct={100}
-          activeLesson={
-            { id: 1, title: 'Lição 1', type: 'TEXT', completed: true } as never
-          }
           progress={completed}
         />,
       );

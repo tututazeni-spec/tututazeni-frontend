@@ -73,6 +73,7 @@ import { ContentModule, CourseContentCard } from './CourseContentCard';
 import { LessonHero } from './LessonHero';
 import {
   LessonMaterials,
+  LessonTypeIcon,
   READER_FORMATS,
   lessonFormats,
 } from './LessonMaterials';
@@ -119,7 +120,7 @@ function LessonContentViewer(props: {
       ? LessonReader
       : ContentPlayer;
   return Viewer === LessonReader ? (
-    <LessonReader {...props} pdfInMaterials />
+    <LessonReader {...props} />
   ) : (
     <ContentPlayer {...props} />
   );
@@ -214,16 +215,10 @@ export function CourseDetailView({
       m.lessons.some((l) => l.id === activeLesson?.id),
     ) ??
     null;
-  const pdfOnly =
-    !!lessonContent &&
-    lessonContent.type === 'PDF' &&
-    !lessonContent.textContent?.trim() &&
-    lessonContent.activities.length === 0 &&
-    lessonContent.resources.length === 0;
   const hasReaderCard =
     !!lessonContent &&
     lessonFormats(lessonContent).some((f) => READER_FORMATS.includes(f.key));
-  const readerShown = !pdfOnly && (readerOpen || !hasReaderCard);
+  const readerShown = readerOpen || !hasReaderCard;
   const infoRows: [IconType, string, string][] = [
     [BarChart3, 'Nível', COURSE_LEVEL_MAP[course.level]?.label ?? course.level],
     ...(course.workloadHours
@@ -292,14 +287,10 @@ export function CourseDetailView({
               <LessonMaterials
                 lesson={lessonContent}
                 targetId="lesson-stage"
-                onComplete={onMarkComplete}
-                completing={completing}
                 readerOpen={readerOpen || !hasReaderCard}
                 onToggleReader={() => setReaderOpen((o) => !o)}
               />
             )}
-            {/* Aula só com PDF: o cartão do material já abre o documento e tem o
-                botão de concluir, por isso o leitor vazio não aparece. */}
             {readerShown && (
               <>
                 {/* Leitor real (o mesmo da sala de aula): PDF, PPTX, vídeo, áudio, texto… */}
@@ -377,6 +368,9 @@ export function CourseDetailView({
                             : 'hover:bg-white/10'
                         }`}
                       >
+                        <span className="text-white/80">
+                          <LessonTypeIcon type={lesson.type} />
+                        </span>
                         <div className="min-w-0 flex-1">
                           <div
                             className={`truncate text-xs ${activeLesson?.id === lesson.id ? 'font-bold text-white' : 'font-medium text-white/90'}`}
@@ -687,95 +681,6 @@ export function CourseDetailView({
           )}
         </div>
       )}
-
-      {/* Estado pós-conclusão — docs/06-modulo-courses.md secção 16.
-          Só aparece depois de "Rever curso" (aula aberta), não ao abrir o curso. */}
-      {isEnrolled &&
-        progress?.enrollment.status === 'COMPLETED' &&
-        activeLesson && (
-          <section
-            aria-label="Curso concluído"
-            className="relative mb-6 flex flex-wrap items-center gap-x-5 gap-y-4 overflow-hidden rounded-[20px] bg-gradient-to-r from-[#0B1A3A] via-[#0F2A5C] to-[#15803D] px-6 py-4 text-white shadow-[0_8px_24px_rgba(15,31,61,0.22)]"
-          >
-            {/* Riscas diagonais do lado verde */}
-            <span
-              aria-hidden
-              className="pointer-events-none absolute inset-y-0 right-0 w-1/2 opacity-30"
-              style={{
-                backgroundImage:
-                  'repeating-linear-gradient(115deg, transparent 0 46px, rgba(255,255,255,0.14) 46px 92px)',
-              }}
-            />
-            <span className="relative flex h-16 w-16 shrink-0 items-center justify-center rounded-full bg-gradient-to-b from-[#22C55E] to-[#16A34A] shadow-[0_0_0_4px_rgba(255,255,255,0.15)]">
-              <Check size={36} strokeWidth={3} />
-            </span>
-            <div className="relative">
-              <p className="m-0 text-base font-medium leading-none text-white/90">
-                Curso
-              </p>
-              <p className="m-0 font-display text-[34px] font-extrabold leading-tight">
-                Concluído
-              </p>
-            </div>
-            <span
-              aria-hidden
-              className="relative hidden h-14 w-px bg-white/30 lg:block"
-            />
-            <div className="relative min-w-[200px] flex-1">
-              <p className="m-0 mb-2 text-sm text-white">
-                {progress.enrollment.completedAt
-                  ? `Concluído em ${new Date(progress.enrollment.completedAt).toLocaleDateString('pt')} · `
-                  : ''}
-                {progressPct}% do conteúdo
-              </p>
-              <div
-                role="progressbar"
-                aria-valuenow={progressPct}
-                aria-valuemin={0}
-                aria-valuemax={100}
-                aria-label="Conteúdo concluído"
-                className="h-2.5 w-full overflow-hidden rounded-full bg-white/25"
-              >
-                <div
-                  className="h-full rounded-full bg-[#22C55E]"
-                  style={{ width: `${progressPct}%` }}
-                />
-              </div>
-            </div>
-            <div className="relative flex flex-wrap items-center gap-3">
-              <button
-                type="button"
-                onClick={continueOrReviewLesson}
-                className="inline-flex items-center gap-2 rounded-full border-2 border-white/90 px-5 py-2 text-sm font-semibold text-white transition-colors hover:bg-white/15"
-              >
-                <RotateCw size={16} strokeWidth={2} />
-                Rever curso
-              </button>
-              {progress.enrollment.certificate && (
-                <button
-                  type="button"
-                  disabled={openingCertificate}
-                  onClick={() =>
-                    void viewCertificate(progress.enrollment.certificate!.id)
-                  }
-                  className="inline-flex items-center gap-2 rounded-full bg-[#0F1F3D] px-5 py-2 text-sm font-semibold text-white transition-colors hover:bg-[#1A2F57] disabled:opacity-70"
-                >
-                  <Award size={16} strokeWidth={2} />
-                  {openingCertificate ? 'A abrir…' : 'Ver certificado'}
-                </button>
-              )}
-              {progress.enrollment.certificate?.fileUrl && (
-                <a
-                  href={progress.enrollment.certificate.fileUrl}
-                  download
-                  className="inline-flex items-center gap-1.5 text-sm font-semibold text-white underline underline-offset-2 hover:text-white/80"
-                >
-                  <Download size={14} strokeWidth={1.75} /> Descarregar
-                </a>
-              )}
-            </div>
-          </section>
-        )}
 
       {/* Corpo: coluna principal + coluna lateral */}
       <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_440px]">

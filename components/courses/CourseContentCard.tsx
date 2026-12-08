@@ -1,8 +1,7 @@
 // components/courses/CourseContentCard.tsx
 // Cartão "Conteúdo do curso" no design escuro dos cartões do curso (InfoPanel,
 // info.jpeg): título + pílula com o total e linha do tempo com um bloco
-// recolhível por módulo. Sem arrastar o cartão.
-import { Lift } from '@/components/ui/Lift';
+// recolhível por módulo. Sem movimento (sem Lift) nem arrastar.
 import type { ComponentProps } from 'react';
 
 import type { ReactNode } from 'react';
@@ -23,9 +22,9 @@ export function CourseContentCard(
   props: ComponentProps<typeof CourseContentCardBody>,
 ) {
   return (
-    <Lift className="h-full [&>*]:h-full" draggable={false}>
+    <div className="h-full [&>*]:h-full">
       <CourseContentCardBody {...props} />
-    </Lift>
+    </div>
   );
 }
 
