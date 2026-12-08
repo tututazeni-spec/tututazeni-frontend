@@ -2,24 +2,40 @@
 // components/ui/BarFill.tsx
 // Preenchimento de barra de progresso que cresce de 0 até `percent` quando
 // entra no ecrã (por isso também anima em separadores que estavam ocultos).
-import { motion } from 'framer-motion';
+// Substitui o antigo `<div style={{ width: `${pct}%` }} />` solto.
+import { motion, type HTMLMotionProps } from 'framer-motion';
 
-export interface BarFillProps {
+export interface BarFillProps extends Omit<
+  HTMLMotionProps<'div'>,
+  'initial' | 'animate' | 'whileInView' | 'transition' | 'viewport'
+> {
   /** 0–100 */
   percent: number;
-  className?: string;
+  /** cor CSS arbitrária de preenchimento */
   color?: string;
 }
 
-export function BarFill({ percent, className, color }: BarFillProps) {
+export function BarFill({
+  percent,
+  color,
+  style,
+  children,
+  ...rest
+}: BarFillProps) {
+  const target = Math.min(
+    100,
+    Math.max(0, Number.isFinite(percent) ? percent : 0),
+  );
   return (
     <motion.div
-      className={className}
-      style={color ? { backgroundColor: color } : undefined}
+      {...rest}
+      style={color ? { backgroundColor: color, ...style } : style}
       initial={{ width: 0 }}
-      whileInView={{ width: `${percent}%` }}
+      whileInView={{ width: `${target}%` }}
       viewport={{ once: true }}
       transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1] }}
-    />
+    >
+      {children}
+    </motion.div>
   );
 }

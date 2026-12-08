@@ -8,6 +8,7 @@
 
 'use client';
 
+import { BarFill } from '@/components/ui/BarFill';
 import { useState } from 'react';
 import {
   ArrowRight,
@@ -89,12 +90,10 @@ function RankedList({
                   {label}
                 </span>
                 <div className="h-2 flex-1 overflow-hidden rounded-full bg-surface-sunken">
-                  <div
-                    className="bar-grow h-full rounded-full"
-                    style={{
-                      width: `${Math.round((count / max) * 100)}%`,
-                      backgroundColor: ROW_COLORS[i % ROW_COLORS.length],
-                    }}
+                  <BarFill
+                    className="h-full rounded-full"
+                    percent={Math.round((count / max) * 100)}
+                    color={ROW_COLORS[i % ROW_COLORS.length]}
                   />
                 </div>
                 <span className="w-6 text-right font-mono text-xs text-ink-faint">

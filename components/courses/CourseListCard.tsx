@@ -8,6 +8,7 @@
 
 'use client';
 
+import { BarFill } from '@/components/ui/BarFill';
 import { Lift } from '@/components/ui/Lift';
 import type { ComponentProps } from 'react';
 
@@ -310,9 +311,9 @@ function CourseListCardBody({
                 aria-valuemax={100}
                 className="mt-1.5 h-2 overflow-hidden rounded-full bg-white/15"
               >
-                <div
-                  className="bar-grow h-full rounded-full bg-gradient-to-r from-[#3B82F6] to-[#60A5FA]"
-                  style={{ width: `${pct}%` }}
+                <BarFill
+                  className="h-full rounded-full bg-gradient-to-r from-[#3B82F6] to-[#60A5FA]"
+                  percent={pct}
                 />
               </div>
             </>

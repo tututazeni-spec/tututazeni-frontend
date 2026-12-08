@@ -5,6 +5,7 @@
 
 'use client';
 
+import { BarFill } from '@/components/ui/BarFill';
 import { useState } from 'react';
 import { useApiQuery } from '@/hooks/useApiQuery';
 import { colorAt } from '@/lib/chartColors';
@@ -36,12 +37,10 @@ function NavyBar({ value, color }: { value: number; color?: string }) {
       aria-valuemax={100}
       className="h-1.5 w-full rounded-pill bg-surface-sunken"
     >
-      <div
-        className="bar-grow h-full rounded-pill bg-brand transition-[width] duration-300"
-        style={{
-          width: `${clamped}%`,
-          ...(color ? { backgroundColor: color } : {}),
-        }}
+      <BarFill
+        className="h-full rounded-pill bg-brand transition-[width]"
+        percent={clamped}
+        style={{ ...(color ? { backgroundColor: color } : {}) }}
       />
     </div>
   );

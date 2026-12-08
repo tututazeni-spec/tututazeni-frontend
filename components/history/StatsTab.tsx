@@ -10,6 +10,7 @@
 
 'use client';
 
+import { BarFill } from '@/components/ui/BarFill';
 import { CalendarCheck, Flame, Trophy, Zap } from 'lucide-react';
 import { useApiQuery } from '@/hooks/useApiQuery';
 import { queryKeys } from '@/lib/queryKeys';
@@ -154,9 +155,9 @@ export function StatsTab({ userId }: { userId?: number }) {
                         </span>
                       </div>
                       <div className="w-full h-1.5 bg-surface-sunken rounded-pill">
-                        <div
-                          className={`bar-grow h-1.5 rounded-pill ${conf.fill}`}
-                          style={{ width: `${pct}%` }}
+                        <BarFill
+                          className={`h-1.5 rounded-pill ${conf.fill}`}
+                          percent={pct}
                         />
                       </div>
                     </div>

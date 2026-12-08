@@ -5,6 +5,7 @@
 
 'use client';
 
+import { BarFill } from '@/components/ui/BarFill';
 import {
   AlertCircle,
   ArrowUpRight,
@@ -76,9 +77,9 @@ export function GapTab({ gap, rcfg }: GapTabProps) {
                     </div>
                   </div>
                   <div className="h-2 bg-surface-sunken rounded-full overflow-hidden relative">
-                    <div
-                      className="bar-grow h-full bg-danger/50 rounded-full"
-                      style={{ width: `${(g.currentLevel / 5) * 100}%` }}
+                    <BarFill
+                      className="h-full bg-danger/50 rounded-full"
+                      percent={(g.currentLevel / 5) * 100}
                     />
                     <div
                       className="absolute top-0 h-full w-0.5 bg-danger"
@@ -109,9 +110,9 @@ export function GapTab({ gap, rcfg }: GapTabProps) {
                     </span>
                   </div>
                   <div className="h-2 bg-surface-sunken rounded-full overflow-hidden relative">
-                    <div
-                      className="bar-grow h-full bg-warning/50 rounded-full"
-                      style={{ width: `${(g.currentLevel / 5) * 100}%` }}
+                    <BarFill
+                      className="h-full bg-warning/50 rounded-full"
+                      percent={(g.currentLevel / 5) * 100}
                     />
                     <div
                       className="absolute top-0 h-full w-0.5 bg-warning"

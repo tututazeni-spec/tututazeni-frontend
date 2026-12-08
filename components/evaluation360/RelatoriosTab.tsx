@@ -13,6 +13,7 @@
 
 'use client';
 
+import { BarFill } from '@/components/ui/BarFill';
 import { FilterPanelCard } from './FilterPanelCard';
 import { useEffect, useState } from 'react';
 import type { CycleEvolutionPoint, CycleReportData } from './types';
@@ -87,12 +88,10 @@ function BarList({
             {c.label}
           </span>
           <div className="flex-1 bg-surface-sunken rounded h-2 overflow-hidden">
-            <div
-              className="bar-grow h-full rounded"
-              style={{
-                width: `${Math.min(100, (c.average / 5) * 100)}%`,
-                background: scoreColor(c.average),
-              }}
+            <BarFill
+              className="h-full rounded"
+              percent={Math.min(100, (c.average / 5) * 100)}
+              style={{ background: scoreColor(c.average) }}
             />
           </div>
           <span

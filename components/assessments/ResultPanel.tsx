@@ -5,6 +5,7 @@
 // Partilhado pelo resultado logo após a avaliação (ResultView) e pelo "Ver
 // resultado" das avaliações formais (FormalEvaluationMyResult).
 
+import { BarFill } from '@/components/ui/BarFill';
 import { Check, Hourglass, Lightbulb, Paperclip, X } from 'lucide-react';
 
 export type ResultTone = 'pass' | 'fail' | 'pending';
@@ -174,9 +175,9 @@ export function ResultPanel({
             <span>Mínimo: {passingScore}%</span>
           </div>
           <div className="relative h-3.5 overflow-hidden rounded-full bg-white">
-            <div
-              className="bar-grow h-full rounded-full bg-info"
-              style={{ width: `${Math.min(Math.max(score, 0), 100)}%` }}
+            <BarFill
+              className="h-full rounded-full bg-info"
+              percent={Math.min(Math.max(score, 0), 100)}
             />
             <div
               aria-hidden

@@ -11,6 +11,7 @@
 
 'use client';
 
+import { BarFill } from '@/components/ui/BarFill';
 import { useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import {
@@ -162,10 +163,7 @@ function OrganizationOverview() {
                         </span>
                       </div>
                       <div className="h-2 rounded-full bg-surface-sunken overflow-hidden">
-                        <div
-                          className={`bar-grow h-full ${d.bg}`}
-                          style={{ width: `${pct}%` }}
-                        />
+                        <BarFill className={`h-full ${d.bg}`} percent={pct} />
                       </div>
                     </div>
                   );

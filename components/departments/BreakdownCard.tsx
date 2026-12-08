@@ -2,6 +2,7 @@
 // Cartão de indicador "Por …" (lista de categorias com contagem, percentagem e
 // barra), partilhado pelas abas Colaboradores e Cargos & Funções.
 
+import { BarFill } from '@/components/ui/BarFill';
 import { Card } from '@/components/ui/Card';
 import { EmptyState } from '@/components/ui/EmptyState';
 
@@ -46,11 +47,11 @@ export function BreakdownCard({
                     </span>
                   </div>
                   <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-brand-soft">
-                    <div
-                      className={`bar-grow h-full rounded-full ${
+                    <BarFill
+                      className={`h-full rounded-full ${
                         unknown ? 'bg-[#B8C4D9]' : 'bg-brand'
                       }`}
-                      style={{ width: `${pct}%` }}
+                      percent={pct}
                     />
                   </div>
                 </li>

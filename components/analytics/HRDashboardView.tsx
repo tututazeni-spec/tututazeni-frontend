@@ -10,6 +10,7 @@
 
 'use client';
 
+import { BarFill } from '@/components/ui/BarFill';
 import { useApiQuery } from '@/hooks/useApiQuery';
 import { colorAt } from '@/lib/chartColors';
 import { queryKeys } from '@/lib/queryKeys';
@@ -191,12 +192,10 @@ export function HRDashboardView() {
                   aria-valuemax={100}
                   className="h-1.5 w-full rounded-pill bg-surface-sunken"
                 >
-                  <div
-                    className="bar-grow h-full rounded-pill transition-[width] duration-300"
-                    style={{
-                      width: `${Math.round((d.count / data.people.total) * 100)}%`,
-                      backgroundColor: colorAt(idx),
-                    }}
+                  <BarFill
+                    className="h-full rounded-pill transition-[width]"
+                    percent={Math.round((d.count / data.people.total) * 100)}
+                    color={colorAt(idx)}
                   />
                 </div>
               </div>

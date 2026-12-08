@@ -2,6 +2,7 @@
 // Os dados e as mutações chegam por props do container (app/(platform)/monitoring);
 // aqui só há estado de UI (filtros, modais).
 
+import { BarFill } from '@/components/ui/BarFill';
 import { useState } from 'react';
 import {
   Bell,
@@ -950,9 +951,9 @@ function HealthComponentCard({ c }: { c: HealthComponentRow }) {
               : 'Sem histórico de disponibilidade'
           }
         >
-          <div
-            className="bar-grow h-full rounded-full bg-surface"
-            style={{ width: `${pct ?? 0}%` }}
+          <BarFill
+            className="h-full rounded-full bg-surface"
+            percent={pct ?? 0}
           />
         </div>
         <p className="mt-3 break-words font-body text-xs text-white/85">

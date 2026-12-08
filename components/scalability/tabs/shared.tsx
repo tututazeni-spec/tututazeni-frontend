@@ -1,5 +1,6 @@
 'use client';
 
+import { BarFill } from '@/components/ui/BarFill';
 import { Card, CardBody } from '@/components/ui/Card';
 import { Info, Users } from 'lucide-react';
 import { cn } from '@/lib/cn';
@@ -8,7 +9,6 @@ import type { AlertSeverity, IntegrationStatus } from '../types';
 
 // ─── UTILITY FUNCTIONS ─────────────────────────────────────
 export { timeAgo } from '@/lib/format';
-
 
 export function formatPercent(v: number, decimals = 1): string {
   return v.toFixed(decimals) + '%';
@@ -73,13 +73,9 @@ export function ThresholdBar({ pct, state, className }: ThresholdBarProps) {
         className,
       )}
     >
-      <div
-        className={cn(
-          'bar-grow',
-          'h-full rounded-pill transition-[width] duration-300',
-          fill,
-        )}
-        style={{ width: `${Math.min(Math.max(pct, 0), 100)}%` }}
+      <BarFill
+        className={cn('h-full rounded-pill transition-[width]', fill)}
+        percent={Math.min(Math.max(pct, 0), 100)}
       />
     </div>
   );

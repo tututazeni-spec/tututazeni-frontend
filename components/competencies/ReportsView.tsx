@@ -9,6 +9,7 @@
 
 'use client';
 
+import { BarFill } from '@/components/ui/BarFill';
 import { ExportMenu } from '@/components/ui/ExportMenu';
 import { downloadCsvAsPdf, downloadFromApi } from '@/lib/download';
 import { useToast } from '@/providers/ToastProvider';
@@ -101,10 +102,10 @@ function RankedList({ rows, empty, valueLabel, colorful }: RankedListProps) {
             {r.label}
           </span>
           <div className="h-2 flex-1 overflow-hidden rounded-full bg-surface-sunken">
-            <div
-              className={`bar-grow h-full rounded-full ${colorful ? '' : 'bg-primary'}`}
+            <BarFill
+              className={`h-full rounded-full ${colorful ? '' : 'bg-primary'}`}
+              percent={Math.round((r.value / max) * 100)}
               style={{
-                width: `${Math.round((r.value / max) * 100)}%`,
                 ...(colorful
                   ? { backgroundColor: BAR_COLORS[i % BAR_COLORS.length] }
                   : {}),

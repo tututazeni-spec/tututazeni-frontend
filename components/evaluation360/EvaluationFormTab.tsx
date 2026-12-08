@@ -11,6 +11,7 @@
 
 'use client';
 
+import { BarFill } from '@/components/ui/BarFill';
 import { useState } from 'react';
 import { ClipboardCheck } from 'lucide-react';
 import type { EvaluationQuestion, EvaluatorRole } from './types';
@@ -162,9 +163,9 @@ export function EvaluationFormTab({
                 </span>
               </div>
               <div className="h-1.5 overflow-hidden rounded bg-white/80">
-                <div
-                  className="bar-grow h-full rounded bg-[#0F1F3D] transition-all"
-                  style={{ width: `${completion}%` }}
+                <BarFill
+                  className="h-full rounded bg-[#0F1F3D]"
+                  percent={completion}
                 />
               </div>
             </div>

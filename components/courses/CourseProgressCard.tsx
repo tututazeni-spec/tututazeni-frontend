@@ -2,6 +2,7 @@
 // "Progresso do curso": anel com a percentagem, módulos concluídos, barra e o
 // botão "Continuar aula" (visual novo dentro do curso.jpeg).
 
+import { BarFill } from '@/components/ui/BarFill';
 import { ArrowRight } from 'lucide-react';
 
 interface CourseProgressCardProps {
@@ -67,10 +68,7 @@ export function CourseProgressCard({
         aria-label="Progresso do curso"
         className="h-2.5 w-full overflow-hidden rounded-full bg-[#E5EAF3]"
       >
-        <div
-          className="bar-grow h-full rounded-full bg-[#16A34A]"
-          style={{ width: `${value}%` }}
-        />
+        <BarFill className="h-full rounded-full bg-[#16A34A]" percent={value} />
       </div>
       <button
         type="button"

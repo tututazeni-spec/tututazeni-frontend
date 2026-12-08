@@ -8,6 +8,7 @@
 
 'use client';
 
+import { BarFill } from '@/components/ui/BarFill';
 import { CONTRACT_LABELS } from '@/components/employees/constants';
 import { useState } from 'react';
 import {
@@ -94,10 +95,10 @@ function BarList({
                 </span>
               </div>
               <div className="h-1.5 overflow-hidden rounded-full bg-surface-sunken">
-                <div
-                  className={`bar-grow h-full rounded-full ${multiColor ? '' : 'bg-primary'}`}
+                <BarFill
+                  className={`h-full rounded-full ${multiColor ? '' : 'bg-primary'}`}
+                  percent={(item.count / max) * 100}
                   style={{
-                    width: `${(item.count / max) * 100}%`,
                     ...(multiColor && {
                       backgroundColor: BAR_COLORS[i % BAR_COLORS.length],
                     }),

@@ -3,6 +3,7 @@
 // imagem do curso sob um degradê azul-marinho, etiqueta do módulo, título,
 // duração e progresso das aulas do módulo.
 
+import { BarFill } from '@/components/ui/BarFill';
 import { Clock, PlayCircle } from 'lucide-react';
 
 interface LessonHeroProps {
@@ -68,10 +69,7 @@ export function LessonHero({
         aria-label="Progresso do módulo"
         className="mt-4 h-2.5 w-full max-w-xl overflow-hidden rounded-full bg-white/25"
       >
-        <div
-          className="bar-grow h-full rounded-full bg-[#22C55E]"
-          style={{ width: `${pct}%` }}
-        />
+        <BarFill className="h-full rounded-full bg-[#22C55E]" percent={pct} />
       </div>
     </section>
   );

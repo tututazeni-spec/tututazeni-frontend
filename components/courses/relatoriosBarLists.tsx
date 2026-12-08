@@ -4,6 +4,7 @@
 // (AdminDashboardView): etiqueta à esquerda, barra horizontal colorida
 // proporcional ao máximo e valor sempre visível em texto (nunca só cor).
 
+import { BarFill } from '@/components/ui/BarFill';
 import { Card } from '@/components/ui/Card';
 import { EmptyState } from '@/components/ui/EmptyState';
 
@@ -49,9 +50,9 @@ function BarRows({ rows, max }: { rows: BarRow[]; max: number }) {
               </span>
             </span>
             <span className="mt-1 block h-2.5 w-full overflow-hidden rounded-full bg-surface-sunken">
-              <span
-                className={`bar-grow block h-full rounded-full ${BAR_COLORS[i % BAR_COLORS.length]}`}
-                style={{ width: `${Math.min(100, (row.value / max) * 100)}%` }}
+              <BarFill
+                className={`block h-full rounded-full ${BAR_COLORS[i % BAR_COLORS.length]}`}
+                percent={Math.min(100, (row.value / max) * 100)}
               />
             </span>
           </>
@@ -168,9 +169,9 @@ export function CourseProgressList({
                   aria-valuemax={100}
                   aria-label={c.title}
                 >
-                  <div
-                    className={`bar-grow h-full rounded-full ${barClass}`}
-                    style={{ width: `${pct}%` }}
+                  <BarFill
+                    className={`h-full rounded-full ${barClass}`}
+                    percent={pct}
                   />
                 </div>
               </button>

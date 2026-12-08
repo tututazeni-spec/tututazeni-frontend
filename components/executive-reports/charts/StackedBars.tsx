@@ -2,6 +2,7 @@
 // Barras empilhadas horizontais para composição por categoria
 // (docs/Executive_Reports.md §6.3). Máximo 4 séries (paleta categórica).
 
+import { BarFill } from '@/components/ui/BarFill';
 import { CATEGORICAL } from '@/components/ui/charts/palette';
 
 export interface StackedSeries {
@@ -66,9 +67,10 @@ export function StackedBars({
               {c}
             </span>
             <span className="block h-4">
-              <span
-                className="bar-grow flex h-full overflow-hidden rounded-full"
-                style={{ width: `${(totals[ci] / max) * 100}%`, minWidth: 2 }}
+              <BarFill
+                className="flex h-full overflow-hidden rounded-full"
+                percent={(totals[ci] / max) * 100}
+                style={{ minWidth: 2 }}
               >
                 {series.map((s, si) => {
                   const v = s.values[ci] ?? 0;
@@ -89,7 +91,7 @@ export function StackedBars({
                     />
                   );
                 })}
-              </span>
+              </BarFill>
             </span>
             <span className="text-right font-display text-sm font-semibold text-ink">
               {totals[ci]}

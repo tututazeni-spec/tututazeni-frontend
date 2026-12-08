@@ -66,9 +66,11 @@ describe('CourseListCard', () => {
     );
     expect(screen.getByRole('progressbar')).toBeInTheDocument();
     expect(screen.getByText('40%')).toBeInTheDocument();
-    expect(screen.getByRole('progressbar').firstElementChild).toHaveStyle({
-      width: '40%',
-    });
+    // a largura é animada (BarFill, whileInView) — o valor estável é o aria
+    expect(screen.getByRole('progressbar')).toHaveAttribute(
+      'aria-valuenow',
+      '40',
+    );
     expect(screen.getByText('Obrigatório')).toBeInTheDocument();
     expect(screen.getByText('Em progresso')).toBeInTheDocument();
   });

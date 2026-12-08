@@ -5,6 +5,7 @@
 
 'use client';
 
+import { BarFill } from '@/components/ui/BarFill';
 import { useApiQuery } from '@/hooks/useApiQuery';
 import { queryKeys } from '@/lib/queryKeys';
 import { STALE_TIME } from '@/lib/queryClient';
@@ -117,11 +118,11 @@ export function PDIAnalyticsView() {
                 const count = data.byStatus[status] ?? 0;
                 if (count === 0) return null;
                 return (
-                  <div
+                  <BarFill
                     key={status}
                     title={`${PLAN_STATUS_CFG[status]?.label ?? status}: ${count}`}
-                    className={`bar-grow h-full ${PLAN_STATUS_CFG[status]?.cls ?? ''}`}
-                    style={{ width: `${(count / totalPlans) * 100}%` }}
+                    className={`h-full ${PLAN_STATUS_CFG[status]?.cls ?? ''}`}
+                    percent={(count / totalPlans) * 100}
                   />
                 );
               })}

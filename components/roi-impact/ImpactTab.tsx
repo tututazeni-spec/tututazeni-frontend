@@ -6,6 +6,7 @@
 
 'use client';
 
+import { BarFill } from '@/components/ui/BarFill';
 import { SlantedCover } from '@/components/ui/SlantedCover';
 import { useState } from 'react';
 import {
@@ -198,9 +199,9 @@ export function ImpactTab() {
                           : 'Sem atribuição registada'
                       }
                     >
-                      <div
-                        className="bar-grow h-full rounded-full bg-surface"
-                        style={{ width: `${pct ?? 0}%` }}
+                      <BarFill
+                        className="h-full rounded-full bg-surface"
+                        percent={pct ?? 0}
                       />
                     </div>
                   </div>

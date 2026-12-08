@@ -5,6 +5,7 @@
 // painel de vidro com as informações. Partilhado pelas listas do módulo Cursos
 // (Categorias, Inscrições, Progresso, Turmas).
 
+import { BarFill } from '@/components/ui/BarFill';
 import type { ReactNode } from 'react';
 import { GraduationCap, type LucideIcon } from 'lucide-react';
 import { PALETTE } from '@/components/onboarding/TemplateCard';
@@ -496,12 +497,10 @@ export function NavyCard({
                 aria-valuemax={100}
                 className="mt-2 h-2 overflow-hidden rounded-full bg-white/20"
               >
-                <div
-                  className="bar-grow h-full rounded-full"
-                  style={{
-                    width: `${Math.max(0, Math.min(100, progress.value))}%`,
-                    background: palette[3],
-                  }}
+                <BarFill
+                  className="h-full rounded-full"
+                  percent={Math.max(0, Math.min(100, progress.value))}
+                  style={{ background: palette[3] }}
                 />
               </div>
             </div>
