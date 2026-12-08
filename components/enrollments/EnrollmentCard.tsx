@@ -5,6 +5,9 @@
 
 'use client';
 
+import { Lift } from '@/components/ui/Lift';
+import type { ComponentProps } from 'react';
+
 import {
   AlertTriangle,
   BookOpen,
@@ -28,7 +31,17 @@ interface EnrollmentCardProps {
   onCancel?: (id: number) => void;
 }
 
-export function EnrollmentCard({ enrollment, onCancel }: EnrollmentCardProps) {
+export function EnrollmentCard(
+  props: ComponentProps<typeof EnrollmentCardBody>,
+) {
+  return (
+    <Lift className="h-full [&>*]:h-full">
+      <EnrollmentCardBody {...props} />
+    </Lift>
+  );
+}
+
+function EnrollmentCardBody({ enrollment, onCancel }: EnrollmentCardProps) {
   const {
     course,
     status,

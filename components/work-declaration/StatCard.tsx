@@ -8,6 +8,9 @@
 
 'use client';
 
+import { Lift } from '@/components/ui/Lift';
+import type { ComponentProps } from 'react';
+
 import type { LucideIcon } from 'lucide-react';
 import { KpiCard, type KpiCardProps } from '@/components/ui/KpiCard';
 
@@ -18,6 +21,14 @@ interface StatCardProps {
   intent: KpiCardProps['intent'];
 }
 
-export function StatCard({ label, value, icon, intent }: StatCardProps) {
+export function StatCard(props: ComponentProps<typeof StatCardBody>) {
+  return (
+    <Lift className="h-full [&>*]:h-full">
+      <StatCardBody {...props} />
+    </Lift>
+  );
+}
+
+function StatCardBody({ label, value, icon, intent }: StatCardProps) {
   return <KpiCard icon={icon} label={label} value={value} intent={intent} />;
 }

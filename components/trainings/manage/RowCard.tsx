@@ -2,6 +2,8 @@
 // Cartão em linha partilhado pelos separadores de gestão (Sessões,
 // Participantes, Formadores, Operação): círculo navy com ícone/avatar,
 // separador vertical, bloco de texto (título, etiquetas, métricas) e acções.
+import { Lift } from '@/components/ui/Lift';
+import type { ComponentProps } from 'react';
 
 import type { ReactNode } from 'react';
 import type { LucideIcon } from 'lucide-react';
@@ -105,7 +107,15 @@ function BarRowCard({
   );
 }
 
-export function RowCard(props: RowCardProps) {
+export function RowCard(props: ComponentProps<typeof RowCardBody>) {
+  return (
+    <Lift className="h-full [&>*]:h-full">
+      <RowCardBody {...props} />
+    </Lift>
+  );
+}
+
+function RowCardBody(props: RowCardProps) {
   return props.variant === 'bar' ? (
     <BarRowCard {...props} />
   ) : (

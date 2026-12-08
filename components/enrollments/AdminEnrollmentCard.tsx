@@ -3,6 +3,8 @@
 // public/images/candidatura3.jpg: cartão azul-marinho com círculo verde
 // (foto do utilizador ou iniciais), divisor vertical, título em maiúsculas,
 // pílulas, informações separadas por linhas e botões à direita.
+import { Lift } from '@/components/ui/Lift';
+import type { ComponentProps } from 'react';
 
 import type { ReactNode } from 'react';
 import type { LucideIcon } from 'lucide-react';
@@ -52,7 +54,17 @@ interface AdminEnrollmentCardProps {
   actions?: ReactNode;
 }
 
-export function AdminEnrollmentCard({
+export function AdminEnrollmentCard(
+  props: ComponentProps<typeof AdminEnrollmentCardBody>,
+) {
+  return (
+    <Lift className="h-full [&>*]:h-full">
+      <AdminEnrollmentCardBody {...props} />
+    </Lift>
+  );
+}
+
+function AdminEnrollmentCardBody({
   title,
   subtitle,
   avatar,
@@ -95,10 +107,15 @@ export function AdminEnrollmentCard({
             getInitials(avatar.name, '?')
           )}
         </span>
-        <span aria-hidden className="hidden h-14 w-px shrink-0 bg-white/25 sm:block" />
+        <span
+          aria-hidden
+          className="hidden h-14 w-px shrink-0 bg-white/25 sm:block"
+        />
 
         <div className="min-w-0 flex-1">
-          <h3 className="truncate font-body text-lg font-extrabold uppercase leading-tight tracking-wide text-white">{title}</h3>
+          <h3 className="truncate font-body text-lg font-extrabold uppercase leading-tight tracking-wide text-white">
+            {title}
+          </h3>
           <div className="mt-1.5 flex flex-wrap items-center gap-2">
             <span
               className={`inline-flex items-center rounded-full px-3.5 py-1 text-xs font-bold ${TONE_PILL[status.tone]}`}

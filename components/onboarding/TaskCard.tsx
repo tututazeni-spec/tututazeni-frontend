@@ -5,6 +5,9 @@
 
 'use client';
 
+import { Lift } from '@/components/ui/Lift';
+import type { ComponentProps } from 'react';
+
 import { AlertTriangle } from 'lucide-react';
 import { formatDate as fmtDate } from '@/lib/format';
 import { Button } from '@/components/ui/Button';
@@ -17,7 +20,15 @@ interface TaskCardProps {
   onComplete: (taskId: number) => void;
 }
 
-export function TaskCard({ task, onComplete }: TaskCardProps) {
+export function TaskCard(props: ComponentProps<typeof TaskCardBody>) {
+  return (
+    <Lift className="h-full [&>*]:h-full">
+      <TaskCardBody {...props} />
+    </Lift>
+  );
+}
+
+function TaskCardBody({ task, onComplete }: TaskCardProps) {
   const statusCfg = TASK_STATUS_CFG[task.status];
   const StatusIcon = statusCfg.icon;
   const catCfg = CATEGORY_CFG[task.templateTask.category];

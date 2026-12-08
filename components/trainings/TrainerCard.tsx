@@ -6,6 +6,9 @@
 
 'use client';
 
+import { Lift } from '@/components/ui/Lift';
+import type { ComponentProps } from 'react';
+
 import type { KeyboardEvent, ReactNode } from 'react';
 import { ChevronRight, GraduationCap, type LucideIcon } from 'lucide-react';
 
@@ -40,7 +43,15 @@ function initials(name: string): string {
     .join('');
 }
 
-export function TrainerCard({
+export function TrainerCard(props: ComponentProps<typeof TrainerCardBody>) {
+  return (
+    <Lift className="h-full [&>*]:h-full">
+      <TrainerCardBody {...props} />
+    </Lift>
+  );
+}
+
+function TrainerCardBody({
   name,
   photoUrl,
   badge = 'Formador',

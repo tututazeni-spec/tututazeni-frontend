@@ -6,6 +6,9 @@
 
 'use client';
 
+import { Lift } from '@/components/ui/Lift';
+import type { ComponentProps } from 'react';
+
 import {
   BookOpen,
   CalendarDays,
@@ -68,7 +71,15 @@ interface PlanListCardProps {
   footer?: ReactNode;
 }
 
-export function PlanListCard({
+export function PlanListCard(props: ComponentProps<typeof PlanListCardBody>) {
+  return (
+    <Lift className="h-full [&>*]:h-full">
+      <PlanListCardBody {...props} />
+    </Lift>
+  );
+}
+
+function PlanListCardBody({
   plan: p,
   onOpen,
   actions,

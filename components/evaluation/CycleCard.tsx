@@ -3,6 +3,8 @@
 // do cartão de template dos Planos de Integração (EvalTemplateCard): imagem do
 // ciclo no topo, estado, métricas, linhas de informação e painel de progresso
 // com as acções do ciclo. A informação é a que o ciclo já mostrava.
+import { Lift } from '@/components/ui/Lift';
+import type { ComponentProps } from 'react';
 
 import type { ReactNode } from 'react';
 import { type LucideIcon } from 'lucide-react';
@@ -41,7 +43,15 @@ interface CycleCardProps {
 
 const TONES: ChipTone[] = ['success', 'neutral', 'warning', 'danger', 'info'];
 
-export function CycleCard({
+export function CycleCard(props: ComponentProps<typeof CycleCardBody>) {
+  return (
+    <Lift className="h-full [&>*]:h-full">
+      <CycleCardBody {...props} />
+    </Lift>
+  );
+}
+
+function CycleCardBody({
   seed,
   kicker,
   kickerIcon: KickerIcon,

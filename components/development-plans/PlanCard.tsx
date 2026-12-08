@@ -6,6 +6,9 @@
 
 'use client';
 
+import { Lift } from '@/components/ui/Lift';
+import type { ComponentProps } from 'react';
+
 import {
   CalendarDays,
   ClipboardList,
@@ -67,7 +70,15 @@ const STATUS_DOT: Record<string, string> = {
   PENDING_APPROVAL: '#FBBF24',
 };
 
-export function PlanCard({ plan, onClick, onDelete }: PlanCardProps) {
+export function PlanCard(props: ComponentProps<typeof PlanCardBody>) {
+  return (
+    <Lift className="h-full [&>*]:h-full">
+      <PlanCardBody {...props} />
+    </Lift>
+  );
+}
+
+function PlanCardBody({ plan, onClick, onDelete }: PlanCardProps) {
   const pct = Math.max(
     0,
     Math.min(100, plan.actionProgress ?? plan.overallProgress ?? 0),

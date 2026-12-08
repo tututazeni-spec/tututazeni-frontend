@@ -8,6 +8,9 @@
 
 'use client';
 
+import { Lift } from '@/components/ui/Lift';
+import type { ComponentProps } from 'react';
+
 import { Eye, Clock } from 'lucide-react';
 import { Avatar } from '@/components/ui/Avatar';
 import { Badge } from '@/components/ui/Badge';
@@ -19,7 +22,15 @@ interface ArticleCardProps {
   onClick: () => void;
 }
 
-export function ArticleCard({ article, onClick }: ArticleCardProps) {
+export function ArticleCard(props: ComponentProps<typeof ArticleCardBody>) {
+  return (
+    <Lift className="h-full [&>*]:h-full">
+      <ArticleCardBody {...props} />
+    </Lift>
+  );
+}
+
+function ArticleCardBody({ article, onClick }: ArticleCardProps) {
   return (
     <div
       onClick={onClick}

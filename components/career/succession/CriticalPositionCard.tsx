@@ -4,6 +4,8 @@
 // pessoas ao fundo à direita, risco com ponto, titular e
 // nº de sucessores, cobertura e faixa branca de alerta. Mostra toda a
 // informação da posição sem truncar (texto quebra em várias linhas).
+import { Lift } from '@/components/ui/Lift';
+import type { ComponentProps } from 'react';
 
 import { AlertTriangle, User, Users, UsersRound } from 'lucide-react';
 import { cn } from '@/lib/cn';
@@ -29,7 +31,17 @@ export interface CriticalPositionCardProps {
   onSelect: () => void;
 }
 
-export function CriticalPositionCard({
+export function CriticalPositionCard(
+  props: ComponentProps<typeof CriticalPositionCardBody>,
+) {
+  return (
+    <Lift className="h-full [&>*]:h-full">
+      <CriticalPositionCardBody {...props} />
+    </Lift>
+  );
+}
+
+function CriticalPositionCardBody({
   position: cp,
   selected,
   onSelect,

@@ -5,6 +5,8 @@
 // luminosa, imagem à direita, estado com ponto, título, métricas, linhas de
 // informação e painel de progresso/acções. Cada cartão passa a sua
 // informação e a sua imagem; aqui só vive o desenho.
+import { Lift } from '@/components/ui/Lift';
+import type { ComponentProps } from 'react';
 
 import type { KeyboardEvent, ReactNode } from 'react';
 import type { LucideIcon } from 'lucide-react';
@@ -62,7 +64,17 @@ export interface EvalTemplateCardProps {
   subtitleClassName?: string;
 }
 
-export function EvalTemplateCard({
+export function EvalTemplateCard(
+  props: ComponentProps<typeof EvalTemplateCardBody>,
+) {
+  return (
+    <Lift className="h-full [&>*]:h-full">
+      <EvalTemplateCardBody {...props} />
+    </Lift>
+  );
+}
+
+function EvalTemplateCardBody({
   imageUrl,
   imageAlt = '',
   fallback,

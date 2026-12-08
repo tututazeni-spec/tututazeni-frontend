@@ -3,6 +3,8 @@
 // Categorias: cartão branco de cantos largos, ícone redondo + título a
 // azul-marinho e pílula com o total. Cada módulo é um bloco recolhível lá
 // dentro, com as suas lições; o ícone do módulo usa a cor da paleta (por id).
+import { Lift } from '@/components/ui/Lift';
+import type { ComponentProps } from 'react';
 
 import type { ReactNode } from 'react';
 import {
@@ -30,7 +32,17 @@ interface CourseContentCardProps {
   children: ReactNode;
 }
 
-export function CourseContentCard({
+export function CourseContentCard(
+  props: ComponentProps<typeof CourseContentCardBody>,
+) {
+  return (
+    <Lift className="h-full [&>*]:h-full">
+      <CourseContentCardBody {...props} />
+    </Lift>
+  );
+}
+
+function CourseContentCardBody({
   title,
   aside,
   className,

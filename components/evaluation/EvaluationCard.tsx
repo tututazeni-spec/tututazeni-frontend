@@ -2,6 +2,8 @@
 // Cartão de uma avaliação criada (separador "Avaliações") — desenho do cartão
 // de template dos Planos de Integração (EvalTemplateCard): foto do avaliado no
 // topo, estado, métricas, linhas de informação e painel de progresso.
+import { Lift } from '@/components/ui/Lift';
+import type { ComponentProps } from 'react';
 
 import type { ReactNode } from 'react';
 import {
@@ -43,7 +45,17 @@ const STATUS_TONE: Record<string, ChipTone> = {
   SKIPPED: 'neutral',
 };
 
-export function EvaluationCard({
+export function EvaluationCard(
+  props: ComponentProps<typeof EvaluationCardBody>,
+) {
+  return (
+    <Lift className="h-full [&>*]:h-full">
+      <EvaluationCardBody {...props} />
+    </Lift>
+  );
+}
+
+function EvaluationCardBody({
   row: r,
   overdue,
   actions,

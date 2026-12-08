@@ -4,6 +4,9 @@
 
 'use client';
 
+import { Lift } from '@/components/ui/Lift';
+import type { ComponentProps } from 'react';
+
 import type { ReactNode } from 'react';
 import { ClipboardList, type LucideIcon } from 'lucide-react';
 import { ProgressBar } from '@/components/ui/ProgressBar';
@@ -36,7 +39,17 @@ export interface PendingEvaluationCardProps {
   footer?: ReactNode;
 }
 
-export function PendingEvaluationCard({
+export function PendingEvaluationCard(
+  props: ComponentProps<typeof PendingEvaluationCardBody>,
+) {
+  return (
+    <Lift className="h-full [&>*]:h-full">
+      <PendingEvaluationCardBody {...props} />
+    </Lift>
+  );
+}
+
+function PendingEvaluationCardBody({
   seed,
   title,
   kicker,

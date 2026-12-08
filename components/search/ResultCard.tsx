@@ -1,4 +1,6 @@
 // components/search/ResultCard.tsx
+import { Lift } from '@/components/ui/Lift';
+import type { ComponentProps } from 'react';
 
 import Image from 'next/image';
 import { ChevronRight } from 'lucide-react';
@@ -11,7 +13,15 @@ interface ResultCardProps {
   result: SearchResult;
 }
 
-export function ResultCard({ result }: ResultCardProps) {
+export function ResultCard(props: ComponentProps<typeof ResultCardBody>) {
+  return (
+    <Lift className="h-full [&>*]:h-full">
+      <ResultCardBody {...props} />
+    </Lift>
+  );
+}
+
+function ResultCardBody({ result }: ResultCardProps) {
   const conf = TYPE_CONFIG[result.type] ?? TYPE_CONFIG.content;
   const Icon = conf.icon;
 

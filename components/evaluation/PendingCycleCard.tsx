@@ -2,6 +2,8 @@
 // Cartão de uma avaliação (ciclo) criada que ainda não tem pedidos — separador
 // "Avaliações". Mesmo desenho dos restantes cartões do módulo
 // (EvalTemplateCard); a informação é a do ciclo.
+import { Lift } from '@/components/ui/Lift';
+import type { ComponentProps } from 'react';
 
 import type { ReactNode } from 'react';
 import {
@@ -28,7 +30,17 @@ interface PendingCycleCardProps {
   footer?: ReactNode;
 }
 
-export function PendingCycleCard({
+export function PendingCycleCard(
+  props: ComponentProps<typeof PendingCycleCardBody>,
+) {
+  return (
+    <Lift className="h-full [&>*]:h-full">
+      <PendingCycleCardBody {...props} />
+    </Lift>
+  );
+}
+
+function PendingCycleCardBody({
   cycle: c,
   actions,
   footer,

@@ -8,6 +8,9 @@
 
 'use client';
 
+import { Lift } from '@/components/ui/Lift';
+import type { ComponentProps } from 'react';
+
 import { useState, type ReactNode } from 'react';
 import type { LucideIcon } from 'lucide-react';
 import { GraduationCap } from 'lucide-react';
@@ -65,7 +68,15 @@ function titleFontSize(title: string): string {
   return `min(24px, calc((56cqw - 40px) / ${(longest * 0.74).toFixed(2)}))`;
 }
 
-export function PhotoCard({
+export function PhotoCard(props: ComponentProps<typeof PhotoCardBody>) {
+  return (
+    <Lift className="h-full [&>*]:h-full">
+      <PhotoCardBody {...props} />
+    </Lift>
+  );
+}
+
+function PhotoCardBody({
   seed,
   palette: paletteProp,
   kicker,

@@ -4,6 +4,8 @@
 // azul-marinho, linhas de informação com ícone, painel recortado na diagonal à
 // direita e rodapé com botões. Diferença: o painel é a imagem do avatar e vai
 // do extremo superior ao extremo inferior do cartão.
+import { Lift } from '@/components/ui/Lift';
+import type { ComponentProps } from 'react';
 
 import type { ReactNode } from 'react';
 import {
@@ -58,7 +60,15 @@ export interface AvatarCardProps {
   actions?: ReactNode;
 }
 
-export function AvatarCard({
+export function AvatarCard(props: ComponentProps<typeof AvatarCardBody>) {
+  return (
+    <Lift className="h-full [&>*]:h-full">
+      <AvatarCardBody {...props} />
+    </Lift>
+  );
+}
+
+function AvatarCardBody({
   avatar: a,
   showAdminInfo,
   actions,

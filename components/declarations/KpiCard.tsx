@@ -3,6 +3,8 @@
 // Wrapper fino sobre o KpiCard da fundação de design (components/ui/KpiCard)
 // — `color` (paleta Tailwind crua) passa a `intent` (KpiCardProps['intent']).
 // Extraído de app/(platform)/declarations/page.tsx.
+import { Lift } from '@/components/ui/Lift';
+import type { ComponentProps } from 'react';
 
 import type { LucideIcon } from 'lucide-react';
 import {
@@ -18,7 +20,15 @@ export interface KpiCardProps {
   sub?: string;
 }
 
-export function KpiCard({
+export function KpiCard(props: ComponentProps<typeof KpiCardBody>) {
+  return (
+    <Lift className="h-full [&>*]:h-full">
+      <KpiCardBody {...props} />
+    </Lift>
+  );
+}
+
+function KpiCardBody({
   label,
   value,
   icon,

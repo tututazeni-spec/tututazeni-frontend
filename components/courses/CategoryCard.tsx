@@ -4,6 +4,8 @@
 // redondo + título a azul-marinho, linhas de informação com ícone, painel
 // recortado na diagonal à direita e rodapé com botões de acção. A categoria
 // não tem foto — o painel usa o gradiente da paleta (por id) com o ícone.
+import { Lift } from '@/components/ui/Lift';
+import type { ComponentProps } from 'react';
 
 import type { ReactNode } from 'react';
 import { CalendarDays, Tag, type LucideIcon } from 'lucide-react';
@@ -31,7 +33,11 @@ function InfoLine({
 }: InfoLineProps) {
   const body = (
     <>
-      <Icon size={16} strokeWidth={1.75} className="shrink-0 text-brand-muted" />
+      <Icon
+        size={16}
+        strokeWidth={1.75}
+        className="shrink-0 text-brand-muted"
+      />
       <span className="text-sm font-medium text-brand">{text}</span>
     </>
   );
@@ -63,7 +69,15 @@ interface CategoryCardProps {
   actions: ReactNode;
 }
 
-export function CategoryCard({
+export function CategoryCard(props: ComponentProps<typeof CategoryCardBody>) {
+  return (
+    <Lift className="h-full [&>*]:h-full">
+      <CategoryCardBody {...props} />
+    </Lift>
+  );
+}
+
+function CategoryCardBody({
   seed,
   title,
   subtitle,
