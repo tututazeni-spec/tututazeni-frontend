@@ -24,13 +24,15 @@ export interface LiftProps {
   /** Posição na grelha — escalona a entrada. Omisso: usa a posição entre irmãos. */
   i?: number;
   className?: string;
+  /** `false` desliga o arrastar do cartão (mantém a entrada e a elevação). */
+  draggable?: boolean;
 }
 
 // Campos de edição e controlos que têm gesto próprio: nunca iniciam o arrasto.
 const NO_DRAG =
   'input,select,textarea,[contenteditable],[role=slider],[data-no-drag]';
 
-export function Lift({ children, i, className }: LiftProps) {
+export function Lift({ children, i, className, draggable = true }: LiftProps) {
   const reduce = useReducedMotion();
   const controls = useDragControls();
   const moved = useRef(false);
@@ -64,7 +66,7 @@ export function Lift({ children, i, className }: LiftProps) {
       >
         <motion.div
           className="h-full"
-          drag
+          drag={draggable}
           dragControls={controls}
           dragListener={false}
           dragConstraints={{ top: 0, left: 0, right: 0, bottom: 0 }}
@@ -74,6 +76,7 @@ export function Lift({ children, i, className }: LiftProps) {
           whileDrag={{ scale: 1.015, zIndex: 20, cursor: 'grabbing' }}
           onPointerDown={(e) => {
             moved.current = false;
+            if (!draggable) return;
             // Só com rato (no toque o gesto é scroll) e fora de campos de edição.
             if (e.pointerType !== 'mouse' || e.button !== 0) return;
             if ((e.target as Element).closest(NO_DRAG)) return;

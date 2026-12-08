@@ -108,7 +108,7 @@ function OrganizationOverview() {
         </Lift>
         <Lift i={3}>
           <SpeedometerStatCard
-            label="Taxa Conclusão"
+            label="Taxa Conclusão · Organização"
             value={data.kpis.completionRate}
             bands={RATE_BANDS}
             display={`${Math.round(data.kpis.completionRate)}%`}
@@ -142,8 +142,8 @@ function OrganizationOverview() {
       )}
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        <Lift i={3}>
-          <Card className="overflow-hidden">
+        <Lift i={3} draggable={false} className="h-full">
+          <Card className="h-full overflow-hidden">
             <div className="px-4 py-3 border-b border-border bg-brand-dark text-xs font-medium text-white uppercase tracking-wide flex items-center gap-2">
               <ClipboardCheck size={15} strokeWidth={1.75} /> Distribuição das
               classificações
@@ -182,8 +182,8 @@ function OrganizationOverview() {
           </Card>
         </Lift>
 
-        <Lift i={3}>
-          <Card className="overflow-hidden">
+        <Lift i={3} draggable={false} className="h-full">
+          <Card className="h-full overflow-hidden">
             <div className="px-4 py-3 border-b border-border bg-brand-dark text-xs font-medium text-white uppercase tracking-wide flex items-center gap-2">
               <CalendarClock size={15} strokeWidth={1.75} /> Próximos prazos
             </div>
@@ -194,7 +194,7 @@ function OrganizationOverview() {
                     <Avatar
                       name={d.evaluated.fullName}
                       url={d.evaluated.avatarUrl}
-                      size="sm"
+                      size="lg"
                     />
                     <span className="flex-1 text-ink-muted truncate">
                       {d.evaluated.fullName}
@@ -280,7 +280,7 @@ export function OverviewTab({ userId }: OverviewTabProps) {
         </Lift>
         <Lift i={4}>
           <SpeedometerStatCard
-            label="Taxa Conclusão"
+            label="Taxa Conclusão · Minha"
             value={progress?.completionRate ?? 0}
             bands={RATE_BANDS}
             display={`${Math.round(progress?.completionRate ?? 0)}%`}
