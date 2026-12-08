@@ -14,7 +14,13 @@
 
 import { SlantedCover } from '@/components/ui/SlantedCover';
 import { PALETTE } from '@/components/onboarding/TemplateCard';
-import { Fragment, useState, type ComponentType, type ReactNode } from 'react';
+import {
+  Fragment,
+  useEffect,
+  useState,
+  type ComponentType,
+  type ReactNode,
+} from 'react';
 import {
   ArrowLeft,
   Check,
@@ -29,11 +35,16 @@ import {
   Layers,
   Globe,
   User,
+  BookOpen,
+  BarChart3,
+  Box,
+  Info,
+  MessageSquare,
+  RotateCw,
 } from 'lucide-react';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
-import { actionPillClass } from '@/components/ui/Pills';
 import { ProgressBar } from '@/components/ui/ProgressBar';
 import { openFromApi } from '@/lib/download';
 import { reportError } from '@/lib/errorReporting';
@@ -59,8 +70,13 @@ import type {
 } from '@/components/courses-learn/types';
 import { ContentModule, CourseContentCard } from './CourseContentCard';
 import { LessonHero } from './LessonHero';
-import { LessonMaterials } from './LessonMaterials';
+import {
+  LessonMaterials,
+  READER_FORMATS,
+  lessonFormats,
+} from './LessonMaterials';
 import { CourseProgressCard } from './CourseProgressCard';
+import { InfoPanel, InfoRow } from './InfoPanel';
 import type { CourseDetailData, CourseProgress, Lesson } from './types';
 
 export interface CourseDetailViewProps {
@@ -101,7 +117,11 @@ function LessonContentViewer(props: {
     props.lesson.type === 'TEXT' || props.lesson.type === 'PDF'
       ? LessonReader
       : ContentPlayer;
-  return <Viewer {...props} />;
+  return Viewer === LessonReader ? (
+    <LessonReader {...props} pdfInMaterials />
+  ) : (
+    <ContentPlayer {...props} />
+  );
 }
 
 export function CourseDetailView({
@@ -129,6 +149,11 @@ export function CourseDetailView({
 }: CourseDetailViewProps) {
   const notify = useToast();
   const [openingCertificate, setOpeningCertificate] = useState(false);
+  // Texto/áudio/vídeo/PPTX: o leitor está oculto até clicar no cartão do material.
+  const [readerOpen, setReaderOpen] = useState(false);
+  useEffect(() => {
+    setReaderOpen(false);
+  }, [activeLesson?.id]);
 
   // O PDF exige sessão: vai-se buscar com ela e abre-se num separador.
   const viewCertificate = async (certificateId: number) => {
@@ -187,6 +212,40 @@ export function CourseDetailView({
       m.lessons.some((l) => l.id === activeLesson?.id),
     ) ??
     null;
+  const pdfOnly =
+    !!lessonContent &&
+    lessonContent.type === 'PDF' &&
+    !lessonContent.textContent?.trim() &&
+    lessonContent.activities.length === 0 &&
+    lessonContent.resources.length === 0;
+  const hasReaderCard =
+    !!lessonContent &&
+    lessonFormats(lessonContent).some((f) => READER_FORMATS.includes(f.key));
+  const readerShown = !pdfOnly && (readerOpen || !hasReaderCard);
+  const infoRows: [IconType, string, string][] = [
+    [BarChart3, 'Nível', COURSE_LEVEL_MAP[course.level]?.label ?? course.level],
+    ...(course.workloadHours
+      ? [
+          [Clock, 'Duração', fmtDuration(course.workloadHours)] as [
+            IconType,
+            string,
+            string,
+          ],
+        ]
+      : []),
+    [Box, 'Módulos', String(course._count.modules)],
+    [Globe, 'Idioma', course.language],
+    [Award, 'Certificado', course.certificateEnabled ? 'Sim' : 'Não'],
+    ...(course.passingScore != null
+      ? [
+          [Star, 'Nota mínima', `${course.passingScore}%`] as [
+            IconType,
+            string,
+            string,
+          ],
+        ]
+      : []),
+  ];
   const completedModules = (progress?.modules ?? []).filter(
     (m) => m.totalCount > 0 && m.completedCount >= m.totalCount,
   ).length;
@@ -215,7 +274,7 @@ export function CourseDetailView({
 
       {/* Player Layout: sidebar + content */}
       {isEnrolled && !pendingApproval && activeLesson ? (
-        <div className="mb-6 grid grid-cols-1 gap-5 lg:grid-cols-[1fr_340px]">
+        <div className="mb-6 grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1fr)_440px]">
           {/* Coluna principal: faixa da aula, material e leitor real */}
           <div className="flex min-w-0 flex-col gap-5">
             <LessonHero
@@ -228,105 +287,120 @@ export function CourseDetailView({
               imageUrl={course.thumbnailUrl}
             />
             {lessonContent && (
-              <LessonMaterials lesson={lessonContent} targetId="lesson-stage" />
+              <LessonMaterials
+                lesson={lessonContent}
+                targetId="lesson-stage"
+                onComplete={onMarkComplete}
+                completing={completing}
+                readerOpen={readerOpen || !hasReaderCard}
+                onToggleReader={() => setReaderOpen((o) => !o)}
+              />
             )}
-            {/* Leitor real (o mesmo da sala de aula): PDF, PPTX, vídeo, áudio, texto… */}
-            <MaximizableStage
-              id="lesson-stage"
-              className="h-[75vh] min-h-[420px] overflow-hidden rounded-card border border-border bg-surface"
-            >
-              {lessonContent ? (
-                <LessonContentViewer
-                  lesson={lessonContent}
-                  currentModule={lessonModule}
-                  onComplete={onMarkComplete}
-                  completing={completing}
-                  onBackToCourses={() =>
-                    window.scrollTo({ top: 0, behavior: 'smooth' })
-                  }
-                />
-              ) : (
-                <div className="flex h-full flex-col items-center justify-center gap-2 p-6 text-center">
-                  <div className="text-5xl">
-                    <LessonIcon type={activeLesson.type} />
-                  </div>
-                  <div className="text-sm font-semibold text-ink">
-                    {activeLesson.title}
-                  </div>
-                  <div className="text-xs text-ink-muted">
-                    {loadingLessonContent
-                      ? 'A carregar o conteúdo da aula…'
-                      : 'Não foi possível carregar o conteúdo desta aula. Atualize a página ou abra-a na sala de aula.'}
-                  </div>
-                </div>
-              )}
-            </MaximizableStage>
+            {/* Aula só com PDF: o cartão do material já abre o documento e tem o
+                botão de concluir, por isso o leitor vazio não aparece. */}
+            {readerShown && (
+              <>
+                {/* Leitor real (o mesmo da sala de aula): PDF, PPTX, vídeo, áudio, texto… */}
+                <MaximizableStage
+                  id="lesson-stage"
+                  className="h-[75vh] min-h-[420px] overflow-hidden rounded-card border border-border bg-surface"
+                >
+                  {lessonContent ? (
+                    <LessonContentViewer
+                      lesson={lessonContent}
+                      currentModule={lessonModule}
+                      onComplete={onMarkComplete}
+                      completing={completing}
+                      onBackToCourses={() =>
+                        window.scrollTo({ top: 0, behavior: 'smooth' })
+                      }
+                    />
+                  ) : (
+                    <div className="flex h-full flex-col items-center justify-center gap-2 p-6 text-center">
+                      <div className="text-5xl">
+                        <LessonIcon type={activeLesson.type} />
+                      </div>
+                      <div className="text-sm font-semibold text-ink">
+                        {activeLesson.title}
+                      </div>
+                      <div className="text-xs text-ink-muted">
+                        {loadingLessonContent
+                          ? 'A carregar o conteúdo da aula…'
+                          : 'Não foi possível carregar o conteúdo desta aula. Atualize a página ou abra-a na sala de aula.'}
+                      </div>
+                    </div>
+                  )}
+                </MaximizableStage>
+              </>
+            )}
           </div>
 
           {/* Barra lateral: progresso e lista de aulas */}
-          <div className="flex min-w-0 flex-col gap-5 self-start">
-            <CourseProgressCard
-              pct={progressPct}
-              completedModules={completedModules}
-              totalModules={(progress?.modules ?? []).length}
-              onContinue={continueOrReviewLesson}
-            />
-            <CourseContentCard
-              title="Conteúdo do curso"
-              aside={`${(progress?.modules ?? []).length} módulos`}
-              scrollClassName="max-h-[450px] overflow-y-auto"
-            >
-              {(progress?.modules ?? []).map((mod, modIdx) => (
-                <ContentModule
-                  key={mod.id}
-                  index={modIdx}
-                  title={mod.title}
-                  meta={`${mod.completedCount}/${mod.totalCount} aulas`}
-                >
-                  {mod.lessons.map((lesson) => (
-                    <div
-                      key={lesson.id}
-                      onClick={() => onSelectLesson(lesson)}
-                      className={`flex cursor-pointer items-center gap-3 rounded-card px-2.5 py-2 transition-colors ${
-                        activeLesson?.id === lesson.id
-                          ? 'bg-primary-subtle'
-                          : 'hover:bg-brand-soft'
-                      }`}
-                    >
+          <div
+            className={`min-w-0 ${readerShown ? 'flex flex-col gap-5 self-start lg:sticky lg:top-4' : 'contents'}`}
+          >
+            <div className="min-w-0 self-start">
+              <CourseProgressCard
+                pct={progressPct}
+                completedModules={completedModules}
+                totalModules={(progress?.modules ?? []).length}
+                onContinue={continueOrReviewLesson}
+              />
+            </div>
+            {/* Leitor oculto: só este card estica para a esquerda, em largura total. */}
+            <div className={readerShown ? '' : 'min-w-0 lg:col-span-full'}>
+              <CourseContentCard
+                title="Conteúdo do curso"
+                aside={`${(progress?.modules ?? []).length} módulos`}
+                scrollClassName={
+                  readerShown
+                    ? 'max-h-[calc(100vh-22rem)] min-h-[200px] overflow-y-auto'
+                    : undefined
+                }
+              >
+                {(progress?.modules ?? []).map((mod, modIdx) => (
+                  <ContentModule
+                    key={mod.id}
+                    index={modIdx}
+                    title={mod.title}
+                    meta={`${mod.completedCount}/${mod.totalCount} aulas`}
+                  >
+                    {mod.lessons.map((lesson) => (
                       <div
-                        className={`flex h-6 w-6 flex-shrink-0 items-center justify-center rounded-full text-xs ${
-                          lesson.completed
-                            ? 'bg-success-subtle text-success-ink'
-                            : 'bg-brand-line text-brand-muted'
+                        key={lesson.id}
+                        onClick={() => onSelectLesson(lesson)}
+                        className={`flex cursor-pointer items-center gap-3 rounded-card px-2.5 py-2 transition-colors ${
+                          activeLesson?.id === lesson.id
+                            ? 'bg-white/20'
+                            : 'hover:bg-white/10'
                         }`}
                       >
-                        <LessonIcon type={lesson.type} />
-                      </div>
-                      <div className="min-w-0 flex-1">
-                        <div
-                          className={`truncate text-xs ${activeLesson?.id === lesson.id ? 'font-semibold text-primary' : 'font-medium text-brand'}`}
-                        >
-                          {lesson.title}
-                        </div>
-                        {lesson.durationMinutes && (
-                          <div className="text-xs text-brand-muted">
-                            {fmtDuration(null, lesson.durationMinutes)}
+                        <div className="min-w-0 flex-1">
+                          <div
+                            className={`truncate text-xs ${activeLesson?.id === lesson.id ? 'font-bold text-white' : 'font-medium text-white/90'}`}
+                          >
+                            {lesson.title}
                           </div>
+                          {lesson.durationMinutes && (
+                            <div className="text-xs text-white/70">
+                              {fmtDuration(null, lesson.durationMinutes)}
+                            </div>
+                          )}
+                        </div>
+                        {lesson.completed && (
+                          <Check
+                            size={14}
+                            strokeWidth={2}
+                            aria-label="Concluída"
+                            className="shrink-0 text-[#22C55E]"
+                          />
                         )}
                       </div>
-                      {lesson.completed && (
-                        <Check
-                          size={14}
-                          strokeWidth={2}
-                          aria-label="Concluída"
-                          className="shrink-0 text-success-ink"
-                        />
-                      )}
-                    </div>
-                  ))}
-                </ContentModule>
-              ))}
-            </CourseContentCard>
+                    ))}
+                  </ContentModule>
+                ))}
+              </CourseContentCard>
+            </div>
           </div>
         </div>
       ) : (
@@ -536,117 +610,152 @@ export function CourseDetailView({
             </div>
           </div>
           {course.learningObjectives.length > 0 && (
-            <div className="bg-success-subtle rounded-card p-4 mb-4">
-              <div className="text-xs font-medium text-success-ink mb-2 uppercase tracking-wide">
+            <section className="rounded-panel border border-brand-line bg-surface p-5 shadow-[0_8px_24px_rgba(15,31,61,0.06)]">
+              <h2 className="mb-3 font-body text-base font-extrabold text-[#0F1F3D]">
                 Objectivos de aprendizagem
-              </div>
-              <ul className="space-y-1">
+              </h2>
+              <ul className="grid gap-x-6 gap-y-2.5 sm:grid-cols-2">
                 {course.learningObjectives.map((obj, i) => (
                   <li
                     key={i}
-                    className="flex items-start gap-2 text-xs text-success-ink"
+                    className="flex items-start gap-2.5 text-sm leading-snug text-brand"
                   >
-                    <span className="mt-0.5">✓</span>
+                    <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#0F1F3D] text-white">
+                      <Check size={12} strokeWidth={2.5} />
+                    </span>
                     {obj}
                   </li>
                 ))}
               </ul>
-            </div>
+            </section>
           )}
         </div>
       )}
 
       {/* Estado pós-conclusão — docs/06-modulo-courses.md secção 16 */}
       {isEnrolled && progress?.enrollment.status === 'COMPLETED' && (
-        <Card className="mb-6 !border-success bg-success p-5 text-white">
-          <div className="flex items-center justify-between flex-wrap gap-3">
-            <div>
-              <p className="m-0 flex items-center gap-2 text-sm font-semibold text-white">
-                <Check size={16} strokeWidth={1.75} /> Curso concluído
-              </p>
-              {progress.enrollment.completedAt && (
-                <p className="m-0 mt-1 text-xs text-white">
-                  Concluído em{' '}
-                  {new Date(progress.enrollment.completedAt).toLocaleDateString(
-                    'pt',
-                  )}{' '}
-                  · {progressPct}% do conteúdo
-                </p>
-              )}
-            </div>
-            <div className="flex items-center gap-2">
-              <button
-                type="button"
-                onClick={continueOrReviewLesson}
-                className={`${actionPillClass} !text-black hover:!text-white`}
-              >
-                Rever curso
-              </button>
-              {progress.enrollment.certificate && (
-                <>
-                  <button
-                    type="button"
-                    disabled={openingCertificate}
-                    onClick={() =>
-                      void viewCertificate(progress.enrollment.certificate!.id)
-                    }
-                    className={`${actionPillClass} !text-black hover:!text-white`}
-                  >
-                    {openingCertificate ? 'A abrir…' : 'Ver certificado'}
-                  </button>
-                  {progress.enrollment.certificate.fileUrl && (
-                    <a
-                      href={progress.enrollment.certificate.fileUrl}
-                      download
-                      className="inline-flex items-center gap-1.5 rounded-control bg-white px-4 py-2 text-sm font-semibold text-success hover:bg-white/90"
-                    >
-                      <Download size={14} strokeWidth={1.75} /> Descarregar
-                      certificado
-                    </a>
-                  )}
-                </>
-              )}
+        <section
+          aria-label="Curso concluído"
+          className="relative mb-6 flex flex-wrap items-center gap-x-5 gap-y-4 overflow-hidden rounded-[20px] bg-gradient-to-r from-[#0B1A3A] via-[#0F2A5C] to-[#15803D] px-6 py-4 text-white shadow-[0_8px_24px_rgba(15,31,61,0.22)]"
+        >
+          {/* Riscas diagonais do lado verde */}
+          <span
+            aria-hidden
+            className="pointer-events-none absolute inset-y-0 right-0 w-1/2 opacity-30"
+            style={{
+              backgroundImage:
+                'repeating-linear-gradient(115deg, transparent 0 46px, rgba(255,255,255,0.14) 46px 92px)',
+            }}
+          />
+          <span className="relative flex h-16 w-16 shrink-0 items-center justify-center rounded-full bg-gradient-to-b from-[#22C55E] to-[#16A34A] shadow-[0_0_0_4px_rgba(255,255,255,0.15)]">
+            <Check size={36} strokeWidth={3} />
+          </span>
+          <div className="relative">
+            <p className="m-0 text-base font-medium leading-none text-white/90">
+              Curso
+            </p>
+            <p className="m-0 font-display text-[34px] font-extrabold leading-tight">
+              Concluído
+            </p>
+          </div>
+          <span
+            aria-hidden
+            className="relative hidden h-14 w-px bg-white/30 lg:block"
+          />
+          <div className="relative min-w-[200px] flex-1">
+            <p className="m-0 mb-2 text-sm text-white">
+              {progress.enrollment.completedAt
+                ? `Concluído em ${new Date(progress.enrollment.completedAt).toLocaleDateString('pt')} · `
+                : ''}
+              {progressPct}% do conteúdo
+            </p>
+            <div
+              role="progressbar"
+              aria-valuenow={progressPct}
+              aria-valuemin={0}
+              aria-valuemax={100}
+              aria-label="Conteúdo concluído"
+              className="h-2.5 w-full overflow-hidden rounded-full bg-white/25"
+            >
+              <div
+                className="h-full rounded-full bg-[#22C55E]"
+                style={{ width: `${progressPct}%` }}
+              />
             </div>
           </div>
-        </Card>
+          <div className="relative flex flex-wrap items-center gap-3">
+            <button
+              type="button"
+              onClick={continueOrReviewLesson}
+              className="inline-flex items-center gap-2 rounded-full border-2 border-white/90 px-5 py-2 text-sm font-semibold text-white transition-colors hover:bg-white/15"
+            >
+              <RotateCw size={16} strokeWidth={2} />
+              Rever curso
+            </button>
+            {progress.enrollment.certificate && (
+              <button
+                type="button"
+                disabled={openingCertificate}
+                onClick={() =>
+                  void viewCertificate(progress.enrollment.certificate!.id)
+                }
+                className="inline-flex items-center gap-2 rounded-full bg-[#0F1F3D] px-5 py-2 text-sm font-semibold text-white transition-colors hover:bg-[#1A2F57] disabled:opacity-70"
+              >
+                <Award size={16} strokeWidth={2} />
+                {openingCertificate ? 'A abrir…' : 'Ver certificado'}
+              </button>
+            )}
+            {progress.enrollment.certificate?.fileUrl && (
+              <a
+                href={progress.enrollment.certificate.fileUrl}
+                download
+                className="inline-flex items-center gap-1.5 text-sm font-semibold text-white underline underline-offset-2 hover:text-white/80"
+              >
+                <Download size={14} strokeWidth={1.75} /> Descarregar
+              </a>
+            )}
+          </div>
+        </section>
       )}
 
       {/* Corpo: coluna principal + coluna lateral */}
-      <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
+      <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_440px]">
         <div className="space-y-6">
           {(course.description ||
             course.targetAudience.length > 0 ||
             course.requiredCourse) && (
-            <Section title="Sobre o curso">
+            <InfoPanel title="Sobre o curso" icon={BookOpen}>
               {course.description && (
-                <p className="mb-4 max-w-[68ch] whitespace-pre-wrap text-sm leading-relaxed text-black">
+                <p className="mb-4 max-w-[68ch] whitespace-pre-wrap text-sm leading-relaxed text-white/90">
                   {course.description}
                 </p>
               )}
               {course.targetAudience.length > 0 && (
                 <div className="mb-4">
-                  <div className="mb-1.5 text-xs font-semibold text-black">
+                  <div className="mb-2 text-xs font-semibold text-white/70">
                     Para quem se destina
                   </div>
-                  <p className="m-0 text-sm text-black">
+                  <div className="flex flex-wrap gap-2">
                     {course.targetAudience.map((t, i) => (
-                      <Fragment key={i}>
-                        {i > 0 && ' · '}
-                        <span>{t}</span>
-                      </Fragment>
+                      <span
+                        key={i}
+                        className="rounded-full bg-white/10 px-3 py-1 text-xs font-medium text-white"
+                      >
+                        {t}
+                      </span>
                     ))}
-                  </p>
+                  </div>
                 </div>
               )}
               {course.requiredCourse && (
-                <div className="rounded-control bg-surface-sunken px-3 py-2 text-xs text-black">
-                  <span className="font-semibold text-black">
+                <div className="rounded-control bg-white/10 px-3 py-2 text-xs text-white/90">
+                  <span className="font-semibold text-white">
                     Pré-requisito:
                   </span>{' '}
                   {course.requiredCourse.title}
                 </div>
               )}
-            </Section>
+            </InfoPanel>
           )}
 
           {course.competencies.length > 0 && (
@@ -676,17 +785,16 @@ export function CourseDetailView({
                   {mod.lessons?.map((l) => (
                     <div
                       key={l.id}
-                      className="flex items-center gap-2 rounded-card px-2.5 py-2 text-xs font-medium text-brand hover:bg-brand-soft"
+                      className="flex items-center gap-2 rounded-card px-2.5 py-2 text-xs font-medium text-white/90 hover:bg-white/10"
                     >
-                      <LessonIcon type={l.type} />
                       <span className="flex-1">{l.title}</span>
                       {l.durationMinutes && (
-                        <span className="text-brand-muted">
+                        <span className="text-white/70">
                           {fmtDuration(null, l.durationMinutes)}
                         </span>
                       )}
                       {l.isFree && (
-                        <span className="font-semibold text-success">
+                        <span className="font-semibold text-[#22C55E]">
                           Grátis
                         </span>
                       )}
@@ -725,21 +833,22 @@ export function CourseDetailView({
           )}
 
           {isEnrolled && progress?.enrollment.status === 'COMPLETED' && (
-            <Section title="Avalie este curso" icon={Star}>
+            <InfoPanel title="Avalie este curso" icon={Star}>
               <div className="mb-3 flex gap-1">
                 {[1, 2, 3, 4, 5].map((s) => (
                   <button
                     key={s}
                     onClick={() => onRatingChange(s)}
+                    aria-label={`${s} estrelas`}
                     className="transition-transform hover:scale-110"
                   >
                     <Star
-                      size={22}
+                      size={26}
                       strokeWidth={1.75}
                       className={
                         s <= rating
-                          ? 'fill-current text-warning-ink'
-                          : 'text-black'
+                          ? 'fill-current text-[#FBBF24]'
+                          : 'text-white/50'
                       }
                     />
                   </button>
@@ -755,22 +864,23 @@ export function CourseDetailView({
               <Button
                 onClick={onFeedback}
                 disabled={!rating || feedbackLoading}
+                className="!border-white !bg-white !text-[#0F1F3D] hover:!bg-white/90"
               >
                 {feedbackLoading ? 'A enviar…' : 'Enviar avaliação'}
               </Button>
-            </Section>
+            </InfoPanel>
           )}
 
           {(course.feedbacks?.length ?? 0) > 0 && (
-            <Section title="Avaliações">
+            <InfoPanel title="Avaliações" icon={MessageSquare}>
               <div className="space-y-3">
                 {course.feedbacks?.map((f) => (
                   <div
                     key={f.id}
-                    className="border-b border-border pb-3 last:border-0 last:pb-0"
+                    className="border-b border-white/15 pb-3 last:border-0 last:pb-0"
                   >
                     <div className="mb-1 flex items-center gap-2">
-                      <span className="text-sm font-medium text-black">
+                      <span className="text-sm font-bold text-white">
                         {f.user.fullName}
                       </span>
                       <span className="flex items-center gap-0.5">
@@ -779,53 +889,31 @@ export function CourseDetailView({
                             key={i}
                             size={14}
                             strokeWidth={1.75}
-                            className="fill-current text-warning-ink"
+                            className="fill-current text-[#FBBF24]"
                           />
                         ))}
                       </span>
                     </div>
-                    <p className="text-xs text-black">{f.comment}</p>
+                    <p className="text-sm text-white/85">{f.comment}</p>
                   </div>
                 ))}
               </div>
-            </Section>
+            </InfoPanel>
           )}
         </div>
 
         <div className="space-y-6">
-          <Section title="Informações adicionais">
-            <dl className="-my-2 text-sm">
-              {[
-                [
-                  'Nível',
-                  COURSE_LEVEL_MAP[course.level]?.label ?? course.level,
-                ],
-                course.workloadHours
-                  ? ['Duração', fmtDuration(course.workloadHours)]
-                  : null,
-                ['Módulos', String(course._count.modules)],
-                ['Idioma', course.language],
-                ['Certificado', course.certificateEnabled ? 'Sim' : 'Não'],
-                course.passingScore != null
-                  ? ['Nota mínima', `${course.passingScore}%`]
-                  : null,
-              ]
-                .filter((r): r is string[] => r !== null)
-                .map(([k, v]) => (
-                  <div
-                    key={k}
-                    className="flex items-baseline justify-between gap-4 border-b border-border py-2.5 last:border-0"
-                  >
-                    <dt className="text-black">{k}</dt>
-                    <dd className="font-medium text-black">{v}</dd>
-                  </div>
-                ))}
+          <InfoPanel title="Informações adicionais" icon={Info}>
+            <dl>
+              {infoRows.map(([icon, k, v]) => (
+                <InfoRow key={k} icon={icon} label={k} value={v} />
+              ))}
             </dl>
-          </Section>
+          </InfoPanel>
 
           {(course.primaryInstructor ||
             (course.instructors?.length ?? 0) > 0) && (
-            <Section title="Instrutor(es)" icon={GraduationCap}>
+            <InfoPanel title="Instrutor(es)" icon={GraduationCap}>
               <div className="space-y-3">
                 {course.primaryInstructor && (
                   <InstructorRow
@@ -844,26 +932,40 @@ export function CourseDetailView({
                     />
                   ))}
               </div>
-            </Section>
+            </InfoPanel>
           )}
 
           {course.certificateEnabled && (
-            <Section title="Certificação" icon={Award}>
-              <ul className="space-y-1.5 text-sm text-black">
-                {course.certificateCriteria && (
-                  <li>{course.certificateCriteria}</li>
-                )}
+            <InfoPanel title="Certificação" icon={Award}>
+              {course.certificateCriteria && (
+                <p className="mb-2 text-sm leading-snug text-white/90">
+                  {course.certificateCriteria}
+                </p>
+              )}
+              <dl>
                 {course.passingScore != null && (
-                  <li>Nota mínima: {course.passingScore}%</li>
+                  <InfoRow
+                    icon={Star}
+                    label="Nota mínima"
+                    value={`${course.passingScore}%`}
+                  />
                 )}
                 {course.minCompletionPercent != null && (
-                  <li>Conclusão mínima: {course.minCompletionPercent}%</li>
+                  <InfoRow
+                    icon={ClipboardList}
+                    label="Conclusão mínima"
+                    value={`${course.minCompletionPercent}%`}
+                  />
                 )}
                 {course.certificateValidityDays && (
-                  <li>Validade: {course.certificateValidityDays} dias</li>
+                  <InfoRow
+                    icon={Clock}
+                    label="Validade"
+                    value={`${course.certificateValidityDays} dias`}
+                  />
                 )}
-              </ul>
-            </Section>
+              </dl>
+            </InfoPanel>
           )}
 
           {(course.learningPaths?.length ?? 0) > 0 && (
@@ -881,6 +983,8 @@ export function CourseDetailView({
     </div>
   );
 }
+
+type IconType = ComponentType<{ size?: number; strokeWidth?: number }>;
 
 interface SectionProps {
   title: string;
@@ -940,13 +1044,13 @@ function InstructorRow({ name, avatarUrl, role }: InstructorRowProps) {
           className="h-10 w-10 rounded-full object-cover"
         />
       ) : (
-        <div className="flex h-10 w-10 items-center justify-center rounded-full bg-primary-subtle text-xs font-semibold text-black">
+        <div className="flex h-10 w-10 items-center justify-center rounded-full bg-white/15 text-xs font-semibold text-white">
           {name.slice(0, 2).toUpperCase()}
         </div>
       )}
       <div>
-        <div className="text-sm font-medium text-black">{name}</div>
-        {role && <div className="text-xs text-black">{role}</div>}
+        <div className="text-sm font-bold text-white">{name}</div>
+        {role && <div className="text-xs text-white/70">{role}</div>}
       </div>
     </div>
   );

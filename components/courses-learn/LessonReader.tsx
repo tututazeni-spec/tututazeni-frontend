@@ -36,6 +36,8 @@ interface LessonReaderProps {
   hasNext?: boolean;
   /** Clique no nome do módulo; omisso = página anterior do browser. */
   onBackToCourses?: () => void;
+  /** O PDF já tem o seu cartão em "Material da aula": não repete aqui. */
+  pdfInMaterials?: boolean;
 }
 
 // Estilo do texto formatado (o projecto não usa o plugin typography).
@@ -59,6 +61,7 @@ export function LessonReader({
   hasPrevious,
   hasNext,
   onBackToCourses,
+  pdfInMaterials = false,
 }: LessonReaderProps) {
   const stageMaximized = useStageMaximized();
   // Ecrã inteiro real: um para o texto/PDF da aula, outro para o questionário.
@@ -97,20 +100,21 @@ export function LessonReader({
     </article>
   ) : null;
 
-  const pdf = hasPdf ? (
-    <section
-      key="pdf"
-      aria-label="Documento PDF"
-      className={maximized ? 'flex-1' : undefined}
-    >
-      {lesson.type === 'TEXT' && (
-        <h3 className="mb-2 font-body text-sm font-semibold text-ink">
-          Documento complementar
-        </h3>
-      )}
-      <LessonPdf lesson={lesson} />
-    </section>
-  ) : null;
+  const pdf =
+    hasPdf && !pdfInMaterials ? (
+      <section
+        key="pdf"
+        aria-label="Documento PDF"
+        className={maximized ? 'flex-1' : undefined}
+      >
+        {lesson.type === 'TEXT' && (
+          <h3 className="mb-2 font-body text-sm font-semibold text-ink">
+            Documento complementar
+          </h3>
+        )}
+        <LessonPdf lesson={lesson} />
+      </section>
+    ) : null;
 
   // PDF primeiro nas lições PDF; texto primeiro nas lições de texto.
   const blocks = lesson.type === 'PDF' ? [pdf, text] : [text, pdf];
@@ -157,7 +161,9 @@ export function LessonReader({
                     {lesson.title}
                   </div>
                   <p className="mt-2 font-body text-sm text-ink-muted">
-                    Esta aula ainda não tem conteúdo.
+                    {hasPdf && pdfInMaterials
+                      ? 'Abra o documento PDF no cartão do material da aula.'
+                      : 'Esta aula ainda não tem conteúdo.'}
                   </p>
                 </div>
               )}
@@ -223,6 +229,7 @@ export function LessonReader({
         onNext={onNext}
         hasPrevious={hasPrevious}
         hasNext={hasNext}
+        hideComplete={hasPdf && pdfInMaterials}
       />
     </div>
   );
