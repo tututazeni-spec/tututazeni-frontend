@@ -10,6 +10,7 @@ import { reportError } from '@/lib/errorReporting';
 import { useApiQuery } from '@/hooks/useApiQuery';
 import { queryKeys } from '@/lib/queryKeys';
 import { homeFor, type Role } from '@/lib/roles';
+import { welcomeUrl } from '@/lib/welcome';
 
 // Definições §11 (Autenticação/SSO): opções públicas de login — sem sessão,
 // por isso não pode depender de nada que exija o cookie já estar presente.
@@ -94,7 +95,7 @@ export function useLogin() {
     setLdapLoading(true);
     try {
       await apiClient.post('/auth/sso/ldap-login', { email: ldapEmail, password: ldapPassword });
-      window.location.href = '/dashboard';
+      window.location.href = welcomeUrl('/dashboard');
     } catch (err) {
       reportError(err, { source: 'useLogin.handleLdapSubmit' });
       setLdapError(err instanceof Error ? err.message : 'Erro ao entrar');
@@ -125,7 +126,7 @@ export function useLogin() {
       // vai directa ao separador Segurança para a trocar.
       window.location.href = res?.mustChangePassword
         ? '/settings?tab=seguranca&firstLogin=1'
-        : homeFor(res?.user?.role?.name as Role | undefined);
+        : welcomeUrl(homeFor(res?.user?.role?.name as Role | undefined));
     } catch (err) {
       const body = err instanceof ApiError ? (err.body as { code?: string; purpose?: string } | undefined) : undefined;
       if (err instanceof ApiError && err.status === 401 && body?.code === 'EMAIL_CODE_REQUIRED') {
