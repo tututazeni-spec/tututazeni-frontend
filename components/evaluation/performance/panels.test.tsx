@@ -346,10 +346,11 @@ describe('PerformanceIndicatorsPanel', () => {
     render(<PerformanceIndicatorsPanel data={data} />);
     expect(screen.getByText('Equipa')).toBeInTheDocument();
     expect(screen.getByText(/média 4\.3\/5/)).toBeInTheDocument();
+    expect(screen.getByText('No total').parentElement).toHaveTextContent('5');
     expect(
-      screen.getByText(/5 no total · 2 necessidades de formação/),
-    ).toBeInTheDocument();
-    expect(screen.getByText('1 em atraso')).toBeInTheDocument();
+      screen.getByText('Necessidades de formação').parentElement,
+    ).toHaveTextContent('2');
+    expect(screen.getByText('Em atraso').parentElement).toHaveTextContent('1');
     expect(screen.getByText(/progresso médio 40%/)).toBeInTheDocument();
     expect(
       screen.getByText('Sem áreas de melhoria registadas neste filtro.'),
