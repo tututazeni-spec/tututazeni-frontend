@@ -5,6 +5,7 @@
 
 'use client';
 
+import { BarFill } from '@/components/ui/BarFill';
 import { useState } from 'react';
 import { keepPreviousData } from '@tanstack/react-query';
 import {
@@ -273,11 +274,11 @@ export function PlansManagementView() {
                       aria-valuemax={100}
                       className="relative flex h-[22px] items-center justify-between overflow-hidden rounded-full border border-[#1E7A35] bg-[#14532D]/15 px-3 font-body text-xs font-bold uppercase text-white"
                     >
-                      <span
+                      <BarFill
                         aria-hidden="true"
-                        className="absolute inset-y-0 left-0 rounded-full transition-[width] duration-300"
+                        className="absolute inset-y-0 left-0 rounded-full transition-[width]"
+                        percent={Math.min(100, Math.max(0, score ?? 0))}
                         style={{
-                          width: `${Math.min(100, Math.max(0, score ?? 0))}%`,
                           backgroundImage:
                             'linear-gradient(90deg, #14532D 0%, #3CCB5A 50%, #1E7A35 100%)',
                         }}

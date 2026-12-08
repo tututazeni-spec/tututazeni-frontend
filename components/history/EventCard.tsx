@@ -4,6 +4,9 @@
 
 'use client';
 
+import { Lift } from '@/components/ui/Lift';
+import type { ComponentProps } from 'react';
+
 import { useState } from 'react';
 import { ChevronDown, Star } from 'lucide-react';
 import { cn } from '@/lib/cn';
@@ -16,7 +19,15 @@ interface EventCardProps {
   compact?: boolean;
 }
 
-export function EventCard({ event, compact = false }: EventCardProps) {
+export function EventCard(props: ComponentProps<typeof EventCardBody>) {
+  return (
+    <Lift className="h-full [&>*]:h-full">
+      <EventCardBody {...props} />
+    </Lift>
+  );
+}
+
+function EventCardBody({ event, compact = false }: EventCardProps) {
   const [expanded, setExpanded] = useState(false);
   const cat = CATEGORY_COLOR[event.category] ?? CATEGORY_COLOR.SYSTEM;
 

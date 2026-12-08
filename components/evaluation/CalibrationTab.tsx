@@ -8,7 +8,8 @@
 
 'use client';
 
-import { AlertTriangle, History, Lock, Unlock } from 'lucide-react';
+import { History, Lock, Unlock } from 'lucide-react';
+import { AlertCard } from '@/components/ui/AlertCard';
 import { useState } from 'react';
 import { useApiMutation } from '@/hooks/useApiQuery';
 import { apiClient } from '@/lib/apiClient';
@@ -211,28 +212,17 @@ export function CalibrationTab() {
         <div className="space-y-4">
           {/* Biased evaluators alert */}
           {(data.biasedEvaluators ?? []).length > 0 && (
-            <div className="bg-warning-subtle border border-warning rounded-card p-4">
-              <p className="text-sm font-semibold text-warning-ink mb-2">
-                <AlertTriangle
-                  size={14}
-                  strokeWidth={1.75}
-                  className="inline align-[-2px]"
-                />{' '}
-                {data.biasedEvaluators?.length} avaliadores com viés detectado
-              </p>
-              <div className="space-y-1">
-                {(data.biasedEvaluators ?? []).map((e, i) => (
-                  <p key={i} className="text-xs text-warning-ink">
-                    Avaliador #{e.evaluatorId}: média {e.avg.toFixed(1)} (desvio{' '}
-                    {e.deviation > 0 ? '+' : ''}
-                    {e.deviation.toFixed(2)})
-                    {e.deviation > 0
-                      ? ' — muito generoso'
-                      : ' — muito rigoroso'}
-                  </p>
-                ))}
-              </div>
-            </div>
+            <AlertCard
+              variant="warning"
+              title={`${data.biasedEvaluators?.length} ${data.biasedEvaluators?.length === 1 ? 'avaliador com enviesamento' : 'avaliadores com enviesamento'}`}
+              message="As notas destes avaliadores afastam-se da média da equipa. Reveja-as antes de fechar o ciclo."
+              detail={(data.biasedEvaluators ?? [])
+                .map(
+                  (e) =>
+                    `Avaliador #${e.evaluatorId}: média ${e.avg.toFixed(1)} (${e.deviation > 0 ? 'muito generoso' : 'muito rigoroso'})`,
+                )
+                .join(' · ')}
+            />
           )}
 
           {/* Comparar equipas / distribuição */}

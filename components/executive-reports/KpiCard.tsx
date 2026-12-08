@@ -4,6 +4,9 @@
 
 'use client';
 
+import { Lift } from '@/components/ui/Lift';
+import type { ComponentProps } from 'react';
+
 import { BarChart2 } from 'lucide-react';
 import { NavyStatCard } from '@/components/ui/NavyStatCard';
 import type { Metric } from './types';
@@ -12,7 +15,15 @@ interface KpiCardProps {
   metric: Metric;
 }
 
-export function KpiCard({ metric }: KpiCardProps) {
+export function KpiCard(props: ComponentProps<typeof KpiCardBody>) {
+  return (
+    <Lift className="h-full [&>*]:h-full">
+      <KpiCardBody {...props} />
+    </Lift>
+  );
+}
+
+function KpiCardBody({ metric }: KpiCardProps) {
   const variation =
     metric.previousValue && metric.previousValue !== 0
       ? Math.round(

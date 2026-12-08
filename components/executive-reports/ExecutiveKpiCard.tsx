@@ -1,6 +1,8 @@
 // components/executive-reports/ExecutiveKpiCard.tsx
 // Cartão de KPI executivo (docs §3.1): valor actual, estado, comparação e
 // meta. Usa o NavyStatCard partilhado; a cor segue o semáforo do KPI.
+import { Lift } from '@/components/ui/Lift';
+import type { ComponentProps } from 'react';
 
 import type { LucideIcon } from 'lucide-react';
 import { NavyStatCard } from '@/components/ui/NavyStatCard';
@@ -13,7 +15,17 @@ export interface ExecutiveKpiCardProps {
   showComparison: boolean;
 }
 
-export function ExecutiveKpiCard({
+export function ExecutiveKpiCard(
+  props: ComponentProps<typeof ExecutiveKpiCardBody>,
+) {
+  return (
+    <Lift className="h-full [&>*]:h-full">
+      <ExecutiveKpiCardBody {...props} />
+    </Lift>
+  );
+}
+
+function ExecutiveKpiCardBody({
   kpi,
   icon,
   showComparison,

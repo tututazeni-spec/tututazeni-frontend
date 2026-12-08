@@ -6,10 +6,12 @@
 'use client';
 
 import { useMemo, useState } from 'react';
+import { AnimatePresence, motion } from 'framer-motion';
 import { cn } from '@/lib/cn';
 import { ChartTooltip } from './ChartTooltip';
 import { ChartLegend } from './ChartLegend';
 import { CATEGORICAL } from './palette';
+import { useChartReveal } from './useChartReveal';
 
 export interface BarChartSeries {
   label: string;
@@ -41,8 +43,11 @@ const ROW_HEIGHT = 32;
 
 // Marca "4px rounded data-ends anchored to the baseline": para barras
 // verticais o topo arredonda, a base (0) fica quadrada.
+// A estrutura do caminho é sempre a mesma (mesmo com altura 0) para o `d`
+// poder animar entre dados e na entrada (barras a crescer).
 function topRoundedRectPath(x: number, y: number, w: number, h: number) {
-  if (h <= 0 || w <= 0) return '';
+  w = Math.max(w, 0);
+  h = Math.max(h, 0);
   const r = Math.min(BAR_RADIUS, w / 2, h);
   return `M${x},${y + h} L${x},${y + r} Q${x},${y} ${x + r},${y} L${x + w - r},${y} Q${x + w},${y} ${x + w},${y + r} L${x + w},${y + h} Z`;
 }
@@ -50,7 +55,8 @@ function topRoundedRectPath(x: number, y: number, w: number, h: number) {
 // Para barras horizontais, o lado que arredonda é o extremo (direita), a
 // base (esquerda, valor 0) fica quadrada.
 function rightRoundedRectPath(x: number, y: number, w: number, h: number) {
-  if (h <= 0 || w <= 0) return '';
+  w = Math.max(w, 0);
+  h = Math.max(h, 0);
   const r = Math.min(BAR_RADIUS, h / 2, w);
   return `M${x},${y} L${x + w - r},${y} Q${x + w},${y} ${x + w},${y + r} L${x + w},${y + h - r} Q${x + w},${y + h} ${x + w - r},${y + h} L${x},${y + h} Z`;
 }
@@ -72,6 +78,17 @@ export function BarChart({
     cy: number;
   } | null>(null);
 
+  const { ref, seen, reduce } = useChartReveal();
+  const grow = (d: string, zero: string, idx: number) => ({
+    initial: reduce ? false : { d: zero },
+    animate: { d: seen ? d : zero },
+    transition: {
+      duration: reduce ? 0 : 0.6,
+      delay: reduce || !seen ? 0 : idx * 0.05,
+      ease: [0.22, 1, 0.36, 1] as const,
+    },
+    whileHover: { opacity: 0.8 },
+  });
   const max = useMemo(
     () => Math.max(1, ...series.flatMap((s) => s.values)),
     [series],
@@ -95,7 +112,7 @@ export function BarChart({
     : Math.max(1, Math.ceil((maxLabelLen * 5.5 + 10) / (plotW / groupCount)));
 
   return (
-    <div className={cn('relative', className)}>
+    <div ref={ref} className={cn('relative', className)}>
       <svg
         viewBox={`0 0 ${WIDTH} ${resolvedHeight}`}
         className="w-full"
@@ -146,13 +163,12 @@ export function BarChart({
                       s.color ??
                       CATEGORICAL[si % CATEGORICAL.length];
                     return (
-                      <path
+                      <motion.path
                         key={s.label}
-                        d={rightRoundedRectPath(
-                          padding.left,
-                          y,
-                          w,
-                          barH * 0.82,
+                        {...grow(
+                          rightRoundedRectPath(padding.left, y, w, barH * 0.82),
+                          rightRoundedRectPath(padding.left, y, 0, barH * 0.82),
+                          ci * seriesCount + si,
                         )}
                         fill={color}
                         stroke="var(--color-surface)"
@@ -229,9 +245,18 @@ export function BarChart({
                       s.color ??
                       CATEGORICAL[si % CATEGORICAL.length];
                     return (
-                      <path
+                      <motion.path
                         key={s.label}
-                        d={topRoundedRectPath(x, y, barW * 0.82, h)}
+                        {...grow(
+                          topRoundedRectPath(x, y, barW * 0.82, h),
+                          topRoundedRectPath(
+                            x,
+                            padding.top + plotH,
+                            barW * 0.82,
+                            0,
+                          ),
+                          ci * seriesCount + si,
+                        )}
                         fill={color}
                         stroke="var(--color-surface)"
                         strokeWidth={1}
@@ -249,18 +274,20 @@ export function BarChart({
         )}
       </svg>
 
-      {hover && (
-        <ChartTooltip
-          xPct={(hover.cx / WIDTH) * 100}
-          yPct={(hover.cy / resolvedHeight) * 100}
-        >
-          <p className="font-medium">{categories[hover.catIdx]}</p>
-          <p>
-            {series[hover.seriesIdx].label}:{' '}
-            {yFormat(series[hover.seriesIdx].values[hover.catIdx])}
-          </p>
-        </ChartTooltip>
-      )}
+      <AnimatePresence>
+        {hover && (
+          <ChartTooltip
+            xPct={(hover.cx / WIDTH) * 100}
+            yPct={(hover.cy / resolvedHeight) * 100}
+          >
+            <p className="font-medium">{categories[hover.catIdx]}</p>
+            <p>
+              {series[hover.seriesIdx].label}:{' '}
+              {yFormat(series[hover.seriesIdx].values[hover.catIdx])}
+            </p>
+          </ChartTooltip>
+        )}
+      </AnimatePresence>
 
       {!series.every((s) => s.barColors) && (
         <ChartLegend

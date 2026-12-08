@@ -17,6 +17,7 @@ import {
   readAsDataUrl,
 } from '@/components/content-library/inlineFile';
 import { TYPE_LABELS } from './types';
+import { Collapse } from '@/components/ui/Collapse';
 
 // Espelha FILE_POLICIES.DOCUMENT do backend (@IsAllowedFileUrl inline em
 // CreateItemDto): PDF, Office moderno, imagem e texto, até 5 MB.
@@ -299,7 +300,7 @@ export function LibraryCreateView({
               )}
             </div>
 
-            {advancedOpen && isBook && (
+            <Collapse open={advancedOpen && isBook}>
               <div
                 id="library-advanced"
                 className="grid grid-cols-1 gap-4 md:col-span-2 md:grid-cols-2"
@@ -352,7 +353,7 @@ export function LibraryCreateView({
                   />
                 </FormField>
               </div>
-            )}
+            </Collapse>
 
             <FormField
               label="Categorias (separadas por vírgula)"

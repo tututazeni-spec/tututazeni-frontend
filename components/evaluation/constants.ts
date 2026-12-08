@@ -109,6 +109,16 @@ export const EVAL_TYPE_MAP: StatusBadgeMap<string> = {
   CLIENT: { label: TYPE_LABEL.CLIENT, cls: 'bg-accent-subtle text-accent' },
 };
 
+// Mesmas cores por tipo, em fundo sólido com letras brancas (coluna "Tipo"
+// da aba Avaliações pendentes).
+export const EVAL_TYPE_SOLID_MAP: StatusBadgeMap<string> = {
+  SELF: { label: TYPE_LABEL.SELF, cls: 'bg-success text-white' },
+  MANAGER: { label: TYPE_LABEL.MANAGER, cls: 'bg-primary text-white' },
+  PEER: { label: TYPE_LABEL.PEER, cls: 'bg-info text-white' },
+  SUBORDINATE: { label: TYPE_LABEL.SUBORDINATE, cls: 'bg-warning text-white' },
+  CLIENT: { label: TYPE_LABEL.CLIENT, cls: 'bg-accent text-white' },
+};
+
 export const MODEL_LABEL: Record<string, string> = {
   '90': '90° (Gestor)',
   '180': '180° (Auto + Gestor)',

@@ -2,6 +2,7 @@
 // Carteira ilustrada com dinheiro a sair, independente (sem cartão/caixa à
 // volta): rótulo por cima, carteira ao centro e valor por baixo.
 
+import { RingArc } from '@/components/ui/RingArc';
 import Image from 'next/image';
 
 type WalletTone = 'blue' | 'green' | 'orange' | 'red';
@@ -261,7 +262,7 @@ export function RoiDonutStat({ label, roi, zoom = false }: RoiDonutStatProps) {
             strokeWidth={stroke}
           />
           {pct > 0 && (
-            <circle
+            <RingArc
               cx={size / 2}
               cy={size / 2}
               r={r}
@@ -269,7 +270,8 @@ export function RoiDonutStat({ label, roi, zoom = false }: RoiDonutStatProps) {
               stroke={color}
               strokeWidth={stroke}
               strokeLinecap="round"
-              strokeDasharray={`${(pct / 100) * circ} ${circ}`}
+              dash={`${(pct / 100) * circ} ${circ}`}
+              circ={circ}
             />
           )}
         </svg>

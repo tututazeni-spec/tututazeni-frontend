@@ -5,6 +5,7 @@
 
 'use client';
 
+import { BarFill } from '@/components/ui/BarFill';
 import { useState } from 'react';
 import { Button } from '@/components/ui/Button';
 import { Card, CardBody } from '@/components/ui/Card';
@@ -174,9 +175,9 @@ export function GrantsSection({ funderId, grants }: GrantsSectionProps) {
                     </div>
                   </div>
                   <div className="w-full h-2 bg-surface-sunken rounded-full mt-2 overflow-hidden">
-                    <div
+                    <BarFill
                       className="h-2 bg-success rounded-full"
-                      style={{ width: `${Math.min(100, pct)}%` }}
+                      percent={Math.min(100, pct)}
                     />
                   </div>
                 </div>

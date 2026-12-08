@@ -136,7 +136,7 @@ function ManagementView() {
         />
       )}
 
-      <div className="grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
         {evaluations.map((e) => (
           <FormalEvaluationCard
             key={e.id}

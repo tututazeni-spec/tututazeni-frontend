@@ -4,6 +4,7 @@
 // disponibilidade e mínimo). A barra mostra a disponibilidade do dia e uma
 // marca no mínimo exigido, para se ver logo quanto falta. Só apresenta.
 
+import { BarFill } from '@/components/ui/BarFill';
 import { Users } from 'lucide-react';
 import { formatDate } from '@/lib/format';
 import { WEEKDAY_SHORT } from './constants';
@@ -35,9 +36,9 @@ function AvailabilityBar({ alert: a }: { alert: CoverageAlert }) {
         role="img"
         aria-label={`Disponibilidade ${a.availabilityPercent}%, mínimo ${a.minAvailabilityPercent}%`}
       >
-        <div
+        <BarFill
           className="h-full rounded-pill bg-danger"
-          style={{ width: `${clamp(a.availabilityPercent)}%` }}
+          percent={clamp(a.availabilityPercent)}
         />
         <span
           aria-hidden

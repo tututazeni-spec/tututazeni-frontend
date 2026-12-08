@@ -3,6 +3,8 @@
 // de licença (LeaveCardShell): identidade, tipo e estado de justificação à
 // esquerda; Data / Horário / Duração / Validador no painel branco e, por baixo,
 // o registo, o comprovativo, a assiduidade associada e o botão "Abrir".
+import { Lift } from '@/components/ui/Lift';
+import type { ComponentProps } from 'react';
 
 import {
   CalendarDays,
@@ -45,7 +47,15 @@ export interface AbsenceCardProps {
   onCancel: (id: number) => void;
 }
 
-export function AbsenceCard({
+export function AbsenceCard(props: ComponentProps<typeof AbsenceCardBody>) {
+  return (
+    <Lift className="h-full [&>*]:h-full">
+      <AbsenceCardBody {...props} />
+    </Lift>
+  );
+}
+
+function AbsenceCardBody({
   row: a,
   showPayroll,
   onOpen,
@@ -66,7 +76,9 @@ export function AbsenceCard({
           <NavyBadge tone={STATUS_TONE[a.justificationStatus]}>
             {JUSTIFICATION_CFG[a.justificationStatus].label}
           </NavyBadge>
-          <NavyBadge tone="neutral">{ABSENCE_SOURCE_LABELS[a.source]}</NavyBadge>
+          <NavyBadge tone="neutral">
+            {ABSENCE_SOURCE_LABELS[a.source]}
+          </NavyBadge>
         </>
       }
       infos={[

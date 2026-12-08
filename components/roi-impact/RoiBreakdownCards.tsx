@@ -6,6 +6,7 @@
 
 'use client';
 
+import { RingArc } from '@/components/ui/RingArc';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { Building2, CalendarDays, Users } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
@@ -300,7 +301,7 @@ export function RoiByCycleCard({ rows }: { rows: BenchmarkGroupAvg[] }) {
                 strokeWidth={stroke}
               />
               {segments.map((s) => (
-                <circle
+                <RingArc
                   key={s.key}
                   cx={c}
                   cy={c}
@@ -308,7 +309,8 @@ export function RoiByCycleCard({ rows }: { rows: BenchmarkGroupAvg[] }) {
                   fill="none"
                   stroke={s.color}
                   strokeWidth={stroke}
-                  strokeDasharray={`${s.len} ${circ - s.len}`}
+                  dash={`${s.len} ${circ - s.len}`}
+                  circ={circ}
                   strokeDashoffset={-s.offset}
                 />
               ))}

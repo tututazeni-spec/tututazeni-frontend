@@ -4,6 +4,9 @@
 
 'use client';
 
+import { Lift } from '@/components/ui/Lift';
+import type { ComponentProps } from 'react';
+
 import {
   Ban,
   BookOpen,
@@ -61,7 +64,15 @@ function weekdayDate(iso: string): string {
   return `${weekday}, ${formatDateNumeric(iso)}`;
 }
 
-export function ClassCard({
+export function ClassCard(props: ComponentProps<typeof ClassCardBody>) {
+  return (
+    <Lift className="h-full [&>*]:h-full">
+      <ClassCardBody {...props} />
+    </Lift>
+  );
+}
+
+function ClassCardBody({
   lc,
   canManage,
   onOpen,

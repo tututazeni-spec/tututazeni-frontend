@@ -6,6 +6,7 @@
 
 'use client';
 
+import { BarFill } from '@/components/ui/BarFill';
 import { PdfFromCsvButton } from '@/components/ui/PdfFromCsvButton';
 import { useState } from 'react';
 import {
@@ -74,9 +75,9 @@ function RankedList({
                   {label}
                 </span>
                 <div className="h-2 flex-1 overflow-hidden rounded-full bg-surface-sunken">
-                  <div
+                  <BarFill
                     className={`h-full rounded-full ${BAR_COLORS[i % BAR_COLORS.length]}`}
-                    style={{ width: `${Math.round((count / max) * 100)}%` }}
+                    percent={Math.round((count / max) * 100)}
                   />
                 </div>
                 <span className="w-8 text-right font-mono text-xs text-ink-faint">

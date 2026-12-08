@@ -5,6 +5,7 @@
 // painel de vidro com as informações. Partilhado pelas listas do módulo Cursos
 // (Categorias, Inscrições, Progresso, Turmas).
 
+import { BarFill } from '@/components/ui/BarFill';
 import type { ReactNode } from 'react';
 import { GraduationCap, type LucideIcon } from 'lucide-react';
 import { PALETTE } from '@/components/onboarding/TemplateCard';
@@ -194,6 +195,8 @@ interface NavyCardProps {
   kicker?: string;
   /** Ícone da linha de topo — por omissão, o capelo de formação. */
   kickerIcon?: LucideIcon;
+  /** Esconde o ícone redondo ao lado da palavra do kicker. */
+  hideKickerBadge?: boolean;
   /** Identificador que escolhe a cor própria do cartão; sem ele usa o título. */
   seed?: number;
   /** Foto de fundo (opcional) — fica sob uma película escura. */
@@ -233,6 +236,7 @@ export function NavyCard({
   subtitleIcon: SubIcon,
   kicker,
   kickerIcon: KickerIcon = GraduationCap,
+  hideKickerBadge,
   seed,
   image,
   imagePosition,
@@ -297,7 +301,7 @@ export function NavyCard({
       {compact ? (
         <div className="relative space-y-1.5">
           <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-            {kicker && (
+            {kicker && !hideKickerBadge && (
               <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-white/15">
                 <KickerIcon size={14} strokeWidth={1.75} />
               </span>
@@ -367,7 +371,8 @@ export function NavyCard({
                     </span>
                   )
                 ) : (
-                  kicker && (
+                  kicker &&
+                  !hideKickerBadge && (
                     <span
                       className={`flex shrink-0 items-center justify-center rounded-full ${photo ? (slim ? 'h-9 w-9' : 'h-12 w-12') : `bg-white/15 ${compact ? 'h-7 w-7' : 'h-9 w-9'}`}`}
                       style={
@@ -492,12 +497,10 @@ export function NavyCard({
                 aria-valuemax={100}
                 className="mt-2 h-2 overflow-hidden rounded-full bg-white/20"
               >
-                <div
+                <BarFill
                   className="h-full rounded-full"
-                  style={{
-                    width: `${Math.max(0, Math.min(100, progress.value))}%`,
-                    background: palette[3],
-                  }}
+                  percent={Math.max(0, Math.min(100, progress.value))}
+                  style={{ background: palette[3] }}
                 />
               </div>
             </div>

@@ -2,6 +2,8 @@
 // Cartão de uma avaliação criada (separador "Avaliações") — desenho do cartão
 // de template dos Planos de Integração (EvalTemplateCard): foto do avaliado no
 // topo, estado, métricas, linhas de informação e painel de progresso.
+import { Lift } from '@/components/ui/Lift';
+import type { ComponentProps } from 'react';
 
 import type { ReactNode } from 'react';
 import {
@@ -14,7 +16,6 @@ import {
   Users,
 } from 'lucide-react';
 import { Avatar } from '@/components/ui/Avatar';
-import { Badge } from '@/components/ui/Badge';
 import { ProgressBar } from '@/components/ui/ProgressBar';
 import { EvalTemplateCard, type ChipTone } from './EvalTemplateCard';
 import { PURPOSE_LABEL, REQUEST_STATUS_MAP } from './constants';
@@ -24,6 +25,10 @@ import { getInitials, formatDateNumeric } from '@/lib/format';
 /** Classe dos botões redondos de acção sobre a foto. */
 export const EVAL_CARD_ACTION =
   'inline-flex h-8 w-8 items-center justify-center rounded-full bg-brand/70 text-white/90 hover:bg-white/25 hover:text-white disabled:opacity-50';
+
+/** Pílula de alerta: fundo na cor do estado e letra branca. */
+const SOLID_PILL =
+  'inline-flex items-center rounded-full px-3 py-1 text-xs font-semibold text-white';
 
 interface EvaluationCardProps {
   row: EvaluationRequestRow;
@@ -40,7 +45,17 @@ const STATUS_TONE: Record<string, ChipTone> = {
   SKIPPED: 'neutral',
 };
 
-export function EvaluationCard({
+export function EvaluationCard(
+  props: ComponentProps<typeof EvaluationCardBody>,
+) {
+  return (
+    <Lift className="h-full [&>*]:h-full">
+      <EvaluationCardBody {...props} />
+    </Lift>
+  );
+}
+
+function EvaluationCardBody({
   row: r,
   overdue,
   actions,
@@ -69,9 +84,13 @@ export function EvaluationCard({
       badges={
         <>
           {r.purpose && (
-            <Badge intent="info">{PURPOSE_LABEL[r.purpose] ?? r.purpose}</Badge>
+            <span className={`${SOLID_PILL} bg-[#2563EB]`}>
+              {PURPOSE_LABEL[r.purpose] ?? r.purpose}
+            </span>
           )}
-          {overdue && <Badge intent="danger">Atrasada</Badge>}
+          {overdue && (
+            <span className={`${SOLID_PILL} bg-[#E5384F]`}>Atrasada</span>
+          )}
         </>
       }
       metrics={[

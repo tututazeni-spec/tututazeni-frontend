@@ -4,6 +4,9 @@
 
 'use client';
 
+import { Lift } from '@/components/ui/Lift';
+import type { ComponentProps } from 'react';
+
 import Image from 'next/image';
 import {
   Bookmark,
@@ -43,7 +46,15 @@ export interface ContentCardProps {
   compact?: boolean;
 }
 
-export function ContentCard({
+export function ContentCard(props: ComponentProps<typeof ContentCardBody>) {
+  return (
+    <Lift className="h-full [&>*]:h-full">
+      <ContentCardBody {...props} />
+    </Lift>
+  );
+}
+
+function ContentCardBody({
   content,
   onBookmark,
   compact = false,

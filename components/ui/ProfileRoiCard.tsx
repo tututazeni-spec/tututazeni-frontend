@@ -5,6 +5,7 @@
 // faixa de nota em baixo. Usado no cabeçalho de evaluation360 (Visão Geral) e
 // de career (Minha Carreira).
 
+import { CountUp } from '@/components/ui/CountUp';
 import type { ReactNode } from 'react';
 import { Info, type LucideIcon } from 'lucide-react';
 import { Avatar } from '@/components/ui/Avatar';
@@ -106,7 +107,7 @@ export function ProfileRoiCard({
                         style={{ backgroundColor: s.color }}
                       />
                     )}
-                    {s.value}
+                    <CountUp value={s.value} />
                   </p>
                 </div>
               ))}
@@ -134,7 +135,7 @@ export function ProfileRoiCard({
                           style={{ backgroundColor: s.color }}
                         />
                       )}
-                      {s.value}
+                      <CountUp value={s.value} />
                     </p>
                   </div>
                 </div>

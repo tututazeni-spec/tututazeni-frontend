@@ -1,5 +1,6 @@
 'use client';
 
+import { RingArc } from '@/components/ui/RingArc';
 import { useId, useState } from 'react';
 import { Card, CardBody } from '@/components/ui/Card';
 import { Badge } from '@/components/ui/Badge';
@@ -87,7 +88,7 @@ export function SlaTab({ data, slaConfigs }: SlaTabProps) {
                 stroke="rgba(255,255,255,0.12)"
                 strokeWidth={slaRing.stroke}
               />
-              <circle
+              <RingArc
                 cx={slaRing.size / 2}
                 cy={slaRing.size / 2}
                 r={slaRing.r}
@@ -95,7 +96,8 @@ export function SlaTab({ data, slaConfigs }: SlaTabProps) {
                 stroke={`url(#${slaGid})`}
                 strokeWidth={slaRing.stroke}
                 strokeLinecap="round"
-                strokeDasharray={`${(complianceScore / 100) * slaRing.circ} ${slaRing.circ}`}
+                dash={`${(complianceScore / 100) * slaRing.circ} ${slaRing.circ}`}
+                circ={slaRing.circ}
                 opacity={s.isBreached ? 0.55 : 1}
               />
             </svg>

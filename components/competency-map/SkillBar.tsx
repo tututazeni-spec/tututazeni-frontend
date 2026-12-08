@@ -4,6 +4,7 @@
 
 'use client';
 
+import { BarFill } from '@/components/ui/BarFill';
 import { AlertTriangle } from 'lucide-react';
 import type { EmployeeSkill } from './types';
 
@@ -31,9 +32,9 @@ export function SkillBar({ skill, requiredLevel }: SkillBarProps) {
           </span>
         </div>
         <div className="relative h-2 bg-surface-sunken rounded-full overflow-hidden">
-          <div
-            className={`h-full rounded-full transition-all ${hasGap ? 'bg-warning' : 'bg-primary'}`}
-            style={{ width: `${pct}%` }}
+          <BarFill
+            className={`h-full rounded-full ${hasGap ? 'bg-warning' : 'bg-primary'}`}
+            percent={pct}
           />
           {required && (
             <div

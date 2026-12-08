@@ -6,6 +6,10 @@
 
 'use client';
 
+import { BarFill } from '@/components/ui/BarFill';
+import { Lift } from '@/components/ui/Lift';
+import type { ComponentProps } from 'react';
+
 import {
   CalendarDays,
   ClipboardList,
@@ -67,7 +71,15 @@ const STATUS_DOT: Record<string, string> = {
   PENDING_APPROVAL: '#FBBF24',
 };
 
-export function PlanCard({ plan, onClick, onDelete }: PlanCardProps) {
+export function PlanCard(props: ComponentProps<typeof PlanCardBody>) {
+  return (
+    <Lift className="h-full [&>*]:h-full">
+      <PlanCardBody {...props} />
+    </Lift>
+  );
+}
+
+function PlanCardBody({ plan, onClick, onDelete }: PlanCardProps) {
   const pct = Math.max(
     0,
     Math.min(100, plan.actionProgress ?? plan.overallProgress ?? 0),
@@ -174,9 +186,9 @@ export function PlanCard({ plan, onClick, onDelete }: PlanCardProps) {
             <span className="text-base font-extrabold text-white">{pct}%</span>
           </div>
           <div className="mt-1.5 h-2 overflow-hidden rounded-full bg-white/15">
-            <div
+            <BarFill
               className="h-full rounded-full bg-gradient-to-r from-[#3B82F6] to-[#60A5FA]"
-              style={{ width: `${pct}%` }}
+              percent={pct}
             />
           </div>
         </div>

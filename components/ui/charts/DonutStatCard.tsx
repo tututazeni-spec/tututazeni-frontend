@@ -2,13 +2,43 @@
 
 'use client';
 
+import { useEffect, useRef, useState } from 'react';
+import { animate, useInView, useReducedMotion } from 'framer-motion';
 import { Card } from '@/components/ui/Card';
+import { Lift } from '@/components/ui/Lift';
+import { CountUp } from '@/components/ui/CountUp';
+
+// Progresso 0→1 do desenho do anel: repete sempre que o cartão entra no ecrã
+// (mesmo ritmo do CountUp); com prefers-reduced-motion fica logo completo.
+function useDrawProgress() {
+  const reduce = useReducedMotion();
+  const ref = useRef<HTMLDivElement>(null);
+  const inView = useInView(ref, { amount: 0.2 });
+  const [t, setT] = useState(reduce ? 1 : 0);
+  useEffect(() => {
+    if (reduce) {
+      setT(1);
+      return;
+    }
+    if (!inView) {
+      setT(0);
+      return;
+    }
+    const controls = animate(0, 1, {
+      duration: 1.1,
+      ease: [0.16, 1, 0.3, 1],
+      onUpdate: setT,
+    });
+    return () => controls.stop();
+  }, [inView, reduce]);
+  return { ref, t };
+}
 
 export interface DonutStatCardProps {
   label: string;
   value: number;
   sub?: string;
-  /** Sem moldura (borda/fundo do Card): só título e rosca. */
+  /** Sem moldura (omisso): só título e rosca; `bare={false}` repõe o Card. */
   bare?: boolean;
   /** Cor única do progresso (omisso: azul-escuro até 50%, azul-claro depois). */
   color?: string;
@@ -22,8 +52,9 @@ export function DonutStatCard({
   value,
   sub,
   color,
-  bare = false,
+  bare = true,
 }: DonutStatCardProps) {
+  const { ref, t } = useDrawProgress();
   const pct = Math.min(100, Math.max(0, value));
   const parts = (
     color
@@ -45,18 +76,18 @@ export function DonutStatCard({
   const gap = parts.length > 1 ? 1.5 : 0;
   let offset = 0;
   const Wrapper = bare ? 'div' : Card;
-  return (
+  const card = (
     <Wrapper
       className={
         bare
-          ? 'flex min-h-[155px] flex-col items-center justify-center gap-2 p-4 transition-transform duration-200 ease-out hover:scale-[1.06] motion-reduce:hover:scale-100'
-          : 'flex min-h-[155px] flex-col items-center justify-center gap-2 p-4 transition-all duration-200 ease-out hover:scale-[1.06] hover:shadow-[0_10px_24px_rgba(21,47,89,0.16)] motion-reduce:hover:scale-100'
+          ? 'flex min-h-[155px] flex-col items-center justify-center gap-2 p-4 '
+          : 'flex min-h-[155px] flex-col items-center justify-center gap-2 p-4 transition-shadow duration-200 hover:shadow-[0_10px_24px_rgba(21,47,89,0.16)]'
       }
     >
       <h3 className="font-body text-xs font-medium uppercase tracking-wide text-ink-label">
         {label}
       </h3>
-      <div className="relative" style={{ width: size, height: size }}>
+      <div ref={ref} className="relative" style={{ width: size, height: size }}>
         <svg
           width={size}
           height={size}
@@ -67,6 +98,7 @@ export function DonutStatCard({
         >
           {parts.map((p, i) => {
             const len = (p.v / 100) * circ;
+            const drawn = len * t;
             const el = (
               <circle
                 key={i}
@@ -76,8 +108,8 @@ export function DonutStatCard({
                 fill="none"
                 stroke={p.color}
                 strokeWidth={stroke}
-                strokeDasharray={`${Math.max(0, len - gap)} ${circ}`}
-                strokeDashoffset={-offset}
+                strokeDasharray={`${Math.max(0, drawn - gap * t)} ${circ}`}
+                strokeDashoffset={-offset * t}
               />
             );
             offset += len;
@@ -85,7 +117,7 @@ export function DonutStatCard({
           })}
         </svg>
         <span className="absolute inset-0 flex items-center justify-center font-display text-xl font-bold text-ink">
-          {Math.round(value)}%
+          <CountUp value={`${Math.round(value)}%`} />
         </span>
       </div>
       {sub && (
@@ -93,4 +125,5 @@ export function DonutStatCard({
       )}
     </Wrapper>
   );
+  return <Lift>{card}</Lift>;
 }

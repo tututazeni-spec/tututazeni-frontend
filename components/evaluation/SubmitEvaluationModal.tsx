@@ -27,7 +27,7 @@ import { Modal, ModalContent } from '@/components/ui/Modal';
 import { ProgressBar } from '@/components/ui/ProgressBar';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { Textarea } from '@/components/ui/Textarea';
-import { RatingScale } from './performance/RatingScale';
+import { RatingScale, ratingColor } from './performance/RatingScale';
 import {
   ImprovementsSection,
   RecommendationsSection,
@@ -317,7 +317,7 @@ export function SubmitEvaluationModal({
               </div>
               <ProgressBar
                 value={progress.pct}
-                intent={progress.pct === 100 ? 'success' : 'accent'}
+                color="var(--color-brand-ink)"
               />
             </div>
           )}
@@ -342,17 +342,23 @@ export function SubmitEvaluationModal({
               />
             ) : (
               <section className="space-y-5" aria-label="Critérios">
-                <details className="rounded-card bg-surface-sunken p-3 text-sm">
-                  <summary className="cursor-pointer font-medium text-ink">
+                <details className="rounded-card border border-border p-4 text-sm text-brand-ink">
+                  <summary className="cursor-pointer font-semibold">
                     Legenda da escala de desempenho (1 a 5)
                   </summary>
-                  <ul className="mt-2 space-y-1 text-xs text-ink-muted">
+                  <ul className="mt-3 space-y-3">
                     {levels.map((l) => (
-                      <li key={l.value}>
-                        <span className="font-semibold text-ink">
-                          {l.value} — {l.label}:
-                        </span>{' '}
-                        {l.description}
+                      <li key={l.value} className="flex items-start gap-3">
+                        <span
+                          className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full text-sm font-semibold text-white"
+                          style={{ backgroundColor: ratingColor(l.value) }}
+                        >
+                          {l.value}
+                        </span>
+                        <div className="min-w-0">
+                          <div className="font-semibold">{l.label}</div>
+                          <div className="text-xs">{l.description}</div>
+                        </div>
                       </li>
                     ))}
                   </ul>
@@ -502,7 +508,11 @@ export function SubmitEvaluationModal({
                   title="Há campos por completar"
                   message="Volte às etapas assinaladas, corrija os avisos e submeta de novo."
                   detail={[
-                    missing.length > 0 && 'Critérios obrigatórios em falta',
+                    missing.length > 0 &&
+                      `Critérios obrigatórios em falta: ${questions
+                        .filter((q) => missing.includes(q.id))
+                        .map((q) => `"${q.text}"`)
+                        .join(', ')}`,
                     sectionsInvalid && 'Secções com campos inválidos',
                   ]
                     .filter(Boolean)

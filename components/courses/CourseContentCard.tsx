@@ -1,24 +1,12 @@
 // components/courses/CourseContentCard.tsx
-// Cartão "Conteúdo do curso" do detalhe do curso, no desenho do cartão de
-// Categorias: cartão branco de cantos largos, ícone redondo + título a
-// azul-marinho e pílula com o total. Cada módulo é um bloco recolhível lá
-// dentro, com as suas lições; o ícone do módulo usa a cor da paleta (por id).
+// Cartão "Conteúdo do curso" no design escuro dos cartões do curso (InfoPanel,
+// info.jpeg): título + pílula com o total e linha do tempo com um bloco
+// recolhível por módulo. Sem movimento (sem Lift) nem arrastar.
+import type { ComponentProps } from 'react';
 
 import type { ReactNode } from 'react';
-import {
-  BarChart3,
-  ChevronDown,
-  ClipboardList,
-  ShieldCheck,
-} from 'lucide-react';
-
-// Ícone e cor de cada módulo, por ordem (azul, verde, laranja), como no visual
-// novo dentro do curso.
-const MODULE_STYLES = [
-  { Icon: ClipboardList, color: '#2563EB' },
-  { Icon: ShieldCheck, color: '#15803D' },
-  { Icon: BarChart3, color: '#F97316' },
-];
+import { ChevronDown } from 'lucide-react';
+import { InfoPanel } from './InfoPanel';
 
 interface CourseContentCardProps {
   title: string;
@@ -30,7 +18,17 @@ interface CourseContentCardProps {
   children: ReactNode;
 }
 
-export function CourseContentCard({
+export function CourseContentCard(
+  props: ComponentProps<typeof CourseContentCardBody>,
+) {
+  return (
+    <div className="h-full [&>*]:h-full">
+      <CourseContentCardBody {...props} />
+    </div>
+  );
+}
+
+function CourseContentCardBody({
   title,
   aside,
   className,
@@ -38,26 +36,13 @@ export function CourseContentCard({
   children,
 }: CourseContentCardProps) {
   return (
-    <section
-      className={`flex flex-col gap-3 overflow-hidden rounded-panel border border-brand-line bg-surface p-4 shadow-[0_8px_24px_rgba(15,31,61,0.08)] ${className ?? ''}`}
-    >
-      <div className="flex items-center gap-3">
-        <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-success text-white">
-          <ClipboardList size={20} strokeWidth={1.75} />
-        </span>
-        <h3 className="min-w-0 flex-1 break-words font-body text-xl font-extrabold leading-tight text-brand">
-          {title}
-        </h3>
-        {aside && (
-          <span className="shrink-0 rounded-full bg-[#6366F1] px-3 py-1 text-xs font-semibold text-white">
-            {aside}
-          </span>
-        )}
-      </div>
-      <div className={`flex flex-col gap-2 ${scrollClassName ?? ''}`}>
+    <InfoPanel title={title} aside={aside} className={className}>
+      <div
+        className={`relative flex flex-col gap-2.5 pl-7 before:absolute before:bottom-6 before:left-[8px] before:top-6 before:w-0.5 before:bg-white/30 ${scrollClassName ?? ''}`}
+      >
         {children}
       </div>
-    </section>
+    </InfoPanel>
   );
 }
 
@@ -72,38 +57,34 @@ interface ContentModuleProps {
 }
 
 export function ContentModule({
-  index,
   title,
   meta,
   defaultOpen = false,
   children,
 }: ContentModuleProps) {
-  const { Icon, color } = MODULE_STYLES[index % MODULE_STYLES.length];
   return (
     <details
       open={defaultOpen}
-      className="group overflow-hidden rounded-panel border border-brand-line bg-brand-soft"
+      className="group relative rounded-panel bg-white/10"
     >
-      <summary className="flex cursor-pointer list-none items-center gap-3 px-3 py-2.5 hover:bg-brand-soft [&::-webkit-details-marker]:hidden">
-        <span
-          className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-white"
-          style={{ background: color }}
-        >
-          <Icon size={16} strokeWidth={1.75} />
-        </span>
-        <span className="min-w-0 flex-1 break-words text-sm font-bold text-brand">
+      <span
+        aria-hidden
+        className="absolute -left-7 top-[18px] h-[18px] w-[18px] rounded-full border-[3px] border-[#22C55E] bg-[#0F1F3D]"
+      />
+      <summary className="flex cursor-pointer list-none items-center gap-3 px-4 py-3 [&::-webkit-details-marker]:hidden">
+        <span className="min-w-0 flex-1 break-words text-sm font-semibold text-white">
           {title}
         </span>
-        <span className="shrink-0 rounded-full bg-brand-line px-2.5 py-0.5 text-xs font-semibold text-brand-muted">
+        <span className="shrink-0 rounded-full bg-white/15 px-3 py-1 text-xs font-medium text-white">
           {meta}
         </span>
         <ChevronDown
           size={16}
           strokeWidth={1.75}
-          className="shrink-0 text-brand-muted transition-transform group-open:rotate-180"
+          className="shrink-0 text-white/70 transition-transform group-open:rotate-180"
         />
       </summary>
-      <div className="flex flex-col gap-1 border-t border-brand-line bg-surface p-2">
+      <div className="flex flex-col gap-1 border-t border-white/15 p-2">
         {children}
       </div>
     </details>

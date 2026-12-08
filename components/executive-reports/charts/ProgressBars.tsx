@@ -2,6 +2,7 @@
 // Realizado vs. meta com identificação do desvio (docs/Executive_Reports.md
 // §6.4): barra de progresso com marca da meta.
 
+import { BarFill } from '@/components/ui/BarFill';
 import { cn } from '@/lib/cn';
 
 export interface ProgressRow {
@@ -62,7 +63,7 @@ export function ProgressBars({ rows }: { rows: ProgressRow[] }) {
             </div>
             <div className="relative h-3 rounded-full bg-surface-sunken">
               {r.actual !== null && (
-                <div
+                <BarFill
                   className={cn(
                     'absolute inset-y-0 left-0 rounded-full',
                     good === null
@@ -71,7 +72,7 @@ export function ProgressBars({ rows }: { rows: ProgressRow[] }) {
                         ? 'bg-success'
                         : 'bg-danger',
                   )}
-                  style={{ width: `${(r.actual / scale) * 100}%` }}
+                  percent={(r.actual / scale) * 100}
                 />
               )}
               {hasTarget && (

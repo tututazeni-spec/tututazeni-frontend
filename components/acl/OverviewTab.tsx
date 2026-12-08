@@ -1,5 +1,6 @@
 // components/acl/OverviewTab.tsx
 
+import { BarFill } from '@/components/ui/BarFill';
 import { Users, Shield, Key, AlertTriangle, CheckCircle2 } from 'lucide-react';
 import { useApiQuery } from '@/hooks/useApiQuery';
 import { queryKeys } from '@/lib/queryKeys';
@@ -73,9 +74,9 @@ export function OverviewTab() {
                     {r.role?.name ?? 'N/A'}
                   </span>
                   <div className="h-2 flex-1 rounded-full bg-surface">
-                    <div
+                    <BarFill
                       className="h-2 rounded-full bg-primary"
-                      style={{ width: `${(r.count / max) * 100}%` }}
+                      percent={(r.count / max) * 100}
                     />
                   </div>
                   <span className="w-8 text-right font-bold text-ink text-xs">

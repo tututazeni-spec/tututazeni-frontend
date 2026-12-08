@@ -1,12 +1,14 @@
 // components/ui/NavyStatCard.tsx
 // Card de estatística "cabeçalho azul-marinho + ícone circular sobreposto +
 // número centralizado" (docs/prompt_claude_code_cards_estatisticas.md).
-// Hover: zoom subtil (escala 1.06), desactivado com prefers-reduced-motion.
+// Movimento: entrada suave + elevação no hover (ui/Lift), com prefers-reduced-motion.
 
 import Link from 'next/link';
 import { ChevronRight, type LucideIcon } from 'lucide-react';
 import { cn } from '@/lib/cn';
 import { goToTab } from '@/lib/tabNavigation';
+import { Lift } from '@/components/ui/Lift';
+import { CountUp } from '@/components/ui/CountUp';
 
 // Valores longos (ex.: montantes em AOA) encolhem para caberem inteiros no cartão.
 function valueSize(value: string | number): string {
@@ -55,7 +57,15 @@ export interface NavyStatCardProps {
   onClick?: () => void;
 }
 
-export function NavyStatCard({
+export function NavyStatCard(props: NavyStatCardProps) {
+  return (
+    <Lift>
+      <NavyStatCardBody {...props} />
+    </Lift>
+  );
+}
+
+function NavyStatCardBody({
   icon: Icon,
   label,
   value,
@@ -76,7 +86,7 @@ export function NavyStatCard({
   const hasLongWord = label.split(/\s+/).some((w) => w.length > 10);
   const interactive = !!(href || tab || onClick);
   const rootClass = cn(
-    'relative flex min-h-[155px] flex-col overflow-hidden rounded-panel border border-brand-line bg-surface shadow-[0_4px_14px_rgba(21,47,89,0.08)] transition-all duration-200 ease-out hover:scale-[1.06] hover:shadow-[0_10px_24px_rgba(21,47,89,0.16)] motion-reduce:hover:scale-100',
+    'relative flex min-h-[155px] flex-col overflow-hidden rounded-panel border border-brand-line bg-surface shadow-[0_4px_14px_rgba(21,47,89,0.08)] transition-all duration-200 ease-out hover:shadow-[0_10px_24px_rgba(21,47,89,0.16)]',
     interactive &&
       'group w-full cursor-pointer text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1877F2] focus-visible:ring-offset-2',
     className,
@@ -107,7 +117,7 @@ export function NavyStatCard({
         <p
           className={`flex items-baseline gap-2 whitespace-nowrap font-display font-bold leading-none ${valueSize(value)} ${t.text}`}
         >
-          {value}
+          <CountUp value={value} />
           {typeof trend === 'number' && trend !== 0 && (
             <span
               className={`font-body text-xs font-semibold ${trend > 0 ? 'text-success' : 'text-danger'}`}

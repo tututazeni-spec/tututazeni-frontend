@@ -3,6 +3,8 @@
 // Período / Duração / Regime / Aprovador num painel branco e, por baixo, a data
 // de submissão, os comprovativos e as acções. O desenho é o de LeaveCardShell,
 // partilhado com o cartão de ausência.
+import { Lift } from '@/components/ui/Lift';
+import type { ComponentProps } from 'react';
 
 import {
   CalendarDays,
@@ -58,7 +60,15 @@ export interface LicenseCardProps {
   onOpen: (row: LicenseRow) => void;
 }
 
-export function LicenseCard({
+export function LicenseCard(props: ComponentProps<typeof LicenseCardBody>) {
+  return (
+    <Lift className="h-full [&>*]:h-full">
+      <LicenseCardBody {...props} />
+    </Lift>
+  );
+}
+
+function LicenseCardBody({
   row: r,
   showPayroll,
   onCancel,

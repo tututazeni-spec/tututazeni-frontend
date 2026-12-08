@@ -157,13 +157,13 @@ export function OverviewTab() {
       </div>
 
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-        <Card className="flex flex-col items-center justify-center p-4">
+        <div className="flex flex-col items-center justify-center p-4">
           <GaugeChart
             value={successionDashboard.kpis.coverageRate}
             label="Cobertura de Sucessão"
             thresholds={{ warning: 70, danger: 40 }}
           />
-        </Card>
+        </div>
         <EvolutionList
           title="Planos por Departamento"
           items={overview.evolutionByDepartment}

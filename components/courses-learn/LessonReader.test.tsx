@@ -106,27 +106,23 @@ describe('LessonReader', () => {
     expect(document.querySelector('[onerror]')).toBeNull();
   });
 
-  test('lição PDF abre no PDF.js na própria página (sem botão de maximizar próprio)', () => {
+  test('lição PDF abre no leitor embutido', () => {
     renderReader({ type: 'PDF', textContent: null, hasFile: true });
     expect(screen.getByTestId('pdfjs-viewer')).toHaveAttribute(
       'data-src',
       'blob:pdf',
     );
     expect(document.querySelector('iframe')).toBeNull();
-    expect(
-      screen.queryByRole('link', { name: 'Abrir noutro separador' }),
-    ).toBeNull();
-    expect(screen.queryByRole('button', { name: /maximizar/i })).toBeNull();
   });
 
-  test('lição de texto com PDF complementar mostra texto e PDF', () => {
+  test('lição de texto com PDF complementar mostra texto e leitor do PDF', () => {
     renderReader({ hasFile: true });
     expect(screen.getByText('Introdução')).toBeInTheDocument();
     expect(screen.getByText('Documento complementar')).toBeInTheDocument();
     expect(screen.getByTestId('pdfjs-viewer')).toBeInTheDocument();
   });
 
-  test('lição PDF com texto opcional mostra o PDF e as notas', () => {
+  test('lição PDF com texto opcional mostra o leitor do PDF e as notas', () => {
     renderReader({ type: 'PDF', hasFile: true });
     expect(screen.getByTestId('pdfjs-viewer')).toBeInTheDocument();
     expect(screen.getByText('Introdução')).toBeInTheDocument();

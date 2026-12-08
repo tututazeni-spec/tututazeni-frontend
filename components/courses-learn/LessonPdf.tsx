@@ -1,14 +1,13 @@
 // components/courses-learn/LessonPdf.tsx
-// PDF de uma lição dentro da página. Usa sempre o PDF.js (PdfViewer): o
-// visualizador nativo num <iframe> de blob: falha sob a CSP da plataforma e
-// em browsers sem plugin de PDF. Abre sempre na própria página; maximizar/
-// minimizar é o botão único da lição (MaximizableStage).
+// PDF de uma lição: já não se mostra a folha na página; um cartão com o botão
+// "Abrir PDF" abre o documento num novo separador do navegador.
 
 'use client';
 
-import { FileWarning, Loader2 } from 'lucide-react';
+import { ExternalLink, FileText, FileWarning, Loader2 } from 'lucide-react';
 import { PdfViewer } from '@/components/viewers/PdfViewer';
 import { useStageMaximized } from '@/components/viewers/StageMaximizedContext';
+import { MaterialCard, materialActionClass } from './MaterialCard';
 import { useLessonPdf } from './useLessonPdf';
 import type { LessonProgress } from './types';
 
@@ -43,30 +42,61 @@ export function LessonPdf({ lesson }: { lesson: LessonProgress }) {
     <div
       className={
         maximized
-          ? 'flex h-full flex-col bg-surface'
-          : 'overflow-hidden rounded-panel border border-brand-line bg-surface shadow-[0_8px_24px_rgba(15,31,61,0.08)]'
+          ? 'flex h-full min-h-0 flex-1 flex-col'
+          : 'flex h-[70vh] min-h-[420px] flex-col overflow-hidden rounded-card border border-border bg-surface'
       }
     >
-      <div
-        className={
-          maximized
-            ? 'min-h-0 flex-1 bg-brand-soft'
-            : 'min-h-[60vh] bg-brand-soft'
-        }
-      >
+      <div className="min-h-0 flex-1">
         <PdfViewer src={pdf.src} data={pdf.data} title={lesson.title} />
       </div>
       {lesson.allowDownload && (
-        <div className="flex justify-end border-t border-border px-4 py-2 font-body text-xs">
-          <a
-            href={pdf.src}
-            download={`${lesson.title}.pdf`}
-            className="text-ink-muted underline"
-          >
-            Descarregar PDF
-          </a>
-        </div>
+        <a
+          href={pdf.src}
+          download={`${lesson.title}.pdf`}
+          className="py-2 text-center font-body text-xs text-ink-muted underline"
+        >
+          Descarregar PDF
+        </a>
       )}
     </div>
+  );
+}
+
+/** Cartão "Abrir PDF": o documento abre num novo separador do navegador. */
+export function PdfOpenCard({
+  lesson,
+  src,
+  maximized = false,
+}: {
+  lesson: Pick<LessonProgress, 'title' | 'allowDownload'>;
+  src: string;
+  maximized?: boolean;
+}) {
+  return (
+    <MaterialCard
+      icon={FileText}
+      title={lesson.title}
+      description="O documento PDF abre num novo separador do navegador."
+      maximized={maximized}
+    >
+      {lesson.allowDownload && (
+        <a
+          href={src}
+          download={`${lesson.title}.pdf`}
+          className="font-body text-xs text-ink-muted underline"
+        >
+          Descarregar PDF
+        </a>
+      )}
+      <a
+        href={src}
+        target="_blank"
+        rel="noopener noreferrer"
+        className={materialActionClass}
+      >
+        <ExternalLink size={16} strokeWidth={1.75} />
+        Abrir PDF
+      </a>
+    </MaterialCard>
   );
 }

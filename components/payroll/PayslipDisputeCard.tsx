@@ -4,6 +4,9 @@
 // navy no topo e informação com selos, numa só linha baixa.
 'use client';
 
+import { Lift } from '@/components/ui/Lift';
+import type { ComponentProps } from 'react';
+
 import type { ReactNode } from 'react';
 import { CalendarCheck, CalendarDays, MessageSquareText } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
@@ -53,7 +56,17 @@ export function DisputeItem({
   );
 }
 
-export function PayslipDisputeCard({
+export function PayslipDisputeCard(
+  props: ComponentProps<typeof PayslipDisputeCardBody>,
+) {
+  return (
+    <Lift className="h-full [&>*]:h-full">
+      <PayslipDisputeCardBody {...props} />
+    </Lift>
+  );
+}
+
+function PayslipDisputeCardBody({
   dispute: d,
   onResolve,
   leading,

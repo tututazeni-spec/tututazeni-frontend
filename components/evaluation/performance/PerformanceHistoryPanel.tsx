@@ -34,14 +34,14 @@ function Delta({ value }: { value: number }) {
   // Texto + ícone + cor: a variação nunca depende só da cor.
   if (value === 0)
     return (
-      <span className="inline-flex items-center gap-1 text-ink-muted">
+      <span className="inline-flex items-center gap-1 rounded-pill bg-ink-muted px-2 py-0.5 text-white">
         <ArrowRight size={12} aria-hidden /> sem alteração
       </span>
     );
   const up = value > 0;
   return (
     <span
-      className={`inline-flex items-center gap-1 font-semibold ${up ? 'text-success-ink' : 'text-danger-ink'}`}
+      className={`inline-flex items-center gap-1 rounded-pill px-2 py-0.5 font-semibold text-white ${up ? 'bg-success' : 'bg-danger'}`}
     >
       {up ? (
         <ArrowUp size={12} aria-hidden />
@@ -151,6 +151,8 @@ export interface PerformanceHistoryPanelProps {
   titleClassName?: string;
   /** Se definido, cada avaliação ganha o botão "Ver detalhe". */
   onOpenDetail?: (evaluationId: number) => void;
+  /** Painel exterior escuro: mensagens soltas em branco. */
+  onDark?: boolean;
 }
 
 export function PerformanceHistoryPanel({
@@ -158,7 +160,9 @@ export function PerformanceHistoryPanel({
   title = 'Evolução entre ciclos',
   titleClassName = 'text-sm font-semibold text-ink',
   onOpenDetail,
+  onDark = false,
 }: PerformanceHistoryPanelProps) {
+  const loose = onDark ? 'text-white' : 'text-black';
   const [type, setType] = useState('MANAGER');
   const notify = useToast();
   const [exportingId, setExportingId] = useState<number | null>(null);
@@ -197,7 +201,7 @@ export function PerformanceHistoryPanel({
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h3 className={titleClassName}>{title}</h3>
         <Select
-          variant="underline"
+          variant={onDark ? 'dark' : 'underline'}
           icon={Filter}
           placeholder="Tipo de avaliação"
           items={Object.entries(TYPE_LABELS).map(([value, label]) => ({
@@ -219,7 +223,7 @@ export function PerformanceHistoryPanel({
       ) : q.isError ? (
         <QueryError error={q.error} onRetry={() => q.refetch()} />
       ) : q.data && q.data.entries.length === 0 ? (
-        <p className="text-sm text-ink-muted">
+        <p className={cn('text-sm', onDark ? 'text-white' : 'text-ink-muted')}>
           Ainda sem avaliações submetidas deste tipo.
         </p>
       ) : q.data ? (
@@ -228,62 +232,69 @@ export function PerformanceHistoryPanel({
             {[...q.data.entries].reverse().map((e) => (
               <li
                 key={e.evaluationId}
-                className="flex flex-wrap items-center justify-between gap-2 rounded-card border border-border bg-surface px-3 py-2 text-sm"
+                className="space-y-3 rounded-[22px] bg-gradient-to-br from-[#0A1B3F] via-[#0B2352] to-[#071433] p-4 text-white shadow-[0_8px_24px_rgba(15,31,61,0.25)]"
               >
-                <span className="flex flex-wrap items-center gap-2 text-ink">
-                  <span>
-                    {e.period}
-                    {e.cycleName ? ` · ${e.cycleName}` : ''}
-                  </span>
-                  <Badge intent="neutral">
+                <p className="text-sm font-bold text-white">
+                  {e.period}
+                  {e.cycleName ? ` · ${e.cycleName}` : ''}
+                </p>
+                <div className="flex flex-wrap items-center gap-2">
+                  <Badge intent="neutral" className="bg-ink-muted text-white">
                     Avaliador: {TYPE_LABEL[type] ?? type}
                   </Badge>
-                </span>
-                <span className="flex flex-wrap items-center gap-2">
                   {e.overallScore !== null && e.ratingLabel ? (
-                    <Badge intent="info">
+                    <Badge intent="info" className="bg-info text-white">
                       {e.overallScore.toFixed(2)} — {e.ratingLabel}
                     </Badge>
                   ) : (
-                    <Badge intent="neutral">Sem classificação final</Badge>
+                    <Badge intent="neutral" className="bg-ink-muted text-white">
+                      Sem classificação final
+                    </Badge>
                   )}
-                  <span className="text-xs text-ink-muted">
+                </div>
+                <div className="flex flex-wrap items-center justify-between gap-2 border-t border-white/15 pt-3">
+                  <span className="text-xs text-white/85">
                     Ações: {e.recommendations.done}/{e.recommendations.total}
                     {e.recommendations.overdue > 0 &&
                       ` · ${e.recommendations.overdue} em atraso`}
                   </span>
-                  <button
-                    type="button"
-                    disabled={exportingId === e.evaluationId}
-                    onClick={() => void exportPdf(e.evaluationId)}
-                    className={cn(
-                      actionPillClass,
-                      'inline-flex items-center gap-1 px-3 py-1 text-xs',
-                    )}
-                    aria-label={`Exportar avaliação de ${e.period}`}
-                  >
-                    <Download size={12} aria-hidden />
-                    {exportingId === e.evaluationId
-                      ? 'A exportar…'
-                      : 'Exportar PDF'}
-                  </button>
-                  {onOpenDetail && (
+                  <span className="flex flex-wrap items-center gap-2">
                     <button
                       type="button"
-                      onClick={() => onOpenDetail(e.evaluationId)}
-                      className={cn(actionPillClass, 'px-3 py-1 text-xs')}
+                      disabled={exportingId === e.evaluationId}
+                      onClick={() => void exportPdf(e.evaluationId)}
+                      className={cn(
+                        actionPillClass,
+                        'inline-flex items-center gap-1 px-3 py-1 text-xs text-black hover:text-white',
+                      )}
+                      aria-label={`Exportar avaliação de ${e.period}`}
                     >
-                      Ver detalhe
+                      <Download size={12} aria-hidden />
+                      {exportingId === e.evaluationId
+                        ? 'A exportar…'
+                        : 'Exportar PDF'}
                     </button>
-                  )}
-                </span>
+                    {onOpenDetail && (
+                      <button
+                        type="button"
+                        onClick={() => onOpenDetail(e.evaluationId)}
+                        className={cn(
+                          actionPillClass,
+                          'px-3 py-1 text-xs text-black hover:text-white',
+                        )}
+                      >
+                        Ver detalhe
+                      </button>
+                    )}
+                  </span>
+                </div>
               </li>
             ))}
           </ol>
           {q.data.comparison ? (
             <ComparisonView c={q.data.comparison} />
           ) : (
-            <p className="text-xs text-ink-faint">
+            <p className={cn('text-xs', loose)}>
               São precisas duas avaliações do mesmo tipo para comparar.
             </p>
           )}

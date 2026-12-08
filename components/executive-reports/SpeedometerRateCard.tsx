@@ -1,6 +1,8 @@
 // components/executive-reports/SpeedometerRateCard.tsx
 // Velocímetro de uma taxa, sem moldura (mesmo desenho do DonutStatCard): título
 // por cima e ponteiro por baixo. Sem valor, o ponteiro fica a 0 e o centro em branco.
+import { Lift } from '@/components/ui/Lift';
+import type { ComponentProps } from 'react';
 
 import { SpeedometerChart } from '@/components/ui/charts/SpeedometerChart';
 import { RATE_BANDS } from '@/components/ui/charts/SpeedometerStatCard';
@@ -12,7 +14,17 @@ export interface SpeedometerRateCardProps {
   sub?: string;
 }
 
-export function SpeedometerRateCard({
+export function SpeedometerRateCard(
+  props: ComponentProps<typeof SpeedometerRateCardBody>,
+) {
+  return (
+    <Lift className="h-full [&>*]:h-full">
+      <SpeedometerRateCardBody {...props} />
+    </Lift>
+  );
+}
+
+function SpeedometerRateCardBody({
   label,
   percent,
   sub,

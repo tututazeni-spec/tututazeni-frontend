@@ -6,6 +6,7 @@
 
 'use client';
 
+import { RingArc } from '@/components/ui/RingArc';
 import { useId, useState } from 'react';
 import Link from 'next/link';
 import {
@@ -39,6 +40,7 @@ import type {
   ExecutiveAlert,
 } from './reportTypes';
 import { safeHref } from '@/lib/safeHref';
+import { Collapse } from '@/components/ui/Collapse';
 
 const SEVERITY: Record<
   AlertSeverity,
@@ -121,7 +123,7 @@ function HeroRing({ percent, label }: { percent: number; label: string }) {
           stroke="rgba(255,255,255,0.12)"
           strokeWidth={stroke}
         />
-        <circle
+        <RingArc
           cx={size / 2}
           cy={size / 2}
           r={r}
@@ -129,7 +131,8 @@ function HeroRing({ percent, label }: { percent: number; label: string }) {
           stroke={`url(#${gid})`}
           strokeWidth={stroke}
           strokeLinecap="round"
-          strokeDasharray={`${(pct / 100) * circ} ${circ}`}
+          dash={`${(pct / 100) * circ} ${circ}`}
+          circ={circ}
         />
       </svg>
       <span className="absolute inset-0 flex items-center justify-center font-display text-xl font-bold">
@@ -166,7 +169,7 @@ function AlertRow({ alert }: { alert: ExecutiveAlert }) {
   const active = alert.status === 'OPEN' || alert.status === 'ACKNOWLEDGED';
   const sev = SEVERITY[alert.severity];
 
-  const expandedBlock = open ? (
+  const expandedContent = (
     <div className="mt-3 space-y-3 border-t border-border pt-3">
       {alert.link && (
         <Link
@@ -244,7 +247,7 @@ function AlertRow({ alert }: { alert: ExecutiveAlert }) {
         </ul>
       </div>
     </div>
-  ) : null;
+  );
 
   if (alert.ruleCode === HERO_RULE) {
     const pct = percentFromDescription(alert.description);
@@ -309,18 +312,21 @@ function AlertRow({ alert }: { alert: ExecutiveAlert }) {
             </div>
           </div>
           <div className="mt-3 flex items-center gap-3 rounded-card bg-white/10 px-4 py-2 font-body text-sm">
-            <Info className="h-5 w-5 shrink-0 text-on-brand-accent" aria-hidden />
+            <Info
+              className="h-5 w-5 shrink-0 text-on-brand-accent"
+              aria-hidden
+            />
             <span>
               {alert.description} · Detectado em {day(alert.detectedAt)} ·
               Responsável: {alert.owner?.fullName ?? 'Por atribuir'}
             </span>
           </div>
         </button>
-        {expandedBlock && (
+        <Collapse open={open}>
           <div className="mt-3 rounded-card bg-surface p-3 text-ink">
-            {expandedBlock}
+            {expandedContent}
           </div>
-        )}
+        </Collapse>
       </div>
     );
   }
@@ -365,7 +371,7 @@ function AlertRow({ alert }: { alert: ExecutiveAlert }) {
         </div>
       </button>
 
-      {expandedBlock}
+      <Collapse open={open}>{expandedContent}</Collapse>
     </Card>
   );
 }

@@ -7,6 +7,9 @@
 
 'use client';
 
+import { Lift } from '@/components/ui/Lift';
+import type { ComponentProps } from 'react';
+
 import {
   CalendarDays,
   ChevronRight,
@@ -131,7 +134,15 @@ export interface EventListCardProps {
   publishing?: boolean;
 }
 
-export function EventListCard({
+export function EventListCard(props: ComponentProps<typeof EventListCardBody>) {
+  return (
+    <Lift className="h-full [&>*]:h-full">
+      <EventListCardBody {...props} />
+    </Lift>
+  );
+}
+
+function EventListCardBody({
   event: e,
   onOpen,
   menu,

@@ -141,24 +141,31 @@ export function DetailSectionRow({
   label,
   children,
   below,
+  solidIcon,
 }: {
   icon: LucideIcon;
   label: string;
   children?: ReactNode;
   /** Conteúdo por baixo do ícone, alinhado à esquerda (ex.: lista longa). */
   below?: ReactNode;
+  /** Ícone no desenho do `DetailInfoRow` (círculo azul-marinho, ícone branco). */
+  solidIcon?: boolean;
 }) {
   return (
     <div>
       <div className="flex items-start gap-3">
         <span
-          className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-full"
-          style={{
-            backgroundColor: `color-mix(in srgb, ${DETAIL_LABEL} 10%, white)`,
-            color: DETAIL_LABEL,
-          }}
+          className={`flex flex-shrink-0 items-center justify-center rounded-full ${solidIcon ? 'h-9 w-9 text-white' : 'h-10 w-10'}`}
+          style={
+            solidIcon
+              ? { backgroundColor: DETAIL_LABEL }
+              : {
+                  backgroundColor: `color-mix(in srgb, ${DETAIL_LABEL} 10%, white)`,
+                  color: DETAIL_LABEL,
+                }
+          }
         >
-          <Icon size={18} strokeWidth={1.75} />
+          <Icon size={solidIcon ? 16 : 18} strokeWidth={1.75} />
         </span>
         <div className="min-w-0 flex-1">
           <div

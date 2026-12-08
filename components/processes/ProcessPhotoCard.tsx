@@ -5,6 +5,9 @@
 
 'use client';
 
+import { Lift } from '@/components/ui/Lift';
+import type { ComponentProps } from 'react';
+
 import {
   Building2,
   FileStack,
@@ -39,7 +42,17 @@ interface ProcessPhotoCardProps {
   icon?: LucideIcon;
 }
 
-export function ProcessPhotoCard({
+export function ProcessPhotoCard(
+  props: ComponentProps<typeof ProcessPhotoCardBody>,
+) {
+  return (
+    <Lift className="h-full [&>*]:h-full">
+      <ProcessPhotoCardBody {...props} />
+    </Lift>
+  );
+}
+
+function ProcessPhotoCardBody({
   process: p,
   onClick,
   icon: Icon = FileStack,

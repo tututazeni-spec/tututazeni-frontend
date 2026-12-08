@@ -4,6 +4,7 @@
 
 'use client';
 
+import { BarFill } from '@/components/ui/BarFill';
 import { keepPreviousData } from '@tanstack/react-query';
 import {
   ArrowRightLeft,
@@ -75,12 +76,10 @@ function RankingList({
                   {i.label}
                 </span>
                 <div className="h-1.5 flex-1 rounded-pill bg-surface-sunken">
-                  <div
+                  <BarFill
                     className="h-1.5 rounded-pill"
-                    style={{
-                      width: `${(i.count / max) * 100}%`,
-                      backgroundColor: ROW_COLORS[idx % ROW_COLORS.length],
-                    }}
+                    percent={(i.count / max) * 100}
+                    color={ROW_COLORS[idx % ROW_COLORS.length]}
                   />
                 </div>
                 <span className="w-12 text-right text-xs text-ink-muted">

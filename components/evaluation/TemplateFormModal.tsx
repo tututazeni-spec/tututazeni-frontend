@@ -79,6 +79,14 @@ export function TemplateFormModal({
     ([, w]) => Number(w) > 0,
   );
 
+  // Os pesos são percentagens: só se pode guardar quando somam exactamente 100.
+  const total =
+    Math.round(
+      criteriaEntries.reduce((sum, [, w]) => sum + Number(w), 0) * 100,
+    ) / 100;
+  const remaining = Math.round((100 - total) * 100) / 100;
+  const weightsValid = remaining === 0;
+
   const payload = () => ({
     name: form.name.trim(),
     description: form.description.trim() || undefined,
@@ -113,6 +121,10 @@ export function TemplateFormModal({
   );
 
   const handleSubmit = withValidation(() => {
+    if (!weightsValid) {
+      setSubmitError('Os pesos dos critérios têm de somar exactamente 100.');
+      return;
+    }
     setSubmitError('');
     save.mutate(undefined);
   });
@@ -180,8 +192,23 @@ export function TemplateFormModal({
               Critérios e pesos
             </span>
             <p className="text-xs text-ink-faint mb-2">
-              Define o peso de cada critério (0 = não incluído neste modelo).
+              Define o peso de cada critério (0 = não incluído neste modelo). Os
+              pesos têm de somar 100.
             </p>
+            <div
+              role="status"
+              aria-live="polite"
+              className="mb-2 flex items-center justify-between py-1 text-sm font-medium text-black"
+            >
+              <span>Total: {total} / 100</span>
+              <span>
+                {weightsValid
+                  ? 'Pesos completos'
+                  : remaining > 0
+                    ? `Faltam ${remaining} para 100`
+                    : `Excede em ${Math.abs(remaining)}`}
+              </span>
+            </div>
             <div className="space-y-2 max-h-56 overflow-y-auto pr-1">
               {(criteriaList ?? []).map((c) => (
                 <div key={c.id} className="flex items-center gap-3">
@@ -231,6 +258,7 @@ export function TemplateFormModal({
             className="flex-1 justify-center"
             onClick={handleSubmit}
             loading={save.isPending}
+            disabled={!weightsValid}
           >
             {isEdit ? 'Guardar' : 'Criar Modelo'}
           </Button>

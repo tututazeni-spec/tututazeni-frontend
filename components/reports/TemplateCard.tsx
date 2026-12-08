@@ -3,6 +3,8 @@
 // pré-configurados" das Automações (cabeçalho em gradiente, tile do ícone,
 // painel de dados), a 80% da largura e da altura. Extraído de
 // app/(platform)/reports/page.tsx.
+import { Lift } from '@/components/ui/Lift';
+import type { ComponentProps } from 'react';
 
 import { ArrowRight, Tag } from 'lucide-react';
 import { TEMPLATE_PALETTES } from '@/components/automation/templateTheme';
@@ -15,7 +17,15 @@ interface TemplateCardProps {
   onRun: (t: Template) => void;
 }
 
-export function TemplateCard({ tpl, index, onRun }: TemplateCardProps) {
+export function TemplateCard(props: ComponentProps<typeof TemplateCardBody>) {
+  return (
+    <Lift className="h-full [&>*]:h-full">
+      <TemplateCardBody {...props} />
+    </Lift>
+  );
+}
+
+function TemplateCardBody({ tpl, index, onRun }: TemplateCardProps) {
   const cat = CAT_CONFIG[tpl.category] ?? CAT_CONFIG.HR;
   const Icon = cat.icon;
   const c = TEMPLATE_PALETTES[index % TEMPLATE_PALETTES.length];

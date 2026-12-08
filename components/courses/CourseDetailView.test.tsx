@@ -1,5 +1,11 @@
 import { describe, expect, test, vi } from 'vitest';
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import {
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from '@testing-library/react';
 import { CourseDetailView } from './CourseDetailView';
 import type { CourseDetailData } from './types';
 
@@ -150,10 +156,13 @@ describe('CourseDetailView — secções do doc renderizadas com dados reais', (
         }}
       />,
     );
-    expect(screen.getByText('Curso concluído')).toBeInTheDocument();
+    expect(screen.getByText('Concluído')).toBeInTheDocument();
     expect(
-      screen.getByRole('link', { name: /descarregar certificado/i }),
-    ).toHaveAttribute('href', 'https://cdn.example.com/cert.pdf');
+      screen.getByRole('button', { name: /rever curso/i }),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByRole('region', { name: 'Curso concluído' }),
+    ).not.toBeInTheDocument();
   });
 
   describe('"Ver certificado"', () => {

@@ -2,6 +2,8 @@
 // "Progresso do curso": anel com a percentagem, módulos concluídos, barra e o
 // botão "Continuar aula" (visual novo dentro do curso.jpeg).
 
+import { BarFill } from '@/components/ui/BarFill';
+import { RingArc } from '@/components/ui/RingArc';
 import { ArrowRight } from 'lucide-react';
 
 interface CourseProgressCardProps {
@@ -40,7 +42,7 @@ export function CourseProgressCard({
             stroke="#E5EAF3"
             strokeWidth="10"
           />
-          <circle
+          <RingArc
             cx="60"
             cy="60"
             r={R}
@@ -48,8 +50,8 @@ export function CourseProgressCard({
             stroke="#16A34A"
             strokeWidth="10"
             strokeLinecap="round"
-            strokeDasharray={C}
-            strokeDashoffset={C * (1 - value / 100)}
+            dash={`${C * (value / 100)} ${C}`}
+            circ={C}
           />
         </svg>
         <span className="absolute inset-0 flex items-center justify-center font-display text-3xl font-extrabold text-[#0F1F3D]">
@@ -67,15 +69,12 @@ export function CourseProgressCard({
         aria-label="Progresso do curso"
         className="h-2.5 w-full overflow-hidden rounded-full bg-[#E5EAF3]"
       >
-        <div
-          className="h-full rounded-full bg-[#16A34A]"
-          style={{ width: `${value}%` }}
-        />
+        <BarFill className="h-full rounded-full bg-[#16A34A]" percent={value} />
       </div>
       <button
         type="button"
         onClick={onContinue}
-        className="flex w-full items-center justify-center gap-2 rounded-card bg-[#15803D] px-4 py-3 font-body text-base font-bold text-white transition-colors hover:bg-[#166534]"
+        className="flex w-full items-center justify-center gap-2 rounded-card bg-gradient-to-br from-[#0B1A3A] via-[#0F1F3D] to-[#14306B] px-4 py-3 font-body text-base font-bold text-white transition-all hover:brightness-125"
       >
         Continuar aula
         <ArrowRight size={18} strokeWidth={2} />

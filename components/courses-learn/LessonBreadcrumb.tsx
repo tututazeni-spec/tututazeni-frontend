@@ -31,17 +31,27 @@ export function LessonBreadcrumb({
     else if (!maximized) window.history.back();
   };
   return (
-    <div className="flex flex-wrap items-center gap-2 border-b border-border bg-surface-sunken px-4 py-4 pt-5 font-body text-sm text-ink-muted sm:px-6">
+    <div className="relative flex flex-wrap items-center gap-2 overflow-hidden bg-gradient-to-br from-[#0B1A3A] via-[#0F1F3D] to-[#14306B] px-4 pb-5 pt-9 font-body text-sm text-white/80 sm:px-6">
+      <span
+        aria-hidden
+        className="pointer-events-none absolute -bottom-10 -left-10 h-24 w-40 -rotate-[18deg] bg-gradient-to-r from-[#16A34A] to-[#22C55E]/0"
+      />
+      <span
+        aria-hidden
+        className="pointer-events-none absolute bottom-0 left-4 h-[3px] w-20 rounded-full bg-gradient-to-r from-[#22C55E] to-[#22C55E]/0 sm:left-6"
+      />
       <button
         type="button"
         onClick={handleClick}
         title={maximized ? 'Sair do ecrã inteiro' : 'Voltar'}
-        className="font-medium text-ink underline-offset-2 hover:underline"
+        className="relative text-base font-bold text-white underline-offset-2 hover:underline"
       >
         {moduleTitle}
       </button>
-      <span className="text-ink-faint">›</span>
-      <span>{lessonTitle}</span>
+      <span className="relative text-white/60">›</span>
+      <span className="relative text-base font-semibold text-white/90">
+        {lessonTitle}
+      </span>
     </div>
   );
 }

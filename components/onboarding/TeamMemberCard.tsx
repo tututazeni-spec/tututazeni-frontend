@@ -1,6 +1,8 @@
 // components/onboarding/TeamMemberCard.tsx
 // Cartão de um membro da equipa de apoio (gestor / buddy / RH). Mesmo desenho
 // no detalhe do plano (PlanDetailModal) e em "O meu plano > Equipa".
+import { Lift } from '@/components/ui/Lift';
+import type { ComponentProps } from 'react';
 
 import type { KeyboardEvent } from 'react';
 import type { LucideIcon } from 'lucide-react';
@@ -14,7 +16,17 @@ export interface TeamMemberPerson {
 
 export type TeamRole = 'manager' | 'buddy' | 'hr';
 
-export function TeamMemberCard({
+export function TeamMemberCard(
+  props: ComponentProps<typeof TeamMemberCardBody>,
+) {
+  return (
+    <Lift className="h-full [&>*]:h-full">
+      <TeamMemberCardBody {...props} />
+    </Lift>
+  );
+}
+
+function TeamMemberCardBody({
   label,
   person,
   icon: Icon,

@@ -5,6 +5,7 @@
 
 'use client';
 
+import { RingArc } from '@/components/ui/RingArc';
 import { BarChart3, Info } from 'lucide-react';
 import { useId } from 'react';
 
@@ -65,7 +66,7 @@ export function BenchmarkRoiCard({
               strokeWidth={stroke}
             />
             {pct > 0 && (
-              <circle
+              <RingArc
                 cx={size / 2}
                 cy={size / 2}
                 r={r}
@@ -73,7 +74,8 @@ export function BenchmarkRoiCard({
                 stroke={`url(#${gid})`}
                 strokeWidth={stroke}
                 strokeLinecap="round"
-                strokeDasharray={`${(pct / 100) * circ} ${circ}`}
+                dash={`${(pct / 100) * circ} ${circ}`}
+                circ={circ}
                 opacity={hasValue && avgRoi < 0 ? 0.55 : 1}
               />
             )}

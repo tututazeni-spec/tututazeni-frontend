@@ -7,6 +7,9 @@
 
 'use client';
 
+import { Lift } from '@/components/ui/Lift';
+import type { ComponentProps } from 'react';
+
 import {
   AlertCircle,
   Download,
@@ -35,7 +38,15 @@ interface DocCardProps {
   onDelete?: (d: Document) => void;
 }
 
-export function DocCard({ doc, onView, onDownload, onDelete }: DocCardProps) {
+export function DocCard(props: ComponentProps<typeof DocCardBody>) {
+  return (
+    <Lift className="h-full [&>*]:h-full">
+      <DocCardBody {...props} />
+    </Lift>
+  );
+}
+
+function DocCardBody({ doc, onView, onDownload, onDelete }: DocCardProps) {
   const Icon = getFileIcon(doc.mimeType);
   const catCfg = CATEGORY_CONFIG[doc.category];
   const sensCfg = SENSITIVITY_CONFIG[doc.sensitivity];

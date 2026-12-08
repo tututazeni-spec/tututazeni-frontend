@@ -45,7 +45,7 @@ import { NavyStatCard } from '@/components/ui/NavyStatCard';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { AreaLineChart } from '@/components/ui/charts/AreaLineChart';
 import { DonutChart } from '@/components/ui/charts/DonutChart';
-import { GaugeChart } from '@/components/ui/charts/GaugeChart';
+import { SpeedometerChart } from '@/components/ui/charts/SpeedometerChart';
 import type {
   ExecutiveDashboardData,
   ExecutiveSnapshot,
@@ -80,6 +80,18 @@ interface ModulePanelProps {
 // Painel compacto por módulo — null (falhou na agregação, ver
 // Promise.allSettled em getModulesOverview()) mostra aviso discreto em vez
 // de desaparecer sem explicação.
+// Faixas dos velocímetros (mesmos limiares que o antigo GaugeChart).
+const SUCCESS_BANDS = [
+  { to: 50, color: 'var(--color-danger-ink)' },
+  { to: 80, color: '#f1c40f' },
+  { to: 100, color: '#2f9e63' },
+];
+const UPTIME_BANDS = [
+  { to: 95, color: 'var(--color-danger-ink)' },
+  { to: 99, color: '#f1c40f' },
+  { to: 100, color: '#2f9e63' },
+];
+
 function ModulePanel({ title, data, children }: ModulePanelProps) {
   return (
     <div className="overflow-hidden rounded-card border border-border bg-surface p-5">
@@ -667,6 +679,7 @@ export function OrgDashboard() {
               series={[
                 {
                   label: 'Novos colaboradores',
+                  color: '#0F1F3D',
                   points: data.growthTrend.map(
                     (d: ExecutiveTrendPoint, i: number) => ({
                       x: i,
@@ -828,11 +841,12 @@ export function OrgDashboard() {
                     value={modules.automation.activeRules}
                   />
                   <div className="flex justify-center pt-1">
-                    <GaugeChart
+                    <SpeedometerChart
                       value={modules.automation.successRate}
+                      display={`${Math.round(modules.automation.successRate)}%`}
                       label="Taxa de sucesso"
-                      thresholds={{ warning: 80, danger: 50 }}
-                      size={120}
+                      bands={SUCCESS_BANDS}
+                      size={160}
                     />
                   </div>
                 </>
@@ -844,11 +858,13 @@ export function OrgDashboard() {
                 <>
                   <div className="flex justify-center pt-1">
                     {modules.platform.uptimePercent != null ? (
-                      <GaugeChart
+                      <SpeedometerChart
                         value={modules.platform.uptimePercent}
+                        min={90}
+                        display={`${modules.platform.uptimePercent}%`}
                         label="Uptime"
-                        thresholds={{ warning: 99, danger: 95 }}
-                        size={120}
+                        bands={UPTIME_BANDS}
+                        size={160}
                       />
                     ) : (
                       <Stat label="Uptime" value="Sem dados" />

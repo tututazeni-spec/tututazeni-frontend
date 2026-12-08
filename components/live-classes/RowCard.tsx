@@ -4,6 +4,8 @@
 // azul-marinho em seta à esquerda com avatar + nome, título e estado ao centro,
 // informações separadas por filetes azuis e botões em pílula à direita. Só o
 // desenho: cada vista continua a passar os seus dados e acções.
+import { Lift } from '@/components/ui/Lift';
+import type { ComponentProps } from 'react';
 
 import type { ReactNode } from 'react';
 import type { LucideIcon } from 'lucide-react';
@@ -47,7 +49,15 @@ interface RowCardProps {
   navy?: boolean;
 }
 
-export function RowCard({
+export function RowCard(props: ComponentProps<typeof RowCardBody>) {
+  return (
+    <Lift className="h-full [&>*]:h-full">
+      <RowCardBody {...props} />
+    </Lift>
+  );
+}
+
+function RowCardBody({
   name,
   avatarUrl,
   icon: Icon,

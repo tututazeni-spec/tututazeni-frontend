@@ -20,6 +20,12 @@ import {
   CheckCircle2,
   Timer,
   Radio,
+  TrendingUp,
+  UserPlus,
+  FilePlus,
+  RefreshCw,
+  CalendarClock,
+  type LucideIcon,
 } from 'lucide-react';
 import { useApiQuery } from '@/hooks/useApiQuery';
 import { queryKeys } from '@/lib/queryKeys';
@@ -32,6 +38,7 @@ import {
 } from '@/components/ui/charts/SpeedometerStatCard';
 import { NavyStatCard } from '@/components/ui/NavyStatCard';
 import { Skeleton, fmtDuration } from './shared';
+import { InfoPanel } from './InfoPanel';
 import type { AdminDashboard } from './types';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { formatDateNumeric } from '@/lib/format';
@@ -53,6 +60,50 @@ interface CourseRankListProps {
   onSelect: (id: number) => void;
 }
 
+const ROW =
+  'flex items-start gap-3 border-b border-white/15 py-2.5 text-sm text-white/85 last:border-0';
+const ROW_CLICK = `${ROW} cursor-pointer break-words transition-colors hover:text-white`;
+
+function PanelEmpty({ children }: { children: string }) {
+  return <p className="py-3 text-center text-sm text-white/70">{children}</p>;
+}
+
+interface ActivityItem {
+  id: number;
+  who: string;
+  verb: string;
+  what: string;
+  extra?: string;
+}
+
+function ActivityPanel({
+  title,
+  icon,
+  items,
+}: {
+  title: string;
+  icon: LucideIcon;
+  items: ActivityItem[];
+}) {
+  return (
+    <InfoPanel title={title} icon={icon} compact>
+      {items.length === 0 ? (
+        <PanelEmpty>Sem dados</PanelEmpty>
+      ) : (
+        items.map((i) => (
+          <div key={i.id} className={ROW}>
+            <div className="min-w-0 break-words">
+              <span className="font-bold text-white">{i.who}</span> {i.verb}{' '}
+              <span>{i.what}</span>
+              {i.extra ? <span> {i.extra}</span> : null}
+            </div>
+          </div>
+        ))
+      )}
+    </InfoPanel>
+  );
+}
+
 function CourseRankList({
   title,
   items,
@@ -60,35 +111,26 @@ function CourseRankList({
   onSelect,
 }: CourseRankListProps) {
   return (
-    <Card className="overflow-hidden">
-      <div className="px-4 py-3 border-b border-border bg-brand-dark text-xs font-medium text-white uppercase tracking-wide">
-        {title}
-      </div>
+    <InfoPanel title={title} icon={TrendingUp}>
       {items.length === 0 ? (
-        <EmptyState variant="inline" title="Sem dados" />
+        <PanelEmpty>Sem dados</PanelEmpty>
       ) : (
         items.map((c, idx) => (
-          <div
-            key={c.id}
-            className="flex items-start gap-3 px-4 py-2.5 border-b border-border last:border-0 cursor-pointer hover:bg-surface-sunken"
-            onClick={() => onSelect(c.id)}
-          >
-            <span className="text-sm font-bold font-mono text-black w-5 text-center">
+          <div key={c.id} className={ROW_CLICK} onClick={() => onSelect(c.id)}>
+            <span className="w-5 text-center font-mono text-sm font-bold text-white">
               {idx + 1}
             </span>
-            <div className="flex-1 min-w-0">
-              <div className="break-words text-xs font-medium text-black">
-                {c.title}
-              </div>
-            </div>
-            <div className="text-xs text-black flex-shrink-0">
+            <span className="min-w-0 flex-1 font-medium text-white">
+              {c.title}
+            </span>
+            <span className="shrink-0 font-bold text-white">
               {c.value}
               {suffix}
-            </div>
+            </span>
           </div>
         ))
       )}
-    </Card>
+    </InfoPanel>
   );
 }
 
@@ -289,144 +331,91 @@ export function AdminDashboardView({ onSelect }: AdminDashboardViewProps) {
 
       {/* Actividade recente */}
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-        <Card className="overflow-hidden">
-          <div className="px-4 py-3 border-b border-border bg-brand-dark text-xs font-medium text-white uppercase tracking-wide">
-            Últimas inscrições
-          </div>
-          {data.recentActivity.enrollments.length === 0 ? (
-            <EmptyState variant="inline" title="Sem dados" />
-          ) : (
-            data.recentActivity.enrollments.map((e) => (
-              <div
-                key={e.id}
-                className="px-4 py-2 border-b border-border last:border-0 text-xs"
-              >
-                <span className="font-medium text-black">
-                  {e.user.fullName}
-                </span>{' '}
-                <span className="text-black">inscreveu-se em</span>{' '}
-                <span className="text-black">{e.course.title}</span>
-              </div>
-            ))
-          )}
-        </Card>
-        <Card className="overflow-hidden">
-          <div className="px-4 py-3 border-b border-border bg-brand-dark text-xs font-medium text-white uppercase tracking-wide">
-            Últimas conclusões
-          </div>
-          {data.recentActivity.completions.length === 0 ? (
-            <EmptyState variant="inline" title="Sem dados" />
-          ) : (
-            data.recentActivity.completions.map((e) => (
-              <div
-                key={e.id}
-                className="px-4 py-2 border-b border-border last:border-0 text-xs"
-              >
-                <span className="font-medium text-black">
-                  {e.user.fullName}
-                </span>{' '}
-                <span className="text-black">concluiu</span>{' '}
-                <span className="text-black">{e.course.title}</span>
-              </div>
-            ))
-          )}
-        </Card>
-        <Card className="overflow-hidden">
-          <div className="px-4 py-3 border-b border-border bg-brand-dark text-xs font-medium text-white uppercase tracking-wide">
-            Últimas avaliações
-          </div>
-          {data.recentActivity.feedbacks.length === 0 ? (
-            <EmptyState variant="inline" title="Sem dados" />
-          ) : (
-            data.recentActivity.feedbacks.map((f) => (
-              <div
-                key={f.id}
-                className="px-4 py-2 border-b border-border last:border-0 text-xs"
-              >
-                <span className="font-medium text-black">
-                  {f.user.fullName}
-                </span>{' '}
-                <span className="text-black">avaliou</span>{' '}
-                <span className="text-black">{f.course.title}</span>{' '}
-                <span className="text-black">({f.rating}★)</span>
-              </div>
-            ))
-          )}
-        </Card>
-        <Card className="overflow-hidden">
-          <div className="px-4 py-3 border-b border-border bg-brand-dark text-xs font-medium text-white uppercase tracking-wide">
-            Últimos certificados emitidos
-          </div>
-          {data.recentActivity.certificates.length === 0 ? (
-            <EmptyState variant="inline" title="Sem dados" />
-          ) : (
-            data.recentActivity.certificates.map((c) => (
-              <div
-                key={c.id}
-                className="px-4 py-2 border-b border-border last:border-0 text-xs"
-              >
-                <span className="font-medium text-black">
-                  {c.user?.fullName ?? '—'}
-                </span>{' '}
-                <span className="text-black">certificado em</span>{' '}
-                <span className="text-black">{c.course?.title ?? '—'}</span>
-              </div>
-            ))
-          )}
-        </Card>
+        <ActivityPanel
+          title="Últimas inscrições"
+          icon={UserPlus}
+          items={data.recentActivity.enrollments.map((e) => ({
+            id: e.id,
+            who: e.user.fullName,
+            verb: 'inscreveu-se em',
+            what: e.course.title,
+          }))}
+        />
+        <ActivityPanel
+          title="Últimas conclusões"
+          icon={CheckCircle2}
+          items={data.recentActivity.completions.map((e) => ({
+            id: e.id,
+            who: e.user.fullName,
+            verb: 'concluiu',
+            what: e.course.title,
+          }))}
+        />
+        <ActivityPanel
+          title="Últimas avaliações"
+          icon={Star}
+          items={data.recentActivity.feedbacks.map((f) => ({
+            id: f.id,
+            who: f.user.fullName,
+            verb: 'avaliou',
+            what: f.course.title,
+            extra: `(${f.rating}★)`,
+          }))}
+        />
+        <ActivityPanel
+          title="Últimos certificados emitidos"
+          icon={Award}
+          items={data.recentActivity.certificates.map((c) => ({
+            id: c.id,
+            who: c.user?.fullName ?? '—',
+            verb: 'certificado em',
+            what: c.course?.title ?? '—',
+          }))}
+        />
       </div>
 
       {/* Recentemente criados/actualizados, próximos do término */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <Card className="overflow-hidden">
-          <div className="px-4 py-3 border-b border-border bg-brand-dark text-xs font-medium text-white uppercase tracking-wide">
-            Recentemente criados
-          </div>
+        <InfoPanel title="Recentemente criados" icon={FilePlus} compact>
           {data.recentlyCreated.map((c) => (
             <div
               key={c.id}
-              className="px-4 py-2 border-b border-border last:border-0 text-xs text-black break-words cursor-pointer hover:bg-surface-sunken"
+              className={ROW_CLICK}
               onClick={() => onSelect(c.id)}
             >
               {c.title}
             </div>
           ))}
-        </Card>
-        <Card className="overflow-hidden">
-          <div className="px-4 py-3 border-b border-border bg-brand-dark text-xs font-medium text-white uppercase tracking-wide">
-            Recentemente actualizados
-          </div>
+        </InfoPanel>
+        <InfoPanel title="Recentemente actualizados" icon={RefreshCw} compact>
           {data.recentlyUpdated.map((c) => (
             <div
               key={c.id}
-              className="px-4 py-2 border-b border-border last:border-0 text-xs text-black break-words cursor-pointer hover:bg-surface-sunken"
+              className={ROW_CLICK}
               onClick={() => onSelect(c.id)}
             >
               {c.title}
             </div>
           ))}
-        </Card>
-        <Card className="overflow-hidden">
-          <div className="px-4 py-3 border-b border-border bg-brand-dark text-xs font-medium text-white uppercase tracking-wide">
-            Próximos do término
-          </div>
+        </InfoPanel>
+        <InfoPanel title="Próximos do término" icon={CalendarClock} compact>
           {data.endingSoon.length === 0 ? (
-            <EmptyState variant="inline" title="Nenhum nos próximos 14 dias" />
+            <PanelEmpty>Nenhum nos próximos 14 dias</PanelEmpty>
           ) : (
             data.endingSoon.map((c) => (
               <div
                 key={c.id}
-                className="px-4 py-2 border-b border-border last:border-0 text-xs text-black break-words cursor-pointer hover:bg-surface-sunken flex items-start justify-between gap-2"
+                className={`${ROW_CLICK} justify-between gap-2`}
                 onClick={() => onSelect(c.id)}
               >
                 <span className="min-w-0 break-words">{c.title}</span>
-                <span className="text-black flex-shrink-0">
+                <span className="shrink-0 font-bold text-white">
                   {formatDateNumeric(c.endDate)}
                 </span>
               </div>
             ))
           )}
-        </Card>
+        </InfoPanel>
       </div>
     </div>
   );

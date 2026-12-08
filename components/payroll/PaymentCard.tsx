@@ -5,6 +5,9 @@
 // Mantém a tipografia da plataforma (font-display / font-body).
 'use client';
 
+import { Lift } from '@/components/ui/Lift';
+import type { ComponentProps } from 'react';
+
 import type { ReactNode } from 'react';
 import {
   CalendarDays,
@@ -123,7 +126,15 @@ export interface PaymentCardProps {
   actions: ReactNode;
 }
 
-export function PaymentCard({ payment: p, actions }: PaymentCardProps) {
+export function PaymentCard(props: ComponentProps<typeof PaymentCardBody>) {
+  return (
+    <Lift className="h-full [&>*]:h-full">
+      <PaymentCardBody {...props} />
+    </Lift>
+  );
+}
+
+function PaymentCardBody({ payment: p, actions }: PaymentCardProps) {
   const status = PAYMENT_STATUS_MAP[p.status]?.label ?? p.status;
   return (
     <article

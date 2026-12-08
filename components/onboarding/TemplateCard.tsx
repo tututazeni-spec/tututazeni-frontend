@@ -4,6 +4,8 @@
 // da paleta do template, topo com a imagem "folha de pagamento" tingida com a cor do template e a etiqueta de estado, métricas com ícones, linhas de
 // informação, e rodapé com barra de destaque + título + botão circular. O
 // clique no card (abre o TemplateDetailModal) é tratado por quem o usa.
+import { Lift } from '@/components/ui/Lift';
+import type { ComponentProps } from 'react';
 
 import {
   CalendarDays,
@@ -63,7 +65,15 @@ function Metric({
   );
 }
 
-export function TemplateCard({
+export function TemplateCard(props: ComponentProps<typeof TemplateCardBody>) {
+  return (
+    <Lift className="h-full [&>*]:h-full">
+      <TemplateCardBody {...props} />
+    </Lift>
+  );
+}
+
+function TemplateCardBody({
   template: t,
   onOpen,
 }: {

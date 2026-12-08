@@ -5,6 +5,7 @@
 
 'use client';
 
+import { BarFill } from '@/components/ui/BarFill';
 import { useMemo, useState } from 'react';
 import { cn } from '@/lib/cn';
 import { Select } from '@/components/ui/Select';
@@ -100,17 +101,13 @@ export function RankedBars({
               </span>
               <span className="relative block h-4 rounded-full bg-surface-sunken">
                 {r.value !== null && (
-                  <span
+                  <BarFill
                     className={cn(
                       'absolute inset-y-0 left-0 rounded-full',
                       !rowColor && barColor(r.value),
                     )}
-                    style={{
-                      width: `${(r.value / max) * 100}%`,
-                      backgroundColor: rowColor
-                        ? rowColor(rows.indexOf(r))
-                        : undefined,
-                    }}
+                    percent={(r.value / max) * 100}
+                    color={rowColor ? rowColor(rows.indexOf(r)) : undefined}
                   />
                 )}
                 {target !== null && (

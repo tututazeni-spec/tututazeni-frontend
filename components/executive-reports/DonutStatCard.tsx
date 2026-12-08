@@ -1,6 +1,8 @@
 // components/executive-reports/DonutStatCard.tsx
 // Percentagem com donut, sem moldura nem cabeçalho: título por cima e anel com o
 // valor ao centro. Sem valor, o anel fica vazio e o centro em branco.
+import { Lift } from '@/components/ui/Lift';
+import type { ComponentProps } from 'react';
 
 import { DonutChart } from '@/components/ui/charts/DonutChart';
 
@@ -14,7 +16,15 @@ export interface DonutStatCardProps {
   sub?: string;
 }
 
-export function DonutStatCard({
+export function DonutStatCard(props: ComponentProps<typeof DonutStatCardBody>) {
+  return (
+    <Lift className="h-full [&>*]:h-full">
+      <DonutStatCardBody {...props} />
+    </Lift>
+  );
+}
+
+function DonutStatCardBody({
   label,
   percent,
   display,
@@ -37,7 +47,11 @@ export function DonutStatCard({
         }
         data={[
           { label, value: p, color },
-          { label: 'Restante', value: 100 - p, color: 'var(--color-donut-track, #E3E8F0)' },
+          {
+            label: 'Restante',
+            value: 100 - p,
+            color: 'var(--color-donut-track, #E3E8F0)',
+          },
         ]}
       />
       {sub && (

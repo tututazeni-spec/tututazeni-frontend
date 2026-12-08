@@ -29,7 +29,6 @@ import {
   DetailInfoRow,
   DetailSectionRow,
 } from '@/components/ui/DetailCardParts';
-import { Badge } from '@/components/ui/Badge';
 import { Button, IconButton } from '@/components/ui/Button';
 import { FormField } from '@/components/ui/FormField';
 import { Input } from '@/components/ui/Input';
@@ -43,13 +42,20 @@ import {
   PURPOSE_LABEL,
   REQUEST_STATUS_MAP,
   STAGE_LABEL,
+  STAGE_ORDER,
 } from './constants';
+import type { StatusBadgeMap } from '@/lib/statusBadge';
 import type {
   EvaluationObjective,
   EvaluationRequestDetail,
   OneOnOneMeetingView,
   OneOnOneMinutes,
 } from './types';
+import {
+  ONE_ON_ONE_FIELDS,
+  OneOnOneField,
+  OneOnOneSummary,
+} from './OneOnOneField';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { formatDateNumeric } from '@/lib/format';
 
@@ -58,6 +64,26 @@ export interface EvaluationDetailModalProps {
   editable: boolean;
   onClose: () => void;
 }
+
+/** Estados em pílula sólida (cor do estado + letra branca), como nos cartões. */
+const SOLID_STATUS_MAP: StatusBadgeMap<string> = {
+  PENDING: {
+    label: REQUEST_STATUS_MAP.PENDING.label,
+    cls: 'bg-[#9CA3AF] text-white',
+  },
+  IN_PROGRESS: {
+    label: REQUEST_STATUS_MAP.IN_PROGRESS.label,
+    cls: 'bg-[#2563EB] text-white',
+  },
+  COMPLETED: {
+    label: REQUEST_STATUS_MAP.COMPLETED.label,
+    cls: 'bg-[#12A150] text-white',
+  },
+  SKIPPED: {
+    label: REQUEST_STATUS_MAP.SKIPPED.label,
+    cls: 'bg-[#64748B] text-white',
+  },
+};
 
 const PURPOSE_ITEMS = Object.entries(PURPOSE_LABEL).map(([value, label]) => ({
   value,
@@ -142,9 +168,10 @@ export function EvaluationDetailModal({
         queryKeys.evaluation.requestDetail(requestId),
       ],
       onSuccess: () => notify({ title: 'Etapa avançada', intent: 'success' }),
-      onError: () =>
+      onError: (e) =>
         notify({
-          title: 'Não foi possível avançar a etapa.',
+          title: 'Ainda não é possível avançar a etapa',
+          description: e.message || 'Não foi possível avançar a etapa.',
           intent: 'danger',
         }),
     },
@@ -210,7 +237,14 @@ export function EvaluationDetailModal({
             itemClassName="skeleton-shimmer h-12 rounded-card"
           />
         ) : (
-          <div>
+          <div
+            className="[&_.text-ink-faint]:!text-[color:var(--detail-label)] [&_.text-ink-muted]:!text-[color:var(--detail-label)] [&_.text-ink]:!text-[color:var(--detail-label)]"
+            style={
+              {
+                '--detail-label': 'var(--color-brand-ink)',
+              } as React.CSSProperties
+            }
+          >
             <DetailHeader
               name={data.evaluated.fullName}
               avatarUrl={data.evaluated.avatarUrl}
@@ -222,9 +256,17 @@ export function EvaluationDetailModal({
             >
               <StatusBadge
                 value={data.status}
-                map={REQUEST_STATUS_MAP}
+                map={SOLID_STATUS_MAP}
                 variant="pill"
+                className="!px-3 !py-1 font-semibold"
               />
+              {data.dueDate &&
+                data.status !== 'COMPLETED' &&
+                new Date(data.dueDate) < new Date() && (
+                  <span className="inline-flex items-center rounded-full bg-[#E5384F] px-3 py-1 text-xs font-semibold text-white">
+                    Atrasada
+                  </span>
+                )}
               {data.stage && (
                 <span className="text-sm text-ink-muted">
                   {STAGE_LABEL[data.stage] ?? data.stage}
@@ -287,7 +329,7 @@ export function EvaluationDetailModal({
 
               <div className="space-y-5">
                 {/* Objetivos — ponto 2, etapa 6 */}
-                <DetailSectionRow icon={Target} label="Objetivos">
+                <DetailSectionRow solidIcon icon={Target} label="Objetivos">
                   <div>
                     {editing && (
                       <div className="mb-2 flex justify-end">
@@ -375,11 +417,11 @@ export function EvaluationDetailModal({
                             className="rounded-card border border-border p-3"
                           >
                             <div className="flex items-center justify-between">
-                              <p className="text-sm font-medium text-ink">
-                                {o.objective}
-                              </p>
+                              <p className="text-sm text-ink">{o.objective}</p>
                               {o.weight !== undefined && (
-                                <Badge intent="info">{o.weight}%</Badge>
+                                <span className="inline-flex items-center rounded-full bg-[#2563EB] px-3 py-1 text-xs font-semibold text-white">
+                                  {o.weight}%
+                                </span>
                               )}
                             </div>
                             <p className="text-xs text-ink-faint">
@@ -400,12 +442,12 @@ export function EvaluationDetailModal({
                 </DetailSectionRow>
 
                 {/* Pedidos individuais (SELF/MANAGER/PEER) */}
-                <DetailSectionRow icon={Users} label="Avaliadores">
+                <DetailSectionRow solidIcon icon={Users} label="Avaliadores">
                   <div className="space-y-1.5">
                     {data.siblings.map((s) => (
                       <div
                         key={s.id}
-                        className="flex items-center justify-between text-xs rounded-control bg-surface-sunken px-3 py-2"
+                        className="flex items-center justify-between gap-2 text-sm"
                       >
                         <span className="text-ink-muted">
                           {EVAL_TYPE_MAP[s.type]?.label ?? s.type} —{' '}
@@ -413,8 +455,9 @@ export function EvaluationDetailModal({
                         </span>
                         <StatusBadge
                           value={s.status}
-                          map={REQUEST_STATUS_MAP}
+                          map={SOLID_STATUS_MAP}
                           variant="pill"
+                          className="font-semibold"
                         />
                       </div>
                     ))}
@@ -424,12 +467,50 @@ export function EvaluationDetailModal({
             </div>
 
             <div className="mt-6 space-y-5">
+              {/* Etapa actual do fluxo: concluídas a azul-marinho, actual a azul, seguintes vazias */}
+              {data.stage && (
+                <div className="space-y-2">
+                  <p className="text-sm">
+                    Etapa atual:{' '}
+                    <span className="font-semibold">
+                      {STAGE_LABEL[data.stage] ?? data.stage}
+                    </span>
+                  </p>
+                  <div className="flex flex-wrap gap-2">
+                    {STAGE_ORDER.map((st, i) => {
+                      const cur = STAGE_ORDER.indexOf(
+                        data.stage as (typeof STAGE_ORDER)[number],
+                      );
+                      const state =
+                        i < cur ? 'done' : i === cur ? 'current' : 'next';
+                      return (
+                        <span
+                          key={st}
+                          aria-current={
+                            state === 'current' ? 'step' : undefined
+                          }
+                          className={`rounded-pill border-[1.5px] px-3.5 py-1.5 font-body text-sm font-semibold ${
+                            state === 'done'
+                              ? 'border-[#12A150] bg-[#12A150] !text-white'
+                              : state === 'current'
+                                ? 'border-[#2563EB] bg-[#2563EB] !text-white'
+                                : 'border-border-strong bg-surface text-[color:var(--detail-label)]'
+                          }`}
+                        >
+                          {STAGE_LABEL[st]}
+                        </span>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
+
               {/* Fluxo — docs/modulo_evaluation.md ponto 2 etapa 8 */}
               {editable && data.stage && data.stage !== 'DONE' && (
-                <Button
-                  intent="secondary"
-                  size="sm"
-                  loading={advanceStage.isPending}
+                <button
+                  type="button"
+                  className="rounded-pill border-[1.5px] border-border-strong bg-surface px-3.5 py-1.5 font-body text-sm font-semibold text-[color:var(--detail-label)] cursor-pointer disabled:pointer-events-none disabled:opacity-60"
+                  disabled={advanceStage.isPending}
                   onClick={() => advanceStage.mutate(undefined)}
                 >
                   Avançar para a próxima etapa{' '}
@@ -438,13 +519,13 @@ export function EvaluationDetailModal({
                     strokeWidth={1.75}
                     className="ml-1 inline"
                   />
-                </Button>
+                </button>
               )}
 
               {/* Conversa 1:1 — docs/modulo_evaluation.md ponto 10 */}
               {editable && (
                 <div className="rounded-card border border-border p-4 space-y-3">
-                  <p className="text-sm font-semibold text-ink">Conversa 1:1</p>
+                  <p className="text-sm text-ink">Conversa 1:1</p>
                   {!oneOnOne ? (
                     <div className="flex items-end gap-2">
                       <div className="flex-1">
@@ -476,102 +557,63 @@ export function EvaluationDetailModal({
                           oneOnOne.completedAt ?? oneOnOne.scheduledAt,
                         ).toLocaleString('pt')}
                       </p>
-                      <div className="grid grid-cols-2 gap-2">
-                        <Textarea
-                          placeholder="Pontos discutidos"
-                          value={minutes.discussionPoints ?? ''}
-                          onChange={(e) =>
-                            setMinutes((p) => ({
-                              ...p,
-                              discussionPoints: e.target.value,
-                            }))
-                          }
+                      {oneOnOne.status === 'COMPLETED' ? (
+                        <OneOnOneSummary
+                          minutes={oneOnOne.minutes}
+                          actionItems={oneOnOne.actionItems}
+                          nextMeetingDate={oneOnOne.nextMeetingDate}
                         />
-                        <Textarea
-                          placeholder="Pontos fortes"
-                          value={minutes.strengths ?? ''}
-                          onChange={(e) =>
-                            setMinutes((p) => ({
-                              ...p,
-                              strengths: e.target.value,
-                            }))
-                          }
-                        />
-                        <Textarea
-                          placeholder="Áreas de desenvolvimento"
-                          value={minutes.developmentAreas ?? ''}
-                          onChange={(e) =>
-                            setMinutes((p) => ({
-                              ...p,
-                              developmentAreas: e.target.value,
-                            }))
-                          }
-                        />
-                        <Textarea
-                          placeholder="Compromissos"
-                          value={minutes.commitments ?? ''}
-                          onChange={(e) =>
-                            setMinutes((p) => ({
-                              ...p,
-                              commitments: e.target.value,
-                            }))
-                          }
-                        />
-                        <Textarea
-                          placeholder="Objetivos definidos"
-                          value={minutes.objectivesSet ?? ''}
-                          onChange={(e) =>
-                            setMinutes((p) => ({
-                              ...p,
-                              objectivesSet: e.target.value,
-                            }))
-                          }
-                        />
-                        <Textarea
-                          placeholder="Ações"
-                          value={minutes.actions ?? ''}
-                          onChange={(e) =>
-                            setMinutes((p) => ({
-                              ...p,
-                              actions: e.target.value,
-                            }))
-                          }
-                        />
-                        <Textarea
-                          placeholder="Observações"
-                          value={minutes.observations ?? ''}
-                          onChange={(e) =>
-                            setMinutes((p) => ({
-                              ...p,
-                              observations: e.target.value,
-                            }))
-                          }
-                        />
-                        <FormField
-                          label="Próxima reunião"
-                          htmlFor="ev-1on1-next"
-                        >
-                          <Input
-                            id="ev-1on1-next"
-                            type="date"
-                            value={minutes.nextMeetingDate ?? ''}
-                            onChange={(e) =>
-                              setMinutes((p) => ({
-                                ...p,
-                                nextMeetingDate: e.target.value,
-                              }))
-                            }
-                            className="w-full"
-                          />
-                        </FormField>
-                      </div>
-                      <Button
-                        size="sm"
-                        loading={registerOneOnOne.isPending}
-                        onClick={() => registerOneOnOne.mutate(undefined)}
-                      >
-                        Registar Conversa
-                      </Button>
+                      ) : (
+                        <>
+                          <div className="grid grid-cols-2 gap-2">
+                            {ONE_ON_ONE_FIELDS.map((f) => (
+                              <OneOnOneField
+                                key={f.key}
+                                label={f.label}
+                                options={f.options}
+                                value={minutes[f.key] ?? ''}
+                                onChange={(v) =>
+                                  setMinutes((p) => ({ ...p, [f.key]: v }))
+                                }
+                              />
+                            ))}
+                            <Textarea
+                              placeholder="Observações"
+                              value={minutes.observations ?? ''}
+                              onChange={(e) =>
+                                setMinutes((p) => ({
+                                  ...p,
+                                  observations: e.target.value,
+                                }))
+                              }
+                            />
+                            <FormField
+                              label="Próxima reunião"
+                              htmlFor="ev-1on1-next"
+                            >
+                              <Input
+                                id="ev-1on1-next"
+                                type="date"
+                                value={minutes.nextMeetingDate ?? ''}
+                                onChange={(e) =>
+                                  setMinutes((p) => ({
+                                    ...p,
+                                    nextMeetingDate: e.target.value,
+                                  }))
+                                }
+                                className="w-full"
+                              />
+                            </FormField>
+                          </div>
+                          <Button
+                            size="sm"
+                            loading={registerOneOnOne.isPending}
+                            onClick={() => registerOneOnOne.mutate(undefined)}
+                          >
+                            Registar Conversa
+                          </Button>
+                        </>
+                      )}
                     </>
                   )}
                 </div>

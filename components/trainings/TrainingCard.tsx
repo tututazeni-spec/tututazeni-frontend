@@ -6,6 +6,9 @@
 
 'use client';
 
+import { Lift } from '@/components/ui/Lift';
+import type { ComponentProps } from 'react';
+
 import {
   CalendarDays,
   Clock,
@@ -71,7 +74,15 @@ function Stat({
   );
 }
 
-export function TrainingCard({
+export function TrainingCard(props: ComponentProps<typeof TrainingCardBody>) {
+  return (
+    <Lift className="h-full [&>*]:h-full">
+      <TrainingCardBody {...props} />
+    </Lift>
+  );
+}
+
+function TrainingCardBody({
   training,
   onClick,
   showStatus = false,

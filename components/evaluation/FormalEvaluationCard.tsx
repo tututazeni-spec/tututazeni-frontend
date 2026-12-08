@@ -2,6 +2,8 @@
 // Cartão de uma avaliação formal criada (separador "Avaliações Formais") —
 // desenho do cartão de template dos Planos de Integração (EvalTemplateCard).
 // Só o desenho muda: a informação é a que a avaliação formal já mostrava.
+import { Lift } from '@/components/ui/Lift';
+import type { ComponentProps } from 'react';
 
 import type { ReactNode } from 'react';
 import {
@@ -40,7 +42,17 @@ interface FormalEvaluationCardProps {
   participant?: boolean;
 }
 
-export function FormalEvaluationCard({
+export function FormalEvaluationCard(
+  props: ComponentProps<typeof FormalEvaluationCardBody>,
+) {
+  return (
+    <Lift className="h-full [&>*]:h-full">
+      <FormalEvaluationCardBody {...props} />
+    </Lift>
+  );
+}
+
+function FormalEvaluationCardBody({
   evaluation: e,
   onSelect,
   actions,

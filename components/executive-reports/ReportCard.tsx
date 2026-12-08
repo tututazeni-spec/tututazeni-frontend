@@ -4,6 +4,9 @@
 
 'use client';
 
+import { Lift } from '@/components/ui/Lift';
+import type { ComponentProps } from 'react';
+
 import { Lock } from 'lucide-react';
 import { formatDate as fmtDate } from '@/lib/format';
 import { cn } from '@/lib/cn';
@@ -19,7 +22,15 @@ interface ReportCardProps {
   onClick: () => void;
 }
 
-export function ReportCard({ report, onClick }: ReportCardProps) {
+export function ReportCard(props: ComponentProps<typeof ReportCardBody>) {
+  return (
+    <Lift className="h-full [&>*]:h-full">
+      <ReportCardBody {...props} />
+    </Lift>
+  );
+}
+
+function ReportCardBody({ report, onClick }: ReportCardProps) {
   const typeCfg = TYPE_CFG[report.type];
   const redCount = report.metrics.filter((m) => m.status === 'RED').length;
 

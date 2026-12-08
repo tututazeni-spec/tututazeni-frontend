@@ -6,6 +6,7 @@
 
 'use client';
 
+import { BarFill } from '@/components/ui/BarFill';
 import { CheckCircle2, Clock } from 'lucide-react';
 import { useApiQuery } from '@/hooks/useApiQuery';
 import { queryKeys } from '@/lib/queryKeys';
@@ -93,9 +94,9 @@ export function TrainingPanel() {
                       </p>
                     )}
                     <div className="mt-1 h-2 w-full overflow-hidden rounded-full bg-border">
-                      <div
+                      <BarFill
                         className="h-full rounded-full bg-brand"
-                        style={{ width: `${(c.count / max) * 100}%` }}
+                        percent={(c.count / max) * 100}
                       />
                     </div>
                   </div>

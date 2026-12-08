@@ -69,6 +69,7 @@ import type {
   OnboardingPlanDetail,
   PlanTaskInstance,
 } from './types';
+import { Collapse } from '@/components/ui/Collapse';
 
 export interface PlanDetailModalProps {
   planId: number;
@@ -404,7 +405,7 @@ export function PlanDetailModal({
                     expanded={openSections.has('eval')}
                     onToggle={() => toggleSection('eval')}
                   />
-                  {openSections.has('eval') && (
+                  <Collapse open={openSections.has('eval')}>
                     <div className="flex items-center justify-between gap-3 rounded-card bg-gradient-to-r from-white via-white to-brand-subtle shadow-[0_2px_10px_rgba(15,31,61,0.10)] p-4">
                       <div className="min-w-0">
                         <div className="font-body text-xs text-ink-faint">
@@ -432,7 +433,7 @@ export function PlanDetailModal({
                         )
                       )}
                     </div>
-                  )}
+                  </Collapse>
                 </section>
               )}
 
@@ -449,7 +450,7 @@ export function PlanDetailModal({
                     expanded={openSections.has(`phase-${phase}`)}
                     onToggle={() => toggleSection(`phase-${phase}`)}
                   />
-                  {openSections.has(`phase-${phase}`) && (
+                  <Collapse open={openSections.has(`phase-${phase}`)}>
                     <ul className="space-y-2">
                       {phaseTasks.map((task) => {
                         const stCfg = TASK_STATUS_CFG[task.status];
@@ -618,7 +619,7 @@ export function PlanDetailModal({
                         );
                       })}
                     </ul>
-                  )}
+                  </Collapse>
                 </section>
               );
             })}
@@ -633,7 +634,7 @@ export function PlanDetailModal({
                   expanded={openSections.has('docs')}
                   onToggle={() => toggleSection('docs')}
                 />
-                {openSections.has('docs') && (
+                <Collapse open={openSections.has('docs')}>
                   <ul className="space-y-2">
                     {data.documents.map((doc) => {
                       const rejectOpen = docReject === doc.id;
@@ -745,7 +746,7 @@ export function PlanDetailModal({
                       );
                     })}
                   </ul>
-                )}
+                </Collapse>
               </section>
             )}
           </div>

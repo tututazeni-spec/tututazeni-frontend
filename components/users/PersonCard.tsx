@@ -5,6 +5,9 @@
 
 'use client';
 
+import { Lift } from '@/components/ui/Lift';
+import type { ComponentProps } from 'react';
+
 import { useState } from 'react';
 import type { KeyboardEvent, MouseEvent } from 'react';
 import { Briefcase, Mail, MoreHorizontal, Users } from 'lucide-react';
@@ -46,7 +49,15 @@ export interface PersonCardProps {
   footer?: React.ReactNode;
 }
 
-export function PersonCard({
+export function PersonCard(props: ComponentProps<typeof PersonCardBody>) {
+  return (
+    <Lift className="h-full [&>*]:h-full">
+      <PersonCardBody {...props} />
+    </Lift>
+  );
+}
+
+function PersonCardBody({
   fullName,
   avatarUrl,
   departmentName,

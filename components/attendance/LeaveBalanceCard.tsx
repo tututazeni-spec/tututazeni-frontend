@@ -4,6 +4,7 @@
 
 'use client';
 
+import { BarFill } from '@/components/ui/BarFill';
 import { LEAVE_LABELS } from './constants';
 import type { LeaveBalance, LeaveType } from './types';
 
@@ -31,9 +32,9 @@ export function LeaveBalanceCard({ balances }: LeaveBalanceCardProps) {
                 </span>
               </div>
               <div className="h-2 bg-surface-sunken rounded-full overflow-hidden">
-                <div
-                  className={`h-full rounded-full transition-all ${pct > 80 ? 'bg-danger' : pct > 50 ? 'bg-warning' : 'bg-success'}`}
-                  style={{ width: `${pct}%` }}
+                <BarFill
+                  className={`h-full rounded-full ${pct > 80 ? 'bg-danger' : pct > 50 ? 'bg-warning' : 'bg-success'}`}
+                  percent={pct}
                 />
               </div>
             </div>

@@ -63,17 +63,54 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
   );
 }
 
-function Chips({ items }: { items: string[] }) {
+// Cores sólidas (legíveis com letra branca) por tipo / estado / presença.
+const TYPE_BG: Record<string, string> = {
+  AULA: '#2563EB',
+  WEBINAR: '#7C3AED',
+  WORKSHOP: '#0F1F3D',
+  SESSAO_PRATICA: '#15803D',
+  SESSAO_ESCLARECIMENTO: '#B45309',
+  MENTORIA: '#9333EA',
+  TUTORIA: '#6D28D9',
+  SESSAO_REVISAO: '#0369A1',
+};
+const STATUS_BG: Record<string, string> = {
+  AGENDADA: '#2563EB',
+  EM_PREPARACAO: '#B45309',
+  EM_CURSO: '#DC2626',
+  CONCLUIDA: '#15803D',
+  CANCELADA: '#6B7280',
+  ADIADA: '#C2410C',
+};
+const ATTENDANCE_BG: Record<string, string> = {
+  PRESENTE: '#15803D',
+  AUSENTE: '#DC2626',
+  ATRASADO: '#B45309',
+  PARCIAL: '#C2410C',
+  JUSTIFICADO: '#2563EB',
+};
+const NEUTRAL_BG = '#0F1F3D';
+
+interface ChipItem {
+  label: string;
+  bg?: string;
+}
+
+function Chips({ items }: { items: (string | ChipItem)[] }) {
   return (
     <div className="flex flex-wrap gap-2">
-      {items.map((t) => (
-        <span
-          key={t}
-          className={`rounded-full border border-[#0F1F3D]/30 px-3 py-1 font-body text-xs font-medium ${INK}`}
-        >
-          {t}
-        </span>
-      ))}
+      {items.map((it) => {
+        const chip: ChipItem = typeof it === 'string' ? { label: it } : it;
+        return (
+          <span
+            key={chip.label}
+            style={{ backgroundColor: chip.bg ?? NEUTRAL_BG }}
+            className="rounded-full px-3 py-1 font-body text-xs font-medium text-white"
+          >
+            {chip.label}
+          </span>
+        );
+      })}
     </div>
   );
 }
@@ -120,7 +157,12 @@ export function SettingsView() {
     <div className="space-y-4">
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
         <Section title="Tipos de aula">
-          <Chips items={data.types.map((t) => TYPE_CFG[t]?.label ?? t)} />
+          <Chips
+            items={data.types.map((t) => ({
+              label: TYPE_CFG[t]?.label ?? t,
+              bg: TYPE_BG[t],
+            }))}
+          />
         </Section>
         <Section title="Modalidades">
           <Chips
@@ -128,7 +170,12 @@ export function SettingsView() {
           />
         </Section>
         <Section title="Estados">
-          <Chips items={data.statuses.map((s) => STATUS_CFG[s]?.label ?? s)} />
+          <Chips
+            items={data.statuses.map((s) => ({
+              label: STATUS_CFG[s]?.label ?? s,
+              bg: STATUS_BG[s],
+            }))}
+          />
         </Section>
         <Section title="Recorrência">
           <Chips
@@ -144,9 +191,10 @@ export function SettingsView() {
         </Section>
         <Section title="Estados de presença">
           <Chips
-            items={data.attendanceStatuses.map(
-              (s) => LIVE_ATTENDANCE_STATUS_CFG[s]?.label ?? s,
-            )}
+            items={data.attendanceStatuses.map((s) => ({
+              label: LIVE_ATTENDANCE_STATUS_CFG[s]?.label ?? s,
+              bg: ATTENDANCE_BG[s],
+            }))}
           />
         </Section>
       </div>

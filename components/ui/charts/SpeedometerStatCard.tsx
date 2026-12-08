@@ -4,6 +4,7 @@
 'use client';
 
 import { Card } from '@/components/ui/Card';
+import { Lift } from '@/components/ui/Lift';
 import { SpeedometerChart } from './SpeedometerChart';
 
 // Faixas do velocímetro das taxas (escala 0–100).
@@ -37,7 +38,7 @@ export interface SpeedometerStatCardProps {
   bands: { to: number; color: string }[];
   display: string;
   caption?: string;
-  /** sem o quadrado do card: só título e velocímetro sobre o fundo da página */
+  /** sem o quadrado do card (omisso): só título e velocímetro sobre o fundo da página; `bare={false}` repõe o card */
   bare?: boolean;
   /** substitui a cor do título (por omissão ink-faint) */
   labelClassName?: string;
@@ -50,7 +51,7 @@ export function SpeedometerStatCard({
   bands,
   display,
   caption,
-  bare,
+  bare = true,
   labelClassName = 'text-ink-faint',
 }: SpeedometerStatCardProps) {
   const content = (
@@ -73,15 +74,19 @@ export function SpeedometerStatCard({
   );
   if (bare) {
     return (
-      <div className="flex min-h-[155px] flex-col items-center justify-center gap-2 p-4">
-        {content}
-      </div>
+      <Lift>
+        <div className="flex min-h-[155px] flex-col items-center justify-center gap-2 p-4">
+          {content}
+        </div>
+      </Lift>
     );
   }
   return (
-    <Card className="flex min-h-[155px] flex-col items-center justify-center gap-2 p-4 transition-all duration-200 ease-out hover:scale-[1.06] hover:shadow-[0_10px_24px_rgba(21,47,89,0.16)] motion-reduce:hover:scale-100">
-      {content}
-    </Card>
+    <Lift>
+      <Card className="flex min-h-[155px] flex-col items-center justify-center gap-2 p-4 transition-shadow duration-200 hover:shadow-[0_10px_24px_rgba(21,47,89,0.16)]">
+        {content}
+      </Card>
+    </Lift>
   );
 }
 

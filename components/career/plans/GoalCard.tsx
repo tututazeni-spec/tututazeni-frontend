@@ -4,6 +4,9 @@
 
 'use client';
 
+import { Lift } from '@/components/ui/Lift';
+import type { ComponentProps } from 'react';
+
 import { CheckCircle2, Target, AlertTriangle } from 'lucide-react';
 import { cn } from '@/lib/cn';
 import { Card } from '@/components/ui/Card';
@@ -23,7 +26,15 @@ const STATUS_COLORS: Record<CareerGoal['status'], string> = {
   CANCELLED: 'bg-danger-subtle text-danger-ink',
 };
 
-export function GoalCard({ goal, onUpdateProgress }: GoalCardProps) {
+export function GoalCard(props: ComponentProps<typeof GoalCardBody>) {
+  return (
+    <Lift className="h-full [&>*]:h-full">
+      <GoalCardBody {...props} />
+    </Lift>
+  );
+}
+
+function GoalCardBody({ goal, onUpdateProgress }: GoalCardProps) {
   const Icon = GOAL_TYPE_ICONS[goal.type] ?? Target;
   const isOverdue =
     goal.dueDate &&

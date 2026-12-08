@@ -3,6 +3,8 @@
 // public/images/candidatura3.jpg: cartão azul-marinho com círculo verde
 // (foto do utilizador ou iniciais), divisor vertical, título em maiúsculas,
 // pílulas, informações separadas por linhas e botões à direita.
+import { Lift } from '@/components/ui/Lift';
+import type { ComponentProps } from 'react';
 
 import type { ReactNode } from 'react';
 import type { LucideIcon } from 'lucide-react';
@@ -52,7 +54,17 @@ interface AdminEnrollmentCardProps {
   actions?: ReactNode;
 }
 
-export function AdminEnrollmentCard({
+export function AdminEnrollmentCard(
+  props: ComponentProps<typeof AdminEnrollmentCardBody>,
+) {
+  return (
+    <Lift className="h-full [&>*]:h-full">
+      <AdminEnrollmentCardBody {...props} />
+    </Lift>
+  );
+}
+
+function AdminEnrollmentCardBody({
   title,
   subtitle,
   avatar,
@@ -95,10 +107,15 @@ export function AdminEnrollmentCard({
             getInitials(avatar.name, '?')
           )}
         </span>
-        <span aria-hidden className="hidden h-14 w-px shrink-0 bg-white/25 sm:block" />
+        <span
+          aria-hidden
+          className="hidden h-14 w-px shrink-0 bg-white/25 sm:block"
+        />
 
         <div className="min-w-0 flex-1">
-          <h3 className="truncate font-body text-lg font-extrabold uppercase leading-tight tracking-wide text-white">{title}</h3>
+          <h3 className="truncate font-body text-lg font-extrabold uppercase leading-tight tracking-wide text-white">
+            {title}
+          </h3>
           <div className="mt-1.5 flex flex-wrap items-center gap-2">
             <span
               className={`inline-flex items-center rounded-full px-3.5 py-1 text-xs font-bold ${TONE_PILL[status.tone]}`}
@@ -122,11 +139,14 @@ export function AdminEnrollmentCard({
               </span>
             )}
           </div>
-          <div className="mt-2.5 flex flex-wrap items-center gap-y-1">
-            {infos.map(({ icon: Icon, text, danger }, i) => (
+          {/* O recuo -ml-4 + overflow-hidden esconde o separador do primeiro item de
+              cada linha, para os ícones ficarem alinhados na vertical ao quebrar. */}
+          <div className="mt-2.5 overflow-hidden">
+          <div className="-ml-4 flex flex-wrap items-center gap-y-1">
+            {infos.map(({ icon: Icon, text, danger }) => (
               <div
                 key={text}
-                className={`flex items-center gap-2 ${i > 0 ? 'ml-4 border-l border-white/20 pl-4' : ''}`}
+                className="flex items-center gap-2 border-l border-white/20 pl-4 pr-4"
               >
                 <Icon
                   size={16}
@@ -140,6 +160,7 @@ export function AdminEnrollmentCard({
                 </span>
               </div>
             ))}
+          </div>
           </div>
         </div>
 

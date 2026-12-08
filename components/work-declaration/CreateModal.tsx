@@ -9,6 +9,7 @@
 
 'use client';
 
+import { BarFill } from '@/components/ui/BarFill';
 import { useState } from 'react';
 import {
   BookOpen,
@@ -71,9 +72,9 @@ export function CreateModal({ onClose }: CreateModalProps) {
       <ModalContent title="Nova Declaração" description={`Passo ${step} de 3`}>
         {/* Progress */}
         <div className="mt-4 h-0.5 rounded-full bg-surface-sunken">
-          <div
-            className="h-full rounded-full bg-accent transition-all duration-500"
-            style={{ width: `${(step / 3) * 100}%` }}
+          <BarFill
+            className="h-full rounded-full bg-accent"
+            percent={(step / 3) * 100}
           />
         </div>
 

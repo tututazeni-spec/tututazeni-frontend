@@ -7,6 +7,9 @@
 
 'use client';
 
+import { Lift } from '@/components/ui/Lift';
+import type { ComponentProps } from 'react';
+
 import type { ReactNode } from 'react';
 import { ChevronRight, User, type LucideIcon } from 'lucide-react';
 import { CourseThumbnail } from '@/components/courses/CourseThumbnail';
@@ -48,7 +51,15 @@ interface LiveListCardProps {
   onSelect?: () => void;
 }
 
-export function LiveListCard({
+export function LiveListCard(props: ComponentProps<typeof LiveListCardBody>) {
+  return (
+    <Lift className="h-full [&>*]:h-full">
+      <LiveListCardBody {...props} />
+    </Lift>
+  );
+}
+
+function LiveListCardBody({
   stateLabel,
   stateColor = '#34D399',
   stateExtra,

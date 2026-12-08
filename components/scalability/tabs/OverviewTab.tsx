@@ -1,5 +1,6 @@
 'use client';
 
+import { RingArc } from '@/components/ui/RingArc';
 import { useId, useState } from 'react';
 import { Card, CardBody } from '@/components/ui/Card';
 import { NavyStatCard } from '@/components/ui/NavyStatCard';
@@ -120,7 +121,7 @@ function CapacityIndicator({
               stroke="rgba(255,255,255,0.12)"
               strokeWidth={stroke}
             />
-            <circle
+            <RingArc
               cx={size / 2}
               cy={size / 2}
               r={r}
@@ -128,7 +129,8 @@ function CapacityIndicator({
               stroke={`url(#${gid})`}
               strokeWidth={stroke}
               strokeLinecap="round"
-              strokeDasharray={`${(pct / 100) * circ} ${circ}`}
+              dash={`${(pct / 100) * circ} ${circ}`}
+              circ={circ}
             />
           </svg>
           <span className="absolute inset-0 flex items-center justify-center font-display text-2xl font-bold">

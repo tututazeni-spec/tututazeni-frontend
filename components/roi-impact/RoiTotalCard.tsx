@@ -4,6 +4,7 @@
 
 'use client';
 
+import { RingArc } from '@/components/ui/RingArc';
 import { BarChart3, Info } from 'lucide-react';
 import { useId } from 'react';
 import { fmt$, ptInsight } from './utils';
@@ -76,7 +77,7 @@ export function RoiTotalCard({
               stroke="rgba(255,255,255,0.12)"
               strokeWidth={stroke}
             />
-            <circle
+            <RingArc
               cx={size / 2}
               cy={size / 2}
               r={r}
@@ -84,7 +85,8 @@ export function RoiTotalCard({
               stroke={`url(#${gid})`}
               strokeWidth={stroke}
               strokeLinecap="round"
-              strokeDasharray={`${(pct / 100) * circ} ${circ}`}
+              dash={`${(pct / 100) * circ} ${circ}`}
+              circ={circ}
               opacity={dim ? 0.55 : 1}
             />
           </svg>

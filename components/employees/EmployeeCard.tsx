@@ -5,6 +5,9 @@
 
 'use client';
 
+import { Lift } from '@/components/ui/Lift';
+import type { ComponentProps } from 'react';
+
 import { Edit2, Eye, MoreHorizontal } from 'lucide-react';
 import type { Employee } from '@/hooks/useEmployees';
 import {
@@ -23,7 +26,15 @@ export interface EmployeeCardProps {
   onEdit: (e: Employee) => void;
 }
 
-export function EmployeeCard({ employee, onView, onEdit }: EmployeeCardProps) {
+export function EmployeeCard(props: ComponentProps<typeof EmployeeCardBody>) {
+  return (
+    <Lift className="h-full [&>*]:h-full">
+      <EmployeeCardBody {...props} />
+    </Lift>
+  );
+}
+
+function EmployeeCardBody({ employee, onView, onEdit }: EmployeeCardProps) {
   return (
     <PersonCard
       fullName={employee.name}

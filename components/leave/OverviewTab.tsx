@@ -6,6 +6,7 @@
 
 'use client';
 
+import { BarFill } from '@/components/ui/BarFill';
 import { useState } from 'react';
 import {
   CalendarCheck,
@@ -379,12 +380,10 @@ export function OverviewTab({ leaveTypes }: OverviewTabProps) {
                       </span>
                     </div>
                     <div className="h-2 bg-surface-sunken rounded-pill overflow-hidden">
-                      <div
+                      <BarFill
                         className="h-full rounded-pill"
-                        style={{
-                          width: `${availability}%`,
-                          backgroundColor: DEPT_COLORS[i % DEPT_COLORS.length],
-                        }}
+                        percent={availability}
+                        color={DEPT_COLORS[i % DEPT_COLORS.length]}
                       />
                     </div>
                   </li>

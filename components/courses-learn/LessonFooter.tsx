@@ -20,6 +20,8 @@ interface LessonFooterProps {
   hasNext?: boolean;
   /** Linha extra por baixo do título (ex.: ligação "Descarregar PDF"). */
   extra?: ReactNode;
+  /** Esconde "Marcar como concluída" (já existe noutro sítio da página). */
+  hideComplete?: boolean;
 }
 
 export function LessonFooter({
@@ -33,6 +35,7 @@ export function LessonFooter({
   hasPrevious,
   hasNext,
   extra,
+  hideComplete = false,
 }: LessonFooterProps) {
   return (
     <div className="flex items-center justify-between gap-3 px-4 sm:px-6 py-3 sm:py-4 border-t border-border bg-surface flex-wrap">
@@ -72,22 +75,28 @@ export function LessonFooter({
         ) : null}
         {extra}
       </div>
-      <Button
-        onClick={onComplete}
-        disabled={completing || completed}
-        intent={completed ? 'secondary' : 'primary'}
-        className="max-sm:w-full"
-      >
-        {completed ? (
-          <>
-            <Check size={16} strokeWidth={1.75} /> Concluída
-          </>
-        ) : completing ? (
-          'A marcar…'
-        ) : (
-          'Marcar como concluída →'
-        )}
-      </Button>
+      {!hideComplete && (
+        <Button
+          onClick={onComplete}
+          disabled={completing || completed}
+          intent="primary"
+          className={`max-sm:w-full ${
+            completed
+              ? '!cursor-default !border-[#0F1F3D] !bg-[#0F1F3D] !text-white !opacity-100'
+              : ''
+          }`}
+        >
+          {completed ? (
+            <>
+              <Check size={16} strokeWidth={1.75} /> Concluída
+            </>
+          ) : completing ? (
+            'A marcar…'
+          ) : (
+            'Marcar como concluída →'
+          )}
+        </Button>
+      )}
     </div>
   );
 }

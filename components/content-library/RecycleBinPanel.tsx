@@ -15,6 +15,7 @@ import { useToast } from '@/providers/ToastProvider';
 import { Button } from '@/components/ui/Button';
 import { Card, CardBody } from '@/components/ui/Card';
 import { formatDateNumeric } from '@/lib/format';
+import { Collapse } from '@/components/ui/Collapse';
 
 export const RECYCLE_BIN_KEY = ['recycle-bin'] as const;
 
@@ -84,8 +85,8 @@ export function RecycleBinPanel() {
           />
         </button>
 
-        {open &&
-          (isLoading ? (
+        <Collapse open={open}>
+          {isLoading ? (
             <p className="font-body text-sm text-ink-faint">A carregar…</p>
           ) : items.length === 0 ? (
             <p className="font-body text-sm text-ink-faint">
@@ -122,7 +123,8 @@ export function RecycleBinPanel() {
                 </li>
               ))}
             </ul>
-          ))}
+          )}
+        </Collapse>
       </CardBody>
     </Card>
   );

@@ -4,6 +4,7 @@
 // e friso verde), nome + etiqueta verde "Departamento",
 // três métricas separadas por linhas finas e taxa de conclusão com barra à direita.
 
+import { BarFill } from '@/components/ui/BarFill';
 import type { LucideIcon } from 'lucide-react';
 import { Briefcase } from 'lucide-react';
 
@@ -111,9 +112,9 @@ export function DepartmentProgressCard({
               aria-valuemin={0}
               aria-valuemax={100}
             >
-              <div
+              <BarFill
                 className="h-full rounded-full bg-gradient-to-r from-[#1FA24A] to-[#35D067]"
-                style={{ width: `${pct}%` }}
+                percent={pct}
               />
             </div>
             <span className="text-lg font-bold tabular-nums text-white">

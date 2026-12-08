@@ -4,6 +4,7 @@
 // (AdminDashboardView): etiqueta à esquerda, barra horizontal colorida
 // proporcional ao máximo e valor sempre visível em texto (nunca só cor).
 
+import { BarFill } from '@/components/ui/BarFill';
 import { Card } from '@/components/ui/Card';
 import { EmptyState } from '@/components/ui/EmptyState';
 
@@ -44,14 +45,14 @@ function BarRows({ rows, max }: { rows: BarRow[]; max: number }) {
               <span className="min-w-0 break-words text-xs text-ink-muted">
                 {row.label}
               </span>
-              <span className="flex-shrink-0 whitespace-nowrap text-right font-data text-xs text-ink">
+              <span className="flex-shrink-0 whitespace-nowrap text-right text-xs text-ink">
                 {row.display}
               </span>
             </span>
             <span className="mt-1 block h-2.5 w-full overflow-hidden rounded-full bg-surface-sunken">
-              <span
+              <BarFill
                 className={`block h-full rounded-full ${BAR_COLORS[i % BAR_COLORS.length]}`}
-                style={{ width: `${Math.min(100, (row.value / max) * 100)}%` }}
+                percent={Math.min(100, (row.value / max) * 100)}
               />
             </span>
           </>
@@ -61,7 +62,7 @@ function BarRows({ rows, max }: { rows: BarRow[]; max: number }) {
             key={row.key}
             type="button"
             onClick={row.onClick}
-            className="block w-full rounded-control p-1 text-left hover:bg-surface-sunken focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+            className="block w-full rounded-control p-1 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
           >
             {content}
           </button>
@@ -150,13 +151,13 @@ export function CourseProgressList({
                 key={c.id}
                 type="button"
                 onClick={() => onSelect(c.id)}
-                className="block w-full rounded-control text-left hover:bg-surface-sunken focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                className="block w-full rounded-control text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
               >
                 <div className="mb-1 flex items-start justify-between gap-2">
                   <span className="min-w-0 break-words text-xs font-medium text-ink">
                     {c.title}
                   </span>
-                  <span className="flex-shrink-0 font-data text-xs text-ink">
+                  <span className="flex-shrink-0 text-xs text-ink">
                     {c.value}%
                   </span>
                 </div>
@@ -168,9 +169,9 @@ export function CourseProgressList({
                   aria-valuemax={100}
                   aria-label={c.title}
                 >
-                  <div
+                  <BarFill
                     className={`h-full rounded-full ${barClass}`}
-                    style={{ width: `${pct}%` }}
+                    percent={pct}
                   />
                 </div>
               </button>

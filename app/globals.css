@@ -594,3 +594,85 @@ select:focus {
     print-color-adjust: exact;
   }
 }
+
+/* Efeito de clique (premir): botões, itens com role="button" e links em
+   bloco encolhem ligeiramente enquanto estão premidos. Usa a propriedade
+   `scale` (independente de `transform`), por isso não choca com os
+   `hover:scale-*`/`translate` das utilitárias. Desactivado com
+   prefers-reduced-motion; ignora botões desactivados e camadas de fundo
+   (overlays fixed / absolute inset-0). */
+@media (prefers-reduced-motion: no-preference) {
+  :is(
+      button,
+      summary,
+      [role='button'],
+      a[class*='block'],
+      a[class*='flex'],
+      a[class*='grid']
+    ):not(
+      :disabled,
+      [aria-disabled='true'],
+      [class*='fixed'],
+      [class*='inset-0'],
+      [data-no-press]
+    ):active {
+    animation: press-in 0.12s ease-out forwards;
+  }
+  @keyframes press-in {
+    to {
+      scale: 0.96;
+    }
+  }
+}
+
+/* Efeito modal: só opacidade e escala (propriedade `scale`, independente de
+   `translate`), por isso a posição centrada do painel nunca muda. O Radix
+   Presence espera pelo fim da animação antes de desmontar. */
+@keyframes modal-overlay-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes modal-overlay-out {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes modal-content-in {
+  0% {
+    opacity: 0;
+    scale: 0.94;
+  }
+  60% {
+    opacity: 1;
+    scale: 1.015;
+  }
+  100% {
+    opacity: 1;
+    scale: 1;
+  }
+}
+@keyframes modal-content-out {
+  to {
+    opacity: 0;
+    scale: 0.95;
+  }
+}
+.modal-overlay[data-state='open'] {
+  animation: modal-overlay-in 0.2s ease-out both;
+}
+.modal-overlay[data-state='closed'] {
+  animation: modal-overlay-out 0.18s ease-in both;
+}
+.modal-content[data-state='open'] {
+  animation: modal-content-in 0.32s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.modal-content[data-state='closed'] {
+  animation: modal-content-out 0.18s ease-in both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .modal-overlay[data-state],
+  .modal-content[data-state] {
+    animation-duration: 0.01ms;
+  }
+}
