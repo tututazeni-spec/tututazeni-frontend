@@ -155,7 +155,7 @@ export function StatsTab({ userId }: { userId?: number }) {
                       </div>
                       <div className="w-full h-1.5 bg-surface-sunken rounded-pill">
                         <div
-                          className={`h-1.5 rounded-pill ${conf.fill}`}
+                          className={`bar-grow h-1.5 rounded-pill ${conf.fill}`}
                           style={{ width: `${pct}%` }}
                         />
                       </div>

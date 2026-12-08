@@ -102,6 +102,7 @@ export function RankedBars({
                 {r.value !== null && (
                   <span
                     className={cn(
+                      'bar-grow',
                       'absolute inset-y-0 left-0 rounded-full',
                       !rowColor && barColor(r.value),
                     )}

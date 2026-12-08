@@ -36,7 +36,7 @@ function AvailabilityBar({ alert: a }: { alert: CoverageAlert }) {
         aria-label={`Disponibilidade ${a.availabilityPercent}%, mínimo ${a.minAvailabilityPercent}%`}
       >
         <div
-          className="h-full rounded-pill bg-danger"
+          className="bar-grow h-full rounded-pill bg-danger"
           style={{ width: `${clamp(a.availabilityPercent)}%` }}
         />
         <span

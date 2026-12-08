@@ -88,7 +88,7 @@ function BarList({
           </span>
           <div className="flex-1 bg-surface-sunken rounded h-2 overflow-hidden">
             <div
-              className="h-full rounded"
+              className="bar-grow h-full rounded"
               style={{
                 width: `${Math.min(100, (c.average / 5) * 100)}%`,
                 background: scoreColor(c.average),

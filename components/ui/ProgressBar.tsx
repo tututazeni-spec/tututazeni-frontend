@@ -1,5 +1,6 @@
 // components/ui/ProgressBar.tsx
 import { cn } from '@/lib/cn';
+import { BarFill } from './BarFill';
 
 const INTENT_FILL: Record<NonNullable<ProgressBarProps['intent']>, string> = {
   accent: 'bg-accent',
@@ -33,15 +34,10 @@ export function ProgressBar({
       aria-valuemax={100}
       className={cn('h-1.5 w-full rounded-pill bg-surface-sunken', className)}
     >
-      <div
-        className={cn(
-          'h-full rounded-pill transition-[width] duration-300',
-          !color && INTENT_FILL[intent],
-        )}
-        style={{
-          width: `${clamped}%`,
-          ...(color ? { backgroundColor: color } : {}),
-        }}
+      <BarFill
+        percent={clamped}
+        color={color}
+        className={cn('h-full rounded-pill', !color && INTENT_FILL[intent])}
       />
     </div>
   );

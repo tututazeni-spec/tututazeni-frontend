@@ -74,7 +74,7 @@ export function OverviewTab() {
                   </span>
                   <div className="h-2 flex-1 rounded-full bg-surface">
                     <div
-                      className="h-2 rounded-full bg-primary"
+                      className="bar-grow h-2 rounded-full bg-primary"
                       style={{ width: `${(r.count / max) * 100}%` }}
                     />
                   </div>

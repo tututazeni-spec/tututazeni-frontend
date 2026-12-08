@@ -75,6 +75,7 @@ export function ThresholdBar({ pct, state, className }: ThresholdBarProps) {
     >
       <div
         className={cn(
+          'bar-grow',
           'h-full rounded-pill transition-[width] duration-300',
           fill,
         )}

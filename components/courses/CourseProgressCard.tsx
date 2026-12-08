@@ -68,7 +68,7 @@ export function CourseProgressCard({
         className="h-2.5 w-full overflow-hidden rounded-full bg-[#E5EAF3]"
       >
         <div
-          className="h-full rounded-full bg-[#16A34A]"
+          className="bar-grow h-full rounded-full bg-[#16A34A]"
           style={{ width: `${value}%` }}
         />
       </div>

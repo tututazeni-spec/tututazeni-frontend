@@ -175,7 +175,7 @@ export function GrantsSection({ funderId, grants }: GrantsSectionProps) {
                   </div>
                   <div className="w-full h-2 bg-surface-sunken rounded-full mt-2 overflow-hidden">
                     <div
-                      className="h-2 bg-success rounded-full"
+                      className="bar-grow h-2 bg-success rounded-full"
                       style={{ width: `${Math.min(100, pct)}%` }}
                     />
                   </div>

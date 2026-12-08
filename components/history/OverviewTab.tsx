@@ -76,7 +76,7 @@ function RankingList({
                 </span>
                 <div className="h-1.5 flex-1 rounded-pill bg-surface-sunken">
                   <div
-                    className="h-1.5 rounded-pill"
+                    className="bar-grow h-1.5 rounded-pill"
                     style={{
                       width: `${(i.count / max) * 100}%`,
                       backgroundColor: ROW_COLORS[idx % ROW_COLORS.length],

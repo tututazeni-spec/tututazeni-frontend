@@ -54,7 +54,7 @@ export function CompetencyGapsView() {
                   className="h-1.5 w-full rounded-pill bg-surface-sunken"
                 >
                   <div
-                    className="h-full rounded-pill transition-[width] duration-300"
+                    className="bar-grow h-full rounded-pill transition-[width] duration-300"
                     style={{
                       width: `${Math.min(g.avgCurrent * 20, 100)}%`,
                       backgroundColor: colorAt(idx),

@@ -171,7 +171,7 @@ export function ProgressModal({ onClose, onMarked }: ProgressModalProps) {
                 </p>
                 <div className="flex-1 h-1.5 bg-info rounded-full overflow-hidden">
                   <div
-                    className="h-full bg-primary rounded-full transition-all duration-300"
+                    className="bar-grow h-full bg-primary rounded-full transition-all duration-300"
                     style={{
                       width: `${progress.length ? (completedCount / progress.length) * 100 : 0}%`,
                     }}

@@ -199,7 +199,7 @@ export function ImpactTab() {
                       }
                     >
                       <div
-                        className="h-full rounded-full bg-surface"
+                        className="bar-grow h-full rounded-full bg-surface"
                         style={{ width: `${pct ?? 0}%` }}
                       />
                     </div>

@@ -275,7 +275,7 @@ export function PlansManagementView() {
                     >
                       <span
                         aria-hidden="true"
-                        className="absolute inset-y-0 left-0 rounded-full transition-[width] duration-300"
+                        className="bar-grow absolute inset-y-0 left-0 rounded-full transition-[width] duration-300"
                         style={{
                           width: `${Math.min(100, Math.max(0, score ?? 0))}%`,
                           backgroundImage:

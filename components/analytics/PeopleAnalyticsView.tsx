@@ -37,7 +37,7 @@ function NavyBar({ value, color }: { value: number; color?: string }) {
       className="h-1.5 w-full rounded-pill bg-surface-sunken"
     >
       <div
-        className="h-full rounded-pill bg-brand transition-[width] duration-300"
+        className="bar-grow h-full rounded-pill bg-brand transition-[width] duration-300"
         style={{
           width: `${clamped}%`,
           ...(color ? { backgroundColor: color } : {}),

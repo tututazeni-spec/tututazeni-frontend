@@ -380,7 +380,7 @@ export function OverviewTab({ leaveTypes }: OverviewTabProps) {
                     </div>
                     <div className="h-2 bg-surface-sunken rounded-pill overflow-hidden">
                       <div
-                        className="h-full rounded-pill"
+                        className="bar-grow h-full rounded-pill"
                         style={{
                           width: `${availability}%`,
                           backgroundColor: DEPT_COLORS[i % DEPT_COLORS.length],

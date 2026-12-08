@@ -175,7 +175,7 @@ export function ResultPanel({
           </div>
           <div className="relative h-3.5 overflow-hidden rounded-full bg-white">
             <div
-              className="h-full rounded-full bg-info"
+              className="bar-grow h-full rounded-full bg-info"
               style={{ width: `${Math.min(Math.max(score, 0), 100)}%` }}
             />
             <div

@@ -69,7 +69,7 @@ export function LessonHero({
         className="mt-4 h-2.5 w-full max-w-xl overflow-hidden rounded-full bg-white/25"
       >
         <div
-          className="h-full rounded-full bg-[#22C55E]"
+          className="bar-grow h-full rounded-full bg-[#22C55E]"
           style={{ width: `${pct}%` }}
         />
       </div>

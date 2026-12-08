@@ -50,7 +50,7 @@ function BarRows({ rows, max }: { rows: BarRow[]; max: number }) {
             </span>
             <span className="mt-1 block h-2.5 w-full overflow-hidden rounded-full bg-surface-sunken">
               <span
-                className={`block h-full rounded-full ${BAR_COLORS[i % BAR_COLORS.length]}`}
+                className={`bar-grow block h-full rounded-full ${BAR_COLORS[i % BAR_COLORS.length]}`}
                 style={{ width: `${Math.min(100, (row.value / max) * 100)}%` }}
               />
             </span>
@@ -169,7 +169,7 @@ export function CourseProgressList({
                   aria-label={c.title}
                 >
                   <div
-                    className={`h-full rounded-full ${barClass}`}
+                    className={`bar-grow h-full rounded-full ${barClass}`}
                     style={{ width: `${pct}%` }}
                   />
                 </div>

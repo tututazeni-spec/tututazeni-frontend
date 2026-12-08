@@ -95,7 +95,7 @@ function BarList({
               </div>
               <div className="h-1.5 overflow-hidden rounded-full bg-surface-sunken">
                 <div
-                  className={`h-full rounded-full ${multiColor ? '' : 'bg-primary'}`}
+                  className={`bar-grow h-full rounded-full ${multiColor ? '' : 'bg-primary'}`}
                   style={{
                     width: `${(item.count / max) * 100}%`,
                     ...(multiColor && {

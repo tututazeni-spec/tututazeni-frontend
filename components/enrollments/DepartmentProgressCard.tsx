@@ -112,7 +112,7 @@ export function DepartmentProgressCard({
               aria-valuemax={100}
             >
               <div
-                className="h-full rounded-full bg-gradient-to-r from-[#1FA24A] to-[#35D067]"
+                className="bar-grow h-full rounded-full bg-gradient-to-r from-[#1FA24A] to-[#35D067]"
                 style={{ width: `${pct}%` }}
               />
             </div>

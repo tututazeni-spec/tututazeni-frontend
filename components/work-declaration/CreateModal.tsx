@@ -72,7 +72,7 @@ export function CreateModal({ onClose }: CreateModalProps) {
         {/* Progress */}
         <div className="mt-4 h-0.5 rounded-full bg-surface-sunken">
           <div
-            className="h-full rounded-full bg-accent transition-all duration-500"
+            className="bar-grow h-full rounded-full bg-accent transition-all duration-500"
             style={{ width: `${(step / 3) * 100}%` }}
           />
         </div>

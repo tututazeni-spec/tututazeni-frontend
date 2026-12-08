@@ -32,7 +32,7 @@ export function SkillBar({ skill, requiredLevel }: SkillBarProps) {
         </div>
         <div className="relative h-2 bg-surface-sunken rounded-full overflow-hidden">
           <div
-            className={`h-full rounded-full transition-all ${hasGap ? 'bg-warning' : 'bg-primary'}`}
+            className={`bar-grow h-full rounded-full transition-all ${hasGap ? 'bg-warning' : 'bg-primary'}`}
             style={{ width: `${pct}%` }}
           />
           {required && (

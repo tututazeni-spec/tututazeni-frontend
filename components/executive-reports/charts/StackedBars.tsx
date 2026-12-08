@@ -67,7 +67,7 @@ export function StackedBars({
             </span>
             <span className="block h-4">
               <span
-                className="flex h-full overflow-hidden rounded-full"
+                className="bar-grow flex h-full overflow-hidden rounded-full"
                 style={{ width: `${(totals[ci] / max) * 100}%`, minWidth: 2 }}
               >
                 {series.map((s, si) => {

@@ -100,7 +100,7 @@ function RankedList({
             </span>
             <div className="h-2 flex-1 overflow-hidden rounded-full bg-surface-sunken">
               <div
-                className={`h-full rounded-full ${BAR_COLORS[i % BAR_COLORS.length]}`}
+                className={`bar-grow h-full rounded-full ${BAR_COLORS[i % BAR_COLORS.length]}`}
                 style={{ width: `${Math.round((count / max) * 100)}%` }}
               />
             </div>

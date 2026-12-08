@@ -47,7 +47,7 @@ export function BreakdownCard({
                   </div>
                   <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-brand-soft">
                     <div
-                      className={`h-full rounded-full ${
+                      className={`bar-grow h-full rounded-full ${
                         unknown ? 'bg-[#B8C4D9]' : 'bg-brand'
                       }`}
                       style={{ width: `${pct}%` }}

@@ -64,7 +64,7 @@ export function ProgressBars({ rows }: { rows: ProgressRow[] }) {
               {r.actual !== null && (
                 <div
                   className={cn(
-                    'absolute inset-y-0 left-0 rounded-full',
+                    'bar-grow absolute inset-y-0 left-0 rounded-full',
                     good === null
                       ? 'bg-info'
                       : good

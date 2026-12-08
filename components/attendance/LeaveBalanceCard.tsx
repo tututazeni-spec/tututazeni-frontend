@@ -32,7 +32,7 @@ export function LeaveBalanceCard({ balances }: LeaveBalanceCardProps) {
               </div>
               <div className="h-2 bg-surface-sunken rounded-full overflow-hidden">
                 <div
-                  className={`h-full rounded-full transition-all ${pct > 80 ? 'bg-danger' : pct > 50 ? 'bg-warning' : 'bg-success'}`}
+                  className={`bar-grow h-full rounded-full transition-all ${pct > 80 ? 'bg-danger' : pct > 50 ? 'bg-warning' : 'bg-success'}`}
                   style={{ width: `${pct}%` }}
                 />
               </div>

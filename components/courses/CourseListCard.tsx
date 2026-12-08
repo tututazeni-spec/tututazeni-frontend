@@ -311,7 +311,7 @@ function CourseListCardBody({
                 className="mt-1.5 h-2 overflow-hidden rounded-full bg-white/15"
               >
                 <div
-                  className="h-full rounded-full bg-gradient-to-r from-[#3B82F6] to-[#60A5FA]"
+                  className="bar-grow h-full rounded-full bg-gradient-to-r from-[#3B82F6] to-[#60A5FA]"
                   style={{ width: `${pct}%` }}
                 />
               </div>

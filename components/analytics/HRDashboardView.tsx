@@ -192,7 +192,7 @@ export function HRDashboardView() {
                   className="h-1.5 w-full rounded-pill bg-surface-sunken"
                 >
                   <div
-                    className="h-full rounded-pill transition-[width] duration-300"
+                    className="bar-grow h-full rounded-pill transition-[width] duration-300"
                     style={{
                       width: `${Math.round((d.count / data.people.total) * 100)}%`,
                       backgroundColor: colorAt(idx),

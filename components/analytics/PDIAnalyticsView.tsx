@@ -120,7 +120,7 @@ export function PDIAnalyticsView() {
                   <div
                     key={status}
                     title={`${PLAN_STATUS_CFG[status]?.label ?? status}: ${count}`}
-                    className={`h-full ${PLAN_STATUS_CFG[status]?.cls ?? ''}`}
+                    className={`bar-grow h-full ${PLAN_STATUS_CFG[status]?.cls ?? ''}`}
                     style={{ width: `${(count / totalPlans) * 100}%` }}
                   />
                 );

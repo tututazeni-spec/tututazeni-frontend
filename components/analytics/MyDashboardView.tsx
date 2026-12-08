@@ -23,6 +23,7 @@ import { useApiQuery } from '@/hooks/useApiQuery';
 import { colorAt } from '@/lib/chartColors';
 import { queryKeys } from '@/lib/queryKeys';
 import { STALE_TIME } from '@/lib/queryClient';
+import { BarFill } from '@/components/ui/BarFill';
 import { ProgressBar } from '@/components/ui/ProgressBar';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { NavyStatCard, type NavyStatTone } from '@/components/ui/NavyStatCard';
@@ -78,7 +79,7 @@ function LearningSequenceChart({ milestones }: { milestones: Milestone[] }) {
     <div className="relative overflow-hidden px-1 pt-2">
       <div className="absolute left-0 right-0 top-9 h-0.5 bg-border" />
       <div
-        className="absolute left-0 top-9 h-0.5 bg-primary transition-all"
+        className="bar-grow absolute left-0 top-9 h-0.5 bg-primary transition-all"
         style={{ width: `${lineProgress}%` }}
       />
 
@@ -230,12 +231,10 @@ export function MyDashboardView() {
                         aria-valuemax={100}
                         className="h-1.5 w-full rounded-pill bg-surface-sunken"
                       >
-                        <div
-                          className="h-full rounded-pill transition-[width] duration-300"
-                          style={{
-                            width: `${Math.round((c.currentLevel / 5) * 100)}%`,
-                            backgroundColor: colorAt(idx),
-                          }}
+                        <BarFill
+                          className="h-full rounded-pill"
+                          percent={Math.round((c.currentLevel / 5) * 100)}
+                          color={colorAt(idx)}
                         />
                       </div>
                     </div>

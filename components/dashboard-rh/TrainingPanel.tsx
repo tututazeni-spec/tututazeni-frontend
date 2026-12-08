@@ -94,7 +94,7 @@ export function TrainingPanel() {
                     )}
                     <div className="mt-1 h-2 w-full overflow-hidden rounded-full bg-border">
                       <div
-                        className="h-full rounded-full bg-brand"
+                        className="bar-grow h-full rounded-full bg-brand"
                         style={{ width: `${(c.count / max) * 100}%` }}
                       />
                     </div>

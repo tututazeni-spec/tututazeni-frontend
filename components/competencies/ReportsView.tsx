@@ -102,7 +102,7 @@ function RankedList({ rows, empty, valueLabel, colorful }: RankedListProps) {
           </span>
           <div className="h-2 flex-1 overflow-hidden rounded-full bg-surface-sunken">
             <div
-              className={`h-full rounded-full ${colorful ? '' : 'bg-primary'}`}
+              className={`bar-grow h-full rounded-full ${colorful ? '' : 'bg-primary'}`}
               style={{
                 width: `${Math.round((r.value / max) * 100)}%`,
                 ...(colorful

@@ -497,7 +497,7 @@ export function NavyCard({
                 className="mt-2 h-2 overflow-hidden rounded-full bg-white/20"
               >
                 <div
-                  className="h-full rounded-full"
+                  className="bar-grow h-full rounded-full"
                   style={{
                     width: `${Math.max(0, Math.min(100, progress.value))}%`,
                     background: palette[3],

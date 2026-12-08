@@ -77,7 +77,7 @@ export function GapTab({ gap, rcfg }: GapTabProps) {
                   </div>
                   <div className="h-2 bg-surface-sunken rounded-full overflow-hidden relative">
                     <div
-                      className="h-full bg-danger/50 rounded-full"
+                      className="bar-grow h-full bg-danger/50 rounded-full"
                       style={{ width: `${(g.currentLevel / 5) * 100}%` }}
                     />
                     <div
@@ -110,7 +110,7 @@ export function GapTab({ gap, rcfg }: GapTabProps) {
                   </div>
                   <div className="h-2 bg-surface-sunken rounded-full overflow-hidden relative">
                     <div
-                      className="h-full bg-warning/50 rounded-full"
+                      className="bar-grow h-full bg-warning/50 rounded-full"
                       style={{ width: `${(g.currentLevel / 5) * 100}%` }}
                     />
                     <div

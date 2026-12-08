@@ -457,6 +457,18 @@ table > thead th {
   }
 }
 
+/* Barras de progresso a carregar: a largura cresce de 0 até ao valor inline.
+   Só o `from` é declarado, por isso o destino é a largura real do elemento.
+   Respeita prefers-reduced-motion pela regra global acima. */
+.bar-grow {
+  animation: bar-grow 0.9s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+@keyframes bar-grow {
+  from {
+    width: 0;
+  }
+}
+
 /* Skeleton com brilho a percorrer — variante opt-in, passada via
    `itemClassName` ao componente `Skeleton` já existente. O componente em
    si não é modificado: continua 100% compatível com os ~42 usos actuais

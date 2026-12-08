@@ -163,7 +163,7 @@ function OrganizationOverview() {
                       </div>
                       <div className="h-2 rounded-full bg-surface-sunken overflow-hidden">
                         <div
-                          className={`h-full ${d.bg}`}
+                          className={`bar-grow h-full ${d.bg}`}
                           style={{ width: `${pct}%` }}
                         />
                       </div>
