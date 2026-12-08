@@ -1,7 +1,7 @@
 // components/login/LoginView.tsx
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import Image from 'next/image';
 
 interface SsoLoginOptions {
@@ -75,6 +75,17 @@ export function LoginView({
   handleLdapSubmit,
 }: LoginViewProps) {
   const [useLdap, setUseLdap] = useState(false);
+  const [shake, setShake] = useState(false);
+  const activeError = useLdap ? ldapError : error;
+
+  // Abana o cartão sempre que aparece um erro novo.
+  useEffect(() => {
+    if (!activeError) return;
+    setShake(true);
+    const t = setTimeout(() => setShake(false), 500);
+    return () => clearTimeout(t);
+  }, [activeError]);
+
   return (
     <>
       <style>{`
@@ -101,11 +112,17 @@ export function LoginView({
 
         .login-bg {
           position: absolute;
-          inset: 0;
+          inset: -4%;
+          animation: bgFloat 18s ease-in-out infinite alternate;
           background-image: url('/images/login-bg.jpg');
           background-size: cover;
           background-position: center;
           z-index: 0;
+        }
+
+        @keyframes bgFloat {
+          from { transform: translate3d(-1.5%, -1%, 0) scale(1.02); }
+          to   { transform: translate3d(1.5%, 1%, 0) scale(1.06); }
         }
 
         .login-bg::after {
@@ -149,6 +166,16 @@ export function LoginView({
           .login-card {
             background: rgba(15, 31, 61, 0.7);
           }
+        }
+
+        .login-card.is-shaking {
+          animation: cardShake 0.45s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+        }
+        @keyframes cardShake {
+          10%, 90% { transform: translateX(-2px); }
+          20%, 80% { transform: translateX(4px); }
+          30%, 50%, 70% { transform: translateX(-7px); }
+          40%, 60% { transform: translateX(7px); }
         }
 
         @keyframes cardIn {
@@ -216,6 +243,35 @@ export function LoginView({
           margin-bottom: 18px;
         }
 
+        /* Label flutuante: sobe quando o campo tem foco ou texto */
+        .login-float-label {
+          position: absolute;
+          left: 18px;
+          top: 50%;
+          transform: translateY(-50%);
+          font-size: 14px;
+          color: rgba(255, 255, 255, 0.75);
+          pointer-events: none;
+          transform-origin: left center;
+          transition: top 0.2s ease, transform 0.2s ease, color 0.2s ease, background 0.2s ease;
+          padding: 0 6px;
+          margin-left: -6px;
+          border-radius: 6px;
+        }
+        .login-input-wrap--float .login-input { padding-top: 20px; padding-bottom: 10px; }
+        .login-input-wrap--float .login-input:focus ~ .login-float-label,
+        .login-input-wrap--float .login-input:not(:placeholder-shown) ~ .login-float-label {
+          top: 11px;
+          transform: translateY(-50%) scale(0.78);
+          color: #fff;
+          font-weight: 600;
+        }
+        .login-input-wrap--float .login-input:-webkit-autofill ~ .login-float-label {
+          top: 11px;
+          transform: translateY(-50%) scale(0.78);
+          color: #fff;
+        }
+
         .login-input-wrap {
           position: relative;
           display: flex;
@@ -251,7 +307,7 @@ export function LoginView({
         .login-input:focus {
           border-color: #fff;
           background: rgba(255, 255, 255, 0.12);
-          box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.2);
+          box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.2), 0 0 22px rgba(255, 255, 255, 0.28);
         }
 
         /* Mantém o texto branco e o fundo translúcido quando o browser preenche automaticamente */
@@ -278,6 +334,14 @@ export function LoginView({
           transition: color 0.2s;
         }
         .login-eye:hover { color: #fff; }
+        .login-eye-icon {
+          display: flex;
+          animation: eyeFlip 0.35s ease both;
+        }
+        @keyframes eyeFlip {
+          from { transform: rotateY(90deg); opacity: 0; }
+          to   { transform: rotateY(0); opacity: 1; }
+        }
         .login-eye:focus-visible {
           outline: 2px solid #fff;
           outline-offset: 2px;
@@ -292,6 +356,11 @@ export function LoginView({
           border-radius: 12px;
           margin-bottom: 18px;
           text-align: center;
+          animation: errorIn 0.35s cubic-bezier(0.22, 1, 0.36, 1) both;
+        }
+        @keyframes errorIn {
+          from { opacity: 0; transform: translateY(-10px); }
+          to   { opacity: 1; transform: translateY(0); }
         }
 
         .login-notice {
@@ -333,7 +402,7 @@ export function LoginView({
         }
 
         .login-btn:active:not(:disabled) {
-          transform: translateY(0);
+          transform: translateY(0) scale(0.97);
         }
 
         .login-btn:focus-visible {
@@ -380,9 +449,11 @@ export function LoginView({
           border: 1.5px solid rgba(255, 255, 255, 0.45);
           border-radius: 14px;
           cursor: pointer;
-          transition: border-color 0.2s, background 0.2s;
+          transition: border-color 0.2s, background 0.2s, transform 0.2s, box-shadow 0.2s;
         }
         .login-sso-btn:hover {
+          transform: translateY(-2px);
+          box-shadow: 0 8px 20px rgba(0, 0, 0, 0.22);
           border-color: #fff;
           background: rgba(255, 255, 255, 0.16);
         }
@@ -440,8 +511,15 @@ export function LoginView({
 
         @media (prefers-reduced-motion: reduce) {
           .login-card,
+          .login-card.is-shaking,
+          .login-bg,
+          .login-error,
+          .login-eye-icon,
           .login-spinner {
             animation: none;
+          }
+          .login-float-label {
+            transition: none;
           }
           .login-btn,
           .login-input,
@@ -454,7 +532,7 @@ export function LoginView({
       <div className="login-root">
         <div className="login-bg" />
 
-        <div className="login-card">
+        <div className={`login-card${shake ? ' is-shaking' : ''}`}>
           <div className="login-logo">
             <Image
               className="login-logo-icon"
@@ -486,20 +564,24 @@ export function LoginView({
 
           <form onSubmit={useLdap ? handleLdapSubmit : handleSubmit}>
             <div className="login-field">
-              <label className="login-label" htmlFor="login-email">
-                E-mail
-              </label>
-              <div className="login-input-wrap">
+              <div className="login-input-wrap login-input-wrap--float">
                 <input
                   id="login-email"
                   type="email"
                   className="login-input"
-                  placeholder="o.seu@email.com"
+                  placeholder=" "
                   value={useLdap ? ldapEmail : email}
-                  onChange={(e) => (useLdap ? setLdapEmail(e.target.value) : setEmail(e.target.value))}
+                  onChange={(e) =>
+                    useLdap
+                      ? setLdapEmail(e.target.value)
+                      : setEmail(e.target.value)
+                  }
                   required
                   autoComplete="email"
                 />
+                <label className="login-float-label" htmlFor="login-email">
+                  E-mail
+                </label>
                 <span className="login-input-icon" aria-hidden="true">
                   <svg
                     width="18"
@@ -517,23 +599,25 @@ export function LoginView({
             </div>
 
             <div className="login-field">
-              <label className="login-label" htmlFor="login-password">
-                Senha
-              </label>
-              <div className="login-input-wrap">
+              <div className="login-input-wrap login-input-wrap--float">
                 <input
                   id="login-password"
                   type={showPass ? 'text' : 'password'}
                   className="login-input"
-                  placeholder="••••••••"
+                  placeholder=" "
                   value={useLdap ? ldapPassword : password}
                   onChange={(e) =>
-                    useLdap ? setLdapPassword(e.target.value) : setPassword(e.target.value)
+                    useLdap
+                      ? setLdapPassword(e.target.value)
+                      : setPassword(e.target.value)
                   }
                   required
                   minLength={useLdap ? undefined : 8}
                   autoComplete="current-password"
                 />
+                <label className="login-float-label" htmlFor="login-password">
+                  Senha
+                </label>
                 <button
                   type="button"
                   className="login-eye"
@@ -541,31 +625,33 @@ export function LoginView({
                   tabIndex={-1}
                   aria-label={showPass ? 'Esconder senha' : 'Mostrar senha'}
                 >
-                  {showPass ? (
-                    <svg
-                      width="18"
-                      height="18"
-                      fill="none"
-                      viewBox="0 0 24 24"
-                      stroke="currentColor"
-                      strokeWidth={1.6}
-                    >
-                      <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24" />
-                      <line x1="1" y1="1" x2="23" y2="23" />
-                    </svg>
-                  ) : (
-                    <svg
-                      width="18"
-                      height="18"
-                      fill="none"
-                      viewBox="0 0 24 24"
-                      stroke="currentColor"
-                      strokeWidth={1.6}
-                    >
-                      <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
-                      <circle cx="12" cy="12" r="3" />
-                    </svg>
-                  )}
+                  <span key={String(showPass)} className="login-eye-icon">
+                    {showPass ? (
+                      <svg
+                        width="18"
+                        height="18"
+                        fill="none"
+                        viewBox="0 0 24 24"
+                        stroke="currentColor"
+                        strokeWidth={1.6}
+                      >
+                        <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24" />
+                        <line x1="1" y1="1" x2="23" y2="23" />
+                      </svg>
+                    ) : (
+                      <svg
+                        width="18"
+                        height="18"
+                        fill="none"
+                        viewBox="0 0 24 24"
+                        stroke="currentColor"
+                        strokeWidth={1.6}
+                      >
+                        <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+                        <circle cx="12" cy="12" r="3" />
+                      </svg>
+                    )}
+                  </span>
                 </button>
               </div>
             </div>
@@ -585,7 +671,9 @@ export function LoginView({
                     pattern="\d{6}"
                     placeholder="000000"
                     value={emailCode}
-                    onChange={(e) => setEmailCode(e.target.value.replace(/\D/g, ''))}
+                    onChange={(e) =>
+                      setEmailCode(e.target.value.replace(/\D/g, ''))
+                    }
                     required
                     autoFocus
                   />
@@ -596,14 +684,25 @@ export function LoginView({
                     : 'Enviámos um código para o seu e-mail. Vale 10 minutos.'}
                 </p>
                 {codeNotice && (
-                  <p role="status" style={{ color: '#fff', fontSize: 13, margin: '8px 0 0' }}>
+                  <p
+                    role="status"
+                    style={{ color: '#fff', fontSize: 13, margin: '8px 0 0' }}
+                  >
                     {codeNotice}
                   </p>
                 )}
-                <button type="button" className="login-ldap-toggle" onClick={requestNewCode}>
+                <button
+                  type="button"
+                  className="login-ldap-toggle"
+                  onClick={requestNewCode}
+                >
                   Enviar novo código
                 </button>
-                <button type="button" className="login-ldap-toggle" onClick={cancelCode}>
+                <button
+                  type="button"
+                  className="login-ldap-toggle"
+                  onClick={cancelCode}
+                >
                   Voltar
                 </button>
               </div>
@@ -613,7 +712,11 @@ export function LoginView({
               <div style={{ textAlign: 'right', margin: '-6px 0 14px' }}>
                 <a
                   href="/auth/forgot-password"
-                  style={{ color: '#fff', fontSize: 13, textDecoration: 'underline' }}
+                  style={{
+                    color: '#fff',
+                    fontSize: 13,
+                    textDecoration: 'underline',
+                  }}
                 >
                   Esqueci a senha
                 </a>
@@ -638,14 +741,28 @@ export function LoginView({
               disabled={useLdap ? ldapLoading : loading}
               aria-busy={useLdap ? ldapLoading : loading}
             >
-              {(useLdap ? ldapLoading : loading) && <span className="login-spinner" />}
-              {useLdap ? (ldapLoading ? 'A entrar...' : 'Entrar (LDAP/AD)') : loading ? 'A entrar...' : 'Entrar'}
+              {(useLdap ? ldapLoading : loading) && (
+                <span className="login-spinner" />
+              )}
+              {useLdap
+                ? ldapLoading
+                  ? 'A entrar...'
+                  : 'Entrar (LDAP/AD)'
+                : loading
+                  ? 'A entrar...'
+                  : 'Entrar'}
             </button>
           </form>
 
           {sso?.ldapEnabled && (
-            <button type="button" className="login-ldap-toggle" onClick={() => setUseLdap((v) => !v)}>
-              {useLdap ? 'Usar palavra-passe normal' : 'Entrar com conta corporativa (LDAP/AD)'}
+            <button
+              type="button"
+              className="login-ldap-toggle"
+              onClick={() => setUseLdap((v) => !v)}
+            >
+              {useLdap
+                ? 'Usar palavra-passe normal'
+                : 'Entrar com conta corporativa (LDAP/AD)'}
             </button>
           )}
 
@@ -653,11 +770,17 @@ export function LoginView({
             © {new Date().getFullYear()} Innova — Propriedade da EVOS, LDA.
             Todos os direitos reservados.
             <div style={{ marginTop: 6 }}>
-              <a href="/termos" style={{ color: 'inherit', textDecoration: 'underline' }}>
+              <a
+                href="/termos"
+                style={{ color: 'inherit', textDecoration: 'underline' }}
+              >
                 Termos de utilização
               </a>
               {' · '}
-              <a href="/privacidade" style={{ color: 'inherit', textDecoration: 'underline' }}>
+              <a
+                href="/privacidade"
+                style={{ color: 'inherit', textDecoration: 'underline' }}
+              >
                 Política de privacidade
               </a>
             </div>
