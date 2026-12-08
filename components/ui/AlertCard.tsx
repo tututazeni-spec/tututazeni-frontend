@@ -14,6 +14,7 @@
 
 'use client';
 
+import { motion, useReducedMotion } from 'framer-motion';
 import { Bell, X } from 'lucide-react';
 import { cn } from '@/lib/cn';
 
@@ -62,6 +63,7 @@ export function AlertCard({
   onDismiss,
   className,
 }: AlertCardProps) {
+  const reduceMotion = useReducedMotion();
   const cta = cn(
     'inline-flex shrink-0 items-center gap-2 rounded-full bg-[#0F1F3D] font-body font-semibold text-white shadow-sm hover:brightness-110',
     compact ? 'px-3.5 py-1.5 text-xs' : 'px-5 py-2.5 text-sm',
@@ -102,11 +104,28 @@ export function AlertCard({
             bell,
           )}
         >
-          <Bell
-            size={compact ? 18 : 26}
-            strokeWidth={1.5}
-            style={{ color: BELL[variant], fill: BELL[variant] }}
-          />
+          <motion.span
+            className="flex"
+            style={{ transformOrigin: '50% 12%' }}
+            animate={
+              reduceMotion
+                ? undefined
+                : { rotate: [0, 18, -16, 12, -8, 4, 0, 0] }
+            }
+            transition={{
+              duration: 1.4,
+              ease: 'easeInOut',
+              times: [0, 0.12, 0.28, 0.44, 0.6, 0.76, 0.9, 1],
+              repeat: Infinity,
+              repeatDelay: 2.5,
+            }}
+          >
+            <Bell
+              size={compact ? 18 : 26}
+              strokeWidth={1.5}
+              style={{ color: BELL[variant], fill: BELL[variant] }}
+            />
+          </motion.span>
         </span>
       </div>
       <div className={cn('min-w-0 flex-1', compact ? 'py-2' : 'py-3')}>

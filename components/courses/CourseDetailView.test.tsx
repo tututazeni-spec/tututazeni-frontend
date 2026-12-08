@@ -138,6 +138,9 @@ describe('CourseDetailView — secções do doc renderizadas com dados reais', (
         course={baseCourse}
         isEnrolled
         progressPct={100}
+        activeLesson={
+          { id: 1, title: 'Lição 1', type: 'TEXT', completed: true } as never
+        }
         progress={{
           enrollment: {
             id: 1,
@@ -190,6 +193,9 @@ describe('CourseDetailView — secções do doc renderizadas com dados reais', (
           course={baseCourse}
           isEnrolled
           progressPct={100}
+          activeLesson={
+            { id: 1, title: 'Lição 1', type: 'TEXT', completed: true } as never
+          }
           progress={completed}
         />,
       );
@@ -211,6 +217,9 @@ describe('CourseDetailView — secções do doc renderizadas com dados reais', (
           course={baseCourse}
           isEnrolled
           progressPct={100}
+          activeLesson={
+            { id: 1, title: 'Lição 1', type: 'TEXT', completed: true } as never
+          }
           progress={completed}
         />,
       );

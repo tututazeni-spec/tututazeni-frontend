@@ -12,6 +12,7 @@
 
 'use client';
 
+import { motion, useReducedMotion } from 'framer-motion';
 import { SlantedCover } from '@/components/ui/SlantedCover';
 import { PALETTE } from '@/components/onboarding/TemplateCard';
 import {
@@ -148,6 +149,7 @@ export function CourseDetailView({
   feedbackLoading,
 }: CourseDetailViewProps) {
   const notify = useToast();
+  const reduceMotion = useReducedMotion();
   const [openingCertificate, setOpeningCertificate] = useState(false);
   // Texto/áudio/vídeo/PPTX: o leitor está oculto até clicar no cartão do material.
   const [readerOpen, setReaderOpen] = useState(false);
@@ -450,9 +452,12 @@ export function CourseDetailView({
                 }}
               >
                 <span className="relative flex h-[84px] w-[84px] items-center justify-center">
-                  <svg
+                  <motion.svg
                     aria-hidden
                     viewBox="0 0 84 84"
+                    initial={reduceMotion ? false : { opacity: 0, scale: 0.6 }}
+                    animate={{ opacity: 1, scale: [0.6, 1.15, 1] }}
+                    transition={{ duration: 0.7, delay: 0.35, ease: 'easeOut' }}
                     className="absolute inset-0 text-success/40"
                     fill="none"
                     stroke="currentColor"
@@ -460,10 +465,36 @@ export function CourseDetailView({
                     strokeLinecap="round"
                   >
                     <path d="M14 18l7 7M70 18l-7 7M4 42h9M71 42h9M14 66l7-7M70 66l-7-7" />
-                  </svg>
-                  <span className="flex h-[52px] w-[52px] items-center justify-center rounded-full bg-success text-white">
-                    <Check size={30} strokeWidth={2.5} />
-                  </span>
+                  </motion.svg>
+                  <motion.span
+                    className="flex h-[52px] w-[52px] items-center justify-center rounded-full bg-success text-white"
+                    initial={reduceMotion ? false : { scale: 0 }}
+                    animate={{ scale: [0, 1.2, 1] }}
+                    transition={{ duration: 0.55, ease: 'easeOut' }}
+                  >
+                    <svg
+                      width={30}
+                      height={30}
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth={2.5}
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      aria-hidden
+                    >
+                      <motion.path
+                        d="M20 6 9 17l-5-5"
+                        initial={reduceMotion ? false : { pathLength: 0 }}
+                        animate={{ pathLength: 1 }}
+                        transition={{
+                          duration: 0.45,
+                          delay: 0.3,
+                          ease: 'easeOut',
+                        }}
+                      />
+                    </svg>
+                  </motion.span>
                 </span>
                 <p className="font-display text-2xl font-bold text-success">
                   Concluído
@@ -471,6 +502,31 @@ export function CourseDetailView({
                 <p className="text-sm leading-snug text-success-ink/80">
                   Excelente! Você finalizou este curso.
                 </p>
+                <div className="mt-1 flex w-full max-w-[200px] flex-col items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={continueOrReviewLesson}
+                    className="inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-full bg-success px-5 py-2 text-sm font-semibold text-white shadow-[0_4px_12px_rgba(22,163,74,0.35)] transition-all hover:-translate-y-0.5 hover:brightness-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-success focus-visible:ring-offset-2 motion-reduce:hover:translate-y-0"
+                  >
+                    <RotateCw size={16} strokeWidth={2} />
+                    Rever curso
+                  </button>
+                  {progress?.enrollment.certificate && (
+                    <button
+                      type="button"
+                      disabled={openingCertificate}
+                      onClick={() =>
+                        void viewCertificate(
+                          progress.enrollment.certificate!.id,
+                        )
+                      }
+                      className="inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-full bg-[#0F1F3D] px-5 py-2 text-sm font-semibold text-white shadow-[0_4px_12px_rgba(15,31,61,0.35)] transition-all hover:-translate-y-0.5 hover:bg-[#1A2F57] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F1F3D] focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-70 motion-reduce:hover:translate-y-0"
+                    >
+                      <Award size={16} strokeWidth={2} />
+                      {openingCertificate ? 'A abrir…' : 'Ver certificado'}
+                    </button>
+                  )}
+                </div>
               </div>
             )}
 
@@ -632,91 +688,94 @@ export function CourseDetailView({
         </div>
       )}
 
-      {/* Estado pós-conclusão — docs/06-modulo-courses.md secção 16 */}
-      {isEnrolled && progress?.enrollment.status === 'COMPLETED' && (
-        <section
-          aria-label="Curso concluído"
-          className="relative mb-6 flex flex-wrap items-center gap-x-5 gap-y-4 overflow-hidden rounded-[20px] bg-gradient-to-r from-[#0B1A3A] via-[#0F2A5C] to-[#15803D] px-6 py-4 text-white shadow-[0_8px_24px_rgba(15,31,61,0.22)]"
-        >
-          {/* Riscas diagonais do lado verde */}
-          <span
-            aria-hidden
-            className="pointer-events-none absolute inset-y-0 right-0 w-1/2 opacity-30"
-            style={{
-              backgroundImage:
-                'repeating-linear-gradient(115deg, transparent 0 46px, rgba(255,255,255,0.14) 46px 92px)',
-            }}
-          />
-          <span className="relative flex h-16 w-16 shrink-0 items-center justify-center rounded-full bg-gradient-to-b from-[#22C55E] to-[#16A34A] shadow-[0_0_0_4px_rgba(255,255,255,0.15)]">
-            <Check size={36} strokeWidth={3} />
-          </span>
-          <div className="relative">
-            <p className="m-0 text-base font-medium leading-none text-white/90">
-              Curso
-            </p>
-            <p className="m-0 font-display text-[34px] font-extrabold leading-tight">
-              Concluído
-            </p>
-          </div>
-          <span
-            aria-hidden
-            className="relative hidden h-14 w-px bg-white/30 lg:block"
-          />
-          <div className="relative min-w-[200px] flex-1">
-            <p className="m-0 mb-2 text-sm text-white">
-              {progress.enrollment.completedAt
-                ? `Concluído em ${new Date(progress.enrollment.completedAt).toLocaleDateString('pt')} · `
-                : ''}
-              {progressPct}% do conteúdo
-            </p>
-            <div
-              role="progressbar"
-              aria-valuenow={progressPct}
-              aria-valuemin={0}
-              aria-valuemax={100}
-              aria-label="Conteúdo concluído"
-              className="h-2.5 w-full overflow-hidden rounded-full bg-white/25"
-            >
-              <div
-                className="h-full rounded-full bg-[#22C55E]"
-                style={{ width: `${progressPct}%` }}
-              />
+      {/* Estado pós-conclusão — docs/06-modulo-courses.md secção 16.
+          Só aparece depois de "Rever curso" (aula aberta), não ao abrir o curso. */}
+      {isEnrolled &&
+        progress?.enrollment.status === 'COMPLETED' &&
+        activeLesson && (
+          <section
+            aria-label="Curso concluído"
+            className="relative mb-6 flex flex-wrap items-center gap-x-5 gap-y-4 overflow-hidden rounded-[20px] bg-gradient-to-r from-[#0B1A3A] via-[#0F2A5C] to-[#15803D] px-6 py-4 text-white shadow-[0_8px_24px_rgba(15,31,61,0.22)]"
+          >
+            {/* Riscas diagonais do lado verde */}
+            <span
+              aria-hidden
+              className="pointer-events-none absolute inset-y-0 right-0 w-1/2 opacity-30"
+              style={{
+                backgroundImage:
+                  'repeating-linear-gradient(115deg, transparent 0 46px, rgba(255,255,255,0.14) 46px 92px)',
+              }}
+            />
+            <span className="relative flex h-16 w-16 shrink-0 items-center justify-center rounded-full bg-gradient-to-b from-[#22C55E] to-[#16A34A] shadow-[0_0_0_4px_rgba(255,255,255,0.15)]">
+              <Check size={36} strokeWidth={3} />
+            </span>
+            <div className="relative">
+              <p className="m-0 text-base font-medium leading-none text-white/90">
+                Curso
+              </p>
+              <p className="m-0 font-display text-[34px] font-extrabold leading-tight">
+                Concluído
+              </p>
             </div>
-          </div>
-          <div className="relative flex flex-wrap items-center gap-3">
-            <button
-              type="button"
-              onClick={continueOrReviewLesson}
-              className="inline-flex items-center gap-2 rounded-full border-2 border-white/90 px-5 py-2 text-sm font-semibold text-white transition-colors hover:bg-white/15"
-            >
-              <RotateCw size={16} strokeWidth={2} />
-              Rever curso
-            </button>
-            {progress.enrollment.certificate && (
+            <span
+              aria-hidden
+              className="relative hidden h-14 w-px bg-white/30 lg:block"
+            />
+            <div className="relative min-w-[200px] flex-1">
+              <p className="m-0 mb-2 text-sm text-white">
+                {progress.enrollment.completedAt
+                  ? `Concluído em ${new Date(progress.enrollment.completedAt).toLocaleDateString('pt')} · `
+                  : ''}
+                {progressPct}% do conteúdo
+              </p>
+              <div
+                role="progressbar"
+                aria-valuenow={progressPct}
+                aria-valuemin={0}
+                aria-valuemax={100}
+                aria-label="Conteúdo concluído"
+                className="h-2.5 w-full overflow-hidden rounded-full bg-white/25"
+              >
+                <div
+                  className="h-full rounded-full bg-[#22C55E]"
+                  style={{ width: `${progressPct}%` }}
+                />
+              </div>
+            </div>
+            <div className="relative flex flex-wrap items-center gap-3">
               <button
                 type="button"
-                disabled={openingCertificate}
-                onClick={() =>
-                  void viewCertificate(progress.enrollment.certificate!.id)
-                }
-                className="inline-flex items-center gap-2 rounded-full bg-[#0F1F3D] px-5 py-2 text-sm font-semibold text-white transition-colors hover:bg-[#1A2F57] disabled:opacity-70"
+                onClick={continueOrReviewLesson}
+                className="inline-flex items-center gap-2 rounded-full border-2 border-white/90 px-5 py-2 text-sm font-semibold text-white transition-colors hover:bg-white/15"
               >
-                <Award size={16} strokeWidth={2} />
-                {openingCertificate ? 'A abrir…' : 'Ver certificado'}
+                <RotateCw size={16} strokeWidth={2} />
+                Rever curso
               </button>
-            )}
-            {progress.enrollment.certificate?.fileUrl && (
-              <a
-                href={progress.enrollment.certificate.fileUrl}
-                download
-                className="inline-flex items-center gap-1.5 text-sm font-semibold text-white underline underline-offset-2 hover:text-white/80"
-              >
-                <Download size={14} strokeWidth={1.75} /> Descarregar
-              </a>
-            )}
-          </div>
-        </section>
-      )}
+              {progress.enrollment.certificate && (
+                <button
+                  type="button"
+                  disabled={openingCertificate}
+                  onClick={() =>
+                    void viewCertificate(progress.enrollment.certificate!.id)
+                  }
+                  className="inline-flex items-center gap-2 rounded-full bg-[#0F1F3D] px-5 py-2 text-sm font-semibold text-white transition-colors hover:bg-[#1A2F57] disabled:opacity-70"
+                >
+                  <Award size={16} strokeWidth={2} />
+                  {openingCertificate ? 'A abrir…' : 'Ver certificado'}
+                </button>
+              )}
+              {progress.enrollment.certificate?.fileUrl && (
+                <a
+                  href={progress.enrollment.certificate.fileUrl}
+                  download
+                  className="inline-flex items-center gap-1.5 text-sm font-semibold text-white underline underline-offset-2 hover:text-white/80"
+                >
+                  <Download size={14} strokeWidth={1.75} /> Descarregar
+                </a>
+              )}
+            </div>
+          </section>
+        )}
 
       {/* Corpo: coluna principal + coluna lateral */}
       <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_440px]">
