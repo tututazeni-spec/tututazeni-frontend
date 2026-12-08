@@ -5,6 +5,7 @@
 
 'use client';
 
+import { RingArc } from '@/components/ui/RingArc';
 import { Info } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import { useId } from 'react';
@@ -96,7 +97,7 @@ export function StatusHeroCard({
               stroke="rgba(255,255,255,0.12)"
               strokeWidth={stroke}
             />
-            <circle
+            <RingArc
               cx={size / 2}
               cy={size / 2}
               r={r}
@@ -104,7 +105,8 @@ export function StatusHeroCard({
               stroke={`url(#${gid})`}
               strokeWidth={stroke}
               strokeLinecap="round"
-              strokeDasharray={`${(pct / 100) * circ} ${circ}`}
+              dash={`${(pct / 100) * circ} ${circ}`}
+              circ={circ}
             />
           </svg>
           <span className="absolute inset-0 flex items-center justify-center font-display text-base font-bold">
@@ -144,7 +146,10 @@ export function StatusHeroCard({
       </div>
 
       <div className="mt-2 flex items-start gap-2 rounded-card bg-white/10 px-3 py-1.5 font-body text-xs">
-        <Info className="mt-0.5 h-4 w-4 shrink-0 text-on-brand-accent" aria-hidden />
+        <Info
+          className="mt-0.5 h-4 w-4 shrink-0 text-on-brand-accent"
+          aria-hidden
+        />
         <div className="min-w-0 break-words">{info}</div>
       </div>
     </div>

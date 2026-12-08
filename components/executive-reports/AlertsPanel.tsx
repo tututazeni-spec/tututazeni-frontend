@@ -6,6 +6,7 @@
 
 'use client';
 
+import { RingArc } from '@/components/ui/RingArc';
 import { useId, useState } from 'react';
 import Link from 'next/link';
 import {
@@ -122,7 +123,7 @@ function HeroRing({ percent, label }: { percent: number; label: string }) {
           stroke="rgba(255,255,255,0.12)"
           strokeWidth={stroke}
         />
-        <circle
+        <RingArc
           cx={size / 2}
           cy={size / 2}
           r={r}
@@ -130,7 +131,8 @@ function HeroRing({ percent, label }: { percent: number; label: string }) {
           stroke={`url(#${gid})`}
           strokeWidth={stroke}
           strokeLinecap="round"
-          strokeDasharray={`${(pct / 100) * circ} ${circ}`}
+          dash={`${(pct / 100) * circ} ${circ}`}
+          circ={circ}
         />
       </svg>
       <span className="absolute inset-0 flex items-center justify-center font-display text-xl font-bold">

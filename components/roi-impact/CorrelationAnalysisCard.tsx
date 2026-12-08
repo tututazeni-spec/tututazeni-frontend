@@ -5,6 +5,7 @@
 
 'use client';
 
+import { RingArc } from '@/components/ui/RingArc';
 import {
   Clock,
   Crown,
@@ -158,7 +159,7 @@ export function CorrelationAnalysisCard({
               strokeWidth={stroke}
             />
             {pct > 0 && (
-              <circle
+              <RingArc
                 cx={size / 2}
                 cy={size / 2}
                 r={r}
@@ -166,7 +167,8 @@ export function CorrelationAnalysisCard({
                 stroke={`url(#${gid})`}
                 strokeWidth={stroke}
                 strokeLinecap="round"
-                strokeDasharray={`${pct * circ} ${circ}`}
+                dash={`${pct * circ} ${circ}`}
+                circ={circ}
               />
             )}
           </svg>

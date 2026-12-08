@@ -38,7 +38,7 @@ export interface SpeedometerStatCardProps {
   bands: { to: number; color: string }[];
   display: string;
   caption?: string;
-  /** sem o quadrado do card: só título e velocímetro sobre o fundo da página */
+  /** sem o quadrado do card (omisso): só título e velocímetro sobre o fundo da página; `bare={false}` repõe o card */
   bare?: boolean;
   /** substitui a cor do título (por omissão ink-faint) */
   labelClassName?: string;
@@ -51,7 +51,7 @@ export function SpeedometerStatCard({
   bands,
   display,
   caption,
-  bare,
+  bare = true,
   labelClassName = 'text-ink-faint',
 }: SpeedometerStatCardProps) {
   const content = (

@@ -339,12 +339,15 @@ export function ReportsTab() {
               tone={SCORE_TONE(data.avgScore)}
             />
             <SpeedometerStatCard
+              bare
+              labelClassName="text-black"
               label="Taxa de Conclusão"
               value={data.completionRate}
               bands={RATE_BANDS}
               display={`${Math.round(data.completionRate)}%`}
             />
             <DonutStatCard
+              bare
               label="Objetivos Alcançados"
               value={data.objectivesAchieved.avgAchievement ?? 0}
             />

@@ -113,7 +113,7 @@ export function DashboardTab({ data, loading, refetch }: DashboardTabProps) {
         {/* Taxa de presença — % pontual, sem série histórica nos dados
             actuais (DashboardData não tem um array por período), por isso
             gauge em vez de linha de tendência. */}
-        <div className="bg-surface rounded-panel border border-border shadow-sm flex flex-col items-center justify-center px-5 py-6">
+        <div className="flex flex-col items-center justify-center px-5 py-6">
           <GaugeChart
             value={data.kpis.attendanceRate}
             label="Taxa de Presença"

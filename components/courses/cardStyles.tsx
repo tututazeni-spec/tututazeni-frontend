@@ -1,6 +1,8 @@
 // components/courses/cardStyles.tsx
 // Estilos partilhados das tabelas em cartões (GestaoView + AdminView).
 
+import { RingArc } from '@/components/ui/RingArc';
+
 export const PILL =
   'inline-block max-w-full truncate rounded-full px-2.5 py-0.5 text-micro font-semibold uppercase';
 
@@ -22,7 +24,7 @@ export function ProgressRing({ value }: { value: number }) {
           strokeWidth="5"
           className="stroke-border"
         />
-        <circle
+        <RingArc
           cx="28"
           cy="28"
           r={r}
@@ -30,8 +32,8 @@ export function ProgressRing({ value }: { value: number }) {
           strokeWidth="5"
           strokeLinecap="round"
           className={pct >= 75 ? 'stroke-orange-400' : 'stroke-blue-500'}
-          strokeDasharray={circ}
-          strokeDashoffset={circ * (1 - pct / 100)}
+          dash={`${circ * (pct / 100)} ${circ}`}
+          circ={circ}
         />
       </svg>
       <span className="absolute inset-0 flex items-center justify-center font-mono text-xs text-ink">

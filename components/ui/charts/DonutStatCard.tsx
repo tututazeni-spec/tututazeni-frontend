@@ -10,7 +10,7 @@ export interface DonutStatCardProps {
   label: string;
   value: number;
   sub?: string;
-  /** Sem moldura (borda/fundo do Card): só título e rosca. */
+  /** Sem moldura (omisso): só título e rosca; `bare={false}` repõe o Card. */
   bare?: boolean;
   /** Cor única do progresso (omisso: azul-escuro até 50%, azul-claro depois). */
   color?: string;
@@ -24,7 +24,7 @@ export function DonutStatCard({
   value,
   sub,
   color,
-  bare = false,
+  bare = true,
 }: DonutStatCardProps) {
   const pct = Math.min(100, Math.max(0, value));
   const parts = (

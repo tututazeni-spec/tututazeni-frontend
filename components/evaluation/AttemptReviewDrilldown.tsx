@@ -6,6 +6,7 @@
 
 'use client';
 
+import { RingArc } from '@/components/ui/RingArc';
 import { useState } from 'react';
 import { Check, ChevronDown, Hourglass, X } from 'lucide-react';
 import { useApiQuery } from '@/hooks/useApiQuery';
@@ -83,7 +84,7 @@ function GradeDonut({ grade, max }: { grade: number | null; max: number }) {
           stroke="#e6eefb"
           strokeWidth="11"
         />
-        <circle
+        <RingArc
           cx="50"
           cy="50"
           r={r}
@@ -91,7 +92,8 @@ function GradeDonut({ grade, max }: { grade: number | null; max: number }) {
           stroke={NAVY}
           strokeWidth="11"
           strokeLinecap="round"
-          strokeDasharray={`${c * pct} ${c}`}
+          dash={`${c * pct} ${c}`}
+          circ={c}
         />
       </svg>
       <div className="absolute inset-0 flex flex-col items-center justify-center leading-tight">

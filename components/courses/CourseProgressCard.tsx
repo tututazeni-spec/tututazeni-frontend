@@ -3,6 +3,7 @@
 // botão "Continuar aula" (visual novo dentro do curso.jpeg).
 
 import { BarFill } from '@/components/ui/BarFill';
+import { RingArc } from '@/components/ui/RingArc';
 import { ArrowRight } from 'lucide-react';
 
 interface CourseProgressCardProps {
@@ -41,7 +42,7 @@ export function CourseProgressCard({
             stroke="#E5EAF3"
             strokeWidth="10"
           />
-          <circle
+          <RingArc
             cx="60"
             cy="60"
             r={R}
@@ -49,8 +50,8 @@ export function CourseProgressCard({
             stroke="#16A34A"
             strokeWidth="10"
             strokeLinecap="round"
-            strokeDasharray={C}
-            strokeDashoffset={C * (1 - value / 100)}
+            dash={`${C * (value / 100)} ${C}`}
+            circ={C}
           />
         </svg>
         <span className="absolute inset-0 flex items-center justify-center font-display text-3xl font-extrabold text-[#0F1F3D]">
