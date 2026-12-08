@@ -446,7 +446,7 @@ export function CourseDetailView({
 
             {courseCompleted && (
               <div
-                className="absolute inset-y-0 right-0 hidden w-[30%] flex-col items-center justify-center gap-2 bg-gradient-to-br from-success-subtle to-surface px-6 pl-[9%] text-center sm:flex"
+                className="absolute inset-y-0 right-0 z-10 hidden w-[30%] flex-col items-center justify-center gap-2 bg-gradient-to-br from-success-subtle to-surface px-6 pl-[9%] text-center sm:flex"
                 style={{
                   clipPath: 'polygon(55% 0, 100% 0, 100% 100%, 0 100%)',
                 }}
