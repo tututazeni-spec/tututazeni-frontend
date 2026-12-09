@@ -47,6 +47,26 @@ export const FORMAT_CLS: Record<string, string> = {
   COURSE: 'bg-success-subtle text-success-ink',
   QUIZ: 'bg-danger-subtle text-danger-ink',
 };
+// Banner do cartão (zona da miniatura) e etiqueta do tipo: fundo sólido
+// distinto por tipo de conteúdo, sempre com letra/ícone brancos.
+export const FORMAT_BANNER_CLS: Record<string, string> = {
+  VIDEO: 'bg-blue-600 text-white',
+  ARTICLE: 'bg-slate-700 text-white',
+  PODCAST: 'bg-purple-600 text-white',
+  PDF: 'bg-red-700 text-white',
+  EBOOK: 'bg-indigo-600 text-white',
+  SCORM: 'bg-teal-600 text-white',
+  COURSE: 'bg-emerald-600 text-white',
+  MICROLEARNING: 'bg-fuchsia-600 text-white',
+  QUIZ: 'bg-rose-700 text-white',
+  WEBINAR: 'bg-violet-700 text-white',
+  HTML5: 'bg-cyan-700 text-white',
+  INFOGRAPHIC: 'bg-lime-700 text-white',
+  TEMPLATE: 'bg-amber-700 text-white',
+  PRESENTATION: 'bg-pink-700 text-white',
+};
+export const FORMAT_BANNER_FALLBACK = 'bg-slate-600 text-white';
+
 export const FORMAT_CLS_FALLBACK = 'bg-surface-sunken text-ink-muted';
 
 export const LEVEL_LABEL: Record<string, string> = {
