@@ -1,4 +1,4 @@
-// components/courses/InfoPanel.tsx
+// components/ui/InfoPanel.tsx
 // Cartão escuro do detalhe do curso (design info.jpeg): medalhão com o ícone
 // da secção à esquerda, divisória vertical, título com traço verde e o
 // conteúdo à direita. Cada secção traz o seu próprio ícone.

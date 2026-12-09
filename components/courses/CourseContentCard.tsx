@@ -6,7 +6,7 @@ import type { ComponentProps } from 'react';
 
 import type { ReactNode } from 'react';
 import { ChevronDown } from 'lucide-react';
-import { InfoPanel } from './InfoPanel';
+import { InfoPanel } from '@/components/ui/InfoPanel';
 
 interface CourseContentCardProps {
   title: string;

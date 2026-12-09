@@ -5,9 +5,17 @@
 // estado/prioridade e progresso dos PDIs. Só agregados por competência —
 // nunca texto ou nomes individuais.
 
+import {
+  AlertTriangle,
+  BarChart3,
+  ListChecks,
+  ThumbsUp,
+  type LucideIcon,
+} from 'lucide-react';
 import { BarFill } from '@/components/ui/BarFill';
-import { Card, CardBody } from '@/components/ui/Card';
 import { CountUp } from '@/components/ui/CountUp';
+import { InfoPanel } from '@/components/ui/InfoPanel';
+import { NavyBarList } from '@/components/ui/NavyBars';
 import {
   RECOMMENDATION_STATUS_LABELS,
   type CompetencyCount,
@@ -18,105 +26,48 @@ import { RECOMMENDATION_PRIORITY_LABELS } from './types';
 
 const HIDDEN = 'Oculto por privacidade: há poucas avaliações neste filtro.';
 
-const HEAD =
-  'px-4 py-3 border-b border-border bg-brand-dark text-xs font-medium text-white uppercase tracking-wide';
-
 const PRIORITY_BAR: Record<number, string> = {
-  5: 'bg-danger',
-  4: 'bg-warning',
-  3: 'bg-info',
-  2: 'bg-success',
-  1: 'bg-ink-faint',
+  5: 'bg-rose-400',
+  4: 'bg-amber-400',
+  3: 'bg-sky-400',
+  2: 'bg-emerald-400',
+  1: 'bg-white/60',
 };
-
-/** Cores das barras: cada linha usa uma diferente. */
-const BAR_PALETTE = [
-  'bg-info',
-  'bg-success',
-  'bg-warning',
-  'bg-danger',
-  'bg-primary',
-  'bg-brand-dark',
-];
-
-interface RankedRow {
-  key: string;
-  label: string;
-  count: number;
-  /** texto secundário junto ao número (ex.: média) */
-  note?: string;
-  /** sufixo colado ao número (ex.: ×) */
-  unit?: string;
-  barClass?: string;
-}
-
-/** Lista com barra proporcional ao maior valor: lê-se de relance. */
-function RankedBars({ rows }: { rows: RankedRow[] }) {
-  const max = Math.max(1, ...rows.map((r) => r.count));
-  return (
-    <ul className="space-y-3">
-      {rows.map((r, idx) => (
-        <li key={r.key}>
-          <div className="mb-1 flex items-baseline justify-between gap-3 text-xs">
-            <span className="min-w-0 truncate text-ink-muted">{r.label}</span>
-            <span className="shrink-0 text-ink-muted">
-              <CountUp value={String(r.count)} />
-              {r.unit}
-              {r.note && (
-                <span className="ml-1.5 text-ink-muted">{r.note}</span>
-              )}
-            </span>
-          </div>
-          <div className="h-1.5 rounded-full bg-surface-sunken">
-            <BarFill
-              percent={(r.count / max) * 100}
-              className={`h-full rounded-full ${r.barClass ?? BAR_PALETTE[idx % BAR_PALETTE.length]}`}
-            />
-          </div>
-        </li>
-      ))}
-    </ul>
-  );
-}
 
 function CompetencyList({
   title,
+  icon,
   rows,
   empty,
 }: {
   title: string;
+  icon: LucideIcon;
   rows: CompetencyCount[];
   empty: string;
 }) {
   return (
-    <Card className="overflow-hidden">
-      <div className={HEAD}>{title}</div>
-      <CardBody>
-        {rows.length === 0 ? (
-          <p className="text-xs text-ink-faint">{empty}</p>
-        ) : (
-          <RankedBars
-            rows={rows.map((r) => ({
-              key: r.competency,
-              label: r.competency,
-              count: r.count,
-              note:
-                r.avgScore !== null
-                  ? `(média ${r.avgScore.toFixed(1)}/5)`
-                  : undefined,
-              unit: '×',
-            }))}
-          />
-        )}
-      </CardBody>
-    </Card>
+    <InfoPanel title={title} icon={icon} compact>
+      <NavyBarList
+        empty={empty}
+        rows={rows.map((r) => ({
+          key: r.competency,
+          label: r.competency,
+          value: r.count,
+          sub:
+            r.avgScore !== null
+              ? `média ${r.avgScore.toFixed(1)}/5`
+              : undefined,
+          display: `${r.count}×`,
+        }))}
+      />
+    </InfoPanel>
   );
 }
 
 /** Mosaico azul-marinho: número à esquerda, rótulo à direita; todos com a mesma altura. */
 function StatTile({ label, value }: { label: string; value: number }) {
   return (
-    <div className="flex h-full min-h-[3.25rem] items-center gap-2.5 rounded-[12px] bg-brand-dark px-3 py-2 text-white shadow-[0_5px_12px_rgba(15,31,61,0.22)] transition-shadow duration-200 hover:z-10 hover:shadow-[0_14px_28px_rgba(15,31,61,0.35)]">
+    <div className="flex h-full min-h-[3.25rem] items-center gap-2.5 rounded-[12px] bg-white/10 px-3 py-2 text-white ring-1 ring-white/15">
       <p className="min-w-[1.5ch] shrink-0 text-right font-display text-xl font-bold leading-none">
         <CountUp value={String(value)} />
       </p>
@@ -139,9 +90,9 @@ function PriorityRow({
   barClass: string;
 }) {
   return (
-    <li className="grid grid-cols-[7.5rem_1fr_1.5rem] items-center gap-3 text-sm text-ink">
+    <li className="grid grid-cols-[7.5rem_1fr_1.5rem] items-center gap-3 text-sm text-white">
       <span>{label}</span>
-      <div className="h-1.5 rounded-full bg-surface-sunken">
+      <div className="h-2 rounded-full bg-white/15">
         {count > 0 && (
           <BarFill
             percent={(count / max) * 100}
@@ -172,6 +123,7 @@ export function PerformanceIndicatorsPanel({
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
         <CompetencyList
           title="Principais pontos fortes"
+          icon={ThumbsUp}
           rows={data.topStrengths}
           empty={
             data.restricted
@@ -181,6 +133,7 @@ export function PerformanceIndicatorsPanel({
         />
         <CompetencyList
           title="Áreas de melhoria mais recorrentes"
+          icon={AlertTriangle}
           rows={data.recurringImprovements}
           empty={
             data.restricted
@@ -189,30 +142,28 @@ export function PerformanceIndicatorsPanel({
           }
         />
 
-        <Card className="overflow-hidden">
-          <div className={HEAD}>Distribuição por classificação</div>
-          <CardBody>
-            {data.byRating.length === 0 ? (
-              <p className="text-xs text-ink-faint">
-                {data.restricted ? HIDDEN : 'Ainda sem classificações finais.'}
-              </p>
-            ) : (
-              <RankedBars
-                rows={data.byRating.map((r) => ({
-                  key: r.label,
-                  label: r.label,
-                  count: r.count,
-                }))}
-              />
-            )}
-          </CardBody>
-        </Card>
+        <InfoPanel
+          title="Distribuição por classificação"
+          icon={BarChart3}
+          compact
+        >
+          <NavyBarList
+            empty={
+              data.restricted ? HIDDEN : 'Ainda sem classificações finais.'
+            }
+            rows={data.byRating.map((r) => ({
+              key: r.label,
+              label: r.label,
+              value: r.count,
+              display: r.count,
+            }))}
+          />
+        </InfoPanel>
 
-        <Card className="overflow-hidden">
-          <div className={HEAD}>Recomendações</div>
-          <CardBody className="space-y-5">
+        <InfoPanel title="Recomendações" icon={ListChecks} compact>
+          <div className="space-y-5">
             <div>
-              <p className="mb-2.5 text-sm font-bold text-ink">Resumo</p>
+              <p className="mb-2.5 text-sm font-bold text-white">Resumo</p>
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
                 <StatTile label="No total" value={recs.total} />
                 <StatTile
@@ -224,7 +175,7 @@ export function PerformanceIndicatorsPanel({
             </div>
 
             <div>
-              <p className="mb-2.5 text-sm font-bold text-ink">Por estado</p>
+              <p className="mb-2.5 text-sm font-bold text-white">Por estado</p>
               <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
                 {(
                   Object.keys(
@@ -241,7 +192,7 @@ export function PerformanceIndicatorsPanel({
             </div>
 
             <div>
-              <p className="mb-2.5 text-sm font-bold text-ink">
+              <p className="mb-2.5 text-sm font-bold text-white">
                 Por prioridade
               </p>
               <ul className="space-y-2.5">
@@ -261,8 +212,8 @@ export function PerformanceIndicatorsPanel({
                 ))}
               </ul>
             </div>
-          </CardBody>
-        </Card>
+          </div>
+        </InfoPanel>
       </div>
       <p className="text-xs text-ink-muted">
         PDI: {data.pdi.plans} plano{data.pdi.plans === 1 ? '' : 's'} gerado

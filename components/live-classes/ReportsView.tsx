@@ -7,14 +7,19 @@
 
 'use client';
 
-import { BarFill } from '@/components/ui/BarFill';
+import { InfoPanel } from '@/components/ui/InfoPanel';
+import { NavyBarList } from '@/components/ui/NavyBars';
 import { PdfFromCsvButton } from '@/components/ui/PdfFromCsvButton';
 import { useState } from 'react';
 import {
   Ban,
+  Building2,
   CalendarDays,
   Clock,
   Download,
+  GraduationCap,
+  MapPin,
+  type LucideIcon,
   Star,
   TimerReset,
   UserCheck,
@@ -25,7 +30,6 @@ import {
 import { useApiQuery } from '@/hooks/useApiQuery';
 import { queryKeys } from '@/lib/queryKeys';
 import { STALE_TIME } from '@/lib/queryClient';
-import { Card } from '@/components/ui/Card';
 import {
   RATE_BANDS,
   SpeedometerStatCard,
@@ -45,47 +49,29 @@ const YEAR_ITEMS = [
   }),
 ];
 
-// Cabeçalho dos cartões de ranking: #0F1F3D a 60%.
-const REPORT_CARD_HEADER =
-  'bg-brand-dark px-4 py-3 font-body text-xs font-medium uppercase tracking-wide text-white';
-
 function RankedList({
+  title,
+  icon,
   rows,
   empty,
 }: {
+  title: string;
+  icon: LucideIcon;
   rows: { label: string; count: number }[];
   empty: string;
 }) {
-  if (rows.length === 0) {
-    return (
-      <p className="px-4 py-6 text-center font-body text-sm text-ink-faint">
-        {empty}
-      </p>
-    );
-  }
-  const max = Math.max(...rows.map((r) => r.count), 1);
   return (
-    <div className="space-y-2 p-4">
-      {rows.map((r) => (
-        <div key={r.label} className="flex items-center gap-3">
-          <span
-            className="w-32 shrink-0 truncate font-body text-xs text-ink-muted"
-            title={r.label}
-          >
-            {r.label}
-          </span>
-          <div className="h-2 flex-1 overflow-hidden rounded-full bg-surface-sunken">
-            <BarFill
-              className="h-full rounded-full bg-primary"
-              percent={Math.round((r.count / max) * 100)}
-            />
-          </div>
-          <span className="w-8 text-right font-mono text-xs text-ink-faint">
-            {r.count}
-          </span>
-        </div>
-      ))}
-    </div>
+    <InfoPanel title={title} icon={icon} compact>
+      <NavyBarList
+        empty={empty}
+        rows={rows.map((r, i) => ({
+          key: `${i}-${r.label}`,
+          label: r.label,
+          value: r.count,
+          display: r.count,
+        }))}
+      />
+    </InfoPanel>
   );
 }
 
@@ -228,52 +214,44 @@ export function ReportsView() {
           </div>
 
           <div className="grid gap-4 lg:grid-cols-3">
-            <Card className="overflow-hidden p-0">
-              <div className={REPORT_CARD_HEADER}>Desempenho por formador</div>
-              <RankedList
-                rows={data.byInstructor.map((i) => ({
-                  label: i.instructor,
-                  count: i.completed,
-                }))}
-                empty="Sem formadores"
-              />
-            </Card>
-            <Card className="overflow-hidden p-0">
-              <div className={REPORT_CARD_HEADER}>
-                Participação por departamento
-              </div>
-              <RankedList
-                rows={data.byDepartment.map((d) => ({
-                  label: d.department,
-                  count: d.count,
-                }))}
-                empty="Sem departamentos"
-              />
-            </Card>
-            <Card className="overflow-hidden p-0">
-              <div className={REPORT_CARD_HEADER}>Participação por unidade</div>
-              <RankedList
-                rows={data.byUnit.map((u) => ({
-                  label: u.unit,
-                  count: u.count,
-                }))}
-                empty="Sem unidades"
-              />
-            </Card>
+            <RankedList
+              title="Desempenho por formador"
+              icon={GraduationCap}
+              rows={data.byInstructor.map((i) => ({
+                label: i.instructor,
+                count: i.completed,
+              }))}
+              empty="Sem formadores"
+            />
+            <RankedList
+              title="Participação por departamento"
+              icon={Building2}
+              rows={data.byDepartment.map((d) => ({
+                label: d.department,
+                count: d.count,
+              }))}
+              empty="Sem departamentos"
+            />
+            <RankedList
+              title="Participação por unidade"
+              icon={MapPin}
+              rows={data.byUnit.map((u) => ({
+                label: u.unit,
+                count: u.count,
+              }))}
+              empty="Sem unidades"
+            />
           </div>
 
-          <Card className="overflow-hidden p-0">
-            <div className={REPORT_CARD_HEADER}>
-              Horas de formação por colaborador (top 20)
-            </div>
-            <RankedList
-              rows={data.hoursByCollaborator.map((h) => ({
-                label: h.collaborator,
-                count: h.hours,
-              }))}
-              empty="Sem horas registadas"
-            />
-          </Card>
+          <RankedList
+            title="Horas de formação por colaborador (top 20)"
+            icon={Clock}
+            rows={data.hoursByCollaborator.map((h) => ({
+              label: h.collaborator,
+              count: h.hours,
+            }))}
+            empty="Sem horas registadas"
+          />
         </>
       )}
     </div>

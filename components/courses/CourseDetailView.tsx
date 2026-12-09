@@ -78,7 +78,7 @@ import {
   lessonFormats,
 } from './LessonMaterials';
 import { CourseProgressCard } from './CourseProgressCard';
-import { InfoPanel, InfoRow } from './InfoPanel';
+import { InfoPanel, InfoRow } from '@/components/ui/InfoPanel';
 import type { CourseDetailData, CourseProgress, Lesson } from './types';
 
 export interface CourseDetailViewProps {
