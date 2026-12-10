@@ -13,6 +13,8 @@ interface MaterialCardProps {
   children: ReactNode;
   /** Ecrã inteiro do leitor: o cartão centra-se e ocupa a altura toda. */
   maximized?: boolean;
+  /** Fundo do quadrado do ícone (por omissão azul marinho). */
+  iconClassName?: string;
 }
 
 export function MaterialCard({
@@ -21,6 +23,7 @@ export function MaterialCard({
   description,
   children,
   maximized = false,
+  iconClassName = 'bg-[#0F1F3D]',
 }: MaterialCardProps) {
   return (
     <div
@@ -31,7 +34,9 @@ export function MaterialCard({
       }
     >
       <div className="flex flex-wrap items-center gap-4">
-        <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-card bg-[#0F1F3D] text-white">
+        <span
+          className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-card text-white ${iconClassName}`}
+        >
           <Icon size={22} strokeWidth={1.75} />
         </span>
         <div className="min-w-0 flex-1">
