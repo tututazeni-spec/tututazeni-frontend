@@ -14,6 +14,12 @@
 
 import { useState } from 'react';
 import { CheckCircle2, FileText, Plus } from 'lucide-react';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from '@/components/ui/DropdownMenu';
 import { useHasRole } from '@/hooks/useCurrentRole';
 import { useQueryClient } from '@tanstack/react-query';
 import { useConfirm } from '@/providers/ConfirmProvider';
@@ -37,34 +43,10 @@ import {
 } from '@/components/documents/hooks';
 import { openFile } from '@/components/courses-learn/fileSrc';
 import { UploadModal } from '@/components/documents/UploadModal';
-import {
-  CORPORATE_DOC_CATEGORIES,
-  type Document,
-  type DocFilters,
-} from '@/components/documents/types';
+import { type Document, type DocFilters } from '@/components/documents/types';
+import { CorporateDocsHero, type QuickFilter } from './CorporateDocsHero';
 import { ADMIN_RH_GESTOR_ROLES } from '@/lib/roles';
 import { formatDateNumeric } from '@/lib/format';
-
-type QuickFilter =
-  | 'all'
-  | 'unread'
-  | 'mandatory'
-  | 'recent'
-  | 'favorites'
-  | 'active'
-  | 'expired'
-  | 'archived';
-
-const QUICK_FILTERS: { id: QuickFilter; label: string }[] = [
-  { id: 'all', label: 'Todos' },
-  { id: 'unread', label: 'Não lidos' },
-  { id: 'mandatory', label: 'Obrigatórios' },
-  { id: 'recent', label: 'Recentes' },
-  { id: 'favorites', label: 'Favoritos' },
-  { id: 'active', label: 'Em vigor' },
-  { id: 'expired', label: 'Expirados' },
-  { id: 'archived', label: 'Arquivo' },
-];
 
 const AUTHOR_ROLES: readonly string[] = ADMIN_RH_GESTOR_ROLES;
 
@@ -167,65 +149,16 @@ export function CorporateDocsTab() {
 
   return (
     <div className="space-y-5">
-      <div className="flex items-center justify-between">
-        <div>
-          <h2 className="font-display text-lg font-bold text-ink">
-            Documentos Corporativos
-          </h2>
-          <p className="text-sm text-ink-muted">
-            Normas, políticas, circulares, ordens de serviço, leis &
-            regulamentos, procedimentos, formulários e modelos.
-          </p>
-        </div>
-        {canAuthor && (
-          <Button size="sm" onClick={() => setShowUpload(true)}>
-            <Plus size={14} strokeWidth={1.75} /> Novo Documento
-          </Button>
-        )}
-      </div>
-
-      {/* Filtros rápidos */}
-      <div className="flex flex-wrap gap-2">
-        {QUICK_FILTERS.map((f) => (
-          <button
-            key={f.id}
-            onClick={() => setQuickFilter(f.id)}
-            className={`px-3 py-1.5 text-xs rounded-pill border transition-colors ${
-              quickFilter === f.id
-                ? 'bg-primary text-canvas border-primary'
-                : 'bg-surface text-ink-muted border-border hover:bg-surface-sunken'
-            }`}
-          >
-            {f.label}
-            {f.id === 'unread' && pending.length > 0 && (
-              <span className="ml-1.5 rounded-pill bg-danger px-1.5 text-micro text-white">
-                {pending.length}
-              </span>
-            )}
-          </button>
-        ))}
-      </div>
-
-      {/* Categorias */}
-      {usingList && (
-        <div className="flex flex-wrap gap-1.5">
-          <button
-            onClick={() => setCategory('')}
-            className={`px-2.5 py-1 text-xs rounded-control ${!category ? 'bg-primary-subtle text-primary font-semibold' : 'text-ink-muted hover:bg-surface-sunken'}`}
-          >
-            Todas as categorias
-          </button>
-          {CORPORATE_DOC_CATEGORIES.map((c) => (
-            <button
-              key={c}
-              onClick={() => setCategory(category === c ? '' : c)}
-              className={`px-2.5 py-1 text-xs rounded-control ${category === c ? 'bg-primary-subtle text-primary font-semibold' : 'text-ink-muted hover:bg-surface-sunken'}`}
-            >
-              {CATEGORY_CONFIG[c].label}
-            </button>
-          ))}
-        </div>
-      )}
+      <CorporateDocsHero
+        canAuthor={canAuthor}
+        quickFilter={quickFilter}
+        onQuickFilter={setQuickFilter}
+        pendingCount={pending.length}
+        showCategories={usingList}
+        category={category}
+        onCategory={setCategory}
+        onNew={() => setShowUpload(true)}
+      />
 
       {/* Conteúdo */}
       {quickFilter === 'unread' ? (
