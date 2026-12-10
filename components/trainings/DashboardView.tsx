@@ -21,6 +21,7 @@ import {
   PlayCircle,
   ShieldAlert,
   Smile,
+  TrendingUp,
   UserCheck,
   Users,
   UsersRound,
@@ -37,6 +38,7 @@ import {
   SpeedometerStatCard,
 } from '@/components/ui/charts/SpeedometerStatCard';
 import { DonutStatCard } from '@/components/ui/charts/DonutStatCard';
+import { InfoPanel } from '@/components/ui/InfoPanel';
 import { KpiCard } from '@/components/ui/KpiCard';
 import { NavyStatCard } from '@/components/ui/NavyStatCard';
 import { WalletStat } from '@/components/roi-impact/WalletStat';
@@ -266,34 +268,23 @@ export function DashboardView() {
 
       {/* Top */}
       {data.topTrainings.length > 0 && (
-        <Card className="overflow-hidden p-0">
-          <div className="bg-brand-dark px-4 py-3 font-body text-xs font-medium uppercase tracking-wide text-white">
-            Mais populares
-          </div>
-          {data.topTrainings.map((t, idx) => (
+        <InfoPanel title="Mais populares" icon={TrendingUp} compact>
+          {data.topTrainings.map((t) => (
             <button
               type="button"
               key={t.id}
               onClick={() => setEnrolleesOf({ id: t.id, title: t.title })}
-              className="flex w-full items-center gap-4 border-b border-border cursor-pointer px-4 py-3 text-left last:border-0"
+              className="flex w-full cursor-pointer items-start gap-3 border-b border-white/15 py-2.5 text-left text-sm text-white/85 transition-colors last:border-0 hover:text-white"
             >
-              <span className="w-6 text-center font-mono text-lg font-bold text-ink-faint">
-                {idx + 1}
-              </span>
-              <div className="flex-1">
-                <div className="font-body text-sm font-medium text-ink">
-                  {t.title}
-                </div>
-                <div className="flex items-center gap-2 font-body text-xs text-ink-faint">
-                  <span className={`${TYPE_CFG[t.type].cls} rounded px-1.5`}>
-                    {TYPE_CFG[t.type].icon}
-                  </span>
-                  <span>{t._count.participants} inscritos</span>
-                </div>
+              <div className="min-w-0 break-words">
+                <span className="font-bold text-white">{t.title}</span>{' '}
+                <span>
+                  {TYPE_CFG[t.type].icon} · {t._count.participants} inscritos
+                </span>
               </div>
             </button>
           ))}
-        </Card>
+        </InfoPanel>
       )}
 
       {enrolleesOf && (
