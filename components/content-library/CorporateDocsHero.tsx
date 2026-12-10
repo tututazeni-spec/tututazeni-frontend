@@ -148,7 +148,7 @@ export function CorporateDocsHero({
               <p className="font-body text-[max(11px,0.9cqw)] font-bold uppercase tracking-wider text-brand-muted">
                 Categorias
               </p>
-              <div className="flex flex-wrap gap-x-[0.6cqw] gap-y-[0.55cqw]">
+              <div className="grid grid-cols-[repeat(auto-fill,minmax(max(170px,17cqw),1fr))] gap-x-[0.6cqw] gap-y-[0.55cqw]">
                 {[
                   { id: '', label: 'Todas as categorias' },
                   ...CORPORATE_DOC_CATEGORIES.map((c) => ({
@@ -159,7 +159,7 @@ export function CorporateDocsHero({
                   <button
                     key={c.id || 'all'}
                     onClick={() => onCategory(c.id === category ? '' : c.id)}
-                    className={`rounded-full border px-[1cqw] py-[0.35cqw] font-body text-[max(11px,0.96cqw)] transition-colors ${
+                    className={`w-full rounded-full border px-[1cqw] py-[0.35cqw] text-center font-body text-[max(11px,0.96cqw)] transition-colors ${
                       category === c.id
                         ? 'border-[#0F1F3D] bg-[#0F1F3D] font-semibold text-white'
                         : 'border-brand-line bg-white font-medium text-[#0F1F3D] hover:bg-[#EAF0FA]'

@@ -13,7 +13,7 @@
 'use client';
 
 import { useState } from 'react';
-import { CheckCircle2, FileText, Plus } from 'lucide-react';
+import { CheckCircle2, Plus } from 'lucide-react';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -33,7 +33,7 @@ import { EmptyState } from '@/components/ui/EmptyState';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { CATEGORY_CONFIG } from '@/components/documents/constants';
 import { DetailDrawer } from '@/components/documents/DetailDrawer';
-import { DocCard } from '@/components/documents/DocCard';
+import { CorporateDocCard } from './CorporateDocCard';
 import {
   useConfirmRead,
   useDocuments,
@@ -215,14 +215,13 @@ export function CorporateDocsTab() {
         />
       ) : docsToShow.length === 0 ? (
         <EmptyState
-          icon={FileText}
           title="Nenhum documento encontrado"
           description="Não há documentos para o filtro seleccionado."
         />
       ) : (
         <div className="grid grid-cols-2 gap-4 md:grid-cols-3 xl:grid-cols-4">
           {docsToShow.map((d) => (
-            <DocCard
+            <CorporateDocCard
               key={d.id}
               doc={d}
               onView={setSelectedDoc}
