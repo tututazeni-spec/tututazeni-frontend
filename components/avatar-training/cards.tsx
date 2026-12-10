@@ -1,7 +1,7 @@
 // components/avatar-training/cards.tsx
 // Cartões do módulo Avatar Training, reutilizando os desenhos do módulo Cursos:
-//  - PhotoCard (public/images/card para cursos criados.jpeg) → formações com
-//    avatar e sessões da Sala de Formação Virtual;
+//  - CourseStyleCard (desenho do cartão de curso) → formações com avatar,
+//    Sala de Formação Virtual e Simulações;
 //  - NavyCard (public/images/inscrições.jpeg) → sessões disponíveis nas abas
 //    Simulações, Base de Conhecimento, Avaliações, Competências e Progresso.
 
@@ -21,13 +21,14 @@ import {
   TrendingUp,
   type LucideIcon,
   Star,
+  Users,
 } from 'lucide-react';
 import { Avatar } from '@/components/ui/Avatar';
-import { Badge } from '@/components/ui/Badge';
+import { Card } from '@/components/ui/Card';
+import { CourseStyleCard } from './CourseStyleCard';
 import { QueryError } from '@/components/ui/QueryError';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { formatDate } from '@/lib/format';
-import { PhotoCard } from '@/components/courses/PhotoCard';
 import { NAVY_ACCENT } from '@/components/courses/TurmasView';
 import {
   NavyBadge,
@@ -53,13 +54,6 @@ import type {
   SessionListItem,
 } from './types';
 
-const PROGRAM_TONE: Record<ProgramStatus, NavyTone> = {
-  DRAFT: 'neutral',
-  IN_REVIEW: 'warning',
-  PUBLISHED: 'success',
-  ARCHIVED: 'neutral',
-};
-
 export const ASSIGNMENT_TONE: Record<AssignmentStatus, NavyTone> = {
   ASSIGNED: 'info',
   IN_PROGRESS: 'info',
@@ -69,13 +63,6 @@ export const ASSIGNMENT_TONE: Record<AssignmentStatus, NavyTone> = {
 };
 
 /** Foto dos cartões de progresso dos formandos (também usada nas sessões das abas de autoria). */
-/** Paleta azul marinho da marca (#0F1F3D) para o PhotoCard. */
-export const NAVY_PALETTE: [string, string, string, string] = [
-  '#1E3A5F',
-  '#14284A',
-  '#0F1F3D',
-  '#0F1F3D',
-];
 
 export const PROGRESS_PHOTO = '/images/progresso dos formandos.jpeg';
 
@@ -101,54 +88,110 @@ export interface ProgramCardProps {
   onSelect: () => void;
 }
 
+const PROGRAM_DOT: Record<ProgramStatus, string> = {
+  DRAFT: '#9CA3AF',
+  IN_REVIEW: '#FBBF24',
+  PUBLISHED: '#34D399',
+  ARCHIVED: '#9CA3AF',
+};
+
+/** Formação com avatar no desenho do cartão de curso (CourseListCard). */
 export function ProgramCard({
   program: p,
   footer,
   onSelect,
 }: ProgramCardProps) {
-  const sessions = p._count?.sessions;
   return (
-    <PhotoCard
-      seed={p.id}
-      kicker={p.category ?? 'Formação com avatar'}
-      kickerIcon={GraduationCap}
+    <CourseStyleCard
+      statusLabel={PROGRAM_STATUS[p.status].label}
+      statusColor={PROGRAM_DOT[p.status]}
       title={p.title}
-      subtitle={p.description ?? p.code}
-      image={p.avatar?.imageUrl}
+      description={p.description ?? p.code}
+      imageUrl={p.avatar?.imageUrl}
+      imageAlt={p.avatar?.name ?? p.title}
       fallback={<Bot size={64} strokeWidth={1.25} />}
-      badges={
+      meta={
         <>
-          <NavyBadge tone={PROGRAM_TONE[p.status]}>
-            {PROGRAM_STATUS[p.status].label}
-          </NavyBadge>
-          <NavyBadge tone="info">
-            {EXPERIENCE_LABEL[p.experienceType]}
-          </NavyBadge>
-          <NavyBadge tone="warning">
+          <span className="inline-flex min-w-0 items-center gap-2">
+            <Bot size={15} strokeWidth={1.75} className="shrink-0" />
+            <span className="break-words">
+              {p.avatar?.name ?? 'Sem avatar'}
+            </span>
+          </span>
+          <span className="rounded-full bg-white/10 px-2.5 py-0.5 text-xs font-semibold">
             {DIFFICULTY_LABEL[p.difficulty] ?? p.difficulty}
-          </NavyBadge>
+          </span>
         </>
       }
-      metrics={[
+      stats={[
         {
           icon: Clock,
-          text: p.durationMinutes ? `${p.durationMinutes} min` : 'Sem duração',
+          label: 'Duração',
+          value: p.durationMinutes ? `${p.durationMinutes} min` : '—',
         },
         {
           icon: Layers,
-          text: `${sessions ?? 0} ${sessions === 1 ? 'sessão' : 'sessões'}`,
+          label: 'Sessões',
+          value: String(p._count?.sessions ?? 0),
         },
         {
           icon: Globe,
-          text: `${(p.language ?? 'pt').toUpperCase()} · v${p.version}`,
+          label: 'Idioma',
+          value: `${(p.language ?? 'pt').toUpperCase()} · v${p.version}`,
         },
       ]}
-      rows={[
-        { icon: Bot, text: p.avatar?.name ?? 'Sem avatar' },
-        { icon: GraduationCap, text: p.course?.title ?? 'Sem curso associado' },
+      lines={[
+        p.course?.title ?? 'Sem curso associado',
+        EXPERIENCE_LABEL[p.experienceType],
       ]}
       footer={footer}
       onSelect={onSelect}
+    />
+  );
+}
+
+const ASSIGNMENT_DOT: Record<AssignmentStatus, string> = {
+  ASSIGNED: '#60A5FA',
+  IN_PROGRESS: '#34D399',
+  COMPLETED: '#60A5FA',
+  OVERDUE: '#F04438',
+  CANCELLED: '#9CA3AF',
+};
+
+/** Sessão atribuída (Sala de Formação Virtual e Simulações) no desenho do cartão de curso. */
+export function AssignmentCard({
+  assignment: a,
+  footer,
+  imageUrl,
+}: {
+  assignment: MyAssignment;
+  footer?: ReactNode;
+  imageUrl?: string;
+}) {
+  const f = assignmentFacts(a);
+  return (
+    <CourseStyleCard
+      statusLabel={ASSIGNMENT_STATUS[a.status].label}
+      statusColor={ASSIGNMENT_DOT[a.status]}
+      title={a.session.title}
+      description={a.session.program.title}
+      imageUrl={imageUrl}
+      fallback={<Bot size={64} strokeWidth={1.25} />}
+      meta={
+        a.mandatory ? (
+          <span className="rounded-full bg-[#DC2626] px-2.5 py-0.5 text-xs font-semibold">
+            Obrigatória
+          </span>
+        ) : undefined
+      }
+      progress={{ value: f.progress, label: 'Progresso' }}
+      stats={[
+        { icon: Clock, label: 'Duração', value: f.duration },
+        { icon: CalendarDays, label: 'Prazo', value: f.due },
+        { icon: Star, label: 'Melhor nota', value: f.score },
+      ]}
+      lines={[EXPERIENCE_LABEL[a.session.experienceType]]}
+      footer={footer}
     />
   );
 }
@@ -167,84 +210,6 @@ function assignmentFacts(a: MyAssignment) {
     due: a.dueDate ? formatDate(a.dueDate) : 'Sem prazo',
     score: last?.score != null ? String(last.score) : '—',
   };
-}
-
-export function AssignmentPhotoCard({
-  assignment: a,
-  footer,
-}: {
-  assignment: MyAssignment;
-  footer?: ReactNode;
-}) {
-  const f = assignmentFacts(a);
-  return (
-    <PhotoCard
-      seed={a.sessionId}
-      palette={NAVY_PALETTE}
-      kicker={a.session.program.title}
-      kickerIcon={Bot}
-      title={a.session.title}
-      subtitle={EXPERIENCE_LABEL[a.session.experienceType]}
-      fallback={<Bot size={64} strokeWidth={1.25} />}
-      badges={
-        <>
-          <NavyBadge tone={ASSIGNMENT_TONE[a.status]}>
-            {ASSIGNMENT_STATUS[a.status].label}
-          </NavyBadge>
-          {a.mandatory && <NavyBadge tone="danger">Obrigatória</NavyBadge>}
-        </>
-      }
-      metrics={[
-        { icon: Clock, text: f.duration },
-        { icon: CalendarDays, text: `Prazo: ${f.due}` },
-        { icon: Star, text: `Melhor nota: ${f.score}` },
-      ]}
-      progress={{ value: f.progress, label: 'Progresso' }}
-      footer={footer}
-    />
-  );
-}
-
-export function AssignmentNavyCard({
-  assignment: a,
-  footer,
-}: {
-  assignment: MyAssignment;
-  footer?: ReactNode;
-}) {
-  const f = assignmentFacts(a);
-  return (
-    <NavyCard
-      variant="photo"
-      image={PROGRESS_PHOTO}
-      imagePosition="right center"
-      accent={NAVY_ACCENT}
-      seed={a.sessionId}
-      kicker={a.session.program.title}
-      kickerIcon={Bot}
-      title={a.session.title}
-      subtitle={EXPERIENCE_LABEL[a.session.experienceType]}
-      badge={
-        <>
-          <NavyBadge large tone={ASSIGNMENT_TONE[a.status]}>
-            {ASSIGNMENT_STATUS[a.status].label}
-          </NavyBadge>
-          {a.mandatory && (
-            <NavyBadge large tone="danger">
-              Obrigatória
-            </NavyBadge>
-          )}
-        </>
-      }
-      infos={[
-        { icon: Clock, value: f.duration, label: 'Duração' },
-        { icon: CalendarDays, value: f.due, label: 'Prazo' },
-        { icon: Star, value: f.score, label: 'Melhor nota' },
-      ]}
-      progress={{ value: f.progress, label: 'Progresso' }}
-      footer={footer}
-    />
-  );
 }
 
 // ─── Sessões disponíveis (design "inscrições") ──────────────────────────────
@@ -301,13 +266,57 @@ export function SessionNavyCard({
   );
 }
 
+/** Sessão disponível no desenho do cartão de curso; o clique escolhe a sessão. */
+function SessionCourseCard({
+  session: s,
+  selected,
+  onSelect,
+  imageUrl,
+  imagePosition,
+}: SessionNavyCardProps & { imageUrl?: string; imagePosition?: string }) {
+  return (
+    <div
+      aria-pressed={selected}
+      className={`h-full rounded-[22px] ${selected ? 'ring-4 ring-accent ring-offset-2' : ''}`}
+    >
+      <CourseStyleCard
+        statusLabel={PROGRAM_STATUS[s.status].label}
+        imageUrl={imageUrl}
+        imagePosition={imagePosition}
+        statusColor={PROGRAM_DOT[s.status]}
+        title={s.title}
+        description={s.program.title}
+        fallback={<Bot size={64} strokeWidth={1.25} />}
+        stats={[
+          {
+            icon: Layers,
+            label: 'Experiência',
+            value: EXPERIENCE_LABEL[s.experienceType],
+          },
+          { icon: GraduationCap, label: 'Versão', value: `v${s.version}` },
+        ]}
+        onSelect={onSelect}
+      />
+    </div>
+  );
+}
+
 /** Sessões disponíveis em cartões; substitui o seletor nas abas de autoria. */
 export function SessionCardPicker({
   value,
   onChange,
+  courseStyle = false,
+  imageUrl,
+  imagePosition,
 }: {
   value: number | null;
   onChange: (id: number) => void;
+  /** Desenho do cartão de curso (como as formações com avatar). */
+  courseStyle?: boolean;
+  /** Imagem à direita dos cartões (só com courseStyle). */
+  imageUrl?: string;
+  /** Alinhamento da imagem nos cartões (ex.: `object-right`). */
+  imagePosition?: string;
 }) {
   const { data, error, refetch } = useSessionList();
   if (error) return <QueryError error={error} onRetry={() => refetch()} />;
@@ -323,18 +332,32 @@ export function SessionCardPicker({
     );
   return (
     <section className="space-y-2" aria-label="Sessões disponíveis">
-      <h2 className="font-display text-sm font-semibold text-ink">
-        Sessões disponíveis <Badge dot={false}>{data.length}</Badge>
-      </h2>
-      <div className="grid grid-cols-1 gap-5 xl:grid-cols-2">
-        {data.map((s) => (
-          <SessionNavyCard
-            key={s.id}
-            session={s}
-            selected={s.id === value}
-            onSelect={() => onChange(s.id)}
-          />
-        ))}
+      <div
+        className={
+          courseStyle
+            ? 'grid auto-rows-fr grid-cols-1 gap-4 lg:grid-cols-2'
+            : 'grid grid-cols-1 gap-5 xl:grid-cols-2'
+        }
+      >
+        {data.map((s) =>
+          courseStyle ? (
+            <SessionCourseCard
+              key={s.id}
+              imageUrl={imageUrl}
+              imagePosition={imagePosition}
+              session={s}
+              selected={s.id === value}
+              onSelect={() => onChange(s.id)}
+            />
+          ) : (
+            <SessionNavyCard
+              key={s.id}
+              session={s}
+              selected={s.id === value}
+              onSelect={() => onChange(s.id)}
+            />
+          ),
+        )}
       </div>
     </section>
   );
@@ -350,95 +373,124 @@ export function KnowledgeSourceCard({
   actions?: ReactNode;
 }) {
   return (
-    <div className="flex flex-wrap items-center gap-3 rounded-2xl border border-[#0F1F3D] bg-[#F3F7FE] px-3 py-1.5">
-      <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#0F1F3D] text-white">
-        <BookOpen size={18} strokeWidth={1.75} />
+    <div className="relative flex flex-wrap items-center gap-3 overflow-hidden rounded-2xl bg-gradient-to-br from-[#0B1A3A] via-[#0F1F3D] to-[#14306B] px-3 py-1.5 text-white shadow-[0_8px_24px_rgba(15,31,61,0.25)]">
+      <div
+        aria-hidden
+        className="relative flex h-9 w-9 shrink-0 items-center justify-center rounded-full border-[3px] border-[#2563EB] bg-gradient-to-b from-[#1D4ED8] to-[#0F1F3D] text-white shadow-[0_0_14px_rgba(37,99,235,0.55)]"
+      >
+        <BookOpen size={16} strokeWidth={2} />
       </div>
-      <div className="hidden h-8 w-px bg-[#0F1F3D]/40 sm:block" />
-      <div className="min-w-0 flex-1">
-        <p className="truncate text-sm font-semibold text-[#0F1F3D]">
+      <div className="relative hidden h-8 w-px bg-white/15 sm:block" />
+      <div className="relative min-w-0 flex-1">
+        <p className="truncate text-sm font-bold text-white">
           {k.title ?? `${SOURCE_LABEL[k.sourceType]} ${k.sourceId}`}
         </p>
         <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-[#0F1F3D] px-2.5 py-0.5 text-xs font-semibold text-white">
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-2.5 py-0.5 text-xs font-semibold text-white">
             <span className="h-1.5 w-1.5 rounded-full bg-white" />
             {SOURCE_LABEL[k.sourceType]}
           </span>
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-[#E3E9F5] px-2.5 py-0.5 text-xs font-semibold text-[#0F1F3D]">
-            <span className="h-1.5 w-1.5 rounded-full bg-[#7A869E]" />
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-2.5 py-0.5 text-xs font-semibold text-white">
+            <span className="h-1.5 w-1.5 rounded-full bg-white" />
             {KNOWLEDGE_STATUS_LABEL[k.status] ?? k.status}
           </span>
-          <span className="inline-flex items-center gap-1 text-xs text-[#0F1F3D]">
+          <span className="inline-flex items-center gap-1 text-xs text-white/85">
             <Hash size={13} strokeWidth={1.75} />
-            <b>{k.sourceId}</b>
-            <span className="text-[#4B5873]">Referência</span>
+            <b className="text-white">{k.sourceId}</b>
+            <span>Referência</span>
           </span>
         </div>
       </div>
       {actions && (
         <>
-          <div className="hidden h-8 w-px bg-[#0F1F3D]/40 sm:block" />
-          <div className="flex shrink-0 items-center gap-2">{actions}</div>
+          <div className="relative hidden h-8 w-px bg-white/15 sm:block" />
+          <div className="relative flex shrink-0 items-center gap-2">
+            {actions}
+          </div>
         </>
       )}
     </div>
   );
 }
 
-// ─── Progresso dos formandos (mesmo desenho das fontes de conhecimento) ─────
+// ─── Progresso dos formandos (um só card branco, colunas alinhadas) ─────────
 
-export function ProgressRowCard({ row: r }: { row: ProgressRow }) {
-  const metrics: { icon: LucideIcon; value: string; label: string }[] = [
-    {
-      icon: CalendarDays,
-      value: r.dueDate ? formatDate(r.dueDate) : '—',
-      label: 'Prazo',
-    },
-    { icon: Repeat, value: String(r.attemptsCount), label: 'Tentativas' },
-    { icon: Star, value: String(r.bestScore ?? '—'), label: 'Melhor nota' },
-    {
-      icon: TrendingUp,
-      value:
-        r.evolution === null
-          ? '—'
-          : `${r.evolution > 0 ? '+' : ''}${r.evolution}`,
-      label: 'Evolução',
-    },
-  ];
+// Colunas fixas: formando · sessão · estado · prazo · tentativas · nota · evolução.
+const PROGRESS_COLS =
+  'grid min-w-[760px] grid-cols-[minmax(170px,1.3fr)_minmax(150px,1.4fr)_110px_100px_90px_100px_90px] items-center gap-x-3';
+
+const PROGRESS_STATUS_COLOR: Record<AssignmentStatus, string> = {
+  ASSIGNED: '#2563EB',
+  IN_PROGRESS: '#D97706',
+  COMPLETED: '#16A765',
+  OVERDUE: '#C23A52',
+  CANCELLED: '#6B7280',
+};
+
+const PROGRESS_HEAD: { icon: LucideIcon; label: string }[] = [
+  { icon: CalendarDays, label: 'Prazo' },
+  { icon: Repeat, label: 'Tentativas' },
+  { icon: Star, label: 'Melhor nota' },
+  { icon: TrendingUp, label: 'Evolução' },
+];
+
+/** Todos os formandos num único card branco, em colunas alinhadas. */
+export function ProgressPanel({ rows }: { rows: ProgressRow[] }) {
   return (
-    <div className="flex flex-wrap items-center gap-3 rounded-2xl border border-[#0F1F3D] bg-[#F3F7FE] px-3 py-1.5">
-      <Avatar
-        name={r.user?.fullName ?? '—'}
-        url={r.user?.avatarUrl ?? undefined}
-        size="md"
-        className="shrink-0"
-      />
-      <div className="hidden h-8 w-px bg-[#0F1F3D]/40 sm:block" />
-      <div className="min-w-0 flex-1">
-        <p className="truncate text-sm font-semibold text-[#0F1F3D]">
-          {r.session?.title ?? '—'}
-        </p>
-        <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-[#0F1F3D] px-2.5 py-0.5 text-xs font-semibold text-white">
-            <span className="h-1.5 w-1.5 rounded-full bg-white" />
-            {r.user?.fullName ?? '—'}
-          </span>
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-[#E3E9F5] px-2.5 py-0.5 text-xs font-semibold text-[#0F1F3D]">
-            <span className="h-1.5 w-1.5 rounded-full bg-[#7A869E]" />
-            {ASSIGNMENT_STATUS[r.status].label}
-          </span>
-          {metrics.map((m) => (
-            <span
-              key={m.label}
-              className="inline-flex items-center gap-1 text-xs text-[#0F1F3D]"
-            >
-              <m.icon size={13} strokeWidth={1.75} />
-              <b>{m.value}</b>
-              <span className="text-[#4B5873]">{m.label}</span>
+    <Card className="overflow-hidden bg-white">
+      <div className="border-b border-border bg-brand-dark px-4 py-3 font-body text-xs font-medium uppercase tracking-wide text-white">
+        Progresso dos formandos
+      </div>
+      <div className="overflow-x-auto px-4 pb-2">
+        <div
+          className={`${PROGRESS_COLS} border-b border-brand-line py-2.5 text-xs font-semibold text-[#0F1F3D]`}
+        >
+          <span>Formando</span>
+          <span>Sessão</span>
+          <span>Estado</span>
+          {PROGRESS_HEAD.map((h) => (
+            <span key={h.label} className="inline-flex items-center gap-1">
+              <h.icon size={13} strokeWidth={1.75} />
+              {h.label}
             </span>
           ))}
         </div>
+        {rows.map((r) => (
+          <div
+            key={r.id}
+            className={`${PROGRESS_COLS} border-b border-brand-line py-2.5 text-sm text-[#0F1F3D] last:border-0`}
+          >
+            <span className="flex min-w-0 items-center gap-2.5">
+              <Avatar
+                name={r.user?.fullName ?? '—'}
+                url={r.user?.avatarUrl ?? undefined}
+                size="md"
+                className="shrink-0"
+              />
+              <span className="truncate font-bold">
+                {r.user?.fullName ?? '—'}
+              </span>
+            </span>
+            <span className="truncate">{r.session?.title ?? '—'}</span>
+            <span
+              className="inline-flex w-fit items-center rounded-full px-2.5 py-0.5 text-xs font-semibold text-white"
+              style={{ backgroundColor: PROGRESS_STATUS_COLOR[r.status] }}
+            >
+              {ASSIGNMENT_STATUS[r.status].label}
+            </span>
+            <span className="font-bold">
+              {r.dueDate ? formatDate(r.dueDate) : '—'}
+            </span>
+            <span className="font-bold">{r.attemptsCount}</span>
+            <span className="font-bold">{r.bestScore ?? '—'}</span>
+            <span className="font-bold">
+              {r.evolution === null
+                ? '—'
+                : `${r.evolution > 0 ? '+' : ''}${r.evolution}`}
+            </span>
+          </div>
+        ))}
       </div>
-    </div>
+    </Card>
   );
 }

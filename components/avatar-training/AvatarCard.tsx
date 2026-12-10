@@ -102,9 +102,6 @@ function AvatarCardBody({
       </div>
 
       <div className="relative flex items-center gap-3 sm:max-w-[68%]">
-        <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#0F1F3D] text-white">
-          <Bot size={20} strokeWidth={1.75} />
-        </span>
         <div className="min-w-0">
           <h3 className="break-words font-body text-xl font-extrabold leading-tight text-brand">
             {a.name}

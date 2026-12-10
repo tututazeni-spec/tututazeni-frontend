@@ -5,7 +5,6 @@
 'use client';
 
 import { useState } from 'react';
-import { Users } from 'lucide-react';
 import { useApiQuery } from '@/hooks/useApiQuery';
 import { queryKeys } from '@/lib/queryKeys';
 import { STALE_TIME } from '@/lib/queryClient';
@@ -13,7 +12,7 @@ import { EmptyState } from '@/components/ui/EmptyState';
 import { Button } from '@/components/ui/Button';
 import { QueryError } from '@/components/ui/QueryError';
 import { Skeleton } from '@/components/ui/Skeleton';
-import { ProgressRowCard } from './cards';
+import { ProgressPanel } from './cards';
 import type { Paginated, ProgressRow } from './types';
 
 const LIMIT = 20;
@@ -39,7 +38,6 @@ export function ProgressTab() {
   if (data.data.length === 0)
     return (
       <EmptyState
-        icon={Users}
         title="Sem progresso para mostrar"
         description="Ainda não existem atribuições no seu âmbito."
       />
@@ -48,11 +46,7 @@ export function ProgressTab() {
   const pages = Math.max(1, Math.ceil(data.total / LIMIT));
   return (
     <div className="space-y-3">
-      <div className="space-y-2">
-        {data.data.map((r) => (
-          <ProgressRowCard key={r.id} row={r} />
-        ))}
-      </div>
+      <ProgressPanel rows={data.data} />
       <div className="flex items-center justify-between font-body text-xs text-ink-muted">
         <span>
           {data.total} registo(s) · página {page} de {pages}

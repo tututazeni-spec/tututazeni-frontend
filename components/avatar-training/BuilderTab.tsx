@@ -13,7 +13,6 @@
 'use client';
 
 import { useState } from 'react';
-import { Wrench } from 'lucide-react';
 import { useAssignSession } from '@/hooks/useAssignSession';
 import { useNewSession } from '@/hooks/useNewSession';
 import { useSessionBuilder } from '@/hooks/useSessionBuilder';
@@ -66,7 +65,6 @@ export function BuilderTab() {
       <SessionPicker value={sessionId} onChange={setSessionId} />
       {sessionId === null ? (
         <EmptyState
-          icon={Wrench}
           title="Escolha ou crie uma sessão"
           description="Configure etapas, perguntas e gabarito; depois submeta a formação a revisão para publicar."
         />

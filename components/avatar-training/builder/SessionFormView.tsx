@@ -8,10 +8,14 @@ import { Button } from '@/components/ui/Button';
 import { FormField } from '@/components/ui/FormField';
 import { Input } from '@/components/ui/Input';
 import { Select } from '@/components/ui/Select';
-import { StatusBadge } from '@/components/ui/StatusBadge';
+import { EventBadge } from '@/components/events/EventBadges';
 import { Textarea } from '@/components/ui/Textarea';
 import type { SessionBuilderController } from '@/hooks/useSessionBuilder';
-import { EXPERIENCE_LABEL, PROGRAM_STATUS } from '../constants';
+import {
+  EXPERIENCE_LABEL,
+  PROGRAM_STATUS,
+  PROGRAM_STATUS_COLOR,
+} from '../constants';
 import { FailRules } from './FailRules';
 import { stepRefs } from './logic';
 import { StepEditor } from './StepEditor';
@@ -46,11 +50,9 @@ export function SessionFormView({ ctl, assignBox }: SessionFormViewProps) {
   return (
     <div className="space-y-4">
       <div className="flex items-center gap-2 font-body text-xs text-ink-muted">
-        <StatusBadge
-          value={session.status}
-          map={PROGRAM_STATUS}
-          variant="dot"
-        />
+        <EventBadge color={PROGRAM_STATUS_COLOR[session.status]}>
+          {PROGRAM_STATUS[session.status].label}
+        </EventBadge>
         v{session.version} · {session.program.title}
       </div>
 

@@ -177,6 +177,7 @@ export function ReportsTab() {
         label="Relatório"
         value={active}
         onChange={setType}
+        idleClassName="text-[#0F1F3D]"
         options={data.map((r) => ({
           value: r.type,
           label: REPORT_TITLE[r.type] ?? r.title,

@@ -6,7 +6,7 @@
 'use client';
 
 import { useState } from 'react';
-import { BookOpen, Filter, GraduationCap, List, Trash2 } from 'lucide-react';
+import { Filter, GraduationCap, List, Trash2 } from 'lucide-react';
 import { useApiMutation } from '@/hooks/useApiQuery';
 import { apiClient } from '@/lib/apiClient';
 import { queryKeys } from '@/lib/queryKeys';
@@ -62,11 +62,15 @@ export function KnowledgeTab() {
 
   return (
     <div className="space-y-4">
-      <SessionCardPicker value={sessionId} onChange={setSessionId} />
+      <SessionCardPicker
+        value={sessionId}
+        onChange={setSessionId}
+        courseStyle
+        imageUrl="/images/base.jpeg"
+      />
 
       {sessionId === null ? (
         <EmptyState
-          icon={BookOpen}
           title="Escolha uma sessão"
           description="Cada sessão tem as suas fontes aprovadas (lição, documento ou item da biblioteca)."
         />
@@ -89,7 +93,7 @@ export function KnowledgeTab() {
                     actions={
                       <button
                         type="button"
-                        className="flex h-8 w-8 items-center justify-center rounded-full bg-[#0F1F3D] text-white transition hover:bg-red-500 disabled:opacity-50"
+                        className="flex h-8 w-8 items-center justify-center rounded-full bg-white/15 text-white transition hover:bg-red-500 disabled:opacity-50"
                         aria-label="Remover fonte"
                         title="Remover"
                         disabled={remove.isPending && remove.variables === s.id}

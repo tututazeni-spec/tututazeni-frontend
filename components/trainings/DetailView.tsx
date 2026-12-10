@@ -15,6 +15,7 @@ import { useState } from 'react';
 import { useToast } from '@/providers/ToastProvider';
 import {
   ArrowLeft,
+  CalendarDays,
   Clock,
   GraduationCap,
   Globe,
@@ -33,6 +34,7 @@ import { Metric } from '@/components/events/EventListCard';
 import { Avatar } from '@/components/ui/Avatar';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
+import { InfoPanel } from '@/components/ui/InfoPanel';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { Textarea } from '@/components/ui/Textarea';
 import { LEVEL_CFG, TYPE_CFG } from './constants';
@@ -74,7 +76,7 @@ function StarPicker({
           <Star
             size={24}
             strokeWidth={1.75}
-            className={s <= rating ? 'fill-accent text-accent' : 'text-black'}
+            className={s <= rating ? 'fill-accent text-accent' : 'text-white'}
           />
         </button>
       ))}
@@ -247,10 +249,12 @@ export function DetailView({ trainingId, onBack }: DetailViewProps) {
 
       {/* Sessões */}
       {training.sessions && training.sessions.length > 0 && (
-        <Card className="mb-5 overflow-hidden">
-          <div className="border-b border-brand-line bg-surface px-4 py-3 font-body text-sm font-semibold text-black">
-            Sessões disponíveis ({training.sessions.length})
-          </div>
+        <InfoPanel
+          className="mb-5"
+          icon={CalendarDays}
+          compact
+          title={`Sessões disponíveis (${training.sessions.length})`}
+        >
           {training.sessions.map((session) => {
             const vacancies =
               session.maxParticipants > 0
@@ -268,13 +272,13 @@ export function DetailView({ trainingId, onBack }: DetailViewProps) {
             return (
               <div
                 key={session.id}
-                className="flex items-center gap-4 border-b border-border px-4 py-4 last:border-0"
+                className="flex items-center gap-4 border-b border-white/15 py-3 text-white/85 last:border-0"
               >
                 <div className="flex-1">
-                  <div className="font-body text-sm font-semibold text-black">
+                  <div className="font-body text-sm font-semibold text-white">
                     {fmtDate(session.sessionDate)}
                   </div>
-                  <div className="mt-1.5 flex flex-wrap items-center gap-x-4 gap-y-1 font-body text-xs text-black">
+                  <div className="mt-1.5 flex flex-wrap items-center gap-x-4 gap-y-1 font-body text-xs text-white/85">
                     <span className="inline-flex items-center gap-1">
                       {TYPE_CFG[session.modality as TrainingType]?.icon}{' '}
                       {TYPE_CFG[session.modality as TrainingType]?.label}
@@ -294,7 +298,7 @@ export function DetailView({ trainingId, onBack }: DetailViewProps) {
                         href={safeHref(session.meetingUrl)}
                         target="_blank"
                         rel="noreferrer"
-                        className="font-medium text-black underline"
+                        className="font-medium text-white underline"
                         onClick={(e) => e.stopPropagation()}
                       >
                         Link
@@ -304,14 +308,14 @@ export function DetailView({ trainingId, onBack }: DetailViewProps) {
                   {!ended && vacancies !== null && (
                     <div className="mt-1 font-body text-xs">
                       {isFull ? (
-                        <span className="text-danger">
+                        <span className="text-[#FCA5A5]">
                           Vagas esgotadas{' '}
                           {session.waitlistEnabled &&
                             '(lista de espera disponível)'}
                         </span>
                       ) : (
-                        <span className="text-success-ink">
-                          {vacancies} vagas disponíveis
+                        <span className="text-[#86EFAC]">
+                          vagas disponíveis
                         </span>
                       )}
                     </div>
@@ -336,7 +340,7 @@ export function DetailView({ trainingId, onBack }: DetailViewProps) {
                       className="flex-shrink-0"
                     />
                   ) : (
-                    <span className="flex-shrink-0 rounded-pill bg-brand px-3 py-1 font-body text-xs font-semibold text-white">
+                    <span className="flex-shrink-0 rounded-pill bg-white/15 px-3 py-1 font-body text-xs font-semibold text-white">
                       Inscrito
                     </span>
                   )
@@ -345,10 +349,8 @@ export function DetailView({ trainingId, onBack }: DetailViewProps) {
                     size="sm"
                     intent={
                       isFull && !session.waitlistEnabled
-                        ? 'secondary'
-                        : isFull
-                          ? 'warning'
-                          : 'primary'
+                        ? 'onDarkGhost'
+                        : 'onDark'
                     }
                     onClick={() => handleEnroll(session.id)}
                     disabled={
@@ -369,15 +371,17 @@ export function DetailView({ trainingId, onBack }: DetailViewProps) {
               </div>
             );
           })}
-        </Card>
+        </InfoPanel>
       )}
 
       {/* Avaliar */}
-      <Card className="mb-5 overflow-hidden">
-        <div className="border-b border-brand-line bg-surface px-4 py-3 font-body text-sm font-semibold text-black">
-          Avaliar este treinamento
-        </div>
-        <div className="p-5">
+      <InfoPanel
+        className="mb-5"
+        icon={Star}
+        compact
+        title="Avaliar este treinamento"
+      >
+        <div>
           <StarPicker rating={rating} onPick={setRating} />
           <Textarea
             value={comment}
@@ -387,6 +391,7 @@ export function DetailView({ trainingId, onBack }: DetailViewProps) {
             className="mb-3 w-full resize-none"
           />
           <Button
+            intent="onDark"
             onClick={handleRate}
             disabled={!rating || submittingRating}
             loading={submittingRating}
@@ -394,7 +399,7 @@ export function DetailView({ trainingId, onBack }: DetailViewProps) {
             {submittingRating ? 'A enviar…' : 'Enviar avaliação'}
           </Button>
         </div>
-      </Card>
+      </InfoPanel>
 
       {/* Avaliações dos outros */}
       {training.ratings && training.ratings.length > 0 && (
