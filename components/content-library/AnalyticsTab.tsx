@@ -21,7 +21,11 @@ import { Card, CardBody } from '@/components/ui/Card';
 import { NavyStatCard } from '@/components/ui/NavyStatCard';
 import { ProgressBar } from '@/components/ui/ProgressBar';
 import { Skeleton } from '@/components/ui/Skeleton';
-import { FORMAT_CLS, FORMAT_CLS_FALLBACK, formatLabel } from './constants';
+import {
+  FORMAT_BANNER_CLS,
+  FORMAT_BANNER_FALLBACK,
+  formatLabel,
+} from './constants';
 import type { ContentAnalytics } from './types';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { formatDateNumeric } from '@/lib/format';
@@ -105,7 +109,7 @@ export function AnalyticsTab() {
                     className="flex items-center gap-3"
                   >
                     <span
-                      className={`w-24 rounded px-1.5 py-0.5 text-center font-body text-micro font-medium ${FORMAT_CLS[f.format] ?? FORMAT_CLS_FALLBACK}`}
+                      className={`w-24 rounded px-1.5 py-0.5 text-center font-body text-micro font-medium ${FORMAT_BANNER_CLS[f.format] ?? FORMAT_BANNER_FALLBACK}`}
                     >
                       {formatLabel(f.format)}
                     </span>
@@ -142,9 +146,13 @@ export function AnalyticsTab() {
                     <p className="truncate font-body text-xs font-medium text-ink">
                       {v.content?.title}
                     </p>
-                    <p className="font-body text-micro text-ink-faint">
-                      {v.content?.type ? formatLabel(v.content.type) : null}
-                    </p>
+                    {v.content?.type ? (
+                      <span
+                        className={`mt-0.5 inline-block rounded px-1.5 py-0.5 font-body text-micro font-medium ${FORMAT_BANNER_CLS[v.content.type] ?? FORMAT_BANNER_FALLBACK}`}
+                      >
+                        {formatLabel(v.content.type)}
+                      </span>
+                    ) : null}
                   </div>
                   <span className="shrink-0 font-body text-xs font-bold text-primary">
                     {v.weeklyViews} visualizações
@@ -173,7 +181,7 @@ export function AnalyticsTab() {
                   className="flex items-center gap-3 rounded-control p-2 hover:bg-surface-sunken"
                 >
                   <span
-                    className={`w-20 rounded px-1.5 py-0.5 text-center font-body text-micro font-medium ${FORMAT_CLS[c.type] ?? FORMAT_CLS_FALLBACK}`}
+                    className={`w-20 rounded px-1.5 py-0.5 text-center font-body text-micro font-medium ${FORMAT_BANNER_CLS[c.type] ?? FORMAT_BANNER_FALLBACK}`}
                   >
                     {formatLabel(c.type)}
                   </span>
