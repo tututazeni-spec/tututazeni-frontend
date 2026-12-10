@@ -63,34 +63,34 @@ function CardWaves() {
     >
       <defs>
         <linearGradient id="dc-navy" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="#0B2A6B" />
-          <stop offset="1" stopColor="#04163F" />
+          <stop offset="0" stopColor="#0F1F3D" />
+          <stop offset="1" stopColor="#0F1F3D" />
         </linearGradient>
-        <linearGradient id="dc-green" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="#1FD59A" />
-          <stop offset="1" stopColor="#0BB57A" />
+        <linearGradient id="dc-accent" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stopColor="#3B82F6" />
+          <stop offset="1" stopColor="#1D4ED8" />
         </linearGradient>
       </defs>
-      <rect width="300" height="210" fill="#F4F8FF" />
+      <rect width="300" height="210" fill="#FBF8F1" />
       {/* esquerda: faixa clara, verde e navy */}
       <path d="M0 84 C60 62 88 30 112 0 H0 Z" fill="url(#dc-navy)" />
       <path
         d="M112 0 H128 C104 36 70 70 0 96 V84 C60 62 88 30 112 0 Z"
-        fill="url(#dc-green)"
+        fill="url(#dc-accent)"
       />
       <path
         d="M0 96 C40 90 74 74 96 56 C80 84 46 104 0 112 Z"
-        fill="#DCE8FB"
+        fill="#2563EB"
         opacity=".8"
       />
       {/* direita: onda azul clara, verde e navy */}
       <path
         d="M300 36 C272 66 252 108 196 130 H300 Z"
-        fill="#CFE0FA"
+        fill="#2563EB"
         opacity=".7"
       />
-      <path d="M300 76 C278 84 262 104 250 128 H300 Z" fill="url(#dc-green)" />
-      <path d="M300 118 C282 124 262 128 240 128 H300 Z" fill="#0B3A5A" />
+      <path d="M300 76 C278 84 262 104 250 128 H300 Z" fill="url(#dc-accent)" />
+      <path d="M300 118 C282 124 262 128 240 128 H300 Z" fill="#0F1F3D" />
     </svg>
   );
 }
@@ -105,16 +105,16 @@ function FolderArt() {
     >
       <defs>
         <linearGradient id="dc-folder-front" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="#2F8BF7" />
-          <stop offset="1" stopColor="#0F4FC4" />
+          <stop offset="0" stopColor="#2563EB" />
+          <stop offset="1" stopColor="#1D4ED8" />
         </linearGradient>
         <linearGradient id="dc-folder-back" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="#2A7FEA" />
-          <stop offset="1" stopColor="#1458CF" />
+          <stop offset="0" stopColor="#2563EB" />
+          <stop offset="1" stopColor="#1D4ED8" />
         </linearGradient>
         <linearGradient id="dc-badge" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="#2BDB9E" />
-          <stop offset="1" stopColor="#0BB57A" />
+          <stop offset="0" stopColor="#3B82F6" />
+          <stop offset="1" stopColor="#1D4ED8" />
         </linearGradient>
       </defs>
       {/* aba de trás */}
@@ -124,13 +124,13 @@ function FolderArt() {
       />
       {/* folhas */}
       <g transform="rotate(5 80 40)">
-        <rect x="58" y="14" width="40" height="56" rx="5" fill="#E8EFFC" />
+        <rect x="58" y="14" width="40" height="56" rx="5" fill="#FBF8F1" />
       </g>
       <g transform="rotate(-3 66 40)">
-        <rect x="42" y="16" width="46" height="56" rx="5" fill="#F8FAFF" />
-        <rect x="49" y="25" width="30" height="4" rx="2" fill="#8FB6F5" />
-        <rect x="49" y="35" width="34" height="4" rx="2" fill="#8FB6F5" />
-        <rect x="49" y="45" width="34" height="4" rx="2" fill="#B5CFF8" />
+        <rect x="42" y="16" width="46" height="56" rx="5" fill="#FFFFFF" />
+        <rect x="49" y="25" width="30" height="4" rx="2" fill="#2563EB" />
+        <rect x="49" y="35" width="34" height="4" rx="2" fill="#2563EB" />
+        <rect x="49" y="45" width="34" height="4" rx="2" fill="#2563EB" />
       </g>
       {/* frente */}
       <path
@@ -178,7 +178,7 @@ function CorporateDocCardBody({
     'flex h-9 w-9 items-center justify-center rounded-full bg-white/95 shadow-elevated transition-colors hover:bg-white';
 
   return (
-    <div className="group relative flex cursor-pointer flex-col overflow-hidden rounded-[1.75rem] border border-[#D5E1F7] bg-[#F4F8FF] shadow-card transition-shadow hover:shadow-hover">
+    <div className="group relative flex cursor-pointer flex-col overflow-hidden rounded-[1.75rem] border border-[#E8E1D0] bg-[#FBF8F1] shadow-card transition-shadow hover:shadow-hover">
       <CardWaves />
 
       {/* Capa */}
@@ -196,20 +196,20 @@ function CorporateDocCardBody({
       >
         <FolderArt />
         {/* Overlay */}
-        <div className="absolute inset-0 flex items-center justify-center bg-ink/20 opacity-0 transition-opacity group-hover:opacity-100">
-          <div className="flex h-12 w-12 items-center justify-center rounded-full bg-surface/90 shadow-elevated">
-            <Eye size={18} strokeWidth={1.75} className="text-ink" />
+        <div className="absolute inset-0 flex items-center justify-center bg-[#0F1F3D]/20 opacity-0 transition-opacity group-hover:opacity-100">
+          <div className="flex h-12 w-12 items-center justify-center rounded-full bg-white/90 shadow-elevated">
+            <Eye size={18} strokeWidth={1.75} className="text-[#0F1F3D]" />
           </div>
         </div>
         {/* Selos */}
         <div className="absolute left-3 top-3 flex gap-1">
           {isExpired && (
-            <span className="rounded bg-danger px-1.5 py-0.5 font-body text-micro font-bold text-canvas">
+            <span className="rounded bg-[#0F1F3D] px-1.5 py-0.5 font-body text-micro font-bold text-white">
               EXPIRADO
             </span>
           )}
           {doc.version !== '1.0' && (
-            <span className="rounded bg-primary px-1.5 py-0.5 font-body text-micro font-bold text-canvas">
+            <span className="rounded bg-[#2563EB] px-1.5 py-0.5 font-body text-micro font-bold text-white">
               v{doc.version}
             </span>
           )}
@@ -232,7 +232,7 @@ function CorporateDocCardBody({
               aria-label="Apagar documento"
               className={roundBtn}
             >
-              <Trash2 size={17} strokeWidth={2} className="text-danger" />
+              <Trash2 size={17} strokeWidth={2} className="text-[#0F1F3D]" />
             </button>
           )}
           <DropdownMenu>
@@ -258,7 +258,7 @@ function CorporateDocCardBody({
               </DropdownMenuItem>
               {onDelete && (
                 <DropdownMenuItem onSelect={() => onDelete(doc)}>
-                  <span className="flex items-center gap-2 text-danger">
+                  <span className="flex items-center gap-2 text-[#0F1F3D]">
                     <Trash2 size={13} strokeWidth={1.75} /> Apagar
                   </span>
                 </DropdownMenuItem>
@@ -270,12 +270,12 @@ function CorporateDocCardBody({
 
       {/* Painel de informação */}
       <div
-        className="relative mx-3 mb-3 flex-1 rounded-3xl bg-[#F5F8FE] px-4 py-3 shadow-card"
+        className="relative mx-3 mb-3 flex-1 rounded-3xl bg-[#FFFFFF] px-4 py-3 shadow-card"
         onClick={open}
       >
         <div className="mb-2 flex items-center gap-2">
           <span
-            className={`rounded-pill px-3 py-0.5 font-body text-xs font-bold text-canvas ${catCfg.dot}`}
+            className={`rounded-pill px-3 py-0.5 font-body text-xs font-bold text-white bg-[#0F1F3D]`}
           >
             {catCfg.label}
           </span>
@@ -285,16 +285,16 @@ function CorporateDocCardBody({
           {doc.title}
         </h4>
 
-        <div className="flex items-center gap-2 font-body text-sm text-ink-muted">
-          <SensIcon size={18} strokeWidth={1.75} className="text-[#1E3A9E]" />
-          <span className="font-medium text-[#1E3A9E]">{sensCfg.label}</span>
+        <div className="flex items-center gap-2 font-body text-sm text-[#0F1F3D]/70">
+          <SensIcon size={18} strokeWidth={1.75} className="text-[#2563EB]" />
+          <span className="font-medium text-[#2563EB]">{sensCfg.label}</span>
           <span aria-hidden>•</span>
           <span>{formatBytes(doc.fileSize)}</span>
         </div>
 
         {(isExpiringSoon || isExpired) && (
           <div
-            className={`mt-2 flex items-center gap-1.5 font-body text-micro font-medium ${isExpired ? 'text-danger' : 'text-warning-ink'}`}
+            className={`mt-2 flex items-center gap-1.5 font-body text-micro font-medium text-[#2563EB]`}
           >
             <AlertCircle size={14} strokeWidth={1.75} />
             {isExpired
@@ -308,13 +308,13 @@ function CorporateDocCardBody({
             {doc.tags.slice(0, 3).map((t) => (
               <span
                 key={t}
-                className="rounded bg-surface-sunken px-1.5 py-0.5 font-body text-micro text-ink-muted"
+                className="rounded bg-[#2563EB]/10 px-1.5 py-0.5 font-body text-micro text-[#0F1F3D]"
               >
                 {t}
               </span>
             ))}
             {doc.tags.length > 3 && (
-              <span className="font-body text-micro text-ink-faint">
+              <span className="font-body text-micro text-[#0F1F3D]/60">
                 +{doc.tags.length - 3}
               </span>
             )}
