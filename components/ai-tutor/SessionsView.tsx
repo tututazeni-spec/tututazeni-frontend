@@ -17,6 +17,7 @@ import { queryKeys } from '@/lib/queryKeys';
 import { STALE_TIME } from '@/lib/queryClient';
 import { formatDateTime as fmtDate } from '@/lib/format';
 import { Avatar } from '@/components/ui/Avatar';
+import { SessionStatePill } from './ColorPill';
 import { Badge } from '@/components/ui/Badge';
 import { Button, IconButton } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
@@ -157,11 +158,7 @@ export function SessionsView() {
                   {s.avgRating}/5
                 </Badge>
               )}
-              {s.endedAt ? (
-                <Badge intent="neutral">Encerrada</Badge>
-              ) : (
-                <Badge intent="success">Activa</Badge>
-              )}
+              <SessionStatePill ended={!!s.endedAt} />
               <Button
                 size="sm"
                 intent="secondary"
@@ -209,11 +206,7 @@ export function SessionsView() {
             <div className="font-body text-xs text-ink-faint flex-shrink-0">
               {s._count?.messages ?? 0} mensagens
             </div>
-            {s.endedAt ? (
-              <Badge intent="neutral">Encerrada</Badge>
-            ) : (
-              <Badge intent="success">Activa</Badge>
-            )}
+            <SessionStatePill ended={!!s.endedAt} />
             <Button
               size="sm"
               intent="secondary"
