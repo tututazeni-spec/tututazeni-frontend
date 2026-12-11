@@ -5,7 +5,7 @@
 
 'use client';
 
-import { Activity, Star, Users, Trophy } from 'lucide-react';
+import { Activity, Building2, Star, Users, Trophy } from 'lucide-react';
 import { useApiQuery } from '@/hooks/useApiQuery';
 import { queryKeys } from '@/lib/queryKeys';
 import { STALE_TIME } from '@/lib/queryClient';
@@ -19,9 +19,10 @@ import {
   SpeedometerStatCard,
 } from '@/components/ui/charts/SpeedometerStatCard';
 import { NavyStatCard } from '@/components/ui/NavyStatCard';
-import { ProgressBar } from '@/components/ui/ProgressBar';
+import { BarFill } from '@/components/ui/BarFill';
+import { InfoPanel } from '@/components/ui/InfoPanel';
+import { NAVY_BAR_COLORS, NavyBarList } from '@/components/ui/NavyBars';
 import { Skeleton } from '@/components/ui/Skeleton';
-import { SCORE_COLOR } from './constants';
 import type { AnalyticsData } from './types';
 
 const DISTRIBUTION_CONFIG = [
@@ -177,72 +178,63 @@ export function AnalyticsTab() {
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         {/* Top performers */}
-        <Card className="overflow-hidden">
-          <div className="px-4 py-3 border-b border-border bg-brand-dark text-xs font-medium text-white uppercase tracking-wide flex items-center gap-2">
-            <Trophy
-              size={16}
-              strokeWidth={1.75}
-              className="inline align-[-2px]"
-            />{' '}
-            Top Performers
-          </div>
-          <CardBody>
-            <div className="space-y-2">
-              {(data.topPerformers ?? []).slice(0, 8).map((p, i) => (
-                <div key={i} className="flex items-center gap-3">
-                  <span className="text-xs font-bold text-ink-faint w-5 text-right">
-                    #{i + 1}
+        <InfoPanel title="Top Performers" icon={Trophy} compact>
+          {(data.topPerformers ?? []).length === 0 ? (
+            <p className="py-3 text-center text-sm text-white/70">Sem dados</p>
+          ) : (
+            (data.topPerformers ?? []).slice(0, 8).map((p, i) => (
+              <div
+                key={i}
+                className="flex items-center gap-3 border-b border-white/15 py-2.5 last:border-0"
+              >
+                <span className="w-6 text-right text-xs font-bold text-white/70">
+                  #{i + 1}
+                </span>
+                <Avatar
+                  name={p.user?.fullName ?? '?'}
+                  url={p.user?.avatarUrl}
+                  size="sm"
+                />
+                <div className="min-w-0 flex-1">
+                  <p className="truncate text-sm font-medium text-white">
+                    {p.user?.fullName}
+                  </p>
+                  <p className="truncate text-xs text-white/65">
+                    {p.user?.department?.name}
+                  </p>
+                  <span
+                    className="mt-1.5 block h-1.5 w-full overflow-hidden rounded-full bg-white/15"
+                    aria-hidden
+                  >
+                    <BarFill
+                      className={`block h-full rounded-full ${NAVY_BAR_COLORS[i % NAVY_BAR_COLORS.length]}`}
+                      percent={(p.avgScore / 5) * 100}
+                    />
                   </span>
-                  <Avatar
-                    name={p.user?.fullName ?? '?'}
-                    url={p.user?.avatarUrl}
-                    size="sm"
-                  />
-                  <div className="flex-1 min-w-0">
-                    <p className="text-xs font-medium text-ink truncate">
-                      {p.user?.fullName}
-                    </p>
-                    <p className="text-micro text-ink-faint">
-                      {p.user?.department?.name}
-                    </p>
-                  </div>
-                  <div className="text-right shrink-0">
-                    <p
-                      className={`text-sm font-bold ${SCORE_COLOR(p.avgScore)}`}
-                    >
-                      {p.avgScore.toFixed(1)}
-                    </p>
-                    <p className="text-micro text-ink-faint">P{p.percentile}</p>
-                  </div>
                 </div>
-              ))}
-            </div>
-          </CardBody>
-        </Card>
+                <div className="shrink-0 text-right">
+                  <p className="text-sm font-bold text-white">
+                    {p.avgScore.toFixed(1)}
+                  </p>
+                  <p className="text-micro text-white/65">P{p.percentile}</p>
+                </div>
+              </div>
+            ))
+          )}
+        </InfoPanel>
 
         {/* By department */}
-        <Card className="overflow-hidden">
-          <div className="px-4 py-3 border-b border-border bg-brand-dark text-xs font-medium text-white uppercase tracking-wide">
-            Score por Departamento
-          </div>
-          <CardBody>
-            <div className="space-y-2">
-              {(data.byDepartment ?? []).map((d, i) => (
-                <div key={i}>
-                  <div className="flex justify-between text-xs mb-1">
-                    <span className="text-ink-muted truncate">
-                      {d.department}
-                    </span>
-                    <span className={`font-bold ${SCORE_COLOR(d.avgScore)}`}>
-                      {d.avgScore.toFixed(1)}
-                    </span>
-                  </div>
-                  <ProgressBar value={(d.avgScore / 5) * 100} color="#0F1F3D" />
-                </div>
-              ))}
-            </div>
-          </CardBody>
-        </Card>
+        <InfoPanel title="Score por Departamento" icon={Building2} compact>
+          <NavyBarList
+            max={100}
+            rows={(data.byDepartment ?? []).map((d, i) => ({
+              key: i,
+              label: d.department,
+              value: (d.avgScore / 5) * 100,
+              display: d.avgScore.toFixed(1),
+            }))}
+          />
+        </InfoPanel>
       </div>
     </div>
   );

@@ -11,6 +11,7 @@ import { queryKeys } from '@/lib/queryKeys';
 import { STALE_TIME } from '@/lib/queryClient';
 import { formatDateTime as fmtDate } from '@/lib/format';
 import { Badge } from '@/components/ui/Badge';
+import { ExerciseTypePill } from './ColorPill';
 import { Card } from '@/components/ui/Card';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { Skeleton } from '@/components/ui/Skeleton';
@@ -94,9 +95,7 @@ export function ActivityFeedView() {
                   {fmtDate(e.createdAt)}
                 </div>
               </div>
-              <Badge intent="neutral" className="flex-shrink-0">
-                {e.type}
-              </Badge>
+              <ExerciseTypePill type={e.type} className="flex-shrink-0" />
             </div>
           ))
         )}

@@ -672,7 +672,7 @@ export function DetailView({ planId, onBack }: DetailViewProps) {
                     {goal.description}
                   </p>
                 )}
-                <dl className="mt-3 grid grid-cols-[max-content_1fr] items-center gap-x-4 gap-y-2 border-l-2 border-[#0F1F3D]/20 pl-3 font-body text-sm">
+                <dl className="mt-3 grid grid-cols-[max-content_1fr] items-start gap-x-4 gap-y-2 border-l-2 border-[#0F1F3D]/20 pl-3 font-body text-sm">
                   {goal.successIndicator && (
                     <>
                       <dt className="font-semibold text-black">

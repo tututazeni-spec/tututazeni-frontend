@@ -203,6 +203,8 @@ interface NavyCardProps {
   image?: string | null;
   /** Enquadramento da foto da variante `photo` (CSS object-position); por omissão, ao centro. */
   imagePosition?: string;
+  /** Recua a borda esquerda da foto da variante `photo` (ex.: `1cm`), da esquerda para a direita. */
+  imageInset?: string;
   /**
    * `photo`: desenho do cartão "turmas abertas" (public/images/turmas abertas.jpeg) —
    * azul profundo, foto na metade direita que se esbate para o azul, topo e
@@ -240,6 +242,7 @@ export function NavyCard({
   seed,
   image,
   imagePosition,
+  imageInset,
   variant = 'default',
   accent = PHOTO_ACCENT_DEFAULT,
   slim,
@@ -272,7 +275,10 @@ export function NavyCard({
           src={image}
           alt=""
           className="absolute inset-y-0 right-0 h-full w-[56%] object-cover object-center"
-          style={imagePosition ? { objectPosition: imagePosition } : undefined}
+          style={{
+            ...(imagePosition ? { objectPosition: imagePosition } : {}),
+            ...(imageInset ? { width: `calc(56% - ${imageInset})` } : {}),
+          }}
         />
       )}
       {image && !photo && (

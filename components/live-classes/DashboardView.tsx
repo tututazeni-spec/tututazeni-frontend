@@ -13,6 +13,7 @@ import {
   CheckCircle2,
   Clapperboard,
   Clock,
+  Shapes,
   Users,
   Video,
   XCircle,
@@ -21,6 +22,8 @@ import { useApiQuery } from '@/hooks/useApiQuery';
 import { queryKeys } from '@/lib/queryKeys';
 import { STALE_TIME } from '@/lib/queryClient';
 import { Card } from '@/components/ui/Card';
+import { InfoPanel } from '@/components/ui/InfoPanel';
+import { NavyBarList } from '@/components/ui/NavyBars';
 import { DonutStatCard } from '@/components/ui/charts/DonutStatCard';
 import { NavyStatCard } from '@/components/ui/NavyStatCard';
 import { Skeleton } from '@/components/ui/Skeleton';
@@ -125,24 +128,16 @@ export function DashboardView() {
       </div>
 
       {data.byModality.length > 0 && (
-        <Card className="overflow-hidden p-0">
-          <div className="border-b border-border bg-brand-dark px-4 py-3 font-body text-xs font-medium uppercase tracking-wide text-white">
-            Aulas por modalidade
-          </div>
-          {data.byModality.map((m) => (
-            <div
-              key={m.modality}
-              className="flex items-center justify-between border-b border-border px-4 py-3 last:border-0"
-            >
-              <span className="font-body text-sm text-ink">
-                {MODALITY_CFG[m.modality]?.label ?? m.modality}
-              </span>
-              <span className="font-mono text-sm font-semibold text-ink">
-                {m.count}
-              </span>
-            </div>
-          ))}
-        </Card>
+        <InfoPanel title="Aulas por modalidade" icon={Shapes} compact>
+          <NavyBarList
+            rows={data.byModality.map((m) => ({
+              key: m.modality,
+              label: MODALITY_CFG[m.modality]?.label ?? m.modality,
+              value: m.count,
+              display: m.count,
+            }))}
+          />
+        </InfoPanel>
       )}
 
       {data.byInstructor.length > 0 && (

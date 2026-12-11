@@ -16,6 +16,10 @@ import { Button } from '@/components/ui/Button';
 import { Card, CardBody } from '@/components/ui/Card';
 import { formatDateNumeric } from '@/lib/format';
 import { Collapse } from '@/components/ui/Collapse';
+import {
+  MaterialCard,
+  materialActionClass,
+} from '@/components/courses-learn/MaterialCard';
 
 export const RECYCLE_BIN_KEY = ['recycle-bin'] as const;
 
@@ -65,67 +69,72 @@ export function RecycleBinPanel() {
   );
 
   return (
-    <Card>
-      <CardBody className="space-y-3">
+    <div className="space-y-3">
+      <MaterialCard
+        icon={Trash2}
+        iconClassName="bg-[#DC2626]"
+        title="Reciclagem"
+        description={`(${items.length}) · os itens ficam 30 dias antes de serem apagados`}
+      >
         <button
           type="button"
           aria-expanded={open}
           onClick={() => setOpen((v) => !v)}
-          className="flex w-full items-center gap-2 font-body text-sm font-semibold text-ink"
+          className={materialActionClass}
         >
-          <Trash2 size={16} strokeWidth={1.75} className="text-ink-muted" />
-          Reciclagem
-          <span className="font-normal text-ink-faint">
-            ({items.length}) · os itens ficam 30 dias antes de serem apagados
-          </span>
+          {open ? 'Ocultar itens' : 'Ver itens'}
           <ChevronDown
             size={15}
             strokeWidth={1.75}
-            className={cn('ml-auto transition-transform', open && 'rotate-180')}
+            className={cn('transition-transform', open && 'rotate-180')}
           />
         </button>
+      </MaterialCard>
 
-        <Collapse open={open}>
-          {isLoading ? (
-            <p className="font-body text-sm text-ink-faint">A carregar…</p>
-          ) : items.length === 0 ? (
-            <p className="font-body text-sm text-ink-faint">
-              A reciclagem está vazia.
-            </p>
-          ) : (
-            <ul className="divide-y divide-border">
-              {items.map((e) => (
-                <li
-                  key={`${e.kind}-${e.id}`}
-                  className="flex items-center gap-3 py-2"
-                >
-                  <div className="min-w-0 flex-1">
-                    <p className="truncate font-body text-sm text-ink">
-                      {e.title}
-                    </p>
-                    <p className="font-body text-xs text-ink-faint">
-                      {KIND_LABEL[e.kind]} · apagado em{' '}
-                      {formatDateNumeric(e.deletedAt)} ·{' '}
-                      {e.daysLeft === 1
-                        ? 'resta 1 dia'
-                        : `restam ${e.daysLeft} dias`}
-                    </p>
-                  </div>
-                  <Button
-                    intent="secondary"
-                    size="sm"
-                    loading={restore.isPending && restore.variables === e}
-                    onClick={() => restore.mutate(e)}
+      <Collapse open={open}>
+        <Card>
+          <CardBody>
+            {isLoading ? (
+              <p className="font-body text-sm text-ink-faint">A carregar…</p>
+            ) : items.length === 0 ? (
+              <p className="font-body text-sm text-ink-faint">
+                A reciclagem está vazia.
+              </p>
+            ) : (
+              <ul className="divide-y divide-border">
+                {items.map((e) => (
+                  <li
+                    key={`${e.kind}-${e.id}`}
+                    className="flex items-center gap-3 py-2"
                   >
-                    <RotateCcw size={14} strokeWidth={1.75} />
-                    Restaurar
-                  </Button>
-                </li>
-              ))}
-            </ul>
-          )}
-        </Collapse>
-      </CardBody>
-    </Card>
+                    <div className="min-w-0 flex-1">
+                      <p className="truncate font-body text-sm text-ink">
+                        {e.title}
+                      </p>
+                      <p className="font-body text-xs text-ink-faint">
+                        {KIND_LABEL[e.kind]} · apagado em{' '}
+                        {formatDateNumeric(e.deletedAt)} ·{' '}
+                        {e.daysLeft === 1
+                          ? 'resta 1 dia'
+                          : `restam ${e.daysLeft} dias`}
+                      </p>
+                    </div>
+                    <Button
+                      intent="secondary"
+                      size="sm"
+                      loading={restore.isPending && restore.variables === e}
+                      onClick={() => restore.mutate(e)}
+                    >
+                      <RotateCcw size={14} strokeWidth={1.75} />
+                      Restaurar
+                    </Button>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </CardBody>
+        </Card>
+      </Collapse>
+    </div>
   );
 }

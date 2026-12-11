@@ -18,10 +18,12 @@ import { apiClient } from '@/lib/apiClient';
 import { queryKeys } from '@/lib/queryKeys';
 import { STALE_TIME } from '@/lib/queryClient';
 import { Card } from '@/components/ui/Card';
+import { InfoPanel } from '@/components/ui/InfoPanel';
 import { NavyStatCard } from '@/components/ui/NavyStatCard';
 import { Input } from '@/components/ui/Input';
 import { Button } from '@/components/ui/Button';
-import { Badge } from '@/components/ui/Badge';
+import { CATEGORY_CONFIG } from '@/components/documents/constants';
+import type { DocCategory } from '@/components/documents/types';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { Skeleton } from '@/components/ui/Skeleton';
 import type { KnowledgeSource, KnowledgeSources } from './types';
@@ -108,24 +110,30 @@ export function KnowledgeBaseView() {
       {sources && sources.documentsByCategory.length > 0 && (
         <div className="flex flex-wrap gap-2">
           {sources.documentsByCategory.map((d) => (
-            <Badge key={d.category} intent="neutral">
-              {d.category} · {d.count}
-            </Badge>
+            <span
+              key={d.category}
+              className={`rounded-pill px-3 py-1 font-body text-xs font-semibold text-white ${CATEGORY_CONFIG[d.category as DocCategory]?.dot ?? 'bg-ink-faint'}`}
+            >
+              {CATEGORY_CONFIG[d.category as DocCategory]?.label ?? d.category}{' '}
+              · {d.count}
+            </span>
           ))}
         </div>
       )}
 
-      <Card className="p-5">
-        <div className="font-body text-sm font-semibold text-ink mb-1">
-          Pesquisar na Base de Conhecimento
-        </div>
-        <p className="font-body text-xs text-ink-faint mb-4">
+      <InfoPanel
+        title="Pesquisar na Base de Conhecimento"
+        icon={Search}
+        compact
+      >
+        <p className="mb-3 font-body text-xs text-white/85">
           A mesma pesquisa corre automaticamente sempre que um colaborador
           pergunta algo à Ísis, para responder com fontes autorizadas em vez de
           inventar.
         </p>
         <div className="flex gap-2">
           <Input
+            variant="dark"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             onKeyDown={(e) => e.key === 'Enter' && search()}
@@ -137,7 +145,7 @@ export function KnowledgeBaseView() {
             Pesquisar
           </Button>
         </div>
-      </Card>
+      </InfoPanel>
 
       {results && (
         <div className="space-y-2">
@@ -146,7 +154,6 @@ export function KnowledgeBaseView() {
           </div>
           {results.length === 0 ? (
             <EmptyState
-              icon={Search}
               title="Sem resultados autorizados"
               description="Não foram encontrados conteúdos autorizados para esta pesquisa — pode ser uma lacuna de conteúdo a colmatar."
             />

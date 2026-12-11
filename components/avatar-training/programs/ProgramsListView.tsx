@@ -13,7 +13,7 @@ import { QueryError } from '@/components/ui/QueryError';
 import { Select } from '@/components/ui/Select';
 import { Skeleton } from '@/components/ui/Skeleton';
 import type { ProgramsListController } from '@/hooks/useProgramsList';
-import { CardGrid, ProgramCard } from '../cards';
+import { ProgramCard } from '../cards';
 import { PROGRAM_STATUS } from '../constants';
 import { ProgramsRecycleView } from './ProgramsRecycleView';
 import { ALL, programActions } from './logic';
@@ -137,7 +137,7 @@ export function ProgramsListView({
           }
         />
       ) : (
-        <CardGrid>
+        <div className="mb-6 grid auto-rows-fr grid-cols-1 gap-4 lg:grid-cols-2">
           {data.map((p) => {
             const actions = programActions(p, manage, isAdmin);
             return (
@@ -200,7 +200,7 @@ export function ProgramsListView({
               />
             );
           })}
-        </CardGrid>
+        </div>
       )}
     </div>
   );

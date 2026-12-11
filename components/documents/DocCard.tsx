@@ -106,6 +106,13 @@ function DocCardBody({ doc, onView, onDownload, onDelete }: DocCardProps) {
           className="absolute right-2 top-2 flex gap-1"
           onClick={(e) => e.stopPropagation()}
         >
+          <button
+            onClick={() => onDownload(doc)}
+            aria-label="Descarregar documento"
+            className="rounded-full bg-surface/80 p-1.5 transition-colors hover:bg-surface"
+          >
+            <Download size={14} strokeWidth={1.75} className="text-ink-muted" />
+          </button>
           {onDelete && (
             <button
               onClick={() => onDelete(doc)}

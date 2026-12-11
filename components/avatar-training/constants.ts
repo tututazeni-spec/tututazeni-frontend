@@ -316,3 +316,21 @@ export const BUBBLE: Record<string, string> = {
   USER_ANSWER: 'bg-surface-sunken text-ink self-end',
   HELP_REQUEST: 'bg-surface-sunken text-ink self-end',
 };
+
+/** Cor própria de cada estado da formação/sessão (etiqueta com letra branca). */
+export const PROGRAM_STATUS_COLOR: Record<ProgramStatus, string> = {
+  DRAFT: '#6B7280',
+  IN_REVIEW: '#D97706',
+  PUBLISHED: '#16A765',
+  ARCHIVED: '#475569',
+};
+
+/** Cor própria de cada estado da tentativa (etiqueta com letra branca). */
+export const ATTEMPT_STATUS_COLOR: Record<AttemptStatus, string> = {
+  IN_PROGRESS: '#2563EB',
+  PAUSED: '#D97706',
+  SUBMITTED: '#7B5CD6',
+  COMPLETED: '#16A765',
+  FAILED: '#C23A52',
+  ABANDONED: '#6B7280',
+};

@@ -8,7 +8,16 @@
 
 'use client';
 
-import { BookOpen, Clock, Users } from 'lucide-react';
+import {
+  BookOpen,
+  Building2,
+  CheckCircle2,
+  Clock,
+  MapPin,
+  TrendingDown,
+  TrendingUp,
+  Users,
+} from 'lucide-react';
 import { useApiQuery } from '@/hooks/useApiQuery';
 import { queryKeys } from '@/lib/queryKeys';
 import { STALE_TIME } from '@/lib/queryClient';
@@ -88,6 +97,7 @@ export function RelatoriosView({ onSelect }: RelatoriosViewProps) {
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
         <CourseBarList
           title="Cursos mais frequentados"
+          icon={TrendingUp}
           items={data.topCourses.map((c) => ({
             id: c.id,
             title: c.title,
@@ -98,22 +108,22 @@ export function RelatoriosView({ onSelect }: RelatoriosViewProps) {
         />
         <CourseProgressList
           title="Maior taxa de conclusão"
+          icon={CheckCircle2}
           items={data.bestCompletion.map((c) => ({
             id: c.id,
             title: c.title,
             value: c.rate,
           }))}
-          tone="green"
           onSelect={onSelect}
         />
         <CourseProgressList
           title="Menor taxa de conclusão"
+          icon={TrendingDown}
           items={data.worstCompletion.map((c) => ({
             id: c.id,
             title: c.title,
             value: c.rate,
           }))}
-          tone="red"
           onSelect={onSelect}
         />
       </div>
@@ -121,6 +131,7 @@ export function RelatoriosView({ onSelect }: RelatoriosViewProps) {
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
         <DistributionList
           title="Formação por departamento"
+          icon={Building2}
           items={data.byDepartment.map((d) => ({
             label: d.department,
             count: d.count,
@@ -128,6 +139,7 @@ export function RelatoriosView({ onSelect }: RelatoriosViewProps) {
         />
         <DistributionList
           title="Formação por unidade"
+          icon={MapPin}
           items={data.byUnit.map((u) => ({ label: u.unit, count: u.count }))}
         />
       </div>

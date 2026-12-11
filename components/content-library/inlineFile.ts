@@ -82,3 +82,36 @@ export async function openContent(
   if (!url) return;
   window.open(url.startsWith('data:') ? dataUrlToBlobUrl(url) : url, '_blank');
 }
+
+const MIME_EXT: Record<string, string> = {
+  'application/pdf': 'pdf',
+  'application/vnd.ms-powerpoint': 'ppt',
+  'application/vnd.openxmlformats-officedocument.presentationml.presentation':
+    'pptx',
+};
+
+/** Descarrega o ficheiro do conteúdo (data URL ou ligação) com o título como nome. */
+export async function downloadContent(
+  content: Pick<Content, 'id' | 'url' | 'hasInlineFile' | 'title' | 'type'>,
+) {
+  const url = await resolveContentUrl(content);
+  if (!url) return;
+  let href = url;
+  let ext: string | undefined;
+  if (url.startsWith('data:')) {
+    ext = MIME_EXT[/^data:([^;]+)/.exec(url)?.[1] ?? ''];
+    href = dataUrlToBlobUrl(url);
+  } else {
+    ext = /\.(pdf|pptx?)(?:$|[?#])/i.exec(url)?.[1]?.toLowerCase();
+  }
+  ext ??= content.type === 'PDF' ? 'pdf' : 'pptx';
+  const a = document.createElement('a');
+  a.href = href;
+  a.download = `${content.title.replace(/[\/:*?"<>|]+/g, ' ').trim() || 'ficheiro'}.${ext}`;
+  a.target = '_blank';
+  a.rel = 'noopener';
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  if (href !== url) setTimeout(() => URL.revokeObjectURL(href), 60_000);
+}

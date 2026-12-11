@@ -5,13 +5,7 @@
 
 'use client';
 
-import {
-  CalendarDays,
-  GraduationCap,
-  Star,
-  Target,
-  TrendingUp,
-} from 'lucide-react';
+import { CalendarDays, Star, Target, TrendingUp } from 'lucide-react';
 import { useApiQuery } from '@/hooks/useApiQuery';
 import { queryKeys } from '@/lib/queryKeys';
 import { STALE_TIME } from '@/lib/queryClient';
@@ -19,11 +13,9 @@ import { formatDate } from '@/lib/format';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { QueryError } from '@/components/ui/QueryError';
 import { Skeleton } from '@/components/ui/Skeleton';
-import {
-  NavyBadge,
-  NavyCard,
-  PHOTO_ACCENT_DEFAULT,
-} from '@/components/courses/NavyCard';
+import { NavyCard } from '@/components/courses/NavyCard';
+import { NAVY_ACCENT } from '@/components/courses/TurmasView';
+import { EventBadge } from '@/components/events/EventBadges';
 import { CardGrid, PROGRESS_PHOTO } from './cards';
 import { DIFFICULTY_LABEL, LEVEL_FIT_LABEL } from './constants';
 import type { CompetencyResult, Recommendation } from './types';
@@ -106,7 +98,6 @@ export function CompetenciesTab() {
         </h2>
         {results.data.data.length === 0 ? (
           <EmptyState
-            icon={Target}
             title="Sem competências demonstradas"
             description="Aparecem aqui depois de concluir, com aprovação, sessões ligadas a competências."
           />
@@ -118,16 +109,16 @@ export function CompetenciesTab() {
                 variant="photo"
                 image={PROGRESS_PHOTO}
                 imagePosition="right center"
-                accent={PHOTO_ACCENT_DEFAULT}
+                accent={NAVY_ACCENT}
                 seed={r.competencyId}
                 kicker="Competência demonstrada"
                 kickerIcon={Target}
                 title={r.competencyName ?? `Competência ${r.competencyId}`}
                 subtitle={r.evidence ?? undefined}
                 badge={
-                  <NavyBadge large tone={r.applied ? 'success' : 'light'}>
+                  <EventBadge color={r.applied ? '#16A765' : '#6B7280'}>
                     {r.applied ? 'Nível aplicado' : 'Não aplicado'}
-                  </NavyBadge>
+                  </EventBadge>
                 }
                 infos={[
                   { icon: Star, value: String(r.score), label: 'Nota' },
@@ -174,24 +165,22 @@ export function CompetenciesTab() {
               <NavyCard
                 key={r.programId}
                 variant="photo"
-                image={PROGRESS_PHOTO}
+                image="/images/recomenda2.jpeg"
                 imagePosition="right center"
-                accent={PHOTO_ACCENT_DEFAULT}
+                imageInset="1cm"
+                accent={NAVY_ACCENT}
                 seed={r.programId}
-                kicker="Formação recomendada"
-                kickerIcon={GraduationCap}
                 title={r.title}
                 badge={
                   <>
-                    <NavyBadge large tone="light">
+                    <EventBadge color="#7B5CD6">
                       {DIFFICULTY_LABEL[r.difficulty] ?? r.difficulty}
-                    </NavyBadge>
-                    <NavyBadge
-                      large
-                      tone={r.levelFit === 'MATCH' ? 'success' : 'warning'}
+                    </EventBadge>
+                    <EventBadge
+                      color={r.levelFit === 'MATCH' ? '#16A765' : '#D97706'}
                     >
                       {LEVEL_FIT_LABEL[r.levelFit]}
-                    </NavyBadge>
+                    </EventBadge>
                   </>
                 }
                 infos={[]}

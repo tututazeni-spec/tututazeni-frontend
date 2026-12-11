@@ -12,6 +12,7 @@ import {
   Bookmark,
   CheckCircle,
   Clock,
+  Download,
   Eye,
   Play,
   Star,
@@ -29,6 +30,8 @@ import { useToast } from '@/providers/ToastProvider';
 import { Card, CardBody } from '@/components/ui/Card';
 import { ProgressBar } from '@/components/ui/ProgressBar';
 import {
+  FORMAT_BANNER_CLS,
+  FORMAT_BANNER_FALLBACK,
   FORMAT_CLS,
   FORMAT_CLS_FALLBACK,
   FORMAT_ICON,
@@ -36,7 +39,7 @@ import {
   LEVEL_CLS,
   levelLabel,
 } from './constants';
-import { openContent, resolveContentUrl } from './inlineFile';
+import { downloadContent, openContent, resolveContentUrl } from './inlineFile';
 import { ContentViewerModal, canViewInPlatform } from './ContentViewerModal';
 import type { Content } from './types';
 
@@ -101,6 +104,20 @@ function ContentCardBody({
       }
       reportError(err, { source: 'ContentCard.handleDelete' });
       notify({ title: 'Não foi possível apagar', intent: 'danger' });
+    }
+  };
+
+  const canDownload =
+    (content.type === 'PDF' || content.type === 'PRESENTATION') &&
+    (!!content.url || !!content.hasInlineFile);
+
+  const handleDownload = async (e: React.MouseEvent) => {
+    e.stopPropagation();
+    try {
+      await downloadContent(content);
+    } catch (err) {
+      reportError(err, { source: 'ContentCard.handleDownload' });
+      notify({ title: 'Não foi possível descarregar', intent: 'danger' });
     }
   };
 
@@ -177,6 +194,16 @@ function ContentCardBody({
               className="shrink-0 text-success"
             />
           )}
+          {canDownload && (
+            <button
+              onClick={handleDownload}
+              aria-label="Descarregar ficheiro"
+              title="Descarregar"
+              className="shrink-0 rounded-full p-1.5 text-ink-muted transition-colors hover:bg-surface-sunken"
+            >
+              <Download size={16} strokeWidth={1.75} />
+            </button>
+          )}
         </div>
         <ContentViewerModal
           title={content.title}
@@ -192,7 +219,7 @@ function ContentCardBody({
       <Card className="group cursor-pointer overflow-hidden transition-shadow hover:shadow-hover">
         {/* Thumbnail */}
         <div
-          className="relative flex h-36 items-center justify-center bg-surface-sunken"
+          className={`relative flex h-36 items-center justify-center ${FORMAT_BANNER_CLS[content.type] ?? FORMAT_BANNER_FALLBACK}`}
           onClick={handleView}
           role="button"
           tabIndex={0}
@@ -211,7 +238,7 @@ function ContentCardBody({
               className="object-cover"
             />
           ) : (
-            <Icon size={24} strokeWidth={1.75} className="text-ink-faint" />
+            <Icon size={32} strokeWidth={1.75} className="text-white" />
           )}
           {/* Overlay */}
           <div className="absolute inset-0 flex items-center justify-center bg-ink/20 opacity-0 transition-opacity group-hover:opacity-100">
@@ -237,6 +264,20 @@ function ContentCardBody({
               </span>
             )}
           </div>
+          {canDownload && (
+            <button
+              onClick={handleDownload}
+              aria-label="Descarregar ficheiro"
+              title="Descarregar"
+              className={`absolute top-2 rounded-full bg-surface/80 p-1.5 transition-colors hover:bg-surface ${isAdmin ? 'right-[4.5rem]' : 'right-10'}`}
+            >
+              <Download
+                size={14}
+                strokeWidth={1.75}
+                className="text-ink-muted"
+              />
+            </button>
+          )}
           {isAdmin && (
             <button
               onClick={handleDelete}
@@ -284,7 +325,7 @@ function ContentCardBody({
         <CardBody className="p-3">
           <div className="mb-1.5 flex items-center gap-2">
             <span
-              className={`rounded px-1.5 py-0.5 font-body text-micro font-medium ${FORMAT_CLS[content.type] ?? FORMAT_CLS_FALLBACK}`}
+              className={`rounded px-1.5 py-0.5 font-body text-micro font-medium ${FORMAT_BANNER_CLS[content.type] ?? FORMAT_BANNER_FALLBACK}`}
             >
               {formatLabel(content.type)}
             </span>

@@ -16,7 +16,7 @@ import { EmptyState } from '@/components/ui/EmptyState';
 import { QueryError } from '@/components/ui/QueryError';
 import { Skeleton } from '@/components/ui/Skeleton';
 import type { TrainingAssignmentsController } from '@/hooks/useTrainingAssignments';
-import { AssignmentNavyCard, AssignmentPhotoCard, CardGrid } from '../cards';
+import { AssignmentCard } from '../cards';
 import { assignmentAction } from './logic';
 import { Button } from '@/components/ui/Button';
 
@@ -39,6 +39,8 @@ interface AssignmentsViewProps {
   emptyTitle: string;
 }
 
+const ROOM_IMAGE = '/images/sala.jpeg';
+
 export function AssignmentsView({
   ctl,
   variant,
@@ -57,7 +59,6 @@ export function AssignmentsView({
   if (list.length === 0)
     return (
       <EmptyState
-        icon={Bot}
         title={emptyTitle}
         description="Quando lhe for atribuída uma formação com avatar, ela aparece aqui."
       />
@@ -111,7 +112,7 @@ export function AssignmentsView({
           description="Ajuste a pesquisa ou os filtros."
         />
       ) : (
-        <CardGrid>
+        <div className="mb-6 grid auto-rows-fr grid-cols-1 gap-4 lg:grid-cols-2">
           {shown.map((a) => {
             const { done, resuming, label } = assignmentAction(a);
             const footer = !done && (
@@ -125,13 +126,16 @@ export function AssignmentsView({
                 {label}
               </Button>
             );
-            return variant === 'navy' ? (
-              <AssignmentNavyCard key={a.id} assignment={a} footer={footer} />
-            ) : (
-              <AssignmentPhotoCard key={a.id} assignment={a} footer={footer} />
+            return (
+              <AssignmentCard
+                key={a.id}
+                assignment={a}
+                footer={footer}
+                imageUrl={variant === 'photo' ? ROOM_IMAGE : undefined}
+              />
             );
           })}
-        </CardGrid>
+        </div>
       )}
     </>
   );

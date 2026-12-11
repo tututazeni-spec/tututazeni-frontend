@@ -12,8 +12,8 @@ import { formatDateTime } from '@/lib/format';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { QueryError } from '@/components/ui/QueryError';
 import { Skeleton } from '@/components/ui/Skeleton';
-import { StatusBadge } from '@/components/ui/StatusBadge';
-import { ATTEMPT_STATUS } from './constants';
+import { EventBadge } from '@/components/events/EventBadges';
+import { ATTEMPT_STATUS, ATTEMPT_STATUS_COLOR } from './constants';
 import type { HistoryRow } from './types';
 
 export function HistoryTab() {
@@ -62,7 +62,9 @@ export function HistoryTab() {
                 {h.score}
               </span>
             )}
-            <StatusBadge value={h.status} map={ATTEMPT_STATUS} variant="dot" />
+            <EventBadge color={ATTEMPT_STATUS_COLOR[h.status]}>
+              {ATTEMPT_STATUS[h.status].label}
+            </EventBadge>
           </div>
         </div>
       ))}

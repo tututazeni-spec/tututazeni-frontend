@@ -107,9 +107,6 @@ const MODULE_LABELS: Record<string, string> = {
   Analytics: 'Análises',
   Monitoring: 'Monitorização',
   ApiIntegration: 'Integração por API',
-  CrmBeneficiaries: 'CRM — Beneficiários',
-  CrmPartners: 'CRM — Parceiros',
-  CrmFunders: 'CRM — Financiadores',
   Processes: 'Processos',
 };
 const moduleLabel = (key: string, fallback: string) =>

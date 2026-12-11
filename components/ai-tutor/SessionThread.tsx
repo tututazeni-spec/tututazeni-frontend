@@ -13,7 +13,7 @@ import { reportError } from '@/lib/errorReporting';
 import { useToast } from '@/providers/ToastProvider';
 import { queryKeys } from '@/lib/queryKeys';
 import { Avatar } from '@/components/ui/Avatar';
-import { Badge } from '@/components/ui/Badge';
+import { SessionStatePill } from './ColorPill';
 import { Button, IconButton } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { Input } from '@/components/ui/Input';
@@ -123,11 +123,7 @@ export function SessionThread({ sessionId, onBack }: SessionThreadProps) {
           <ArrowLeft size={14} strokeWidth={1.75} />
           Voltar às sessões
         </Button>
-        {data && (
-          <Badge intent={data.endedAt ? 'neutral' : 'success'}>
-            {data.endedAt ? 'Encerrada' : 'Activa'}
-          </Badge>
-        )}
+        {data && <SessionStatePill ended={!!data.endedAt} />}
       </div>
 
       {isLoading || !messages ? (

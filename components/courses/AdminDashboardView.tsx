@@ -38,7 +38,7 @@ import {
 } from '@/components/ui/charts/SpeedometerStatCard';
 import { NavyStatCard } from '@/components/ui/NavyStatCard';
 import { Skeleton, fmtDuration } from './shared';
-import { InfoPanel } from './InfoPanel';
+import { InfoPanel } from '@/components/ui/InfoPanel';
 import type { AdminDashboard } from './types';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { formatDateNumeric } from '@/lib/format';

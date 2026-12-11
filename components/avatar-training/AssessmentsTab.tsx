@@ -6,7 +6,7 @@
 'use client';
 
 import { useState } from 'react';
-import { ClipboardCheck, Filter, Plus, Trash2 } from 'lucide-react';
+import { Filter, Plus, Trash2 } from 'lucide-react';
 import { useApiMutation, useApiQuery } from '@/hooks/useApiQuery';
 import { Select } from '@/components/ui/Select';
 import type { FormalEvaluation } from '@/components/evaluation/formalEvaluationTypes';
@@ -247,10 +247,15 @@ export function AssessmentsTab() {
 
   return (
     <div className="space-y-4">
-      <SessionCardPicker value={sessionId} onChange={setSessionId} />
+      <SessionCardPicker
+        value={sessionId}
+        onChange={setSessionId}
+        courseStyle
+        imageUrl="/images/formais.jpeg"
+        imagePosition="object-right"
+      />
       {sessionId === null ? (
         <EmptyState
-          icon={ClipboardCheck}
           title="Escolha uma sessão"
           description="Defina a nota mínima, as tentativas e a rubrica de avaliação de cada sessão."
         />
