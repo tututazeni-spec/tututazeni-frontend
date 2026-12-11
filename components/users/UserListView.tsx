@@ -248,18 +248,19 @@ export function UserListView({ onSelect }: UserListViewProps) {
               </TableRow>
             )}
             {data?.data.map((user) => (
-              <TableRow key={user.id}>
-                <TableCell>
+              <TableRow
+                key={user.id}
+                className="cursor-pointer hover:bg-transparent"
+                onClick={() => onSelect(user.id)}
+              >
+                <TableCell onClick={(e) => e.stopPropagation()}>
                   <Checkbox
                     checked={selected.includes(user.id)}
                     onChange={() => toggleSelect(user.id)}
                   />
                 </TableCell>
                 <TableCell>
-                  <div
-                    className="flex items-center gap-3 cursor-pointer"
-                    onClick={() => onSelect(user.id)}
-                  >
+                  <div className="flex items-center gap-3">
                     <Avatar
                       name={user.fullName}
                       url={user.avatarUrl ?? undefined}
@@ -269,9 +270,9 @@ export function UserListView({ onSelect }: UserListViewProps) {
                       <div className="text-sm font-medium text-ink">
                         {user.fullName}
                       </div>
-                      <div className="text-xs text-ink-faint">{user.email}</div>
+                      <div className="text-xs text-black">{user.email}</div>
                       {user.employeeNumber && (
-                        <div className="text-xs font-mono text-ink-faint/70">
+                        <div className="text-xs font-mono text-black">
                           {user.employeeNumber}
                         </div>
                       )}
@@ -292,9 +293,12 @@ export function UserListView({ onSelect }: UserListViewProps) {
                   />
                 </TableCell>
                 <TableCell>
-                  <StatusBadge value={user.hrStatus} map={HR_STATUS_SOLID_MAP} />
+                  <StatusBadge
+                    value={user.hrStatus}
+                    map={HR_STATUS_SOLID_MAP}
+                  />
                 </TableCell>
-                <TableCell>
+                <TableCell onClick={(e) => e.stopPropagation()}>
                   <IconButton
                     icon={ArrowRight}
                     label="Ver perfil"

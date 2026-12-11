@@ -235,17 +235,19 @@ export function ReportsTab() {
             onValueChange={(v) => setFilters((f) => ({ ...f, status: v }))}
           />
         </div>
-        <a
-          href={`/api/events/reports/export${exportQuery ? `?${exportQuery}` : ''}`}
-          className={buttonVariants({ intent: 'ghost', size: 'sm' })}
-        >
-          <Download size={14} strokeWidth={1.75} />
-          Exportar CSV
-        </a>
-        <PdfFromCsvButton
-          path={`/events/reports/export${exportQuery ? `?${exportQuery}` : ''}`}
-          title="Relatório de eventos"
-        />
+        <div className="ml-auto flex items-center gap-2">
+          <PdfFromCsvButton
+            path={`/events/reports/export${exportQuery ? `?${exportQuery}` : ''}`}
+            title="Relatório de eventos"
+          />
+          <a
+            href={`/api/events/reports/export${exportQuery ? `?${exportQuery}` : ''}`}
+            className={buttonVariants({ intent: 'ghost', size: 'sm' })}
+          >
+            <Download size={14} strokeWidth={1.75} />
+            Exportar CSV
+          </a>
+        </div>
       </div>
 
       {isLoading || !data ? (
