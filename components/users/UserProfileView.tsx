@@ -20,6 +20,7 @@ import {
   Trophy,
   AlertTriangle,
   Pencil,
+  TrendingUp,
 } from 'lucide-react';
 import { formatDate as fmtDate } from '@/lib/format';
 import Image from 'next/image';
@@ -27,6 +28,7 @@ import { Avatar } from '@/components/ui/Avatar';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
+import { InfoPanel } from '@/components/ui/InfoPanel';
 import { RateGauge } from './profile/shared';
 import { NavyStatCard } from '@/components/ui/NavyStatCard';
 import { Skeleton } from '@/components/ui/Skeleton';
@@ -84,10 +86,13 @@ function HeaderStatus({
 }) {
   const a = resolveBadge(ACCOUNT_STATUS_MAP, account);
   const h = resolveBadge(HR_STATUS_MAP, hr);
-  const items = h.label === a.label ? [{ ...a, active: account === 'ACTIVE' }] : [
-    { ...a, active: account === 'ACTIVE' },
-    { ...h, active: hr === 'ACTIVE' },
-  ];
+  const items =
+    h.label === a.label
+      ? [{ ...a, active: account === 'ACTIVE' }]
+      : [
+          { ...a, active: account === 'ACTIVE' },
+          { ...h, active: hr === 'ACTIVE' },
+        ];
   return (
     <div className="mt-2 flex flex-wrap gap-2">
       {items.map((item) => (
@@ -188,9 +193,7 @@ export function UserProfileView({
               </div>
               <div className="text-sm text-brand-muted mb-2">{user.email}</div>
               <div className="flex flex-wrap gap-4 text-xs text-brand-muted">
-                {user.employeeNumber && (
-                  <span>{user.employeeNumber}</span>
-                )}
+                {user.employeeNumber && <span>{user.employeeNumber}</span>}
                 {user.position && <span>{user.position.name}</span>}
                 {user.department && <span>{user.department.name}</span>}
                 {user.city && user.country && (
@@ -364,16 +367,13 @@ export function UserProfileView({
           </div>
 
           {stats.recentActivity.length > 0 && (
-            <Card className="overflow-hidden">
-              <div className="bg-brand-dark px-4 py-3 text-xs font-medium uppercase tracking-wide text-white">
-                Actividade recente
-              </div>
+            <InfoPanel title="Actividade recente" icon={TrendingUp}>
               {stats.recentActivity.map((e) => (
                 <div
                   key={e.id}
-                  className="flex items-center gap-4 px-4 py-3 border-b border-border last:border-0"
+                  className="flex items-center gap-3 border-b border-white/15 py-2.5 last:border-0"
                 >
-                  <div className="w-10 h-10 bg-surface-sunken rounded-control overflow-hidden flex-shrink-0 relative">
+                  <span className="relative h-10 w-10 shrink-0 overflow-hidden rounded-control bg-white/10">
                     {e.course?.thumbnailUrl ? (
                       <Image
                         src={e.course.thumbnailUrl}
@@ -382,20 +382,20 @@ export function UserProfileView({
                         className="object-cover"
                       />
                     ) : (
-                      <div className="w-full h-full flex items-center justify-center text-ink-faint">
+                      <span className="flex h-full w-full items-center justify-center text-white/70">
                         <BookOpen size={18} strokeWidth={1.75} />
-                      </div>
+                      </span>
                     )}
-                  </div>
-                  <div className="flex-1">
-                    <div className="text-sm text-ink">{e.course?.title}</div>
-                    <div className="text-xs text-ink-faint">
-                      {enrollmentStatusLabel(e.status)}
-                    </div>
-                  </div>
+                  </span>
+                  <span className="min-w-0 flex-1 break-words font-medium text-white">
+                    {e.course?.title}
+                  </span>
+                  <span className="shrink-0 font-bold text-white">
+                    {enrollmentStatusLabel(e.status)}
+                  </span>
                 </div>
               ))}
-            </Card>
+            </InfoPanel>
           )}
         </div>
       )}

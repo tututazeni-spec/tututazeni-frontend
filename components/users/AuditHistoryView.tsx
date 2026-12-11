@@ -12,7 +12,6 @@ import { useApiQuery } from '@/hooks/useApiQuery';
 import { queryKeys } from '@/lib/queryKeys';
 import { STALE_TIME } from '@/lib/queryClient';
 import { formatDateTime as fmtDateTime } from '@/lib/format';
-import { Badge } from '@/components/ui/Badge';
 import { Input } from '@/components/ui/Input';
 import { Card, CardBody } from '@/components/ui/Card';
 import { Select } from '@/components/ui/Select';
@@ -28,6 +27,7 @@ import {
 } from '@/components/ui/Table';
 import {
   AUDIT_ACTION_LABELS,
+  auditActionColor,
   auditActionLabel,
   describeAuditMeta,
 } from './auditLogLabels';
@@ -142,7 +142,7 @@ export function AuditHistoryView() {
             </TableHead>
             <TableBody>
               {data?.data.map((log) => (
-                <TableRow key={log.id}>
+                <TableRow key={log.id} className="hover:bg-transparent">
                   <TableCell className="text-xs text-ink-faint">
                     {fmtDateTime(log.createdAt)}
                   </TableCell>
@@ -150,9 +150,11 @@ export function AuditHistoryView() {
                     {log.user?.fullName ?? `#${log.userId}`}
                   </TableCell>
                   <TableCell>
-                    <Badge intent="neutral">
+                    <span
+                      className={`inline-flex items-center whitespace-nowrap rounded-full px-2.5 py-0.5 text-xs font-semibold text-white ${auditActionColor(log.action)}`}
+                    >
                       {auditActionLabel(log.action)}
-                    </Badge>
+                    </span>
                   </TableCell>
                   <TableCell className="text-sm text-ink-muted">
                     {log.performedBy?.fullName ?? `#${log.performedById}`}
@@ -163,7 +165,7 @@ export function AuditHistoryView() {
                 </TableRow>
               ))}
               {data?.data.length === 0 && (
-                <TableRow>
+                <TableRow className="hover:bg-transparent">
                   <td
                     colSpan={5}
                     className="px-4 py-10 text-center font-body text-sm text-ink-faint"
