@@ -3,7 +3,7 @@
 // soltas, garante invalidação consistente e dedup correcto entre componentes.
 //
 // Convenção: cada recurso expõe `all`, `lists()`/`list(params)` e `detail(id)`.
-// Invalidar `keys.beneficiaries.all` invalida listas e detalhes de uma vez.
+// Invalidar `keys.dashboard.all` invalida listas e detalhes de uma vez.
 
 export const queryKeys = {
   auth: {
@@ -24,46 +24,6 @@ export const queryKeys = {
       [...queryKeys.dashboard.all, 'executive', period] as const,
     executiveSnapshots: () =>
       [...queryKeys.dashboard.all, 'executive', 'snapshots'] as const,
-  },
-
-  beneficiaries: {
-    all: ['beneficiaries'] as const,
-    lists: () => [...queryKeys.beneficiaries.all, 'list'] as const,
-    list: (params: Record<string, unknown>) =>
-      [...queryKeys.beneficiaries.lists(), params] as const,
-    detail: (id: string) =>
-      [...queryKeys.beneficiaries.all, 'detail', id] as const,
-    dashboard: () => [...queryKeys.beneficiaries.all, 'dashboard'] as const,
-    followUps: (days: number) =>
-      [...queryKeys.beneficiaries.all, 'follow-ups', days] as const,
-    report: (params: Record<string, unknown>) =>
-      [...queryKeys.beneficiaries.all, 'report', params] as const,
-  },
-
-  funders: {
-    all: ['funders'] as const,
-    lists: () => [...queryKeys.funders.all, 'list'] as const,
-    list: (params: Record<string, unknown>) =>
-      [...queryKeys.funders.lists(), params] as const,
-    detail: (id: string) => [...queryKeys.funders.all, 'detail', id] as const,
-    dashboard: () => [...queryKeys.funders.all, 'dashboard'] as const,
-    report: (params: Record<string, unknown>) =>
-      [...queryKeys.funders.all, 'report', params] as const,
-  },
-
-  partners: {
-    all: ['partners'] as const,
-    lists: () => [...queryKeys.partners.all, 'list'] as const,
-    list: (params: Record<string, unknown>) =>
-      [...queryKeys.partners.lists(), params] as const,
-    detail: (id: string) => [...queryKeys.partners.all, 'detail', id] as const,
-    dashboard: () => [...queryKeys.partners.all, 'dashboard'] as const,
-    expiringContracts: (days: number) =>
-      [...queryKeys.partners.all, 'expiring-contracts', days] as const,
-    overdueMilestones: () =>
-      [...queryKeys.partners.all, 'overdue-milestones'] as const,
-    report: (params: Record<string, unknown>) =>
-      [...queryKeys.partners.all, 'report', params] as const,
   },
 
   users: {

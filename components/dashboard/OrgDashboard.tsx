@@ -20,7 +20,6 @@ import {
   Eye,
   GitCompare,
   Library,
-  MapPin,
   Save,
   Trash2,
   ShieldAlert,
@@ -136,8 +135,6 @@ interface CompareResult {
 const COMPARISON_LABELS: Record<string, string> = {
   users: 'Utilizadores',
   enrollments: 'Inscrições',
-  beneficiaries: 'Beneficiários',
-  funding: 'Financiamento',
   certificates: 'Certificados',
   completionRate: 'Taxa de Conclusão',
 };
@@ -377,7 +374,7 @@ export function OrgDashboard() {
 
   // A key inclui o período → cada período tem cache própria; voltar a um
   // período já visto é instantâneo. Um único pedido devolve organização +
-  // CRM/conhecimento + alertas + tendência + geografia + visão por módulo.
+  // conhecimento + alertas + tendência + visão por módulo.
   const { data, isLoading } = useApiQuery<ExecutiveDashboardData>(
     queryKeys.dashboard.executive(period),
     '/dashboard-institutional/executive',
@@ -484,7 +481,7 @@ export function OrgDashboard() {
         />
       </div>
 
-      {/* KPIs — CRM & conhecimento (getExecutiveSummary) */}
+      {/* KPIs — conhecimento (getExecutiveSummary) */}
       {summary && (
         <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
           <NavyStatCard
@@ -693,34 +690,6 @@ export function OrgDashboard() {
           </CardBody>
         </Card>
       )}
-
-      {/* Distribuição geográfica */}
-      {data?.geographic &&
-        data.geographic.beneficiariesByProvince.length > 0 && (
-          <Card className="overflow-hidden">
-            <div className="px-4 py-3 border-b border-border bg-brand-dark text-xs font-medium text-white uppercase tracking-wide flex items-center gap-2">
-              <MapPin size={16} strokeWidth={1.75} className="text-accent" />
-              Beneficiários por Província
-            </div>
-            <CardBody>
-              <div className="grid grid-cols-2 gap-2 md:grid-cols-3">
-                {data.geographic.beneficiariesByProvince.map((p) => (
-                  <div
-                    key={p.province ?? 'sem-provincia'}
-                    className="flex items-center justify-between rounded-control border border-border px-3 py-2"
-                  >
-                    <span className="font-body text-xs text-ink-muted">
-                      {p.province ?? 'Sem província'}
-                    </span>
-                    <span className="font-body text-sm font-semibold text-ink">
-                      {p._count.id}
-                    </span>
-                  </div>
-                ))}
-              </div>
-            </CardBody>
-          </Card>
-        )}
 
       {/* Top content */}
       {(org.topContent?.length ?? 0) > 0 && (

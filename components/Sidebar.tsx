@@ -11,7 +11,6 @@ import {
   Users,
   Star,
   Award,
-  Briefcase,
   BarChart2,
   FileText,
   Bell,
@@ -20,7 +19,6 @@ import {
   Presentation,
   GraduationCap,
   Calendar,
-  UserCheck,
   Zap,
   Settings,
   ChevronDown,
@@ -40,7 +38,6 @@ import {
   Building2,
   LogOut,
   Wallet,
-  Handshake,
   ShieldCheck,
   MessageSquareHeart,
   LifeBuoy,
@@ -172,29 +169,6 @@ const NAV: Array<{ label: string; items: NavItem[] }> = [
     ],
   },
   {
-    label: 'CRM',
-    items: [
-      {
-        href: '/crm/beneficiaries',
-        icon: UserCheck,
-        label: 'Beneficiários',
-        roles: ['ADMIN', 'RH', 'GESTOR'],
-      },
-      {
-        href: '/crm/funders',
-        icon: DollarSign,
-        label: 'Financiadores',
-        roles: ['ADMIN', 'RH', 'GESTOR'],
-      },
-      {
-        href: '/crm/partners',
-        icon: Briefcase,
-        label: 'Parceiros',
-        roles: ['ADMIN', 'RH', 'GESTOR'],
-      },
-    ],
-  },
-  {
     label: 'Processos',
     items: [
       { href: '/processes', icon: Database, label: 'Processos' },
@@ -255,7 +229,6 @@ const SECTION_ICONS: Record<string, typeof LayoutDashboard> = {
   'Gestão Académica': GraduationCap,
   'Recursos Humanos': Users,
   Relatórios: FileText,
-  CRM: Handshake,
   Processos: Database,
   Sistema: Settings,
 };

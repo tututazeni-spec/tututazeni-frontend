@@ -131,7 +131,7 @@ export interface OrgDashboardData {
 // ─── Executivo (GET /dashboard-institutional/executive) ───────────────────
 // Único endpoint consumido pelo separador "Executivo" — compõe o resumo
 // organizacional (DashboardService, acima) com o resumo institucional
-// (CRM/conhecimento/alertas/tendência/geografia/módulos) num único payload.
+// (conhecimento/alertas/tendência/módulos) num único payload.
 // Ver src/dashboard-institutional/dashboard-institutional.service.ts#getExecutive.
 
 export interface ExecutiveSummary {
@@ -141,13 +141,6 @@ export interface ExecutiveSummary {
     activeEnrollments: number;
     completedThisYear: number;
     completionRate: number;
-  };
-  crm: {
-    beneficiaries: number;
-    partners: number;
-    funders: number;
-    totalFunding: number;
-    fundingByQuarter?: Array<{ label: string; value: number }>;
   };
   knowledge: {
     libraryItems: number;
@@ -168,13 +161,6 @@ export interface ExecutiveAlerts {
   warnings: number;
   reminders: number;
   details: Record<string, number>;
-}
-
-export interface ExecutiveGeographic {
-  beneficiariesByProvince: Array<{
-    province: string | null;
-    _count: { id: number };
-  }>;
 }
 
 // Cada bloco vem null se o respectivo módulo falhar na agregação
@@ -221,7 +207,6 @@ export interface ExecutiveDashboardData {
   organization: OrgDashboardData;
   summary: ExecutiveSummary;
   growthTrend: ExecutiveTrendPoint[];
-  geographic: ExecutiveGeographic;
   alerts: ExecutiveAlerts;
   modules: ExecutiveModulesOverview;
 }
@@ -233,8 +218,6 @@ export interface ExecutiveSnapshot {
   notes?: string | null;
   totalUsers: number;
   totalEnrollments: number;
-  totalBeneficiaries: number;
-  totalFunding: number;
   totalCertificates: number;
   completionRate: number;
   createdAt: string;

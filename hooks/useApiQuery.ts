@@ -36,7 +36,7 @@ type ApiQueryOptions<T> = Omit<
  *
  * @example
  *   const { data, isLoading, error } = useApiQuery(
- *     queryKeys.beneficiaries.list(params), '/crm/beneficiaries',
+ *     queryKeys.courses.list(params), '/courses',
  *     { params, staleTime: STALE_TIME.DYNAMIC },
  *   );
  */
@@ -129,7 +129,7 @@ export function useApiMutation<TData, TVariables, TCache = unknown>(
  *
  * @example
  *   const add = useOptimisticMutation<Detail, NewItem>({
- *     key: queryKeys.beneficiaries.detail(id),
+ *     key: queryKeys.courses.detail(id),
  *     mutationFn: (item) => apiClient.post(`/.../interactions`, item),
  *     applyOptimistic: (prev, item) => prev && { ...prev,
  *       interactions: [optimistic(item), ...prev.interactions] },
