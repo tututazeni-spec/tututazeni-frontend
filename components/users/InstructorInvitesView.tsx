@@ -21,7 +21,6 @@ import {
   type InviteStatus,
 } from '@/hooks/useInstructorInvites';
 import { AlertCard } from '@/components/ui/AlertCard';
-import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { DataTable, type DataTableColumn } from '@/components/ui/DataTable';
 import {
@@ -46,6 +45,16 @@ const FILTERS = [
   { value: 'EXPIRED', label: 'Link expirado' },
   { value: 'REVOKED', label: 'Revogados' },
 ] as const;
+
+// Estados em pílula: fundo na cor do estado, letra branca.
+const SOLID_PILL =
+  'inline-flex items-center whitespace-nowrap rounded-full px-2.5 py-0.5 text-xs font-semibold text-white';
+const SOLID_BG = {
+  success: 'bg-success',
+  warning: 'bg-warning',
+  danger: 'bg-danger',
+  neutral: 'bg-ink-faint',
+} as const;
 
 const STATUS_LABEL: Record<
   InviteStatus,
@@ -103,7 +112,9 @@ export function InstructorInvitesView() {
     destructive: boolean,
     run: () => void,
   ) {
-    if (await confirm({ title, message, destructive, confirmLabel: 'Confirmar' })) {
+    if (
+      await confirm({ title, message, destructive, confirmLabel: 'Confirmar' })
+    ) {
       run();
     }
   }
@@ -118,9 +129,13 @@ export function InstructorInvitesView() {
         const s = STATUS_LABEL[r.status];
         return (
           <span className="flex flex-wrap items-center gap-1">
-            <Badge intent={s.intent}>{s.label}</Badge>
+            <span className={`${SOLID_PILL} ${SOLID_BG[s.intent]}`}>
+              {s.label}
+            </span>
             {r.status === 'ACCEPTED' && accessEnded(r) && (
-              <Badge intent="danger">Acesso terminado</Badge>
+              <span className={`${SOLID_PILL} ${SOLID_BG.danger}`}>
+                Acesso terminado
+              </span>
             )}
           </span>
         );
@@ -323,7 +338,11 @@ function NewInviteModal({
       return;
     }
     try {
-      await onSubmit({ fullName: fullName.trim(), email: email.trim(), accessDays });
+      await onSubmit({
+        fullName: fullName.trim(),
+        email: email.trim(),
+        accessDays,
+      });
       setFullName('');
       setEmail('');
       setDays('30');
