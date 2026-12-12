@@ -3,9 +3,6 @@
 // Período / Duração / Regime / Aprovador num painel branco e, por baixo, a data
 // de submissão, os comprovativos e as acções. O desenho é o de LeaveCardShell,
 // partilhado com o cartão de ausência.
-import { Lift } from '@/components/ui/Lift';
-import type { ComponentProps } from 'react';
-
 import {
   CalendarDays,
   Check,
@@ -60,15 +57,7 @@ export interface LicenseCardProps {
   onOpen: (row: LicenseRow) => void;
 }
 
-export function LicenseCard(props: ComponentProps<typeof LicenseCardBody>) {
-  return (
-    <Lift className="h-full [&>*]:h-full">
-      <LicenseCardBody {...props} />
-    </Lift>
-  );
-}
-
-function LicenseCardBody({
+export function LicenseCard({
   row: r,
   showPayroll,
   onCancel,
@@ -113,57 +102,53 @@ function LicenseCardBody({
           ? ` · registada por ${r.registeredBy.fullName ?? '—'}`
           : ''
       }`}
-      footer={
-        <>
-          {hasProof && (
-            <div className="flex flex-wrap items-center gap-1.5">
-              {r.documents.map((d) => (
-                <LeaveFileLink
-                  key={d.id}
-                  fileUrl={d.fileUrl}
-                  className={DOC_PILL}
-                >
-                  <Paperclip
-                    size={12}
-                    strokeWidth={1.75}
-                    className="shrink-0"
-                  />
-                  <span className="truncate">{d.name}</span>
-                </LeaveFileLink>
-              ))}
-              {r.documents.length === 0 && (
-                <span
-                  className={`${PILL} border-[1.5px] border-brand/25 bg-white text-brand-muted`}
-                  title="Documento protegido — acesso restrito ao titular e ao RH"
-                >
-                  <FileLock2
-                    size={12}
-                    strokeWidth={1.75}
-                    className="shrink-0"
-                  />
-                  Protegido
-                </span>
-              )}
-            </div>
-          )}
-
-          {hasProof && (
+      aligned={{
+        docs: (
+          <>
+            {hasProof && (
+              <div className="flex flex-wrap items-center gap-1.5">
+                {r.documents.map((d) => (
+                  <LeaveFileLink
+                    key={d.id}
+                    fileUrl={d.fileUrl}
+                    className={DOC_PILL}
+                  >
+                    <Paperclip
+                      size={12}
+                      strokeWidth={1.75}
+                      className="shrink-0"
+                    />
+                    <span className="truncate">{d.name}</span>
+                  </LeaveFileLink>
+                ))}
+                {r.documents.length === 0 && (
+                  <span
+                    className={`${PILL} border-[1.5px] border-brand/25 bg-white text-brand-muted`}
+                    title="Documento protegido — acesso restrito ao titular e ao RH"
+                  >
+                    <FileLock2
+                      size={12}
+                      strokeWidth={1.75}
+                      className="shrink-0"
+                    />
+                    Protegido
+                  </span>
+                )}
+              </div>
+            )}
+          </>
+        ),
+        notice: needsPayroll ? (
+          <span className={`${PILL} bg-warning text-white`}>
             <span
               aria-hidden
-              className="hidden h-4 w-px bg-brand/20 sm:block"
+              className="h-2 w-2 shrink-0 rounded-full bg-white"
             />
-          )}
-
-          <div className="flex flex-wrap items-center gap-1.5">
-            {needsPayroll && (
-              <span className={`${PILL} bg-warning-subtle text-warning-ink`}>
-                <span
-                  aria-hidden
-                  className="h-2 w-2 shrink-0 rounded-full bg-warning"
-                />
-                Validar na folha salarial
-              </span>
-            )}
+            Validar na folha salarial
+          </span>
+        ) : null,
+        actions: (
+          <>
             <Button
               type="button"
               intent="secondary"
@@ -200,18 +185,17 @@ function LicenseCardBody({
             {r.canCancel && (
               <Button
                 type="button"
-                intent="secondary"
+                intent="danger"
                 size="sm"
                 onClick={() => onCancel(r.id)}
-                className="!h-6 gap-1.5 !rounded-full border-danger/60 !px-3 !text-xs text-danger-ink hover:bg-danger-subtle"
+                className="!h-6 gap-1.5 !rounded-full !px-3 !text-xs text-white"
               >
-                <X size={12} strokeWidth={1.75} className="shrink-0" />
                 Cancelar pedido
               </Button>
             )}
-          </div>
-        </>
-      }
+          </>
+        ),
+      }}
     />
   );
 }

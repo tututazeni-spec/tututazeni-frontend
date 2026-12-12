@@ -57,7 +57,10 @@ export interface LeaveCardShellProps {
   /** Texto da linha de registo, por baixo dos dados. */
   recordedLabel: string;
   /** Comprovativos e acções, à direita da linha de registo. */
-  footer: ReactNode;
+  footer?: ReactNode;
+  /** Alternativa a footer: no xl cada zona alinha com a coluna de dados acima
+   *  (docs sob Duração, notice sob Regime, actions sob Aprovador). */
+  aligned?: { docs?: ReactNode; notice?: ReactNode; actions?: ReactNode };
 }
 
 export function LeaveCardShell({
@@ -67,6 +70,7 @@ export function LeaveCardShell({
   infos,
   recordedLabel,
   footer,
+  aligned,
 }: LeaveCardShellProps) {
   return (
     <div
@@ -113,15 +117,33 @@ export function LeaveCardShell({
             </div>
           ))}
         </div>
-        <div className="mt-1.5 flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5 border-t border-brand/15 pt-1.5">
-          <span className="inline-flex items-center gap-1.5 font-body text-[11px] text-brand">
-            <Clock size={12} strokeWidth={1.75} className="shrink-0" />
-            {recordedLabel}
-          </span>
-          <div className="flex flex-wrap items-center justify-end gap-x-2 gap-y-1.5">
-            {footer}
+        {aligned ? (
+          <div className="mt-1.5 grid grid-cols-1 items-center gap-2 border-t border-brand/15 pt-1.5 sm:grid-cols-2 xl:grid-cols-4 xl:gap-0">
+            <span className="inline-flex items-center gap-1.5 font-body text-[11px] text-brand xl:pr-3">
+              <Clock size={12} strokeWidth={1.75} className="shrink-0" />
+              {recordedLabel}
+            </span>
+            <div className="flex flex-wrap items-center gap-1.5 xl:pl-3">
+              {aligned.docs}
+            </div>
+            <div className="flex flex-wrap items-center gap-1.5 xl:pl-3">
+              {aligned.notice}
+            </div>
+            <div className="flex flex-wrap items-center gap-1.5 xl:pl-3">
+              {aligned.actions}
+            </div>
           </div>
-        </div>
+        ) : (
+          <div className="mt-1.5 flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5 border-t border-brand/15 pt-1.5">
+            <span className="inline-flex items-center gap-1.5 font-body text-[11px] text-brand">
+              <Clock size={12} strokeWidth={1.75} className="shrink-0" />
+              {recordedLabel}
+            </span>
+            <div className="flex flex-wrap items-center justify-end gap-x-2 gap-y-1.5">
+              {footer}
+            </div>
+          </div>
+        )}
       </div>
     </div>
   );
