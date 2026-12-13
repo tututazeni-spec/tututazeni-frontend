@@ -28,7 +28,6 @@ import { STALE_TIME } from '@/lib/queryClient';
 import { Avatar } from '@/components/ui/Avatar';
 import { Skeleton } from '@/components/ui/Skeleton';
 import type { DepartmentNode } from './types';
-import { departmentIcon } from './departmentIcon';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { SearchInput } from '@/components/ui/SearchInput';
 import { Select } from '@/components/ui/Select';
@@ -92,7 +91,6 @@ function DeptCard({
   const droppable = Boolean(
     drag?.enabled && drag.dragId != null && drag.canDrop(node.id),
   );
-  const Icon = departmentIcon(node.name, node.children.length > 0);
   const extras = [
     parentName ? `sob ${parentName}` : null,
     `${node._count.users} colaboradores`,
@@ -144,9 +142,6 @@ function DeptCard({
         style={{ paddingLeft: indent }}
       >
         {toggle}
-        <span className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full bg-brand text-white">
-          <Icon size={18} strokeWidth={1.75} />
-        </span>
         <div className="min-w-0">
           <div className="truncate text-xs font-bold text-brand">
             {node.name}

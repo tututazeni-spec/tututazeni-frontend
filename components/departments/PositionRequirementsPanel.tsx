@@ -9,7 +9,7 @@
 'use client';
 
 import { useState } from 'react';
-import { GraduationCap, Plus, Trash2 } from 'lucide-react';
+import { Plus, Trash2 } from 'lucide-react';
 import { useApiMutation, useApiQuery } from '@/hooks/useApiQuery';
 import { useToast } from '@/providers/ToastProvider';
 import { useConfirm } from '@/providers/ConfirmProvider';
@@ -233,7 +233,6 @@ export function PositionRequirementsPanel({
   return (
     <div className="overflow-hidden rounded-[18px] border border-brand-line bg-surface shadow-[0_8px_30px_rgba(11,61,145,0.10)]">
       <div className="flex items-center gap-2.5 bg-gradient-to-br from-brand-mid to-brand-dark px-5 py-3.5 text-white">
-        <GraduationCap size={18} strokeWidth={1.75} />
         <h3 className="font-body text-sm font-semibold uppercase tracking-wider">
           Requisitos do cargo
         </h3>

@@ -328,7 +328,7 @@ export function EmployeesView() {
                 <TableRow
                   key={u.id}
                   onClick={() => setPreviewId(u.id)}
-                  className={`cursor-pointer ${previewId === u.id ? 'bg-brand-soft' : ''}`}
+                  className={`cursor-pointer ${previewId === u.id ? 'bg-brand-soft hover:bg-brand-soft' : 'hover:bg-transparent'}`}
                 >
                   <TableCell>
                     <div className="flex items-center gap-1.5">

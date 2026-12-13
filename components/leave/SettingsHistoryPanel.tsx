@@ -21,7 +21,6 @@ export function SettingsHistoryPanel() {
   if (data.length === 0) {
     return (
       <EmptyState
-        icon={History}
         title="Sem alterações registadas"
         description="Está a ser usada a configuração por omissão. As alterações que gravar ficam aqui."
       />

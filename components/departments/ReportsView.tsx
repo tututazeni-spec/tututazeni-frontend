@@ -307,6 +307,7 @@ export function ReportsView() {
           {/* KPIs */}
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
             <NavyStatCard
+              draggable={false}
               tab="employees"
               icon={Users}
               tone="blue"
@@ -315,6 +316,7 @@ export function ReportsView() {
               sub={`${data.employeeDistribution.active} activos · ${data.employeeDistribution.inactive} inactivos`}
             />
             <NavyStatCard
+              draggable={false}
               tab="positions"
               icon={Briefcase}
               tone={
@@ -327,6 +329,7 @@ export function ReportsView() {
               sub={`${data.positionsOccupiedVsVacant.vacancies} vagas`}
             />
             <NavyStatCard
+              draggable={false}
               tab="historico"
               icon={LogIn}
               tone="green"
@@ -334,6 +337,7 @@ export function ReportsView() {
               value={data.admissions.total}
             />
             <NavyStatCard
+              draggable={false}
               tab="historico"
               icon={LogOut}
               tone={data.exits.total > 0 ? 'red' : 'blue'}
@@ -341,11 +345,13 @@ export function ReportsView() {
               value={data.exits.total}
             />
             <DonutStatCard
+              draggable={false}
               label="Taxa de rotatividade"
               value={data.turnoverRate}
               sub="saídas / efectivo actual"
             />
             <NavyStatCard
+              draggable={false}
               icon={Clock}
               tone="blue"
               label="Antiguidade média"

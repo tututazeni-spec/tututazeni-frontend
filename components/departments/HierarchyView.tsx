@@ -249,9 +249,7 @@ export function HierarchyView() {
                         size="sm"
                       />
                       <span className="text-xs text-black">{u.fullName}</span>
-                      {!u.active && (
-                        <StatusPill active={false} />
-                      )}
+                      {!u.active && <StatusPill active={false} />}
                     </div>
                   </TableCell>
                   <TableCell className="text-xs text-black">
@@ -262,8 +260,10 @@ export function HierarchyView() {
                     {u.subdepartment ? ` · ${u.subdepartment}` : ''}
                   </TableCell>
                   <TableCell className="text-xs text-black">
-                    <span className="flex items-center gap-1">
-                      <span>{u.manager?.fullName ?? '—'}</span>
+                    <span className="flex items-center justify-between gap-1">
+                      <span className="min-w-0">
+                        {u.manager?.fullName ?? '—'}
+                      </span>
                       {canManage && (
                         <Button
                           size="sm"

@@ -55,11 +55,13 @@ export interface NavyStatCardProps {
   tab?: string;
   /** Acção própria (ex.: abrir um filtro ou um modal). */
   onClick?: () => void;
+  /** `false` desliga o arrastar do cartão (omisso: arrasta). */
+  draggable?: boolean;
 }
 
 export function NavyStatCard(props: NavyStatCardProps) {
   return (
-    <Lift>
+    <Lift draggable={props.draggable}>
       <NavyStatCardBody {...props} />
     </Lift>
   );

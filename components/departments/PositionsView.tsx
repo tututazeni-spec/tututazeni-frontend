@@ -45,6 +45,36 @@ import { DepartmentExportMenu, fetchAllRows } from './DepartmentExportMenu';
 import { PositionDetailModal } from './PositionDetailModal';
 import { PositionFormModal } from './PositionFormModal';
 import { BreakdownCard } from './BreakdownCard';
+
+// Paleta para categorias dinâmicas (ex.: famílias profissionais): a cor sai de um
+// hash do rótulo, por isso cada família mantém sempre a mesma cor.
+const FAMILY_PALETTE = [
+  '#2563EB',
+  '#16A34A',
+  '#7C3AED',
+  '#D6963A',
+  '#0891B2',
+  '#DC2626',
+  '#DB2777',
+  '#65A30D',
+];
+function familyBarColor(label: string): string {
+  let h = 0;
+  for (const ch of label) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+  return FAMILY_PALETTE[h % FAMILY_PALETTE.length];
+}
+
+// Cor da barra por nível hierárquico (chave = rótulo mostrado)
+const LEVEL_BAR_COLOR: Record<string, string> = {
+  Estagiário: '#94A3B8',
+  Júnior: '#16A34A',
+  Pleno: '#2563EB',
+  Sénior: '#7C3AED',
+  'Líder de Equipa': '#D6963A',
+  Gestor: '#0891B2',
+  Director: '#DC2626',
+  Executivo: '#0F1F3D',
+};
 import { EmptyState } from '@/components/ui/EmptyState';
 
 function flattenTree(
@@ -129,10 +159,12 @@ export function PositionsView() {
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <BreakdownCard
               title="Por família profissional"
+              barColor={familyBarColor}
               buckets={indicators.byJobFamily}
             />
             <BreakdownCard
               title="Por nível hierárquico"
+              barColor={(label) => LEVEL_BAR_COLOR[label]}
               buckets={indicators.byLevel.map((b) => ({
                 label: LEVEL_CFG[b.label as PosLevel]?.label ?? b.label,
                 count: b.count,
@@ -305,7 +337,7 @@ export function PositionsView() {
               data?.data.map((pos) => (
                 <TableRow
                   key={pos.id}
-                  className="cursor-pointer"
+                  className="cursor-pointer hover:bg-transparent"
                   onClick={() => setDetailId(pos.id)}
                 >
                   <TableCell>

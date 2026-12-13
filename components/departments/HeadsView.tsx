@@ -25,7 +25,6 @@ import {
 } from '@/components/ui/Table';
 import { ChangeHeadModal } from './ChangeHeadModal';
 import { HeadPreviewPanel } from './HeadPreviewPanel';
-import { departmentIcon } from './departmentIcon';
 import type { HeadHistoryRow, HeadRow } from './types';
 import { DepartmentExportMenu } from './DepartmentExportMenu';
 
@@ -205,15 +204,6 @@ export function HeadsView() {
                       >
                         <TableCell>
                           <span className="flex items-center gap-1.5">
-                            <span className="flex h-6 w-6 flex-shrink-0 items-center justify-center rounded-full bg-brand text-white">
-                              {(() => {
-                                const Icon = departmentIcon(
-                                  row.departmentName,
-                                  row.subdepartmentsUnderResponsibility > 0,
-                                );
-                                return <Icon size={13} strokeWidth={1.75} />;
-                              })()}
-                            </span>
                             <span className="text-[11px] font-bold leading-tight text-brand">
                               {row.departmentName}
                             </span>

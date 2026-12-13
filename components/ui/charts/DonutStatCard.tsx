@@ -42,6 +42,8 @@ export interface DonutStatCardProps {
   bare?: boolean;
   /** Cor única do progresso (omisso: azul-escuro até 50%, azul-claro depois). */
   color?: string;
+  /** `false` desliga o arrastar do cartão (omisso: arrasta). */
+  draggable?: boolean;
 }
 
 // Rosca de progresso em Card próprio (fora do estilo NavyStatCard): azul escuro
@@ -53,6 +55,7 @@ export function DonutStatCard({
   sub,
   color,
   bare = true,
+  draggable,
 }: DonutStatCardProps) {
   const { ref, t } = useDrawProgress();
   const pct = Math.min(100, Math.max(0, value));
@@ -125,5 +128,5 @@ export function DonutStatCard({
       )}
     </Wrapper>
   );
-  return <Lift>{card}</Lift>;
+  return <Lift draggable={draggable}>{card}</Lift>;
 }
