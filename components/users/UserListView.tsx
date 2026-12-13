@@ -271,18 +271,13 @@ export function UserListView({ onSelect }: UserListViewProps) {
                         {user.fullName}
                       </div>
                       <div className="text-xs text-black">{user.email}</div>
-                      {user.employeeNumber && (
-                        <div className="text-xs font-mono text-black">
-                          {user.employeeNumber}
-                        </div>
-                      )}
                     </div>
                   </div>
                 </TableCell>
-                <TableCell className="text-xs text-ink-muted">
+                <TableCell className="text-sm text-ink">
                   {user.position?.name ?? '—'}
                 </TableCell>
-                <TableCell className="text-xs text-ink-muted">
+                <TableCell className="text-sm text-ink">
                   {user.department?.name ?? '—'}
                 </TableCell>
                 <TableCell>
@@ -296,6 +291,7 @@ export function UserListView({ onSelect }: UserListViewProps) {
                   <StatusBadge
                     value={user.hrStatus}
                     map={HR_STATUS_SOLID_MAP}
+                    variant="dot"
                   />
                 </TableCell>
                 <TableCell onClick={(e) => e.stopPropagation()}>

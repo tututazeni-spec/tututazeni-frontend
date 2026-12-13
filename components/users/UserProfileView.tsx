@@ -193,7 +193,6 @@ export function UserProfileView({
               </div>
               <div className="text-sm text-brand-muted mb-2">{user.email}</div>
               <div className="flex flex-wrap gap-4 text-xs text-brand-muted">
-                {user.employeeNumber && <span>{user.employeeNumber}</span>}
                 {user.position && <span>{user.position.name}</span>}
                 {user.department && <span>{user.department.name}</span>}
                 {user.city && user.country && (

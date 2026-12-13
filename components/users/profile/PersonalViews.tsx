@@ -13,6 +13,7 @@ import {
   TableHeaderCell,
   TableRow,
 } from '@/components/ui/Table';
+import type { StatusBadgeMap } from '@/lib/statusBadge';
 import type { QueryData } from '@/hooks/useUserProfileData';
 import { InfoCard, LoadingRows } from './shared';
 import {
@@ -30,6 +31,22 @@ import {
   type User,
   type TeamResponse,
 } from '../types';
+
+// Estado na tabela da equipa: cor própria de cada estado, letras a branco.
+const TEAM_STATUS_MAP: StatusBadgeMap<keyof typeof ACCOUNT_STATUS_MAP> = {
+  ACTIVE: { label: 'Activo', cls: 'bg-success text-white' },
+  INACTIVE: { label: 'Inactivo', cls: 'bg-ink-muted text-white' },
+  SUSPENDED: { label: 'Suspenso', cls: 'bg-warning text-white' },
+  BLOCKED: { label: 'Bloqueado', cls: 'bg-danger text-white' },
+  PENDING: { label: 'Pendente', cls: 'bg-info text-white' },
+};
+
+// Estado de RH: mesmo desenho do Estado da equipa (cor própria, letras brancas).
+const HR_SOLID_STATUS_MAP: StatusBadgeMap<keyof typeof HR_STATUS_MAP> = {
+  ACTIVE: { label: 'Activo', cls: 'bg-success text-white' },
+  ON_LEAVE: { label: 'Em licença', cls: 'bg-warning text-white' },
+  TERMINATED: { label: 'Desligado', cls: 'bg-danger text-white' },
+};
 
 export function PersonalDataTab({ user }: { user: User }) {
   return (
@@ -50,7 +67,12 @@ export function ProfessionalDataTab({ user }: { user: User }) {
           ...regimeRows(user),
           [
             'Estado do colaborador',
-            <StatusBadge key="hr" value={user.hrStatus} map={HR_STATUS_MAP} />,
+            <StatusBadge
+              key="hr"
+              value={user.hrStatus}
+              map={HR_SOLID_STATUS_MAP}
+              variant="pill"
+            />,
           ],
         ]}
       />
@@ -72,7 +94,7 @@ export function TeamView({
       </div>
       <Table>
         <TableHead className="bg-brand-dark [&_th]:text-white">
-          <TableRow>
+          <TableRow className="hover:bg-transparent">
             <TableHeaderCell>Colaborador</TableHeaderCell>
             <TableHeaderCell>Concluídos</TableHeaderCell>
             <TableHeaderCell>Em curso</TableHeaderCell>
@@ -82,7 +104,7 @@ export function TeamView({
         </TableHead>
         <TableBody>
           {data.team.map((member) => (
-            <TableRow key={member.id}>
+            <TableRow key={member.id} className="hover:bg-transparent">
               <TableCell>
                 <div className="flex items-center gap-3">
                   <Avatar
@@ -100,22 +122,22 @@ export function TeamView({
                   </div>
                 </div>
               </TableCell>
-              <TableCell className="text-sm text-success font-mono">
+              <TableCell className="font-body text-sm text-success">
                 {member.learningStats.completed}
               </TableCell>
-              <TableCell className="text-sm text-info font-mono">
+              <TableCell className="font-body text-sm text-info">
                 {member.learningStats.inProgress}
               </TableCell>
               <TableCell
-                className={`text-sm font-mono ${overdueClass(member.learningStats.overdue)}`}
+                className={`font-body text-sm ${overdueClass(member.learningStats.overdue)}`}
               >
                 {member.learningStats.overdue}
               </TableCell>
               <TableCell>
                 <StatusBadge
                   value={member.accountStatus}
-                  map={ACCOUNT_STATUS_MAP}
-                  variant="dot"
+                  map={TEAM_STATUS_MAP}
+                  variant="pill"
                 />
               </TableCell>
             </TableRow>

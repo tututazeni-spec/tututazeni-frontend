@@ -7,15 +7,7 @@
 'use client';
 
 import { useState, type ReactNode } from 'react';
-import type { LucideIcon } from 'lucide-react';
-import {
-  Award,
-  BookOpen,
-  Briefcase,
-  Languages,
-  Plus,
-  Trash2,
-} from 'lucide-react';
+import { Plus, Trash2 } from 'lucide-react';
 import { useApiMutation, useApiQuery } from '@/hooks/useApiQuery';
 import { useToast } from '@/providers/ToastProvider';
 import { useConfirm } from '@/providers/ConfirmProvider';
@@ -98,7 +90,6 @@ const headBtn =
   'inline-flex h-8 items-center gap-1.5 rounded-control bg-white/15 px-3 font-body text-xs font-semibold text-white transition-colors hover:bg-white/25 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60';
 
 interface RecordBarProps {
-  icon: LucideIcon;
   title: string;
   detail: string;
   badge?: ReactNode;
@@ -110,7 +101,6 @@ interface RecordBarProps {
 // certificação): barra clara com título e detalhe à esquerda e bloco vermelho
 // "Remover" à direita (desenho de "titulo do video.jpeg").
 function RecordBar({
-  icon: Icon,
   title,
   detail,
   badge,
@@ -120,12 +110,6 @@ function RecordBar({
   return (
     <div className="relative flex h-9 items-stretch overflow-hidden rounded-card border border-brand-line bg-gradient-to-r from-surface to-brand-soft/60 shadow-sm">
       <div className="flex min-w-0 flex-1 items-center gap-3 px-4">
-        <Icon
-          size={20}
-          strokeWidth={1.75}
-          className="shrink-0 text-brand"
-          aria-hidden
-        />
         <div className="flex min-w-0 flex-wrap items-baseline gap-x-2">
           <span className="truncate font-body text-sm font-bold text-brand">
             {title}
@@ -266,7 +250,6 @@ export function QualificationsTab({ userId }: { userId: number }) {
       <section className={card}>
         <div className={cardHead}>
           <span className="flex items-center gap-2.5">
-            <BookOpen size={18} strokeWidth={1.75} />
             <h3 className="font-body text-sm font-semibold uppercase tracking-wider">
               Habilitações académicas
             </h3>
@@ -288,7 +271,6 @@ export function QualificationsTab({ userId }: { userId: number }) {
           {data.qualifications.map((q) => (
             <RecordBar
               key={q.id}
-              icon={BookOpen}
               title={q.course}
               detail={[
                 ACADEMIC_LEVEL_LABEL[q.degree] ?? q.degree,
@@ -355,7 +337,6 @@ export function QualificationsTab({ userId }: { userId: number }) {
       <section className={card}>
         <div className={cardHead}>
           <span className="flex items-center gap-2.5">
-            <Briefcase size={18} strokeWidth={1.75} />
             <h3 className="font-body text-sm font-semibold uppercase tracking-wider">
               Experiência profissional anterior
             </h3>
@@ -384,7 +365,6 @@ export function QualificationsTab({ userId }: { userId: number }) {
           {data.priorExperiences.map((x) => (
             <RecordBar
               key={x.id}
-              icon={Briefcase}
               title={x.role}
               detail={`${x.company} · ${x.years} ${x.years === 1 ? 'ano' : 'anos'} antes de entrar na empresa`}
               removeLabel={`Remover ${x.role} em ${x.company}`}
@@ -456,7 +436,6 @@ export function QualificationsTab({ userId }: { userId: number }) {
       <section className={card}>
         <div className={cardHead}>
           <span className="flex items-center gap-2.5">
-            <Languages size={18} strokeWidth={1.75} />
             <h3 className="font-body text-sm font-semibold uppercase tracking-wider">
               Idiomas
             </h3>
@@ -478,7 +457,6 @@ export function QualificationsTab({ userId }: { userId: number }) {
           {data.languages.map((l) => (
             <RecordBar
               key={l.id}
-              icon={Languages}
               title={l.language}
               detail={
                 CEFR_LEVEL_LABEL[l.level as keyof typeof CEFR_LEVEL_LABEL]
@@ -530,7 +508,6 @@ export function QualificationsTab({ userId }: { userId: number }) {
       <section className={card}>
         <div className={cardHead}>
           <span className="flex items-center gap-2.5">
-            <Award size={18} strokeWidth={1.75} />
             <h3 className="font-body text-sm font-semibold uppercase tracking-wider">
               Certificações e licenças
             </h3>
@@ -552,7 +529,6 @@ export function QualificationsTab({ userId }: { userId: number }) {
           {data.certifications.map((c) => (
             <RecordBar
               key={c.id}
-              icon={Award}
               title={c.name}
               detail={`${c.issuer ?? 'Entidade não indicada'}${
                 c.expiresAt ? ` · válida até ${formatDate(c.expiresAt)}` : ''

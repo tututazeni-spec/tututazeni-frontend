@@ -3,7 +3,6 @@
 
 import { CalendarDays, CheckCircle2, Flame, Zap } from 'lucide-react';
 import { formatDate as fmtDate } from '@/lib/format';
-import { Badge } from '@/components/ui/Badge';
 import { Card } from '@/components/ui/Card';
 import { NavyStatCard } from '@/components/ui/NavyStatCard';
 import {
@@ -15,10 +14,18 @@ import {
   TableRow,
 } from '@/components/ui/Table';
 import type { QueryData } from '@/hooks/useUserProfileData';
-import { LoadingRows, RateGauge } from './shared';
+import { LoadingRows, RateGauge, StatusPill, type PillTone } from './shared';
 import { ptLabel } from './labels';
 import { type UserTimelineResponse, type UserActivityStats } from '../types';
 import { EmptyState } from '@/components/ui/EmptyState';
+
+// Cor própria de cada categoria (estável: depende só do nome da categoria).
+const CATEGORY_TONES: PillTone[] = ['info', 'success', 'warning', 'muted'];
+function categoryTone(category: string): PillTone {
+  let hash = 0;
+  for (const ch of category) hash = (hash * 31 + ch.charCodeAt(0)) >>> 0;
+  return CATEGORY_TONES[hash % CATEGORY_TONES.length];
+}
 
 export function HistoryView({
   data,
@@ -31,7 +38,7 @@ export function HistoryView({
   return (
     <Table>
       <TableHead className="bg-brand-dark [&_th]:text-white">
-        <TableRow>
+        <TableRow className="hover:bg-transparent">
           <TableHeaderCell>Evento</TableHeaderCell>
           <TableHeaderCell>Módulo</TableHeaderCell>
           <TableHeaderCell>Data</TableHeaderCell>
@@ -39,22 +46,22 @@ export function HistoryView({
       </TableHead>
       <TableBody>
         {data.data.map((e) => (
-          <TableRow key={e.id}>
+          <TableRow key={e.id} className="hover:bg-transparent">
             <TableCell>
               <span className="mr-2">{e.icon}</span>
-              <span className="text-sm text-ink">
+              <span className="text-sm font-body text-brand-dark">
                 {e.title ?? ptLabel(e.category)}
               </span>
               {e.milestone && (
-                <Badge intent="warning" className="ml-2">
-                  Marco
-                </Badge>
+                <span className="ml-2">
+                  <StatusPill label="Marco" tone="warning" />
+                </span>
               )}
             </TableCell>
-            <TableCell className="text-xs text-ink-muted">
+            <TableCell className="text-sm font-body text-brand-dark">
               {ptLabel(e.module)}
             </TableCell>
-            <TableCell className="text-xs text-ink-faint">
+            <TableCell className="text-sm font-body text-brand-dark">
               {fmtDate(e.timestamp)}
             </TableCell>
           </TableRow>
@@ -106,9 +113,11 @@ export function ActivityView({
           ) : (
             <div className="flex flex-wrap gap-1.5">
               {Object.entries(data.byCategory).map(([cat, count]) => (
-                <Badge key={cat} intent="neutral">
-                  {ptLabel(cat)}: {count}
-                </Badge>
+                <StatusPill
+                  key={cat}
+                  tone={categoryTone(cat)}
+                  label={`${ptLabel(cat)}: ${count}`}
+                />
               ))}
             </div>
           )}
