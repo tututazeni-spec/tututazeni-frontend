@@ -86,7 +86,7 @@ export function DashboardView() {
         />
       </div>
 
-      <Card className="overflow-hidden">
+      <Card className="overflow-hidden font-body">
         <div className="px-4 py-3 border-b border-border bg-brand-dark text-xs font-medium text-white uppercase tracking-wide">
           Distribuição por departamento
         </div>
@@ -104,7 +104,7 @@ export function DashboardView() {
                   color={DEPT_COLORS[i % DEPT_COLORS.length]}
                   className="h-5 flex-1 rounded-control"
                 />
-                <div className="w-12 text-right text-xs font-mono text-ink-muted">
+                <div className="w-12 text-right text-xs text-ink-muted">
                   {dept.count}
                 </div>
               </div>

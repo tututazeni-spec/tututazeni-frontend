@@ -295,6 +295,7 @@ export function InstructorInvitesView() {
             searchPlaceholder="Pesquisar instrutor ou email"
             emptyLabel="Ainda não há convites de instrutores externos."
             headerClassName="bg-brand-dark text-white"
+            rowHover={false}
           />
         </div>
       </Card>
