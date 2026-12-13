@@ -31,6 +31,7 @@ import { cn } from '@/lib/cn';
 import { Card } from '@/components/ui/Card';
 import { FormField } from '@/components/ui/FormField';
 import { Input } from '@/components/ui/Input';
+import { pillClass } from '@/components/ui/Pills';
 import { WEEKDAYS, parseOptionalInt } from './settingsMeta';
 import { Checkbox } from '@/components/ui/Checkbox';
 
@@ -304,10 +305,10 @@ export function ChipMultiSelect<T extends string>({
               )
             }
             className={cn(
-              'rounded-control border px-2.5 py-1 text-xs transition-colors hover:border-[#0F1F3D] hover:bg-[#0F1F3D] hover:text-white',
+              pillClass(on),
               on
-                ? 'border-[#0F1F3D] bg-[#0F1F3D] font-semibold text-white'
-                : 'border-border bg-surface text-ink-muted',
+                ? 'hover:border-brand hover:bg-surface hover:text-brand'
+                : 'hover:border-brand hover:bg-brand hover:text-white',
             )}
           >
             {o.label}

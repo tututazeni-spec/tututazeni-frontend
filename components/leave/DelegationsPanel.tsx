@@ -7,7 +7,7 @@
 'use client';
 
 import { useState } from 'react';
-import { AlertCircle, UserRoundCheck } from 'lucide-react';
+import { AlertCircle } from 'lucide-react';
 import { SectionHeader } from './SettingsFields';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
@@ -200,7 +200,6 @@ export function DelegationsPanel() {
         <div className="p-4">
           {!loading && rows.length === 0 ? (
             <EmptyState
-              icon={UserRoundCheck}
               title="Sem substituições"
               description="Quando registar uma, ela aparece aqui até terminar."
             />

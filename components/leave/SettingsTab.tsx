@@ -194,9 +194,6 @@ export function SettingsTab() {
                 onClick={() => setSection(s.key)}
                 className="group flex w-full items-center gap-3 text-left"
               >
-                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#E8EEFB] text-[#0F1F3D]">
-                  <s.icon size={20} strokeWidth={1.75} />
-                </span>
                 <span className="flex flex-1 items-center justify-between rounded-full bg-[#EEF2FC] px-4 py-2.5 text-sm font-medium text-[#0F1F3D] transition-colors group-hover:bg-[#DCE6FA]">
                   {s.label}
                   <ChevronRight size={16} strokeWidth={2} />
