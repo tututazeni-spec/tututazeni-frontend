@@ -5,6 +5,7 @@
 // bytes no Chrome — corrigir aqui corrige todos.
 
 import { apiClient } from '@/lib/apiClient';
+import { loadExportBranding } from '@/lib/exportBranding';
 
 export type DownloadParams = Record<
   string,
@@ -22,8 +23,53 @@ export interface DownloadOptions {
   errorMessage?: string;
 }
 
+export interface SaveBlobOptions {
+  /**
+   * CSV: acrescenta o nome da organização na primeira linha. Por omissão ligado
+   * (exceptuando modelos e ficheiros de importação); desligar nos CSV que outro
+   * sistema lê (ex.: ficheiro bancário).
+   */
+  orgHeader?: boolean;
+}
+
+const NO_ORG_HEADER = /modelo|template|import/i;
+
+const csvLine = (v: string): string =>
+  /[",\r\n;]/.test(v) ? `"${v.replace(/"/g, '""')}"` : v;
+
+/**
+ * Põe o nome da organização na primeira linha do CSV (depois do BOM, se houver).
+ * Trabalha em bytes: `Blob.text()` descodifica e perderia o BOM, de que o Excel
+ * precisa para abrir os acentos.
+ */
+async function withOrgHeader(blob: Blob): Promise<Blob> {
+  const branding = await loadExportBranding();
+  if (!branding?.name) return blob;
+  const head = new Uint8Array(await blob.slice(0, 3).arrayBuffer());
+  const hasBom = head[0] === 0xef && head[1] === 0xbb && head[2] === 0xbf;
+  const line = csvLine(branding.name) + '\r\n';
+  return new Blob(hasBom ? [head, line, blob.slice(3)] : [line, blob], {
+    type: blob.type || 'text/csv;charset=utf-8',
+  });
+}
+
 /** Grava um blob no disco do utilizador via <a download>. */
-export function saveBlob(blob: Blob, filename: string): void {
+export function saveBlob(
+  blob: Blob,
+  filename: string,
+  { orgHeader = true }: SaveBlobOptions = {},
+): void {
+  const isCsv = /\.csv$/i.test(filename) || blob.type.startsWith('text/csv');
+  if (isCsv && orgHeader && !NO_ORG_HEADER.test(filename)) {
+    void withOrgHeader(blob)
+      .catch(() => blob)
+      .then((b) => writeBlob(b, filename));
+    return;
+  }
+  writeBlob(blob, filename);
+}
+
+function writeBlob(blob: Blob, filename: string): void {
   const url = URL.createObjectURL(blob);
   const link = document.createElement('a');
   link.href = url;

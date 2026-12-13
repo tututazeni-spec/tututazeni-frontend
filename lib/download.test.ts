@@ -1,6 +1,42 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { buildQuery, downloadFromApi, saveBlob } from './download';
 
+const branding = vi.hoisted(() => ({
+  value: null as { name: string; logoUrl: string | null } | null,
+}));
+vi.mock('@/lib/exportBranding', () => ({
+  loadExportBranding: () => Promise.resolve(branding.value),
+}));
+
+// O jsdom não implementa Blob.text()/arrayBuffer(); os browsers sim.
+if (!Blob.prototype.arrayBuffer) {
+  Blob.prototype.arrayBuffer = function (this: Blob) {
+    return new Promise<ArrayBuffer>((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(reader.result as ArrayBuffer);
+      reader.onerror = () => reject(reader.error);
+      reader.readAsArrayBuffer(this);
+    });
+  };
+}
+if (!Blob.prototype.text) {
+  Blob.prototype.text = function (this: Blob) {
+    return new Promise<string>((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(reader.result as string);
+      reader.onerror = () => reject(reader.error);
+      this.arrayBuffer().then(
+        (buf) =>
+          resolve(new TextDecoder('utf-8', { ignoreBOM: true }).decode(buf)),
+        reject,
+      );
+    });
+  };
+}
+
+/** Deixa terminar o passo assíncrono que acrescenta a linha da organização aos CSV. */
+const flush = () => vi.advanceTimersByTimeAsync(0);
+
 describe('buildQuery', () => {
   it('omite valores vazios, undefined e null', () => {
     expect(buildQuery({ a: '1', b: '', c: undefined, d: null, e: 0 })).toBe(
@@ -34,8 +70,9 @@ describe('saveBlob / downloadFromApi', () => {
     vi.restoreAllMocks();
   });
 
-  it('só revoga o object URL depois de um atraso (evita 0 bytes no Chrome)', () => {
+  it('só revoga o object URL depois de um atraso (evita 0 bytes no Chrome)', async () => {
     saveBlob(new Blob(['x']), 'a.csv');
+    await flush();
     expect(clicked[0].download).toBe('a.csv');
     expect(URL.revokeObjectURL).not.toHaveBeenCalled();
     vi.advanceTimersByTime(60_000);
@@ -72,6 +109,7 @@ describe('saveBlob / downloadFromApi', () => {
       fallbackName: 'fb',
     });
     await downloadFromApi('/a', { fallbackName: 'fb.csv' });
+    await flush();
     expect(clicked.map((c) => c.download)).toEqual(['forcado.csv', 'fb.csv']);
   });
 
@@ -92,6 +130,46 @@ describe('saveBlob / downloadFromApi', () => {
       downloadFromApi('/a', { errorMessage: 'Falha ao exportar' }),
     ).rejects.toThrow('Falha ao exportar');
     expect(clicked).toHaveLength(0);
+  });
+});
+
+describe('saveBlob — nome da organização nos CSV', () => {
+  const saved: Blob[] = [];
+
+  beforeEach(() => {
+    saved.length = 0;
+    branding.value = { name: 'ACME, Lda', logoUrl: null };
+    URL.createObjectURL = vi.fn((b: Blob | MediaSource) => {
+      saved.push(b as Blob);
+      return 'blob:x';
+    });
+    URL.revokeObjectURL = vi.fn();
+    vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {});
+  });
+
+  afterEach(() => {
+    branding.value = null;
+    vi.restoreAllMocks();
+  });
+
+  it('põe o nome na primeira linha, depois do BOM', async () => {
+    saveBlob(new Blob(['\uFEFFa,b\r\n1,2']), 'x.csv');
+    await vi.waitFor(() => expect(saved).toHaveLength(1));
+    expect(await saved[0].text()).toBe('\uFEFF"ACME, Lda"\r\na,b\r\n1,2');
+  });
+
+  it('não mexe em modelos de importação nem quando desligado', async () => {
+    saveBlob(new Blob(['a,b']), 'modelo-importacao.csv');
+    saveBlob(new Blob(['a,b']), 'banco.csv', { orgHeader: false });
+    await vi.waitFor(() => expect(saved).toHaveLength(2));
+    expect(await saved[0].text()).toBe('a,b');
+    expect(await saved[1].text()).toBe('a,b');
+  });
+
+  it('não mexe em ficheiros que não são CSV', async () => {
+    saveBlob(new Blob(['x'], { type: 'application/pdf' }), 'r.pdf');
+    await vi.waitFor(() => expect(saved).toHaveLength(1));
+    expect(await saved[0].text()).toBe('x');
   });
 });
 

@@ -87,7 +87,8 @@ function downloadCsv(file: BankFile) {
   const blob = new Blob(['﻿', file.content], {
     type: 'text/csv;charset=utf-8',
   });
-  saveBlob(blob, file.filename);
+  // Ficheiro lido pelo banco: sem linha extra.
+  saveBlob(blob, file.filename, { orgHeader: false });
 }
 
 // O CSV mantém os cabeçalhos técnicos (formato de importação do banco); o PDF
