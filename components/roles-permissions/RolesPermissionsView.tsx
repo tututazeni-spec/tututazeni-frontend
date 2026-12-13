@@ -16,7 +16,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/Tabs';
 
 export function RolesPermissionsView() {
   return (
-    <div className="min-h-screen bg-canvas">
+    <div className="min-h-screen bg-canvas font-body">
       <Tabs defaultValue="roles">
         {/* Cartão "Funções e Permissões": cabeçalho azul-marinho + separadores */}
         <div className="mx-auto max-w-7xl px-6 pt-6">

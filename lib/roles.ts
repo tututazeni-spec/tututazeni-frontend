@@ -43,7 +43,10 @@ export function isExternalInstructorRole(role: Role | undefined): boolean {
 }
 
 /** Entradas de menu a que o instrutor externo tem acesso (o backend recusa o resto). */
-export const EXTERNAL_INSTRUCTOR_NAV: readonly string[] = ['/courses', '/live-classes'];
+export const EXTERNAL_INSTRUCTOR_NAV: readonly string[] = [
+  '/courses',
+  '/live-classes',
+];
 
 /** Página inicial após o login: o dashboard geral não existe para o instrutor externo. */
 export function homeFor(role: Role | undefined): string {
@@ -192,8 +195,43 @@ export function filterNavSections<
       items: filterByRole(section.items, role).filter(
         (item) =>
           !isExternalInstructorRole(role) ||
-          EXTERNAL_INSTRUCTOR_NAV.includes((item as { href?: string }).href ?? ''),
+          EXTERNAL_INSTRUCTOR_NAV.includes(
+            (item as { href?: string }).href ?? '',
+          ),
       ),
     }))
     .filter((section) => section.items.length > 0);
+}
+
+/** Nome em português de cada perfil do sistema (o API devolve o código). */
+export const ROLE_LABELS: Record<Role, string> = {
+  ADMIN: 'Administrador',
+  RH: 'RH',
+  GESTOR: 'Gestor',
+  LIDER: 'Líder',
+  COLABORADOR: 'Colaborador',
+  INSTRUCTOR: 'Instrutor',
+  INSTRUCTOR_EXTERNO: 'Instrutor externo',
+  DIRECTOR: 'Direcção',
+  AUDITOR: 'Auditor',
+};
+
+/**
+ * Traduz o nome/código de uma função para português. Funções criadas pelo
+ * utilizador (nome já legível) ficam como estão; um código desconhecido em
+ * maiúsculas ("SOME_ROLE") passa a «Some role».
+ */
+export function roleLabel(name: string | null | undefined): string {
+  if (!name) return '—';
+  const key = name
+    .trim()
+    .toUpperCase()
+    .replace(/[\s-]+/g, '_');
+  const known = (ROLE_LABELS as Record<string, string>)[key];
+  if (known) return known;
+  if (name === name.toUpperCase()) {
+    const t = name.replace(/[_-]+/g, ' ').trim().toLowerCase();
+    return t.charAt(0).toUpperCase() + t.slice(1);
+  }
+  return name;
 }

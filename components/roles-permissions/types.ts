@@ -6,9 +6,13 @@ export type Tab = 'roles' | 'matrix' | 'governance';
 
 export interface RolePermission {
   name: string;
+  subject?: string | null;
+  action?: string | null;
 }
 export interface RoleUser {
+  id?: number;
   fullName: string;
+  avatarUrl?: string | null;
 }
 
 export interface Role {
