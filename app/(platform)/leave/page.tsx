@@ -107,33 +107,62 @@ export default function LeavePage() {
     badge?: number;
     roles?: readonly Role[];
   }> = [
-    { key: 'overview', label: 'Visão Geral', hint: 'Resumo e saldos', icon: LayoutDashboard },
-    { key: 'vacations', label: 'Férias', hint: 'Pedidos de férias', icon: Palmtree },
-    { key: 'leaves', label: 'Licenças', hint: 'Licenças e motivos', icon: ScrollText },
-    { key: 'absences', label: 'Gestão de Ausências', hint: 'Faltas e registos', icon: ClipboardList },
-    { key: 'calendar', label: 'Calendário de Ausências', hint: 'Quem está ausente', icon: CalendarDays },
+    {
+      key: 'overview',
+      label: 'Visão Geral',
+      hint: 'Resumo e saldos',
+      icon: LayoutDashboard,
+    },
+    {
+      key: 'vacations',
+      label: 'Férias',
+      hint: 'Pedidos de férias',
+      icon: Palmtree,
+    },
+    {
+      key: 'leaves',
+      label: 'Licenças',
+      hint: 'Licenças e motivos',
+      icon: ScrollText,
+    },
+    {
+      key: 'absences',
+      label: 'Gestão de Ausências',
+      hint: 'Faltas e registos',
+      icon: ClipboardList,
+    },
+    {
+      key: 'calendar',
+      label: 'Calendário de Ausências',
+      hint: 'Quem está ausente',
+      icon: CalendarDays,
+    },
     {
       key: 'approvals',
-      label: 'Aprovações', hint: 'Pedidos pendentes',
+      label: 'Aprovações',
+      hint: 'Pedidos pendentes',
       icon: CheckCircle2,
       badge: pending.length,
       roles: LEAVE_APPROVER_ROLES,
     },
     {
       key: 'planning',
-      label: 'Planeamento de Equipas', hint: 'Cobertura das equipas',
+      label: 'Planeamento de Equipas',
+      hint: 'Cobertura das equipas',
       icon: Users,
       roles: LEAVE_APPROVER_ROLES,
     },
     {
       key: 'reports',
-      label: 'Relatórios', hint: 'Análises e exportação',
+      label: 'Relatórios',
+      hint: 'Análises e exportação',
       icon: BarChart3,
       roles: LEAVE_ADMIN_ROLES,
     },
     {
       key: 'settings',
-      label: 'Configurações', hint: 'Regras e substituições',
+      label: 'Configurações',
+      hint: 'Regras e substituições',
       icon: Settings,
       roles: LEAVE_APPROVER_ROLES,
     },
@@ -189,15 +218,15 @@ export default function LeavePage() {
           <ApprovalsTab leaveTypes={leaveTypes} />
         )}
 
-        {tab === 'planning' && hasTab('planning') && <PlanningTab />}
+        {tab === 'planning' && hasTab('planning') && (
+          <PlanningTab leaveTypes={leaveTypes} />
+        )}
 
         {tab === 'reports' && hasTab('reports') && (
           <ReportsTab leaveTypes={leaveTypes} />
         )}
 
-        {tab === 'settings' && hasTab('settings') && (
-          <SettingsTab />
-        )}
+        {tab === 'settings' && hasTab('settings') && <SettingsTab />}
       </div>
     </div>
   );

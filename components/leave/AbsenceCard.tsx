@@ -3,7 +3,6 @@
 // de licença (LeaveCardShell): identidade, tipo e estado de justificação à
 // esquerda; Data / Horário / Duração / Validador no painel branco e, por baixo,
 // o registo, o comprovativo, a assiduidade associada e o botão "Abrir".
-import { Lift } from '@/components/ui/Lift';
 import type { ComponentProps } from 'react';
 
 import {
@@ -48,11 +47,7 @@ export interface AbsenceCardProps {
 }
 
 export function AbsenceCard(props: ComponentProps<typeof AbsenceCardBody>) {
-  return (
-    <Lift className="h-full [&>*]:h-full">
-      <AbsenceCardBody {...props} />
-    </Lift>
-  );
+  return <AbsenceCardBody {...props} />;
 }
 
 function AbsenceCardBody({
@@ -163,10 +158,10 @@ function AbsenceCardBody({
           {a.actions.cancel && (
             <Button
               type="button"
-              intent="secondary"
+              intent="danger"
               size="sm"
               onClick={() => onCancel(a.id)}
-              className="!h-6 gap-1.5 !rounded-full border-danger/60 !px-3 !text-xs text-danger-ink hover:bg-danger-subtle"
+              className="!h-6 gap-1.5 !rounded-full !px-3 !text-xs"
             >
               <X size={12} strokeWidth={1.75} className="shrink-0" />
               Cancelar registo

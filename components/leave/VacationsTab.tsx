@@ -7,18 +7,7 @@
 'use client';
 
 import { useState } from 'react';
-import {
-  BarChart3,
-  Briefcase,
-  Building2,
-  ChevronRight,
-  Landmark,
-  type LucideIcon,
-  MapPin,
-  Plus,
-  Settings,
-  Users,
-} from 'lucide-react';
+import { Building2, ChevronRight, Landmark, MapPin, Plus } from 'lucide-react';
 import { Avatar } from '@/components/ui/Avatar';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
@@ -48,9 +37,10 @@ import { apiClient } from '@/lib/apiClient';
 import { formatDate } from '@/lib/format';
 import { exportTable, type ExportFormat } from '@/lib/tableExport';
 import { useToast } from '@/providers/ToastProvider';
-import { DEPT_COLORS, PLAN_STATE_CFG } from './constants';
+import { PLAN_STATE_CFG, PLAN_STATE_SOLID } from './constants';
 import { NewVacationModal } from './NewVacationModal';
-import type { VacationsResponse } from './types';
+import { VacationDetailModal } from './VacationDetailModal';
+import type { VacationRow, VacationsResponse } from './types';
 
 const ALL = 'ALL';
 
@@ -73,51 +63,9 @@ const HEADER_CELL =
   'px-2 py-3 text-[11px] font-semibold uppercase tracking-wide text-white';
 const BODY_CELL = 'px-2 py-2.5 text-xs text-brand-ink';
 
-/* ── Badge de departamento (cor + ícone) ───────────────────── */
-interface DeptStyle {
-  bg: string;
-  text: string;
-  icon: LucideIcon;
-}
-
-const DEPT_STYLES: Record<string, DeptStyle> = {
-  Engenharia: { bg: '#E6F0FF', text: '#1D6BF3', icon: Settings },
-  'Recursos Humanos': { bg: '#F1E8FF', text: '#6D2FD6', icon: Users },
-  Marketing: { bg: '#DDF5EA', text: '#16995F', icon: BarChart3 },
-  Administração: { bg: '#E3ECFD', text: '#2F55C8', icon: Briefcase },
-};
-const DEPT_FALLBACK_ICON = Building2;
-
-// Cor própria do departamento (fundo cheio, letra branca): a conhecida, ou
-// uma da paleta escolhida pelo nome para ser estável entre renders.
-function deptColor(name: string): string {
-  const known = DEPT_STYLES[name]?.text;
-  if (known) return known;
-  let h = 0;
-  for (const c of name) h = (h * 31 + c.charCodeAt(0)) >>> 0;
-  return DEPT_COLORS[h % DEPT_COLORS.length];
-}
-
-// Estado do plano: cor cheia de cada estado, letra branca.
-const PLAN_STATE_SOLID: typeof PLAN_STATE_CFG = {
-  NOT_STARTED: { label: 'Não iniciado', cls: 'bg-slate-500 text-white' },
-  IN_PREPARATION: { label: 'Em preparação', cls: 'bg-info text-white' },
-  SUBMITTED: { label: 'Submetido', cls: 'bg-warning text-white' },
-  APPROVED: { label: 'Aprovado', cls: 'bg-success text-white' },
-};
-
 function DepartmentBadge({ name }: { name: string | undefined }) {
   if (!name) return <span className="text-on-brand-faint">—</span>;
-  const Icon = DEPT_STYLES[name]?.icon ?? DEPT_FALLBACK_ICON;
-  return (
-    <span
-      className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-medium"
-      style={{ backgroundColor: deptColor(name), color: '#FFFFFF' }}
-    >
-      <Icon size={13} strokeWidth={2} />
-      {name}
-    </span>
-  );
+  return <span className="text-xs font-medium text-brand-ink">{name}</span>;
 }
 
 /* ── Pílula numérica ───────────────────────────────────────── */
@@ -154,6 +102,7 @@ export function VacationsTab({ onSelectUser }: VacationsTabProps = {}) {
     page: 1,
   });
   const [showModal, setShowModal] = useState(false);
+  const [selected, setSelected] = useState<VacationRow | null>(null);
   const debouncedSearch = useDebounce(filters.search, 300);
   // Por omissão a lista fica vazia: só carrega quando há um filtro activo
   // (o ano sozinho não conta).
@@ -361,14 +310,11 @@ export function VacationsTab({ onSelectUser }: VacationsTabProps = {}) {
                     {data.data.map((r) => (
                       <TableRow
                         key={r.userId}
-                        onClick={
-                          onSelectUser
-                            ? () => onSelectUser(r.userId)
-                            : undefined
-                        }
-                        className={`border-t border-slate-100 transition-colors hover:bg-slate-50/70 ${
-                          onSelectUser ? 'cursor-pointer' : ''
-                        }`}
+                        onClick={() => {
+                          setSelected(r);
+                          onSelectUser?.(r.userId);
+                        }}
+                        className="cursor-pointer border-t border-slate-100 transition-colors hover:bg-slate-50/70"
                       >
                         <TableCell className={BODY_CELL}>
                           <div className="flex items-center gap-2.5">
@@ -380,9 +326,6 @@ export function VacationsTab({ onSelectUser }: VacationsTabProps = {}) {
                             <div className="min-w-0">
                               <p className="font-semibold text-brand-ink">
                                 {r.fullName}
-                              </p>
-                              <p className="text-xs text-ink-faint">
-                                {r.employeeNumber ?? '—'}
                               </p>
                             </div>
                           </div>
@@ -456,6 +399,10 @@ export function VacationsTab({ onSelectUser }: VacationsTabProps = {}) {
             onPageChange={(page) => setFilters((f) => ({ ...f, page }))}
           />
         </>
+      )}
+
+      {selected && (
+        <VacationDetailModal row={selected} onClose={() => setSelected(null)} />
       )}
 
       {showModal && (

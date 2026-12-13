@@ -25,6 +25,7 @@ import { EmptyState } from '@/components/ui/EmptyState';
 import { Input } from '@/components/ui/Input';
 import { NavyStatCard } from '@/components/ui/NavyStatCard';
 import { Pagination } from '@/components/ui/Pagination';
+import { PeriodPills } from '@/components/ui/Pills';
 import { Select } from '@/components/ui/Select';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { StatusBadge } from '@/components/ui/StatusBadge';
@@ -38,7 +39,7 @@ import { queryKeys } from '@/lib/queryKeys';
 import { useToast } from '@/providers/ToastProvider';
 import { ApprovalDecisionModal } from './ApprovalDecisionModal';
 import { ApprovalReassignModal } from './ApprovalReassignModal';
-import { APPROVAL_STATE_CFG, APPROVAL_STAGE_LABELS } from './constants';
+import { APPROVAL_STATE_SOLID, APPROVAL_STAGE_LABELS } from './constants';
 import type { ApprovalListStatus, ApprovalRow, LeaveType } from './types';
 
 const ALL = 'ALL';
@@ -129,18 +130,13 @@ export function ApprovalsTab({ leaveTypes }: ApprovalsTabProps) {
         <h3 className="-mx-4 -mt-4 mb-3 bg-brand-dark px-4 py-3 text-sm font-semibold text-white">
           Filtros
         </h3>
-        <div className="flex flex-wrap gap-1 mb-3">
-          {VIEWS.map((v) => (
-            <Button
-              key={v.value}
-              size="sm"
-              intent={filters.status === v.value ? 'primary' : 'ghost'}
-              onClick={() => set({ status: v.value })}
-            >
-              {v.label}
-            </Button>
-          ))}
-        </div>
+        <PeriodPills
+          label="Estado"
+          className="mb-3"
+          options={VIEWS}
+          value={filters.status}
+          onChange={(status) => set({ status })}
+        />
         <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
           <Input
             variant="underline"
@@ -325,7 +321,11 @@ function ApprovalRowView({
           {a.dueAt ? formatDate(a.dueAt) : '—'}
         </RowField>
         <RowField label="Estado" className="w-32 shrink-0">
-          <StatusBadge value={a.state} map={APPROVAL_STATE_CFG} variant="dot" />
+          <StatusBadge
+            value={a.state}
+            map={APPROVAL_STATE_SOLID}
+            variant="pill"
+          />
           {a.decidedAt && (
             <span className="mt-0.5 block text-brand-muted">
               {a.decision ? (DECISION_LABELS[a.decision] ?? a.decision) : ''} em{' '}

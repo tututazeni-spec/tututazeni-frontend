@@ -62,10 +62,24 @@ export const MONTH_NAMES = [
 ];
 
 export const PLAN_STATE_CFG: StatusBadgeMap<VacationPlanState> = {
-  NOT_STARTED: { label: 'Não iniciado', cls: 'bg-surface-sunken text-ink-muted' },
-  IN_PREPARATION: { label: 'Em preparação', cls: 'bg-info-subtle text-info-ink' },
+  NOT_STARTED: {
+    label: 'Não iniciado',
+    cls: 'bg-surface-sunken text-ink-muted',
+  },
+  IN_PREPARATION: {
+    label: 'Em preparação',
+    cls: 'bg-info-subtle text-info-ink',
+  },
   SUBMITTED: { label: 'Submetido', cls: 'bg-warning-subtle text-warning-ink' },
   APPROVED: { label: 'Aprovado', cls: 'bg-success-subtle text-success-ink' },
+};
+
+// Estado do plano: cor cheia de cada estado, letra branca.
+export const PLAN_STATE_SOLID: StatusBadgeMap<VacationPlanState> = {
+  NOT_STARTED: { label: 'Não iniciado', cls: 'bg-slate-500 text-white' },
+  IN_PREPARATION: { label: 'Em preparação', cls: 'bg-info text-white' },
+  SUBMITTED: { label: 'Submetido', cls: 'bg-warning text-white' },
+  APPROVED: { label: 'Aprovado', cls: 'bg-success text-white' },
 };
 
 /** 'YYYY-MM' → 'Jan/26'. */
@@ -84,6 +98,17 @@ export const PHASE_CFG: StatusBadgeMap<LicensePhase> = {
   IN_PROGRESS: { label: 'Em curso', cls: 'bg-info-subtle text-info-ink' },
   COMPLETED: { label: 'Concluída', cls: 'bg-surface-sunken text-ink' },
   CANCELLED: { label: 'Cancelada', cls: 'bg-surface-sunken text-ink-faint' },
+};
+
+/** Fase da licença: cor cheia de cada estado, letra branca. */
+export const PHASE_SOLID: StatusBadgeMap<LicensePhase> = {
+  DRAFT: { label: 'Rascunho', cls: 'bg-slate-500 text-white' },
+  PENDING: { label: 'Pendente', cls: 'bg-warning text-white' },
+  APPROVED: { label: 'Aprovada', cls: 'bg-success text-white' },
+  REJECTED: { label: 'Recusada', cls: 'bg-danger text-white' },
+  IN_PROGRESS: { label: 'Em curso', cls: 'bg-info text-white' },
+  COMPLETED: { label: 'Concluída', cls: 'bg-brand-ink text-white' },
+  CANCELLED: { label: 'Cancelada', cls: 'bg-slate-400 text-white' },
 };
 
 export const PAY_REGIME_LABELS: Record<PayRegime, string> = {
@@ -121,10 +146,21 @@ export const ABSENCE_SOURCE_LABELS: Record<AbsenceSource, string> = {
 };
 
 export const JUSTIFICATION_CFG: StatusBadgeMap<AbsenceJustificationStatus> = {
-  TO_JUSTIFY: { label: 'Por justificar', cls: 'bg-warning-subtle text-warning-ink' },
+  TO_JUSTIFY: {
+    label: 'Por justificar',
+    cls: 'bg-warning-subtle text-warning-ink',
+  },
   SUBMITTED: { label: 'Submetida', cls: 'bg-info-subtle text-info-ink' },
   VALIDATED: { label: 'Validada', cls: 'bg-success-subtle text-success-ink' },
   REJECTED: { label: 'Recusada', cls: 'bg-danger-subtle text-danger-ink' },
+};
+
+/** Justificação da ausência: cor cheia de cada estado, letra branca. */
+export const JUSTIFICATION_SOLID: StatusBadgeMap<AbsenceJustificationStatus> = {
+  TO_JUSTIFY: { label: 'Por justificar', cls: 'bg-warning text-white' },
+  SUBMITTED: { label: 'Submetida', cls: 'bg-info text-white' },
+  VALIDATED: { label: 'Validada', cls: 'bg-success text-white' },
+  REJECTED: { label: 'Recusada', cls: 'bg-danger text-white' },
 };
 
 export function absenceTypeLabel(a: {
@@ -165,6 +201,19 @@ export const APPROVAL_STATE_CFG: StatusBadgeMap<ApprovalState> = {
   APPROVED: { label: 'Aprovada', cls: 'bg-success-subtle text-success-ink' },
   REJECTED: { label: 'Recusada', cls: 'bg-danger-subtle text-danger-ink' },
   OTHER: { label: 'Encaminhada', cls: 'bg-info-subtle text-info-ink' },
+};
+
+/** Estado da etapa de aprovação: cor cheia de cada estado, letra branca. */
+export const APPROVAL_STATE_SOLID: StatusBadgeMap<ApprovalState> = {
+  WAITING: {
+    label: 'A aguardar etapa anterior',
+    cls: 'bg-slate-500 text-white',
+  },
+  PENDING: { label: 'Por decidir', cls: 'bg-warning text-white' },
+  OVERDUE: { label: 'Em atraso', cls: 'bg-danger text-white' },
+  APPROVED: { label: 'Aprovada', cls: 'bg-success text-white' },
+  REJECTED: { label: 'Recusada', cls: 'bg-danger text-white' },
+  OTHER: { label: 'Encaminhada', cls: 'bg-info text-white' },
 };
 
 export const APPROVAL_STAGE_LABELS = {

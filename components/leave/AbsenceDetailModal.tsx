@@ -9,28 +9,13 @@
 'use client';
 
 import { useState } from 'react';
-import {
-  AlertCircle,
-  CalendarDays,
-  ClipboardCheck,
-  Clock,
-  Compass,
-  FileLock2,
-  History,
-  MessageSquareText,
-  Paperclip,
-  Send,
-  ShieldCheck,
-  User,
-  UserCheck,
-  Wallet,
-} from 'lucide-react';
 import { useApiMutation } from '@/hooks/useApiQuery';
 import { useAbsenceDetail, useAbsenceHistory } from '@/hooks/useLeave';
 import { apiClient } from '@/lib/apiClient';
 import { formatDate, formatDateTime } from '@/lib/format';
 import { queryKeys } from '@/lib/queryKeys';
 import { useToast } from '@/providers/ToastProvider';
+import { AlertCard } from '@/components/ui/AlertCard';
 import { Button } from '@/components/ui/Button';
 import {
   DetailDivider,
@@ -41,6 +26,7 @@ import {
 import { FormField } from '@/components/ui/FormField';
 import { Input } from '@/components/ui/Input';
 import { Modal, ModalContent } from '@/components/ui/Modal';
+import { actionPillClass } from '@/components/ui/Pills';
 import { Select } from '@/components/ui/Select';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { StatusBadge } from '@/components/ui/StatusBadge';
@@ -50,12 +36,21 @@ import {
   ABSENCE_TYPE_LABELS,
   ATTENDANCE_STATUS_LABELS,
   JUSTIFICATION_CFG,
+  JUSTIFICATION_SOLID,
   TIMED_ABSENCE_TYPES,
   absenceTypeLabel,
 } from './constants';
 import { LeaveFileLink } from './LeaveFileLink';
+import { DOC_ACCEPT, useDocUpload } from './useDocUpload';
 import type { AbsenceDetail, AbsenceOccurrenceType } from './types';
 import { EmptyState } from '@/components/ui/EmptyState';
+
+interface DocDraft {
+  name: string;
+  fileUrl: string;
+  mimeType?: string;
+}
+const EMPTY_DOC: DocDraft = { name: '', fileUrl: '' };
 
 type Mode = null | 'justify' | 'validate' | 'attach' | 'correct';
 
@@ -147,7 +142,7 @@ function DetailBody({
   const [mode, setMode] = useState<Mode>(null);
   const [error, setError] = useState('');
   const [justification, setJustification] = useState('');
-  const [doc, setDoc] = useState({ name: '', fileUrl: '' });
+  const [doc, setDoc] = useState<DocDraft>(EMPTY_DOC);
   const [decision, setDecision] = useState<'VALIDATE' | 'REJECT'>('VALIDATE');
   const [notes, setNotes] = useState('');
   const [fix, setFix] = useState({
@@ -164,7 +159,7 @@ function DetailBody({
     setMode(null);
     setError('');
     setJustification('');
-    setDoc({ name: '', fileUrl: '' });
+    setDoc(EMPTY_DOC);
     setNotes('');
   };
   const opts = (title: string) => ({
@@ -175,7 +170,13 @@ function DetailBody({
   const base = `/leave/absences/${a.id}`;
   const docBody =
     doc.name.trim() && doc.fileUrl.trim()
-      ? [{ name: doc.name.trim(), fileUrl: doc.fileUrl.trim() }]
+      ? [
+          {
+            name: doc.name.trim(),
+            fileUrl: doc.fileUrl.trim(),
+            mimeType: doc.mimeType,
+          },
+        ]
       : undefined;
 
   const justify = useApiMutation(
@@ -232,6 +233,7 @@ function DetailBody({
   return (
     <div>
       <DetailHeader
+        image="/images/faltas.jpeg"
         name={a.user.fullName}
         avatarUrl={a.user.avatarUrl}
         subtitle={
@@ -248,54 +250,63 @@ function DetailBody({
         </span>
         <StatusBadge
           value={a.justificationStatus}
-          map={JUSTIFICATION_CFG}
+          map={JUSTIFICATION_SOLID}
           variant="pill"
         />
       </DetailHeader>
 
       <div className="mt-6 space-y-5">
-        {error && (
-          <div className="flex items-center gap-2 p-3 bg-danger-subtle text-danger-ink rounded-card text-sm">
-            <AlertCircle size={16} strokeWidth={1.75} />
-            {error}
-          </div>
-        )}
+        {error &&
+          (error.includes('não tem gestor') ? (
+            <AlertCard
+              compact
+              variant="warning"
+              title="Colaborador sem gestor atribuído"
+              message="Não foi possível encaminhar a ausência. Atribua um gestor ao colaborador e tente de novo."
+            />
+          ) : (
+            <AlertCard
+              compact
+              variant="danger"
+              title="Não foi possível concluir a acção"
+              message="Verifique os dados e tente de novo."
+              detail={error}
+            />
+          ))}
 
         <div className="grid gap-6 md:grid-cols-[1fr_auto_1fr]">
           <div className="space-y-4">
-            <DetailInfoRow icon={CalendarDays} label="Data">
-              {formatDate(a.date)}
-            </DetailInfoRow>
-            <DetailInfoRow icon={Clock} label="Horário / duração">
+            <DetailInfoRow label="Data">{formatDate(a.date)}</DetailInfoRow>
+            <DetailInfoRow label="Horário / duração">
               {a.startTime && a.endTime ? `${a.startTime}–${a.endTime} · ` : ''}
               {a.durationHours
                 ? `${a.durationHours} h`
                 : `${a.durationDays} dia(s)`}
             </DetailInfoRow>
-            <DetailInfoRow icon={Compass} label="Origem">
+            <DetailInfoRow label="Origem">
               {ABSENCE_SOURCE_LABELS[a.source]}
             </DetailInfoRow>
-            <DetailInfoRow icon={ClipboardCheck} label="Impacto na assiduidade">
+            <DetailInfoRow label="Impacto na assiduidade">
               {a.attendance
                 ? `${ATTENDANCE_STATUS_LABELS[a.attendance.status] ?? a.attendance.status} (${formatDate(a.attendance.date)})`
                 : 'Sem registo associado'}
             </DetailInfoRow>
-            <DetailInfoRow icon={UserCheck} label="Validador">
+            <DetailInfoRow label="Validador">
               {a.validator
                 ? `${a.validator.fullName ?? '—'}${a.validatedAt ? ` · ${formatDateTime(a.validatedAt)}` : ''}`
                 : '—'}
             </DetailInfoRow>
-            <DetailInfoRow icon={Send} label="Encaminhada para">
+            <DetailInfoRow label="Encaminhada para">
               {a.forwardedTo?.fullName ?? '—'}
             </DetailInfoRow>
-            <DetailInfoRow icon={ShieldCheck} label="Validação do RH">
+            <DetailInfoRow label="Validação do RH">
               {a.sentToHrAt ? `Enviada · ${formatDateTime(a.sentToHrAt)}` : '—'}
             </DetailInfoRow>
-            <DetailInfoRow icon={User} label="Registada por">
+            <DetailInfoRow label="Registada por">
               {a.createdBy.fullName ?? '—'} · {formatDateTime(a.createdAt)}
             </DetailInfoRow>
             {a.payrollReview !== undefined && (
-              <DetailInfoRow icon={Wallet} label="Impacto salarial">
+              <DetailInfoRow label="Impacto salarial">
                 {a.payrollReview
                   ? 'Requer análise do Payroll'
                   : 'Sem indicação'}
@@ -306,14 +317,13 @@ function DetailBody({
           <DetailDivider />
 
           <div className="space-y-5">
-            <DetailSectionRow icon={MessageSquareText} label="Justificação">
+            <DetailSectionRow label="Justificação">
               <div className="space-y-2">
                 {a.occurrenceType === 'HEALTH_ABSENCE' &&
                 a.justification === null &&
                 protectedFiles ? (
-                  <p className="flex items-center gap-2 text-sm text-ink-faint">
-                    <FileLock2 size={14} strokeWidth={1.75} /> Dados de saúde —
-                    acesso restrito ao colaborador e ao RH.
+                  <p className="text-sm text-ink-faint">
+                    Dados de saúde — acesso restrito ao colaborador e ao RH.
                   </p>
                 ) : (
                   <>
@@ -326,9 +336,8 @@ function DetailBody({
                           <li key={f.id}>
                             <LeaveFileLink
                               fileUrl={f.fileUrl}
-                              className="inline-flex items-center gap-1 text-sm text-primary hover:underline"
+                              className="text-sm text-primary hover:underline"
                             >
-                              <Paperclip size={12} strokeWidth={1.75} />
                               {f.name}
                             </LeaveFileLink>
                           </li>
@@ -347,7 +356,7 @@ function DetailBody({
                 )}
               </div>
             </DetailSectionRow>
-            <DetailSectionRow icon={History} label="Histórico de alterações">
+            <DetailSectionRow label="Histórico de alterações">
               {a.revisions.length === 0 ? (
                 <EmptyState
                   variant="inline"
@@ -384,56 +393,68 @@ function DetailBody({
 
         <div className="flex flex-wrap gap-2">
           {act.submitJustification && (
-            <Button
-              size="sm"
-              intent="secondary"
+            <button
+              type="button"
+              className={actionPillClass}
               onClick={() => setMode('justify')}
             >
               Submeter justificação
-            </Button>
+            </button>
           )}
           {act.validate && (
-            <Button
-              size="sm"
-              intent="secondary"
+            <button
+              type="button"
+              className={actionPillClass}
               onClick={() => setMode('validate')}
             >
               Validar / recusar
-            </Button>
+            </button>
           )}
           {act.attach && (
-            <Button size="sm" intent="ghost" onClick={() => setMode('attach')}>
+            <button
+              type="button"
+              className={actionPillClass}
+              onClick={() => setMode('attach')}
+            >
               Anexar comprovativo
-            </Button>
+            </button>
           )}
           {act.correct && (
-            <Button size="sm" intent="ghost" onClick={() => setMode('correct')}>
+            <button
+              type="button"
+              className={actionPillClass}
+              onClick={() => setMode('correct')}
+            >
               Corrigir registo
-            </Button>
+            </button>
           )}
           {act.forward && (
-            <Button
-              size="sm"
-              intent="ghost"
-              loading={forward.isPending}
+            <button
+              type="button"
+              className={actionPillClass}
+              disabled={forward.isPending}
               onClick={() => forward.mutate(undefined)}
             >
               Encaminhar para o gestor
-            </Button>
+            </button>
           )}
           {act.sendToHr && (
-            <Button
-              size="sm"
-              intent="ghost"
-              loading={sendToHr.isPending}
+            <button
+              type="button"
+              className={actionPillClass}
+              disabled={sendToHr.isPending}
               onClick={() => sendToHr.mutate(undefined)}
             >
               Enviar para validação do RH
-            </Button>
+            </button>
           )}
-          <Button size="sm" intent="ghost" onClick={onToggleHistory}>
+          <button
+            type="button"
+            className={actionPillClass}
+            onClick={onToggleHistory}
+          >
             {showHistory ? 'Ocultar histórico' : 'Histórico do colaborador'}
-          </Button>
+          </button>
         </div>
 
         {mode === 'justify' && (
@@ -655,8 +676,8 @@ function DetailBody({
                       </span>
                       <StatusBadge
                         value={h.justificationStatus}
-                        map={JUSTIFICATION_CFG}
-                        variant="dot"
+                        map={JUSTIFICATION_SOLID}
+                        variant="pill"
                       />
                     </li>
                   ))}
@@ -684,25 +705,47 @@ function DocFields({
   doc,
   onChange,
 }: {
-  doc: { name: string; fileUrl: string };
-  onChange: (d: { name: string; fileUrl: string }) => void;
+  doc: DocDraft;
+  onChange: (d: DocDraft) => void;
 }) {
+  const upload = useDocUpload((_, f) =>
+    onChange({
+      name: f.fileName.slice(0, 200),
+      fileUrl: f.fileUrl,
+      mimeType: f.mimeType,
+    }),
+  );
   return (
-    <div className="flex items-start gap-2">
-      <Input
-        aria-label="Nome do comprovativo"
-        placeholder="Nome do comprovativo (opcional)"
-        value={doc.name}
-        onChange={(e) => onChange({ ...doc, name: e.target.value })}
-        className="w-full"
+    <div className="space-y-2">
+      <input
+        ref={upload.inputRef}
+        type="file"
+        accept={DOC_ACCEPT}
+        hidden
+        onChange={upload.onChange}
       />
-      <Input
-        aria-label="Endereço do comprovativo"
-        placeholder="https://…"
-        value={doc.fileUrl}
-        onChange={(e) => onChange({ ...doc, fileUrl: e.target.value })}
-        className="w-full"
-      />
+      <div className="flex items-center gap-2">
+        <Button size="sm" intent="secondary" onClick={() => upload.pick(0)}>
+          {doc.fileUrl ? 'Trocar ficheiro' : 'Carregar ficheiro'}
+        </Button>
+        {doc.fileUrl && (
+          <>
+            <span className="min-w-0 flex-1 truncate text-sm text-ink">
+              {doc.name}
+            </span>
+            <Button
+              size="sm"
+              intent="ghost"
+              onClick={() => onChange(EMPTY_DOC)}
+            >
+              Remover
+            </Button>
+          </>
+        )}
+      </div>
+      <p className="text-xs text-ink-faint">
+        PDF, PNG, JPG ou WebP, máx. 4 MB.
+      </p>
     </div>
   );
 }
