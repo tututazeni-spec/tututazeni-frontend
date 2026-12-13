@@ -88,7 +88,7 @@ export function TrainersView() {
           description="Regista formadores internos ou externos para os atribuir a formações e turmas."
         />
       ) : (
-        <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
+        <div className="grid auto-rows-fr grid-cols-1 gap-4 lg:grid-cols-2">
           {list.map((t) => {
             const deleting = remove.isPending && remove.variables === t.id;
             const info = [

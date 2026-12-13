@@ -55,15 +55,17 @@ export function FormadoresTab({ training }: FormadoresTabProps) {
           Formador principal
         </h3>
         {principal ? (
-          <TrainerCard
-            name={principal.name}
-            photoUrl={principal.avatarUrl}
-            subtitle={principal.sub}
-            info={[
-              { icon: CalendarClock, text: `${sessionsCount} sessões` },
-              { icon: Clock, text: `${fmtHours(hours)} horas` },
-            ]}
-          />
+          <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+            <TrainerCard
+              name={principal.name}
+              photoUrl={principal.avatarUrl}
+              subtitle={principal.sub}
+              info={[
+                { icon: CalendarClock, text: `${sessionsCount} sessões` },
+                { icon: Clock, text: `${fmtHours(hours)} horas` },
+              ]}
+            />
+          </div>
         ) : (
           <EmptyState
             icon={Users}
@@ -83,7 +85,7 @@ export function FormadoresTab({ training }: FormadoresTabProps) {
             description="Formadores de apoio associados a esta formação aparecem aqui."
           />
         ) : (
-          <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
+          <div className="grid auto-rows-fr grid-cols-1 gap-4 lg:grid-cols-2">
             {(training.coInstructors ?? []).map((c) => (
               <TrainerCard
                 key={c.id}
