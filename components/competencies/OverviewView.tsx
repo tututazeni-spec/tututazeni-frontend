@@ -104,6 +104,7 @@ export function OverviewView() {
       {/* KPIs gerais */}
       <div className="grid grid-cols-4 gap-4">
         <NavyStatCard
+          hover={false}
           tab="catalog"
           icon={Layers}
           tone="blue"
@@ -111,20 +112,23 @@ export function OverviewView() {
           value={data.total}
         />
         <NavyStatCard
+          hover={false}
           icon={CheckCircle2}
           tone="green"
           label="Competências activas"
           value={data.active}
         />
         <NavyStatCard
+          hover={false}
           icon={Clock}
-          tone={data.inReview > 0 ? 'orange' : 'blue'}
+          tone="orange"
           label="Em revisão"
           value={data.inReview}
         />
         <NavyStatCard
+          hover={false}
           icon={AlertTriangle}
-          tone={data.critical > 0 ? 'red' : 'blue'}
+          tone="red"
           label="Competências críticas"
           value={data.critical}
         />
@@ -133,6 +137,7 @@ export function OverviewView() {
       {/* Por categoria */}
       <div className="grid grid-cols-4 gap-4">
         <NavyStatCard
+          hover={false}
           tab="catalog"
           icon={Wrench}
           tone="blue"
@@ -140,6 +145,7 @@ export function OverviewView() {
           value={data.byCategory.technical}
         />
         <NavyStatCard
+          hover={false}
           tab="catalog"
           icon={Users}
           tone="blue"
@@ -147,6 +153,7 @@ export function OverviewView() {
           value={data.byCategory.behavioral}
         />
         <NavyStatCard
+          hover={false}
           tab="catalog"
           icon={Award}
           tone="blue"
@@ -154,9 +161,10 @@ export function OverviewView() {
           value={data.byCategory.leadership}
         />
         <NavyStatCard
+          hover={false}
           tab="catalog"
           icon={Briefcase}
-          tone="orange"
+          tone="blue"
           label="Funcionais"
           value={data.byCategory.functional}
         />
@@ -165,12 +173,14 @@ export function OverviewView() {
       {/* Avaliação da organização */}
       <div className="grid grid-cols-4 gap-4">
         <NavyStatCard
+          hover={false}
           icon={Target}
           tone="blue"
           label="Competências estratégicas"
           value={data.strategic}
         />
         <NavyStatCard
+          hover={false}
           tab="evaluations"
           icon={UserCheck}
           tone="blue"
@@ -178,6 +188,7 @@ export function OverviewView() {
           value={data.evaluatedUsers}
         />
         <NavyStatCard
+          hover={false}
           tab="matrix"
           icon={TrendingUp}
           tone="green"
@@ -185,9 +196,10 @@ export function OverviewView() {
           value={data.avgProficiency}
         />
         <NavyStatCard
+          hover={false}
           tab="evaluations"
           icon={ClipboardList}
-          tone={data.pendingEvaluations > 0 ? 'orange' : 'blue'}
+          tone="orange"
           label="Avaliações pendentes"
           value={data.pendingEvaluations}
         />
@@ -251,7 +263,7 @@ export function OverviewView() {
               onClick={() =>
                 setSelected({ id: c.id, name: c.name, mode: 'gap' })
               }
-              className="flex w-full items-center gap-4 border-b border-border px-4 py-3 text-left last:border-0 hover:bg-surface-sunken focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+              className="flex w-full items-center gap-4 border-b border-border px-4 py-3 cursor-pointer text-left last:border-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
             >
               <div className="flex-1">
                 <div className="font-body text-sm font-medium text-ink">
@@ -287,7 +299,7 @@ export function OverviewView() {
                   mode: 'top',
                 })
               }
-              className="flex w-full items-center gap-4 border-b border-border px-4 py-3 text-left last:border-0 hover:bg-surface-sunken focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+              className="flex w-full items-center gap-4 border-b border-border px-4 py-3 cursor-pointer text-left last:border-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
             >
               <span className="w-6 text-center font-data text-lg font-bold text-ink-faint">
                 {idx + 1}
