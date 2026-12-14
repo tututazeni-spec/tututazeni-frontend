@@ -72,13 +72,12 @@ const THEMES: Record<FeaturedKey, FeaturedTheme> = {
     art: { w: 309, h: 253, cx: 82.8, cy: 83, d: 20.7 },
   },
   digital: {
-    description:
-      'Desenvolva competências digitais para um mundo mais conectado.',
-    background: 'linear-gradient(90deg,#F5F9FF 0%,#E6EFFD 60%,#D6E5FB 100%)',
-    footerFg: '#1D4FA8',
-    arrowBg: '#0F2A5C',
-    divider: true,
-    art: { w: 412, h: 225, cx: 87.4, cy: 80.9, d: 15.5 },
+    description: 'Desenvolva habilidades digitais para inovar e trabalhar melhor.',
+    background: 'linear-gradient(90deg,#F7FAFF 0%,#E3EFFE 55%,#BBD6F8 100%)',
+    footerFg: '#1556C4',
+    vivid: true,
+    arrowBg: '#01368F',
+    art: { w: 777, h: 660, cx: 86, cy: 85.6, d: 16.5 },
   },
   wellbeing: {
     description: 'Cuide do seu equilíbrio e mantenha o foco nos objetivos.',
