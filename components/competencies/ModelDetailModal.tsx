@@ -9,7 +9,7 @@
 
 import { useState } from 'react';
 import type { CSSProperties } from 'react';
-import { AlertCircle, Trash2 } from 'lucide-react';
+import { AlertCircle, MoreHorizontal, Trash2 } from 'lucide-react';
 import { useApiMutation, useApiQuery } from '@/hooks/useApiQuery';
 import { apiClient } from '@/lib/apiClient';
 import { queryKeys } from '@/lib/queryKeys';
