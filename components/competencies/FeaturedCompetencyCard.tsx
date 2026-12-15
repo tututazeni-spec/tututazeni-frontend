@@ -175,6 +175,22 @@ const NAME_KEYS: Array<[RegExp, FeaturedKey]> = [
   [/^lideran[çc]a$/i, 'leadership'],
 ];
 
+/** Visual efectivo do cartão (partilhado com o modal de detalhe). */
+export function featuredVisual(featured: FeaturedKey) {
+  // TESTE: todos os cartões usam a cor do cartão Adaptabilidade
+  const base = THEMES.adaptability;
+  const t = {
+    ...THEMES[featured],
+    background: base.background,
+    footerFg: base.footerFg,
+    arrowBg: base.arrowBg,
+    arrowRing: base.arrowRing,
+  };
+  return { t, hueShift: TEST_HUE_SHIFT[featured], image: `/images/competencias/${featured}.webp` };
+}
+
+export const FEATURED_FADE_MASK = FADE_MASK;
+
 export function featuredKeyForName(name: string): FeaturedKey | undefined {
   const n = name.trim();
   return NAME_KEYS.find(([re]) => re.test(n))?.[1];
@@ -194,16 +210,7 @@ export function FeaturedCompetencyCard({
   canManage = false,
   onSelect,
 }: FeaturedCompetencyCardProps) {
-  // TESTE: todos os cartões usam a cor do cartão Adaptabilidade
-  const hueShift = TEST_HUE_SHIFT[featured];
-  const base = THEMES.adaptability;
-  const t = {
-    ...THEMES[featured],
-    background: base.background,
-    footerFg: base.footerFg,
-    arrowBg: base.arrowBg,
-    arrowRing: base.arrowRing,
-  };
+  const { t, hueShift } = featuredVisual(featured);
   const courses = comp._count.courses;
   const loads = comp._count.positions;
   const stateLabel = !canManage
