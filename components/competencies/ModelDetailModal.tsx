@@ -9,21 +9,7 @@
 
 import { useState } from 'react';
 import type { CSSProperties } from 'react';
-import {
-  AlertCircle,
-  Activity,
-  Briefcase,
-  Building2,
-  CalendarRange,
-  FileText,
-  Hash,
-  GitBranch,
-  Shapes,
-  TrendingUp,
-  Target,
-  Trash2,
-  UserCog,
-} from 'lucide-react';
+import { AlertCircle, Trash2 } from 'lucide-react';
 import { useApiMutation, useApiQuery } from '@/hooks/useApiQuery';
 import { apiClient } from '@/lib/apiClient';
 import { queryKeys } from '@/lib/queryKeys';
@@ -33,17 +19,12 @@ import { useToast } from '@/providers/ToastProvider';
 import { Button, IconButton } from '@/components/ui/Button';
 import { FormField } from '@/components/ui/FormField';
 import { Input } from '@/components/ui/Input';
-import {
-  DetailDivider,
-  DetailInfoRow,
-  DetailSectionRow,
-} from '@/components/ui/DetailCardParts';
 import { Modal, ModalContent } from '@/components/ui/Modal';
 import { Select } from '@/components/ui/Select';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { StatusBadge } from '@/components/ui/StatusBadge';
-import { CATEGORY_CFG, HIERARCHY_LEVEL_CFG, STATUS_CFG } from './constants';
-import { ModelBanner } from './ModelBanner';
+import { CATEGORY_CFG } from './constants';
+import { ModelBanner, modelBackground } from './ModelBanner';
 import { useCompetencyOptions } from './modelFormData';
 import type { CompetencyModelDetail } from './types';
 import { Checkbox } from '@/components/ui/Checkbox';
@@ -133,9 +114,10 @@ export function ModelDetailModal({
         title={data?.name ?? 'Modelo de competências'}
         hideHeading
         navyClose
-        className="max-w-4xl max-h-[90vh] overflow-y-auto"
+        className="max-h-[90vh] max-w-4xl overflow-y-auto p-0 [&>button[aria-label=Fechar]]:z-20 [&>button[aria-label=Fechar]]:rounded-full [&>button[aria-label=Fechar]]:bg-[#0F1F3D] [&>button[aria-label=Fechar]]:p-1.5 [&>button[aria-label=Fechar]]:shadow-md"
         style={
           {
+            background: modelBackground(data?.type ?? null),
             '--detail-label': '#0F1F3D',
             '--color-brand-ink': '#0F1F3D',
             '--color-brand': '#0F1F3D',
@@ -145,11 +127,11 @@ export function ModelDetailModal({
         }
       >
         {isLoading ? (
-          <div className="mt-5">
+          <div className="p-6">
             <Skeleton rows={5} />
           </div>
         ) : error || !data ? (
-          <div className="mt-5 flex items-center gap-2 rounded-card bg-danger-subtle p-3 text-sm text-danger-ink">
+          <div className="m-6 flex items-center gap-2 rounded-card bg-danger-subtle p-3 text-sm text-danger-ink">
             <AlertCircle size={16} strokeWidth={1.75} />
             Não foi possível carregar o modelo.
           </div>
@@ -157,71 +139,10 @@ export function ModelDetailModal({
           <>
             <ModelBanner
               model={data}
-              itemsCount={data.items.length}
               itemNames={data.items.map((i) => i.competency.name)}
-              className="-mx-6 -mt-6"
             />
 
-            <div className="mt-6 grid gap-6 md:grid-cols-[1fr_auto_1fr]">
-              <div className="space-y-4">
-                <DetailInfoRow icon={Hash} label="Código">
-                  {data.code || '—'}
-                </DetailInfoRow>
-                <DetailInfoRow icon={Shapes} label="Tipo">
-                  {data.type || '—'}
-                </DetailInfoRow>
-                <DetailInfoRow icon={Building2} label="Departamento">
-                  {data.department?.name ?? '—'}
-                </DetailInfoRow>
-                <DetailInfoRow icon={TrendingUp} label="Nível hierárquico">
-                  {data.hierarchyLevel ? (
-                    <StatusBadge
-                      value={data.hierarchyLevel}
-                      map={HIERARCHY_LEVEL_CFG}
-                    />
-                  ) : (
-                    '—'
-                  )}
-                </DetailInfoRow>
-                <DetailInfoRow
-                  icon={Briefcase}
-                  label="Cargo / família profissional"
-                >
-                  {data.positionFamily || '—'}
-                </DetailInfoRow>
-                <DetailInfoRow icon={UserCog} label="Responsável pelo modelo">
-                  {data.owner?.fullName ?? '—'}
-                </DetailInfoRow>
-              </div>
-
-              <DetailDivider />
-
-              <div className="space-y-4">
-                <DetailSectionRow icon={FileText} label="Descrição">
-                  <span className="whitespace-pre-wrap">
-                    {data.description || '—'}
-                  </span>
-                </DetailSectionRow>
-                <DetailSectionRow icon={Target} label="Objetivo">
-                  <span className="whitespace-pre-wrap">
-                    {data.objective || '—'}
-                  </span>
-                </DetailSectionRow>
-                <DetailInfoRow icon={GitBranch} label="Versão">
-                  v{data.version}
-                </DetailInfoRow>
-                <DetailInfoRow icon={CalendarRange} label="Vigência">
-                  {data.effectiveDate || data.endDate
-                    ? `${data.effectiveDate?.slice(0, 10) ?? '—'} a ${data.endDate?.slice(0, 10) ?? '—'}`
-                    : '—'}
-                </DetailInfoRow>
-                <DetailInfoRow icon={Activity} label="Estado">
-                  <StatusBadge value={data.status} map={STATUS_CFG} />
-                </DetailInfoRow>
-              </div>
-            </div>
-
-            <div className="mt-6 space-y-4 border-t border-border pt-4">
+            <div className="mx-5 space-y-4 border-t border-[#0F1F3D]/10 pt-4 md:mx-8">
               <div>
                 <h3 className="mb-2 font-body text-xs font-semibold uppercase tracking-wide text-ink-label">
                   Competências incluídas ({data.items.length})
@@ -289,7 +210,7 @@ export function ModelDetailModal({
               </div>
             </div>
 
-            <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-border pt-4">
+            <div className="mx-5 mb-6 mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-[#0F1F3D]/10 pt-4 md:mx-8">
               <div>
                 {canManage && (
                   <Button
