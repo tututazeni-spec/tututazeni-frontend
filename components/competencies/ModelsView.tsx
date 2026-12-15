@@ -16,6 +16,7 @@ import { Select } from '@/components/ui/Select';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { StatusBadge } from '@/components/ui/StatusBadge';
 import { HIERARCHY_LEVEL_CFG, STATUS_CFG } from './constants';
+import { cardSolidColor } from './cardColors';
 import { useDepartmentOptions } from './modelFormData';
 import type { CompetencyModel } from './types';
 import { Building2, MapPin, Plus } from 'lucide-react';
@@ -109,18 +110,19 @@ export function ModelsView({
                   onSelect(model.id);
                 }
               }}
-              className="relative flex cursor-pointer flex-wrap items-center gap-x-4 gap-y-1 overflow-hidden rounded-[18px] border border-brand-line bg-surface px-4 py-[11px] shadow-[0_4px_12px_rgba(21,47,89,0.10)] transition hover:border-brand"
+              style={{ background: cardSolidColor(model.id) }}
+              className={`relative flex cursor-pointer flex-wrap items-center gap-x-4 gap-y-1 overflow-hidden rounded-[18px] px-4 py-[11px] text-white shadow-resting transition-shadow duration-150 hover:shadow-hover`}
             >
-              <div className="min-w-0 flex-1 truncate font-body text-sm text-brand">
+              <div className="min-w-0 flex-1 truncate font-body text-sm text-white">
                 <span className="font-semibold">{model.name}</span>
                 {model.code && (
-                  <span className="ml-1.5 text-xs text-brand-muted">
+                  <span className="ml-1.5 text-xs text-white">
                     {model.code}
                   </span>
                 )}
                 {model.description && (
                   <span
-                    className="ml-2 text-xs text-brand-muted"
+                    className="ml-2 text-xs text-white"
                     title={model.description}
                   >
                     {model.description}
@@ -128,19 +130,19 @@ export function ModelsView({
                 )}
               </div>
               {model.department && (
-                <span className="font-body text-xs text-brand-muted">
+                <span className="font-body text-xs text-white">
                   {model.department.name}
                 </span>
               )}
               {model.owner && (
-                <span className="font-body text-xs text-brand-muted">
+                <span className="font-body text-xs text-white">
                   {model.owner.fullName}
                 </span>
               )}
-              <span className="font-body text-xs font-semibold text-brand">
+              <span className="font-body text-xs font-semibold text-white">
                 {model._count.items} competências
               </span>
-              <span className="rounded bg-surface-sunken px-1.5 py-0.5 font-body text-xs text-ink-muted">
+              <span className="rounded bg-white/20 px-1.5 py-0.5 font-body text-xs text-white">
                 v{model.version}
               </span>
               {model.hierarchyLevel && (
