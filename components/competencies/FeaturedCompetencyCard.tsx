@@ -153,6 +153,9 @@ const THEMES: Record<FeaturedKey, FeaturedTheme> = {
   },
 };
 
+// TESTE: rotação de matiz (graus) para levar cada ilustração ao azul de Adaptabilidade (~215°)
+const TEST_HUE_SHIFT: Record<FeaturedKey, number> = {results:-140,innovation:0,strategic:60,adaptability:0,digital:0,wellbeing:0,communication:10,customer:-50,resultsOrientation:200,problemSolving:30,professionalism:50,resilience:-110,teamwork:170,leadership:-20};
+
 const FADE_MASK = 'linear-gradient(to right, transparent 0%, #000 18%)';
 
 const NAME_KEYS: Array<[RegExp, FeaturedKey]> = [
@@ -191,7 +194,16 @@ export function FeaturedCompetencyCard({
   canManage = false,
   onSelect,
 }: FeaturedCompetencyCardProps) {
-  const t = THEMES[featured];
+  // TESTE: todos os cartões usam a cor do cartão Adaptabilidade
+  const hueShift = TEST_HUE_SHIFT[featured];
+  const base = THEMES.adaptability;
+  const t = {
+    ...THEMES[featured],
+    background: base.background,
+    footerFg: base.footerFg,
+    arrowBg: base.arrowBg,
+    arrowRing: base.arrowRing,
+  };
   const courses = comp._count.courses;
   const loads = comp._count.positions;
   const stateLabel = !canManage
@@ -285,14 +297,10 @@ export function FeaturedCompetencyCard({
           alt=""
           draggable={false}
           className="h-full w-full select-none"
-          style={
-            t.vivid
-              ? {
-                  WebkitMaskImage: FADE_MASK,
-                  maskImage: FADE_MASK,
-                }
-              : undefined
-          }
+          style={{
+            filter: hueShift ? `hue-rotate(${hueShift}deg)` : undefined,
+            ...(t.vivid ? { WebkitMaskImage: FADE_MASK, maskImage: FADE_MASK } : {}),
+          }}
         />
         <span
           className="absolute flex aspect-square -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full text-white"
