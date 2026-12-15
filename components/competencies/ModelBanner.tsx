@@ -5,58 +5,36 @@
 // as suas cores e a ilustração recortada da imagem de referência
 // (public/images/competencies-models/<tipo>.png). Só é usado no detalhe.
 
+import { featuredVisual } from './FeaturedCompetencyCard';
 import { HIERARCHY_LEVEL_CFG, STATUS_CFG } from './constants';
 import type { CompetencyModel } from './types';
 
-export interface TypeTheme {
+// Cor única para todos os tipos: a do card da competência (featuredVisual).
+// A ilustração de cada tipo é a de modelos.jpeg, com rotação de matiz para
+// ficar na cor do card.
+interface TypeTheme {
   art: string;
-  /** Fundo do cartão (esquerda → centro). */
-  from: string;
-  to: string;
-  /** Caixa "Nível". */
-  box: string;
+  hueShift: number;
 }
 
-const THEMES: Record<string, TypeTheme> = {
-  lideranca: {
-    art: 'lideranca',
-    from: '#E6F2FE',
-    to: '#CFE3FD',
-    box: '#002262',
-  },
-  vendas: { art: 'vendas', from: '#E1FAE4', to: '#CDF3D3', box: '#06441F' },
-  rh: { art: 'rh', from: '#D7FAF4', to: '#BFF1EA', box: '#02424B' },
-  tecnico: { art: 'tecnico', from: '#DFE0FE', to: '#D3CBFB', box: '#202380' },
-  operacional: {
-    art: 'operacional',
-    from: '#FEE6B6',
-    to: '#FDD9A0',
-    box: '#1A2A39',
-  },
-  administrativo: {
-    art: 'administrativo',
-    from: '#C2F4F5',
-    to: '#A9ECEB',
-    box: '#00385B',
-  },
-  atendimento: {
-    art: 'atendimento',
-    from: '#E5E2FF',
-    to: '#D5CEFC',
-    box: '#141C6F',
-  },
-  ti: { art: 'ti', from: '#DEFAD4', to: '#C7F0C5', box: '#083E31' },
-  financas: { art: 'financas', from: '#E8FCD7', to: '#D2F5BE', box: '#1E6428' },
-  transversal: {
-    art: 'transversal',
-    from: '#D9EBFF',
-    to: '#C4DDFB',
-    box: '#012B7F',
-  },
+const HUES: Record<string, number> = {
+  lideranca: 4,
+  vendas: 68,
+  rh: 34,
+  tecnico: -32,
+  operacional: -176,
+  administrativo: 124,
+  atendimento: -42,
+  ti: 56,
+  financas: 136,
+  transversal: 1,
 };
 
+const SHARED = featuredVisual('strategic').t;
+
 export function modelTheme(type: string | null): TypeTheme {
-  return THEMES[themeKey(type)];
+  const art = themeKey(type);
+  return { art, hueShift: HUES[art] ?? 0 };
 }
 
 function themeKey(type: string | null): string {
@@ -78,16 +56,14 @@ function themeKey(type: string | null): string {
 }
 
 const NAVY = '#0F1F3D';
-const PILL_BG = '#0B3394';
 const ART_MASK = 'linear-gradient(90deg, transparent 0%, #000 38%)';
 const LABEL =
   'font-body text-[11px] font-semibold uppercase tracking-wide text-[#0F1F3D]/60';
 const PILL =
   'rounded-full px-3 py-0.5 font-body text-xs font-medium text-white';
 
-export function modelBackground(type: string | null): string {
-  const t = modelTheme(type);
-  return `linear-gradient(90deg, ${t.from} 0%, ${t.to} 100%)`;
+export function modelBackground(): string {
+  return SHARED.background;
 }
 
 export interface ModelBannerProps {
@@ -138,7 +114,7 @@ export function ModelBanner({ model, itemNames }: ModelBannerProps) {
       <aside className="space-y-3 px-5 pb-2 pt-14 md:py-10 md:pr-3">
         <div
           className="rounded-2xl px-4 py-3 text-white shadow-[0_6px_16px_rgba(15,42,92,0.28)]"
-          style={{ background: theme.box }}
+          style={{ background: SHARED.arrowBg }}
         >
           <div className="font-body text-[11px] font-semibold uppercase tracking-wide text-white">
             Nível hierárquico
@@ -173,7 +149,13 @@ export function ModelBanner({ model, itemNames }: ModelBannerProps) {
           aria-hidden="true"
           draggable={false}
           className="pointer-events-none absolute right-0 top-0 hidden h-[250px] select-none md:block"
-          style={{ WebkitMaskImage: ART_MASK, maskImage: ART_MASK }}
+          style={{
+            filter: theme.hueShift
+              ? `hue-rotate(${theme.hueShift}deg)`
+              : undefined,
+            WebkitMaskImage: ART_MASK,
+            maskImage: ART_MASK,
+          }}
         />
 
         <div className="relative z-10 md:min-h-[210px] md:max-w-[55%]">
@@ -189,11 +171,11 @@ export function ModelBanner({ model, itemNames }: ModelBannerProps) {
             </p>
           )}
           <div className="mt-3 flex flex-wrap items-center gap-1.5">
-            <span className={PILL} style={{ background: PILL_BG }}>
+            <span className={PILL} style={{ background: SHARED.arrowBg }}>
               {STATUS_CFG[model.status]?.label ?? model.status}
             </span>
             {model.type && (
-              <span className={PILL} style={{ background: PILL_BG }}>
+              <span className={PILL} style={{ background: SHARED.arrowBg }}>
                 {title}
               </span>
             )}

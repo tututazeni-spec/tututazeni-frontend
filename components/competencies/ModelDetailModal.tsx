@@ -117,7 +117,7 @@ export function ModelDetailModal({
         className="max-h-[90vh] max-w-4xl overflow-y-auto p-0 [&>button[aria-label=Fechar]]:z-20 [&>button[aria-label=Fechar]]:rounded-full [&>button[aria-label=Fechar]]:bg-[#0F1F3D] [&>button[aria-label=Fechar]]:p-1.5 [&>button[aria-label=Fechar]]:shadow-md"
         style={
           {
-            background: modelBackground(data?.type ?? null),
+            background: modelBackground(),
             '--detail-label': '#0F1F3D',
             '--color-brand-ink': '#0F1F3D',
             '--color-brand': '#0F1F3D',
