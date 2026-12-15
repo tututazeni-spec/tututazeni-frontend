@@ -16,6 +16,8 @@
 'use client';
 
 import { useState } from 'react';
+import { motion } from 'framer-motion';
+import { useChartReveal } from '@/components/ui/charts/useChartReveal';
 import { AlertTriangle, BarChart3, GitCompare, Layers } from 'lucide-react';
 import { useApiMutation, useApiQuery } from '@/hooks/useApiQuery';
 import { useToast } from '@/providers/ToastProvider';
@@ -75,10 +77,95 @@ function LevelBar({ current, target, max = 5 }: LevelBarProps) {
         )}
       </div>
       <span
-        className={`flex-shrink-0 font-data text-xs ${levelTextClass(current)}`}
+        className={`flex-shrink-0 font-body text-xs ${levelTextClass(current)}`}
       >
         {current}/{max}
       </span>
+    </div>
+  );
+}
+
+interface GapBarProps {
+  current: number;
+  target?: number | null;
+  max?: number;
+}
+
+// Barra do gráfico de competência: nível actual (cheio) + lacuna até ao
+// alvo (tracejado), sobre uma escala 1..max com divisões por nível.
+function GapBar({ current, target, max = 5 }: GapBarProps) {
+  const tgt = target && target > current ? target : current;
+  const { ref, seen, reduce } = useChartReveal();
+  const ease = [0.22, 1, 0.36, 1] as const;
+  return (
+    <div ref={ref} className="flex items-center gap-2">
+      <div
+        className="relative h-4 flex-1 rounded-r-control"
+        style={{
+          backgroundImage:
+            'repeating-linear-gradient(90deg, transparent 0, transparent calc(20% - 1px), var(--color-border) calc(20% - 1px), var(--color-border) 20%)',
+        }}
+        role="img"
+        aria-label={`Nível actual ${current} de ${max}, alvo ${tgt}`}
+      >
+        <motion.div
+          className="absolute inset-y-0 left-0 rounded-r-[4px]"
+          style={{ background: '#0F1F3D' }}
+          initial={reduce ? false : { width: 0 }}
+          animate={{ width: seen ? `${(current / max) * 100}%` : 0 }}
+          transition={{ duration: reduce ? 0 : 0.6, ease }}
+          whileHover={{ opacity: 0.8 }}
+          title={`Actual: ${LEVEL_LABELS[current]}`}
+        />
+        {tgt > current && (
+          <motion.div
+            className="absolute inset-y-0 rounded-r-[4px] border border-[#8FA3C7]"
+            initial={reduce ? false : { width: 0 }}
+            animate={{
+              width: seen ? `${((tgt - current) / max) * 100}%` : 0,
+            }}
+            transition={{
+              duration: reduce ? 0 : 0.6,
+              delay: reduce ? 0 : 0.15,
+              ease,
+            }}
+            whileHover={{ opacity: 0.8 }}
+            style={{
+              left: `${(current / max) * 100}%`,
+              backgroundImage:
+                'repeating-linear-gradient(135deg, #8FA3C7 0 3px, #DFE6F3 3px 6px)',
+            }}
+            title={`Alvo: ${LEVEL_LABELS[tgt]}`}
+          />
+        )}
+      </div>
+      <span
+        className={`flex-shrink-0 font-body text-xs ${levelTextClass(current)}`}
+      >
+        {current}/{max}
+      </span>
+    </div>
+  );
+}
+
+// Barra de progresso dos cartões de lacunas: cresce da esquerda quando
+// entra no ecrã (mesmo easing/duração dos restantes gráficos).
+function GapProgress({ percent }: { percent: number }) {
+  const { ref, seen, reduce } = useChartReveal();
+  return (
+    <div
+      ref={ref}
+      className="mt-3 h-1.5 w-full overflow-hidden rounded-full bg-white/15"
+    >
+      <motion.div
+        className="h-full rounded-full bg-success"
+        initial={reduce ? false : { width: 0 }}
+        animate={{ width: seen ? `${percent}%` : 0 }}
+        transition={{
+          duration: reduce ? 0 : 0.8,
+          ease: [0.22, 1, 0.36, 1],
+        }}
+      />
     </div>
   );
 }
@@ -227,14 +314,10 @@ export function MyProfileView() {
           {/* Per category */}
           {Object.entries(byCategory).map(([cat, items]) => (
             <div key={cat}>
-              <div className="mb-3 flex items-center gap-2">
-                <StatusBadge
-                  value={cat as CompetencyCategory}
-                  map={CATEGORY_CFG}
-                />
-                <span className="font-body text-xs text-ink-faint">
-                  {items.length} Competências
-                </span>
+              <div className="mb-3 flex items-baseline gap-3">
+                <h2 className="font-display text-xl font-semibold text-ink">
+                  {CATEGORY_CFG[cat as CompetencyCategory]?.label ?? cat}
+                </h2>
               </div>
               <div className="space-y-2">
                 {items.map((uc) => (
@@ -268,7 +351,7 @@ export function MyProfileView() {
                             </Badge>
                           )}
                         </div>
-                        <LevelBar
+                        <GapBar
                           current={uc.currentLevel}
                           target={uc.targetLevel}
                         />
@@ -412,59 +495,79 @@ export function MyProfileView() {
                 {gap.gaps.map((g) => (
                   <div
                     key={g.competency.id}
-                    className={`rounded-card border p-4 ${g.met ? 'border-success bg-success-subtle' : 'border-warning bg-surface'}`}
+                    className="rounded-card bg-gradient-to-r from-[#0F1F3D] to-[#0a2a57] p-4 text-white shadow-sm"
                   >
-                    <div className="flex items-start justify-between gap-3">
-                      <div className="flex-1">
-                        <div className="mb-2 flex items-center gap-2">
-                          <span className="font-body text-sm font-medium text-ink">
+                    <div className="flex items-stretch gap-5">
+                      <div className="min-w-0 flex-1">
+                        <div className="flex items-start justify-between gap-2">
+                          <span className="font-body text-lg font-semibold">
                             {g.competency.name}
                           </span>
-                          <StatusBadge
-                            value={g.competency.category}
-                            map={CATEGORY_CFG}
-                          />
-                          {g.priority === 'MANDATORY' && (
-                            <Badge intent="danger">Obrigatório</Badge>
-                          )}
-                          {g.met && (
-                            <span className="font-body text-xs font-medium text-success">
-                              ✓ Cumprido
-                            </span>
-                          )}
                         </div>
-                        <div className="flex items-center gap-4">
-                          <div>
-                            <div className="mb-1 font-body text-xs text-ink-faint">
-                              Actual
+                        <div className="mt-0.5 font-body text-xs text-white/70">
+                          {CATEGORY_CFG[g.competency.category]?.label ??
+                            g.competency.category}
+                        </div>
+                        <div className="mt-3 grid max-w-lg grid-cols-3 divide-x divide-white/20 font-body">
+                          <div className="pr-4">
+                            <div className="text-xs text-white/70">Actual</div>
+                            <div className="text-sm font-semibold">
+                              {LEVEL_LABELS[g.currentLevel]} ({g.currentLevel}
+                              /5)
                             </div>
-                            <LevelBar current={g.currentLevel} />
                           </div>
-                          <div className="text-ink-faint">→</div>
-                          <div>
-                            <div className="mb-1 font-body text-xs text-ink-faint">
+                          <div className="px-4">
+                            <div className="text-xs text-white/70">
                               Requerido
                             </div>
-                            <LevelBar current={g.requiredLevel} />
+                            <div className="text-sm font-semibold">
+                              {LEVEL_LABELS[g.requiredLevel]} ({g.requiredLevel}
+                              /5)
+                            </div>
                           </div>
+                          <div className="pl-4">
+                            <div className="text-xs text-white/70">
+                              Progresso
+                            </div>
+                            <div className="text-sm font-semibold">
+                              {Math.min(
+                                100,
+                                pct(g.currentLevel, g.requiredLevel),
+                              )}
+                              %
+                            </div>
+                          </div>
+                        </div>
+                        <GapProgress
+                          percent={Math.min(
+                            100,
+                            pct(g.currentLevel, g.requiredLevel),
+                          )}
+                        />
+                      </div>
+                      <div className="w-px flex-shrink-0 bg-white/20" />
+                      <div className="flex w-20 flex-shrink-0 flex-col items-center justify-center text-center font-body">
+                        <div
+                          className={`text-4xl font-bold leading-none ${g.met ? 'text-success' : 'text-[#EF4657]'}`}
+                        >
+                          {g.met ? '✓' : g.gap}
+                        </div>
+                        <div
+                          className={`mt-1.5 text-xs font-medium ${g.met ? 'text-success' : 'text-[#EF4657]'}`}
+                        >
+                          {g.met
+                            ? 'Cumprido'
+                            : g.gap === 1
+                              ? 'nível em falta'
+                              : 'níveis em falta'}
                         </div>
                       </div>
-                      {!g.met && g.gap > 0 && (
-                        <div className="flex-shrink-0 text-center">
-                          <div className="text-xl font-bold text-warning">
-                            {g.gap}
-                          </div>
-                          <div className="font-body text-xs text-ink-faint">
-                            níveis
-                          </div>
-                        </div>
-                      )}
                     </div>
 
                     {/* Recommended courses */}
                     {!g.met && g.recommendedCourses.length > 0 && (
-                      <div className="mt-3 border-t border-border pt-3">
-                        <div className="mb-1.5 font-body text-xs text-ink-faint">
+                      <div className="mt-3 border-t border-white/20 pt-3">
+                        <div className="mb-1.5 font-body text-xs text-white/70">
                           Cursos recomendados para colmatar esta lacuna:
                         </div>
                         <div className="flex flex-wrap gap-2">
@@ -472,7 +575,7 @@ export function MyProfileView() {
                             <a
                               key={c.id}
                               href={`/courses/${c.id}/learn`}
-                              className="rounded-control bg-info-subtle px-2 py-1 font-body text-xs text-info-ink hover:brightness-95"
+                              className="rounded-control bg-white/10 px-2 py-1 font-body text-xs text-white hover:bg-white/20"
                             >
                               {c.title}
                             </a>
