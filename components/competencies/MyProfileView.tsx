@@ -24,6 +24,7 @@ import { queryKeys } from '@/lib/queryKeys';
 import { STALE_TIME } from '@/lib/queryClient';
 import { formatDate as fmtDate } from '@/lib/format';
 import { Badge } from '@/components/ui/Badge';
+import { DonutStatCard } from '@/components/ui/charts/DonutStatCard';
 import { Button } from '@/components/ui/Button';
 import { NavyStatCard } from '@/components/ui/NavyStatCard';
 import { ProgressBar } from '@/components/ui/ProgressBar';
@@ -51,6 +52,9 @@ import type {
 } from './types';
 import { LinkButton } from '@/components/ui/LinkButton';
 import { EmptyState } from '@/components/ui/EmptyState';
+
+const pct = (part: number, total: number) =>
+  total > 0 ? Math.round((part / total) * 100) : 0;
 
 interface LevelBarProps {
   current: number;
@@ -245,13 +249,23 @@ export function MyProfileView() {
                             {uc.competency.name}
                           </span>
                           {(uc.divergence ?? 0) >= 2 && (
-                            <Badge intent="danger">
+                            <Badge
+                              intent="danger"
+                              dot={false}
+                              className="bg-danger text-white"
+                            >
                               <AlertTriangle size={11} strokeWidth={1.75} />{' '}
                               Divergência ({uc.selfLevel} vs {uc.managerLevel})
                             </Badge>
                           )}
                           {(uc.gap ?? 0) > 0 && (
-                            <Badge intent="warning">Lacuna: {uc.gap}</Badge>
+                            <Badge
+                              intent="warning"
+                              dot={false}
+                              className="bg-warning text-white"
+                            >
+                              Lacuna: {uc.gap}
+                            </Badge>
                           )}
                         </div>
                         <LevelBar
@@ -356,34 +370,41 @@ export function MyProfileView() {
             </Button>
           </div>
 
-          {gap && (
+          {gap && gap.gaps.length === 0 && (
+            <EmptyState
+              variant="inline"
+              title="Este cargo não tem competências exigidas definidas, por isso não há lacunas para calcular"
+            />
+          )}
+
+          {gap && gap.gaps.length > 0 && (
             <div className="space-y-4">
               {/* Summary */}
-              <div className="grid grid-cols-3 gap-3">
-                <div className="rounded-card bg-success-subtle p-4 text-center">
-                  <div className="text-3xl font-bold text-success-ink">
-                    {gap.readinessPercent}%
-                  </div>
-                  <div className="mt-1 font-body text-xs text-success-ink">
-                    Preparação
-                  </div>
-                </div>
-                <div className="rounded-card bg-danger-subtle p-4 text-center">
-                  <div className="text-3xl font-bold text-danger-ink">
-                    {gap.mandatoryGaps}
-                  </div>
-                  <div className="mt-1 font-body text-xs text-danger-ink">
-                    Lacunas obrigatórios
-                  </div>
-                </div>
-                <div className="rounded-card bg-warning-subtle p-4 text-center">
-                  <div className="text-3xl font-bold text-warning-ink">
-                    {gap.totalGap}
-                  </div>
-                  <div className="mt-1 font-body text-xs text-warning-ink">
-                    Lacunas totais
-                  </div>
-                </div>
+              <div className="grid grid-cols-3 gap-3 [&_h3]:text-black [&_p]:text-black [&_span]:text-black">
+                <DonutStatCard
+                  label="Preparação"
+                  value={gap.readinessPercent}
+                  sub={`${gap.gaps.filter((g) => g.met).length} de ${gap.gaps.length} competências cumpridas`}
+                  color="var(--color-success)"
+                />
+                <DonutStatCard
+                  label="Lacunas obrigatórias"
+                  value={pct(
+                    gap.mandatoryGaps,
+                    gap.gaps.filter((g) => g.priority === 'MANDATORY').length,
+                  )}
+                  sub={`${gap.mandatoryGaps} por cumprir`}
+                  color="var(--color-danger)"
+                />
+                <DonutStatCard
+                  label="Lacunas totais"
+                  value={pct(
+                    gap.gaps.filter((g) => !g.met).length,
+                    gap.gaps.length,
+                  )}
+                  sub={`${gap.totalGap} níveis em falta`}
+                  color="var(--color-warning)"
+                />
               </div>
 
               {/* Gaps list */}

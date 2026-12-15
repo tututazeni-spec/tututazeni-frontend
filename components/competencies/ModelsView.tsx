@@ -15,11 +15,24 @@ import { EmptyState } from '@/components/ui/EmptyState';
 import { Select } from '@/components/ui/Select';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { StatusBadge } from '@/components/ui/StatusBadge';
-import { HIERARCHY_LEVEL_CFG, STATUS_CFG } from './constants';
-import { cardSolidColor } from './cardColors';
+import { STATUS_CFG } from './constants';
 import { useDepartmentOptions } from './modelFormData';
 import type { CompetencyModel } from './types';
 import { Building2, MapPin, Plus } from 'lucide-react';
+
+// Estados com cor própria sólida e letra branca, para ler sobre o cartão azul
+// (igual ao separador "Níveis de Proficiência").
+const STATUS_SOLID_CFG: typeof STATUS_CFG = {
+  ACTIVE: { label: STATUS_CFG.ACTIVE.label, cls: 'bg-success text-white' },
+  IN_REVIEW: {
+    label: STATUS_CFG.IN_REVIEW.label,
+    cls: 'bg-warning text-white',
+  },
+  INACTIVE: {
+    label: STATUS_CFG.INACTIVE.label,
+    cls: 'bg-ink-muted text-white',
+  },
+};
 
 const STATUS_ITEMS = [
   { value: 'ALL', label: 'Todos os estados' },
@@ -110,48 +123,17 @@ export function ModelsView({
                   onSelect(model.id);
                 }
               }}
-              style={{ background: cardSolidColor(model.id) }}
-              className={`relative flex cursor-pointer flex-wrap items-center gap-x-4 gap-y-1 overflow-hidden rounded-[18px] px-4 py-[11px] text-white shadow-resting transition-shadow duration-150 hover:shadow-hover`}
+              className={`relative flex cursor-pointer flex-wrap items-center gap-x-4 gap-y-1 overflow-hidden rounded-[18px] border border-brand-dark bg-brand-dark px-4 py-[11px] text-white shadow-[0_4px_12px_rgba(21,47,89,0.10)]`}
             >
               <div className="min-w-0 flex-1 truncate font-body text-sm text-white">
                 <span className="font-semibold">{model.name}</span>
-                {model.code && (
-                  <span className="ml-1.5 text-xs text-white">
-                    {model.code}
-                  </span>
-                )}
-                {model.description && (
-                  <span
-                    className="ml-2 text-xs text-white"
-                    title={model.description}
-                  >
-                    {model.description}
-                  </span>
-                )}
               </div>
               {model.department && (
                 <span className="font-body text-xs text-white">
                   {model.department.name}
                 </span>
               )}
-              {model.owner && (
-                <span className="font-body text-xs text-white">
-                  {model.owner.fullName}
-                </span>
-              )}
-              <span className="font-body text-xs font-semibold text-white">
-                {model._count.items} competências
-              </span>
-              <span className="rounded bg-white/20 px-1.5 py-0.5 font-body text-xs text-white">
-                v{model.version}
-              </span>
-              {model.hierarchyLevel && (
-                <StatusBadge
-                  value={model.hierarchyLevel}
-                  map={HIERARCHY_LEVEL_CFG}
-                />
-              )}
-              <StatusBadge value={model.status} map={STATUS_CFG} />
+              <StatusBadge value={model.status} map={STATUS_SOLID_CFG} />
             </div>
           ))}
           {data?.data.length === 0 && (

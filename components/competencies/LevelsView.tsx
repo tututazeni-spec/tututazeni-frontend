@@ -160,73 +160,72 @@ export function LevelsView({ canManage }: LevelsViewProps) {
               </div>
               {[...levels]
                 .sort((a, b) => a.value - b.value)
-                .map((lvl) => (
-                  <div
-                    key={lvl.id}
-                    role="button"
-                    tabIndex={0}
-                    aria-label={`Ver detalhes do nível ${lvl.name}`}
-                    onClick={() => setDetail(lvl)}
-                    onKeyDown={(e) => {
-                      if (e.target !== e.currentTarget) return;
-                      if (e.key === 'Enter' || e.key === ' ') {
-                        e.preventDefault();
-                        setDetail(lvl);
-                      }
-                    }}
-                    className="relative flex cursor-pointer flex-wrap items-center gap-x-4 gap-y-1 overflow-hidden rounded-[18px] border border-brand-dark bg-brand-dark px-4 py-[11px] text-white shadow-[0_4px_12px_rgba(21,47,89,0.10)] transition hover:opacity-90"
-                  >
-                    <span className="w-6 text-center font-data text-sm font-bold text-white">
-                      {lvl.value}
-                    </span>
-                    <div className="min-w-0 flex-1 truncate font-body text-sm text-white">
-                      <span className="font-semibold">{lvl.name}</span>
-                      {lvl.code && (
-                        <span className="ml-1.5 text-xs text-white">
-                          {lvl.code}
-                        </span>
-                      )}
-                      {lvl.description && (
-                        <span
-                          className="ml-2 text-xs text-white"
-                          title={lvl.description}
+                .map((lvl) => {
+                  return (
+                    <div
+                      key={lvl.id}
+                      role="button"
+                      tabIndex={0}
+                      aria-label={`Ver detalhes do nível ${lvl.name}`}
+                      onClick={() => setDetail(lvl)}
+                      onKeyDown={(e) => {
+                        if (e.target !== e.currentTarget) return;
+                        if (e.key === 'Enter' || e.key === ' ') {
+                          e.preventDefault();
+                          setDetail(lvl);
+                        }
+                      }}
+                      className={`relative flex cursor-pointer flex-wrap items-center gap-x-4 gap-y-1 overflow-hidden rounded-[18px] border border-brand-dark bg-brand-dark px-4 py-[11px] text-white shadow-[0_4px_12px_rgba(21,47,89,0.10)]`}
+                    >
+                      <span className="w-6 text-center font-data text-sm font-bold text-white">
+                        {lvl.value}
+                      </span>
+                      <div className="min-w-0 flex-1 truncate font-body text-sm text-white">
+                        <span className="font-semibold">{lvl.name}</span>
+                        {lvl.code && (
+                          <span className="ml-1.5 text-xs text-white">
+                            {lvl.code}
+                          </span>
+                        )}
+                        {lvl.description && (
+                          <span
+                            className="ml-2 text-xs text-white"
+                            title={lvl.description}
+                          >
+                            {lvl.description}
+                          </span>
+                        )}
+                      </div>
+                      <StatusBadge value={lvl.status} map={STATUS_SOLID_CFG} />
+                      {canManage && (
+                        <div
+                          className="flex gap-1"
+                          onClick={(e) => e.stopPropagation()}
                         >
-                          {lvl.description}
-                        </span>
+                          <IconButton
+                            icon={Pencil}
+                            label="Editar nível"
+                            intent="ghost"
+                            className="text-white hover:text-white"
+                            size="xs"
+                            type="button"
+                            onClick={() =>
+                              setForm({ mode: 'edit', level: lvl })
+                            }
+                          />
+                          <IconButton
+                            icon={Trash2}
+                            label="Eliminar nível"
+                            intent="ghostDanger"
+                            size="xs"
+                            type="button"
+                            onClick={() => onDelete(lvl)}
+                          />
+                        </div>
                       )}
                     </div>
-                    {(lvl.minScore != null || lvl.maxScore != null) && (
-                      <span className="font-body text-xs font-semibold text-white">
-                        {lvl.minScore ?? '—'}–{lvl.maxScore ?? '—'} pts
-                      </span>
-                    )}
-                    <StatusBadge value={lvl.status} map={STATUS_SOLID_CFG} />
-                    {canManage && (
-                      <div
-                        className="flex gap-1"
-                        onClick={(e) => e.stopPropagation()}
-                      >
-                        <IconButton
-                          icon={Pencil}
-                          label="Editar nível"
-                          intent="ghost"
-                          className="text-white hover:text-white"
-                          size="xs"
-                          type="button"
-                          onClick={() => setForm({ mode: 'edit', level: lvl })}
-                        />
-                        <IconButton
-                          icon={Trash2}
-                          label="Eliminar nível"
-                          intent="ghostDanger"
-                          size="xs"
-                          type="button"
-                          onClick={() => onDelete(lvl)}
-                        />
-                      </div>
-                    )}
-                  </div>
-                ))}
+                  );
+                })}
             </div>
           ))}
         </div>
