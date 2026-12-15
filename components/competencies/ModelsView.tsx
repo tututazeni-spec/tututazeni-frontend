@@ -14,8 +14,7 @@ import { Button } from '@/components/ui/Button';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { Select } from '@/components/ui/Select';
 import { Skeleton } from '@/components/ui/Skeleton';
-import { StatusBadge } from '@/components/ui/StatusBadge';
-import { HIERARCHY_LEVEL_CFG, STATUS_CFG } from './constants';
+import { ModelBanner } from './ModelBanner';
 import { useDepartmentOptions } from './modelFormData';
 import type { CompetencyModel } from './types';
 import { Building2, MapPin, Plus } from 'lucide-react';
@@ -109,47 +108,9 @@ export function ModelsView({
                   onSelect(model.id);
                 }
               }}
-              className="relative flex cursor-pointer flex-wrap items-center gap-x-4 gap-y-1 overflow-hidden rounded-[18px] border border-brand-line bg-surface px-4 py-[11px] shadow-[0_4px_12px_rgba(21,47,89,0.10)] transition hover:border-brand"
+              className="cursor-pointer overflow-hidden rounded-panel shadow-resting transition-shadow duration-150 hover:shadow-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2"
             >
-              <div className="min-w-0 flex-1 truncate font-body text-sm text-brand">
-                <span className="font-semibold">{model.name}</span>
-                {model.code && (
-                  <span className="ml-1.5 text-xs text-brand-muted">
-                    {model.code}
-                  </span>
-                )}
-                {model.description && (
-                  <span
-                    className="ml-2 text-xs text-brand-muted"
-                    title={model.description}
-                  >
-                    {model.description}
-                  </span>
-                )}
-              </div>
-              {model.department && (
-                <span className="font-body text-xs text-brand-muted">
-                  {model.department.name}
-                </span>
-              )}
-              {model.owner && (
-                <span className="font-body text-xs text-brand-muted">
-                  {model.owner.fullName}
-                </span>
-              )}
-              <span className="font-body text-xs font-semibold text-brand">
-                {model._count.items} competências
-              </span>
-              <span className="rounded bg-surface-sunken px-1.5 py-0.5 font-body text-xs text-ink-muted">
-                v{model.version}
-              </span>
-              {model.hierarchyLevel && (
-                <StatusBadge
-                  value={model.hierarchyLevel}
-                  map={HIERARCHY_LEVEL_CFG}
-                />
-              )}
-              <StatusBadge value={model.status} map={STATUS_CFG} />
+              <ModelBanner model={model} itemsCount={model._count.items} />
             </div>
           ))}
           {data?.data.length === 0 && (
