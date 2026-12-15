@@ -25,7 +25,6 @@
 import type { CycleInfo, ParticipantProfile, ParticipantResult } from './types';
 import { NavyHeroCard } from '@/components/ui/NavyHeroCard';
 import { ProfileRoiCard } from '@/components/ui/ProfileRoiCard';
-import { ClipboardCheck } from 'lucide-react';
 import {
   SpeedometerStatCard,
   SCORE5_BANDS,
@@ -54,7 +53,6 @@ export function OverviewTab({
       {participant ? (
         <ProfileRoiCard
           kicker="Avaliação 360°"
-          kickerIcon={ClipboardCheck}
           name={participant.fullName}
           avatarUrl={participant.avatarUrl}
           stats={[
