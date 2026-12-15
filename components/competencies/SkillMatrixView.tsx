@@ -111,15 +111,22 @@ export function SkillMatrixView() {
     userId: user?.id,
   };
 
-  const { data: matrix, isLoading: loading } = useApiQuery<SkillMatrix>(
+  // A matriz só carrega depois de o utilizador aplicar pelo menos um filtro;
+  // ao abrir a aba não se mostram dados de colaboradores.
+  const hasFilter = Object.values(params).some((v) => v !== undefined);
+
+  const { data, isLoading } = useApiQuery<SkillMatrix>(
     queryKeys.competencies.skillMatrix(params),
     '/competencies/skill-matrix',
     {
       params,
+      enabled: hasFilter,
       staleTime: STALE_TIME.SEMI_STATIC,
       placeholderData: keepPreviousData,
     },
   );
+  const matrix = hasFilter ? data : undefined;
+  const loading = hasFilter && isLoading;
 
   const buildExport = () => ({
     title: 'Matriz de competências',
@@ -206,7 +213,7 @@ export function SkillMatrixView() {
         />
       </div>
 
-      <div className="mb-5 flex justify-end gap-2 font-body text-xs text-ink-faint">
+      <div className="mb-5 flex justify-end gap-2 font-body text-xs text-black">
         {LEGEND.map(({ level, label }) => (
           <div key={label} className="flex items-center gap-1">
             <div
@@ -219,6 +226,11 @@ export function SkillMatrixView() {
 
       {loading ? (
         <Skeleton rows={6} />
+      ) : !hasFilter ? (
+        <EmptyState
+          title="Escolha um filtro para ver a matriz"
+          description="Seleccione um departamento, cargo, competência, nível ou colaborador."
+        />
       ) : !matrix ? null : (
         <div className="overflow-hidden rounded-panel border border-border">
           <div className="max-h-[70vh] overflow-auto">

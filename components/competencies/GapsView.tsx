@@ -22,7 +22,6 @@ import { STALE_TIME } from '@/lib/queryClient';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { Select } from '@/components/ui/Select';
 import { Skeleton } from '@/components/ui/Skeleton';
-import { StatusBadge } from '@/components/ui/StatusBadge';
 import {
   CATEGORY_CFG,
   GAP_IMPACT_CFG,
@@ -44,6 +43,51 @@ import type { CompetencyGap } from './types';
 import { getInitials, formatDateNumeric } from '@/lib/format';
 
 const ALL = '';
+
+// Badges desta aba: cor própria sólida com letra branca (os mapas
+// partilhados *_CFG mantêm o estilo discreto usado noutros separadores).
+const SOLID: Record<string, string> = {
+  // categoria
+  HARD_SKILL: 'bg-info',
+  SOFT_SKILL: 'bg-primary',
+  LANGUAGE: 'bg-success',
+  TOOL: 'bg-warning',
+  LEADERSHIP: 'bg-primary',
+  FUNCTIONAL: 'bg-danger',
+  // prioridade
+  LOW: 'bg-ink-muted',
+  MEDIUM: 'bg-info',
+  HIGH: 'bg-warning',
+  CRITICAL: 'bg-danger',
+  // impacto
+  ALTO: 'bg-danger',
+  MEDIO: 'bg-warning',
+  BAIXO: 'bg-ink-muted',
+  // estado
+  IDENTIFICADO: 'bg-ink-muted',
+  EM_DESENVOLVIMENTO: 'bg-info',
+  EM_ACOMPANHAMENTO: 'bg-warning',
+  RESOLVIDO: 'bg-success',
+  ENCERRADO: 'bg-ink-muted',
+};
+
+function SolidBadge({
+  value,
+  map,
+  className = '',
+}: {
+  value: string;
+  map: Record<string, { label: string }>;
+  className?: string;
+}) {
+  return (
+    <span
+      className={`inline-block rounded-full px-2.5 py-0.5 text-xs font-medium text-white ${SOLID[value] ?? 'bg-ink-muted'} ${className}`}
+    >
+      {map[value]?.label ?? value}
+    </span>
+  );
+}
 
 const HIERARCHY_LEVEL_ITEMS = [
   { value: ALL, label: 'Nível hierárquico' },
@@ -221,10 +265,7 @@ export function GapsView() {
             </thead>
             <tbody>
               {(hasFilter ? (rows ?? []) : []).map((r) => (
-                <tr
-                  key={r.id}
-                  className="border-b border-border transition-colors duration-150 last:border-0 hover:bg-surface-sunken"
-                >
+                <tr key={r.id} className="border-b border-border last:border-0">
                   <td className="px-4 py-3">
                     <div className="flex items-center gap-3">
                       {r.colaboradorAvatarUrl ? (
@@ -259,7 +300,7 @@ export function GapsView() {
                   </td>
                   <td className="px-4 py-3 leading-snug text-ink">
                     <p>{r.competencia}</p>
-                    <StatusBadge
+                    <SolidBadge
                       value={r.categoria}
                       map={CATEGORY_CFG}
                       className="mt-0.5"
@@ -275,13 +316,13 @@ export function GapsView() {
                     {r.gap}
                   </td>
                   <td className="px-4 py-3">
-                    <StatusBadge value={r.prioridade} map={GAP_PRIORITY_CFG} />
+                    <SolidBadge value={r.prioridade} map={GAP_PRIORITY_CFG} />
                   </td>
                   <td className="px-4 py-3 text-xs text-ink">
                     {r.competenciaCritica ? 'Sim' : 'Não'}
                   </td>
                   <td className="px-4 py-3">
-                    <StatusBadge value={r.impacto} map={GAP_IMPACT_CFG} />
+                    <SolidBadge value={r.impacto} map={GAP_IMPACT_CFG} />
                   </td>
                   <td className="whitespace-nowrap px-4 py-3 text-xs text-ink-muted">
                     {formatDateNumeric(r.dataIdentificacao)}
@@ -290,7 +331,7 @@ export function GapsView() {
                     {r.planoDesenvolvimentoAssociado?.name ?? '—'}
                   </td>
                   <td className="px-4 py-3">
-                    <StatusBadge value={r.estado} map={GAP_STATUS_CFG} />
+                    <SolidBadge value={r.estado} map={GAP_STATUS_CFG} />
                   </td>
                 </tr>
               ))}
