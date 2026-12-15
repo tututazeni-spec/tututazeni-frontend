@@ -17,6 +17,7 @@ import {
   CalendarRange,
   FileText,
   Hash,
+  Layers,
   GitBranch,
   Shapes,
   TrendingUp,
@@ -35,6 +36,7 @@ import { FormField } from '@/components/ui/FormField';
 import { Input } from '@/components/ui/Input';
 import {
   DetailDivider,
+  DetailHeader,
   DetailInfoRow,
   DetailSectionRow,
 } from '@/components/ui/DetailCardParts';
@@ -43,7 +45,6 @@ import { Select } from '@/components/ui/Select';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { StatusBadge } from '@/components/ui/StatusBadge';
 import { CATEGORY_CFG, HIERARCHY_LEVEL_CFG, STATUS_CFG } from './constants';
-import { ModelBanner } from './ModelBanner';
 import { useCompetencyOptions } from './modelFormData';
 import type { CompetencyModelDetail } from './types';
 import { Checkbox } from '@/components/ui/Checkbox';
@@ -155,12 +156,7 @@ export function ModelDetailModal({
           </div>
         ) : (
           <>
-            <ModelBanner
-              model={data}
-              itemsCount={data.items.length}
-              itemNames={data.items.map((i) => i.competency.name)}
-              className="-mx-6 -mt-6"
-            />
+            <DetailHeader name={data.name} icon={Layers} />
 
             <div className="mt-6 grid gap-6 md:grid-cols-[1fr_auto_1fr]">
               <div className="space-y-4">
