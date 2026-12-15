@@ -70,7 +70,7 @@ export function LevelDetailModal({ level, onClose }: LevelDetailModalProps) {
               className="rounded-2xl px-4 py-3 text-white shadow-[0_6px_16px_rgba(15,42,92,0.28)]"
               style={{ background: visual.t.arrowBg }}
             >
-              <div className="font-body text-[11px] font-semibold uppercase tracking-wide text-white/75">
+              <div className="font-body text-[11px] font-semibold uppercase tracking-wide text-white">
                 Nível (escala 1-5)
               </div>
               <div className="mt-1 font-body text-sm font-semibold">
@@ -101,7 +101,7 @@ export function LevelDetailModal({ level, onClose }: LevelDetailModalProps) {
           <div className="relative flex min-w-0 flex-col px-5 pb-6 md:px-8 md:pt-10">
             {featured && <FichaAzulArt visual={visual} />}
 
-            <div className="relative z-10 md:max-w-[55%]">
+            <div className="relative z-10 md:min-h-[210px] md:max-w-[55%]">
               <h2 className="break-words font-display text-[28px] font-extrabold leading-tight text-[#0F1F3D] md:text-[34px]">
                 {level.name}
               </h2>
@@ -124,7 +124,7 @@ export function LevelDetailModal({ level, onClose }: LevelDetailModalProps) {
               </div>
             </div>
 
-            <div className="relative z-10 mt-6 grid gap-5 border-t border-[#0F1F3D]/10 pt-5 md:mt-8 md:grid-cols-3 md:gap-y-6">
+            <div className="relative z-10 mt-6 grid gap-5 border-t border-[#0F1F3D]/10 pt-5 md:mt-6 md:grid-cols-3 md:gap-y-6">
               {sections.map((sec, i) => (
                 <div
                   key={sec.label}
