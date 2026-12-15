@@ -55,12 +55,6 @@ const CATEGORY_SOLID: Record<string, string> = {
   FUNCTIONAL: 'bg-danger',
 };
 
-const STATUS_SOLID: Record<string, string> = {
-  ATINGIDO: 'bg-success',
-  ABAIXO_DO_ESPERADO: 'bg-warning',
-  SEM_META: 'bg-ink-muted',
-};
-
 const SOLID_BADGE =
   'inline-block rounded-full px-2.5 py-0.5 text-xs font-medium text-white';
 
@@ -313,12 +307,8 @@ export function EvaluationsView() {
                   <td className="px-4 py-3 text-xs text-ink-muted">
                     {formatDateNumeric(r.data)}
                   </td>
-                  <td className="px-4 py-3 text-xs">
-                    <span
-                      className={`${SOLID_BADGE} ${STATUS_SOLID[r.estado] ?? 'bg-ink-muted'}`}
-                    >
-                      {EVALUATION_STATUS_CFG[r.estado]?.label ?? r.estado}
-                    </span>
+                  <td className="px-4 py-3 text-xs text-ink">
+                    {EVALUATION_STATUS_CFG[r.estado]?.label ?? r.estado}
                   </td>
                   <td
                     className="max-w-[220px] truncate px-4 py-3 text-xs text-ink-muted"
