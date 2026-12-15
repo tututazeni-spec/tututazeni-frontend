@@ -57,6 +57,7 @@ export interface ProficiencyLevelWithCompetency extends ProficiencyLevel {
 export interface CompetencyOwner {
   id: number;
   fullName: string;
+  avatarUrl?: string | null;
 }
 
 // docs/módulo_competencies.md §2 — Informações gerais + Configuração

@@ -21,30 +21,22 @@
 'use client';
 
 import type { CSSProperties } from 'react';
-import {
-  AlertCircle,
-  Archive,
-  ArrowRight,
-  BookOpen,
-  FileText,
-  Pencil,
-  Target,
-  Trophy,
-  UserCircle,
-  Users,
-  X,
-} from 'lucide-react';
+import { AlertCircle, MoreHorizontal, ArrowRight } from 'lucide-react';
 import { useApiMutation, useApiQuery } from '@/hooks/useApiQuery';
 import { apiClient } from '@/lib/apiClient';
 import { queryKeys } from '@/lib/queryKeys';
 import { STALE_TIME } from '@/lib/queryClient';
 import { useConfirm } from '@/providers/ConfirmProvider';
 import { useToast } from '@/providers/ToastProvider';
-import { Button } from '@/components/ui/Button';
-import { detailTint } from '@/components/ui/DetailCardParts';
+import { Avatar } from '@/components/ui/Avatar';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from '@/components/ui/DropdownMenu';
 import { Modal, ModalContent } from '@/components/ui/Modal';
 import { Skeleton } from '@/components/ui/Skeleton';
-import { StatusBadge } from '@/components/ui/StatusBadge';
 import { cardSolidColor } from './cardColors';
 import {
   FEATURED_FADE_MASK,
@@ -53,14 +45,6 @@ import {
 } from './FeaturedCompetencyCard';
 import { CATEGORY_CFG } from './constants';
 import type { CompetencyDetail } from './types';
-
-// Botões do card: letra branca, sem efeito ao passar o cursor.
-const NAVY_BTN =
-  'border border-[#0F1F3D] bg-[#0F1F3D] text-white hover:bg-[#0F1F3D] hover:text-white';
-const RED_BTN =
-  'border border-[#DC2626] bg-[#DC2626] text-white hover:bg-[#DC2626] hover:text-white disabled:opacity-100';
-const OUTLINE_BTN =
-  'border-[1.5px] border-[#1A3F8F] bg-white/70 text-[#0F1F3D] hover:bg-white hover:text-[#0F1F3D]';
 
 export interface CompetencyDetailModalProps {
   competencyId: number;
@@ -161,7 +145,8 @@ export function CompetencyDetailModal({
       <ModalContent
         title={data?.name ?? 'Competência'}
         hideHeading
-        className="max-w-4xl max-h-[90vh] overflow-y-auto p-0"
+        navyClose
+        className="max-w-4xl max-h-[90vh] overflow-y-auto p-0 [&>button[aria-label=Fechar]]:z-20 [&>button[aria-label=Fechar]]:rounded-full [&>button[aria-label=Fechar]]:bg-[#0F1F3D] [&>button[aria-label=Fechar]]:p-1.5 [&>button[aria-label=Fechar]]:shadow-md"
         // As peças de DetailCardParts pintam o azul marinho com esta variável:
         // aqui passa a ser a cor do cartão da competência no catálogo.
         style={
@@ -186,6 +171,54 @@ export function CompetencyDetailModal({
           </div>
         ) : (
           <>
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <button
+                  type="button"
+                  aria-label="Mais ações"
+                  className="absolute right-[3.25rem] top-4 z-20 rounded-full bg-[#0F1F3D] p-1.5 text-white shadow-md hover:bg-[#1A3F8F] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+                >
+                  <MoreHorizontal size={18} strokeWidth={1.75} />
+                </button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end">
+                <DropdownMenuItem onSelect={onClose}>Fechar</DropdownMenuItem>
+                {canManage && (
+                  <DropdownMenuItem disabled={busy} onSelect={onEdit}>
+                    Editar
+                  </DropdownMenuItem>
+                )}
+                {canManage &&
+                  (archived ? (
+                    <DropdownMenuItem
+                      disabled={busy}
+                      onSelect={() => reactivate.mutate(undefined)}
+                    >
+                      Reactivar
+                    </DropdownMenuItem>
+                  ) : (
+                    <DropdownMenuItem disabled={busy} onSelect={onArchive}>
+                      Arquivar
+                    </DropdownMenuItem>
+                  ))}
+                {canManage && canDelete && (
+                  <DropdownMenuItem
+                    disabled={busy || usersAttached}
+                    onSelect={onDelete}
+                    className="text-danger"
+                  >
+                    Apagar
+                    {usersAttached && (
+                      <span className="mt-0.5 block text-xs text-ink-faint">
+                        Tem {data._count.userCompetencies} utilizadores
+                        associados — arquive em vez de eliminar.
+                      </span>
+                    )}
+                  </DropdownMenuItem>
+                )}
+              </DropdownMenuContent>
+            </DropdownMenu>
+
             <div className="relative grid md:grid-cols-[210px_1fr]">
               {/* Barra lateral: Código / Família / Responsável */}
               <aside className="space-y-3 px-5 pb-2 pt-14 md:py-10 md:pr-3">
@@ -193,30 +226,36 @@ export function CompetencyDetailModal({
                   className="rounded-2xl px-4 py-3 text-white shadow-[0_6px_16px_rgba(15,42,92,0.28)]"
                   style={{ background: visual.t.arrowBg }}
                 >
-                  <div className="flex items-center gap-2.5 font-body text-sm font-semibold">
-                    <Trophy size={18} strokeWidth={2} aria-hidden="true" />
+                  <div className="font-body text-[11px] font-semibold uppercase tracking-wide text-white/75">
                     Código
                   </div>
-                  <div className="mt-0.5 break-words pl-[26px] font-body text-xs text-white/90">
+                  <div className="mt-1 break-words font-body text-sm font-semibold text-white">
                     {data.code || '—'}
                   </div>
                 </div>
                 <div className="px-4 py-2">
-                  <div className="flex items-center gap-2.5 font-body text-sm font-semibold text-[#0F1F3D]">
-                    <Users size={18} strokeWidth={2} style={{ color: visual.t.footerFg }} aria-hidden="true" />
+                  <div className="font-body text-[11px] font-semibold uppercase tracking-wide text-[#0F1F3D]/60">
                     Família
                   </div>
-                  <div className="mt-0.5 break-words pl-[26px] font-body text-xs text-[#374151]">
+                  <div className="mt-1 break-words font-body text-sm font-semibold text-[#0F1F3D]">
                     {data.family || '—'}
                   </div>
                 </div>
                 <div className="px-4 py-2">
-                  <div className="flex items-center gap-2.5 font-body text-sm font-semibold leading-tight text-[#0F1F3D]">
-                    <UserCircle size={18} strokeWidth={2} className="shrink-0" style={{ color: visual.t.footerFg }} aria-hidden="true" />
+                  <div className="font-body text-[11px] font-semibold uppercase leading-tight tracking-wide text-[#0F1F3D]/60">
                     Responsável pela competência
                   </div>
-                  <div className="mt-0.5 break-words pl-[26px] font-body text-xs text-[#374151]">
-                    {data.owner?.fullName ?? '—'}
+                  <div className="mt-2 flex items-center gap-2.5">
+                    {data.owner && (
+                      <Avatar
+                        name={data.owner.fullName}
+                        url={data.owner.avatarUrl ?? undefined}
+                        size="lg"
+                      />
+                    )}
+                    <span className="min-w-0 break-words font-body text-sm font-semibold text-[#0F1F3D]">
+                      {data.owner?.fullName ?? '—'}
+                    </span>
                   </div>
                 </div>
               </aside>
@@ -227,7 +266,9 @@ export function CompetencyDetailModal({
                   <div
                     aria-hidden="true"
                     className="pointer-events-none absolute right-0 top-0 hidden h-[250px] md:block"
-                    style={{ aspectRatio: `${visual.t.art.w} / ${visual.t.art.h}` }}
+                    style={{
+                      aspectRatio: `${visual.t.art.w} / ${visual.t.art.h}`,
+                    }}
                   >
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img
@@ -236,7 +277,9 @@ export function CompetencyDetailModal({
                       draggable={false}
                       className="h-full w-full select-none"
                       style={{
-                        filter: visual.hueShift ? `hue-rotate(${visual.hueShift}deg)` : undefined,
+                        filter: visual.hueShift
+                          ? `hue-rotate(${visual.hueShift}deg)`
+                          : undefined,
                         WebkitMaskImage: FEATURED_FADE_MASK,
                         maskImage: FEATURED_FADE_MASK,
                       }}
@@ -248,7 +291,9 @@ export function CompetencyDetailModal({
                         top: `${visual.t.art.cy}%`,
                         width: `${visual.t.art.d}%`,
                         background: visual.t.arrowBg,
-                        boxShadow: visual.t.arrowRing ? 'inset 0 0 0 1.5px #fff' : undefined,
+                        boxShadow: visual.t.arrowRing
+                          ? 'inset 0 0 0 1.5px #fff'
+                          : undefined,
                       }}
                     >
                       <ArrowRight size={20} strokeWidth={2.5} />
@@ -266,12 +311,13 @@ export function CompetencyDetailModal({
                     </p>
                   )}
                   <div className="mt-3 flex flex-wrap items-center gap-1.5">
-                    <StatusBadge value={data.category} map={CATEGORY_CFG} />
+                    <span className="rounded-full bg-[#1558B5] px-3 py-0.5 font-body text-xs font-medium text-white">
+                      {CATEGORY_CFG[data.category]?.label ?? data.category}
+                    </span>
                     {data.tags.map((t) => (
                       <span
                         key={t}
-                        className="rounded-full px-3 py-0.5 text-xs text-ink"
-                        style={{ backgroundColor: detailTint(8) }}
+                        className="rounded-full bg-[#1558B5] px-3 py-0.5 font-body text-xs font-medium text-white"
                       >
                         {t}
                       </span>
@@ -280,83 +326,35 @@ export function CompetencyDetailModal({
                 </div>
 
                 <div className="relative z-10 mt-6 grid gap-5 border-t border-[#0F1F3D]/10 pt-5 md:mt-[72px] md:grid-cols-3 md:gap-0">
-                  <div className="flex items-start gap-3 md:pr-4">
-                    <BookOpen size={24} strokeWidth={1.75} className="mt-0.5 shrink-0" style={{ color: visual.t.footerFg }} aria-hidden="true" />
+                  <div className="md:pr-4">
                     <div>
-                      <div className="font-body text-sm font-semibold text-[#0F1F3D]">Cursos</div>
-                      <div className="mt-1 font-body text-sm font-bold text-[#0F1F3D]">{data.courses.length}</div>
+                      <div className="font-body text-[11px] font-semibold uppercase tracking-wide text-[#0F1F3D]/60">
+                        Cursos
+                      </div>
+                      <div className="mt-1 font-body text-2xl font-bold leading-none text-[#0F1F3D]">
+                        {data.courses.length}
+                      </div>
                     </div>
                   </div>
-                  <div className="flex items-start gap-3 md:border-l md:border-[#0F1F3D]/10 md:px-4">
-                    <Target size={24} strokeWidth={1.75} className="mt-0.5 shrink-0" style={{ color: visual.t.footerFg }} aria-hidden="true" />
+                  <div className="md:border-l md:border-[#0F1F3D]/10 md:px-4">
                     <div className="min-w-0">
-                      <div className="font-body text-sm font-semibold text-[#0F1F3D]">Objetivo</div>
-                      <div className="mt-1 whitespace-pre-wrap break-words font-body text-sm text-[#374151]">{data.objective || '—'}</div>
+                      <div className="font-body text-[11px] font-semibold uppercase tracking-wide text-[#0F1F3D]/60">
+                        Objetivo
+                      </div>
+                      <div className="mt-1 whitespace-pre-wrap break-words font-body text-sm text-[#374151]">
+                        {data.objective || '—'}
+                      </div>
                     </div>
                   </div>
-                  <div className="flex items-start gap-3 md:border-l md:border-[#0F1F3D]/10 md:pl-4">
-                    <FileText size={24} strokeWidth={1.75} className="mt-0.5 shrink-0" style={{ color: visual.t.footerFg }} aria-hidden="true" />
+                  <div className="md:border-l md:border-[#0F1F3D]/10 md:pl-4">
                     <div className="min-w-0">
-                      <div className="font-body text-sm font-semibold text-[#0F1F3D]">Descrição</div>
-                      <div className="mt-1 whitespace-pre-wrap break-words font-body text-sm text-[#374151]">{data.description || '—'}</div>
+                      <div className="font-body text-[11px] font-semibold uppercase tracking-wide text-[#0F1F3D]/60">
+                        Descrição
+                      </div>
+                      <div className="mt-1 whitespace-pre-wrap break-words font-body text-sm text-[#374151]">
+                        {data.description || '—'}
+                      </div>
                     </div>
-                  </div>
-                </div>
-
-                <div className="relative z-10 mt-6 flex flex-wrap items-start justify-between gap-3">
-                  <div>
-                    {canManage && canDelete && (
-                      <>
-                        <Button
-                          intent="secondary"
-                          className={RED_BTN}
-                          onClick={onDelete}
-                          loading={remove.isPending}
-                          disabled={busy || usersAttached}
-                        >
-                          Apagar
-                        </Button>
-                        {usersAttached && (
-                          <p className="mt-1.5 max-w-[16rem] font-body text-xs text-ink-faint">
-                            Tem {data._count.userCompetencies} utilizadores
-                            associados — arquive em vez de eliminar.
-                          </p>
-                        )}
-                      </>
-                    )}
-                  </div>
-                  <div className="flex flex-wrap gap-3">
-                    <Button intent="secondary" className={OUTLINE_BTN} onClick={onClose}>
-                      <X size={16} strokeWidth={2} aria-hidden="true" /> Fechar
-                    </Button>
-                    {canManage && (
-                      <>
-                        <Button className={NAVY_BTN} onClick={onEdit} disabled={busy}>
-                          <Pencil size={16} strokeWidth={2} aria-hidden="true" /> Editar
-                        </Button>
-                        {archived ? (
-                          <Button
-                            intent="secondary"
-                            className={OUTLINE_BTN}
-                            onClick={() => reactivate.mutate(undefined)}
-                            loading={reactivate.isPending}
-                            disabled={busy}
-                          >
-                            Reactivar
-                          </Button>
-                        ) : (
-                          <Button
-                            intent="secondary"
-                            className={OUTLINE_BTN}
-                            onClick={onArchive}
-                            loading={archive.isPending}
-                            disabled={busy}
-                          >
-                            <Archive size={16} strokeWidth={2} aria-hidden="true" /> Arquivar
-                          </Button>
-                        )}
-                      </>
-                    )}
                   </div>
                 </div>
               </div>
