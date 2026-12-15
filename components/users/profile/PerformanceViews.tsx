@@ -3,7 +3,6 @@
 
 import { Scale, Star, Users } from 'lucide-react';
 import { formatDate as fmtDate } from '@/lib/format';
-import { Badge } from '@/components/ui/Badge';
 import { Card } from '@/components/ui/Card';
 import { NavyStatCard } from '@/components/ui/NavyStatCard';
 import {
@@ -16,13 +15,11 @@ import {
 } from '@/components/ui/Table';
 import type { EvalResults } from '@/components/evaluation/types';
 import type { QueryData } from '@/hooks/useUserProfileData';
-import { InfoCard, LoadingRows, SectionCard } from './shared';
+import { InfoCard, LoadingRows, SectionCard, StatusPill } from './shared';
 import { ptLabel } from './labels';
 import {
   careerPlanRows,
-  completedIntent,
   finalScoreLabel,
-  priorityIntent,
   qualitativeTitle,
   QUALITATIVE_KEYS,
 } from './logic';
@@ -58,7 +55,7 @@ export function PerformanceView({ data, isLoading }: QueryData<EvalResults>) {
           <NavyStatCard
             icon={Scale}
             tone="orange"
-            label="Gap auto vs. outros"
+            label="Diferença entre auto e outros"
             value={data.concordance.gap}
             sub={data.concordance.label}
           />
@@ -102,7 +99,7 @@ export function EvaluationsView({
     <SectionCard title="Avaliações 360°">
       <Table>
         <TableHead className="bg-brand-dark [&_th]:text-white">
-          <TableRow>
+          <TableRow className="hover:bg-transparent">
             <TableHeaderCell>Ciclo</TableHeaderCell>
             <TableHeaderCell>Período</TableHeaderCell>
             <TableHeaderCell>Estado</TableHeaderCell>
@@ -111,22 +108,25 @@ export function EvaluationsView({
         </TableHead>
         <TableBody>
           {data.map((c) => (
-            <TableRow key={c.cycleId}>
+            <TableRow key={c.cycleId} className="hover:bg-transparent">
               <TableCell>
-                <div className="text-sm font-medium text-ink">
+                <div className="text-sm font-medium font-body text-brand-dark">
                   {c.cycleName}
                 </div>
-                <div className="text-xs text-ink-faint">{c.cycleType}</div>
+                <div className="text-xs font-body text-brand-dark">
+                  {c.cycleType}
+                </div>
               </TableCell>
-              <TableCell className="text-xs text-ink-faint">
+              <TableCell className="text-sm font-body text-brand-dark">
                 {fmtDate(c.startDate)} — {fmtDate(c.endDate)}
               </TableCell>
               <TableCell>
-                <Badge intent={completedIntent(c.participantStatus)}>
-                  {c.participantStatus}
-                </Badge>
+                <StatusPill
+                  status={c.participantStatus}
+                  label={ptLabel(c.participantStatus)}
+                />
               </TableCell>
-              <TableCell className="text-xs font-mono text-ink-muted">
+              <TableCell className="text-sm font-body text-brand-dark">
                 {finalScoreLabel(c.finalScore)}
               </TableCell>
             </TableRow>
@@ -149,7 +149,7 @@ export function PdiView({
     <SectionCard title="Planos de desenvolvimento (PDI)">
       <Table>
         <TableHead className="bg-brand-dark [&_th]:text-white">
-          <TableRow>
+          <TableRow className="hover:bg-transparent">
             <TableHeaderCell>Plano</TableHeaderCell>
             <TableHeaderCell>Prioridade</TableHeaderCell>
             <TableHeaderCell>Progresso</TableHeaderCell>
@@ -159,28 +159,26 @@ export function PdiView({
         </TableHead>
         <TableBody>
           {data.data.map((p) => (
-            <TableRow key={p.id}>
+            <TableRow key={p.id} className="hover:bg-transparent">
               <TableCell>
-                <div className="text-sm font-medium text-ink">{p.name}</div>
-                <div className="text-xs text-ink-faint">
+                <div className="text-sm font-medium font-body text-brand-dark">
+                  {p.name}
+                </div>
+                <div className="text-xs font-body text-brand-dark">
                   {p.manager?.fullName ?? '—'}
                 </div>
               </TableCell>
               <TableCell>
-                <Badge intent={priorityIntent(p.priority)}>
-                  {ptLabel(p.priority)}
-                </Badge>
+                <StatusPill status={p.priority} label={ptLabel(p.priority)} />
               </TableCell>
-              <TableCell className="text-xs font-mono text-ink-muted">
+              <TableCell className="text-sm font-body text-brand-dark">
                 {p.overallProgress}%
               </TableCell>
-              <TableCell className="text-xs text-ink-faint">
+              <TableCell className="text-sm font-body text-brand-dark">
                 {p.period ?? '—'}
               </TableCell>
               <TableCell>
-                <Badge intent={completedIntent(p.status)}>
-                  {ptLabel(p.status)}
-                </Badge>
+                <StatusPill status={p.status} label={ptLabel(p.status)} />
               </TableCell>
             </TableRow>
           ))}
@@ -206,7 +204,7 @@ export function CareerView({ data, isLoading }: QueryData<CareerProfile>) {
         ) : (
           <Table>
             <TableHead className="bg-brand-dark [&_th]:text-white">
-              <TableRow>
+              <TableRow className="hover:bg-transparent">
                 <TableHeaderCell>Cargo</TableHeaderCell>
                 <TableHeaderCell>Início</TableHeaderCell>
                 <TableHeaderCell>Fim</TableHeaderCell>
@@ -214,14 +212,14 @@ export function CareerView({ data, isLoading }: QueryData<CareerProfile>) {
             </TableHead>
             <TableBody>
               {data.careerHistory.map((h) => (
-                <TableRow key={h.id}>
-                  <TableCell className="text-sm text-ink">
+                <TableRow key={h.id} className="hover:bg-transparent">
+                  <TableCell className="text-sm font-body text-brand-dark">
                     {h.position?.title ?? '—'}
                   </TableCell>
-                  <TableCell className="text-xs text-ink-faint">
+                  <TableCell className="text-sm font-body text-brand-dark">
                     {fmtDate(h.startedAt)}
                   </TableCell>
-                  <TableCell className="text-xs text-ink-faint">
+                  <TableCell className="text-sm font-body text-brand-dark">
                     {h.endedAt ? fmtDate(h.endedAt) : 'Actual'}
                   </TableCell>
                 </TableRow>

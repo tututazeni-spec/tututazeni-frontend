@@ -9,7 +9,6 @@ import {
   UserX,
 } from 'lucide-react';
 import { formatDate as fmtDate } from '@/lib/format';
-import { Badge } from '@/components/ui/Badge';
 import { NavyStatCard } from '@/components/ui/NavyStatCard';
 import {
   Table,
@@ -20,14 +19,9 @@ import {
   TableRow,
 } from '@/components/ui/Table';
 import type { QueryData } from '@/hooks/useUserProfileData';
-import { LoadingRows, RateGauge, SectionCard } from './shared';
-import { ptLabel } from './labels';
-import {
-  approvedIntent,
-  attendanceIntent,
-  recentAttendance,
-  sensitivityIntent,
-} from './logic';
+import { LoadingRows, RateGauge, SectionCard, StatusPill } from './shared';
+import { leaveTypeLabel, ptLabel } from './labels';
+import { recentAttendance } from './logic';
 import {
   type DocumentsResponse,
   type LeaveRequestsResponse,
@@ -48,7 +42,7 @@ export function DocumentsView({
     <SectionCard title="Documentos">
       <Table>
         <TableHead className="bg-brand-dark [&_th]:text-white">
-          <TableRow>
+          <TableRow className="hover:bg-transparent">
             <TableHeaderCell>Documento</TableHeaderCell>
             <TableHeaderCell>Categoria</TableHeaderCell>
             <TableHeaderCell>Sensibilidade</TableHeaderCell>
@@ -57,19 +51,20 @@ export function DocumentsView({
         </TableHead>
         <TableBody>
           {data.data.map((d) => (
-            <TableRow key={d.id}>
-              <TableCell className="text-sm font-medium text-ink">
+            <TableRow key={d.id} className="hover:bg-transparent">
+              <TableCell className="text-sm font-medium font-body text-brand-dark">
                 {d.title}
               </TableCell>
-              <TableCell className="text-xs text-ink-muted">
+              <TableCell className="text-sm font-body text-brand-dark">
                 {d.category ?? '—'}
               </TableCell>
               <TableCell>
-                <Badge intent={sensitivityIntent(d.sensitivity)}>
-                  {d.sensitivity}
-                </Badge>
+                <StatusPill
+                  status={d.sensitivity}
+                  label={ptLabel(d.sensitivity)}
+                />
               </TableCell>
-              <TableCell className="text-xs text-ink-faint">
+              <TableCell className="text-sm font-body text-brand-dark">
                 {fmtDate(d.createdAt)}
               </TableCell>
             </TableRow>
@@ -100,7 +95,7 @@ export function LeaveView({
               icon={CalendarDays}
               tone="blue"
               key={b.leaveTypeCode}
-              label={b.leaveTypeCode}
+              label={leaveTypeLabel(b.leaveTypeCode)}
               value={b.balance}
               sub={`${b.used} usados`}
             />
@@ -113,7 +108,7 @@ export function LeaveView({
         <SectionCard title="Pedidos de férias e licenças">
           <Table>
             <TableHead className="bg-brand-dark [&_th]:text-white">
-              <TableRow>
+              <TableRow className="hover:bg-transparent">
                 <TableHeaderCell>Tipo</TableHeaderCell>
                 <TableHeaderCell>Período</TableHeaderCell>
                 <TableHeaderCell>Dias</TableHeaderCell>
@@ -122,18 +117,18 @@ export function LeaveView({
             </TableHead>
             <TableBody>
               {requests.data.map((r) => (
-                <TableRow key={r.id}>
-                  <TableCell className="text-sm text-ink">
-                    {r.leaveTypeCode}
+                <TableRow key={r.id} className="hover:bg-transparent">
+                  <TableCell className="text-sm font-body text-brand-dark">
+                    {leaveTypeLabel(r.leaveTypeCode)}
                   </TableCell>
-                  <TableCell className="text-xs text-ink-faint">
+                  <TableCell className="text-sm font-body text-brand-dark">
                     {fmtDate(r.startDate)} — {fmtDate(r.endDate)}
                   </TableCell>
-                  <TableCell className="text-xs font-mono text-ink-muted">
+                  <TableCell className="text-sm font-body text-brand-dark">
                     {r.workDays}
                   </TableCell>
                   <TableCell>
-                    <Badge intent={approvedIntent(r.status)}>{r.status}</Badge>
+                    <StatusPill status={r.status} label={ptLabel(r.status)} />
                   </TableCell>
                 </TableRow>
               ))}
@@ -181,7 +176,7 @@ export function AttendanceView({
       </div>
       <Table>
         <TableHead className="bg-brand-dark [&_th]:text-white">
-          <TableRow>
+          <TableRow className="hover:bg-transparent">
             <TableHeaderCell>Data</TableHeaderCell>
             <TableHeaderCell>Entrada</TableHeaderCell>
             <TableHeaderCell>Saída</TableHeaderCell>
@@ -190,20 +185,18 @@ export function AttendanceView({
         </TableHead>
         <TableBody>
           {recentAttendance(data.records).map((r) => (
-            <TableRow key={r.id}>
-              <TableCell className="text-xs text-ink-faint">
+            <TableRow key={r.id} className="hover:bg-transparent">
+              <TableCell className="text-sm font-body text-brand-dark">
                 {fmtDate(r.date)}
               </TableCell>
-              <TableCell className="text-xs font-mono text-ink-muted">
+              <TableCell className="text-sm font-body text-brand-dark">
                 {r.clockIn ?? '—'}
               </TableCell>
-              <TableCell className="text-xs font-mono text-ink-muted">
+              <TableCell className="text-sm font-body text-brand-dark">
                 {r.clockOut ?? '—'}
               </TableCell>
               <TableCell>
-                <Badge intent={attendanceIntent(r.status)}>
-                  {ptLabel(r.status)}
-                </Badge>
+                <StatusPill status={r.status} label={ptLabel(r.status)} />
               </TableCell>
             </TableRow>
           ))}

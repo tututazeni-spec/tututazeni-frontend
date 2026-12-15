@@ -127,7 +127,6 @@ export function PositionDetailModal({ positionId, onClose }: PositionDetailModal
     <Modal open onOpenChange={(open) => !open && onClose()}>
       <ModalContent
         title={p?.name ?? 'Cargo'}
-        description={p?.code ?? undefined}
         className="max-w-2xl max-h-[90vh] overflow-y-auto"
       >
         {isLoading || !p ? (

@@ -256,7 +256,7 @@ describe('férias e presenças', () => {
     );
     expect(screen.getByText('12')).toBeTruthy();
     expect(screen.getByText('10 usados')).toBeTruthy();
-    expect(screen.getByText('APPROVED')).toBeTruthy();
+    expect(screen.getByText('Aprovado')).toBeTruthy();
   });
 
   it('férias: a carregar ou sem pedidos', () => {

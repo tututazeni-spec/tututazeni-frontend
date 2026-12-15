@@ -298,60 +298,68 @@ export function CheckinAttendanceTab() {
                     : '—'}
                 </div>
 
-                <span
-                  className={cn(
-                    'inline-flex shrink-0 items-center rounded-full px-2.5 py-0.5 font-body text-xs font-semibold',
-                    level.cls,
-                  )}
-                >
-                  {relativeLabel(p.event.startAt)}
-                </span>
-                <StatusBadge
-                  value={p.checkinState}
-                  map={CHECKIN_STATE_CFG}
-                  variant="pill"
-                  className="px-2.5 font-semibold"
-                />
+                <div className="flex w-36 shrink-0 justify-center">
+                  <span
+                    className={cn(
+                      'inline-flex items-center justify-center whitespace-nowrap rounded-full px-2.5 py-0.5 font-body text-xs font-semibold',
+                      level.cls,
+                    )}
+                  >
+                    {relativeLabel(p.event.startAt)}
+                  </span>
+                </div>
+                <div className="flex w-40 shrink-0 justify-center">
+                  <StatusBadge
+                    value={p.checkinState}
+                    map={CHECKIN_STATE_CFG}
+                    variant="pill"
+                    className="whitespace-nowrap px-2.5 font-semibold"
+                  />
+                </div>
 
-                {(canCheckIn || canCheckOut) && (
-                  <DropdownMenu>
-                    <DropdownMenuTrigger asChild>
-                      <IconButton
-                        icon={MoreVertical}
-                        label="Acções de presença"
-                        intent="ghost"
-                        size="compact"
-                        className="shrink-0"
-                        type="button"
-                      />
-                    </DropdownMenuTrigger>
-                    <DropdownMenuContent align="end">
-                      {canCheckIn && (
-                        <DropdownMenuItem onSelect={() => setManualTarget(p)}>
-                          <LogIn
-                            size={14}
-                            strokeWidth={1.75}
-                            className="mr-1 inline"
-                          />
-                          Registar check-in
-                        </DropdownMenuItem>
-                      )}
-                      {canCheckOut && (
-                        <DropdownMenuItem
-                          disabled={isCheckingOut}
-                          onSelect={() => checkoutMutation.mutate(p)}
-                        >
-                          <LogOut
-                            size={14}
-                            strokeWidth={1.75}
-                            className="mr-1 inline"
-                          />
-                          {isCheckingOut ? 'A registar…' : 'Registar check-out'}
-                        </DropdownMenuItem>
-                      )}
-                    </DropdownMenuContent>
-                  </DropdownMenu>
-                )}
+                <div className="flex w-8 shrink-0 justify-end">
+                  {(canCheckIn || canCheckOut) && (
+                    <DropdownMenu>
+                      <DropdownMenuTrigger asChild>
+                        <IconButton
+                          icon={MoreVertical}
+                          label="Acções de presença"
+                          intent="ghost"
+                          size="compact"
+                          className="shrink-0"
+                          type="button"
+                        />
+                      </DropdownMenuTrigger>
+                      <DropdownMenuContent align="end">
+                        {canCheckIn && (
+                          <DropdownMenuItem onSelect={() => setManualTarget(p)}>
+                            <LogIn
+                              size={14}
+                              strokeWidth={1.75}
+                              className="mr-1 inline"
+                            />
+                            Registar check-in
+                          </DropdownMenuItem>
+                        )}
+                        {canCheckOut && (
+                          <DropdownMenuItem
+                            disabled={isCheckingOut}
+                            onSelect={() => checkoutMutation.mutate(p)}
+                          >
+                            <LogOut
+                              size={14}
+                              strokeWidth={1.75}
+                              className="mr-1 inline"
+                            />
+                            {isCheckingOut
+                              ? 'A registar…'
+                              : 'Registar check-out'}
+                          </DropdownMenuItem>
+                        )}
+                      </DropdownMenuContent>
+                    </DropdownMenu>
+                  )}
+                </div>
               </div>
             );
           })}

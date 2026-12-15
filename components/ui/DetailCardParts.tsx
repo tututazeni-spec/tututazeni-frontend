@@ -34,6 +34,8 @@ interface DetailHeaderProps {
   subtitle?: ReactNode;
   /** Etiquetas (pílulas) por baixo do nome. */
   children?: ReactNode;
+  /** Imagem no canto superior direito, no lugar da faixa azul marinho. */
+  image?: string;
 }
 
 /** Faixa de topo: avatar grande com anel, nome e etiquetas, e faixa decorativa à direita. */
@@ -43,6 +45,7 @@ export function DetailHeader({
   icon: HeaderIcon,
   subtitle,
   children,
+  image,
 }: DetailHeaderProps) {
   return (
     <div
@@ -51,15 +54,37 @@ export function DetailHeader({
         background: `linear-gradient(110deg, #ffffff 55%, ${detailTint(12)} 100%)`,
       }}
     >
+      {image ? (
+        <>
+          <svg width="0" height="0" className="absolute" aria-hidden>
+            <defs>
+              <clipPath id="detail-header-s" clipPathUnits="objectBoundingBox">
+                <path d="M0.3,0 C-0.12,0.3 0.55,0.55 0.08,1 L1,1 L1,0 Z" />
+              </clipPath>
+            </defs>
+          </svg>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src={image}
+            alt=""
+            aria-hidden
+            className="pointer-events-none absolute right-0 -top-[50%] hidden h-[150%] w-96 object-cover object-top md:block"
+            style={{ clipPath: 'url(#detail-header-s)' }}
+          />
+        </>
+      ) : (
+        <div
+          aria-hidden
+          className="pointer-events-none absolute -right-16 -top-24 h-72 w-56 rotate-[28deg] rounded-[40%]"
+          style={{
+            background: `linear-gradient(180deg, color-mix(in srgb, ${DETAIL_NAVY} 55%, white), ${DETAIL_NAVY})`,
+            opacity: 0.9,
+          }}
+        />
+      )}
       <div
-        aria-hidden
-        className="pointer-events-none absolute -right-16 -top-24 h-72 w-56 rotate-[28deg] rounded-[40%]"
-        style={{
-          background: `linear-gradient(180deg, color-mix(in srgb, ${DETAIL_NAVY} 55%, white), ${DETAIL_NAVY})`,
-          opacity: 0.9,
-        }}
-      />
-      <div className="relative flex items-center gap-5 pr-14">
+        className={`relative flex items-center gap-5 ${image ? 'md:pr-72' : 'pr-14'}`}
+      >
         <span
           className="flex h-24 w-24 flex-shrink-0 items-center justify-center rounded-full p-1.5"
           style={{ background: detailTint(25) }}
@@ -111,18 +136,21 @@ export function DetailInfoRow({
   label,
   children,
 }: {
-  icon: LucideIcon;
+  /** Sem ícone, a linha fica só com rótulo e valor. */
+  icon?: LucideIcon;
   label: string;
   children: ReactNode;
 }) {
   return (
     <div className="flex items-start gap-3">
-      <span
-        className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-full text-white"
-        style={{ backgroundColor: DETAIL_LABEL }}
-      >
-        <Icon size={16} strokeWidth={1.75} />
-      </span>
+      {Icon && (
+        <span
+          className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-full text-white"
+          style={{ backgroundColor: DETAIL_LABEL }}
+        >
+          <Icon size={16} strokeWidth={1.75} />
+        </span>
+      )}
       <div className="min-w-0">
         <div className="text-sm font-semibold" style={{ color: DETAIL_LABEL }}>
           {label}
@@ -143,7 +171,8 @@ export function DetailSectionRow({
   below,
   solidIcon,
 }: {
-  icon: LucideIcon;
+  /** Sem ícone, a linha fica só com título e conteúdo. */
+  icon?: LucideIcon;
   label: string;
   children?: ReactNode;
   /** Conteúdo por baixo do ícone, alinhado à esquerda (ex.: lista longa). */
@@ -154,19 +183,21 @@ export function DetailSectionRow({
   return (
     <div>
       <div className="flex items-start gap-3">
-        <span
-          className={`flex flex-shrink-0 items-center justify-center rounded-full ${solidIcon ? 'h-9 w-9 text-white' : 'h-10 w-10'}`}
-          style={
-            solidIcon
-              ? { backgroundColor: DETAIL_LABEL }
-              : {
-                  backgroundColor: `color-mix(in srgb, ${DETAIL_LABEL} 10%, white)`,
-                  color: DETAIL_LABEL,
-                }
-          }
-        >
-          <Icon size={solidIcon ? 16 : 18} strokeWidth={1.75} />
-        </span>
+        {Icon && (
+          <span
+            className={`flex flex-shrink-0 items-center justify-center rounded-full ${solidIcon ? 'h-9 w-9 text-white' : 'h-10 w-10'}`}
+            style={
+              solidIcon
+                ? { backgroundColor: DETAIL_LABEL }
+                : {
+                    backgroundColor: `color-mix(in srgb, ${DETAIL_LABEL} 10%, white)`,
+                    color: DETAIL_LABEL,
+                  }
+            }
+          >
+            <Icon size={solidIcon ? 16 : 18} strokeWidth={1.75} />
+          </span>
+        )}
         <div className="min-w-0 flex-1">
           <div
             className="text-sm font-semibold"

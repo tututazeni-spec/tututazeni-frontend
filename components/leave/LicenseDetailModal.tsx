@@ -6,18 +6,6 @@
 
 'use client';
 
-import {
-  CalendarDays,
-  ClipboardList,
-  Clock,
-  FileLock2,
-  MessageSquareText,
-  Paperclip,
-  Send,
-  User,
-  UserCheck,
-  Wallet,
-} from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import {
   DetailDivider,
@@ -28,7 +16,7 @@ import {
 import { Modal, ModalContent } from '@/components/ui/Modal';
 import { StatusBadge } from '@/components/ui/StatusBadge';
 import { formatDate, formatDateTime } from '@/lib/format';
-import { PAY_REGIME_LABELS, PHASE_CFG } from './constants';
+import { PAY_REGIME_LABELS, PHASE_SOLID } from './constants';
 import { LeaveFileLink } from './LeaveFileLink';
 import type { LicenseRow } from './types';
 
@@ -71,6 +59,7 @@ export function LicenseDetailModal({
         className="max-w-4xl max-h-[90vh] overflow-y-auto"
       >
         <DetailHeader
+          image="/images/pais.jpeg"
           name={r.user.fullName}
           avatarUrl={r.user.avatarUrl}
           subtitle={
@@ -85,38 +74,32 @@ export function LicenseDetailModal({
           <span className="text-sm font-semibold uppercase tracking-wide text-ink">
             {r.type.name}
           </span>
-          <StatusBadge value={r.phase} map={PHASE_CFG} variant="pill" />
+          <StatusBadge value={r.phase} map={PHASE_SOLID} variant="pill" />
         </DetailHeader>
 
         <div className="mt-6 grid gap-6 md:grid-cols-[1fr_auto_1fr]">
           <div className="space-y-4">
-            <DetailInfoRow icon={ClipboardList} label="Tipo de licença">
-              {r.type.name}
-            </DetailInfoRow>
-            <DetailInfoRow icon={CalendarDays} label="Período">
-              {periodLabel(r)}
-            </DetailInfoRow>
-            <DetailInfoRow icon={Clock} label="Duração">
-              {durationLabel(r)}
-            </DetailInfoRow>
-            <DetailInfoRow icon={Wallet} label="Regime">
+            <DetailInfoRow label="Tipo de licença">{r.type.name}</DetailInfoRow>
+            <DetailInfoRow label="Período">{periodLabel(r)}</DetailInfoRow>
+            <DetailInfoRow label="Duração">{durationLabel(r)}</DetailInfoRow>
+            <DetailInfoRow label="Regime">
               {PAY_REGIME_LABELS[r.payRegime]}
             </DetailInfoRow>
             {r.payrollImpact !== undefined && (
-              <DetailInfoRow icon={Wallet} label="Impacto salarial">
+              <DetailInfoRow label="Impacto salarial">
                 {r.payrollImpact === 'VALIDATION_REQUIRED'
                   ? 'Validar na folha salarial'
                   : 'Sem indicação'}
               </DetailInfoRow>
             )}
-            <DetailInfoRow icon={UserCheck} label="Aprovador">
+            <DetailInfoRow label="Aprovador">
               {r.approver?.fullName ?? '—'}
             </DetailInfoRow>
-            <DetailInfoRow icon={Send} label="Submetida em">
+            <DetailInfoRow label="Submetida em">
               {formatDateTime(r.submittedAt)}
             </DetailInfoRow>
             {r.registeredBy && (
-              <DetailInfoRow icon={User} label="Registada por">
+              <DetailInfoRow label="Registada por">
                 {r.registeredBy.fullName ?? '—'}
               </DetailInfoRow>
             )}
@@ -125,37 +108,31 @@ export function LicenseDetailModal({
           <DetailDivider />
 
           <div className="space-y-5">
-            <DetailSectionRow icon={MessageSquareText} label="Motivo">
+            <DetailSectionRow label="Motivo">
               {r.reason ? (
                 <span className="whitespace-pre-wrap">{r.reason}</span>
               ) : r.type.isSensitive ? (
-                <span className="inline-flex items-center gap-1.5 text-ink-faint">
-                  <FileLock2 size={14} strokeWidth={1.75} /> Acesso restrito ao
-                  colaborador e ao RH.
+                <span className="text-ink-faint">
+                  Acesso restrito ao colaborador e ao RH.
                 </span>
               ) : (
                 '—'
               )}
             </DetailSectionRow>
-            <DetailSectionRow icon={Paperclip} label="Comprovativos">
+            <DetailSectionRow label="Comprovativos">
               {r.documents.length > 0 ? (
                 <ul className="space-y-0.5">
                   {r.documents.map((d) => (
                     <li key={d.id}>
-                      <LeaveFileLink
-                        fileUrl={d.fileUrl}
-                        className="inline-flex items-center gap-1 underline"
-                      >
-                        <Paperclip size={13} strokeWidth={1.75} />
+                      <LeaveFileLink fileUrl={d.fileUrl} className="underline">
                         {d.name}
                       </LeaveFileLink>
                     </li>
                   ))}
                 </ul>
               ) : protectedProof ? (
-                <span className="inline-flex items-center gap-1.5 text-ink-faint">
-                  <FileLock2 size={14} strokeWidth={1.75} /> Protegido — acesso
-                  restrito ao colaborador e ao RH.
+                <span className="text-ink-faint">
+                  Protegido — acesso restrito ao colaborador e ao RH.
                 </span>
               ) : (
                 '—'

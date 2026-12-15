@@ -27,6 +27,30 @@ import { formatIsoDay } from '@/lib/format';
 
 const NATIONAL = '__national__';
 
+const ANGOLA_PROVINCES = [
+  'Bengo',
+  'Benguela',
+  'Bié',
+  'Cabinda',
+  'Cuando',
+  'Cubango',
+  'Cuanza Norte',
+  'Cuanza Sul',
+  'Cunene',
+  'Huambo',
+  'Huíla',
+  'Icolo e Bengo',
+  'Luanda',
+  'Lunda Norte',
+  'Lunda Sul',
+  'Malanje',
+  'Moxico',
+  'Moxico Leste',
+  'Namibe',
+  'Uíge',
+  'Zaire',
+];
+
 export function HolidaysPanel() {
   const notify = useToast();
   const confirm = useConfirm();
@@ -43,9 +67,15 @@ export function HolidaysPanel() {
     true,
   );
 
+  const extraLocations = locations.filter(
+    (l) => !ANGOLA_PROVINCES.some((p) => p.toLowerCase() === l.toLowerCase()),
+  );
   const locationItems = [
     { value: NATIONAL, label: 'Nacional (todas as localizações)' },
-    ...locations.map((l) => ({ value: l, label: l })),
+    ...[...ANGOLA_PROVINCES, ...extraLocations].map((l) => ({
+      value: l,
+      label: l,
+    })),
   ];
 
   const invalidate = [queryKeys.leave.all];

@@ -24,6 +24,30 @@ export const AUDIT_ACTION_LABELS: Record<string, string> = {
   BULK_IMPORT: 'Importação em massa',
 };
 
+/** Fundo na cor da acção, letra branca (pílula da coluna Acção). */
+export const AUDIT_ACTION_COLORS: Record<string, string> = {
+  USER_CREATED: 'bg-success',
+  USER_UPDATED: 'bg-info',
+  DEPARTMENT_CHANGED: 'bg-info',
+  POSITION_CHANGED: 'bg-info',
+  MANAGER_CHANGED: 'bg-info',
+  PROFILE_CHANGED: 'bg-info',
+  USER_ACTIVATED: 'bg-success',
+  USER_DEACTIVATED: 'bg-ink-faint',
+  USER_SUSPENDED: 'bg-warning',
+  USER_SOFT_DELETED: 'bg-danger',
+  PASSWORD_CHANGED: 'bg-warning',
+  MFA_ENABLED: 'bg-success',
+  MFA_DISABLED: 'bg-danger',
+  LOGIN: 'bg-brand',
+  LOGOUT: 'bg-ink-faint',
+  BULK_IMPORT: 'bg-brand',
+};
+
+export function auditActionColor(action: string): string {
+  return AUDIT_ACTION_COLORS[action] ?? 'bg-ink-faint';
+}
+
 export function auditActionLabel(action: string): string {
   return AUDIT_ACTION_LABELS[action] ?? action;
 }

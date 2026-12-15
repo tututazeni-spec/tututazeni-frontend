@@ -42,7 +42,7 @@ import { cn } from '@/lib/cn';
 import { formatDate } from '@/lib/format';
 import { CoverageAlertsList } from './CoverageAlertsList';
 import { DEPT_COLORS } from './constants';
-import type { PlanningDay, PlanningTeam } from './types';
+import type { LeaveType, PlanningDay, PlanningTeam } from './types';
 
 const ALL = 'ALL';
 
@@ -97,7 +97,21 @@ function AvailabilityStrip({
   );
 }
 
-export function PlanningTab() {
+export interface PlanningTabProps {
+  leaveTypes?: LeaveType[];
+}
+
+/** Cor do tipo (a configurada); sem correspondência, uma da paleta estável pelo nome. */
+function typeColor(label: string, leaveTypes: LeaveType[]): string {
+  const known = leaveTypes.find((t) => t.name === label)?.color;
+  if (known) return known;
+  if (label === 'Indisponível') return '#64748B';
+  let h = 0;
+  for (const c of label) h = (h * 31 + c.charCodeAt(0)) >>> 0;
+  return DEPT_COLORS[h % DEPT_COLORS.length];
+}
+
+export function PlanningTab({ leaveTypes = [] }: PlanningTabProps = {}) {
   const [filters, setFilters] = useState<PlanningFilters>({
     ...defaultRange(),
     unitId: '',
@@ -397,9 +411,18 @@ export function PlanningTab() {
                         return (
                           <li
                             key={`${raw}-${i}`}
-                            className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-sm"
+                            className="grid grid-cols-[9.5rem_minmax(0,1fr)] items-center gap-x-3 text-sm"
                           >
-                            <span className="inline-flex rounded-pill bg-surface-sunken px-2 py-0.5 text-xs font-semibold text-brand">
+                            <span
+                              className="block truncate rounded-pill px-2.5 py-0.5 text-center text-xs font-semibold text-white"
+                              style={{
+                                backgroundColor: typeColor(
+                                  period.label,
+                                  leaveTypes,
+                                ),
+                              }}
+                              title={period.label}
+                            >
                               {period.label}
                             </span>
                             {period.from && (

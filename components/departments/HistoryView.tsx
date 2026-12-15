@@ -237,7 +237,7 @@ export function HistoryView() {
           </TableHead>
           <TableBody>
             {data.data.map((e) => (
-              <TableRow key={e.id}>
+              <TableRow key={e.id} className="hover:bg-transparent">
                 <TableCell className="text-black">
                   {fmtDateTime(e.date)}
                 </TableCell>
@@ -247,19 +247,17 @@ export function HistoryView() {
                     ? `${e.department.name}${e.department.code ? ` (${e.department.code})` : ''}`
                     : '—'}
                 </TableCell>
-                <TableCell className="text-black">
-                  {e.field ?? '—'}
-                </TableCell>
+                <TableCell className="text-black">{e.field ?? '—'}</TableCell>
                 <TableCell className="text-black">
                   {fmtValue(e.before)}
                 </TableCell>
-                <TableCell className="text-black">{fmtValue(e.after)}</TableCell>
+                <TableCell className="text-black">
+                  {fmtValue(e.after)}
+                </TableCell>
                 <TableCell className="text-black">
                   {e.changedBy?.fullName ?? '—'}
                 </TableCell>
-                <TableCell className="text-black">
-                  {e.reason ?? '—'}
-                </TableCell>
+                <TableCell className="text-black">{e.reason ?? '—'}</TableCell>
               </TableRow>
             ))}
           </TableBody>

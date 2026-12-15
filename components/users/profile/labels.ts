@@ -47,6 +47,12 @@ const LABELS: Record<string, string> = {
   RECORDED: 'Registado',
   HOLIDAY: 'Feriado',
 
+  // Sensibilidade de documentos
+  PUBLIC: 'Público',
+  INTERNAL: 'Interno',
+  CONFIDENTIAL: 'Confidencial',
+  RESTRICTED: 'Restrito',
+
   // Prioridades
   CRITICAL: 'Crítica',
   HIGH: 'Alta',
@@ -132,4 +138,29 @@ export function ptLabel(value: string | null | undefined): string {
   return (
     LABELS[key] ?? (value === value.toUpperCase() ? humanize(value) : value)
   );
+}
+
+const LEAVE_TYPE_LABELS: Record<string, string> = {
+  VACATION: 'Férias',
+  ANNUAL: 'Férias anuais',
+  SICK: 'Baixa médica',
+  MATERNITY: 'Licença de maternidade',
+  PATERNITY: 'Licença de paternidade',
+  BEREAVEMENT: 'Luto',
+  JUSTIFIED_ABSENCE: 'Ausência justificada',
+  UNJUSTIFIED_ABSENCE: 'Ausência injustificada',
+  PUBLIC_DUTY: 'Dever cívico',
+  TRAINING: 'Formação',
+  UNPAID: 'Licença sem vencimento',
+  OTHER: 'Outra',
+};
+
+/** Traduz o código de um tipo de férias/licença («SICK» → «Baixa médica»). */
+export function leaveTypeLabel(code: string | null | undefined): string {
+  if (!code) return '—';
+  const key = code
+    .trim()
+    .toUpperCase()
+    .replace(/[\s-]+/g, '_');
+  return LEAVE_TYPE_LABELS[key] ?? ptLabel(code);
 }

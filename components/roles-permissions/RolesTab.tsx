@@ -15,14 +15,19 @@ import { reportError } from '@/lib/errorReporting';
 import { queryKeys } from '@/lib/queryKeys';
 import { STALE_TIME } from '@/lib/queryClient';
 import { Avatar } from '@/components/ui/Avatar';
-import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { Card, CardBody } from '@/components/ui/Card';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { Input } from '@/components/ui/Input';
 import { QueryError } from '@/components/ui/QueryError';
 import { Skeleton } from '@/components/ui/Skeleton';
+import { roleLabel } from '@/lib/roles';
 import type { Role } from './types';
+import {
+  permissionSubject,
+  subjectColor,
+  translatePermissionName,
+} from './permissionLabels';
 
 export function RolesTab() {
   const [selected, setSel] = useState<Role | null>(null);
@@ -59,7 +64,8 @@ export function RolesTab() {
   const notify = useToast();
 
   const filtered = roles.filter(
-    (r) => !search || r.name.toLowerCase().includes(search.toLowerCase()),
+    (r) =>
+      !search || roleLabel(r.name).toLowerCase().includes(search.toLowerCase()),
   );
 
   return (
@@ -97,20 +103,15 @@ export function RolesTab() {
               <button
                 key={r.id}
                 onClick={() => setSel(r)}
-                className={`w-full flex items-center gap-3 px-4 py-3 hover:bg-surface-sunken ${selected?.id === r.id ? 'bg-primary-subtle' : ''}`}
+                className={`w-full cursor-pointer flex items-center gap-3 px-4 py-3 ${selected?.id === r.id ? 'bg-primary-subtle' : ''}`}
               >
-                <Avatar
-                  name={r.code ?? r.name}
-                  size="sm"
-                  className="shrink-0"
-                />
                 <div className="flex-1 min-w-0 text-left">
                   <p className="text-sm font-medium text-ink truncate">
-                    {r.name}
+                    {roleLabel(r.name)}
                   </p>
                   <p className="text-micro text-ink-faint">
-                    {r._count?.users ?? 0} users · {r.effectivePermissions ?? 0}{' '}
-                    perms
+                    {r._count?.users ?? 0} utilizadores ·{' '}
+                    {r.effectivePermissions ?? 0} permissões
                   </p>
                 </div>
                 <ChevronRight
@@ -137,10 +138,14 @@ export function RolesTab() {
               <div className="flex items-center justify-between mb-4">
                 <div>
                   <h4 className="font-bold text-ink text-lg">
-                    {selected.name}
+                    {roleLabel(selected.name)}
                   </h4>
                   <p className="text-xs text-ink-faint">
-                    {selected.code} · {selected._count?.users ?? 0} utilizadores
+                    {selected._count?.users ?? 0}{' '}
+                    {selected._count?.users === 1
+                      ? 'utilizador'
+                      : 'utilizadores'}
+                    {selected.isSystem ? ' · Função do sistema' : ''}
                   </p>
                 </div>
                 <div className="flex gap-2">
@@ -207,9 +212,15 @@ export function RolesTab() {
               </p>
               <div className="flex flex-wrap gap-1.5 max-h-48 overflow-y-auto mb-4">
                 {(selected.permissions ?? []).map((p, i) => (
-                  <Badge key={i} intent="neutral">
-                    {p.name}
-                  </Badge>
+                  <span
+                    key={i}
+                    style={{
+                      backgroundColor: subjectColor(permissionSubject(p)),
+                    }}
+                    className="inline-flex items-center rounded-full px-2.5 py-0.5 font-body text-xs font-medium text-white"
+                  >
+                    {translatePermissionName(p.name, p)}
+                  </span>
                 ))}
                 {!selected.permissions?.length && (
                   <EmptyState variant="inline" title="Sem permissões" />
@@ -224,14 +235,12 @@ export function RolesTab() {
                   </p>
                   <div className="flex flex-wrap gap-2">
                     {users.slice(0, 10).map((u, i) => (
-                      <div
-                        key={i}
-                        className="flex items-center gap-1.5 bg-surface-sunken rounded-control px-2.5 py-1.5"
-                      >
+                      <div key={i} className="flex items-center gap-2 py-1.5">
                         <Avatar
                           name={u.fullName}
+                          url={u.avatarUrl ?? undefined}
                           size="sm"
-                          className="h-5 w-5 text-micro"
+                          className="h-10 w-10 text-sm"
                         />
                         <span className="text-xs text-ink">{u.fullName}</span>
                       </div>

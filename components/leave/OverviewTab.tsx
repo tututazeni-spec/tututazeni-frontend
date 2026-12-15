@@ -310,20 +310,21 @@ export function OverviewTab({ leaveTypes }: OverviewTabProps) {
                 240,
                 Math.max(
                   120,
-                  ...charts.absenteeismByDepartment
-                    .slice(0, 8)
-                    .map((d) => d.department.length * 6.5 + 20),
+                  ...charts.absenteeismByDepartment.map(
+                    (d) => d.department.length * 6.5 + 20,
+                  ),
                 ),
               )}
-              categories={charts.absenteeismByDepartment
-                .slice(0, 8)
-                .map((d) => d.department)}
+              categories={charts.absenteeismByDepartment.map(
+                (d) => d.department,
+              )}
               series={[
                 {
                   label: 'Taxa de absentismo',
-                  values: charts.absenteeismByDepartment
-                    .slice(0, 8)
-                    .map((d) => d.rate),
+                  values: charts.absenteeismByDepartment.map((d) => d.rate),
+                  barColors: charts.absenteeismByDepartment.map(
+                    (_, i) => DEPT_COLORS[i % DEPT_COLORS.length],
+                  ),
                 },
               ]}
               yFormat={(v) => `${v}%`}
@@ -358,7 +359,13 @@ export function OverviewTab({ leaveTypes }: OverviewTabProps) {
             <BarChart
               categories={statusItems.map((s) => s.label)}
               series={[
-                { label: 'Pedidos', values: statusItems.map((s) => s.count) },
+                {
+                  label: 'Pedidos',
+                  values: statusItems.map((s) => s.count),
+                  barColors: statusItems.map(
+                    (_, i) => DEPT_COLORS[i % DEPT_COLORS.length],
+                  ),
+                },
               ]}
             />
           ) : (
@@ -369,7 +376,7 @@ export function OverviewTab({ leaveTypes }: OverviewTabProps) {
         <ChartCard title="Disponibilidade da equipa">
           {charts.absenteeismByDepartment.length ? (
             <ul className="space-y-2 text-sm">
-              {charts.absenteeismByDepartment.slice(0, 8).map((d, i) => {
+              {charts.absenteeismByDepartment.map((d, i) => {
                 const availability = Math.max(0, 100 - d.rate);
                 return (
                   <li key={d.departmentId ?? 'none'}>

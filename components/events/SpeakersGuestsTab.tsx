@@ -13,7 +13,7 @@
 
 import { useEffect, useRef, useState, type ChangeEvent } from 'react';
 import { keepPreviousData } from '@tanstack/react-query';
-import { Filter, MapPin, Mic2, MoreVertical, Plus } from 'lucide-react';
+import { Filter, MapPin, MoreVertical, Plus } from 'lucide-react';
 import { useApiMutation, useApiQuery } from '@/hooks/useApiQuery';
 import { useHasRole } from '@/hooks/useCurrentRole';
 import { useConfirm } from '@/providers/ConfirmProvider';
@@ -381,7 +381,6 @@ export function SpeakersGuestsTab() {
         <Skeleton rows={5} />
       ) : speakers.length === 0 ? (
         <EmptyState
-          icon={Mic2}
           title="Sem oradores/convidados"
           description="Adiciona o primeiro orador, convidado ou moderador deste evento."
         />

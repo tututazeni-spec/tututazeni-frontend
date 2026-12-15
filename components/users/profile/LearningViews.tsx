@@ -8,7 +8,6 @@ import {
   PlayCircle,
 } from 'lucide-react';
 import { formatDate as fmtDate } from '@/lib/format';
-import { Badge } from '@/components/ui/Badge';
 import { NavyStatCard } from '@/components/ui/NavyStatCard';
 import {
   Table,
@@ -19,9 +18,9 @@ import {
   TableRow,
 } from '@/components/ui/Table';
 import type { QueryData } from '@/hooks/useUserProfileData';
-import { LoadingRows } from './shared';
+import { LoadingRows, StatusPill } from './shared';
 import { ptLabel } from './labels';
-import { completedIntent, gapClass } from './logic';
+import { gapClass } from './logic';
 import {
   type TrainingParticipation,
   type UserEnrollmentsResponse,
@@ -40,7 +39,7 @@ export function TrainingView({
   return (
     <Table>
       <TableHead className="bg-brand-dark [&_th]:text-white">
-        <TableRow>
+        <TableRow className="hover:bg-transparent">
           <TableHeaderCell>Formação</TableHeaderCell>
           <TableHeaderCell>Instrutor</TableHeaderCell>
           <TableHeaderCell>Carga horária</TableHeaderCell>
@@ -49,23 +48,23 @@ export function TrainingView({
       </TableHead>
       <TableBody>
         {data.map((p) => (
-          <TableRow key={p.id}>
+          <TableRow key={p.id} className="hover:bg-transparent">
             <TableCell>
-              <div className="text-sm font-medium text-ink">
+              <div className="font-body text-sm font-medium text-brand-dark">
                 {p.session?.training.title ?? '—'}
               </div>
-              <div className="text-xs text-ink-faint">
+              <div className="font-body text-xs text-brand-dark">
                 {ptLabel(p.session?.training.type)}
               </div>
             </TableCell>
-            <TableCell className="text-xs text-ink-muted">
+            <TableCell className="font-body text-sm text-brand-dark">
               {p.session?.training.instructor?.fullName ?? '—'}
             </TableCell>
-            <TableCell className="text-xs text-ink-muted font-mono">
+            <TableCell className="font-body text-sm text-brand-dark">
               {p.session?.training.workloadHours ?? '—'}h
             </TableCell>
             <TableCell>
-              <Badge intent="info">{ptLabel(p.status)}</Badge>
+              <StatusPill status={p.status} label={ptLabel(p.status)} />
             </TableCell>
           </TableRow>
         ))}
@@ -112,7 +111,7 @@ export function CoursesView({
       </div>
       <Table>
         <TableHead className="bg-brand-dark [&_th]:text-white">
-          <TableRow>
+          <TableRow className="hover:bg-transparent">
             <TableHeaderCell>Curso</TableHeaderCell>
             <TableHeaderCell>Progresso</TableHeaderCell>
             <TableHeaderCell>Prazo</TableHeaderCell>
@@ -122,27 +121,25 @@ export function CoursesView({
         </TableHead>
         <TableBody>
           {data.enrollments.map((e) => (
-            <TableRow key={e.id}>
+            <TableRow key={e.id} className="hover:bg-transparent">
               <TableCell>
-                <div className="text-sm font-medium text-ink">
+                <div className="font-body text-sm font-medium text-brand-dark">
                   {e.course.title}
                 </div>
-                <div className="text-xs text-ink-faint">
+                <div className="font-body text-xs text-brand-dark">
                   {e.course.category ?? '—'}
                 </div>
               </TableCell>
-              <TableCell className="text-xs font-mono text-ink-muted">
+              <TableCell className="font-body text-sm text-brand-dark">
                 {e.progress ?? 0}%
               </TableCell>
-              <TableCell className="text-xs text-ink-faint">
+              <TableCell className="font-body text-sm text-brand-dark">
                 {e.deadline ? fmtDate(e.deadline) : '—'}
               </TableCell>
               <TableCell>
-                <Badge intent={completedIntent(e.status)}>
-                  {ptLabel(e.status)}
-                </Badge>
+                <StatusPill status={e.status} label={ptLabel(e.status)} />
               </TableCell>
-              <TableCell className="text-xs text-ink-muted">
+              <TableCell className="font-body text-sm text-brand-dark">
                 {e.certificate ? fmtDate(e.certificate.issuedAt) : '—'}
               </TableCell>
             </TableRow>
@@ -164,35 +161,35 @@ export function CompetenciesView({
   return (
     <Table>
       <TableHead className="bg-brand-dark [&_th]:text-white">
-        <TableRow>
+        <TableRow className="hover:bg-transparent">
           <TableHeaderCell>Competência</TableHeaderCell>
           <TableHeaderCell>Actual</TableHeaderCell>
           <TableHeaderCell>Alvo</TableHeaderCell>
-          <TableHeaderCell>Gap</TableHeaderCell>
+          <TableHeaderCell>Lacuna</TableHeaderCell>
           <TableHeaderCell>Avaliado em</TableHeaderCell>
         </TableRow>
       </TableHead>
       <TableBody>
         {data.map((c) => (
-          <TableRow key={c.id}>
+          <TableRow key={c.id} className="hover:bg-transparent">
             <TableCell>
-              <div className="text-sm font-medium text-ink">
+              <div className="text-sm font-medium font-body text-brand-dark">
                 {c.competency.name}
               </div>
-              <div className="text-xs text-ink-faint">
+              <div className="text-xs font-body text-brand-dark">
                 {ptLabel(c.competency.category)}
               </div>
             </TableCell>
-            <TableCell className="text-xs font-mono text-ink-muted">
+            <TableCell className="text-sm font-body text-brand-dark">
               {c.currentLevel}
             </TableCell>
-            <TableCell className="text-xs font-mono text-ink-muted">
+            <TableCell className="text-sm font-body text-brand-dark">
               {c.targetLevel ?? '—'}
             </TableCell>
-            <TableCell className={`text-xs font-mono ${gapClass(c.gap)}`}>
+            <TableCell className={`font-body text-sm ${gapClass(c.gap)}`}>
               {c.gap ?? '—'}
             </TableCell>
-            <TableCell className="text-xs text-ink-faint">
+            <TableCell className="text-sm font-body text-brand-dark">
               {fmtDate(c.evaluatedAt)}
             </TableCell>
           </TableRow>

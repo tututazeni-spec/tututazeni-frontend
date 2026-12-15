@@ -9,9 +9,12 @@ import { EmptyState } from '@/components/ui/EmptyState';
 export function BreakdownCard({
   title,
   buckets,
+  barColor,
 }: {
   title: string;
   buckets: Array<{ label: string; count: number }>;
+  /** cor opcional por categoria; sem ela todas as barras usam a cor da marca */
+  barColor?: (label: string) => string | undefined;
 }) {
   const top = [...buckets].sort((a, b) => b.count - a.count).slice(0, 6);
   const total = buckets.reduce((sum, b) => sum + b.count, 0);
@@ -48,9 +51,8 @@ export function BreakdownCard({
                   </div>
                   <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-brand-soft">
                     <BarFill
-                      className={`h-full rounded-full ${
-                        unknown ? 'bg-[#B8C4D9]' : 'bg-brand'
-                      }`}
+                      className="h-full rounded-full bg-brand"
+                      color={barColor?.(b.label)}
                       percent={pct}
                     />
                   </div>

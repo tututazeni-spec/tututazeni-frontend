@@ -141,12 +141,8 @@ function PersonCardBody({
         <h3 className="truncate text-[15px] font-semibold text-brand">
           {fullName}
         </h3>
-        <p className="mt-0.5 truncate text-sm text-slate-400">
-          {departmentName ?? '—'}
-        </p>
-
         {departmentName && (
-          <span className="mt-3 inline-flex max-w-full items-center gap-1.5 text-xs font-medium text-[#0F1F3D]">
+          <span className="mt-2 inline-flex max-w-full items-center gap-1.5 text-xs font-medium text-[#0F1F3D]">
             <Users className="h-3.5 w-3.5 shrink-0" />
             <span className="truncate">{departmentName}</span>
           </span>

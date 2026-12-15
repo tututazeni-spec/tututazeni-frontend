@@ -43,6 +43,8 @@ export interface DataTableProps<T> {
   className?: string;
   /** classes extra do cabeçalho (células e linha), ex.: cor de fundo/letra */
   headerClassName?: string;
+  /** false = linhas sem efeito ao passar o cursor (por omissão: com efeito) */
+  rowHover?: boolean;
 }
 
 export function DataTable<T>({
@@ -55,6 +57,7 @@ export function DataTable<T>({
   emptyLabel = 'Não há registos para mostrar.',
   className,
   headerClassName,
+  rowHover = true,
 }: DataTableProps<T>) {
   const [sort, setSort] = useState<{ key: string; dir: 'asc' | 'desc' } | null>(
     null,
@@ -168,7 +171,10 @@ export function DataTable<T>({
             </TableHead>
             <TableBody>
               {pageRows.map((row) => (
-                <TableRow key={rowKey(row)}>
+                <TableRow
+                  key={rowKey(row)}
+                  className={rowHover ? undefined : 'hover:bg-transparent'}
+                >
                   {columns.map((col) => (
                     <TableCell key={col.key} className={col.className}>
                       {col.render

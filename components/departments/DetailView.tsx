@@ -47,7 +47,6 @@ import {
 import { CreateDepartmentModal } from './CreateDepartmentModal';
 import { DepartmentUserPicker } from './DepartmentUserPicker';
 import type { DirectoryUser } from './departmentFormData';
-import { departmentIcon } from './departmentIcon';
 import { HeadcountCard } from './HeadcountCard';
 import type {
   Department,
@@ -78,17 +77,6 @@ function flattenTree(
       : [{ value: String(n.id), label: `${'— '.repeat(depth)}${n.name}` }]),
     ...flattenTree(n.children ?? [], excludeId, depth + 1),
   ]);
-}
-
-function HeaderIcon({
-  name,
-  hasChildren,
-}: {
-  name: string;
-  hasChildren: boolean;
-}) {
-  const Icon = departmentIcon(name, hasChildren);
-  return <Icon size={24} strokeWidth={1.75} />;
 }
 
 export function DetailView({ deptId, onBack, onOpen }: DetailViewProps) {
@@ -327,12 +315,6 @@ export function DetailView({ deptId, onBack, onOpen }: DetailViewProps) {
           }}
         />
         <div className="flex min-w-0 flex-1 flex-wrap items-center gap-5 px-6 py-5">
-          <span className="flex h-[72px] w-[72px] flex-shrink-0 items-center justify-center rounded-full bg-white text-[#0F1F3D] shadow-md">
-            <HeaderIcon
-              name={dept.name}
-              hasChildren={dept._count.children > 0}
-            />
-          </span>
           <div className="min-w-0 flex-1">
             <StatusPill
               active={dept.active}

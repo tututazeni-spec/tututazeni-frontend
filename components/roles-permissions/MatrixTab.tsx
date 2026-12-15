@@ -9,7 +9,7 @@ import { CheckCircle } from 'lucide-react';
 import { useApiQuery } from '@/hooks/useApiQuery';
 import { queryKeys } from '@/lib/queryKeys';
 import { STALE_TIME } from '@/lib/queryClient';
-import { Button } from '@/components/ui/Button';
+import { PeriodPills } from '@/components/ui/Pills';
 import { QueryError } from '@/components/ui/QueryError';
 import { Skeleton } from '@/components/ui/Skeleton';
 import {
@@ -20,6 +20,7 @@ import {
   TableHeaderCell,
   TableRow,
 } from '@/components/ui/Table';
+import { roleLabel } from '@/lib/roles';
 import type { MatrixData, MatrixPermission } from './types';
 import { translateAction, translateResource } from './permissionLabels';
 
@@ -63,25 +64,18 @@ export function MatrixTab() {
 
   return (
     <div className="space-y-4">
-      <div className="flex gap-2 flex-wrap">
-        <Button
-          size="sm"
-          intent={!subject ? 'primary' : 'secondary'}
-          onClick={() => setSubject('')}
-        >
-          Todos
-        </Button>
-        {subjects.map((s: string) => (
-          <Button
-            key={s}
-            size="sm"
-            intent={subject === s ? 'primary' : 'secondary'}
-            onClick={() => setSubject(s)}
-          >
-            {translateResource(s)}
-          </Button>
-        ))}
-      </div>
+      <PeriodPills
+        label="Filtrar por área"
+        value={subject}
+        onChange={setSubject}
+        options={[
+          { value: '', label: 'Todos' },
+          ...subjects.map((s: string) => ({
+            value: s,
+            label: translateResource(s),
+          })),
+        ]}
+      />
 
       <Table>
         <TableHead className="bg-brand-dark">
@@ -92,16 +86,18 @@ export function MatrixTab() {
                 key={r.id}
                 className="text-center whitespace-nowrap text-white"
               >
-                {r.name}
+                {roleLabel(r.name)}
               </TableHeaderCell>
             ))}
           </TableRow>
         </TableHead>
         <TableBody>
           {filtered.map((p, i) => (
-            <TableRow key={i}>
+            <TableRow key={i} className="hover:bg-transparent">
               <TableCell>
-                <p className="text-sm font-medium text-ink">{translatePermName(p)}</p>
+                <p className="text-sm font-medium text-ink">
+                  {translatePermName(p)}
+                </p>
                 <p className="text-micro text-ink-faint">
                   {translateResource(p.subject)} · {translateAction(p.action)}
                 </p>

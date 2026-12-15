@@ -6,7 +6,6 @@
 'use client';
 
 import {
-  AlertTriangle,
   KeyRound,
   Shield,
   ShieldAlert,
@@ -21,6 +20,9 @@ import { NavyStatCard, type NavyStatTone } from '@/components/ui/NavyStatCard';
 import { ProgressBar } from '@/components/ui/ProgressBar';
 import { QueryError } from '@/components/ui/QueryError';
 import { Skeleton } from '@/components/ui/Skeleton';
+import { AlertCard, type AlertCardVariant } from '@/components/ui/AlertCard';
+import { roleLabel } from '@/lib/roles';
+import { translateGovernanceText } from './permissionLabels';
 import type { GovernanceData } from './types';
 
 // Uma cor por função (cicla se houver mais funções que cores).
@@ -39,10 +41,17 @@ const ROLE_COLORS = [
   '#A855F7',
 ];
 
-const ALERT_STYLES: Record<string, { box: string; icon: string }> = {
-  ALERT: { box: 'bg-danger-subtle border-danger', icon: 'text-danger' },
-  WARNING: { box: 'bg-warning-subtle border-warning', icon: 'text-warning' },
-  INFO: { box: 'bg-info-subtle border-info', icon: 'text-info' },
+const ALERT_VARIANT: Record<string, AlertCardVariant> = {
+  ALERT: 'danger',
+  WARNING: 'warning',
+  INFO: 'info',
+};
+
+// Orientação por tipo de alerta (a API só envia a frase do que aconteceu).
+const ALERT_HINT: Record<string, string> = {
+  ALERT: 'Reveja os acessos negados na auditoria.',
+  WARNING: 'Atribua uma função a estes utilizadores.',
+  INFO: 'Atribua utilizadores ou remova as funções que não usa.',
 };
 
 export function GovernanceTab() {
@@ -119,22 +128,15 @@ export function GovernanceTab() {
       {/* Alerts */}
       {(data?.alerts ?? []).length > 0 && (
         <div className="space-y-2">
-          {(data?.alerts ?? []).map((a, i) => {
-            const style = ALERT_STYLES[a.type] ?? ALERT_STYLES.INFO;
-            return (
-              <div
-                key={i}
-                className={`border rounded-card px-4 py-3 flex items-center gap-3 ${style.box}`}
-              >
-                <AlertTriangle
-                  size={14}
-                  strokeWidth={1.75}
-                  className={style.icon}
-                />
-                <p className="text-sm text-ink">{a.message}</p>
-              </div>
-            );
-          })}
+          {(data?.alerts ?? []).map((a, i) => (
+            <AlertCard
+              key={i}
+              variant={ALERT_VARIANT[a.type] ?? 'info'}
+              title={translateGovernanceText(a.message)}
+              message={ALERT_HINT[a.type] ?? ALERT_HINT.INFO}
+              compact
+            />
+          ))}
         </div>
       )}
 
@@ -151,7 +153,7 @@ export function GovernanceTab() {
                 <div key={i} className="mb-2">
                   <div className="flex justify-between text-xs mb-0.5">
                     <span className="text-ink-muted">
-                      {r.role?.name ?? 'N/A'}
+                      {r.role?.name ? roleLabel(r.role.name) : 'Sem função'}
                     </span>
                     <span className="font-bold text-ink">{r.count}</span>
                   </div>
@@ -168,26 +170,14 @@ export function GovernanceTab() {
 
       {/* Unused roles */}
       {(data?.unusedRoles ?? []).length > 0 && (
-        <div className="bg-warning-subtle border border-warning rounded-card p-4">
-          <h4 className="font-semibold text-warning-ink mb-2">
-            <AlertTriangle
-              size={14}
-              strokeWidth={1.75}
-              className="inline align-[-2px]"
-            />{' '}
-            Roles sem Utilizadores
-          </h4>
-          <div className="flex flex-wrap gap-2">
-            {(data?.unusedRoles ?? []).map((r, i) => (
-              <span
-                key={i}
-                className="text-xs bg-warning-subtle text-warning-ink px-2 py-0.5 rounded-control border border-warning"
-              >
-                {r.name}
-              </span>
-            ))}
-          </div>
-        </div>
+        <AlertCard
+          variant="warning"
+          title="Funções sem utilizadores"
+          message={(data?.unusedRoles ?? [])
+            .map((r) => roleLabel(r.name))
+            .join(', ')}
+          compact
+        />
       )}
     </div>
   );

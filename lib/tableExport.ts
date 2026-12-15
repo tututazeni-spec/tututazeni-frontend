@@ -3,6 +3,7 @@
 // no browser. Fonte única para as listagens que não têm exportação própria
 // no backend; Excel e PDF carregam-se só no clique (import dinâmico).
 
+import { loadExportBranding } from '@/lib/exportBranding';
 import { saveBlob } from '@/lib/download';
 
 export type ExportFormat = 'csv' | 'xlsx' | 'pdf';
@@ -45,6 +46,53 @@ export function buildCsvText(
   return `﻿${lines.join('\r\n')}`;
 }
 
+interface ExportLogo {
+  dataUrl: string;
+  width: number;
+  height: number;
+}
+
+let logoCache: Promise<ExportLogo | null> | null = null;
+
+/**
+ * Logo da organização (Definições › Visão geral) como PNG, para o PDF. Aceita
+ * qualquer formato de imagem do browser (incl. SVG) redesenhando-o num canvas.
+ * Nunca falha: sem logo, ou se algo correr mal, o PDF sai sem ele. Fica em cache
+ * por sessão da página.
+ */
+function loadExportLogo(): Promise<ExportLogo | null> {
+  logoCache ??= (async () => {
+    try {
+      const b = await loadExportBranding();
+      if (!b?.logoUrl || !b.logoUrl.startsWith('data:image/')) return null;
+      const img = new Image();
+      await new Promise<void>((resolve, reject) => {
+        img.onload = () => resolve();
+        img.onerror = () => reject(new Error('logo'));
+        img.src = b.logoUrl as string;
+      });
+      const w = img.naturalWidth || 300;
+      const h = img.naturalHeight || 100;
+      const scale = Math.min(1, 400 / w);
+      const canvas = document.createElement('canvas');
+      canvas.width = Math.max(1, Math.round(w * scale));
+      canvas.height = Math.max(1, Math.round(h * scale));
+      canvas
+        .getContext('2d')
+        ?.drawImage(img, 0, 0, canvas.width, canvas.height);
+      return {
+        dataUrl: canvas.toDataURL('image/png'),
+        width: canvas.width,
+        height: canvas.height,
+      };
+    } catch {
+      logoCache = null; // tenta de novo na próxima exportação
+      return null;
+    }
+  })();
+  return logoCache;
+}
+
 export async function exportTable(
   format: ExportFormat,
   { title, headers, rows, filename }: TableExportInput,
@@ -79,7 +127,26 @@ export async function exportTable(
     import('jspdf'),
     import('jspdf-autotable'),
   ]);
+  const logo = await loadExportLogo();
   const doc = new JsPdf({ orientation: 'landscape', unit: 'pt', format: 'a4' });
+  // Logo no canto superior direito, em todas as páginas.
+  const drawLogo = () => {
+    if (!logo) return;
+    const maxW = 110;
+    const maxH = 36;
+    const ratio = Math.min(maxW / logo.width, maxH / logo.height);
+    const w = logo.width * ratio;
+    const h = logo.height * ratio;
+    doc.addImage(
+      logo.dataUrl,
+      'PNG',
+      doc.internal.pageSize.getWidth() - 40 - w,
+      20,
+      w,
+      h,
+    );
+  };
+  drawLogo();
   doc.setFontSize(14);
   doc.text(title, 40, 40);
   doc.setFontSize(8);
@@ -92,6 +159,9 @@ export async function exportTable(
     styles: { fontSize: 8, cellPadding: 3 },
     headStyles: { fillColor: [15, 31, 61] },
     margin: { left: 40, right: 40 },
+    didDrawPage: (data) => {
+      if (data.pageNumber > 1) drawLogo();
+    },
   });
   doc.save(`${base}.pdf`);
 }

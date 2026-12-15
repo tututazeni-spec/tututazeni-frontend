@@ -10,21 +10,11 @@ import { ExportMenu } from '@/components/ui/ExportMenu';
 import { saveCsvContent, type ExportFormat } from '@/lib/tableExport';
 import { useState } from 'react';
 import {
-  BarChart3,
-  Banknote,
-  Building2,
-  CalendarCheck,
-  ClipboardList,
-  FileSearch,
-  FileText,
-  Hourglass,
-  Layers,
-  Palmtree,
-  type LucideIcon,
   CalendarDays,
   Filter,
   FormInput,
   Landmark,
+  Building2,
 } from 'lucide-react';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { Input } from '@/components/ui/Input';
@@ -60,19 +50,6 @@ import type {
   ReportColumn,
 } from './types';
 import { Checkbox } from '@/components/ui/Checkbox';
-
-const REPORT_ICONS: Record<LeaveReportKind, LucideIcon> = {
-  ANNUAL_VACATION_MAP: CalendarCheck,
-  ABSENCES_BY_DEPARTMENT: Building2,
-  MONTHLY_ABSENTEEISM: BarChart3,
-  JUSTIFIED_VS_UNJUSTIFIED: FileText,
-  LICENSES_BY_TYPE: ClipboardList,
-  PENDING_REQUESTS: Hourglass,
-  VACATION_BY_EMPLOYEE: Palmtree,
-  OPERATIONAL_COVERAGE: Layers,
-  PAYROLL_IMPACT: Banknote,
-  REQUEST_AUDIT: FileSearch,
-};
 
 const ALL = 'ALL';
 const ABSENTEEISM: LeaveReportKind = 'MONTHLY_ABSENTEEISM';
@@ -294,22 +271,12 @@ export function ReportsTab({ leaveTypes }: ReportsTabProps) {
               type="button"
               onClick={() => setKind(r.kind)}
               className={cn(
-                'flex w-full items-start gap-2.5 rounded-control px-3 py-2 text-left transition-colors',
+                'flex w-full items-start rounded-control px-3 py-2 text-left transition-colors',
                 kind === r.kind
                   ? 'bg-white text-[#1D4ED8]'
                   : 'text-white/85 hover:bg-white/10',
               )}
             >
-              {(() => {
-                const Icon = REPORT_ICONS[r.kind] ?? FileText;
-                return (
-                  <Icon
-                    size={18}
-                    strokeWidth={1.75}
-                    className="mt-0.5 shrink-0"
-                  />
-                );
-              })()}
               <span className="min-w-0">
                 <span className="block text-sm font-semibold leading-tight">
                   {r.title}

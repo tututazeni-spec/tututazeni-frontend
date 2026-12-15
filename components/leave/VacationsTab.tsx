@@ -7,22 +7,12 @@
 'use client';
 
 import { useState } from 'react';
-import {
-  BarChart3,
-  Briefcase,
-  Building2,
-  ChevronRight,
-  Landmark,
-  type LucideIcon,
-  MapPin,
-  Plus,
-  Settings,
-  Users,
-} from 'lucide-react';
+import { Building2, ChevronRight, Landmark, MapPin, Plus } from 'lucide-react';
 import { Avatar } from '@/components/ui/Avatar';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { EmptyState } from '@/components/ui/EmptyState';
+import { ExportMenu } from '@/components/ui/ExportMenu';
 import { Input } from '@/components/ui/Input';
 import { Pagination } from '@/components/ui/Pagination';
 import { Select } from '@/components/ui/Select';
@@ -40,11 +30,17 @@ import {
   useDepartmentOptions,
   useUnitOptions,
 } from '@/components/competencies/modelFormData';
+import { useApiMutation } from '@/hooks/useApiQuery';
 import { useDebounce } from '@/hooks/useDebounce';
 import { useVacations, type VacationFilters } from '@/hooks/useLeave';
+import { apiClient } from '@/lib/apiClient';
 import { formatDate } from '@/lib/format';
-import { PLAN_STATE_CFG } from './constants';
+import { exportTable, type ExportFormat } from '@/lib/tableExport';
+import { useToast } from '@/providers/ToastProvider';
+import { PLAN_STATE_CFG, PLAN_STATE_SOLID } from './constants';
 import { NewVacationModal } from './NewVacationModal';
+import { VacationDetailModal } from './VacationDetailModal';
+import type { VacationRow, VacationsResponse } from './types';
 
 const ALL = 'ALL';
 
@@ -67,38 +63,9 @@ const HEADER_CELL =
   'px-2 py-3 text-[11px] font-semibold uppercase tracking-wide text-white';
 const BODY_CELL = 'px-2 py-2.5 text-xs text-brand-ink';
 
-/* ── Badge de departamento (cor + ícone) ───────────────────── */
-interface DeptStyle {
-  bg: string;
-  text: string;
-  icon: LucideIcon;
-}
-
-const DEPT_STYLES: Record<string, DeptStyle> = {
-  Engenharia: { bg: '#E6F0FF', text: '#1D6BF3', icon: Settings },
-  'Recursos Humanos': { bg: '#F1E8FF', text: '#6D2FD6', icon: Users },
-  Marketing: { bg: '#DDF5EA', text: '#16995F', icon: BarChart3 },
-  Administração: { bg: '#E3ECFD', text: '#2F55C8', icon: Briefcase },
-};
-const DEPT_FALLBACK: DeptStyle = {
-  bg: '#EEF1F6',
-  text: '#475569',
-  icon: Building2,
-};
-
 function DepartmentBadge({ name }: { name: string | undefined }) {
   if (!name) return <span className="text-on-brand-faint">—</span>;
-  const s = DEPT_STYLES[name] ?? DEPT_FALLBACK;
-  const Icon = s.icon;
-  return (
-    <span
-      className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-medium"
-      style={{ backgroundColor: s.bg, color: s.text }}
-    >
-      <Icon size={13} strokeWidth={2} />
-      {name}
-    </span>
-  );
+  return <span className="text-xs font-medium text-brand-ink">{name}</span>;
 }
 
 /* ── Pílula numérica ───────────────────────────────────────── */
@@ -109,13 +76,10 @@ function NumberPill({
   value: number | string;
   tone: 'blue' | 'grey';
 }) {
-  const cls =
-    tone === 'blue'
-      ? 'bg-brand-soft text-brand-ink'
-      : 'bg-slate-100 text-slate-500';
+  const cls = tone === 'blue' ? 'text-brand-ink' : 'text-slate-500';
   return (
     <span
-      className={`inline-flex min-w-[36px] items-center justify-center rounded-full px-2.5 py-1 text-xs font-medium ${cls}`}
+      className={`inline-flex min-w-[36px] items-center justify-center text-xs font-medium ${cls}`}
     >
       {value}
     </span>
@@ -138,6 +102,7 @@ export function VacationsTab({ onSelectUser }: VacationsTabProps = {}) {
     page: 1,
   });
   const [showModal, setShowModal] = useState(false);
+  const [selected, setSelected] = useState<VacationRow | null>(null);
   const debouncedSearch = useDebounce(filters.search, 300);
   // Por omissão a lista fica vazia: só carrega quando há um filtro activo
   // (o ano sozinho não conta).
@@ -155,6 +120,68 @@ export function VacationsTab({ onSelectUser }: VacationsTabProps = {}) {
   const data = hasFilter ? fetched : null;
   const units = useUnitOptions();
   const departments = useDepartmentOptions();
+  const notify = useToast();
+
+  // O backend não tem exportação de férias: busca todas as páginas dos filtros
+  // activos (máx. 100 por página) e gera o ficheiro no browser.
+  const exportPlan = useApiMutation(
+    async (format: ExportFormat) => {
+      const rows: VacationsResponse['data'] = [];
+      let page = 1;
+      let totalPages = 1;
+      do {
+        const r = await apiClient.get<VacationsResponse>('/leave/vacations', {
+          params: {
+            year: filters.year,
+            unitId: filters.unitId || undefined,
+            departmentId: filters.departmentId || undefined,
+            planState: filters.planState || undefined,
+            search: debouncedSearch.trim() || undefined,
+            page,
+            limit: 100,
+          },
+        });
+        rows.push(...r.data);
+        totalPages = r.meta.totalPages;
+        page++;
+      } while (page <= totalPages && page <= 200);
+      await exportTable(format, {
+        title: `Plano anual de férias ${filters.year}`,
+        filename: `ferias-${filters.year}`,
+        headers: [
+          'Colaborador',
+          'N.º interno',
+          'Departamento',
+          'Unidade',
+          'Ano',
+          'Atribuídos',
+          'Transitados',
+          'Reservados',
+          'Gozados',
+          'Disponível',
+          'Próximo período',
+          'Estado do plano',
+        ],
+        rows: rows.map((r) => [
+          r.fullName,
+          r.employeeNumber,
+          r.department?.name,
+          r.unit?.name,
+          r.referenceYear,
+          r.assignedDays,
+          r.carriedOverDays,
+          r.reservedDays,
+          r.takenDays,
+          r.availableDays,
+          r.nextPeriod
+            ? `${formatDate(r.nextPeriod.startDate)} → ${formatDate(r.nextPeriod.endDate)}`
+            : '',
+          PLAN_STATE_CFG[r.planState]?.label ?? r.planState,
+        ]),
+      });
+    },
+    { onError: (e) => notify({ title: e.message, intent: 'danger' }) },
+  );
 
   const set = (patch: Partial<VacationFilters>) =>
     setFilters((f) => ({ ...f, page: 1, ...patch }));
@@ -176,9 +203,17 @@ export function VacationsTab({ onSelectUser }: VacationsTabProps = {}) {
             uma única vez, na aprovação.
           </p>
         </div>
-        <Button onClick={() => setShowModal(true)}>
-          <Plus size={15} strokeWidth={1.75} /> Novo pedido de férias
-        </Button>
+        <div className="flex flex-wrap items-center justify-end gap-2">
+          <ExportMenu
+            formats={['csv', 'pdf']}
+            loading={exportPlan.isPending}
+            disabled={!hasFilter}
+            onExport={(f) => exportPlan.mutate(f)}
+          />
+          <Button onClick={() => setShowModal(true)}>
+            <Plus size={15} strokeWidth={1.75} /> Novo pedido de férias
+          </Button>
+        </div>
       </div>
 
       <Card className="overflow-hidden p-4">
@@ -275,14 +310,11 @@ export function VacationsTab({ onSelectUser }: VacationsTabProps = {}) {
                     {data.data.map((r) => (
                       <TableRow
                         key={r.userId}
-                        onClick={
-                          onSelectUser
-                            ? () => onSelectUser(r.userId)
-                            : undefined
-                        }
-                        className={`border-t border-slate-100 transition-colors hover:bg-slate-50/70 ${
-                          onSelectUser ? 'cursor-pointer' : ''
-                        }`}
+                        onClick={() => {
+                          setSelected(r);
+                          onSelectUser?.(r.userId);
+                        }}
+                        className="cursor-pointer border-t border-slate-100 transition-colors hover:bg-slate-50/70"
                       >
                         <TableCell className={BODY_CELL}>
                           <div className="flex items-center gap-2.5">
@@ -294,9 +326,6 @@ export function VacationsTab({ onSelectUser }: VacationsTabProps = {}) {
                             <div className="min-w-0">
                               <p className="font-semibold text-brand-ink">
                                 {r.fullName}
-                              </p>
-                              <p className="text-xs text-ink-faint">
-                                {r.employeeNumber ?? '—'}
                               </p>
                             </div>
                           </div>
@@ -340,7 +369,7 @@ export function VacationsTab({ onSelectUser }: VacationsTabProps = {}) {
                           <div className="flex justify-center">
                             <StatusBadge
                               value={r.planState}
-                              map={PLAN_STATE_CFG}
+                              map={PLAN_STATE_SOLID}
                               variant="dot"
                             />
                           </div>
@@ -370,6 +399,10 @@ export function VacationsTab({ onSelectUser }: VacationsTabProps = {}) {
             onPageChange={(page) => setFilters((f) => ({ ...f, page }))}
           />
         </>
+      )}
+
+      {selected && (
+        <VacationDetailModal row={selected} onClose={() => setSelected(null)} />
       )}
 
       {showModal && (

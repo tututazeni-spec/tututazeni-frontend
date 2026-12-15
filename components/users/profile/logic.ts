@@ -5,7 +5,12 @@
 // Extraído de ProfileTabs.tsx.
 
 import type { ReactNode } from 'react';
+import {
+  CONTRACT_LABELS,
+  WORKMODE_LABELS,
+} from '@/components/employees/constants';
 import { formatDate as fmtDate } from '@/lib/format';
+import { ptLabel } from './labels';
 import { genderLabel } from '@/lib/gender';
 import type {
   AccessOverview,
@@ -69,8 +74,20 @@ export const employmentRows = (user: User): InfoRow[] => [
 
 /** O estado do colaborador (badge) é acrescentado pela vista, no fim. */
 export const regimeRows = (user: User): InfoRow[] => [
-  ['Tipo de contrato', user.contractType],
-  ['Regime de trabalho', user.workMode],
+  [
+    'Tipo de contrato',
+    user.contractType
+      ? (CONTRACT_LABELS[user.contractType as keyof typeof CONTRACT_LABELS] ??
+        ptLabel(user.contractType))
+      : null,
+  ],
+  [
+    'Regime de trabalho',
+    user.workMode
+      ? (WORKMODE_LABELS[user.workMode as keyof typeof WORKMODE_LABELS] ??
+        ptLabel(user.workMode))
+      : null,
+  ],
   ['Horário', user.workSchedule],
   ['Centro de custo', user.costCenter],
 ];
