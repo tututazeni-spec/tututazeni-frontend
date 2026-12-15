@@ -220,7 +220,9 @@ export function FeaturedCompetencyCard({
       <div
         className="relative z-10 flex flex-1 flex-col py-4 pl-3 pr-4"
         style={{
-          paddingRight: `calc(172px * ${t.art.w / t.art.h} * 0.92)`,
+          // limita o ratio: ilustrações muito largas (Adaptabilidade, Digitais)
+          // empurravam o rodapé e quebravam "Cursos | Cargas" em várias linhas
+          paddingRight: `calc(172px * ${Math.min(t.art.w / t.art.h, 1.05)} * 0.92)`,
         }}
       >
         <div className="flex items-start">
@@ -241,7 +243,7 @@ export function FeaturedCompetencyCard({
           </div>
         </div>
         <div
-          className={`mt-auto flex items-center gap-2.5 pt-2.5 font-body text-[13px] border-t border-black/[0.06]`}
+          className={`mt-auto flex flex-nowrap items-center gap-2 whitespace-nowrap pt-2.5 font-body text-[13px] border-t border-black/[0.06]`}
           style={{ marginTop: 'auto', color: '#1F2937' }}
         >
           <span className="flex items-center gap-1.5">
