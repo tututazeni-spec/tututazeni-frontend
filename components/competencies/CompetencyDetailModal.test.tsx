@@ -64,6 +64,32 @@ vi.mock('@/components/ui/Modal', () => ({
   ),
 }));
 
+// O menu '...' é um portal do Radix; aqui renderiza-se inline.
+vi.mock('@/components/ui/DropdownMenu', () => ({
+  DropdownMenu: ({ children }: { children: React.ReactNode }) => (
+    <>{children}</>
+  ),
+  DropdownMenuTrigger: ({ children }: { children: React.ReactNode }) => (
+    <>{children}</>
+  ),
+  DropdownMenuContent: ({ children }: { children: React.ReactNode }) => (
+    <div>{children}</div>
+  ),
+  DropdownMenuItem: ({
+    children,
+    disabled,
+    onSelect,
+  }: {
+    children: React.ReactNode;
+    disabled?: boolean;
+    onSelect?: () => void;
+  }) => (
+    <button type="button" disabled={disabled} onClick={() => onSelect?.()}>
+      {children}
+    </button>
+  ),
+}));
+
 import { CompetencyDetailModal } from './CompetencyDetailModal';
 
 const baseDetail = {
@@ -117,7 +143,7 @@ describe('CompetencyDetailModal — acção "Apagar"', () => {
     const onClose = vi.fn();
     renderModal({ onClose });
 
-    fireEvent.click(screen.getByRole('button', { name: 'Apagar' }));
+    fireEvent.click(screen.getByRole('button', { name: /Apagar/ }));
 
     await waitFor(() => expect(del).toHaveBeenCalledTimes(1));
     expect(del).toHaveBeenCalledWith('/competencies/7');
@@ -131,7 +157,7 @@ describe('CompetencyDetailModal — acção "Apagar"', () => {
     confirmFn.mockResolvedValue(false);
     renderModal();
 
-    fireEvent.click(screen.getByRole('button', { name: 'Apagar' }));
+    fireEvent.click(screen.getByRole('button', { name: /Apagar/ }));
 
     await Promise.resolve();
     expect(del).not.toHaveBeenCalled();
@@ -145,7 +171,7 @@ describe('CompetencyDetailModal — acção "Apagar"', () => {
     };
     renderModal();
 
-    expect(screen.getByRole('button', { name: 'Apagar' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: /Apagar/ })).toBeDisabled();
     expect(screen.getByText(/4 utilizadores associados/i)).toBeInTheDocument();
   });
 
@@ -157,7 +183,7 @@ describe('CompetencyDetailModal — acção "Apagar"', () => {
     );
     renderModal();
 
-    fireEvent.click(screen.getByRole('button', { name: 'Apagar' }));
+    fireEvent.click(screen.getByRole('button', { name: /Apagar/ }));
 
     await waitFor(() =>
       expect(toast).toHaveBeenCalledWith(

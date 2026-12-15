@@ -38,11 +38,8 @@ import {
 import { Modal, ModalContent } from '@/components/ui/Modal';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { cardSolidColor } from './cardColors';
-import {
-  FEATURED_FADE_MASK,
-  featuredKeyForName,
-  featuredVisual,
-} from './FeaturedCompetencyCard';
+import { FichaAzulArt } from './FichaAzulArt';
+import { featuredKeyForName, featuredVisual } from './FeaturedCompetencyCard';
 import { CATEGORY_CFG } from './constants';
 import type { CompetencyDetail } from './types';
 
@@ -262,44 +259,7 @@ export function CompetencyDetailModal({
 
               {/* Painel principal */}
               <div className="relative flex min-w-0 flex-col px-5 pb-6 md:px-8 md:pt-10">
-                {featured && (
-                  <div
-                    aria-hidden="true"
-                    className="pointer-events-none absolute right-0 top-0 hidden h-[250px] md:block"
-                    style={{
-                      aspectRatio: `${visual.t.art.w} / ${visual.t.art.h}`,
-                    }}
-                  >
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img
-                      src={visual.image}
-                      alt=""
-                      draggable={false}
-                      className="h-full w-full select-none"
-                      style={{
-                        filter: visual.hueShift
-                          ? `hue-rotate(${visual.hueShift}deg)`
-                          : undefined,
-                        WebkitMaskImage: FEATURED_FADE_MASK,
-                        maskImage: FEATURED_FADE_MASK,
-                      }}
-                    />
-                    <span
-                      className="absolute flex aspect-square -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full text-white"
-                      style={{
-                        left: `${visual.t.art.cx}%`,
-                        top: `${visual.t.art.cy}%`,
-                        width: `${visual.t.art.d}%`,
-                        background: visual.t.arrowBg,
-                        boxShadow: visual.t.arrowRing
-                          ? 'inset 0 0 0 1.5px #fff'
-                          : undefined,
-                      }}
-                    >
-                      <ArrowRight size={20} strokeWidth={2.5} />
-                    </span>
-                  </div>
-                )}
+                {featured && <FichaAzulArt visual={visual} />}
 
                 <div className="relative z-10 md:max-w-[55%]">
                   <h2 className="break-words font-display text-[28px] font-extrabold leading-tight text-[#0F1F3D] md:text-[34px]">
