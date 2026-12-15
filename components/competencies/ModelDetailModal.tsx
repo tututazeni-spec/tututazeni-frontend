@@ -19,6 +19,12 @@ import { useToast } from '@/providers/ToastProvider';
 import { Button, IconButton } from '@/components/ui/Button';
 import { FormField } from '@/components/ui/FormField';
 import { Input } from '@/components/ui/Input';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from '@/components/ui/DropdownMenu';
 import { Modal, ModalContent } from '@/components/ui/Modal';
 import { Select } from '@/components/ui/Select';
 import { Skeleton } from '@/components/ui/Skeleton';
@@ -29,12 +35,6 @@ import { useCompetencyOptions } from './modelFormData';
 import type { CompetencyModelDetail } from './types';
 import { Checkbox } from '@/components/ui/Checkbox';
 import { EmptyState } from '@/components/ui/EmptyState';
-
-// Botões do card: letra branca, sem efeito ao passar o cursor.
-const NAVY_BTN =
-  'border border-[#0F1F3D] bg-[#0F1F3D] text-white hover:bg-[#0F1F3D] hover:text-white';
-const RED_BTN =
-  'border border-[#DC2626] bg-[#DC2626] text-white hover:bg-[#DC2626] hover:text-white disabled:opacity-100';
 
 export interface ModelDetailModalProps {
   modelId: number;
@@ -137,12 +137,44 @@ export function ModelDetailModal({
           </div>
         ) : (
           <>
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <button
+                  type="button"
+                  aria-label="Mais ações"
+                  className="absolute right-[3.25rem] top-4 z-20 rounded-full bg-[#0F1F3D] p-1.5 text-white shadow-md hover:bg-[#1A3F8F] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+                >
+                  <MoreHorizontal size={18} strokeWidth={1.75} />
+                </button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end">
+                <DropdownMenuItem onSelect={onClose}>Fechar</DropdownMenuItem>
+                {canManage && (
+                  <DropdownMenuItem onSelect={onEdit}>Editar</DropdownMenuItem>
+                )}
+                {canManage && (
+                  <DropdownMenuItem
+                    disabled={removeModel.isPending || data.items.length > 0}
+                    onSelect={onDeleteModel}
+                    className="text-danger"
+                  >
+                    Apagar
+                    {data.items.length > 0 && (
+                      <span className="mt-0.5 block text-xs text-ink-faint">
+                        Remova primeiro as competências associadas.
+                      </span>
+                    )}
+                  </DropdownMenuItem>
+                )}
+              </DropdownMenuContent>
+            </DropdownMenu>
+
             <ModelBanner
               model={data}
               itemNames={data.items.map((i) => i.competency.name)}
             />
 
-            <div className="mx-5 space-y-4 border-t border-[#0F1F3D]/10 pt-4 md:mx-8">
+            <div className="mx-5 mb-6 space-y-4 border-t border-[#0F1F3D]/10 pt-4 md:mx-8">
               <div>
                 <h3 className="mb-2 font-body text-xs font-semibold uppercase tracking-wide text-ink-label">
                   Competências incluídas ({data.items.length})
@@ -206,36 +238,6 @@ export function ModelDetailModal({
                     modelId={modelId}
                     existingIds={data.items.map((i) => i.competencyId)}
                   />
-                )}
-              </div>
-            </div>
-
-            <div className="mx-5 mb-6 mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-[#0F1F3D]/10 pt-4 md:mx-8">
-              <div>
-                {canManage && (
-                  <Button
-                    intent="secondary"
-                    className={RED_BTN}
-                    onClick={onDeleteModel}
-                    loading={removeModel.isPending}
-                    disabled={data.items.length > 0}
-                  >
-                    Apagar
-                  </Button>
-                )}
-              </div>
-              <div className="flex gap-3">
-                <Button
-                  intent="secondary"
-                  className={NAVY_BTN}
-                  onClick={onClose}
-                >
-                  Fechar
-                </Button>
-                {canManage && (
-                  <Button className={NAVY_BTN} onClick={onEdit}>
-                    Editar
-                  </Button>
                 )}
               </div>
             </div>
