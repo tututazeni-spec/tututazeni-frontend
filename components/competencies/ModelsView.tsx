@@ -14,10 +14,25 @@ import { Button } from '@/components/ui/Button';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { Select } from '@/components/ui/Select';
 import { Skeleton } from '@/components/ui/Skeleton';
-import { ModelBanner } from './ModelBanner';
+import { StatusBadge } from '@/components/ui/StatusBadge';
+import { STATUS_CFG } from './constants';
 import { useDepartmentOptions } from './modelFormData';
 import type { CompetencyModel } from './types';
 import { Building2, MapPin, Plus } from 'lucide-react';
+
+// Estados com cor própria sólida e letra branca, para ler sobre o cartão azul
+// (igual ao separador "Níveis de Proficiência").
+const STATUS_SOLID_CFG: typeof STATUS_CFG = {
+  ACTIVE: { label: STATUS_CFG.ACTIVE.label, cls: 'bg-success text-white' },
+  IN_REVIEW: {
+    label: STATUS_CFG.IN_REVIEW.label,
+    cls: 'bg-warning text-white',
+  },
+  INACTIVE: {
+    label: STATUS_CFG.INACTIVE.label,
+    cls: 'bg-ink-muted text-white',
+  },
+};
 
 const STATUS_ITEMS = [
   { value: 'ALL', label: 'Todos os estados' },
@@ -108,9 +123,17 @@ export function ModelsView({
                   onSelect(model.id);
                 }
               }}
-              className="cursor-pointer overflow-hidden rounded-panel shadow-resting transition-shadow duration-150 hover:shadow-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2"
+              className={`relative flex cursor-pointer flex-wrap items-center gap-x-4 gap-y-1 overflow-hidden rounded-[18px] border border-brand-dark bg-brand-dark px-4 py-[11px] text-white shadow-[0_4px_12px_rgba(21,47,89,0.10)]`}
             >
-              <ModelBanner model={model} itemsCount={model._count.items} />
+              <div className="min-w-0 flex-1 truncate font-body text-sm text-white">
+                <span className="font-semibold">{model.name}</span>
+              </div>
+              {model.department && (
+                <span className="font-body text-xs text-white">
+                  {model.department.name}
+                </span>
+              )}
+              <StatusBadge value={model.status} map={STATUS_SOLID_CFG} />
             </div>
           ))}
           {data?.data.length === 0 && (

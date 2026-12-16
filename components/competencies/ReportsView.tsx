@@ -9,11 +9,10 @@
 
 'use client';
 
-import { BarFill } from '@/components/ui/BarFill';
 import { ExportMenu } from '@/components/ui/ExportMenu';
 import { downloadCsvAsPdf, downloadFromApi } from '@/lib/download';
 import { useToast } from '@/providers/ToastProvider';
-import { useState } from 'react';
+import { useState, type ComponentProps } from 'react';
 import {
   AlertTriangle,
   ArrowUpRight,
@@ -35,7 +34,8 @@ import {
 import { useApiQuery } from '@/hooks/useApiQuery';
 import { queryKeys } from '@/lib/queryKeys';
 import { STALE_TIME } from '@/lib/queryClient';
-import { Card } from '@/components/ui/Card';
+import { InfoPanel } from '@/components/ui/InfoPanel';
+import { NavyBarList } from '@/components/ui/NavyBars';
 import { Input } from '@/components/ui/Input';
 import { NavyStatCard } from '@/components/ui/NavyStatCard';
 import { Select } from '@/components/ui/Select';
@@ -56,88 +56,58 @@ import type {
 
 const ALL = 'ALL';
 
-// Cabeçalho dos cards de relatório: #0F1F3D a 60%, letra branca, sem hover.
-const CARD_HEADER_CLASS =
-  'border-b border-border bg-brand-dark px-4 py-3 font-body text-xs font-medium uppercase tracking-wide text-white';
-
-// Paleta para as listas em que cada competência tem a sua própria cor.
-const BAR_COLORS = [
-  '#1685FF',
-  '#22B8A7',
-  '#9B35D5',
-  '#FF9C2A',
-  '#E5484D',
-  '#30A46C',
-  '#E93D82',
-  '#5B5BD6',
-  '#00A2C7',
-  '#F5D90A',
-];
+type PanelIcon = ComponentProps<typeof InfoPanel>['icon'];
 
 interface RankedListProps {
   rows: { label: string; value: number; sub?: string }[];
   empty: string;
-  valueLabel?: (v: number) => string;
   /** true = cada linha usa uma cor diferente da paleta. */
   colorful?: boolean;
 }
 
-function RankedList({ rows, empty, valueLabel, colorful }: RankedListProps) {
-  if (rows.length === 0) {
-    return (
-      <p className="px-4 py-6 text-center font-body text-sm text-ink-faint">
-        {empty}
-      </p>
-    );
-  }
-  const max = Math.max(...rows.map((r) => r.value), 1);
+// Lista de barras no desenho dos cards "Formação por departamento" (Cursos):
+// etiqueta à esquerda, valor (e detalhe) à direita, barra clara por baixo.
+function RankedList({ rows, empty, colorful }: RankedListProps) {
   return (
-    <div className="space-y-2 p-4">
-      {rows.map((r, i) => (
-        <div key={r.label} className="flex items-center gap-3">
-          <span
-            className="w-32 shrink-0 truncate font-body text-xs text-ink-muted"
-            title={r.label}
-          >
-            {r.label}
-          </span>
-          <div className="h-2 flex-1 overflow-hidden rounded-full bg-surface-sunken">
-            <BarFill
-              className={`h-full rounded-full ${colorful ? '' : 'bg-primary'}`}
-              percent={Math.round((r.value / max) * 100)}
-              style={{
-                ...(colorful
-                  ? { backgroundColor: BAR_COLORS[i % BAR_COLORS.length] }
-                  : {}),
-              }}
-            />
-          </div>
-          <span className="w-16 shrink-0 text-right font-mono text-xs text-ink-faint">
-            {valueLabel ? valueLabel(r.value) : r.value}
+    <NavyBarList
+      empty={empty}
+      tone={colorful ? undefined : 'blue'}
+      rows={rows.map((r) => ({
+        key: r.label,
+        label: r.label,
+        value: r.value,
+        display: (
+          <>
+            {r.value}
             {r.sub ? (
-              <span className="ml-1 text-ink-faint/70">{r.sub}</span>
+              <span className="ml-1.5 text-xs font-normal text-white/70">
+                {r.sub}
+              </span>
             ) : null}
-          </span>
-        </div>
-      ))}
-    </div>
+          </>
+        ),
+      }))}
+    />
   );
 }
 
 interface GroupTableProps {
   title: string;
+  icon?: PanelIcon;
   rows: CompetencyReportGroup[] | CompetencyReportGapGroup[];
   kind: 'competencies' | 'gaps';
+  /** Traduz a etiqueta devolvida pelo backend (ex.: código do nível). */
+  labelOf?: (label: string) => string;
 }
 
-function GroupTable({ title, rows, kind }: GroupTableProps) {
+function GroupTable({ title, icon, rows, kind, labelOf }: GroupTableProps) {
+  const name = (l: string) => (labelOf ? labelOf(l) : l);
   return (
-    <Card className="overflow-hidden p-0">
-      <div className={CARD_HEADER_CLASS}>{title}</div>
+    <InfoPanel title={title} icon={icon} compact className="font-body">
       {kind === 'competencies' ? (
         <RankedList
           rows={(rows as CompetencyReportGroup[]).map((r) => ({
-            label: r.label,
+            label: name(r.label),
             value: r.totalCompetencies,
             sub: `nv. ${r.avgLevel}`,
           }))}
@@ -146,14 +116,14 @@ function GroupTable({ title, rows, kind }: GroupTableProps) {
       ) : (
         <RankedList
           rows={(rows as CompetencyReportGapGroup[]).map((r) => ({
-            label: r.label,
+            label: name(r.label),
             value: r.count,
             sub: `lacuna méd. ${r.avgGap}`,
           }))}
           empty="Sem lacunas"
         />
       )}
-    </Card>
+    </InfoPanel>
   );
 }
 
@@ -453,16 +423,19 @@ export function ReportsView() {
           <div className="grid gap-4 lg:grid-cols-3">
             <GroupTable
               title="Competências por departamento"
+              icon={Building2}
               rows={data.porDepartamento}
               kind="competencies"
             />
             <GroupTable
               title="Competências por cargo"
+              icon={Briefcase}
               rows={data.porCargo}
               kind="competencies"
             />
             <GroupTable
               title="Competências por unidade"
+              icon={Landmark}
               rows={data.porUnidade}
               kind="competencies"
             />
@@ -471,11 +444,13 @@ export function ReportsView() {
           <div className="grid gap-4 lg:grid-cols-2">
             <GroupTable
               title="Lacunas por departamento"
+              icon={Building2}
               rows={data.gapsPorDepartamento}
               kind="gaps"
             />
             <GroupTable
               title="Lacunas por cargo"
+              icon={Briefcase}
               rows={data.gapsPorCargo}
               kind="gaps"
             />
@@ -483,13 +458,22 @@ export function ReportsView() {
 
           <GroupTable
             title="Competências por nível hierárquico"
+            icon={ListFilter}
             rows={data.porNivelHierarquico}
             kind="competencies"
+            labelOf={(l) =>
+              POSITION_LEVEL_CFG[l as keyof typeof POSITION_LEVEL_CFG]?.label ??
+              l
+            }
           />
 
           <div className="grid gap-4 lg:grid-cols-2">
-            <Card className="overflow-hidden p-0">
-              <div className={CARD_HEADER_CLASS}>Competências críticas</div>
+            <InfoPanel
+              title="Competências críticas"
+              icon={AlertTriangle}
+              compact
+              className="font-body"
+            >
               <RankedList
                 rows={data.competenciasCriticas.map((c) => ({
                   label: c.name,
@@ -498,11 +482,13 @@ export function ReportsView() {
                 }))}
                 empty="Sem competências críticas"
               />
-            </Card>
-            <Card className="overflow-hidden p-0">
-              <div className={CARD_HEADER_CLASS}>
-                Competências mais desenvolvidas
-              </div>
+            </InfoPanel>
+            <InfoPanel
+              title="Competências mais desenvolvidas"
+              icon={TrendingUp}
+              compact
+              className="font-body"
+            >
               <RankedList
                 rows={data.maisDesenvolvidas.map((c) => ({
                   label: c.name,
@@ -511,13 +497,15 @@ export function ReportsView() {
                 empty="Sem dados"
                 colorful
               />
-            </Card>
+            </InfoPanel>
           </div>
 
-          <Card className="overflow-hidden p-0">
-            <div className={CARD_HEADER_CLASS}>
-              Competências com maior défice
-            </div>
+          <InfoPanel
+            title="Competências com maior défice"
+            icon={TrendingDown}
+            compact
+            className="font-body"
+          >
             <RankedList
               rows={data.maiorDefice.map((c) => ({
                 label: c.name,
@@ -526,7 +514,7 @@ export function ReportsView() {
               empty="Sem défices identificados"
               colorful
             />
-          </Card>
+          </InfoPanel>
         </>
       )}
     </div>

@@ -67,6 +67,28 @@ export function cycleStatusDisplay(
   return cycleStatusLabel[status] ?? status;
 }
 
+// Cor sólida do badge de estado (letra branca) — por rótulo apresentado.
+const CYCLE_STATUS_BG: Record<string, string> = {
+  Rascunho: 'bg-ink-muted',
+  Agendada: 'bg-info',
+  Aberta: 'bg-success',
+  'Em andamento': 'bg-brand',
+  Encerrada: 'bg-warning',
+  'Em análise': 'bg-warning',
+  Concluída: 'bg-success',
+  Arquivada: 'bg-ink-muted',
+};
+
+export function cycleStatusBadgeClass(label: string): string {
+  return CYCLE_STATUS_BG[label] ?? 'bg-brand';
+}
+
+export function participantStatusBadgeClass(status: string): string {
+  if (status === 'COMPLETED') return 'bg-success';
+  if (status === 'IN_PROGRESS') return 'bg-brand';
+  return 'bg-ink-muted';
+}
+
 // Estados de CycleParticipant (aba "Avaliados", docs/evaluation360.md §4).
 export const participantStatusLabel: Record<string, string> = {
   PENDING: 'Pendente',
@@ -85,6 +107,14 @@ export const evaluatorAssignmentStatusLabel: Record<string, string> = {
   COMPLETED: 'Concluído',
   EXPIRED: 'Expirado',
 };
+
+export function evaluatorStatusBadgeClass(status: string): string {
+  if (status === 'COMPLETED') return 'bg-success';
+  if (status === 'IN_PROGRESS') return 'bg-brand';
+  if (status === 'INVITED') return 'bg-info';
+  if (status === 'EXPIRED') return 'bg-danger';
+  return 'bg-ink-muted';
+}
 
 // Tipos de avaliador (EvaluatorRole) — o documento pede 7 (Próprio, Gestor,
 // Par, Subordinado, Cliente, Parceiro, Outro), o schema só modela 5; os

@@ -7,7 +7,7 @@
 
 import { FilterPanelCard } from './FilterPanelCard';
 import { useState } from 'react';
-import { FileText, MapPin, Plus } from 'lucide-react';
+import { MapPin, Plus } from 'lucide-react';
 import type { QuestionnaireListItem, QuestionnaireStatus } from './types';
 import { useApiMutation, useApiQuery } from '@/hooks/useApiQuery';
 import { apiClient } from '@/lib/apiClient';
@@ -207,20 +207,13 @@ export function QuestionariosTab() {
               {rows.map((q) => (
                 <tr key={q.id} className="border-b border-border last:border-0">
                   <td className="px-4 py-3">
-                    <div className="flex items-center gap-2.5">
-                      <FileText
-                        size={16}
-                        strokeWidth={1.75}
-                        className="text-black shrink-0"
-                      />
-                      <div>
-                        <div className="font-semibold text-black">{q.name}</div>
-                        {q.description && (
-                          <div className="text-xs text-black line-clamp-1">
-                            {q.description}
-                          </div>
-                        )}
-                      </div>
+                    <div>
+                      <div className="font-semibold text-black">{q.name}</div>
+                      {q.description && (
+                        <div className="text-xs text-black line-clamp-1">
+                          {q.description}
+                        </div>
+                      )}
                     </div>
                   </td>
                   <td className="px-4 py-3 text-right text-black">

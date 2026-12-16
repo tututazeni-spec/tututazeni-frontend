@@ -31,6 +31,22 @@ import { DevelopmentPlanFormModal } from './DevelopmentPlanFormModal';
 
 const ALL = 'ALL';
 
+// Estados com cor própria sólida e letra branca, para ler sobre o cartão azul.
+const SOLID_BG: Record<string, string> = {
+  TODO: 'bg-ink-muted',
+  IN_PROGRESS: 'bg-info',
+  COMPLETED: 'bg-success',
+  BLOCKED: 'bg-warning',
+  CANCELLED: 'bg-danger',
+  OVERDUE: 'bg-danger',
+};
+const STATUS_SOLID_CFG = Object.fromEntries(
+  Object.entries(DEV_ACTION_STATUS_CFG).map(([k, v]) => [
+    k,
+    { label: v.label, cls: `${SOLID_BG[k] ?? 'bg-ink-muted'} text-white` },
+  ]),
+) as typeof DEV_ACTION_STATUS_CFG;
+
 const TYPE_ITEMS = [
   { value: ALL, label: 'Todos os tipos' },
   ...Object.entries(DEV_ACTION_TYPE_CFG).map(([value, cfg]) => ({
@@ -147,26 +163,16 @@ export function DevelopmentView() {
                   setSelected(r);
                 }
               }}
-              className="relative flex cursor-pointer flex-wrap items-center gap-x-4 gap-y-1 overflow-hidden rounded-[18px] border border-brand-line bg-surface px-4 py-[11px] shadow-[0_4px_12px_rgba(21,47,89,0.10)] transition hover:border-brand"
+              className="relative flex cursor-pointer flex-wrap items-center gap-x-4 gap-y-1 overflow-hidden rounded-[18px] border border-brand-dark bg-brand-dark px-4 py-[11px] text-white shadow-[0_4px_12px_rgba(21,47,89,0.10)]"
             >
-              <div className="min-w-0 flex-1 truncate font-body text-sm text-brand">
+              <div className="min-w-0 flex-1 truncate font-body text-sm text-white">
                 <span className="font-semibold">{r.acao}</span>
-                <span className="ml-2 text-xs text-brand-muted">
+                <span className="ml-2 text-xs text-white">
                   {r.colaborador}
                   {r.departamento ? ` · ${r.departamento}` : ''}
                 </span>
               </div>
-              <span className="font-body text-xs text-brand-muted">
-                {r.competencia}
-              </span>
-              <span className="font-body text-xs text-brand-muted">
-                {r.pdiAssociado.name}
-              </span>
-              <span className="font-body text-xs font-semibold text-brand">
-                {r.progresso}%
-              </span>
-              <StatusBadge value={r.tipoAcao} map={DEV_ACTION_TYPE_CFG} />
-              <StatusBadge value={r.estado} map={DEV_ACTION_STATUS_CFG} />
+              <StatusBadge value={r.estado} map={STATUS_SOLID_CFG} />
             </div>
           ))}
         </div>

@@ -24,7 +24,6 @@ import { STALE_TIME } from '@/lib/queryClient';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { Select } from '@/components/ui/Select';
 import { Skeleton } from '@/components/ui/Skeleton';
-import { StatusBadge } from '@/components/ui/StatusBadge';
 import {
   CATEGORY_CFG,
   EVALUATION_STATUS_CFG,
@@ -44,6 +43,20 @@ import type { CompetencyEvaluation } from './types';
 import { getInitials, formatDateNumeric } from '@/lib/format';
 
 const ALL = '';
+
+// Badges desta aba: cor própria sólida com letra branca (o mapa partilhado
+// CATEGORY_CFG, usado no catálogo, mantém o estilo discreto).
+const CATEGORY_SOLID: Record<string, string> = {
+  HARD_SKILL: 'bg-info',
+  SOFT_SKILL: 'bg-primary',
+  LANGUAGE: 'bg-success',
+  TOOL: 'bg-warning',
+  LEADERSHIP: 'bg-primary',
+  FUNCTIONAL: 'bg-danger',
+};
+
+const SOLID_BADGE =
+  'inline-block rounded-full px-2.5 py-0.5 text-xs font-medium text-white';
 
 const HIERARCHY_LEVEL_ITEMS = [
   { value: ALL, label: 'Nível hierárquico' },
@@ -233,10 +246,7 @@ export function EvaluationsView() {
             </thead>
             <tbody>
               {(hasFilter ? (rows ?? []) : []).map((r) => (
-                <tr
-                  key={r.id}
-                  className="border-b border-border transition-colors duration-150 last:border-0 hover:bg-surface-sunken"
-                >
+                <tr key={r.id} className="border-b border-border last:border-0">
                   <td className="px-4 py-3">
                     <div className="flex items-center gap-3">
                       {r.colaboradorAvatarUrl ? (
@@ -274,14 +284,14 @@ export function EvaluationsView() {
                   </td>
                   <td className="px-4 py-3 leading-snug text-ink">
                     <p>{r.competencia}</p>
-                    <StatusBadge
-                      value={r.categoria}
-                      map={CATEGORY_CFG}
-                      className="mt-0.5"
-                    />
+                    <span
+                      className={`${SOLID_BADGE} mt-0.5 ${CATEGORY_SOLID[r.categoria] ?? 'bg-ink-muted'}`}
+                    >
+                      {CATEGORY_CFG[r.categoria]?.label ?? r.categoria}
+                    </span>
                   </td>
                   <td className="px-4 py-3">
-                    <span className="inline-block rounded-full bg-info-subtle px-2.5 py-0.5 text-xs font-medium text-info-ink">
+                    <span className={`${SOLID_BADGE} bg-info`}>
                       {r.tipoAvaliacao}
                     </span>
                   </td>

@@ -15,7 +15,7 @@
 import { FilterPanelCard } from './FilterPanelCard';
 import { useState } from 'react';
 import type { CycleParticipantRow } from './types';
-import { participantStatusLabel } from './colors';
+import { participantStatusBadgeClass, participantStatusLabel } from './colors';
 import { ParticipantDetailModal } from './ParticipantDetailModal';
 import { useCycleSelectorOptions, useDepartmentOptions } from './cycleData';
 import { useApiQuery } from '@/hooks/useApiQuery';
@@ -30,7 +30,7 @@ import { cn } from '@/lib/cn';
 
 // Mesma grelha no cabeçalho e nas linhas (desenho da lista de Avaliações 360°).
 const PARTICIPANT_GRID =
-  'grid grid-cols-[minmax(0,2fr)_minmax(0,1.2fr)_minmax(0,1.4fr)_minmax(0,1.4fr)_minmax(0,1fr)_minmax(0,1fr)_minmax(0,0.9fr)_minmax(0,0.9fr)_minmax(0,0.9fr)_minmax(0,1fr)_minmax(0,1fr)] items-center gap-x-8 px-4';
+  'grid grid-cols-[minmax(0,2fr)_minmax(0,1.2fr)_minmax(0,1.4fr)_minmax(0,1.4fr)_minmax(0,1fr)_minmax(0,1fr)_minmax(0,0.9fr)_minmax(0,0.9fr)_minmax(0,0.9fr)_minmax(0,1fr)_minmax(0,1fr)] items-center gap-x-6 px-5';
 
 const ALL = 'ALL';
 
@@ -180,7 +180,7 @@ export function AvaliadosTab() {
           <div
             className={cn(
               PARTICIPANT_GRID,
-              'bg-brand-dark py-3 text-xs font-semibold uppercase tracking-wider text-white',
+              'bg-brand-dark py-4 text-[11px] font-semibold uppercase tracking-wider text-white',
             )}
           >
             <div>Colaborador</div>
@@ -199,6 +199,7 @@ export function AvaliadosTab() {
             <div
               key={p.userId}
               role="button"
+              data-no-press
               tabIndex={0}
               onClick={() => setOpenUserId(p.userId)}
               onKeyDown={(e) => {
@@ -209,7 +210,7 @@ export function AvaliadosTab() {
               }}
               className={cn(
                 PARTICIPANT_GRID,
-                'cursor-pointer border-b border-brand-line bg-surface py-3 font-body text-sm text-ink-muted last:border-0 hover:bg-surface-sunken',
+                'cursor-pointer border-b border-brand-line bg-surface py-4 font-body text-sm text-black last:border-0',
               )}
             >
               <div className="flex min-w-0 items-center gap-2.5">
@@ -219,29 +220,37 @@ export function AvaliadosTab() {
                   size="sm"
                 />
                 <div className="min-w-0">
-                  <div className="break-words font-semibold text-ink">
+                  <div className="break-words font-bold text-black">
                     {p.fullName}
                   </div>
-                  {p.employeeNumber && (
-                    <div className="text-xs text-ink-muted">
-                      Nº {p.employeeNumber}
-                    </div>
-                  )}
                 </div>
               </div>
               <div className="break-words">{p.position ?? '—'}</div>
               <div className="break-words">{p.department ?? '—'}</div>
               <div className="break-words">{p.managerName ?? '—'}</div>
-              <div className="text-right text-ink">{p.evaluatorsCount}</div>
-              <div className="text-right text-ink">{p.confirmedEvaluators}</div>
-              <div className="text-right text-ink">{p.responsesReceived}</div>
-              <div className="text-right text-ink">{p.progressPercent}%</div>
+              <div className="text-right font-semibold tabular-nums text-black">
+                {p.evaluatorsCount}
+              </div>
+              <div className="text-right font-semibold tabular-nums text-black">
+                {p.confirmedEvaluators}
+              </div>
+              <div className="text-right font-semibold tabular-nums text-black">
+                {p.responsesReceived}
+              </div>
+              <div className="text-right font-semibold tabular-nums text-black">
+                {p.progressPercent}%
+              </div>
               <div>
-                <span className="text-xs font-bold text-ink">
+                <span
+                  className={cn(
+                    'inline-block rounded-full px-3 py-1 text-xs font-bold text-white',
+                    participantStatusBadgeClass(p.status),
+                  )}
+                >
                   {participantStatusLabel[p.status] ?? p.status}
                 </span>
               </div>
-              <div className="text-right text-ink">
+              <div className="text-right font-semibold tabular-nums text-black">
                 {p.finalScore !== null ? p.finalScore.toFixed(1) : '—'}
               </div>
               <div className="break-words">
