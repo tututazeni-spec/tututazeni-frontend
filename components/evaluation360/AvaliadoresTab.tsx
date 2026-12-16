@@ -11,7 +11,12 @@
 import { FilterPanelCard } from './FilterPanelCard';
 import { useState } from 'react';
 import type { CycleEvaluatorRow } from './types';
-import { evaluatorAssignmentStatusLabel, evaluatorRoleLabel } from './colors';
+import {
+  evaluatorAssignmentStatusLabel,
+  evaluatorRoleLabel,
+  evaluatorStatusBadgeClass,
+} from './colors';
+import { cn } from '@/lib/cn';
 import { useCycleSelectorOptions } from './cycleData';
 import { useApiQuery } from '@/hooks/useApiQuery';
 import { queryKeys } from '@/lib/queryKeys';
@@ -131,54 +136,60 @@ export function AvaliadoresTab() {
       )}
 
       {rows.length > 0 && (
-        <div className="rounded-card border border-border bg-surface overflow-x-auto">
+        <div className="overflow-x-auto rounded-[24px] border border-brand-line bg-surface shadow-[0_8px_24px_rgba(21,47,89,0.10)]">
           <table className="w-full text-sm border-collapse min-w-[1100px]">
             <thead>
-              <tr className="border-b border-border bg-brand-dark text-left text-xs font-semibold uppercase tracking-wider text-white">
-                <th className="px-4 py-3">Avaliador</th>
-                <th className="px-4 py-3">Cargo</th>
-                <th className="px-4 py-3">Departamento</th>
-                <th className="px-4 py-3">Relação com o avaliado</th>
-                <th className="px-4 py-3">Tipo</th>
-                <th className="px-4 py-3">Avaliado</th>
-                <th className="px-4 py-3">Convite</th>
-                <th className="px-4 py-3">Resposta</th>
-                <th className="px-4 py-3">Estado</th>
-                <th className="px-4 py-3 text-right">Progresso</th>
+              <tr className="border-b border-border bg-brand-dark text-left text-[11px] font-semibold uppercase tracking-wider text-white">
+                <th className="px-5 py-4">Avaliador</th>
+                <th className="px-5 py-4">Cargo</th>
+                <th className="px-5 py-4">Departamento</th>
+                <th className="px-5 py-4">Relação com o avaliado</th>
+                <th className="px-5 py-4">Tipo</th>
+                <th className="px-5 py-4">Avaliado</th>
+                <th className="px-5 py-4">Convite</th>
+                <th className="px-5 py-4">Resposta</th>
+                <th className="px-5 py-4">Estado</th>
+                <th className="px-5 py-4 text-right">Progresso</th>
               </tr>
             </thead>
             <tbody>
               {rows.map((e) => (
-                <tr key={e.id} className="border-b border-border last:border-0">
-                  <td className="px-4 py-3 font-semibold text-ink">
+                <tr
+                  key={e.id}
+                  className="border-b border-brand-line font-body text-black last:border-0"
+                >
+                  <td className="px-5 py-4 font-bold text-black">
                     {e.evaluatorName}
                   </td>
-                  <td className="px-4 py-3 text-ink-muted">
-                    {e.position ?? '—'}
-                  </td>
-                  <td className="px-4 py-3 text-ink-muted">
+                  <td className="px-5 py-4 text-black">{e.position ?? '—'}</td>
+                  <td className="px-5 py-4 text-black">
                     {e.department ?? '—'}
                   </td>
-                  <td className="px-4 py-3 text-ink-muted">
+                  <td className="px-5 py-4 text-black">
                     {evaluatorRoleLabel[e.role] ?? e.role}
                   </td>
-                  <td className="px-4 py-3 text-ink-muted">
+                  <td className="px-5 py-4 text-black">
                     {ROLE_OPTIONS.find((r) => r.value === e.role)?.label ??
                       e.role}
                   </td>
-                  <td className="px-4 py-3 text-ink">{e.evaluateeName}</td>
-                  <td className="px-4 py-3 text-ink-muted whitespace-nowrap">
+                  <td className="px-5 py-4 text-black">{e.evaluateeName}</td>
+                  <td className="whitespace-nowrap px-5 py-4 text-black">
                     {e.invitedAt ? e.invitedAt.slice(0, 10) : 'Não enviado'}
                   </td>
-                  <td className="px-4 py-3 text-ink-muted whitespace-nowrap">
+                  <td className="whitespace-nowrap px-5 py-4 text-black">
                     {e.respondedAt ? e.respondedAt.slice(0, 10) : '—'}
                   </td>
-                  <td className="px-4 py-3">
-                    <span className="text-xs font-bold text-ink">
+                  <td className="px-5 py-4">
+                    <span
+                      className={cn(
+                        'inline-block rounded-full px-3 py-1 text-xs font-bold text-white',
+                        evaluatorStatusBadgeClass(e.status),
+                      )}
+                    >
                       {evaluatorAssignmentStatusLabel[e.status] ?? e.status}
                     </span>
                   </td>
-                  <td className="px-4 py-3 text-right text-ink">
+                  <td className="px-5 py-4 text-right font-semibold tabular-nums text-black">
                     {e.progressPercent}%
                   </td>
                 </tr>

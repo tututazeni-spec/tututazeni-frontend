@@ -36,7 +36,7 @@ import {
   Trash2,
   User,
 } from 'lucide-react';
-import { cycleStatusDisplay } from './colors';
+import { cycleStatusBadgeClass, cycleStatusDisplay } from './colors';
 import { CreateCycleModal } from './CreateCycleModal';
 import { CycleDetailModal } from './CycleDetailModal';
 import {
@@ -69,7 +69,7 @@ const ALL = 'ALL';
 
 // Mesma grelha no cabeçalho e nas linhas para as colunas alinharem.
 const CYCLE_GRID =
-  'grid grid-cols-[minmax(0,2fr)_minmax(0,1fr)_minmax(0,1.7fr)_minmax(0,0.8fr)_minmax(0,0.9fr)_minmax(0,1fr)_minmax(0,1fr)_minmax(0,1.4fr)_minmax(0,1fr)_28px] items-center gap-x-8 px-4';
+  'grid grid-cols-[minmax(0,2fr)_minmax(0,1fr)_minmax(0,1.7fr)_minmax(0,0.8fr)_minmax(0,0.9fr)_minmax(0,1fr)_minmax(0,1fr)_minmax(0,1.4fr)_minmax(0,1fr)_28px] items-center gap-x-6 px-5';
 
 const STATUS_OPTIONS: SelectItemOption[] = [
   { value: ALL, label: 'Todos os estados' },
@@ -356,7 +356,7 @@ export function EvaluationCyclesTab() {
               <div
                 className={cn(
                   CYCLE_GRID,
-                  'bg-brand-dark py-3 text-xs font-semibold uppercase tracking-wider text-white',
+                  'bg-brand-dark py-4 text-[11px] font-semibold uppercase tracking-wider text-white',
                 )}
               >
                 <div>Nome</div>
@@ -374,6 +374,7 @@ export function EvaluationCyclesTab() {
                 <div
                   key={c.id}
                   role="button"
+                  data-no-press
                   tabIndex={0}
                   onClick={() => setSelected({ cycle: c, index: idx })}
                   onKeyDown={(e) => {
@@ -384,10 +385,10 @@ export function EvaluationCyclesTab() {
                   }}
                   className={cn(
                     CYCLE_GRID,
-                    'cursor-pointer border-b border-brand-line bg-surface py-3 font-body text-sm text-ink-muted last:border-0 hover:bg-surface-sunken',
+                    'cursor-pointer border-b border-brand-line bg-surface py-4 font-body text-sm text-black last:border-0',
                   )}
                 >
-                  <div className="break-words font-semibold text-ink">
+                  <div className="break-words font-bold text-black">
                     {c.name}
                   </div>
                   <div className="break-words">
@@ -397,17 +398,33 @@ export function EvaluationCyclesTab() {
                   <div className="break-words">
                     {c.startDate.slice(0, 10)} → {c.endDate.slice(0, 10)}
                   </div>
-                  <div className="text-right text-ink">
+                  <div className="text-right font-semibold tabular-nums text-black">
                     {c._count.participants}
                   </div>
-                  <div className="text-right text-ink">{c.evaluatorsCount}</div>
-                  <div className="text-right text-ink">
+                  <div className="text-right font-semibold tabular-nums text-black">
+                    {c.evaluatorsCount}
+                  </div>
+                  <div className="text-right font-semibold tabular-nums text-black">
                     {c.participationRate}%
                   </div>
                   <div>
-                    <span className="text-xs font-bold text-ink">
-                      {cycleStatusDisplay(c.status, c.startDate, c.endDate)}
-                    </span>
+                    {(() => {
+                      const label = cycleStatusDisplay(
+                        c.status,
+                        c.startDate,
+                        c.endDate,
+                      );
+                      return (
+                        <span
+                          className={cn(
+                            'inline-block rounded-full px-3 py-1 text-xs font-bold text-white',
+                            cycleStatusBadgeClass(label),
+                          )}
+                        >
+                          {label}
+                        </span>
+                      );
+                    })()}
                   </div>
                   <div className="break-words">{c.createdByName}</div>
                   <div className="break-words">{c.createdAt.slice(0, 10)}</div>
