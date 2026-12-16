@@ -38,10 +38,10 @@ import { Button } from '@/components/ui/Button';
 import { Select, type SelectItemOption } from '@/components/ui/Select';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { daysAgo } from '@/lib/format';
+import { motion, useReducedMotion } from 'framer-motion';
 import {
   Filter,
   MessageCircle,
-  Star,
   ThumbsUp,
   TrendingUp,
   User,
@@ -87,6 +87,11 @@ const TYPE_CFG: Record<
 };
 
 function FeedbackBubble({ Icon }: { Icon: LucideIcon }) {
+  const reduceMotion = useReducedMotion();
+  // Só o polegar (Reconhecimento) ganha movimento: inclina-se para cima e
+  // volta, em pulsos com pausa entre eles.
+  const isThumb = Icon === ThumbsUp;
+  const iconClass = 'absolute left-[17px] top-[13px] fill-white text-white';
   return (
     <div className="relative h-[52px] w-[59px] shrink-0">
       <svg
@@ -111,11 +116,28 @@ function FeedbackBubble({ Icon }: { Icon: LucideIcon }) {
           <path d="M94 28l8 1" />
         </g>
       </svg>
-      <Icon
-        size={19}
-        strokeWidth={2.2}
-        className="absolute left-[17px] top-[13px] fill-white text-white"
-      />
+      {isThumb && !reduceMotion ? (
+        <motion.span
+          aria-hidden="true"
+          className="absolute left-[17px] top-[13px] block origin-bottom-left"
+          animate={{
+            rotate: [0, -18, 0, -18, 0],
+            y: [0, -3, 0, -3, 0],
+            scale: [1, 1.15, 1, 1.15, 1],
+          }}
+          transition={{
+            duration: 1.1,
+            times: [0, 0.25, 0.5, 0.75, 1],
+            ease: 'easeInOut',
+            repeat: Infinity,
+            repeatDelay: 1.6,
+          }}
+        >
+          <Icon size={19} strokeWidth={2.2} className="fill-white text-white" />
+        </motion.span>
+      ) : (
+        <Icon size={19} strokeWidth={2.2} className={iconClass} />
+      )}
     </div>
   );
 }
@@ -138,32 +160,9 @@ export function FeedbackTab({ feedbacks }: FeedbackTabProps) {
         </div>
         <div className="overflow-hidden rounded-[24px] border border-brand-line bg-surface shadow-[0_8px_24px_rgba(21,47,89,0.10)]">
           <div className="relative flex items-center gap-4 overflow-hidden bg-brand-dark px-6 py-2.5">
-            <Star
-              size={20}
-              strokeWidth={1.75}
-              className="relative z-10 shrink-0 text-white"
-            />
-            <span className="relative z-10 h-5 w-px bg-white/30" />
             <h2 className="relative z-10 m-0 font-display text-lg font-extrabold text-white">
               Feedback Contínuo
             </h2>
-            <svg
-              aria-hidden="true"
-              viewBox="0 0 200 80"
-              preserveAspectRatio="none"
-              className="pointer-events-none absolute right-0 top-0 h-full w-[22%]"
-            >
-              <defs>
-                <linearGradient id="fb-swoosh" x1="0" y1="1" x2="1" y2="0">
-                  <stop offset="0%" stopColor="#16a34a" />
-                  <stop offset="100%" stopColor="#4ade80" />
-                </linearGradient>
-              </defs>
-              <path
-                d="M200 0v52C170 66 120 72 70 76 130 56 150 24 160 0z"
-                fill="url(#fb-swoosh)"
-              />
-            </svg>
           </div>
 
           {feedbacks.length === 0 && (
