@@ -20,6 +20,7 @@
 
 'use client';
 
+import { useState } from 'react';
 import { useFormState } from '@/hooks/useFormState';
 import { AlertCircle } from 'lucide-react';
 import { useApiMutation, useApiQuery } from '@/hooks/useApiQuery';
@@ -176,6 +177,14 @@ function CompetencyForm({
         : null,
       submitError: '',
     });
+  // Objetivo: lista de sugestões ou texto livre (alternável).
+  const [manualObjective, setManualObjective] = useState(
+    () =>
+      !!initial?.objective &&
+      !(
+        OBJECTIVES_BY_CATEGORY[initial.category as CompetencyCategory] ?? []
+      ).includes(initial.objective),
+  );
   const {
     name,
     category,
@@ -328,18 +337,36 @@ function CompetencyForm({
           htmlFor="cf-objective"
           hint="Escolha uma sugestão da categoria ou escreva o seu."
         >
-          <Combobox
-            items={objectiveItems}
-            value={objective || undefined}
-            onValueChange={(v) => setField('objective', v)}
-            placeholder={
-              category
-                ? 'Selecionar ou escrever o objetivo'
-                : 'Escolha primeiro a categoria ou escreva o objetivo'
-            }
-            searchPlaceholder="Escreva para filtrar ou indicar outro…"
-            allowCustom
-          />
+          {manualObjective ? (
+            <Textarea
+              id="cf-objective"
+              value={objective}
+              onChange={(e) => setField('objective', e.target.value)}
+              placeholder="Escreva o objetivo da competência"
+              rows={2}
+              className="w-full"
+            />
+          ) : (
+            <Combobox
+              items={objectiveItems}
+              value={objective || undefined}
+              onValueChange={(v) => setField('objective', v)}
+              placeholder={
+                category
+                  ? 'Selecionar ou escrever o objetivo'
+                  : 'Escolha primeiro a categoria ou escreva o objetivo'
+              }
+              searchPlaceholder="Escreva para filtrar ou indicar outro…"
+              allowCustom
+            />
+          )}
+          <button
+            type="button"
+            onClick={() => setManualObjective((m) => !m)}
+            className="mt-1 text-xs font-medium text-[#0F1F3D] underline underline-offset-2"
+          >
+            {manualObjective ? 'Escolher da lista' : 'Escrever manualmente'}
+          </button>
         </FormField>
 
         <DepartmentUserPicker

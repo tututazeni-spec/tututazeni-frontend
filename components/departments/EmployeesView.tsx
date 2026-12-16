@@ -138,12 +138,24 @@ export function EmployeesView() {
                 ...b,
                 label: genderLabel(b.label) ?? b.label,
               }))}
+              tintRows
+              barColor={(label) =>
+                label === 'Masculino'
+                  ? '#3B82F6'
+                  : label === 'Feminino'
+                    ? '#EC4899'
+                    : undefined
+              }
             />
             <BreakdownCard
               title="Por faixa etária"
               buckets={indicators.byAgeBracket}
             />
-            <BreakdownCard title="Por cargo" buckets={indicators.byPosition} />
+            <BreakdownCard
+              title="Por cargo"
+              buckets={indicators.byPosition}
+              showAll
+            />
             <BreakdownCard
               title="Por localização"
               buckets={indicators.byLocation}

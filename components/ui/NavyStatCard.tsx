@@ -57,9 +57,12 @@ export interface NavyStatCardProps {
   onClick?: () => void;
   /** `false` desliga o arrastar do cartão (omisso: arrasta). */
   draggable?: boolean;
+  /** `false` remove o efeito hover (elevação e sombra); omisso: com efeito. */
+  hover?: boolean;
 }
 
 export function NavyStatCard(props: NavyStatCardProps) {
+  if (props.hover === false) return <NavyStatCardBody {...props} />;
   return (
     <Lift draggable={props.draggable}>
       <NavyStatCardBody {...props} />
@@ -79,6 +82,7 @@ function NavyStatCardBody({
   href,
   tab,
   onClick,
+  hover = true,
 }: NavyStatCardProps) {
   const t = NAVY_TONES[tone];
   // Palavra única longa (ex.: "Colaboradores") não deve partir a meio
@@ -88,7 +92,9 @@ function NavyStatCardBody({
   const hasLongWord = label.split(/\s+/).some((w) => w.length > 10);
   const interactive = !!(href || tab || onClick);
   const rootClass = cn(
-    'relative flex min-h-[155px] flex-col overflow-hidden rounded-panel border border-brand-line bg-surface shadow-[0_4px_14px_rgba(21,47,89,0.08)] transition-all duration-200 ease-out hover:shadow-[0_10px_24px_rgba(21,47,89,0.16)]',
+    'relative flex min-h-[155px] flex-col overflow-hidden rounded-panel border border-brand-line bg-surface shadow-[0_4px_14px_rgba(21,47,89,0.08)]',
+    hover &&
+      'transition-all duration-200 ease-out hover:shadow-[0_10px_24px_rgba(21,47,89,0.16)]',
     interactive &&
       'group w-full cursor-pointer text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1877F2] focus-visible:ring-offset-2',
     className,

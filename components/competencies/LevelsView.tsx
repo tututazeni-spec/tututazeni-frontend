@@ -27,6 +27,19 @@ import { LevelFormModal } from './LevelFormModal';
 import { useCompetencyOptions } from './modelFormData';
 import type { ProficiencyLevelWithCompetency } from './types';
 
+// Estados com cor própria sólida e letra branca, para ler sobre o cartão azul.
+const STATUS_SOLID_CFG: typeof STATUS_CFG = {
+  ACTIVE: { label: STATUS_CFG.ACTIVE.label, cls: 'bg-success text-white' },
+  IN_REVIEW: {
+    label: STATUS_CFG.IN_REVIEW.label,
+    cls: 'bg-warning text-white',
+  },
+  INACTIVE: {
+    label: STATUS_CFG.INACTIVE.label,
+    cls: 'bg-ink-muted text-white',
+  },
+};
+
 interface LevelsViewProps {
   canManage: boolean;
 }
@@ -161,21 +174,21 @@ export function LevelsView({ canManage }: LevelsViewProps) {
                         setDetail(lvl);
                       }
                     }}
-                    className="relative flex cursor-pointer flex-wrap items-center gap-x-4 gap-y-1 overflow-hidden rounded-[18px] border border-brand-line bg-surface px-4 py-[11px] shadow-[0_4px_12px_rgba(21,47,89,0.10)] transition hover:border-brand"
+                    className="relative flex cursor-pointer flex-wrap items-center gap-x-4 gap-y-1 overflow-hidden rounded-[18px] border border-brand-dark bg-brand-dark px-4 py-[11px] text-white shadow-[0_4px_12px_rgba(21,47,89,0.10)] transition hover:opacity-90"
                   >
-                    <span className="w-6 text-center font-data text-sm font-bold text-brand-muted">
+                    <span className="w-6 text-center font-data text-sm font-bold text-white">
                       {lvl.value}
                     </span>
-                    <div className="min-w-0 flex-1 truncate font-body text-sm text-brand">
+                    <div className="min-w-0 flex-1 truncate font-body text-sm text-white">
                       <span className="font-semibold">{lvl.name}</span>
                       {lvl.code && (
-                        <span className="ml-1.5 text-xs text-brand-muted">
+                        <span className="ml-1.5 text-xs text-white">
                           {lvl.code}
                         </span>
                       )}
                       {lvl.description && (
                         <span
-                          className="ml-2 text-xs text-brand-muted"
+                          className="ml-2 text-xs text-white"
                           title={lvl.description}
                         >
                           {lvl.description}
@@ -183,11 +196,11 @@ export function LevelsView({ canManage }: LevelsViewProps) {
                       )}
                     </div>
                     {(lvl.minScore != null || lvl.maxScore != null) && (
-                      <span className="font-body text-xs font-semibold text-brand">
+                      <span className="font-body text-xs font-semibold text-white">
                         {lvl.minScore ?? '—'}–{lvl.maxScore ?? '—'} pts
                       </span>
                     )}
-                    <StatusBadge value={lvl.status} map={STATUS_CFG} />
+                    <StatusBadge value={lvl.status} map={STATUS_SOLID_CFG} />
                     {canManage && (
                       <div
                         className="flex gap-1"
@@ -197,6 +210,7 @@ export function LevelsView({ canManage }: LevelsViewProps) {
                           icon={Pencil}
                           label="Editar nível"
                           intent="ghost"
+                          className="text-white hover:text-white"
                           size="xs"
                           type="button"
                           onClick={() => setForm({ mode: 'edit', level: lvl })}

@@ -340,7 +340,7 @@ export function ReportsView() {
               draggable={false}
               tab="historico"
               icon={LogOut}
-              tone={data.exits.total > 0 ? 'red' : 'blue'}
+              tone="red"
               label="Saídas no período"
               value={data.exits.total}
             />
@@ -367,6 +367,7 @@ export function ReportsView() {
                 label: d.name,
                 count: d.actual,
               }))}
+              multiColor
             />
             <BarList
               title="Número de colaboradores por unidade"
@@ -374,6 +375,7 @@ export function ReportsView() {
                 label: u.name,
                 count: u.actual,
               }))}
+              multiColor
             />
             <BarList
               title="Cargos ocupados vs. vagas"

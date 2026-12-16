@@ -46,18 +46,18 @@ export const LEVEL_LABELS = [
 export const CATEGORY_CFG: StatusBadgeMap<CompetencyCategory> = {
   HARD_SKILL: {
     label: 'Competências Técnicas',
-    cls: 'bg-info-subtle text-info-ink',
+    cls: 'bg-transparent text-info-ink',
   },
   SOFT_SKILL: {
     label: 'Competências Comportamentais',
-    cls: 'bg-primary-subtle text-primary',
+    cls: 'bg-transparent text-primary',
   },
-  LANGUAGE: { label: 'Idioma', cls: 'bg-success-subtle text-success-ink' },
-  TOOL: { label: 'Ferramenta', cls: 'bg-warning-subtle text-warning-ink' },
-  LEADERSHIP: { label: 'Liderança', cls: 'bg-primary-subtle text-primary' },
+  LANGUAGE: { label: 'Idioma', cls: 'bg-transparent text-success-ink' },
+  TOOL: { label: 'Ferramenta', cls: 'bg-transparent text-warning-ink' },
+  LEADERSHIP: { label: 'Liderança', cls: 'bg-transparent text-primary' },
   FUNCTIONAL: {
     label: 'Competências Funcionais',
-    cls: 'bg-danger-subtle text-danger-ink',
+    cls: 'bg-transparent text-danger-ink',
   },
 };
 

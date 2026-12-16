@@ -21,44 +21,27 @@
 'use client';
 
 import type { CSSProperties } from 'react';
-import {
-  AlertCircle,
-  FileText,
-  Hash,
-  Layers,
-  Tag,
-  Target,
-  UserCog,
-} from 'lucide-react';
+import { AlertCircle, MoreHorizontal, ArrowRight } from 'lucide-react';
 import { useApiMutation, useApiQuery } from '@/hooks/useApiQuery';
 import { apiClient } from '@/lib/apiClient';
 import { queryKeys } from '@/lib/queryKeys';
 import { STALE_TIME } from '@/lib/queryClient';
 import { useConfirm } from '@/providers/ConfirmProvider';
 import { useToast } from '@/providers/ToastProvider';
-import { Button } from '@/components/ui/Button';
+import { Avatar } from '@/components/ui/Avatar';
 import {
-  DetailDivider,
-  DetailHeader,
-  DetailInfoRow,
-  DetailSectionRow,
-  detailTint,
-} from '@/components/ui/DetailCardParts';
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from '@/components/ui/DropdownMenu';
 import { Modal, ModalContent } from '@/components/ui/Modal';
 import { Skeleton } from '@/components/ui/Skeleton';
-import { StatusBadge } from '@/components/ui/StatusBadge';
 import { cardSolidColor } from './cardColors';
-import { competencyIcon } from './CatalogView';
+import { FichaAzulArt } from './FichaAzulArt';
+import { featuredKeyForName, featuredVisual } from './FeaturedCompetencyCard';
 import { CATEGORY_CFG } from './constants';
 import type { CompetencyDetail } from './types';
-
-// Botões do card: letra branca, sem efeito ao passar o cursor.
-const NAVY_BTN =
-  'border border-[#0F1F3D] bg-[#0F1F3D] text-white hover:bg-[#0F1F3D] hover:text-white';
-const RED_BTN =
-  'border border-[#DC2626] bg-[#DC2626] text-white hover:bg-[#DC2626] hover:text-white disabled:opacity-100';
-const BLACK_BTN =
-  'border border-black bg-black text-white hover:bg-black hover:text-white';
 
 export interface CompetencyDetailModalProps {
   competencyId: number;
@@ -149,6 +132,8 @@ export function CompetencyDetailModal({
     if (ok) remove.mutate(undefined);
   }
 
+  const featured = data ? featuredKeyForName(data.name) : undefined;
+  const visual = featuredVisual(featured ?? 'adaptability');
   const archived = data?.status === 'INACTIVE';
   const usersAttached = (data?._count.userCompetencies ?? 0) > 0;
 
@@ -158,11 +143,12 @@ export function CompetencyDetailModal({
         title={data?.name ?? 'Competência'}
         hideHeading
         navyClose
-        className="max-w-4xl max-h-[90vh] overflow-y-auto"
+        className="max-w-4xl max-h-[90vh] overflow-y-auto p-0 [&>button[aria-label=Fechar]]:z-20 [&>button[aria-label=Fechar]]:rounded-full [&>button[aria-label=Fechar]]:bg-[#0F1F3D] [&>button[aria-label=Fechar]]:p-1.5 [&>button[aria-label=Fechar]]:shadow-md"
         // As peças de DetailCardParts pintam o azul marinho com esta variável:
         // aqui passa a ser a cor do cartão da competência no catálogo.
         style={
           {
+            background: visual.t.background,
             '--detail-label': '#0F1F3D',
             '--color-brand-ink': cardSolidColor(competencyId),
             '--color-brand': cardSolidColor(competencyId),
@@ -182,121 +168,155 @@ export function CompetencyDetailModal({
           </div>
         ) : (
           <>
-            <DetailHeader name={data.name} icon={competencyIcon(data)}>
-              <StatusBadge value={data.category} map={CATEGORY_CFG} />
-            </DetailHeader>
-
-            <div className="mt-6 grid gap-6 md:grid-cols-[1fr_auto_1fr]">
-              <div className="space-y-4">
-                <DetailInfoRow icon={Hash} label="Código">
-                  {data.code || '—'}
-                </DetailInfoRow>
-                <DetailInfoRow icon={Layers} label="Família">
-                  {data.family || '—'}
-                </DetailInfoRow>
-                <DetailInfoRow
-                  icon={UserCog}
-                  label="Responsável pela competência"
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <button
+                  type="button"
+                  aria-label="Mais ações"
+                  className="absolute right-[3.25rem] top-4 z-20 rounded-full bg-[#0F1F3D] p-1.5 text-white shadow-md hover:bg-[#1A3F8F] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
                 >
-                  {data.owner?.fullName ?? '—'}
-                </DetailInfoRow>
-              </div>
-
-              <DetailDivider />
-
-              <div className="space-y-4">
-                <DetailSectionRow icon={FileText} label="Descrição">
-                  <span className="whitespace-pre-wrap">
-                    {data.description || '—'}
-                  </span>
-                </DetailSectionRow>
-                <DetailSectionRow icon={Target} label="Objetivo">
-                  <span className="whitespace-pre-wrap">
-                    {data.objective || '—'}
-                  </span>
-                </DetailSectionRow>
-                <DetailSectionRow icon={Tag} label="Tags">
-                  {data.tags.length === 0 ? (
-                    '—'
-                  ) : (
-                    <div className="flex flex-wrap gap-1.5">
-                      {data.tags.map((t) => (
-                        <span
-                          key={t}
-                          className="rounded-full px-3 py-0.5 text-xs text-ink"
-                          style={{ backgroundColor: detailTint(8) }}
-                        >
-                          {t}
-                        </span>
-                      ))}
-                    </div>
-                  )}
-                </DetailSectionRow>
-              </div>
-            </div>
-
-            <div className="mt-6 flex flex-wrap items-start justify-between gap-3 border-t border-border pt-4">
-              <div>
-                {canManage && canDelete && (
-                  <>
-                    <Button
-                      intent="secondary"
-                      className={RED_BTN}
-                      onClick={onDelete}
-                      loading={remove.isPending}
-                      disabled={busy || usersAttached}
+                  <MoreHorizontal size={18} strokeWidth={1.75} />
+                </button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end">
+                <DropdownMenuItem onSelect={onClose}>Fechar</DropdownMenuItem>
+                {canManage && (
+                  <DropdownMenuItem disabled={busy} onSelect={onEdit}>
+                    Editar
+                  </DropdownMenuItem>
+                )}
+                {canManage &&
+                  (archived ? (
+                    <DropdownMenuItem
+                      disabled={busy}
+                      onSelect={() => reactivate.mutate(undefined)}
                     >
-                      Apagar
-                    </Button>
+                      Reactivar
+                    </DropdownMenuItem>
+                  ) : (
+                    <DropdownMenuItem disabled={busy} onSelect={onArchive}>
+                      Arquivar
+                    </DropdownMenuItem>
+                  ))}
+                {canManage && canDelete && (
+                  <DropdownMenuItem
+                    disabled={busy || usersAttached}
+                    onSelect={onDelete}
+                    className="text-danger"
+                  >
+                    Apagar
                     {usersAttached && (
-                      <p className="mt-1.5 max-w-[16rem] font-body text-xs text-ink-faint">
+                      <span className="mt-0.5 block text-xs text-ink-faint">
                         Tem {data._count.userCompetencies} utilizadores
                         associados — arquive em vez de eliminar.
-                      </p>
+                      </span>
                     )}
-                  </>
+                  </DropdownMenuItem>
                 )}
-              </div>
-              <div className="flex gap-3">
-                <Button
-                  intent="secondary"
-                  className={NAVY_BTN}
-                  onClick={onClose}
+              </DropdownMenuContent>
+            </DropdownMenu>
+
+            <div className="relative grid md:grid-cols-[210px_1fr]">
+              {/* Barra lateral: Código / Família / Responsável */}
+              <aside className="space-y-3 px-5 pb-2 pt-14 md:py-10 md:pr-3">
+                <div
+                  className="rounded-2xl px-4 py-3 text-white shadow-[0_6px_16px_rgba(15,42,92,0.28)]"
+                  style={{ background: visual.t.arrowBg }}
                 >
-                  Fechar
-                </Button>
-                {canManage && (
-                  <>
-                    <Button
-                      className={NAVY_BTN}
-                      onClick={onEdit}
-                      disabled={busy}
-                    >
-                      Editar
-                    </Button>
-                    {archived ? (
-                      <Button
-                        intent="secondary"
-                        className={NAVY_BTN}
-                        onClick={() => reactivate.mutate(undefined)}
-                        loading={reactivate.isPending}
-                        disabled={busy}
-                      >
-                        Reactivar
-                      </Button>
-                    ) : (
-                      <Button
-                        intent="secondary"
-                        className={BLACK_BTN}
-                        onClick={onArchive}
-                        loading={archive.isPending}
-                        disabled={busy}
-                      >
-                        Arquivar
-                      </Button>
+                  <div className="font-body text-[11px] font-semibold uppercase tracking-wide text-white/75">
+                    Código
+                  </div>
+                  <div className="mt-1 break-words font-body text-sm font-semibold text-white">
+                    {data.code || '—'}
+                  </div>
+                </div>
+                <div className="px-4 py-2">
+                  <div className="font-body text-[11px] font-semibold uppercase tracking-wide text-[#0F1F3D]/60">
+                    Família
+                  </div>
+                  <div className="mt-1 break-words font-body text-sm font-semibold text-[#0F1F3D]">
+                    {data.family || '—'}
+                  </div>
+                </div>
+                <div className="px-4 py-2">
+                  <div className="font-body text-[11px] font-semibold uppercase leading-tight tracking-wide text-[#0F1F3D]/60">
+                    Responsável pela competência
+                  </div>
+                  <div className="mt-2 flex items-center gap-2.5">
+                    {data.owner && (
+                      <Avatar
+                        name={data.owner.fullName}
+                        url={data.owner.avatarUrl ?? undefined}
+                        size="lg"
+                      />
                     )}
-                  </>
-                )}
+                    <span className="min-w-0 break-words font-body text-sm font-semibold text-[#0F1F3D]">
+                      {data.owner?.fullName ?? '—'}
+                    </span>
+                  </div>
+                </div>
+              </aside>
+
+              {/* Painel principal */}
+              <div className="relative flex min-w-0 flex-col px-5 pb-6 md:px-8 md:pt-10">
+                {featured && <FichaAzulArt visual={visual} />}
+
+                <div className="relative z-10 md:max-w-[55%]">
+                  <h2 className="break-words font-display text-[28px] font-extrabold leading-tight text-[#0F1F3D] md:text-[34px]">
+                    {data.name}
+                  </h2>
+                  {visual.t.description && featured && (
+                    <p className="mt-3 font-body text-[15px] leading-snug text-[#1F2937]">
+                      {visual.t.description}
+                    </p>
+                  )}
+                  <div className="mt-3 flex flex-wrap items-center gap-1.5">
+                    <span className="rounded-full bg-[#1558B5] px-3 py-0.5 font-body text-xs font-medium text-white">
+                      {CATEGORY_CFG[data.category]?.label ?? data.category}
+                    </span>
+                    {data.tags.map((t) => (
+                      <span
+                        key={t}
+                        className="rounded-full bg-[#1558B5] px-3 py-0.5 font-body text-xs font-medium text-white"
+                      >
+                        {t}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+
+                <div className="relative z-10 mt-6 grid gap-5 border-t border-[#0F1F3D]/10 pt-5 md:mt-[72px] md:grid-cols-3 md:gap-0">
+                  <div className="md:pr-4">
+                    <div>
+                      <div className="font-body text-[11px] font-semibold uppercase tracking-wide text-[#0F1F3D]/60">
+                        Cursos
+                      </div>
+                      <div className="mt-1 font-body text-2xl font-bold leading-none text-[#0F1F3D]">
+                        {data.courses.length}
+                      </div>
+                    </div>
+                  </div>
+                  <div className="md:border-l md:border-[#0F1F3D]/10 md:px-4">
+                    <div className="min-w-0">
+                      <div className="font-body text-[11px] font-semibold uppercase tracking-wide text-[#0F1F3D]/60">
+                        Objetivo
+                      </div>
+                      <div className="mt-1 whitespace-pre-wrap break-words font-body text-sm text-[#374151]">
+                        {data.objective || '—'}
+                      </div>
+                    </div>
+                  </div>
+                  <div className="md:border-l md:border-[#0F1F3D]/10 md:pl-4">
+                    <div className="min-w-0">
+                      <div className="font-body text-[11px] font-semibold uppercase tracking-wide text-[#0F1F3D]/60">
+                        Descrição
+                      </div>
+                      <div className="mt-1 whitespace-pre-wrap break-words font-body text-sm text-[#374151]">
+                        {data.description || '—'}
+                      </div>
+                    </div>
+                  </div>
+                </div>
               </div>
             </div>
           </>

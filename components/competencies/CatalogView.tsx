@@ -36,6 +36,10 @@ import { Input } from '@/components/ui/Input';
 import { Select } from '@/components/ui/Select';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { CATEGORY_CFG } from './constants';
+import {
+  FeaturedCompetencyCard,
+  featuredKeyForName,
+} from './FeaturedCompetencyCard';
 import { iconForCompetencyName } from './competencyIcons';
 import type { Competency, CompetencyCategory } from './types';
 
@@ -193,6 +197,18 @@ export function CatalogView({ onSelect, canManage = false }: CatalogViewProps) {
       ) : (
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {data?.data.map((comp) => {
+            const featured = featuredKeyForName(comp.name);
+            if (featured) {
+              return (
+                <FeaturedCompetencyCard
+                  key={comp.id}
+                  comp={comp}
+                  featured={featured}
+                  canManage={canManage}
+                  onSelect={onSelect}
+                />
+              );
+            }
             const Icon = competencyIcon(comp);
             return (
               <div
