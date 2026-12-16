@@ -50,6 +50,8 @@ import {
 } from 'lucide-react';
 import { Select, type SelectItemOption } from '@/components/ui/Select';
 import { Skeleton } from '@/components/ui/Skeleton';
+import { cn } from '@/lib/cn';
+import { pillClass } from '@/components/ui/Pills';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { CompetencyExportMenu } from '@/components/competencies/CompetencyExportMenu';
 import type { TableExportInput } from '@/lib/tableExport';
@@ -569,15 +571,11 @@ export function RelatoriosTab() {
           </div>
 
           {/* Avaliadores pendentes */}
-          <div className="rounded-card border border-border bg-surface overflow-hidden">
-            <div className="px-5 py-4 border-b border-border flex items-center justify-between">
-              <div className="text-xs font-bold text-ink-muted uppercase tracking-wider">
-                Avaliadores pendentes
-              </div>
-              <span className="text-sm font-bold text-ink">
-                {data.pendingEvaluators.count}
-              </span>
-            </div>
+          <div className="overflow-hidden rounded-[24px] border border-brand-line bg-surface shadow-[0_8px_24px_rgba(21,47,89,0.10)]">
+            <h3 className="m-0 flex items-center justify-between bg-brand-dark px-5 py-3 font-body text-xs font-semibold uppercase tracking-wider text-white">
+              Avaliadores pendentes
+              <span>{data.pendingEvaluators.count}</span>
+            </h3>
             {data.pendingEvaluators.list.length === 0 ? (
               <EmptyState variant="inline" title="Sem avaliadores pendentes" />
             ) : (
@@ -673,11 +671,13 @@ function CycleEvolutionSection({
             key={c.id}
             type="button"
             onClick={() => toggle(c.id)}
-            className={`text-xs font-semibold px-3 py-1.5 rounded-full border transition-colors ${
+            aria-pressed={selected.includes(c.id)}
+            className={cn(
+              pillClass(selected.includes(c.id)),
               selected.includes(c.id)
-                ? 'border-primary bg-primary-subtle text-primary'
-                : 'border-border bg-surface text-ink-muted hover:text-ink'
-            }`}
+                ? 'hover:border-brand hover:bg-surface hover:text-brand'
+                : 'hover:border-brand hover:bg-brand hover:text-white',
+            )}
           >
             {c.name}
           </button>
