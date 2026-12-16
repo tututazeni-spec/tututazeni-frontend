@@ -76,48 +76,6 @@ interface Detail {
   questions: QuestionnaireQuestionItem[];
 }
 
-// Ilustração do cabeçalho: cinco silhuetas de equipa com a figura central em
-// destaque e uma estrela por cima (desenho de public/images/questionario.jpeg).
-function LeadershipIllustration() {
-  return (
-    <svg
-      aria-hidden="true"
-      viewBox="0 0 260 130"
-      className="pointer-events-none absolute bottom-0 right-0 h-[88%] w-auto"
-      preserveAspectRatio="xMaxYMax meet"
-    >
-      <defs>
-        <radialGradient id="qd-glow" cx="50%" cy="45%" r="55%">
-          <stop offset="0%" stopColor="#ffffff" stopOpacity="0.85" />
-          <stop offset="100%" stopColor="#ffffff" stopOpacity="0" />
-        </radialGradient>
-      </defs>
-      <circle cx="140" cy="60" r="70" fill="url(#qd-glow)" />
-      <g fill="#2c63b0" opacity="0.75">
-        <circle cx="40" cy="62" r="13" />
-        <path d="M14 130c0-24 12-38 26-38s26 14 26 38z" />
-        <circle cx="228" cy="62" r="13" />
-        <path d="M202 130c0-24 12-38 26-38s26 14 26 38z" />
-      </g>
-      <g fill="#1b4a96" opacity="0.9">
-        <circle cx="86" cy="50" r="15" />
-        <path d="M56 130c0-28 14-44 30-44s30 16 30 44z" />
-        <circle cx="190" cy="50" r="15" />
-        <path d="M160 130c0-28 14-44 30-44s30 16 30 44z" />
-      </g>
-      <g fill="#0f2a5c">
-        <circle cx="138" cy="38" r="18" />
-        <path d="M98 130c0-34 18-54 40-54s40 20 40 54z" />
-      </g>
-      <path d="M138 78l-5 8 5 30 5-30z" fill="#1f5fb8" />
-      <path
-        d="M138 4l5.4 11 12.1 1.8-8.8 8.5 2.1 12-10.8-5.7-10.8 5.7 2.1-12-8.8-8.5 12.1-1.8z"
-        fill="#f5b82e"
-      />
-    </svg>
-  );
-}
-
 function InfoRow({
   icon: Icon,
   children,
@@ -257,7 +215,34 @@ export function QuestionnaireDetailModal({
           <h2 className="relative z-10 m-0 max-w-[55%] font-display text-[28px] font-extrabold leading-tight text-white">
             {data?.name ?? 'Questionário'}
           </h2>
-          <LeadershipIllustration />
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src={encodeURI('/images/avaliação 360.jpg')}
+            alt=""
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-y-0 right-0 h-full w-[45%] object-cover"
+            style={{ clipPath: 'url(#qd-s-clip)' }}
+          />
+          {/* Linha em S que separa o azul da imagem */}
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 1 1"
+            preserveAspectRatio="none"
+            className="pointer-events-none absolute inset-y-0 right-0 z-10 h-full w-[45%]"
+          >
+            <path
+              d="M0.15 0 C0.55 0.25 -0.25 0.75 0.15 1"
+              fill="none"
+              stroke="#ffffff"
+              strokeWidth="3"
+              vectorEffect="non-scaling-stroke"
+            />
+          </svg>
+          <svg width="0" height="0" className="absolute" aria-hidden="true">
+            <clipPath id="qd-s-clip" clipPathUnits="objectBoundingBox">
+              <path d="M0.15 0 C0.55 0.25 -0.25 0.75 0.15 1 L1 1 L1 0 Z" />
+            </clipPath>
+          </svg>
         </div>
 
         <div className="px-7 pb-7 pt-5">
