@@ -42,6 +42,8 @@ import {
   MessageSquareHeart,
   LifeBuoy,
   UserSearch,
+  CalendarClock,
+  Scale,
 } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useMobileNavStore } from '@/lib/mobileNav';
@@ -85,6 +87,14 @@ const NAV: Array<{ label: string; items: NavItem[] }> = [
         roles: ['ADMIN', 'RH', 'GESTOR', 'LIDER'],
       },
       { href: '/leave', icon: Calendar, label: 'Férias e Licenças' },
+      {
+        // Módulo "Presenças e Horários" (Time & Attendance — docs/assiduidade-horarios.md).
+        // Sem `roles`: a aba inicial (Registo de ponto) é de todos os perfis; as restantes
+        // abas filtram-se dentro da própria página (app/(platform)/attendance/page.tsx).
+        href: '/attendance',
+        icon: CalendarClock,
+        label: 'Presenças e Horários',
+      },
       {
         href: '/departments',
         icon: Building2,
@@ -188,6 +198,14 @@ const NAV: Array<{ label: string; items: NavItem[] }> = [
         roles: ADMIN_ROLES,
       },
       { href: '/history', icon: Clock, label: 'Histórico' },
+      // Todos os perfis: os colaboradores usam «O meu espaço» (políticas, consentimentos,
+      // reportar); a página esconde as abas de gestão a quem não as pode usar
+      // (components/compliance/constants.ts).
+      {
+        href: '/compliance',
+        icon: Scale,
+        label: 'Conformidade e Governação',
+      },
       // DIRECTOR entra só para o separador "Apagados" (restaurar ciclos 360º
       // que eliminou) — a página filtra os restantes separadores por papel,
       // ver components/audit/constants.ts NAV[].roles.

@@ -1486,6 +1486,13 @@ export const queryKeys = {
       [...queryKeys.certificates.all, 'history', params] as const,
   },
 
+  // Módulo 17 — Conformidade, Auditoria e Governação. `area` = submódulo (obligations, policies…).
+  compliance: {
+    all: ['compliance'] as const,
+    area: (area: string, params?: unknown) =>
+      [...queryKeys.compliance.all, area, params ?? null] as const,
+  },
+
   recruitment: {
     all: ['recruitment'] as const,
     requisitions: (params: Record<string, unknown>) =>
