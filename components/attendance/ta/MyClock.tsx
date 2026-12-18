@@ -5,7 +5,7 @@
 
 'use client';
 
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   CloudOff,
   LogIn,
@@ -43,6 +43,14 @@ import {
   timeOf,
   todayYmd,
 } from './format';
+import {
+  flushQueue,
+  nextTypesAfterQueue,
+  readQueue,
+  stateAfterQueue,
+  writeQueue,
+  type QueuedPunch,
+} from './offlineQueue';
 import type {
   ClockState,
   ClockStateResponse,
@@ -52,35 +60,7 @@ import type {
   TimeEntry,
 } from './types';
 
-interface PunchBody {
-  type?: EntryType;
-  source: 'WEB' | 'MOBILE';
-  note?: string;
-  latitude?: number;
-  longitude?: number;
-  consentGeo?: boolean;
-  occurredAt?: string;
-  offline?: boolean;
-}
-
-const QUEUE_KEY = 'innova-ta-offline-punches';
-
-function readQueue(): PunchBody[] {
-  try {
-    const raw = window.localStorage.getItem(QUEUE_KEY);
-    return raw ? (JSON.parse(raw) as PunchBody[]) : [];
-  } catch {
-    return [];
-  }
-}
-
-function writeQueue(q: PunchBody[]): void {
-  try {
-    window.localStorage.setItem(QUEUE_KEY, JSON.stringify(q));
-  } catch {
-    /* sem armazenamento disponível: a marcação offline perde-se, o utilizador é avisado antes */
-  }
-}
+type PunchBody = QueuedPunch;
 
 const STATE_LABEL: Record<
   ClockState,
@@ -120,33 +100,45 @@ export function MyClock() {
   const now = useNow();
   const [note, setNote] = useState('');
   const [consent, setConsent] = useState(false);
-  const [queued, setQueued] = useState(0);
+  const [queue, setQueue] = useState<QueuedPunch[]>([]);
+  const queued = queue.length;
   const [showCorrection, setShowCorrection] = useState(false);
+  // O arranque e o evento «online» podem disparar quase em simultâneo: sem este trinco a mesma
+  // marcação seguia duas vezes (a segunda dava 409 de duplicado).
+  const flushing = useRef(false);
 
   const flush = useCallback(async () => {
+    if (flushing.current) return;
     const q = readQueue();
     if (q.length === 0 || !navigator.onLine) return;
-    const remaining: PunchBody[] = [];
-    for (const item of q) {
-      try {
-        await punch.mutateAsync({ ...item, offline: true });
-      } catch {
-        remaining.push(item);
+    flushing.current = true;
+    try {
+      const { sent, remaining, dropped } = await flushQueue(q, (item) =>
+        punch.mutateAsync(item),
+      );
+      writeQueue(remaining);
+      setQueue(remaining);
+      if (sent > 0) {
+        notify({
+          title: 'Marcações sincronizadas',
+          description: 'As marcações feitas sem rede foram enviadas.',
+          intent: 'success',
+        });
       }
-    }
-    writeQueue(remaining);
-    setQueued(remaining.length);
-    if (remaining.length < q.length) {
-      notify({
-        title: 'Marcações sincronizadas',
-        description: 'As marcações feitas sem rede foram enviadas.',
-        intent: 'success',
-      });
+      if (dropped.length > 0) {
+        notify({
+          title: `${dropped.length} marcação(ões) sem rede não foram aceites`,
+          description: `${dropped[0].message} Se faltar alguma marcação, peça uma correcção.`,
+          intent: 'danger',
+        });
+      }
+    } finally {
+      flushing.current = false;
     }
   }, [punch, notify]);
 
   useEffect(() => {
-    setQueued(readQueue().length);
+    setQueue(readQueue());
     void flush();
     const onOnline = () => void flush();
     window.addEventListener('online', onOnline);
@@ -179,8 +171,23 @@ export function MyClock() {
     );
   }, [data, now, state.dataUpdatedAt]);
 
+  // Com marcações na fila, as acções válidas contam com elas (entrada em fila → só intervalo/saída),
+  // senão offline dava para enfileirar duas entradas e a segunda ficava rejeitada.
+  const nextTypes = useMemo(() => {
+    if (!data) return [];
+    if (queue.length === 0) return data.nextTypes;
+    return nextTypesAfterQueue(data.state, queue).map((type) => ({
+      type,
+      label: ENTRY_TYPE_LABEL[type],
+    }));
+  }, [data, queue]);
+  const shownState: ClockState = data
+    ? stateAfterQueue(data.state, queue)
+    : 'OUT';
+
   async function doPunch(type: EntryType) {
     if (!data) return;
+    if (!nextTypes.some((n) => n.type === type)) return;
     const body: PunchBody = {
       type,
       source: /Mobi|Android|iPhone/i.test(navigator.userAgent)
@@ -218,7 +225,7 @@ export function MyClock() {
         ...readQueue(),
         { ...body, occurredAt: new Date().toISOString(), offline: true },
       ]);
-      setQueued(readQueue().length);
+      setQueue(readQueue());
       notify({
         title: 'Marcação guardada neste dispositivo',
         description:
@@ -256,8 +263,8 @@ export function MyClock() {
                 {clock}
               </p>
               <div className="mt-2 flex items-center justify-center gap-2">
-                <Badge intent={STATE_LABEL[d.state].intent}>
-                  {STATE_LABEL[d.state].label}
+                <Badge intent={STATE_LABEL[shownState].intent}>
+                  {STATE_LABEL[shownState].label}
                 </Badge>
                 <span className="font-body text-sm text-ink-muted">
                   Hoje:{' '}
@@ -267,7 +274,7 @@ export function MyClock() {
             </div>
 
             <div className="mt-4 grid gap-2">
-              {d.nextTypes.map((n) => {
+              {nextTypes.map((n) => {
                 const Icon = TYPE_ICON[n.type];
                 return (
                   <Button
