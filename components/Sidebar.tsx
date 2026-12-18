@@ -42,6 +42,7 @@ import {
   MessageSquareHeart,
   LifeBuoy,
   UserSearch,
+  CalendarClock,
 } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useMobileNavStore } from '@/lib/mobileNav';
@@ -85,6 +86,14 @@ const NAV: Array<{ label: string; items: NavItem[] }> = [
         roles: ['ADMIN', 'RH', 'GESTOR', 'LIDER'],
       },
       { href: '/leave', icon: Calendar, label: 'Férias e Licenças' },
+      {
+        // Módulo "Presenças e Horários" (Time & Attendance — docs/assiduidade-horarios.md).
+        // Sem `roles`: a aba inicial (Registo de ponto) é de todos os perfis; as restantes
+        // abas filtram-se dentro da própria página (app/(platform)/attendance/page.tsx).
+        href: '/attendance',
+        icon: CalendarClock,
+        label: 'Presenças e Horários',
+      },
       {
         href: '/departments',
         icon: Building2,
