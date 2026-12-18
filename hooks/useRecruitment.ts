@@ -209,7 +209,7 @@ export function useDuplicateVacancy() {
 export interface ChannelInput {
   type: string;
   name: string;
-  url?: string;
+  postUrl?: string;
   cost?: number;
 }
 

@@ -17,7 +17,7 @@ import {
   type LucideIcon,
 } from 'lucide-react';
 import type { PillTabItem } from '@/components/ui/PillTabs';
-import type { Role } from '@/lib/roles';
+import { ADMIN_ROLES, EVAL_CREATOR_ROLES, type Role } from '@/lib/roles';
 import type { StatusBadgeMap } from '@/lib/statusBadge';
 import type {
   CheckKind,
@@ -46,16 +46,10 @@ import type {
   WorkMode,
 } from './types';
 
-/** RECRUITMENT_ADMIN_ROLES (backend): gestão total. */
-export const RECRUITMENT_ADMIN_ROLES: readonly Role[] = ['ADMIN', 'RH'];
-/** RECRUITMENT_MANAGER_ROLES (backend): criam requisições e vagas. */
-export const RECRUITMENT_MANAGER_ROLES: readonly Role[] = [
-  'ADMIN',
-  'RH',
-  'GESTOR',
-  'LIDER',
-  'DIRECTOR',
-];
+/** RECRUITMENT_ADMIN_ROLES (backend): gestão total — ADMIN e RH. */
+export const RECRUITMENT_ADMIN_ROLES: readonly Role[] = ADMIN_ROLES;
+/** RECRUITMENT_MANAGER_ROLES (backend): criam requisições e vagas — ADMIN, RH, GESTOR, LIDER, DIRECTOR. */
+export const RECRUITMENT_MANAGER_ROLES: readonly Role[] = EVAL_CREATOR_ROLES;
 /** RECRUITMENT_READ_ROLES (backend): consulta. */
 export const RECRUITMENT_READ_ROLES: readonly Role[] = [
   ...RECRUITMENT_MANAGER_ROLES,

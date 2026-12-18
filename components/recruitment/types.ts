@@ -3,7 +3,17 @@
 // Valores monetários (Decimal do Prisma) chegam serializados como string.
 
 export type RecruitmentTabId =
-  'requisitions' | 'vacancies' | 'candidates' | 'applications';
+  | 'requisitions'
+  | 'vacancies'
+  | 'candidates'
+  | 'applications'
+  | 'interviews'
+  | 'assessments'
+  | 'offers'
+  | 'talent'
+  | 'referrals'
+  | 'analytics'
+  | 'portal';
 
 export type RequisitionStatus =
   | 'DRAFT'
