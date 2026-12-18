@@ -1002,6 +1002,13 @@ export const queryKeys = {
       [...queryKeys.attendance.all, 'by-user', userId] as const,
   },
 
+  // Módulo Time & Attendance (docs/assiduidade-horarios.md): uma só raiz para invalidar tudo.
+  timeAttendance: {
+    all: ['time-attendance'] as const,
+    q: (path: string, params?: Record<string, unknown>) =>
+      [...queryKeys.timeAttendance.all, path, params ?? null] as const,
+  },
+
   notifications: {
     all: ['notifications'] as const,
     my: (params: Record<string, unknown>) =>

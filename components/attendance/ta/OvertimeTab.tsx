@@ -1,0 +1,616 @@
+// components/attendance/ta/OvertimeTab.tsx
+// Aba 8.8 — Trabalho extraordinário: pedidos prévios e horas detectadas no apuramento, fluxo
+// gestor → RH (se exceder o limite) → aprovado / rejeitado / devolvido, limites e majorações
+// configuráveis, destino em pagamento ou banco de horas.
+
+'use client';
+
+import { useState } from 'react';
+import { Coins, Hourglass, Inbox, Plus, ScanSearch, Users } from 'lucide-react';
+import { useTa, useTaMutation } from '@/hooks/useTimeAttendance';
+import { useHasRole } from '@/hooks/useCurrentRole';
+import { useCurrentUser } from '@/hooks/useCurrentUser';
+import { useToast } from '@/providers/ToastProvider';
+import { formatKz } from '@/lib/format';
+import { Button } from '@/components/ui/Button';
+import { Badge } from '@/components/ui/Badge';
+import { Input } from '@/components/ui/Input';
+import { Textarea } from '@/components/ui/Textarea';
+import { NativeSelect } from '@/components/ui/NativeSelect';
+import { FormField } from '@/components/ui/FormField';
+import { KpiCard } from '@/components/ui/KpiCard';
+import { PeriodPills } from '@/components/ui/Pills';
+import { Pagination } from '@/components/ui/Pagination';
+import { ProgressBar } from '@/components/ui/ProgressBar';
+import { QueryBoundary } from '@/components/ui/QueryBoundary';
+import { StatusBadge } from '@/components/ui/StatusBadge';
+import { EmptyState } from '@/components/ui/EmptyState';
+import { EmployeePicker } from '@/components/recruitment/EmployeePicker';
+import { KpiGrid, Section, TaModal } from './shared';
+import { TA_ADMIN_ROLES, TA_MANAGER_ROLES, TA_READ_ROLES } from './constants';
+import {
+  DAY_TYPE_LABEL,
+  OVERTIME_STATUS_BADGE,
+  fmtHours,
+  monthRange,
+  shortDate,
+  todayYmd,
+} from './format';
+import type {
+  OvertimeKpis,
+  OvertimeRequest,
+  OvertimeTarget,
+  OvertimeUsage,
+  Paginated,
+} from './types';
+
+type View = 'MINE' | 'INBOX' | 'ALL';
+
+const TARGET_LABEL: Record<OvertimeTarget, string> = {
+  PAYMENT: 'Pagamento',
+  TIME_BANK: 'Banco de horas',
+};
+
+export function OvertimeTab() {
+  const isReader = useHasRole(TA_READ_ROLES);
+  const isManager = useHasRole(TA_MANAGER_ROLES);
+  const [view, setView] = useState<View>(isManager ? 'INBOX' : 'MINE');
+  const options = [
+    ...(isManager ? [{ value: 'INBOX' as View, label: 'Para decidir' }] : []),
+    { value: 'MINE' as View, label: 'Os meus pedidos' },
+    ...(isReader ? [{ value: 'ALL' as View, label: 'Todos' }] : []),
+  ];
+  return (
+    <div className="space-y-4">
+      {isReader && <OvertimeKpisPanel />}
+      <PeriodPills
+        label="Vista"
+        options={options}
+        value={view}
+        onChange={setView}
+      />
+      <RequestsList view={view} />
+      <UsagePanel />
+    </div>
+  );
+}
+
+function OvertimeKpisPanel() {
+  const month = monthRange(todayYmd());
+  const kpis = useTa<OvertimeKpis>('/overtime/kpis', {
+    from: month.from,
+    to: month.to,
+  });
+  return (
+    <QueryBoundary
+      query={kpis}
+      errorTitle="Não foi possível carregar os indicadores"
+    >
+      {(k) => (
+        <>
+          <KpiGrid>
+            <KpiCard
+              label="Horas extra no mês"
+              value={fmtHours(k.approvedMinutes)}
+              icon={Hourglass}
+              intent="primary"
+              sub="aprovadas"
+            />
+            <KpiCard
+              label="Custo estimado"
+              value={k.estimatedCost === null ? '—' : formatKz(k.estimatedCost)}
+              icon={Coins}
+              intent="warning"
+              sub={
+                k.estimatedCost === null ? 'visível ao RH' : 'com majorações'
+              }
+            />
+            <KpiCard
+              label="Pedidos pendentes"
+              value={k.pendingRequests}
+              icon={Inbox}
+              intent="info"
+            />
+            <KpiCard
+              label="Colaboradores com horas"
+              value={k.topEmployees.length}
+              icon={Users}
+              intent="success"
+            />
+          </KpiGrid>
+          {(k.topEmployees.length > 0 || k.topDepartments.length > 0) && (
+            <div className="mt-3 grid gap-3 md:grid-cols-2">
+              <Section title="Top colaboradores">
+                <ol className="space-y-1 font-body text-sm">
+                  {k.topEmployees.slice(0, 5).map((e) => (
+                    <li key={e.userId} className="flex justify-between">
+                      <span className="text-ink">{e.fullName}</span>
+                      <span className="tabular-nums text-ink-muted">
+                        {fmtHours(e.minutes)}
+                      </span>
+                    </li>
+                  ))}
+                </ol>
+              </Section>
+              <Section title="Top departamentos">
+                <ol className="space-y-1 font-body text-sm">
+                  {k.topDepartments.map((d) => (
+                    <li key={d.name} className="flex justify-between">
+                      <span className="text-ink">{d.name}</span>
+                      <span className="tabular-nums text-ink-muted">
+                        {fmtHours(d.minutes)}
+                      </span>
+                    </li>
+                  ))}
+                </ol>
+              </Section>
+            </div>
+          )}
+        </>
+      )}
+    </QueryBoundary>
+  );
+}
+
+function RequestsList({ view }: { view: View }) {
+  const notify = useToast();
+  const isAdmin = useHasRole(TA_ADMIN_ROLES);
+  const [page, setPage] = useState(1);
+  const [creating, setCreating] = useState(false);
+  const [deciding, setDeciding] = useState<OvertimeRequest | null>(null);
+  const [editing, setEditing] = useState<OvertimeRequest | null>(null);
+  const me = useCurrentUser();
+  const params =
+    view === 'INBOX'
+      ? { awaitingMe: true, page, limit: 15 }
+      : view === 'ALL'
+        ? { page, limit: 15 }
+        : { page, limit: 15, userId: me.data?.id };
+  const list = useTa<
+    Paginated<OvertimeRequest & { requestedById?: number | null }>
+  >('/overtime', params, {
+    enabled: view !== 'MINE' || !!me.data?.id,
+  });
+  const detect = useTaMutation<
+    { from: string; to: string },
+    { created: number }
+  >('post', '/overtime/detect');
+  const cancel = useTaMutation<string>(
+    'post',
+    (id) => `/overtime/${id}/cancel`,
+  );
+
+  return (
+    <Section
+      title={
+        view === 'INBOX'
+          ? 'Pedidos por decidir'
+          : view === 'ALL'
+            ? 'Todos os pedidos'
+            : 'Os meus pedidos de horas extra'
+      }
+      hint="Previstas (pedido prévio) ou detectadas no apuramento (ficam pendentes de aprovação)."
+      actions={
+        <>
+          {isAdmin && (
+            <Button
+              size="sm"
+              intent="secondary"
+              loading={detect.isPending}
+              onClick={() => {
+                const m = monthRange(todayYmd());
+                detect.mutate(
+                  { from: m.from, to: m.to },
+                  {
+                    onSuccess: (r) =>
+                      notify({
+                        title: `${r.created} pedidos detectados`,
+                        intent: 'success',
+                      }),
+                  },
+                );
+              }}
+            >
+              <ScanSearch size={14} aria-hidden /> Detectar do apuramento
+            </Button>
+          )}
+          <Button size="sm" onClick={() => setCreating(true)}>
+            <Plus size={14} aria-hidden /> Novo pedido
+          </Button>
+        </>
+      }
+    >
+      <QueryBoundary
+        query={list}
+        errorTitle="Não foi possível carregar os pedidos"
+      >
+        {(l) =>
+          l.data.length === 0 ? (
+            <EmptyState variant="inline" title="Sem pedidos" />
+          ) : (
+            <>
+              <ul className="space-y-2">
+                {l.data.map((r) => (
+                  <li
+                    key={r.id}
+                    className="rounded-card border border-border p-3 font-body text-sm"
+                  >
+                    <div className="flex flex-wrap items-center gap-2">
+                      <strong className="text-ink">{r.userName}</strong>
+                      <span className="text-ink-muted">
+                        {shortDate(r.date)}{' '}
+                        {r.startTime && `· ${r.startTime}–${r.endTime}`}
+                      </span>
+                      <strong className="tabular-nums text-ink">
+                        {fmtHours(r.minutes)}
+                      </strong>
+                      <Badge intent="neutral" dot={false}>
+                        {DAY_TYPE_LABEL[r.dayType]}
+                      </Badge>
+                      <Badge intent="info" dot={false}>
+                        {TARGET_LABEL[r.target]}
+                      </Badge>
+                      {r.origin === 'DETECTED' && (
+                        <Badge intent="warning" dot={false}>
+                          Detectada
+                        </Badge>
+                      )}
+                      {r.hrRequired && (
+                        <Badge intent="danger" dot={false}>
+                          Precisa do RH
+                        </Badge>
+                      )}
+                      <StatusBadge
+                        value={r.status}
+                        map={OVERTIME_STATUS_BADGE}
+                        variant="pill"
+                      />
+                    </div>
+                    <p className="mt-1 text-ink-muted">
+                      {r.reason}
+                      {r.project ? ` · Projecto: ${r.project}` : ''}
+                    </p>
+                    {r.decisionNote && (
+                      <p className="mt-1 text-xs italic text-ink-muted">
+                        Decisão: {r.decisionNote}
+                      </p>
+                    )}
+                    <div className="mt-2 flex flex-wrap gap-2">
+                      {['PENDING', 'PENDING_HR'].includes(r.status) &&
+                        (view === 'INBOX' || view === 'ALL') && (
+                          <Button size="xs" onClick={() => setDeciding(r)}>
+                            Decidir
+                          </Button>
+                        )}
+                      {['PENDING', 'RETURNED'].includes(r.status) &&
+                        view === 'MINE' && (
+                          <>
+                            <Button
+                              size="xs"
+                              intent="secondary"
+                              onClick={() => setEditing(r)}
+                            >
+                              {r.status === 'RETURNED'
+                                ? 'Corrigir e reenviar'
+                                : 'Editar'}
+                            </Button>
+                            <Button
+                              size="xs"
+                              intent="ghost"
+                              onClick={() => cancel.mutate(r.id)}
+                            >
+                              Cancelar
+                            </Button>
+                          </>
+                        )}
+                    </div>
+                  </li>
+                ))}
+              </ul>
+              <Pagination
+                page={l.meta.page}
+                totalPages={l.meta.totalPages}
+                onPageChange={setPage}
+                compact
+              />
+            </>
+          )
+        }
+      </QueryBoundary>
+      {creating && <RequestModal onClose={() => setCreating(false)} />}
+      {editing && (
+        <RequestModal existing={editing} onClose={() => setEditing(null)} />
+      )}
+      {deciding && (
+        <DecisionModal request={deciding} onClose={() => setDeciding(null)} />
+      )}
+    </Section>
+  );
+}
+
+function RequestModal({
+  existing,
+  onClose,
+}: {
+  existing?: OvertimeRequest;
+  onClose: () => void;
+}) {
+  const notify = useToast();
+  const isManager = useHasRole(TA_MANAGER_ROLES);
+  const [userId, setUserId] = useState<number | undefined>();
+  const [date, setDate] = useState(existing?.date ?? todayYmd());
+  const [start, setStart] = useState(existing?.startTime ?? '17:00');
+  const [end, setEnd] = useState(existing?.endTime ?? '19:00');
+  const [reason, setReason] = useState(existing?.reason ?? '');
+  const [project, setProject] = useState(existing?.project ?? '');
+  const [target, setTarget] = useState<OvertimeTarget>(
+    existing?.target ?? 'PAYMENT',
+  );
+  const create = useTaMutation<Record<string, unknown>, { warnings: string[] }>(
+    'post',
+    '/overtime',
+  );
+  const update = useTaMutation<
+    { id: string; body: Record<string, unknown> },
+    { warnings: string[] }
+  >(
+    'patch',
+    (v) => `/overtime/${v.id}`,
+    (v) => v.body,
+  );
+  const busy = create.isPending || update.isPending;
+  const done = (r: { warnings: string[] }) => {
+    notify({
+      title: existing ? 'Pedido reenviado' : 'Pedido enviado',
+      description: r.warnings.join(' ') || undefined,
+      intent: r.warnings.length ? 'info' : 'success',
+    });
+    onClose();
+  };
+  return (
+    <TaModal
+      open
+      onClose={onClose}
+      title={existing ? 'Corrigir pedido de horas extra' : 'Pedir horas extra'}
+      submitLabel={existing ? 'Reenviar' : 'Enviar pedido'}
+      disabled={reason.trim().length < 3}
+      loading={busy}
+      onSubmit={() => {
+        const body = {
+          date,
+          startTime: start,
+          endTime: end,
+          reason: reason.trim(),
+          project: project.trim() || undefined,
+          target,
+        };
+        if (existing)
+          update.mutate({ id: existing.id, body }, { onSuccess: done });
+        else create.mutate({ ...body, userId }, { onSuccess: done });
+      }}
+    >
+      {!existing && isManager && (
+        <FormField
+          label="Em nome de (opcional)"
+          htmlFor="ta-ot-user"
+          hint="Deixe vazio para pedir para si."
+        >
+          <EmployeePicker id="ta-ot-user" value={userId} onChange={setUserId} />
+        </FormField>
+      )}
+      <FormField label="Dia" htmlFor="ta-ot-date">
+        <Input
+          id="ta-ot-date"
+          type="date"
+          value={date}
+          onChange={(e) => setDate(e.target.value)}
+        />
+      </FormField>
+      <div className="grid gap-3 sm:grid-cols-2">
+        <FormField label="Início" htmlFor="ta-ot-start">
+          <Input
+            id="ta-ot-start"
+            type="time"
+            value={start}
+            onChange={(e) => setStart(e.target.value)}
+          />
+        </FormField>
+        <FormField label="Fim" htmlFor="ta-ot-end">
+          <Input
+            id="ta-ot-end"
+            type="time"
+            value={end}
+            onChange={(e) => setEnd(e.target.value)}
+          />
+        </FormField>
+      </div>
+      <FormField label="Motivo" htmlFor="ta-ot-reason">
+        <Textarea
+          id="ta-ot-reason"
+          rows={2}
+          maxLength={500}
+          value={reason}
+          onChange={(e) => setReason(e.target.value)}
+        />
+      </FormField>
+      <div className="grid gap-3 sm:grid-cols-2">
+        <FormField label="Projecto (opcional)" htmlFor="ta-ot-proj">
+          <Input
+            id="ta-ot-proj"
+            value={project}
+            onChange={(e) => setProject(e.target.value)}
+          />
+        </FormField>
+        <FormField label="Compensação" htmlFor="ta-ot-target">
+          <NativeSelect
+            id="ta-ot-target"
+            value={target}
+            onChange={(e) => setTarget(e.target.value as OvertimeTarget)}
+          >
+            <option value="PAYMENT">Pagamento (folha)</option>
+            <option value="TIME_BANK">Banco de horas</option>
+          </NativeSelect>
+        </FormField>
+      </div>
+    </TaModal>
+  );
+}
+
+function DecisionModal({
+  request,
+  onClose,
+}: {
+  request: OvertimeRequest;
+  onClose: () => void;
+}) {
+  const notify = useToast();
+  const [comment, setComment] = useState('');
+  const [target, setTarget] = useState<OvertimeTarget>(request.target);
+  const decide = useTaMutation<{
+    decision: 'APPROVE' | 'REJECT' | 'RETURN';
+    comment?: string;
+    target?: OvertimeTarget;
+  }>('post', `/overtime/${request.id}/decision`);
+  const send = (decision: 'APPROVE' | 'REJECT' | 'RETURN') =>
+    decide.mutate(
+      {
+        decision,
+        comment: comment.trim() || undefined,
+        target: request.origin === 'DETECTED' ? target : undefined,
+      },
+      {
+        onSuccess: () => {
+          notify({ title: 'Decisão registada', intent: 'success' });
+          onClose();
+        },
+      },
+    );
+  return (
+    <TaModal
+      open
+      onClose={onClose}
+      title={`Horas extra — ${request.userName}`}
+      description={`${shortDate(request.date)} · ${fmtHours(request.minutes)} · ${DAY_TYPE_LABEL[request.dayType]}`}
+    >
+      <p className="font-body text-sm text-ink-muted">{request.reason}</p>
+      {request.hrRequired && (
+        <p className="rounded-control bg-warning-subtle px-3 py-2 font-body text-xs text-warning-ink">
+          Este pedido excede o limite configurado e precisa também da aprovação
+          do RH.
+        </p>
+      )}
+      {request.origin === 'DETECTED' && (
+        <FormField label="Destino da compensação" htmlFor="ta-dec-target">
+          <NativeSelect
+            id="ta-dec-target"
+            value={target}
+            onChange={(e) => setTarget(e.target.value as OvertimeTarget)}
+          >
+            <option value="PAYMENT">Pagamento (folha)</option>
+            <option value="TIME_BANK">Banco de horas</option>
+          </NativeSelect>
+        </FormField>
+      )}
+      <FormField
+        label="Comentário (obrigatório ao rejeitar ou devolver)"
+        htmlFor="ta-dec-comment"
+      >
+        <Textarea
+          id="ta-dec-comment"
+          rows={2}
+          value={comment}
+          onChange={(e) => setComment(e.target.value)}
+        />
+      </FormField>
+      {request.history && request.history.length > 0 && (
+        <ul className="space-y-0.5 font-body text-xs text-ink-muted">
+          {request.history.map((h, i) => (
+            <li key={`${h.at}-${i}`}>
+              {new Date(h.at).toLocaleString('pt-PT')} · {h.action}
+              {h.comment ? ` — ${h.comment}` : ''}
+            </li>
+          ))}
+        </ul>
+      )}
+      <div className="mt-4 flex flex-wrap justify-end gap-2">
+        <Button intent="secondary" onClick={onClose}>
+          Fechar
+        </Button>
+        <Button
+          intent="ghost"
+          disabled={!comment.trim()}
+          loading={decide.isPending}
+          onClick={() => send('RETURN')}
+        >
+          Devolver
+        </Button>
+        <Button
+          intent="danger"
+          disabled={!comment.trim()}
+          loading={decide.isPending}
+          onClick={() => send('REJECT')}
+        >
+          Rejeitar
+        </Button>
+        <Button loading={decide.isPending} onClick={() => send('APPROVE')}>
+          Aprovar
+        </Button>
+      </div>
+    </TaModal>
+  );
+}
+
+function UsagePanel() {
+  const usage = useTa<OvertimeUsage>('/overtime/usage');
+  return (
+    <Section
+      title="Os meus limites de horas extra"
+      hint="Alerta quando se aproxima do limite; ao excedê-lo, o pedido exige aprovação reforçada ou é bloqueado."
+    >
+      <QueryBoundary
+        query={usage}
+        errorTitle="Não foi possível carregar os limites"
+      >
+        {(u) => (
+          <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            {(
+              Object.entries(u.limits) as Array<
+                [keyof OvertimeUsage['limits'], { used: number; limit: number }]
+              >
+            ).map(([k, v]) => {
+              const label = {
+                daily: 'Diário',
+                weekly: 'Semanal',
+                monthly: 'Mensal',
+                annual: 'Anual',
+              }[k];
+              const pct =
+                v.limit > 0
+                  ? Math.min(100, Math.round((v.used / v.limit) * 100))
+                  : 0;
+              return (
+                <li key={k} className="font-body text-sm">
+                  <div className="mb-1 flex justify-between">
+                    <span className="text-ink">{label}</span>
+                    <span className="tabular-nums text-ink-muted">
+                      {fmtHours(v.used)}{' '}
+                      {v.limit > 0 ? `/ ${fmtHours(v.limit)}` : '(sem limite)'}
+                    </span>
+                  </div>
+                  {v.limit > 0 && (
+                    <ProgressBar
+                      value={pct}
+                      intent={
+                        pct >= 100 ? 'danger' : pct >= 80 ? 'warning' : 'accent'
+                      }
+                    />
+                  )}
+                </li>
+              );
+            })}
+          </ul>
+        )}
+      </QueryBoundary>
+    </Section>
+  );
+}

@@ -1,0 +1,189 @@
+// components/attendance/ta/shared.tsx
+// Peças partilhadas pelas abas do módulo Time & Attendance (reutilizam o design system de components/ui).
+
+'use client';
+
+import { useEffect, useState, type ReactNode } from 'react';
+import { Modal, ModalContent } from '@/components/ui/Modal';
+import { Button } from '@/components/ui/Button';
+import { NativeSelect } from '@/components/ui/NativeSelect';
+import { useDepartmentOptions } from '@/components/evaluation/filterOptions';
+import { cn } from '@/lib/cn';
+
+/** Secção com título, subtítulo e acções à direita. */
+export function Section({
+  title,
+  hint,
+  actions,
+  children,
+  className,
+}: {
+  title: string;
+  hint?: string;
+  actions?: ReactNode;
+  children: ReactNode;
+  className?: string;
+}) {
+  return (
+    <section
+      className={cn(
+        'rounded-panel border border-border bg-surface p-4 shadow-sm sm:p-5',
+        className,
+      )}
+    >
+      <header className="mb-3 flex flex-wrap items-start justify-between gap-3">
+        <div className="min-w-0">
+          <h2 className="font-display text-base font-bold text-ink">{title}</h2>
+          {hint && (
+            <p className="mt-0.5 font-body text-xs text-ink-muted">{hint}</p>
+          )}
+        </div>
+        {actions && (
+          <div className="flex flex-wrap items-center gap-2">{actions}</div>
+        )}
+      </header>
+      {children}
+    </section>
+  );
+}
+
+/** Grelha de KPIs responsiva. */
+export function KpiGrid({ children }: { children: ReactNode }) {
+  return (
+    <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">{children}</div>
+  );
+}
+
+/** Janela modal com rodapé de acções (Cancelar + acção principal). */
+export function TaModal({
+  open,
+  onClose,
+  title,
+  description,
+  children,
+  submitLabel = 'Guardar',
+  onSubmit,
+  loading,
+  disabled,
+  wide,
+}: {
+  open: boolean;
+  onClose: () => void;
+  title: string;
+  description?: string;
+  children: ReactNode;
+  submitLabel?: string;
+  onSubmit?: () => void;
+  loading?: boolean;
+  disabled?: boolean;
+  wide?: boolean;
+}) {
+  return (
+    <Modal open={open} onOpenChange={(o) => !o && onClose()}>
+      <ModalContent
+        title={title}
+        description={description}
+        className={wide ? 'max-w-3xl' : undefined}
+      >
+        <div className="space-y-3">{children}</div>
+        {onSubmit && (
+          <div className="mt-5 flex justify-end gap-2">
+            <Button intent="secondary" type="button" onClick={onClose}>
+              Cancelar
+            </Button>
+            <Button
+              type="button"
+              onClick={onSubmit}
+              loading={loading}
+              disabled={disabled}
+            >
+              {submitLabel}
+            </Button>
+          </div>
+        )}
+      </ModalContent>
+    </Modal>
+  );
+}
+
+/** Re-renderiza a cada `ms` (relógio em tempo real). */
+export function useNow(ms = 1000): Date {
+  const [now, setNow] = useState(() => new Date());
+  useEffect(() => {
+    const t = setInterval(() => setNow(new Date()), ms);
+    return () => clearInterval(t);
+  }, [ms]);
+  return now;
+}
+
+/** Tabela simples e acessível com cabeçalho fixo e scroll horizontal. */
+export function SimpleTable({
+  columns,
+  children,
+  caption,
+}: {
+  columns: string[];
+  children: ReactNode;
+  caption?: string;
+}) {
+  return (
+    <div className="overflow-x-auto rounded-card border border-border">
+      <table className="w-full min-w-[640px] border-collapse font-body text-sm">
+        {caption && <caption className="sr-only">{caption}</caption>}
+        <thead className="bg-surface-sunken text-left text-xs uppercase tracking-wide text-ink-muted">
+          <tr>
+            {columns.map((c) => (
+              <th
+                key={c}
+                scope="col"
+                className="whitespace-nowrap px-3 py-2 font-semibold"
+              >
+                {c}
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody className="divide-y divide-border text-ink">{children}</tbody>
+      </table>
+    </div>
+  );
+}
+
+export const TD = 'px-3 py-2 align-middle';
+
+/** Cor de texto para saldos: negativo a vermelho, positivo a verde. */
+export function balanceClass(min: number): string {
+  if (min < 0) return 'text-danger-ink';
+  if (min > 0) return 'text-success-ink';
+  return 'text-ink-muted';
+}
+
+/** Filtro por departamento (árvore de GET /departments/tree). Valor vazio = todos. */
+export function DepartmentSelect({
+  value,
+  onChange,
+  id = 'ta-department',
+}: {
+  value: number | undefined;
+  onChange: (id: number | undefined) => void;
+  id?: string;
+}) {
+  const options = useDepartmentOptions();
+  return (
+    <NativeSelect
+      id={id}
+      aria-label="Departamento"
+      value={value === undefined ? '' : String(value)}
+      onChange={(e) =>
+        onChange(e.target.value ? Number(e.target.value) : undefined)
+      }
+    >
+      <option value="">Todos os departamentos</option>
+      {options.map((o) => (
+        <option key={o.value} value={o.value}>
+          {o.label}
+        </option>
+      ))}
+    </NativeSelect>
+  );
+}

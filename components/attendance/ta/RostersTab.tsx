@@ -1,0 +1,1106 @@
+// components/attendance/ta/RostersTab.tsx
+// Aba 8.11 — Gestão de escalas: regras de cobertura, planeamento por posto (arrastar e largar),
+// sugestão automática com equidade, indicadores verde/amarelo/vermelho, vagas de turno e versões.
+
+'use client';
+
+import { useState } from 'react';
+import {
+  CheckCircle2,
+  FileClock,
+  Plus,
+  Send,
+  Sparkles,
+  Wand2,
+} from 'lucide-react';
+import { useTa, useTaMutation } from '@/hooks/useTimeAttendance';
+import { useHasRole } from '@/hooks/useCurrentRole';
+import { useToast } from '@/providers/ToastProvider';
+import { Button } from '@/components/ui/Button';
+import { Badge } from '@/components/ui/Badge';
+import { Input } from '@/components/ui/Input';
+import { NativeSelect } from '@/components/ui/NativeSelect';
+import { FormField } from '@/components/ui/FormField';
+import { KpiCard } from '@/components/ui/KpiCard';
+import { PeriodPills } from '@/components/ui/Pills';
+import { QueryBoundary } from '@/components/ui/QueryBoundary';
+import { EmptyState } from '@/components/ui/EmptyState';
+import { EmployeePicker } from '@/components/recruitment/EmployeePicker';
+import {
+  DepartmentSelect,
+  KpiGrid,
+  Section,
+  SimpleTable,
+  TD,
+  TaModal,
+} from './shared';
+import { TA_ADMIN_ROLES, TA_MANAGER_ROLES, TA_READ_ROLES } from './constants';
+import {
+  WEEKDAY_SHORT,
+  addDaysYmd,
+  eachDayYmd,
+  fmtHours,
+  shortDate,
+  todayYmd,
+  weekdayOfYmd,
+} from './format';
+import type {
+  Availability,
+  CoverageRule,
+  CoverageState,
+  OpenSlot,
+  Proposal,
+  RosterDetail,
+  RosterKpis,
+  RosterListItem,
+  RosterSlot,
+  ShiftGrid,
+} from './types';
+
+type View = 'ROSTERS' | 'RULES' | 'OPEN' | 'AVAILABILITY';
+
+const STATE_STYLE: Record<CoverageState, { cls: string; label: string }> = {
+  GREEN: { cls: 'bg-success-subtle text-success-ink', label: 'Coberto' },
+  YELLOW: {
+    cls: 'bg-warning-subtle text-warning-ink',
+    label: 'Abaixo do ideal',
+  },
+  RED: { cls: 'bg-danger-subtle text-danger-ink', label: 'Descoberto' },
+  OVER: { cls: 'bg-info-subtle text-info-ink', label: 'Acima do máximo' },
+};
+
+export function RostersTab() {
+  const isReader = useHasRole(TA_READ_ROLES);
+  const [view, setView] = useState<View>(isReader ? 'ROSTERS' : 'OPEN');
+  const options = [
+    ...(isReader
+      ? [
+          { value: 'ROSTERS' as View, label: 'Escalas' },
+          { value: 'RULES' as View, label: 'Regras de cobertura' },
+        ]
+      : []),
+    { value: 'OPEN' as View, label: 'Vagas de turno' },
+    { value: 'AVAILABILITY' as View, label: 'A minha disponibilidade' },
+  ];
+  return (
+    <div className="space-y-4">
+      <PeriodPills
+        label="Vista"
+        options={options}
+        value={view}
+        onChange={setView}
+      />
+      {view === 'ROSTERS' && <RosterList />}
+      {view === 'RULES' && <Rules />}
+      {view === 'OPEN' && <OpenSlots />}
+      {view === 'AVAILABILITY' && <MyAvailability />}
+    </div>
+  );
+}
+
+// ─── Lista e detalhe ──────────────────────────────────────────────────────────
+
+function RosterList() {
+  const canWrite = useHasRole(TA_MANAGER_ROLES);
+  const [openId, setOpenId] = useState<string | null>(null);
+  const [creating, setCreating] = useState(false);
+  const list = useTa<RosterListItem[]>('/rosters');
+  if (openId) return <RosterView id={openId} onBack={() => setOpenId(null)} />;
+  return (
+    <Section
+      title="Escalas de trabalho"
+      hint="Planeamento por período: quantas pessoas, em que posto e a que horas."
+      actions={
+        canWrite && (
+          <Button size="sm" onClick={() => setCreating(true)}>
+            <Plus size={14} aria-hidden /> Nova escala
+          </Button>
+        )
+      }
+    >
+      <QueryBoundary
+        query={list}
+        errorTitle="Não foi possível carregar as escalas"
+      >
+        {(rows) =>
+          rows.length === 0 ? (
+            <EmptyState
+              title="Ainda não há escalas"
+              description="Crie uma escala e defina primeiro as regras de cobertura."
+            />
+          ) : (
+            <ul className="grid gap-3 md:grid-cols-2">
+              {rows.map((r) => (
+                <li key={r.id}>
+                  <button
+                    type="button"
+                    onClick={() => setOpenId(r.id)}
+                    className="w-full rounded-card border border-border p-3 text-left font-body text-sm transition-shadow hover:shadow-md"
+                  >
+                    <div className="flex flex-wrap items-center gap-2">
+                      <strong className="text-ink">{r.name}</strong>
+                      <Badge
+                        intent={
+                          r.status === 'PUBLISHED' ? 'success' : 'warning'
+                        }
+                      >
+                        {r.status === 'PUBLISHED' ? 'Publicada' : 'Rascunho'}
+                      </Badge>
+                      <span className="text-xs text-ink-muted">
+                        v{r.version}
+                      </span>
+                    </div>
+                    <p className="mt-1 text-xs text-ink-muted">
+                      {shortDate(r.startDate.slice(0, 10))} →{' '}
+                      {shortDate(r.endDate.slice(0, 10))} · {r.slotCount}{' '}
+                      postos-turno
+                    </p>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )
+        }
+      </QueryBoundary>
+      {creating && (
+        <CreateRosterModal
+          onClose={() => setCreating(false)}
+          onCreated={setOpenId}
+        />
+      )}
+    </Section>
+  );
+}
+
+function CreateRosterModal({
+  onClose,
+  onCreated,
+}: {
+  onClose: () => void;
+  onCreated: (id: string) => void;
+}) {
+  const notify = useToast();
+  const [name, setName] = useState('');
+  const [departmentId, setDepartmentId] = useState<number | undefined>();
+  const [start, setStart] = useState(addDaysYmd(todayYmd(), 1));
+  const [end, setEnd] = useState(addDaysYmd(todayYmd(), 28));
+  const send = useTaMutation<Record<string, unknown>, { id: string }>(
+    'post',
+    '/rosters',
+  );
+  return (
+    <TaModal
+      open
+      onClose={onClose}
+      title="Nova escala"
+      submitLabel="Criar"
+      disabled={name.trim().length < 2}
+      loading={send.isPending}
+      onSubmit={() =>
+        send.mutate(
+          { name: name.trim(), departmentId, startDate: start, endDate: end },
+          {
+            onSuccess: (r) => {
+              notify({ title: 'Escala criada', intent: 'success' });
+              onClose();
+              onCreated(r.id);
+            },
+          },
+        )
+      }
+    >
+      <FormField label="Nome" htmlFor="ta-ro-name">
+        <Input
+          id="ta-ro-name"
+          value={name}
+          onChange={(e) => setName(e.target.value)}
+        />
+      </FormField>
+      <FormField label="Departamento" htmlFor="ta-ro-dep">
+        <DepartmentSelect
+          id="ta-ro-dep"
+          value={departmentId}
+          onChange={setDepartmentId}
+        />
+      </FormField>
+      <div className="grid gap-3 sm:grid-cols-2">
+        <FormField label="De" htmlFor="ta-ro-from">
+          <Input
+            id="ta-ro-from"
+            type="date"
+            value={start}
+            onChange={(e) => setStart(e.target.value)}
+          />
+        </FormField>
+        <FormField label="Até" htmlFor="ta-ro-to">
+          <Input
+            id="ta-ro-to"
+            type="date"
+            value={end}
+            onChange={(e) => setEnd(e.target.value)}
+          />
+        </FormField>
+      </div>
+    </TaModal>
+  );
+}
+
+function RosterView({ id, onBack }: { id: string; onBack: () => void }) {
+  const notify = useToast();
+  const canWrite = useHasRole(TA_MANAGER_ROLES);
+  const isAdmin = useHasRole(TA_ADMIN_ROLES);
+  const detail = useTa<RosterDetail>(`/rosters/${id}`);
+  const kpis = useTa<RosterKpis>(`/rosters/${id}/kpis`);
+  const rules = useTa<CoverageRule[]>('/rosters/rules');
+  const [proposals, setProposals] = useState<Proposal[] | null>(null);
+  const [slot, setSlot] = useState<RosterSlot | null>(null);
+  const [force, setForce] = useState(false);
+  const suggest = useTaMutation<
+    { apply: boolean },
+    { proposals: Proposal[]; filled: number; unfilled: number }
+  >('post', `/rosters/${id}/suggest`);
+  const publish = useTaMutation<{ force?: boolean }, { warnings: string[] }>(
+    'post',
+    `/rosters/${id}/publish`,
+  );
+  const revise = useTaMutation<void>('post', `/rosters/${id}/revise`);
+  const addSlots = useTaMutation<
+    { slots: Array<Record<string, unknown>> },
+    { created: number }
+  >('post', `/rosters/${id}/slots`);
+
+  const r = detail.data?.roster;
+  const draft = r?.status === 'DRAFT';
+  const gridRange = r
+    ? { from: r.startDate.slice(0, 10), to: r.endDate.slice(0, 10) }
+    : null;
+  const people = useTa<ShiftGrid>(
+    '/shifts/grid',
+    {
+      from: gridRange?.from,
+      to: gridRange ? addDaysYmd(gridRange.from, 0) : undefined,
+      departmentId: r?.departmentId ?? undefined,
+    },
+    { enabled: !!gridRange && canWrite },
+  );
+
+  function createFromRules() {
+    if (!r || !rules.data) return;
+    const out: Array<Record<string, unknown>> = [];
+    for (const rule of rules.data.filter(
+      (x) =>
+        x.active &&
+        (!r.departmentId ||
+          !x.departmentId ||
+          x.departmentId === r.departmentId),
+    )) {
+      for (const d of eachDayYmd(
+        r.startDate.slice(0, 10),
+        r.endDate.slice(0, 10),
+      )) {
+        if (!rule.weekdays.includes(weekdayOfYmd(d))) continue;
+        for (let i = 0; i < rule.minPeople; i++) {
+          out.push({
+            date: d,
+            postName: rule.postName,
+            startTime: rule.startTime,
+            endTime: rule.endTime,
+          });
+        }
+      }
+    }
+    if (out.length === 0) {
+      notify({
+        title: 'Sem regras aplicáveis',
+        description: 'Crie primeiro as regras de cobertura.',
+        intent: 'info',
+      });
+      return;
+    }
+    // O servidor aceita até 300 postos por pedido.
+    void (async () => {
+      for (let i = 0; i < out.length; i += 300)
+        await addSlots.mutateAsync({ slots: out.slice(i, i + 300) });
+      notify({
+        title: `${out.length} postos criados`,
+        description:
+          'Estão em aberto: arraste colaboradores para os preencher.',
+        intent: 'success',
+      });
+    })();
+  }
+
+  function onDrop(slotRow: RosterSlot, userId: number) {
+    void fetchAssign(slotRow.id, userId);
+  }
+  const assign = useTaMutation<
+    { slotId: string; userId: number | null; force?: boolean },
+    { warnings: Array<{ message: string }> }
+  >(
+    'patch',
+    (v) => `/rosters/slots/${v.slotId}`,
+    ({ userId, force: f }) => ({ userId, force: f || undefined }),
+  );
+  async function fetchAssign(slotId: string, userId: number | null) {
+    try {
+      const res = await assign.mutateAsync({
+        slotId,
+        userId,
+        force: isAdmin && force,
+      });
+      if (res.warnings.length)
+        notify({
+          title: 'Atribuído com avisos',
+          description: res.warnings.map((w) => w.message).join(' '),
+          intent: 'info',
+        });
+    } catch {
+      /* o erro (regras de descanso, ausência…) já é mostrado pelo tratador global */
+    }
+  }
+
+  return (
+    <div className="space-y-4">
+      <Button size="sm" intent="ghost" onClick={onBack}>
+        ← Todas as escalas
+      </Button>
+      <QueryBoundary
+        query={detail}
+        errorTitle="Não foi possível carregar a escala"
+      >
+        {(d) => (
+          <>
+            <Section
+              title={d.roster.name}
+              hint={`${shortDate(d.roster.startDate.slice(0, 10))} → ${shortDate(d.roster.endDate.slice(0, 10))} · versão ${d.roster.version}`}
+              actions={
+                canWrite && (
+                  <>
+                    {draft ? (
+                      <>
+                        <Button
+                          size="sm"
+                          intent="secondary"
+                          onClick={createFromRules}
+                          loading={addSlots.isPending}
+                        >
+                          <Wand2 size={14} aria-hidden /> Criar postos das
+                          regras
+                        </Button>
+                        <Button
+                          size="sm"
+                          intent="secondary"
+                          loading={suggest.isPending}
+                          onClick={() =>
+                            suggest.mutate(
+                              { apply: false },
+                              { onSuccess: (s) => setProposals(s.proposals) },
+                            )
+                          }
+                        >
+                          <Sparkles size={14} aria-hidden /> Sugerir escala
+                        </Button>
+                        <Button
+                          size="sm"
+                          loading={publish.isPending}
+                          onClick={() =>
+                            publish.mutate(
+                              { force: force || undefined },
+                              {
+                                onSuccess: () =>
+                                  notify({
+                                    title: 'Escala publicada',
+                                    description:
+                                      'Os turnos foram criados e os colaboradores notificados.',
+                                    intent: 'success',
+                                  }),
+                              },
+                            )
+                          }
+                        >
+                          <Send size={14} aria-hidden /> Publicar
+                        </Button>
+                      </>
+                    ) : (
+                      <Button
+                        size="sm"
+                        intent="secondary"
+                        loading={revise.isPending}
+                        onClick={() =>
+                          revise.mutate(undefined, {
+                            onSuccess: () =>
+                              notify({
+                                title: 'Nova versão em rascunho',
+                                intent: 'success',
+                              }),
+                          })
+                        }
+                      >
+                        <FileClock size={14} aria-hidden /> Rever (nova versão)
+                      </Button>
+                    )}
+                  </>
+                )
+              }
+            >
+              {isAdmin && draft && (
+                <label className="mb-2 flex items-center gap-1.5 font-body text-xs text-ink-muted">
+                  <input
+                    type="checkbox"
+                    checked={force}
+                    onChange={(e) => setForce(e.target.checked)}
+                  />{' '}
+                  Ignorar violações e descobertos ao atribuir/publicar (RH)
+                </label>
+              )}
+              <QueryBoundary
+                query={kpis}
+                errorTitle="Não foi possível carregar os indicadores"
+              >
+                {(k) => (
+                  <KpiGrid>
+                    <KpiCard
+                      label="Taxa de cobertura"
+                      value={`${k.coverageRate}%`}
+                      icon={CheckCircle2}
+                      intent="success"
+                    />
+                    <KpiCard
+                      label="Turnos descobertos"
+                      value={k.uncovered}
+                      icon={FileClock}
+                      intent="danger"
+                    />
+                    <KpiCard
+                      label="Horas extra por falta de cobertura"
+                      value={fmtHours(k.overtimeMinutes)}
+                      icon={Sparkles}
+                      intent="warning"
+                    />
+                    <KpiCard
+                      label="Equidade entre colaboradores"
+                      value={`${k.equityIndex}%`}
+                      icon={CheckCircle2}
+                      intent="info"
+                    />
+                  </KpiGrid>
+                )}
+              </QueryBoundary>
+            </Section>
+
+            {d.violations.length > 0 && (
+              <p className="rounded-control bg-danger-subtle px-3 py-2 font-body text-sm text-danger-ink">
+                {d.violations.length} violação(ões):{' '}
+                {d.violations
+                  .slice(0, 3)
+                  .map(
+                    (v) =>
+                      `${v.fullName} (${shortDate(v.date)}) — ${v.message}`,
+                  )
+                  .join(' · ')}
+              </p>
+            )}
+
+            <Section
+              title="Cobertura"
+              hint="Verde: coberto · Amarelo: abaixo do ideal · Vermelho: descoberto."
+            >
+              {d.coverage.length === 0 ? (
+                <EmptyState
+                  variant="inline"
+                  title="Sem regras de cobertura aplicáveis"
+                  description="Defina as regras na vista «Regras de cobertura»."
+                />
+              ) : (
+                <ul className="grid gap-1.5 sm:grid-cols-2 lg:grid-cols-4">
+                  {d.coverage.slice(0, 120).map((c) => (
+                    <li
+                      key={`${c.ruleId}-${c.date}`}
+                      className={`rounded px-2 py-1.5 font-body text-xs ${STATE_STYLE[c.state].cls}`}
+                      title={STATE_STYLE[c.state].label}
+                    >
+                      <strong>{shortDate(c.date)}</strong> · {c.postName}{' '}
+                      {c.startTime}–{c.endTime}
+                      <div>
+                        {c.assigned}/{c.required}
+                        {c.ideal ? ` (ideal ${c.ideal})` : ''}
+                        {c.open > 0 ? ` · ${c.open} em aberto` : ''}
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </Section>
+
+            <Section
+              title="Postos e turnos"
+              hint={
+                draft && canWrite
+                  ? 'Arraste um colaborador para um posto, ou clique no posto para escolher.'
+                  : 'Escala publicada: use «Rever» para alterar.'
+              }
+            >
+              <div className="grid gap-4 lg:grid-cols-[200px_minmax(0,1fr)]">
+                {canWrite && draft && (
+                  <ul
+                    className="max-h-[420px] space-y-1 overflow-y-auto"
+                    aria-label="Colaboradores"
+                  >
+                    {(people.data?.rows ?? []).map((u) => (
+                      <li
+                        key={u.userId}
+                        draggable
+                        onDragStart={(e) =>
+                          e.dataTransfer.setData('text/plain', String(u.userId))
+                        }
+                        className="cursor-grab rounded-pill border border-border-strong bg-surface px-3 py-1 font-body text-xs text-ink active:cursor-grabbing"
+                      >
+                        {u.fullName}
+                      </li>
+                    ))}
+                  </ul>
+                )}
+                <div className="min-w-0">
+                  {d.slots.length === 0 ? (
+                    <EmptyState
+                      variant="inline"
+                      title="Sem postos"
+                      description="Use «Criar postos das regras» para os gerar."
+                    />
+                  ) : (
+                    <SimpleTable
+                      caption="Postos e turnos"
+                      columns={['Dia', 'Posto', 'Horário', 'Colaborador']}
+                    >
+                      {d.slots.slice(0, 400).map((s) => (
+                        <tr
+                          key={s.id}
+                          onDragOver={(e) =>
+                            draft && canWrite && e.preventDefault()
+                          }
+                          onDrop={(e) => {
+                            e.preventDefault();
+                            const uid = Number(
+                              e.dataTransfer.getData('text/plain'),
+                            );
+                            if (uid) onDrop(s, uid);
+                          }}
+                          className={s.userId ? '' : 'bg-warning-subtle/40'}
+                        >
+                          <td className={TD}>
+                            {WEEKDAY_SHORT[weekdayOfYmd(s.date)]}{' '}
+                            {shortDate(s.date)}
+                          </td>
+                          <td className={TD}>{s.postName}</td>
+                          <td className={`${TD} tabular-nums`}>
+                            {s.startTime}–{s.endTime}
+                          </td>
+                          <td className={TD}>
+                            {draft && canWrite ? (
+                              <button
+                                type="button"
+                                className="text-left underline-offset-2 hover:underline"
+                                onClick={() => setSlot(s)}
+                              >
+                                {s.fullName ?? (
+                                  <span className="text-warning-ink">
+                                    Vaga em aberto — atribuir
+                                  </span>
+                                )}
+                              </button>
+                            ) : (
+                              (s.fullName ?? (
+                                <span className="text-warning-ink">
+                                  Vaga em aberto
+                                </span>
+                              ))
+                            )}
+                          </td>
+                        </tr>
+                      ))}
+                    </SimpleTable>
+                  )}
+                </div>
+              </div>
+            </Section>
+          </>
+        )}
+      </QueryBoundary>
+
+      {proposals && (
+        <TaModal
+          open
+          wide
+          onClose={() => setProposals(null)}
+          title="Escala sugerida"
+          description="Cumpre a cobertura mínima respeitando descanso, ausências, indisponibilidades e equidade."
+          submitLabel="Aplicar sugestão"
+          disabled={proposals.every((p) => !p.userId)}
+          loading={suggest.isPending}
+          onSubmit={() =>
+            suggest.mutate(
+              { apply: true },
+              {
+                onSuccess: () => {
+                  notify({
+                    title: 'Sugestão aplicada ao rascunho',
+                    intent: 'success',
+                  });
+                  setProposals(null);
+                },
+              },
+            )
+          }
+        >
+          {proposals.length === 0 ? (
+            <p className="font-body text-sm text-ink-muted">
+              Não há lacunas para preencher.
+            </p>
+          ) : (
+            <ul className="max-h-72 space-y-1 overflow-y-auto font-body text-sm">
+              {proposals.map((p, i) => (
+                <li
+                  key={`${p.date}-${p.postName}-${i}`}
+                  className="flex justify-between gap-3"
+                >
+                  <span className="text-ink">
+                    {shortDate(p.date)} · {p.postName} {p.startTime}–{p.endTime}
+                  </span>
+                  <span
+                    className={
+                      p.userId ? 'text-success-ink' : 'text-danger-ink'
+                    }
+                  >
+                    {p.fullName ?? 'Sem candidato elegível'}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          )}
+        </TaModal>
+      )}
+      {slot && (
+        <SlotModal
+          slot={slot}
+          onClose={() => setSlot(null)}
+          onAssign={(uid) =>
+            void fetchAssign(slot.id, uid).then(() => setSlot(null))
+          }
+        />
+      )}
+    </div>
+  );
+}
+
+function SlotModal({
+  slot,
+  onClose,
+  onAssign,
+}: {
+  slot: RosterSlot;
+  onClose: () => void;
+  onAssign: (userId: number | null) => void;
+}) {
+  const subs = useTa<
+    Array<{ userId: number; fullName: string; preferred: boolean }>
+  >(`/rosters/slots/${slot.id}/substitutes`);
+  const [userId, setUserId] = useState<number | undefined>();
+  return (
+    <TaModal
+      open
+      onClose={onClose}
+      title={`${slot.postName} · ${shortDate(slot.date)}`}
+      description={`${slot.startTime}–${slot.endTime}`}
+    >
+      <p className="font-body text-xs font-semibold uppercase text-ink-muted">
+        Disponíveis e elegíveis
+      </p>
+      <QueryBoundary
+        query={subs}
+        errorTitle="Não foi possível carregar os substitutos"
+      >
+        {(rows) =>
+          rows.length === 0 ? (
+            <p className="font-body text-sm text-ink-muted">
+              Ninguém elegível neste momento.
+            </p>
+          ) : (
+            <ul className="flex flex-wrap gap-2">
+              {rows.map((u) => (
+                <li key={u.userId}>
+                  <Button
+                    size="xs"
+                    intent="secondary"
+                    onClick={() => onAssign(u.userId)}
+                  >
+                    {u.fullName}
+                    {u.preferred && ' ★'}
+                  </Button>
+                </li>
+              ))}
+            </ul>
+          )
+        }
+      </QueryBoundary>
+      <FormField label="Ou escolher outro colaborador" htmlFor="ta-slot-user">
+        <EmployeePicker id="ta-slot-user" value={userId} onChange={setUserId} />
+      </FormField>
+      <div className="flex justify-between gap-2">
+        {slot.userId ? (
+          <Button size="sm" intent="ghostDanger" onClick={() => onAssign(null)}>
+            Libertar (abrir vaga)
+          </Button>
+        ) : (
+          <span />
+        )}
+        <Button
+          size="sm"
+          disabled={!userId}
+          onClick={() => userId && onAssign(userId)}
+        >
+          Atribuir
+        </Button>
+      </div>
+    </TaModal>
+  );
+}
+
+// ─── Regras de cobertura ──────────────────────────────────────────────────────
+
+function Rules() {
+  const notify = useToast();
+  const canWrite = useHasRole(TA_MANAGER_ROLES);
+  const rules = useTa<CoverageRule[]>('/rosters/rules');
+  const [creating, setCreating] = useState(false);
+  const off = useTaMutation<string>('delete', (id) => `/rosters/rules/${id}`);
+  return (
+    <Section
+      title="Regras de cobertura"
+      hint="Por departamento, posto, dia e faixa horária: mínimo, ideal e máximo de pessoas."
+      actions={
+        canWrite && (
+          <Button size="sm" onClick={() => setCreating(true)}>
+            <Plus size={14} aria-hidden /> Nova regra
+          </Button>
+        )
+      }
+    >
+      <QueryBoundary
+        query={rules}
+        errorTitle="Não foi possível carregar as regras"
+      >
+        {(rows) =>
+          rows.length === 0 ? (
+            <EmptyState variant="inline" title="Sem regras de cobertura" />
+          ) : (
+            <SimpleTable
+              caption="Regras de cobertura"
+              columns={[
+                'Posto',
+                'Dias',
+                'Horário',
+                'Mín.',
+                'Ideal',
+                'Máx.',
+                'Estado',
+                '',
+              ]}
+            >
+              {rows.map((r) => (
+                <tr key={r.id} className={r.active ? '' : 'opacity-50'}>
+                  <td className={`${TD} font-semibold`}>{r.postName}</td>
+                  <td className={TD}>
+                    {r.weekdays.map((w) => WEEKDAY_SHORT[w]).join(', ')}
+                  </td>
+                  <td className={`${TD} tabular-nums`}>
+                    {r.startTime}–{r.endTime}
+                  </td>
+                  <td className={TD}>{r.minPeople}</td>
+                  <td className={TD}>{r.idealPeople ?? '—'}</td>
+                  <td className={TD}>{r.maxPeople ?? '—'}</td>
+                  <td className={TD}>{r.active ? 'Activa' : 'Inactiva'}</td>
+                  <td className={TD}>
+                    {canWrite && r.active && (
+                      <Button
+                        size="xs"
+                        intent="ghost"
+                        onClick={() =>
+                          off.mutate(r.id, {
+                            onSuccess: () =>
+                              notify({
+                                title: 'Regra desactivada',
+                                intent: 'success',
+                              }),
+                          })
+                        }
+                      >
+                        Desactivar
+                      </Button>
+                    )}
+                  </td>
+                </tr>
+              ))}
+            </SimpleTable>
+          )
+        }
+      </QueryBoundary>
+      {creating && <RuleModal onClose={() => setCreating(false)} />}
+    </Section>
+  );
+}
+
+function RuleModal({ onClose }: { onClose: () => void }) {
+  const notify = useToast();
+  const [post, setPost] = useState('');
+  const [departmentId, setDepartmentId] = useState<number | undefined>();
+  const [weekdays, setWeekdays] = useState<number[]>([1, 2, 3, 4, 5]);
+  const [start, setStart] = useState('08:00');
+  const [end, setEnd] = useState('16:00');
+  const [min, setMin] = useState(1);
+  const [ideal, setIdeal] = useState('');
+  const [max, setMax] = useState('');
+  const send = useTaMutation<Record<string, unknown>>('post', '/rosters/rules');
+  return (
+    <TaModal
+      open
+      onClose={onClose}
+      title="Nova regra de cobertura"
+      submitLabel="Criar"
+      disabled={post.trim().length < 2 || weekdays.length === 0}
+      loading={send.isPending}
+      onSubmit={() =>
+        send.mutate(
+          {
+            postName: post.trim(),
+            departmentId,
+            weekdays,
+            startTime: start,
+            endTime: end,
+            minPeople: min,
+            idealPeople: ideal ? Number(ideal) : undefined,
+            maxPeople: max ? Number(max) : undefined,
+          },
+          {
+            onSuccess: () => {
+              notify({ title: 'Regra criada', intent: 'success' });
+              onClose();
+            },
+          },
+        )
+      }
+    >
+      <FormField label="Posto / função" htmlFor="ta-rl-post">
+        <Input
+          id="ta-rl-post"
+          value={post}
+          onChange={(e) => setPost(e.target.value)}
+        />
+      </FormField>
+      <FormField label="Departamento" htmlFor="ta-rl-dep">
+        <DepartmentSelect
+          id="ta-rl-dep"
+          value={departmentId}
+          onChange={setDepartmentId}
+        />
+      </FormField>
+      <fieldset>
+        <legend className="mb-1 font-body text-sm font-medium text-ink">
+          Dias da semana
+        </legend>
+        <div className="flex flex-wrap gap-2">
+          {[1, 2, 3, 4, 5, 6, 0].map((w) => (
+            <label
+              key={w}
+              className="flex items-center gap-1 font-body text-sm text-ink"
+            >
+              <input
+                type="checkbox"
+                checked={weekdays.includes(w)}
+                onChange={(e) =>
+                  setWeekdays((cur) =>
+                    e.target.checked ? [...cur, w] : cur.filter((x) => x !== w),
+                  )
+                }
+              />
+              {WEEKDAY_SHORT[w]}
+            </label>
+          ))}
+        </div>
+      </fieldset>
+      <div className="grid gap-3 sm:grid-cols-2">
+        <FormField label="Início" htmlFor="ta-rl-start">
+          <Input
+            id="ta-rl-start"
+            type="time"
+            value={start}
+            onChange={(e) => setStart(e.target.value)}
+          />
+        </FormField>
+        <FormField label="Fim" htmlFor="ta-rl-end">
+          <Input
+            id="ta-rl-end"
+            type="time"
+            value={end}
+            onChange={(e) => setEnd(e.target.value)}
+          />
+        </FormField>
+      </div>
+      <div className="grid gap-3 sm:grid-cols-3">
+        <FormField label="Mínimo" htmlFor="ta-rl-min">
+          <Input
+            id="ta-rl-min"
+            type="number"
+            min={1}
+            value={min}
+            onChange={(e) => setMin(Number(e.target.value))}
+          />
+        </FormField>
+        <FormField label="Ideal" htmlFor="ta-rl-ideal">
+          <Input
+            id="ta-rl-ideal"
+            type="number"
+            min={1}
+            value={ideal}
+            onChange={(e) => setIdeal(e.target.value)}
+          />
+        </FormField>
+        <FormField label="Máximo" htmlFor="ta-rl-max">
+          <Input
+            id="ta-rl-max"
+            type="number"
+            min={1}
+            value={max}
+            onChange={(e) => setMax(e.target.value)}
+          />
+        </FormField>
+      </div>
+    </TaModal>
+  );
+}
+
+// ─── Vagas e disponibilidade ──────────────────────────────────────────────────
+
+function OpenSlots() {
+  const notify = useToast();
+  const slots = useTa<OpenSlot[]>('/rosters/open-slots');
+  const claim = useTaMutation<string>(
+    'post',
+    (id) => `/rosters/slots/${id}/claim`,
+  );
+  return (
+    <Section
+      title="Vagas de turno em aberto"
+      hint="Pode aceitar as vagas para as quais é elegível (descanso mínimo, ausências e disponibilidade)."
+    >
+      <QueryBoundary
+        query={slots}
+        errorTitle="Não foi possível carregar as vagas"
+      >
+        {(rows) =>
+          rows.length === 0 ? (
+            <EmptyState variant="inline" title="Sem vagas em aberto" />
+          ) : (
+            <ul className="space-y-2">
+              {rows.map((s) => (
+                <li
+                  key={s.id}
+                  className="flex flex-wrap items-center gap-3 rounded-card border border-border p-3 font-body text-sm"
+                >
+                  <strong className="text-ink">
+                    {shortDate(s.date)} · {s.postName}
+                  </strong>
+                  <span className="tabular-nums text-ink-muted">
+                    {s.startTime}–{s.endTime}
+                  </span>
+                  <span className="text-xs text-ink-muted">{s.rosterName}</span>
+                  {s.eligible ? (
+                    <Button
+                      size="sm"
+                      className="ml-auto"
+                      onClick={() =>
+                        claim.mutate(s.id, {
+                          onSuccess: () =>
+                            notify({
+                              title: 'Vaga aceite',
+                              description: 'O gestor foi notificado.',
+                              intent: 'success',
+                            }),
+                        })
+                      }
+                    >
+                      Aceitar vaga
+                    </Button>
+                  ) : (
+                    <span className="ml-auto text-xs text-warning-ink">
+                      {s.reasons[0] ?? 'Não elegível'}
+                    </span>
+                  )}
+                </li>
+              ))}
+            </ul>
+          )
+        }
+      </QueryBoundary>
+    </Section>
+  );
+}
+
+function MyAvailability() {
+  const notify = useToast();
+  const from = todayYmd();
+  const to = addDaysYmd(from, 29);
+  const list = useTa<Availability[]>('/rosters/availability', { from, to });
+  const save = useTaMutation<{ items: Array<{ date: string; kind: string }> }>(
+    'put',
+    '/rosters/availability',
+  );
+  const kindOf = (d: string) =>
+    list.data?.find((a) => a.date.slice(0, 10) === d)?.kind ?? 'AVAILABLE';
+  return (
+    <Section
+      title="A minha disponibilidade"
+      hint="Marque os dias em que não pode ou prefere trabalhar. A sugestão de escalas respeita-os."
+    >
+      <QueryBoundary
+        query={list}
+        errorTitle="Não foi possível carregar a disponibilidade"
+      >
+        {() => (
+          <ul className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+            {eachDayYmd(from, to).map((d) => (
+              <li
+                key={d}
+                className="flex items-center justify-between gap-2 rounded border border-border px-3 py-1.5 font-body text-sm"
+              >
+                <span className="text-ink">
+                  {WEEKDAY_SHORT[weekdayOfYmd(d)]} {shortDate(d)}
+                </span>
+                <NativeSelect
+                  aria-label={`Disponibilidade em ${shortDate(d)}`}
+                  density="sm"
+                  value={kindOf(d)}
+                  onChange={(e) =>
+                    save.mutate(
+                      { items: [{ date: d, kind: e.target.value }] },
+                      {
+                        onSuccess: () =>
+                          notify({
+                            title: 'Disponibilidade guardada',
+                            intent: 'success',
+                          }),
+                      },
+                    )
+                  }
+                >
+                  <option value="AVAILABLE">Disponível</option>
+                  <option value="PREFERRED">Prefiro trabalhar</option>
+                  <option value="UNAVAILABLE">Indisponível</option>
+                </NativeSelect>
+              </li>
+            ))}
+          </ul>
+        )}
+      </QueryBoundary>
+    </Section>
+  );
+}
