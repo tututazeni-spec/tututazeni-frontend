@@ -10,12 +10,17 @@ import {
   Globe,
   CalendarClock,
   ClipboardCheck,
+  FileSignature,
   type LucideIcon,
 } from 'lucide-react';
 import type { PillTabItem } from '@/components/ui/PillTabs';
 import type { Role } from '@/lib/roles';
 import type { StatusBadgeMap } from '@/lib/statusBadge';
 import type {
+  CheckKind,
+  CheckStatus,
+  CheckVerdict,
+  OfferStatus,
   AssessmentStatus,
   AssessmentType,
   InterviewMode,
@@ -103,6 +108,13 @@ export const TABS: RecruitmentTab[] = [
     hint: 'Biblioteca e resultados',
     icon: ClipboardCheck,
     roles: [...RECRUITMENT_ADMIN_ROLES, 'AUDITOR'],
+  },
+  {
+    id: 'offers',
+    label: 'Propostas',
+    hint: 'Ofertas e contratação',
+    icon: FileSignature,
+    roles: [...RECRUITMENT_ADMIN_ROLES, 'DIRECTOR', 'AUDITOR'],
   },
   {
     id: 'portal',
@@ -334,4 +346,37 @@ export const QUESTION_TYPE_LABEL: Record<QuestionType, string> = {
   TRUE_FALSE: 'Verdadeiro/Falso',
   SHORT: 'Resposta curta',
   CODE: 'Código / caso prático',
+};
+
+export const OFFER_STATUS: StatusBadgeMap<OfferStatus> = {
+  DRAFT: { label: 'Rascunho', cls: NEUTRAL },
+  IN_APPROVAL: { label: 'Em aprovação', cls: INFO },
+  APPROVED: { label: 'Aprovada', cls: OK },
+  SENT: { label: 'Enviada', cls: INFO },
+  NEGOTIATING: { label: 'Em negociação', cls: WARN },
+  ACCEPTED: { label: 'Aceite', cls: OK },
+  DECLINED: { label: 'Recusada', cls: BAD },
+  EXPIRED: { label: 'Expirada', cls: NEUTRAL },
+  CANCELLED: { label: 'Cancelada', cls: NEUTRAL },
+};
+
+export const CHECK_KIND_LABEL: Record<CheckKind, string> = {
+  PROFESSIONAL_REFERENCE: 'Referência profissional',
+  IDENTITY: 'Validação de identidade',
+  EDUCATION: 'Validação de formação',
+  CRIMINAL_RECORD: 'Cadastro criminal',
+  PREVIOUS_EMPLOYMENT: 'Empregos anteriores',
+};
+
+export const CHECK_STATUS: StatusBadgeMap<CheckStatus> = {
+  PENDING: { label: 'Pendente', cls: NEUTRAL },
+  IN_PROGRESS: { label: 'Em curso', cls: INFO },
+  COMPLETED: { label: 'Concluída', cls: OK },
+  NO_RESPONSE: { label: 'Sem resposta', cls: WARN },
+};
+
+export const CHECK_VERDICT_LABEL: Record<CheckVerdict, string> = {
+  POSITIVE: 'Positivo',
+  RESERVATIONS: 'Com reservas',
+  NEGATIVE: 'Negativo',
 };

@@ -497,3 +497,116 @@ export interface TalentSuggestion {
   matched: string[];
   match: number;
 }
+
+// ─── Propostas ─────────────────────────────────────────────────────────────
+
+export type OfferStatus =
+  | 'DRAFT'
+  | 'IN_APPROVAL'
+  | 'APPROVED'
+  | 'SENT'
+  | 'NEGOTIATING'
+  | 'ACCEPTED'
+  | 'DECLINED'
+  | 'EXPIRED'
+  | 'CANCELLED';
+
+export interface OfferNegotiation {
+  id: string;
+  party: 'COMPANY' | 'CANDIDATE';
+  salary: string | null;
+  message: string | null;
+  createdAt: string;
+}
+
+export interface Offer {
+  id: string;
+  applicationId: string;
+  positionTitle: string;
+  departmentId: number | null;
+  salary: string;
+  currency: string;
+  allowances: { name: string; amount: number }[] | null;
+  benefits: string[] | null;
+  contractType: ContractType | null;
+  startDate: string | null;
+  validUntil: string | null;
+  specialConditions: string | null;
+  status: OfferStatus;
+  currentStep: number;
+  declineReason: string | null;
+  sentAt: string | null;
+  respondedAt: string | null;
+  hiredUserId: number | null;
+  onboardingPlanId: number | null;
+  createdById: number;
+  createdAt: string;
+  approvals: RequisitionApproval[];
+  negotiations: OfferNegotiation[];
+  application: {
+    id: string;
+    candidate: { id: string; fullName: string; email: string };
+    vacancy: { id: string; code: string; title: string } | null;
+  };
+  /** Só devolvido no envio. */
+  link?: string;
+}
+
+// ─── Referências ───────────────────────────────────────────────────────────
+
+export type CheckKind =
+  | 'PROFESSIONAL_REFERENCE'
+  | 'IDENTITY'
+  | 'EDUCATION'
+  | 'CRIMINAL_RECORD'
+  | 'PREVIOUS_EMPLOYMENT';
+export type CheckStatus =
+  'PENDING' | 'IN_PROGRESS' | 'COMPLETED' | 'NO_RESPONSE';
+export type CheckVerdict = 'POSITIVE' | 'RESERVATIONS' | 'NEGATIVE';
+
+export interface ReferenceCheck {
+  id: string;
+  kind: CheckKind;
+  refereeName: string | null;
+  refereeCompany: string | null;
+  refereePosition: string | null;
+  refereeContact: string | null;
+  relationship: string | null;
+  mandatory: boolean;
+  status: CheckStatus;
+  verdict: CheckVerdict | null;
+  answers: Record<string, string> | null;
+  notes: string | null;
+  completedAt: string | null;
+}
+
+export interface PublicOffer {
+  candidateName: string;
+  positionTitle: string;
+  salary: string;
+  currency: string;
+  allowances: { name: string; amount: number }[] | null;
+  benefits: string[] | null;
+  contractType: ContractType | null;
+  startDate: string | null;
+  validUntil: string | null;
+  specialConditions: string | null;
+  status: OfferStatus;
+  negotiations: {
+    party: 'COMPANY' | 'CANDIDATE';
+    salary: string | null;
+    message: string | null;
+    at: string;
+  }[];
+}
+
+export interface PublicReferenceForm {
+  refereeName: string | null;
+  candidateFirstName: string;
+  questions: {
+    id: string;
+    text: string;
+    type: 'TEXT' | 'CHOICE';
+    options?: string[];
+  }[];
+}

@@ -25,6 +25,8 @@ import { NativeSelect } from '@/components/ui/NativeSelect';
 import { QueryBoundary } from '@/components/ui/QueryBoundary';
 import { Textarea } from '@/components/ui/Textarea';
 import { ApplicationTestsSection } from './ApplicationTestsSection';
+import { ReferencesSection } from './ReferencesSection';
+import { OfferFormModal } from './OfferFormModal';
 import { ScheduleInterviewModal } from './ScheduleInterviewModal';
 import { ScreeningSection } from './ScreeningSection';
 import { APPLICATION_STATUS, RECRUITMENT_ADMIN_ROLES } from './constants';
@@ -53,6 +55,7 @@ function Body({ a }: { a: ApplicationDetail }) {
   const [reason, setReason] = useState('');
   const [notify_, setNotify] = useState(true);
   const [scheduling, setScheduling] = useState(false);
+  const [offering, setOffering] = useState(false);
 
   const st = resolveBadge(APPLICATION_STATUS, a.status);
   const stageName = (id: string | null) =>
@@ -72,6 +75,12 @@ function Body({ a }: { a: ApplicationDetail }) {
 
   return (
     <div className="mt-4 space-y-5">
+      {offering && (
+        <OfferFormModal
+          applicationId={a.id}
+          onClose={() => setOffering(false)}
+        />
+      )}
       {scheduling && (
         <ScheduleInterviewModal
           applicationId={a.id}
@@ -162,6 +171,7 @@ function Body({ a }: { a: ApplicationDetail }) {
       </div>
 
       <ApplicationTestsSection applicationId={a.id} canManage={isAdmin} />
+      {isAdmin && <ReferencesSection applicationId={a.id} />}
 
       <div>
         <h4 className="font-body text-xs font-semibold uppercase tracking-wide text-ink-muted">
@@ -343,6 +353,13 @@ function Body({ a }: { a: ApplicationDetail }) {
                   onClick={() => setScheduling(true)}
                 >
                   Agendar entrevista
+                </Button>
+                <Button
+                  intent="secondary"
+                  type="button"
+                  onClick={() => setOffering(true)}
+                >
+                  Criar proposta
                 </Button>
                 <Button
                   intent="ghost"

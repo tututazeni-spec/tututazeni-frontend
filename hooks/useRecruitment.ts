@@ -7,6 +7,8 @@ import { apiClient } from '@/lib/apiClient';
 import { queryKeys } from '@/lib/queryKeys';
 import { STALE_TIME } from '@/lib/queryClient';
 import type {
+  Offer,
+  ReferenceCheck,
   RankingItem,
   TalentSuggestion,
   AssessmentDetail,
@@ -638,6 +640,126 @@ export function useScreeningAction() {
         case 'apply-profile':
           return apiClient.post(`${BASE}/screenings/${v.id}/apply-profile`);
       }
+    },
+    { invalidateKeys: INVALIDATE },
+  );
+}
+
+// ─── Propostas ─────────────────────────────────────────────────────────────
+
+export interface OfferListParams {
+  page: number;
+  limit: number;
+  status?: string;
+  applicationId?: string;
+}
+
+export function useOffers(params: OfferListParams) {
+  return useApiQuery<Paginated<Offer>>(
+    queryKeys.recruitment.offers({ ...params }),
+    `${BASE}/offers`,
+    { params: { ...params }, staleTime: STALE_TIME.DYNAMIC },
+  );
+}
+
+export function useOffer(id: string | null) {
+  return useApiQuery<Offer>(
+    queryKeys.recruitment.offer(id ?? ''),
+    `${BASE}/offers/${id}`,
+    { enabled: Boolean(id), staleTime: STALE_TIME.REALTIME },
+  );
+}
+
+export interface OfferInput {
+  applicationId: string;
+  positionTitle: string;
+  departmentId?: number;
+  salary: number;
+  allowances?: { name: string; amount: number }[];
+  benefits?: string[];
+  contractType?: string;
+  startDate?: string;
+  validUntil?: string;
+  specialConditions?: string;
+}
+
+export function useSaveOffer(id?: string) {
+  return useApiMutation<Offer, OfferInput>(
+    (body) => {
+      if (!id) return apiClient.post<Offer>(`${BASE}/offers`, body);
+      // applicationId não muda numa edição.
+      const { applicationId: _a, ...rest } = body;
+      return apiClient.patch<Offer>(`${BASE}/offers/${id}`, rest);
+    },
+    { invalidateKeys: INVALIDATE },
+  );
+}
+
+export type OfferAction =
+  | { action: 'submit' | 'send' | 'cancel' | 'hire' }
+  | { action: 'approve' | 'reject' | 'return'; comment?: string }
+  | { action: 'negotiate'; salary?: number; message?: string };
+
+export function useOfferAction(id: string) {
+  return useApiMutation<Offer, OfferAction>(
+    ({ action, ...body }) =>
+      apiClient.post<Offer>(`${BASE}/offers/${id}/${action}`, body),
+    { invalidateKeys: INVALIDATE },
+  );
+}
+
+// ─── Referências e validações ──────────────────────────────────────────────
+
+export function useChecks(applicationId: string) {
+  return useApiQuery<ReferenceCheck[]>(
+    queryKeys.recruitment.checks(applicationId),
+    `${BASE}/references/applications/${applicationId}`,
+    { staleTime: STALE_TIME.REALTIME },
+  );
+}
+
+export interface CheckInput {
+  applicationId: string;
+  kind: string;
+  refereeName?: string;
+  refereeCompany?: string;
+  refereePosition?: string;
+  refereeContact?: string;
+  relationship?: string;
+  mandatory?: boolean;
+}
+
+export function useCreateCheck() {
+  return useApiMutation<ReferenceCheck, CheckInput>(
+    (body) => apiClient.post<ReferenceCheck>(`${BASE}/references`, body),
+    { invalidateKeys: INVALIDATE },
+  );
+}
+
+export function useCheckAction() {
+  return useApiMutation<
+    unknown,
+    | { id: string; kind: 'request'; email: string }
+    | {
+        id: string;
+        kind: 'record';
+        status: string;
+        verdict?: string;
+        notes?: string;
+      }
+    | { id: string; kind: 'delete' }
+  >(
+    (v) => {
+      if (v.kind === 'request') {
+        return apiClient.post(`${BASE}/references/${v.id}/request`, {
+          email: v.email,
+        });
+      }
+      if (v.kind === 'record') {
+        const { id, kind: _k, ...body } = v;
+        return apiClient.post(`${BASE}/references/${id}/record`, body);
+      }
+      return apiClient.delete(`${BASE}/references/${v.id}`);
     },
     { invalidateKeys: INVALIDATE },
   );
