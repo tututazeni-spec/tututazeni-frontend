@@ -41,6 +41,7 @@ import {
   ShieldCheck,
   MessageSquareHeart,
   LifeBuoy,
+  UserSearch,
 } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useMobileNavStore } from '@/lib/mobileNav';
@@ -108,6 +109,14 @@ const NAV: Array<{ label: string; items: NavItem[] }> = [
       },
       { href: '/evaluation360', icon: MessageSquare, label: 'Avaliação 360°' },
       { href: '/onboarding', icon: UserPlus, label: 'Integração de Novos Colaboradores' },
+      {
+        // Módulo "Recrutamento": requisição de vagas e gestão de vagas (docs/recrutamento.md).
+        // Roles = RECRUITMENT_READ_ROLES (src/recruitment/recruitment.constants.ts).
+        href: '/recruitment',
+        icon: UserSearch,
+        label: 'Recrutamento',
+        roles: ['ADMIN', 'RH', 'GESTOR', 'LIDER', 'DIRECTOR', 'AUDITOR'],
+      },
       {
         // Módulo "Folha de Pagamento" único: integra Recibos Salariais
         // (ex-/payslips) como separadores da mesma página. Ver

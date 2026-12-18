@@ -1478,4 +1478,20 @@ export const queryKeys = {
     history: (params: unknown) =>
       [...queryKeys.certificates.all, 'history', params] as const,
   },
+
+  recruitment: {
+    all: ['recruitment'] as const,
+    requisitions: (params: Record<string, unknown>) =>
+      [...queryKeys.recruitment.all, 'requisitions', params] as const,
+    requisition: (id: string) =>
+      [...queryKeys.recruitment.all, 'requisition', id] as const,
+    requisitionStats: () =>
+      [...queryKeys.recruitment.all, 'requisition-stats'] as const,
+    vacancies: (params: Record<string, unknown>) =>
+      [...queryKeys.recruitment.all, 'vacancies', params] as const,
+    vacancy: (id: string) =>
+      [...queryKeys.recruitment.all, 'vacancy', id] as const,
+    vacancyStats: () => [...queryKeys.recruitment.all, 'vacancy-stats'] as const,
+    settings: () => [...queryKeys.recruitment.all, 'settings'] as const,
+  },
 } as const;
