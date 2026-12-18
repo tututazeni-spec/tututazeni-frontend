@@ -11,6 +11,9 @@ import {
   CalendarClock,
   ClipboardCheck,
   FileSignature,
+  Star,
+  Gift,
+  BarChart3,
   type LucideIcon,
 } from 'lucide-react';
 import type { PillTabItem } from '@/components/ui/PillTabs';
@@ -114,6 +117,27 @@ export const TABS: RecruitmentTab[] = [
     label: 'Propostas',
     hint: 'Ofertas e contratação',
     icon: FileSignature,
+    roles: [...RECRUITMENT_ADMIN_ROLES, 'DIRECTOR', 'AUDITOR'],
+  },
+  {
+    id: 'talent',
+    label: 'Banco de talentos',
+    hint: 'Pools, retenção e campanhas',
+    icon: Star,
+    roles: RECRUITMENT_ADMIN_ROLES,
+  },
+  {
+    id: 'referrals',
+    label: 'Indicações',
+    hint: 'Programa de referral',
+    icon: Gift,
+    roles: RECRUITMENT_MANAGER_ROLES,
+  },
+  {
+    id: 'analytics',
+    label: 'Analytics',
+    hint: 'Tempos, custos e funil',
+    icon: BarChart3,
     roles: [...RECRUITMENT_ADMIN_ROLES, 'DIRECTOR', 'AUDITOR'],
   },
   {
@@ -379,4 +403,17 @@ export const CHECK_VERDICT_LABEL: Record<CheckVerdict, string> = {
   POSITIVE: 'Positivo',
   RESERVATIONS: 'Com reservas',
   NEGATIVE: 'Negativo',
+};
+
+export const REFERRAL_STATUS_LABEL: Record<string, string> = {
+  SUBMITTED: 'Indicado',
+  IN_REVIEW: 'Em análise',
+  HIRED: 'Contratado',
+  NOT_HIRED: 'Não contratado',
+};
+
+export const POOL_KIND_LABEL: Record<string, string> = {
+  AREA: 'Área',
+  SKILL: 'Competência',
+  PROJECT: 'Projeto',
 };

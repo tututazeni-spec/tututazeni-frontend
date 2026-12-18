@@ -19,7 +19,10 @@ import { ApplicationsTab } from '@/components/recruitment/ApplicationsTab';
 import { AssessmentsTab } from '@/components/recruitment/AssessmentsTab';
 import { CandidatesTab } from '@/components/recruitment/CandidatesTab';
 import { InterviewsTab } from '@/components/recruitment/InterviewsTab';
+import { AnalyticsTab } from '@/components/recruitment/AnalyticsTab';
 import { OffersTab } from '@/components/recruitment/OffersTab';
+import { ReferralsTab } from '@/components/recruitment/ReferralsTab';
+import { TalentPoolTab } from '@/components/recruitment/TalentPoolTab';
 import { PortalSettingsTab } from '@/components/recruitment/PortalSettingsTab';
 import { RequisitionsTab } from '@/components/recruitment/RequisitionsTab';
 import { VacanciesTab } from '@/components/recruitment/VacanciesTab';
@@ -100,6 +103,21 @@ export default function RecruitmentPage() {
             {visibleTabs.some((t) => t.id === 'offers') && (
               <TabsContent value="offers">
                 <OffersTab canManage={isAdmin} />
+              </TabsContent>
+            )}
+            {isAdmin && (
+              <TabsContent value="talent">
+                <TalentPoolTab />
+              </TabsContent>
+            )}
+            {canCreate && (
+              <TabsContent value="referrals">
+                <ReferralsTab />
+              </TabsContent>
+            )}
+            {visibleTabs.some((t) => t.id === 'analytics') && (
+              <TabsContent value="analytics">
+                <AnalyticsTab />
               </TabsContent>
             )}
             {isAdmin && (

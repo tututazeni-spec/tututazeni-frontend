@@ -610,3 +610,78 @@ export interface PublicReferenceForm {
     options?: string[];
   }[];
 }
+
+// ─── Banco de talentos ─────────────────────────────────────────────────────
+
+export interface TalentPool {
+  id: string;
+  name: string;
+  description: string | null;
+  kind: 'AREA' | 'SKILL' | 'PROJECT';
+  _count: { members: number };
+}
+
+export interface PoolMember {
+  id: string;
+  source: string;
+  notes: string | null;
+  referralStatus: 'SUBMITTED' | 'IN_REVIEW' | 'HIRED' | 'NOT_HIRED' | null;
+  addedAt: string;
+  retentionUntil: string | null;
+  candidate: {
+    id: string;
+    fullName: string;
+    email: string;
+    headline: string | null;
+    skills: string[];
+    residence: string | null;
+  };
+}
+
+export interface RetentionItem {
+  candidateId: string;
+  fullName: string;
+  email: string;
+  retentionUntil: string | null;
+  revoked: boolean;
+  expired: boolean;
+  activeApplications: number;
+}
+
+export interface InternalVacancyItem {
+  id: number;
+  title: string;
+  type: string;
+  status: string;
+  _count: { applications: number };
+}
+
+export interface MyReferral {
+  id: string;
+  referralStatus: PoolMember['referralStatus'];
+  addedAt: string;
+  candidate: { fullName: string };
+}
+
+// ─── Analytics ─────────────────────────────────────────────────────────────
+
+export interface RecruitmentAnalytics {
+  period: { from: string; to: string };
+  kpis: {
+    timeToFillDays: number | null;
+    timeToHireDays: number | null;
+    costPerHire: number | null;
+    totalCost: number;
+    offerAcceptanceRate: number | null;
+    retention90: number | null;
+    hires: number;
+    applications: number;
+    openVacancies: number;
+  };
+  funnel: { stage: string; count: number }[];
+  bySource: { source: string; applications: number; hires: number }[];
+  costByChannel: { type: string; cost: number }[];
+  vacanciesByStatus: { key: string; count: number }[];
+  vacanciesByDepartment: { key: string; count: number }[];
+  vacanciesByRecruiter: { key: string; count: number }[];
+}

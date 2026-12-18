@@ -1526,6 +1526,15 @@ export const queryKeys = {
       [...queryKeys.recruitment.all, 'offer', id] as const,
     checks: (applicationId: string) =>
       [...queryKeys.recruitment.all, 'checks', applicationId] as const,
+    pools: () => [...queryKeys.recruitment.all, 'pools'] as const,
+    poolMembers: (poolId: string, params: Record<string, unknown>) =>
+      [...queryKeys.recruitment.all, 'pool-members', poolId, params] as const,
+    retention: () => [...queryKeys.recruitment.all, 'retention'] as const,
+    internalMobility: () =>
+      [...queryKeys.recruitment.all, 'internal-mobility'] as const,
+    myReferrals: () => [...queryKeys.recruitment.all, 'my-referrals'] as const,
+    analytics: (params: Record<string, unknown>) =>
+      [...queryKeys.recruitment.all, 'analytics', params] as const,
     board: (vacancyId: string) =>
       [...queryKeys.recruitment.all, 'board', vacancyId] as const,
     settings: () => [...queryKeys.recruitment.all, 'settings'] as const,

@@ -7,6 +7,12 @@ import { apiClient } from '@/lib/apiClient';
 import { queryKeys } from '@/lib/queryKeys';
 import { STALE_TIME } from '@/lib/queryClient';
 import type {
+  InternalVacancyItem,
+  MyReferral,
+  PoolMember,
+  RecruitmentAnalytics,
+  RetentionItem,
+  TalentPool,
   Offer,
   ReferenceCheck,
   RankingItem,
@@ -762,5 +768,134 @@ export function useCheckAction() {
       return apiClient.delete(`${BASE}/references/${v.id}`);
     },
     { invalidateKeys: INVALIDATE },
+  );
+}
+
+// ─── Banco de talentos ─────────────────────────────────────────────────────
+
+export function usePools() {
+  return useApiQuery<TalentPool[]>(
+    queryKeys.recruitment.pools(),
+    `${BASE}/talent-pool`,
+    { staleTime: STALE_TIME.DYNAMIC },
+  );
+}
+
+export interface MemberListParams {
+  page: number;
+  limit: number;
+  q?: string;
+  skills?: string;
+  location?: string;
+}
+
+export function usePoolMembers(poolId: string, params: MemberListParams) {
+  return useApiQuery<Paginated<PoolMember>>(
+    queryKeys.recruitment.poolMembers(poolId, { ...params }),
+    `${BASE}/talent-pool/${poolId}/members`,
+    {
+      params: { ...params },
+      enabled: Boolean(poolId),
+      staleTime: STALE_TIME.DYNAMIC,
+    },
+  );
+}
+
+export function useRetention() {
+  return useApiQuery<RetentionItem[]>(
+    queryKeys.recruitment.retention(),
+    `${BASE}/talent-pool/retention`,
+    { staleTime: STALE_TIME.DYNAMIC },
+  );
+}
+
+export function useInternalMobility() {
+  return useApiQuery<InternalVacancyItem[]>(
+    queryKeys.recruitment.internalMobility(),
+    `${BASE}/talent-pool/internal-mobility`,
+    { staleTime: STALE_TIME.SEMI_STATIC },
+  );
+}
+
+export type PoolAction =
+  | { kind: 'create'; name: string; description?: string; poolKind?: string }
+  | { kind: 'delete'; id: string }
+  | { kind: 'add-member'; poolId: string; candidateId: string; notes?: string }
+  | { kind: 'remove-member'; poolId: string; memberId: string }
+  | { kind: 'campaign'; poolId: string; subject: string; body: string }
+  | { kind: 'ask-renewal'; candidateId: string }
+  | { kind: 'purge'; candidateIds: string[] };
+
+export function usePoolAction() {
+  return useApiMutation<unknown, PoolAction>(
+    (v) => {
+      switch (v.kind) {
+        case 'create':
+          return apiClient.post(`${BASE}/talent-pool`, {
+            name: v.name,
+            description: v.description,
+            kind: v.poolKind,
+          });
+        case 'delete':
+          return apiClient.delete(`${BASE}/talent-pool/${v.id}`);
+        case 'add-member':
+          return apiClient.post(`${BASE}/talent-pool/${v.poolId}/members`, {
+            candidateId: v.candidateId,
+            notes: v.notes,
+          });
+        case 'remove-member':
+          return apiClient.delete(
+            `${BASE}/talent-pool/${v.poolId}/members/${v.memberId}`,
+          );
+        case 'campaign':
+          return apiClient.post(`${BASE}/talent-pool/${v.poolId}/campaign`, {
+            subject: v.subject,
+            body: v.body,
+          });
+        case 'ask-renewal':
+          return apiClient.post(
+            `${BASE}/talent-pool/retention/${v.candidateId}/ask-renewal`,
+          );
+        case 'purge':
+          return apiClient.post(`${BASE}/talent-pool/retention/purge`, {
+            candidateIds: v.candidateIds,
+          });
+      }
+    },
+    { invalidateKeys: INVALIDATE },
+  );
+}
+
+export function useMyReferrals() {
+  return useApiQuery<MyReferral[]>(
+    queryKeys.recruitment.myReferrals(),
+    `${BASE}/talent-pool/referrals/mine`,
+    { staleTime: STALE_TIME.DYNAMIC },
+  );
+}
+
+export function useRefer() {
+  return useApiMutation<
+    unknown,
+    { fullName: string; email: string; note?: string }
+  >((body) => apiClient.post(`${BASE}/talent-pool/referrals`, body), {
+    invalidateKeys: INVALIDATE,
+  });
+}
+
+// ─── Analytics ─────────────────────────────────────────────────────────────
+
+export interface AnalyticsParams {
+  from?: string;
+  to?: string;
+  departmentId?: number;
+  vacancyId?: string;
+}
+
+export function useAnalytics(params: AnalyticsParams) {
+  return useApiQuery<RecruitmentAnalytics>(
+    queryKeys.recruitment.analytics({ ...params }),
+    `${BASE}/analytics`,
+    { params: { ...params }, staleTime: STALE_TIME.SEMI_STATIC },
   );
 }
