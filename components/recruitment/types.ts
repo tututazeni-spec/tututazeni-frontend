@@ -318,3 +318,21 @@ export interface ApplicationStats {
   rejected: number;
   hired: number;
 }
+
+// ─── Definições do módulo ──────────────────────────────────────────────────
+
+export interface RecruitmentSettings {
+  portalEnabled: boolean;
+  portalSlug: string | null;
+  portalLogoUrl: string | null;
+  portalPrimaryColor: string | null;
+  portalBannerUrl: string | null;
+  portalAboutText: string | null;
+  portalSeoTitle: string | null;
+  portalSeoDescription: string | null;
+  requisitionChain: ApprovalRole[];
+  offerChain: ApprovalRole[];
+  defaultRetentionDays: number;
+  applicationSlaDays: number;
+  requireReferenceBeforeOffer: boolean;
+}

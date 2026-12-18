@@ -15,6 +15,7 @@ import type {
   CandidateDuplicate,
   CandidateListItem,
   Paginated,
+  RecruitmentSettings,
   Requisition,
   RequisitionStats,
   RequisitionStatus,
@@ -377,6 +378,27 @@ export function useMoveApplication() {
   return useApiMutation<unknown, { id: string; stageId: string }>(
     ({ id, stageId }) =>
       apiClient.post(`${BASE}/applications/${id}/move`, { stageId }),
+    { invalidateKeys: INVALIDATE },
+  );
+}
+
+// ─── Definições (portal, SLA, retenção, cadeias de aprovação) ─────────────
+
+export function useRecruitmentSettings() {
+  return useApiQuery<RecruitmentSettings>(
+    queryKeys.recruitment.settings(),
+    `${BASE}/settings`,
+    { staleTime: STALE_TIME.SEMI_STATIC },
+  );
+}
+
+export type RecruitmentSettingsInput = Partial<
+  Omit<RecruitmentSettings, 'portalSlug'>
+> & { portalSlug?: string };
+
+export function useSaveRecruitmentSettings() {
+  return useApiMutation<RecruitmentSettings, RecruitmentSettingsInput>(
+    (body) => apiClient.put<RecruitmentSettings>(`${BASE}/settings`, body),
     { invalidateKeys: INVALIDATE },
   );
 }

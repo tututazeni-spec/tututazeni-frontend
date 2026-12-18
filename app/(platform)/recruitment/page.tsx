@@ -17,6 +17,7 @@ import {
 } from '@/components/recruitment/constants';
 import { ApplicationsTab } from '@/components/recruitment/ApplicationsTab';
 import { CandidatesTab } from '@/components/recruitment/CandidatesTab';
+import { PortalSettingsTab } from '@/components/recruitment/PortalSettingsTab';
 import { RequisitionsTab } from '@/components/recruitment/RequisitionsTab';
 import { VacanciesTab } from '@/components/recruitment/VacanciesTab';
 import type {
@@ -85,6 +86,11 @@ export default function RecruitmentPage() {
             <TabsContent value="applications">
               <ApplicationsTab />
             </TabsContent>
+            {isAdmin && (
+              <TabsContent value="portal">
+                <PortalSettingsTab />
+              </TabsContent>
+            )}
           </div>
         </Tabs>
       )}

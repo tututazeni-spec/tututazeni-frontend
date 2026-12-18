@@ -7,6 +7,7 @@ import {
   Briefcase,
   Users,
   KanbanSquare,
+  Globe,
   type LucideIcon,
 } from 'lucide-react';
 import type { PillTabItem } from '@/components/ui/PillTabs';
@@ -79,6 +80,13 @@ export const TABS: RecruitmentTab[] = [
     hint: 'Quadro por etapa',
     icon: KanbanSquare,
     roles: RECRUITMENT_READ_ROLES,
+  },
+  {
+    id: 'portal',
+    label: 'Portal e definições',
+    hint: 'Carreiras, SLA e aprovações',
+    icon: Globe,
+    roles: RECRUITMENT_ADMIN_ROLES,
   },
 ];
 
