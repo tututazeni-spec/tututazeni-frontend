@@ -1,254 +1,99 @@
 'use client';
 
-// ─── app/(dashboard)/attendance/page.tsx ─────────────────────────────────────
-// INNOVA — Módulo de Presenças (Attendance)
-//
-// Container: gere separadores/período/modal; delega dados+apresentação
-// aos componentes em components/attendance/. Ver memory
-// project_innova_component_separation_audit.
-// ─────────────────────────────────────────────────────────────────────────────
+// Container do módulo Presenças e Horários (Time & Attendance — docs/assiduidade-horarios.md):
+// gere a aba activa e delega dados e apresentação a components/attendance/ta/. As 9 abas usam
+// o design system partilhado (PillTabs, Pills, KpiCard, QueryBoundary). RBAC espelha os @Roles()
+// dos controllers em src/attendance/ — o utilizador só vê as abas a que o perfil dá acesso.
 
 import { useState } from 'react';
-import { EmptyState } from '@/components/ui/EmptyState';
-import {
-  BarChart3,
-  Calendar,
-  CheckCircle2,
-  Clock,
-  Plus,
-  RefreshCcw,
-  TrendingUp,
-  Users,
-  XCircle,
-} from 'lucide-react';
-import type { LucideIcon } from 'lucide-react';
-import { Button, IconButton } from '@/components/ui/Button';
-import { ClockWidget } from '@/components/attendance/ClockWidget';
-import { AttendanceHistory } from '@/components/attendance/AttendanceHistory';
-import { DashboardTab } from '@/components/attendance/DashboardTab';
-import { LeaveBalanceCard } from '@/components/attendance/LeaveBalanceCard';
-import { LeaveModal } from '@/components/attendance/LeaveModal';
-import { KpiCard } from '@/components/ui/KpiCard';
-import {
-  useDashboard,
-  useLeaveBalance,
-  useMyAttendance,
-} from '@/components/attendance/hooks';
-import { Input } from '@/components/ui/Input';
-
-type TabKey = 'overview' | 'my' | 'team' | 'leaves';
+import { Settings2 } from 'lucide-react';
+import { useCurrentRole, useHasRole } from '@/hooks/useCurrentRole';
+import { filterByRole } from '@/lib/roles';
+import { Button } from '@/components/ui/Button';
+import { BANNER_TABS_CLASS, ModuleBanner } from '@/components/ui/ModuleBanner';
+import { PillTabsList } from '@/components/ui/PillTabs';
+import { Tabs, TabsContent } from '@/components/ui/Tabs';
+import { TA_ADMIN_ROLES, TABS } from '@/components/attendance/ta/constants';
+import { CalendarTab } from '@/components/attendance/ta/CalendarTab';
+import { ControlTab } from '@/components/attendance/ta/ControlTab';
+import { OvertimeTab } from '@/components/attendance/ta/OvertimeTab';
+import { RecordsTab } from '@/components/attendance/ta/RecordsTab';
+import { RostersTab } from '@/components/attendance/ta/RostersTab';
+import { SchedulesTab } from '@/components/attendance/ta/SchedulesTab';
+import { SettingsModal } from '@/components/attendance/ta/SettingsModal';
+import { ShiftsTab } from '@/components/attendance/ta/ShiftsTab';
+import { TimeBankTab } from '@/components/attendance/ta/TimeBankTab';
+import { TimeClockTab } from '@/components/attendance/ta/TimeClockTab';
+import type { TaTabId } from '@/components/attendance/ta/types';
 
 export default function AttendancePage() {
-  const [tab, setTab] = useState<TabKey>('overview');
-  const [showLeave, setShowLeave] = useState(false);
-  const [period, setPeriod] = useState(() => {
-    const now = new Date();
-    return {
-      from: new Date(now.getFullYear(), now.getMonth(), 1)
-        .toISOString()
-        .split('T')[0],
-      to: new Date(now.getFullYear(), now.getMonth() + 1, 0)
-        .toISOString()
-        .split('T')[0],
-    };
-  });
-
-  const {
-    data: dashboard,
-    loading: dashLoading,
-    refetch: dashRefetch,
-  } = useDashboard();
-  const {
-    data: myData,
-    loading: myLoading,
-    refetch: myRefetch,
-  } = useMyAttendance(period.from, period.to);
-  const leaveBalance = useLeaveBalance();
-
-  const tabs: Array<{ key: TabKey; label: string; icon: LucideIcon }> = [
-    { key: 'overview', label: 'Visão Geral', icon: BarChart3 },
-    { key: 'my', label: 'Minhas Presenças', icon: Clock },
-    { key: 'team', label: 'Equipa', icon: Users },
-    { key: 'leaves', label: 'Licenças', icon: Calendar },
-  ];
+  const role = useCurrentRole();
+  const isAdmin = useHasRole(TA_ADMIN_ROLES);
+  const visibleTabs = filterByRole(TABS, role);
+  const [tab, setTab] = useState<TaTabId>('clock');
+  const [showSettings, setShowSettings] = useState(false);
 
   return (
     <div className="min-h-screen bg-canvas">
-      {/* Header */}
-      <div className="bg-surface border-b border-border px-6 py-5 sticky top-0 z-10">
-        <div className="max-w-6xl mx-auto flex items-center justify-between">
-          <div>
-            <h1 className="text-xl font-bold text-ink">Presenças</h1>
-            <p className="text-sm text-ink-muted">
-              {new Date().toLocaleDateString('pt-PT', {
-                weekday: 'long',
-                day: 'numeric',
-                month: 'long',
-                year: 'numeric',
-              })}
-            </p>
-          </div>
-          <div className="flex items-center gap-2">
-            <Button
-              intent="secondary"
-              size="sm"
-              onClick={() => setShowLeave(true)}
-            >
-              <Plus size={15} /> Pedir Licença
-            </Button>
-            <IconButton
-              icon={RefreshCcw}
-              label="Atualizar dados"
-              intent="secondary"
-              onClick={() => dashRefetch()}
-              className={dashLoading ? 'animate-spin' : ''}
-            />
-          </div>
-        </div>
+      <div className="mx-auto max-w-7xl px-6 pt-6">
+        <ModuleBanner
+          src="/images/calendario.jpeg"
+          title="Presenças e Horários"
+          hint="Ponto, assiduidade, turnos, horas extra e banco de horas"
+          action={
+            isAdmin ? (
+              <Button
+                intent="onDark"
+                size="md"
+                onClick={() => setShowSettings(true)}
+              >
+                <Settings2 size={16} aria-hidden /> Definições
+              </Button>
+            ) : undefined
+          }
+        />
       </div>
 
-      <div className="max-w-6xl mx-auto px-6 py-6">
-        <div className="flex gap-6">
-          {/* Left column — clock widget */}
-          <div className="w-72 flex-shrink-0 space-y-4">
-            <ClockWidget
-              onAction={() => {
-                dashRefetch();
-                myRefetch();
-              }}
-            />
-            {leaveBalance.length > 0 && (
-              <LeaveBalanceCard balances={leaveBalance} />
-            )}
-          </div>
-
-          {/* Right column — tabs */}
-          <div className="flex-1 min-w-0 space-y-5">
-            {/* Tab bar */}
-            <div className="flex bg-surface rounded-panel border border-border shadow-sm p-1.5 gap-1">
-              {tabs.map((t) => (
-                <button
-                  key={t.key}
-                  onClick={() => setTab(t.key)}
-                  className={`flex-1 flex items-center justify-center gap-2 py-2 text-sm rounded-control font-medium transition-colors ${
-                    tab === t.key
-                      ? 'bg-primary text-canvas shadow-sm'
-                      : 'text-ink-muted hover:text-ink hover:bg-surface-sunken'
-                  }`}
-                >
-                  <t.icon size={15} />
-                  <span className="hidden sm:inline">{t.label}</span>
-                </button>
-              ))}
-            </div>
-
-            {/* Tab content */}
-            {tab === 'overview' && (
-              <DashboardTab
-                data={dashboard}
-                loading={dashLoading}
-                refetch={dashRefetch}
-              />
-            )}
-
-            {tab === 'my' && (
-              <div className="space-y-4">
-                {/* Period selector */}
-                <div className="flex items-center gap-3 bg-surface rounded-panel border border-border shadow-sm p-4">
-                  <span className="text-sm text-ink-muted">Período:</span>
-                  <Input
-                    type="date"
-                    value={period.from}
-                    onChange={(e) =>
-                      setPeriod((p) => ({ ...p, from: e.target.value }))
-                    }
-                  />
-                  <span className="text-ink-muted">→</span>
-                  <Input
-                    type="date"
-                    value={period.to}
-                    onChange={(e) =>
-                      setPeriod((p) => ({ ...p, to: e.target.value }))
-                    }
-                  />
-                </div>
-
-                {/* Summary cards */}
-                {myData?.summary && (
-                  <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-                    <KpiCard
-                      label="Dias Presentes"
-                      value={myData.summary.presentDays}
-                      icon={CheckCircle2}
-                      intent="success"
-                    />
-                    <KpiCard
-                      label="Ausências"
-                      value={myData.summary.absentDays}
-                      icon={XCircle}
-                      intent="danger"
-                    />
-                    <KpiCard
-                      label="Atrasos"
-                      value={myData.summary.lateDays}
-                      icon={Clock}
-                      intent="warning"
-                    />
-                    <KpiCard
-                      label="Taxa de Presença"
-                      value={`${myData.summary.attendanceRate}%`}
-                      icon={TrendingUp}
-                      intent="primary"
-                    />
-                  </div>
-                )}
-
-                {myLoading ? (
-                  <div className="h-48 bg-surface-sunken rounded-panel animate-pulse" />
-                ) : (
-                  <AttendanceHistory records={myData?.records ?? []} />
-                )}
-              </div>
-            )}
-
-            {tab === 'team' && (
-              <div className="space-y-4">
-                <EmptyState
-                  icon={Users}
-                  title="Vista de equipa disponível com role Gestor+"
-                  description="Filtra por departamento, verifica ausências e aprova pedidos"
-                />
-              </div>
-            )}
-
-            {tab === 'leaves' && (
-              <div className="space-y-4">
-                <div className="flex justify-between items-center">
-                  <h3 className="font-semibold text-ink">
-                    Meus Pedidos de Licença
-                  </h3>
-                  <Button
-                    intent="secondary"
-                    size="sm"
-                    onClick={() => setShowLeave(true)}
-                  >
-                    <Plus size={14} /> Novo Pedido
-                  </Button>
-                </div>
-                <EmptyState icon={Calendar} title="Nenhum pedido de licença" />
-              </div>
-            )}
-          </div>
+      <Tabs value={tab} onValueChange={(v) => setTab(v as TaTabId)}>
+        <div className={`mx-auto max-w-7xl ${BANNER_TABS_CLASS}`}>
+          <PillTabsList items={visibleTabs} />
         </div>
-      </div>
 
-      {showLeave && (
-        <LeaveModal
-          onClose={() => setShowLeave(false)}
-          onSuccess={() => {
-            myRefetch();
-            setTab('leaves');
-          }}
+        <div className="mx-auto max-w-7xl px-6 py-6">
+          <TabsContent value="clock">
+            <TimeClockTab />
+          </TabsContent>
+          <TabsContent value="records">
+            <RecordsTab />
+          </TabsContent>
+          <TabsContent value="schedules">
+            <SchedulesTab />
+          </TabsContent>
+          <TabsContent value="shifts">
+            <ShiftsTab />
+          </TabsContent>
+          <TabsContent value="overtime">
+            <OvertimeTab />
+          </TabsContent>
+          <TabsContent value="calendar">
+            <CalendarTab />
+          </TabsContent>
+          <TabsContent value="timebank">
+            <TimeBankTab />
+          </TabsContent>
+          <TabsContent value="rosters">
+            <RostersTab />
+          </TabsContent>
+          <TabsContent value="control">
+            <ControlTab />
+          </TabsContent>
+        </div>
+      </Tabs>
+
+      {isAdmin && (
+        <SettingsModal
+          open={showSettings}
+          onClose={() => setShowSettings(false)}
         />
       )}
     </div>
