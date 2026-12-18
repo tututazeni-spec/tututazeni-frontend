@@ -19,7 +19,11 @@ import {
 } from 'lucide-react';
 import type { PillTabItem } from '@/components/ui/PillTabs';
 import type { Role } from '@/lib/roles';
-import { AUTHENTICATED_ROLES } from '@/lib/roles';
+import {
+  ADMIN_ROLES,
+  AUDIT_GLOBAL_ROLES,
+  AUTHENTICATED_ROLES,
+} from '@/lib/roles';
 import type { StatusBadgeMap } from '@/lib/statusBadge';
 import type {
   CandidateStatus,
@@ -53,11 +57,11 @@ export const COMPLIANCE_READ_ROLES: readonly Role[] = [
   'AUDITOR',
 ];
 /** COMPLIANCE_MANAGE_ROLES (backend): compliance.manage / publish_policy / retention.manage. */
-export const COMPLIANCE_MANAGE_ROLES: readonly Role[] = ['ADMIN', 'RH'];
+export const COMPLIANCE_MANAGE_ROLES: readonly Role[] = ADMIN_ROLES;
 /** COMPLIANCE_DPO_ROLES (backend): compliance.privacy / incident.manage. */
 export const COMPLIANCE_DPO_ROLES: readonly Role[] = ['ADMIN'];
 /** COMPLIANCE_AUDIT_ROLES (backend): compliance.audit.read / export. */
-export const COMPLIANCE_AUDIT_ROLES: readonly Role[] = ['ADMIN', 'AUDITOR'];
+export const COMPLIANCE_AUDIT_ROLES: readonly Role[] = AUDIT_GLOBAL_ROLES;
 
 export interface ComplianceTab extends PillTabItem {
   id: ComplianceTabId;
