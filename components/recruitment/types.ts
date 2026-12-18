@@ -2,7 +2,8 @@
 // Tipos da API de Recrutamento (espelham src/recruitment/* no backend).
 // Valores monetários (Decimal do Prisma) chegam serializados como string.
 
-export type RecruitmentTabId = 'requisitions' | 'vacancies';
+export type RecruitmentTabId =
+  'requisitions' | 'vacancies' | 'candidates' | 'applications';
 
 export type RequisitionStatus =
   | 'DRAFT'
@@ -150,4 +151,170 @@ export interface VacancyStats {
 export interface Paginated<T> {
   data: T[];
   meta: { total: number; page: number; limit: number; totalPages: number };
+}
+
+// ─── Candidatos (ATS) ──────────────────────────────────────────────────────
+
+export type CandidateSource =
+  | 'PORTAL'
+  | 'REFERRAL'
+  | 'HEADHUNTER'
+  | 'SOCIAL'
+  | 'AGENCY'
+  | 'JOB_BOARD'
+  | 'INTERNAL'
+  | 'SPONTANEOUS'
+  | 'MANUAL'
+  | 'OTHER';
+
+export interface CandidateListItem {
+  id: string;
+  fullName: string;
+  email: string;
+  phone: string | null;
+  headline: string | null;
+  residence: string | null;
+  skills: string[];
+  tags: string[];
+  source: CandidateSource;
+  createdAt: string;
+  _count: { applications: number };
+}
+
+export interface CandidateConsent {
+  id: string;
+  purpose: string;
+  grantedAt: string;
+  retentionUntil: string | null;
+  revokedAt: string | null;
+}
+
+export interface CandidateDocument {
+  id: string;
+  type: string;
+  fileName: string;
+  fileUrl: string;
+  restricted: boolean;
+  uploadedAt: string;
+}
+
+export interface CandidateApplicationBrief {
+  id: string;
+  status: ApplicationStatus;
+  score: string | null;
+  appliedAt: string;
+  vacancy: { id: string; code: string; title: string } | null;
+  stage: { id: string; name: string } | null;
+}
+
+export interface CandidateDetail {
+  id: string;
+  fullName: string;
+  email: string;
+  phone: string | null;
+  birthDate: string | null;
+  nationality: string | null;
+  residence: string | null;
+  /** Só devolvido a ADMIN/RH. */
+  documentNumber: string | null;
+  headline: string | null;
+  summary: string | null;
+  skills: string[];
+  tags: string[];
+  expectedSalary: string | null;
+  currency: string;
+  availability: string | null;
+  mobility: string | null;
+  source: CandidateSource;
+  sourceDetail: string | null;
+  anonymizedAt: string | null;
+  createdAt: string;
+  consents: CandidateConsent[];
+  documents: CandidateDocument[];
+  applications: CandidateApplicationBrief[];
+}
+
+export interface CandidateDuplicate {
+  id: string;
+  fullName: string;
+  email: string;
+  matchedBy: 'DOCUMENT' | 'PHONE' | 'NAME_BIRTHDATE';
+}
+
+// ─── Candidaturas ──────────────────────────────────────────────────────────
+
+export type ApplicationStatus =
+  'ACTIVE' | 'HIRED' | 'REJECTED' | 'WITHDRAWN' | 'TALENT_POOL';
+
+export interface ApplicationStage {
+  id: string;
+  key: string;
+  name: string;
+  order: number;
+  kind: string;
+  slaDays: number | null;
+}
+
+export interface CandidateBrief {
+  id: string;
+  fullName: string;
+  email: string;
+  phone: string | null;
+  headline: string | null;
+  skills: string[];
+}
+
+export interface ApplicationCard {
+  id: string;
+  vacancyId: string | null;
+  candidateId: string;
+  stageId: string | null;
+  status: ApplicationStatus;
+  score: string | null;
+  knockoutPassed: boolean | null;
+  appliedAt: string;
+  stageEnteredAt: string;
+  stalled: boolean;
+  candidate: CandidateBrief;
+  stage?: ApplicationStage | null;
+  vacancy?: { id: string; code: string; title: string } | null;
+}
+
+export interface ApplicationBoard {
+  vacancy: { id: string; code: string; title: string; status: VacancyStatus };
+  stages: (ApplicationStage & { applications: ApplicationCard[] })[];
+}
+
+export interface ApplicationHistoryItem {
+  id: string;
+  fromStageId: string | null;
+  toStageId: string | null;
+  movedById: number | null;
+  reason: string | null;
+  createdAt: string;
+}
+
+export interface ApplicationNote {
+  id: string;
+  authorId: number;
+  body: string;
+  isPrivate: boolean;
+  createdAt: string;
+}
+
+export interface ApplicationDetail extends ApplicationCard {
+  rejectionReason: string | null;
+  rejectionNote: string | null;
+  coverLetter: string | null;
+  history: ApplicationHistoryItem[];
+  notes: ApplicationNote[];
+  screening: { score: number | null; summary: string | null } | null;
+}
+
+export interface ApplicationStats {
+  active: number;
+  newThisWeek: number;
+  stalled: number;
+  rejected: number;
+  hired: number;
 }

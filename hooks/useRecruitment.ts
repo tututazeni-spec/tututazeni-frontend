@@ -7,6 +7,13 @@ import { apiClient } from '@/lib/apiClient';
 import { queryKeys } from '@/lib/queryKeys';
 import { STALE_TIME } from '@/lib/queryClient';
 import type {
+  ApplicationBoard,
+  ApplicationCard,
+  ApplicationDetail,
+  ApplicationStats,
+  CandidateDetail,
+  CandidateDuplicate,
+  CandidateListItem,
   Paginated,
   Requisition,
   RequisitionStats,
@@ -200,6 +207,176 @@ export function useRemoveChannel(id: string) {
   return useApiMutation<unknown, string>(
     (channelId) =>
       apiClient.delete(`${BASE}/vacancies/${id}/channels/${channelId}`),
+    { invalidateKeys: INVALIDATE },
+  );
+}
+
+// ─── Candidatos (ATS) ──────────────────────────────────────────────────────
+
+export interface CandidateListParams {
+  page: number;
+  limit: number;
+  q?: string;
+  skills?: string;
+  source?: string;
+}
+
+export function useCandidates(params: CandidateListParams) {
+  return useApiQuery<Paginated<CandidateListItem>>(
+    queryKeys.recruitment.candidates({ ...params }),
+    `${BASE}/candidates`,
+    { params: { ...params }, staleTime: STALE_TIME.DYNAMIC },
+  );
+}
+
+export function useCandidate(id: string | null) {
+  return useApiQuery<CandidateDetail>(
+    queryKeys.recruitment.candidate(id ?? ''),
+    `${BASE}/candidates/${id}`,
+    { enabled: Boolean(id), staleTime: STALE_TIME.REALTIME },
+  );
+}
+
+export function useCandidateDuplicates(id: string, enabled: boolean) {
+  return useApiQuery<CandidateDuplicate[]>(
+    queryKeys.recruitment.candidateDuplicates(id),
+    `${BASE}/candidates/${id}/duplicates`,
+    { enabled, staleTime: STALE_TIME.REALTIME },
+  );
+}
+
+export interface CandidateInput {
+  fullName: string;
+  email: string;
+  phone?: string;
+  nationality?: string;
+  residence?: string;
+  documentNumber?: string;
+  headline?: string;
+  summary?: string;
+  skills?: string[];
+  tags?: string[];
+  expectedSalary?: number;
+  availability?: string;
+  mobility?: string;
+  source?: string;
+  sourceDetail?: string;
+  consentObtained: boolean;
+}
+
+export function useCreateCandidate() {
+  return useApiMutation<CandidateDetail, CandidateInput>(
+    (body) => apiClient.post<CandidateDetail>(`${BASE}/candidates`, body),
+    { invalidateKeys: INVALIDATE },
+  );
+}
+
+export function useCandidateAction(id: string) {
+  return useApiMutation<
+    unknown,
+    | { action: 'anonymize'; reason: string }
+    | { action: 'merge'; sourceId: string }
+    | { action: 'revoke-consent'; consentId: string }
+    | { action: 'renew-consent'; purpose: string }
+  >(
+    (v) => {
+      switch (v.action) {
+        case 'anonymize':
+          return apiClient.post(`${BASE}/candidates/${id}/anonymize`, {
+            reason: v.reason,
+          });
+        case 'merge':
+          return apiClient.post(`${BASE}/candidates/${id}/merge`, {
+            sourceId: v.sourceId,
+          });
+        case 'revoke-consent':
+          return apiClient.post(
+            `${BASE}/candidates/${id}/consents/${v.consentId}/revoke`,
+          );
+        case 'renew-consent':
+          return apiClient.post(`${BASE}/candidates/${id}/consents`, {
+            purpose: v.purpose,
+          });
+      }
+    },
+    { invalidateKeys: INVALIDATE },
+  );
+}
+
+// ─── Candidaturas ──────────────────────────────────────────────────────────
+
+export function useApplicationStats() {
+  return useApiQuery<ApplicationStats>(
+    queryKeys.recruitment.applicationStats(),
+    `${BASE}/applications/stats`,
+    { staleTime: STALE_TIME.DYNAMIC },
+  );
+}
+
+export function useApplicationBoard(vacancyId: string) {
+  return useApiQuery<ApplicationBoard>(
+    queryKeys.recruitment.board(vacancyId),
+    `${BASE}/applications/board`,
+    {
+      params: { vacancyId },
+      enabled: Boolean(vacancyId),
+      staleTime: STALE_TIME.REALTIME,
+    },
+  );
+}
+
+export interface ApplicationListParams {
+  page: number;
+  limit: number;
+  vacancyId?: string;
+  status?: string;
+  q?: string;
+  stalled?: boolean;
+}
+
+export function useApplications(params: ApplicationListParams) {
+  return useApiQuery<Paginated<ApplicationCard>>(
+    queryKeys.recruitment.applications({ ...params }),
+    `${BASE}/applications`,
+    { params: { ...params }, staleTime: STALE_TIME.DYNAMIC },
+  );
+}
+
+export function useApplication(id: string | null) {
+  return useApiQuery<ApplicationDetail>(
+    queryKeys.recruitment.application(id ?? ''),
+    `${BASE}/applications/${id}`,
+    { enabled: Boolean(id), staleTime: STALE_TIME.REALTIME },
+  );
+}
+
+export type ApplicationAction =
+  | { action: 'move'; stageId: string; reason?: string }
+  | {
+      action: 'reject';
+      reason: string;
+      note?: string;
+      notifyCandidate?: boolean;
+    }
+  | { action: 'withdraw'; reason?: string }
+  | { action: 'talent-pool'; reason?: string }
+  | { action: 'reactivate' }
+  | { action: 'score'; score: number }
+  | { action: 'notes'; body: string; isPrivate?: boolean };
+
+export function useApplicationAction(id: string) {
+  return useApiMutation<unknown, ApplicationAction>(
+    ({ action, ...body }) =>
+      apiClient.post(`${BASE}/applications/${id}/${action}`, body),
+    { invalidateKeys: INVALIDATE },
+  );
+}
+
+/** Mover por arrastar no Kanban (id da candidatura varia por chamada). */
+export function useMoveApplication() {
+  return useApiMutation<unknown, { id: string; stageId: string }>(
+    ({ id, stageId }) =>
+      apiClient.post(`${BASE}/applications/${id}/move`, { stageId }),
     { invalidateKeys: INVALIDATE },
   );
 }

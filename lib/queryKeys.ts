@@ -1492,6 +1492,20 @@ export const queryKeys = {
     vacancy: (id: string) =>
       [...queryKeys.recruitment.all, 'vacancy', id] as const,
     vacancyStats: () => [...queryKeys.recruitment.all, 'vacancy-stats'] as const,
+    candidates: (params: Record<string, unknown>) =>
+      [...queryKeys.recruitment.all, 'candidates', params] as const,
+    candidate: (id: string) =>
+      [...queryKeys.recruitment.all, 'candidate', id] as const,
+    candidateDuplicates: (id: string) =>
+      [...queryKeys.recruitment.all, 'candidate-duplicates', id] as const,
+    applications: (params: Record<string, unknown>) =>
+      [...queryKeys.recruitment.all, 'applications', params] as const,
+    application: (id: string) =>
+      [...queryKeys.recruitment.all, 'application', id] as const,
+    applicationStats: () =>
+      [...queryKeys.recruitment.all, 'application-stats'] as const,
+    board: (vacancyId: string) =>
+      [...queryKeys.recruitment.all, 'board', vacancyId] as const,
     settings: () => [...queryKeys.recruitment.all, 'settings'] as const,
   },
 } as const;

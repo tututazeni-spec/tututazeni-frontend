@@ -15,6 +15,8 @@ import {
   RECRUITMENT_MANAGER_ROLES,
   TABS,
 } from '@/components/recruitment/constants';
+import { ApplicationsTab } from '@/components/recruitment/ApplicationsTab';
+import { CandidatesTab } from '@/components/recruitment/CandidatesTab';
 import { RequisitionsTab } from '@/components/recruitment/RequisitionsTab';
 import { VacanciesTab } from '@/components/recruitment/VacanciesTab';
 import type {
@@ -76,6 +78,12 @@ export default function RecruitmentPage() {
                 fromRequisition={vacancySource}
                 onFromRequisitionHandled={() => setVacancySource(null)}
               />
+            </TabsContent>
+            <TabsContent value="candidates">
+              <CandidatesTab canCreate={isAdmin} />
+            </TabsContent>
+            <TabsContent value="applications">
+              <ApplicationsTab />
             </TabsContent>
           </div>
         </Tabs>

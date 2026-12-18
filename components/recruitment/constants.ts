@@ -2,12 +2,20 @@
 // Navegação, perfis e mapas de rótulos/cores do módulo Recrutamento.
 // Os perfis espelham src/recruitment/recruitment.constants.ts no backend.
 
-import { ClipboardList, Briefcase, type LucideIcon } from 'lucide-react';
+import {
+  ClipboardList,
+  Briefcase,
+  Users,
+  KanbanSquare,
+  type LucideIcon,
+} from 'lucide-react';
 import type { PillTabItem } from '@/components/ui/PillTabs';
 import type { Role } from '@/lib/roles';
 import type { StatusBadgeMap } from '@/lib/statusBadge';
 import type {
+  ApplicationStatus,
   ApprovalRole,
+  CandidateSource,
   ApprovalStatus,
   ChannelType,
   ContractType,
@@ -56,6 +64,20 @@ export const TABS: RecruitmentTab[] = [
     label: 'Gestão de vagas',
     hint: 'Publicação e acompanhamento',
     icon: Briefcase,
+    roles: RECRUITMENT_READ_ROLES,
+  },
+  {
+    id: 'candidates',
+    label: 'Candidatos',
+    hint: 'Perfis e consentimentos',
+    icon: Users,
+    roles: RECRUITMENT_READ_ROLES,
+  },
+  {
+    id: 'applications',
+    label: 'Candidaturas',
+    hint: 'Quadro por etapa',
+    icon: KanbanSquare,
     roles: RECRUITMENT_READ_ROLES,
   },
 ];
@@ -199,4 +221,36 @@ export const APPROVAL_STEP_ROLES: Record<ApprovalRole, readonly Role[]> = {
   HR: ['ADMIN', 'RH'],
   FINANCE: ['ADMIN', 'RH', 'DIRECTOR'],
   DIRECTION: ['ADMIN', 'DIRECTOR'],
+};
+
+export const APPLICATION_STATUS: StatusBadgeMap<ApplicationStatus> = {
+  ACTIVE: { label: 'Em curso', cls: INFO },
+  HIRED: { label: 'Contratado', cls: OK },
+  REJECTED: { label: 'Reprovado', cls: BAD },
+  WITHDRAWN: { label: 'Desistiu', cls: NEUTRAL },
+  TALENT_POOL: { label: 'Banco de talentos', cls: WARN },
+};
+
+export const APPLICATION_FILTERS: {
+  value: ApplicationStatus | 'ALL';
+  label: string;
+}[] = [
+  { value: 'ALL', label: 'Todas' },
+  { value: 'ACTIVE', label: 'Em curso' },
+  { value: 'REJECTED', label: 'Reprovadas' },
+  { value: 'WITHDRAWN', label: 'Desistências' },
+  { value: 'TALENT_POOL', label: 'Banco de talentos' },
+];
+
+export const SOURCE_LABEL: Record<CandidateSource, string> = {
+  PORTAL: 'Portal de carreiras',
+  REFERRAL: 'Indicação',
+  HEADHUNTER: 'Headhunter',
+  SOCIAL: 'Redes sociais',
+  AGENCY: 'Agência',
+  JOB_BOARD: 'Portal de emprego',
+  INTERNAL: 'Interno',
+  SPONTANEOUS: 'Candidatura espontânea',
+  MANUAL: 'Registo manual',
+  OTHER: 'Outra',
 };
