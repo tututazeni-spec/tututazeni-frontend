@@ -20,6 +20,7 @@ import { useHasRole } from '@/hooks/useCurrentRole';
 import { useCurrentUser } from '@/hooks/useCurrentUser';
 import { useToast } from '@/providers/ToastProvider';
 import { Button } from '@/components/ui/Button';
+import { Checkbox } from '@/components/ui/Checkbox';
 import { Badge } from '@/components/ui/Badge';
 import { Input } from '@/components/ui/Input';
 import { Textarea } from '@/components/ui/Textarea';
@@ -931,8 +932,7 @@ function CloseView() {
               )}
               {p.incompleteDays > 0 && (
                 <label className="flex items-center gap-2 text-ink-muted">
-                  <input
-                    type="checkbox"
+                  <Checkbox
                     checked={acceptIncomplete}
                     onChange={(e) => setAcceptIncomplete(e.target.checked)}
                   />

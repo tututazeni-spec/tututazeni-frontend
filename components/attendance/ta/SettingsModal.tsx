@@ -9,6 +9,7 @@ import { Trash2 } from 'lucide-react';
 import { useTa, useTaMutation } from '@/hooks/useTimeAttendance';
 import { useToast } from '@/providers/ToastProvider';
 import { Button } from '@/components/ui/Button';
+import { Checkbox } from '@/components/ui/Checkbox';
 import { Input } from '@/components/ui/Input';
 import { NativeSelect } from '@/components/ui/NativeSelect';
 import { FormField } from '@/components/ui/FormField';
@@ -352,8 +353,7 @@ function SettingsForm({
                   key={m}
                   className="flex items-center gap-1.5 font-body text-sm text-ink"
                 >
-                  <input
-                    type="checkbox"
+                  <Checkbox
                     checked={value('enabledMethods').includes(m)}
                     onChange={(e) =>
                       setExtra((x) => {
@@ -446,8 +446,7 @@ function Check({
 }) {
   return (
     <label className="flex items-center gap-2 font-body text-sm text-ink">
-      <input
-        type="checkbox"
+      <Checkbox
         checked={checked}
         onChange={(e) => onChange(e.target.checked)}
       />
@@ -509,8 +508,7 @@ function Holidays() {
         </FormField>
         <div className="flex items-end gap-2">
           <label className="flex items-center gap-1 pb-3 font-body text-xs text-ink-muted">
-            <input
-              type="checkbox"
+            <Checkbox
               checked={recurring}
               onChange={(e) => setRecurring(e.target.checked)}
             />{' '}
@@ -608,16 +606,14 @@ function JustificationTypes() {
         </div>
         <div className="flex flex-col justify-end gap-1 pb-1 font-body text-xs text-ink-muted">
           <label className="flex items-center gap-1">
-            <input
-              type="checkbox"
+            <Checkbox
               checked={paid}
               onChange={(e) => setPaid(e.target.checked)}
             />{' '}
             Com remuneração
           </label>
           <label className="flex items-center gap-1">
-            <input
-              type="checkbox"
+            <Checkbox
               checked={needsFile}
               onChange={(e) => setNeedsFile(e.target.checked)}
             />{' '}

@@ -19,6 +19,7 @@ import { useHasRole } from '@/hooks/useCurrentRole';
 import { useCurrentUser } from '@/hooks/useCurrentUser';
 import { useToast } from '@/providers/ToastProvider';
 import { Button } from '@/components/ui/Button';
+import { Checkbox } from '@/components/ui/Checkbox';
 import { Badge } from '@/components/ui/Badge';
 import { Input } from '@/components/ui/Input';
 import { NativeSelect } from '@/components/ui/NativeSelect';
@@ -172,8 +173,7 @@ function GridView() {
         <DepartmentSelect value={departmentId} onChange={setDepartmentId} />
         {isAdmin && (
           <label className="flex items-center gap-1.5 font-body text-xs text-ink-muted">
-            <input
-              type="checkbox"
+            <Checkbox
               checked={force}
               onChange={(e) => setForce(e.target.checked)}
             />{' '}
@@ -1121,8 +1121,7 @@ function GenerateModal({
         </FormField>
       </div>
       <label className="flex items-center gap-2 font-body text-sm text-ink-muted">
-        <input
-          type="checkbox"
+        <Checkbox
           checked={overwrite}
           onChange={(e) => setOverwrite(e.target.checked)}
         />{' '}

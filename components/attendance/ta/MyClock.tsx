@@ -18,6 +18,7 @@ import {
 import { useTa, useTaMutation } from '@/hooks/useTimeAttendance';
 import { useToast } from '@/providers/ToastProvider';
 import { Button } from '@/components/ui/Button';
+import { Checkbox } from '@/components/ui/Checkbox';
 import { Badge } from '@/components/ui/Badge';
 import { Input } from '@/components/ui/Input';
 import { Textarea } from '@/components/ui/Textarea';
@@ -290,8 +291,7 @@ export function MyClock() {
               </FormField>
               {d.geo.enabled && (
                 <label className="flex items-start gap-2 font-body text-xs text-ink-muted">
-                  <input
-                    type="checkbox"
+                  <Checkbox
                     className="mt-0.5"
                     checked={consent}
                     onChange={(e) => setConsent(e.target.checked)}

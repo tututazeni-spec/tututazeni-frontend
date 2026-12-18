@@ -21,6 +21,7 @@ import {
   useUnitOptions,
 } from '@/components/onboarding/planData';
 import { Button } from '@/components/ui/Button';
+import { Checkbox } from '@/components/ui/Checkbox';
 import { Badge } from '@/components/ui/Badge';
 import { Input } from '@/components/ui/Input';
 import { Textarea } from '@/components/ui/Textarea';
@@ -142,8 +143,7 @@ function Models({ canEdit }: { canEdit: boolean }) {
       actions={
         <>
           <label className="flex items-center gap-1.5 font-body text-xs text-ink-muted">
-            <input
-              type="checkbox"
+            <Checkbox
               checked={archived}
               onChange={(e) => setArchived(e.target.checked)}
             />{' '}
@@ -491,8 +491,7 @@ function ScheduleModal({
                   {WEEKDAY_SHORT[d.weekday]}
                 </td>
                 <td className="px-2 py-1">
-                  <input
-                    type="checkbox"
+                  <Checkbox
                     aria-label={`${WEEKDAY_SHORT[d.weekday]} é dia de trabalho`}
                     checked={d.isWorkday}
                     onChange={(e) =>
@@ -537,8 +536,7 @@ function ScheduleModal({
                   />
                 </td>
                 <td className="px-2 py-1">
-                  <input
-                    type="checkbox"
+                  <Checkbox
                     aria-label="Intervalo pago"
                     disabled={!d.isWorkday}
                     checked={d.breakPaid}
@@ -604,8 +602,7 @@ function Assignments({ canEdit }: { canEdit: boolean }) {
         actions={
           <>
             <label className="flex items-center gap-1.5 font-body text-xs text-ink-muted">
-              <input
-                type="checkbox"
+              <Checkbox
                 checked={activeOnly}
                 onChange={(e) => setActiveOnly(e.target.checked)}
               />{' '}

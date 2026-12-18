@@ -17,6 +17,7 @@ import { useTa, useTaMutation } from '@/hooks/useTimeAttendance';
 import { useHasRole } from '@/hooks/useCurrentRole';
 import { useToast } from '@/providers/ToastProvider';
 import { Button } from '@/components/ui/Button';
+import { Checkbox } from '@/components/ui/Checkbox';
 import { Badge } from '@/components/ui/Badge';
 import { Input } from '@/components/ui/Input';
 import { NativeSelect } from '@/components/ui/NativeSelect';
@@ -445,8 +446,7 @@ function RosterView({ id, onBack }: { id: string; onBack: () => void }) {
             >
               {isAdmin && draft && (
                 <label className="mb-2 flex items-center gap-1.5 font-body text-xs text-ink-muted">
-                  <input
-                    type="checkbox"
+                  <Checkbox
                     checked={force}
                     onChange={(e) => setForce(e.target.checked)}
                   />{' '}
@@ -913,8 +913,7 @@ function RuleModal({ onClose }: { onClose: () => void }) {
               key={w}
               className="flex items-center gap-1 font-body text-sm text-ink"
             >
-              <input
-                type="checkbox"
+              <Checkbox
                 checked={weekdays.includes(w)}
                 onChange={(e) =>
                   setWeekdays((cur) =>
