@@ -43,6 +43,7 @@ import {
   TableRow,
 } from '@/components/ui/Table';
 import { ApplicationDetailModal } from './ApplicationDetailModal';
+import { VacancyAiPanel } from './VacancyAiPanel';
 import {
   APPLICATION_FILTERS,
   APPLICATION_STATUS,
@@ -283,6 +284,8 @@ export function ApplicationsTab() {
           )}
         </div>
       </div>
+
+      {canMove && vacancyId && <VacancyAiPanel vacancyId={vacancyId} />}
 
       {view === 'board' ? (
         !vacancyId ? (

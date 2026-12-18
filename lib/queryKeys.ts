@@ -1516,6 +1516,10 @@ export const queryKeys = {
       [...queryKeys.recruitment.all, 'assessment', id] as const,
     invites: (applicationId: string) =>
       [...queryKeys.recruitment.all, 'invites', applicationId] as const,
+    ranking: (vacancyId: string) =>
+      [...queryKeys.recruitment.all, 'ranking', vacancyId] as const,
+    suggestions: (vacancyId: string) =>
+      [...queryKeys.recruitment.all, 'suggestions', vacancyId] as const,
     board: (vacancyId: string) =>
       [...queryKeys.recruitment.all, 'board', vacancyId] as const,
     settings: () => [...queryKeys.recruitment.all, 'settings'] as const,

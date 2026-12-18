@@ -311,7 +311,7 @@ export interface ApplicationDetail extends ApplicationCard {
   coverLetter: string | null;
   history: ApplicationHistoryItem[];
   notes: ApplicationNote[];
-  screening: { score: number | null; summary: string | null } | null;
+  screening: Screening | null;
 }
 
 export interface ApplicationStats {
@@ -461,4 +461,39 @@ export interface PublicAssessment {
     points: number;
     options?: { id: string; text: string }[];
   }[];
+}
+
+// ─── Triagem de CV (IA como apoio) ─────────────────────────────────────────
+
+export interface Screening {
+  id: string;
+  status: 'PENDING' | 'COMPLETED' | 'FAILED';
+  score: number | null;
+  strengths: string[] | null;
+  gaps: string[] | null;
+  summary: string | null;
+  modelProvider: string | null;
+  modelName: string | null;
+  overriddenScore: number | null;
+  overrideReason: string | null;
+  error: string | null;
+}
+
+export interface RankingItem {
+  screeningId: string;
+  applicationId: string;
+  candidate: { id: string; fullName: string };
+  aiScore: number | null;
+  overriddenScore: number | null;
+  effectiveScore: number;
+  summary: string | null;
+}
+
+export interface TalentSuggestion {
+  id: string;
+  fullName: string;
+  headline: string | null;
+  skills: string[];
+  matched: string[];
+  match: number;
 }

@@ -7,6 +7,8 @@ import { apiClient } from '@/lib/apiClient';
 import { queryKeys } from '@/lib/queryKeys';
 import { STALE_TIME } from '@/lib/queryClient';
 import type {
+  RankingItem,
+  TalentSuggestion,
   AssessmentDetail,
   AssessmentInvite,
   AssessmentListItem,
@@ -579,6 +581,64 @@ export function useUpdateStage(vacancyId: string) {
   >(
     ({ stageId, ...body }) =>
       apiClient.patch(`${BASE}/vacancies/${vacancyId}/stages/${stageId}`, body),
+    { invalidateKeys: INVALIDATE },
+  );
+}
+
+// ─── Triagem de CV ─────────────────────────────────────────────────────────
+
+export function useRanking(vacancyId: string, enabled: boolean) {
+  return useApiQuery<RankingItem[]>(
+    queryKeys.recruitment.ranking(vacancyId),
+    `${BASE}/screenings/ranking`,
+    {
+      params: { vacancyId },
+      enabled: enabled && Boolean(vacancyId),
+      staleTime: STALE_TIME.DYNAMIC,
+    },
+  );
+}
+
+export function useSuggestions(vacancyId: string, enabled: boolean) {
+  return useApiQuery<TalentSuggestion[]>(
+    queryKeys.recruitment.suggestions(vacancyId),
+    `${BASE}/screenings/suggestions`,
+    {
+      params: { vacancyId },
+      enabled: enabled && Boolean(vacancyId),
+      staleTime: STALE_TIME.DYNAMIC,
+    },
+  );
+}
+
+export type ScreeningAction =
+  | { kind: 'start'; applicationId: string }
+  | { kind: 'batch'; vacancyId: string }
+  | { kind: 'retry'; id: string }
+  | { kind: 'override'; id: string; score: number; reason: string }
+  | { kind: 'apply-profile'; id: string };
+
+export function useScreeningAction() {
+  return useApiMutation<unknown, ScreeningAction>(
+    (v) => {
+      switch (v.kind) {
+        case 'start':
+          return apiClient.post(
+            `${BASE}/screenings/applications/${v.applicationId}`,
+          );
+        case 'batch':
+          return apiClient.post(`${BASE}/screenings/vacancies/${v.vacancyId}`);
+        case 'retry':
+          return apiClient.post(`${BASE}/screenings/${v.id}/retry`);
+        case 'override':
+          return apiClient.post(`${BASE}/screenings/${v.id}/override`, {
+            score: v.score,
+            reason: v.reason,
+          });
+        case 'apply-profile':
+          return apiClient.post(`${BASE}/screenings/${v.id}/apply-profile`);
+      }
+    },
     { invalidateKeys: INVALIDATE },
   );
 }

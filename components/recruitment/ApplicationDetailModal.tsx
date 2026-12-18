@@ -26,6 +26,7 @@ import { QueryBoundary } from '@/components/ui/QueryBoundary';
 import { Textarea } from '@/components/ui/Textarea';
 import { ApplicationTestsSection } from './ApplicationTestsSection';
 import { ScheduleInterviewModal } from './ScheduleInterviewModal';
+import { ScreeningSection } from './ScreeningSection';
 import { APPLICATION_STATUS, RECRUITMENT_ADMIN_ROLES } from './constants';
 import type { ApplicationDetail } from './types';
 
@@ -127,20 +128,12 @@ function Body({ a }: { a: ApplicationDetail }) {
         </div>
       </dl>
 
-      {a.screening?.summary && (
-        <div className="rounded-card border border-border bg-surface-sunken p-3">
-          <h4 className="font-body text-xs font-semibold uppercase tracking-wide text-ink-muted">
-            Triagem assistida por IA{' '}
-            {a.screening.score !== null ? `· ${a.screening.score}/100` : ''}
-          </h4>
-          <p className="mt-1 font-body text-sm text-ink">
-            {a.screening.summary}
-          </p>
-          <p className="mt-1 font-body text-xs text-ink-muted">
-            Sugestão de apoio — a decisão é sempre do recrutador.
-          </p>
-        </div>
-      )}
+      <ScreeningSection
+        applicationId={a.id}
+        screening={a.screening}
+        hasVacancy={Boolean(a.vacancyId)}
+        canManage={isAdmin}
+      />
 
       {a.rejectionReason && (
         <p className="font-body text-sm text-ink-muted">
