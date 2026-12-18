@@ -77,6 +77,16 @@ export function saveCsvFile(file: CsvFile): void {
   );
 }
 
+/** Descarrega um ficheiro JSON devolvido pelo backend (exportação dos próprios dados). */
+export function saveJsonFile(file: { filename: string; data: unknown }): void {
+  saveBlob(
+    new Blob([JSON.stringify(file.data, null, 2)], {
+      type: 'application/json;charset=utf-8',
+    }),
+    file.filename,
+  );
+}
+
 export function saveIcsFile(file: { filename: string; ics: string }): void {
   saveBlob(
     new Blob([file.ics], { type: 'text/calendar;charset=utf-8' }),
@@ -91,4 +101,12 @@ export async function downloadTaCsv(
 ): Promise<void> {
   const file = await apiClient.get<CsvFile>(`${BASE}${path}`, { params });
   saveCsvFile(file);
+}
+
+/** Pede um export em JSON ao backend e grava o ficheiro. */
+export async function downloadTaJson(path: string): Promise<void> {
+  const file = await apiClient.get<{ filename: string; data: unknown }>(
+    `${BASE}${path}`,
+  );
+  saveJsonFile(file);
 }

@@ -14,8 +14,13 @@ import {
   Pencil,
   Coffee,
   Play,
+  Download,
 } from 'lucide-react';
-import { useTa, useTaMutation } from '@/hooks/useTimeAttendance';
+import {
+  downloadTaJson,
+  useTa,
+  useTaMutation,
+} from '@/hooks/useTimeAttendance';
 import { useToast } from '@/providers/ToastProvider';
 import { Button } from '@/components/ui/Button';
 import { Checkbox } from '@/components/ui/Checkbox';
@@ -338,12 +343,55 @@ export function MyClock() {
             <MyCorrections />
           </Section>
 
+          <OwnDataExport />
+
           {showCorrection && (
             <CorrectionModal onClose={() => setShowCorrection(false)} />
           )}
         </div>
       )}
     </QueryBoundary>
+  );
+}
+
+/** Lei n.º 22/11: o colaborador exporta todos os dados de ponto que lhe dizem respeito. */
+function OwnDataExport() {
+  const notify = useToast();
+  const [busy, setBusy] = useState(false);
+
+  async function exportData() {
+    setBusy(true);
+    try {
+      await downloadTaJson('/privacy/my-data');
+    } catch {
+      notify({
+        title: 'Não foi possível exportar os seus dados',
+        intent: 'danger',
+      });
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <Section
+      title="Os meus dados"
+      hint="Marcações, dias apurados, justificações, horas extra e banco de horas. A localização é anonimizada passado o prazo de retenção da empresa."
+      actions={
+        <Button
+          size="sm"
+          intent="secondary"
+          loading={busy}
+          onClick={() => void exportData()}
+        >
+          <Download size={14} aria-hidden /> Exportar os meus dados
+        </Button>
+      }
+    >
+      <p className="font-body text-sm text-ink-muted">
+        Recebe um ficheiro JSON com tudo o que o ponto regista sobre si.
+      </p>
+    </Section>
   );
 }
 

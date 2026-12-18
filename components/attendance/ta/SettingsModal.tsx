@@ -387,6 +387,7 @@ function SettingsForm({
             checked={value('requireConsent')}
             onChange={(v) => setExtra((x) => ({ ...x, requireConsent: v }))}
           />
+          <RetentionPanel days={settings.retentionDays} />
         </div>
       )}
 
@@ -429,6 +430,63 @@ function SettingsForm({
         </Button>
         <Button loading={save.isPending} onClick={submit}>
           Guardar
+        </Button>
+      </div>
+    </div>
+  );
+}
+
+interface RetentionResult {
+  dryRun: boolean;
+  cutoff: string;
+  entries: number;
+}
+
+/** Aplica já a retenção: a localização das marcações antigas é anonimizada (a marcação fica). */
+function RetentionPanel({ days }: { days: number }) {
+  const notify = useToast();
+  const run = useTaMutation<{ dryRun: boolean }, RetentionResult>(
+    'post',
+    '/privacy/retention/run',
+  );
+
+  function apply(dryRun: boolean) {
+    run.mutate(
+      { dryRun },
+      {
+        onSuccess: (r) =>
+          notify({
+            title: dryRun ? 'Simulação concluída' : 'Retenção aplicada',
+            description:
+              r.entries === 0
+                ? `Nenhuma marcação anterior a ${r.cutoff} tem localização.`
+                : dryRun
+                  ? `${r.entries} marcação(ões) anteriores a ${r.cutoff} perderiam a localização.`
+                  : `${r.entries} marcação(ões) anteriores a ${r.cutoff} ficaram sem localização.`,
+            intent: 'success',
+          }),
+      },
+    );
+  }
+
+  return (
+    <div className="mt-2 space-y-2 rounded-control border border-border p-3">
+      <p className="font-body text-xs text-ink-muted">
+        Passados {days} dias, a localização das marcações é anonimizada
+        automaticamente todas as noites. A marcação (hora e tipo) mantém-se: é
+        prova laboral e alimenta a folha.
+      </p>
+      <div className="flex gap-2">
+        <Button
+          size="sm"
+          intent="secondary"
+          loading={run.isPending}
+          onClick={() => apply(true)}
+        >
+          Simular
+        </Button>
+        <Button size="sm" loading={run.isPending} onClick={() => apply(false)}>
+          Aplicar agora
         </Button>
       </div>
     </div>
