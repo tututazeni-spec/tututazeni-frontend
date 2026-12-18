@@ -98,6 +98,9 @@ export interface VacancyStage {
   key: string;
   name: string;
   order: number;
+  kind?: string;
+  slaDays?: number | null;
+  assessmentId?: string | null;
   applications?: number;
 }
 
@@ -335,4 +338,127 @@ export interface RecruitmentSettings {
   defaultRetentionDays: number;
   applicationSlaDays: number;
   requireReferenceBeforeOffer: boolean;
+}
+
+// ─── Entrevistas ───────────────────────────────────────────────────────────
+
+export type InterviewType = 'HR' | 'TECHNICAL' | 'MANAGER' | 'PANEL';
+export type InterviewMode = 'ONSITE' | 'ZOOM' | 'TEAMS' | 'PHONE' | 'OTHER';
+export type InterviewStatus =
+  'SCHEDULED' | 'COMPLETED' | 'CANCELLED' | 'NO_SHOW';
+export type Recommendation = 'ADVANCE' | 'MAYBE' | 'NO_ADVANCE';
+
+export interface InterviewParticipant {
+  id: string;
+  userId: number;
+  isLead: boolean;
+  fullName: string | null;
+}
+
+export interface InterviewScorecard {
+  id: string;
+  evaluatorId: number;
+  scores: Record<string, number>;
+  comments: string | null;
+  recommendation: Recommendation;
+  weightedScore: string | null;
+  submittedAt: string;
+}
+
+export interface Interview {
+  id: string;
+  applicationId: string;
+  type: InterviewType;
+  mode: InterviewMode;
+  status: InterviewStatus;
+  scheduledAt: string;
+  durationMinutes: number;
+  location: string | null;
+  meetingUrl: string | null;
+  scorecardDueAt: string | null;
+  notes: string | null;
+  participants: InterviewParticipant[];
+  scorecards: InterviewScorecard[];
+  scorecardsSubmitted: number;
+  criteria: { name: string; weight: number }[];
+  candidate: { id: string; fullName: string; email: string };
+  vacancy: { id: string; code: string; title: string } | null;
+}
+
+export interface InterviewConsolidated {
+  criteria: { name: string; weight: number }[];
+  averageScore: number | null;
+  recommendations: Record<Recommendation, number>;
+  scorecards: InterviewScorecard[];
+}
+
+// ─── Testes ────────────────────────────────────────────────────────────────
+
+export type AssessmentType =
+  'TECHNICAL' | 'PSYCHOMETRIC' | 'BEHAVIORAL' | 'LANGUAGE' | 'APTITUDE';
+export type AssessmentStatus = 'DRAFT' | 'ACTIVE' | 'ARCHIVED';
+export type QuestionType =
+  'SINGLE' | 'MULTIPLE' | 'TRUE_FALSE' | 'SHORT' | 'CODE';
+
+export interface AssessmentQuestion {
+  id: string;
+  type: QuestionType;
+  text: string;
+  options?: { id: string; text: string }[];
+  correct?: string[];
+  points: number;
+}
+
+export interface AssessmentListItem {
+  id: string;
+  title: string;
+  type: AssessmentType;
+  status: AssessmentStatus;
+  version: number;
+  timeLimitMinutes: number | null;
+  passScore: number | null;
+  createdAt: string;
+  _count: { invites: number };
+}
+
+export interface AssessmentDetail extends AssessmentListItem {
+  description: string | null;
+  randomize: boolean;
+  questions: AssessmentQuestion[];
+}
+
+export interface AssessmentInvite {
+  id: string;
+  status: 'PENDING' | 'STARTED' | 'SUBMITTED' | 'EXPIRED' | 'CANCELLED';
+  attempts: number;
+  expiresAt: string;
+  sentAt: string | null;
+  submittedAt: string | null;
+  assessment: {
+    id: string;
+    title: string;
+    version: number;
+    passScore: number | null;
+  };
+  result: {
+    autoScore: string | null;
+    manualScore: string | null;
+    finalScore: string | null;
+    passed: boolean | null;
+    gradedAt: string | null;
+  } | null;
+}
+
+export interface PublicAssessment {
+  title: string;
+  description: string | null;
+  timeLimitMinutes: number | null;
+  startedAt: string;
+  questions: {
+    id: string;
+    type: QuestionType;
+    text: string;
+    points: number;
+    options?: { id: string; text: string }[];
+  }[];
 }

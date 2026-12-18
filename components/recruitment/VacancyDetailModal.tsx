@@ -22,6 +22,7 @@ import { Button, IconButton } from '@/components/ui/Button';
 import { FormField } from '@/components/ui/FormField';
 import { Input } from '@/components/ui/Input';
 import { Modal, ModalContent } from '@/components/ui/Modal';
+import { StageConfig } from './StageConfig';
 import { NativeSelect } from '@/components/ui/NativeSelect';
 import { QueryBoundary } from '@/components/ui/QueryBoundary';
 import {
@@ -193,6 +194,10 @@ function Body({
             ))}
           </ol>
         </div>
+      )}
+
+      {canManage && v.stages && v.stages.length > 0 && (
+        <StageConfig vacancyId={v.id} stages={v.stages} />
       )}
 
       <div>

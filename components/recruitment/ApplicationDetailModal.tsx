@@ -24,6 +24,8 @@ import { Modal, ModalContent } from '@/components/ui/Modal';
 import { NativeSelect } from '@/components/ui/NativeSelect';
 import { QueryBoundary } from '@/components/ui/QueryBoundary';
 import { Textarea } from '@/components/ui/Textarea';
+import { ApplicationTestsSection } from './ApplicationTestsSection';
+import { ScheduleInterviewModal } from './ScheduleInterviewModal';
 import { APPLICATION_STATUS, RECRUITMENT_ADMIN_ROLES } from './constants';
 import type { ApplicationDetail } from './types';
 
@@ -49,6 +51,7 @@ function Body({ a }: { a: ApplicationDetail }) {
   const [rejecting, setRejecting] = useState(false);
   const [reason, setReason] = useState('');
   const [notify_, setNotify] = useState(true);
+  const [scheduling, setScheduling] = useState(false);
 
   const st = resolveBadge(APPLICATION_STATUS, a.status);
   const stageName = (id: string | null) =>
@@ -68,6 +71,12 @@ function Body({ a }: { a: ApplicationDetail }) {
 
   return (
     <div className="mt-4 space-y-5">
+      {scheduling && (
+        <ScheduleInterviewModal
+          applicationId={a.id}
+          onClose={() => setScheduling(false)}
+        />
+      )}
       <div className="flex flex-wrap items-center gap-2">
         <span
           className={`rounded-pill px-2.5 py-0.5 text-xs font-semibold ${st.cls}`}
@@ -158,6 +167,8 @@ function Body({ a }: { a: ApplicationDetail }) {
           ))}
         </ol>
       </div>
+
+      <ApplicationTestsSection applicationId={a.id} canManage={isAdmin} />
 
       <div>
         <h4 className="font-body text-xs font-semibold uppercase tracking-wide text-ink-muted">
@@ -333,6 +344,13 @@ function Body({ a }: { a: ApplicationDetail }) {
           <div className="flex flex-wrap justify-end gap-2">
             {a.status === 'ACTIVE' && (
               <>
+                <Button
+                  intent="secondary"
+                  type="button"
+                  onClick={() => setScheduling(true)}
+                >
+                  Agendar entrevista
+                </Button>
                 <Button
                   intent="ghost"
                   type="button"

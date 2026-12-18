@@ -16,7 +16,9 @@ import {
   TABS,
 } from '@/components/recruitment/constants';
 import { ApplicationsTab } from '@/components/recruitment/ApplicationsTab';
+import { AssessmentsTab } from '@/components/recruitment/AssessmentsTab';
 import { CandidatesTab } from '@/components/recruitment/CandidatesTab';
+import { InterviewsTab } from '@/components/recruitment/InterviewsTab';
 import { PortalSettingsTab } from '@/components/recruitment/PortalSettingsTab';
 import { RequisitionsTab } from '@/components/recruitment/RequisitionsTab';
 import { VacanciesTab } from '@/components/recruitment/VacanciesTab';
@@ -86,6 +88,14 @@ export default function RecruitmentPage() {
             <TabsContent value="applications">
               <ApplicationsTab />
             </TabsContent>
+            <TabsContent value="interviews">
+              <InterviewsTab canSchedule={isAdmin} />
+            </TabsContent>
+            {visibleTabs.some((t) => t.id === 'assessments') && (
+              <TabsContent value="assessments">
+                <AssessmentsTab canManage={isAdmin} />
+              </TabsContent>
+            )}
             {isAdmin && (
               <TabsContent value="portal">
                 <PortalSettingsTab />

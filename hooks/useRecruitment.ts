@@ -7,6 +7,12 @@ import { apiClient } from '@/lib/apiClient';
 import { queryKeys } from '@/lib/queryKeys';
 import { STALE_TIME } from '@/lib/queryClient';
 import type {
+  AssessmentDetail,
+  AssessmentInvite,
+  AssessmentListItem,
+  AssessmentQuestion,
+  Interview,
+  InterviewConsolidated,
   ApplicationBoard,
   ApplicationCard,
   ApplicationDetail,
@@ -399,6 +405,180 @@ export type RecruitmentSettingsInput = Partial<
 export function useSaveRecruitmentSettings() {
   return useApiMutation<RecruitmentSettings, RecruitmentSettingsInput>(
     (body) => apiClient.put<RecruitmentSettings>(`${BASE}/settings`, body),
+    { invalidateKeys: INVALIDATE },
+  );
+}
+
+// ─── Entrevistas ───────────────────────────────────────────────────────────
+
+export interface InterviewListParams {
+  page: number;
+  limit: number;
+  from?: string;
+  to?: string;
+  mine?: boolean;
+  status?: string;
+  applicationId?: string;
+}
+
+export function useInterviews(params: InterviewListParams) {
+  return useApiQuery<Paginated<Interview>>(
+    queryKeys.recruitment.interviews({ ...params }),
+    `${BASE}/interviews`,
+    { params: { ...params }, staleTime: STALE_TIME.DYNAMIC },
+  );
+}
+
+export function useInterview(id: string | null) {
+  return useApiQuery<Interview>(
+    queryKeys.recruitment.interview(id ?? ''),
+    `${BASE}/interviews/${id}`,
+    { enabled: Boolean(id), staleTime: STALE_TIME.REALTIME },
+  );
+}
+
+export function useInterviewSummary(id: string, enabled: boolean) {
+  return useApiQuery<InterviewConsolidated>(
+    queryKeys.recruitment.interviewSummary(id),
+    `${BASE}/interviews/${id}/consolidated`,
+    { enabled, retry: false, staleTime: STALE_TIME.REALTIME },
+  );
+}
+
+export interface InterviewInput {
+  applicationId: string;
+  type: string;
+  mode?: string;
+  scheduledAt: string;
+  durationMinutes?: number;
+  location?: string;
+  meetingUrl?: string;
+  participantIds: number[];
+  scorecardDueAt?: string;
+  notes?: string;
+}
+
+export function useScheduleInterview() {
+  return useApiMutation<Interview, InterviewInput>(
+    (body) => apiClient.post<Interview>(`${BASE}/interviews`, body),
+    { invalidateKeys: INVALIDATE },
+  );
+}
+
+export type InterviewAction =
+  | { action: 'reschedule'; scheduledAt: string; durationMinutes?: number }
+  | { action: 'cancel'; reason?: string }
+  | { action: 'no-show' }
+  | {
+      action: 'scorecard';
+      scores: Record<string, number>;
+      recommendation: string;
+      comments?: string;
+    };
+
+export function useInterviewAction(id: string) {
+  return useApiMutation<unknown, InterviewAction>(
+    ({ action, ...body }) =>
+      apiClient.post(`${BASE}/interviews/${id}/${action}`, body),
+    { invalidateKeys: INVALIDATE },
+  );
+}
+
+// ─── Testes ────────────────────────────────────────────────────────────────
+
+export interface AssessmentListParams {
+  page: number;
+  limit: number;
+  status?: string;
+  q?: string;
+}
+
+export function useAssessments(params: AssessmentListParams, enabled = true) {
+  return useApiQuery<Paginated<AssessmentListItem>>(
+    queryKeys.recruitment.assessments({ ...params }),
+    `${BASE}/assessments`,
+    { params: { ...params }, enabled, staleTime: STALE_TIME.DYNAMIC },
+  );
+}
+
+export function useAssessment(id: string | null) {
+  return useApiQuery<AssessmentDetail>(
+    queryKeys.recruitment.assessment(id ?? ''),
+    `${BASE}/assessments/${id}`,
+    { enabled: Boolean(id), staleTime: STALE_TIME.REALTIME },
+  );
+}
+
+export interface AssessmentInput {
+  title: string;
+  description?: string;
+  type: string;
+  timeLimitMinutes?: number;
+  passScore?: number;
+  randomize?: boolean;
+  questions: AssessmentQuestion[];
+}
+
+export function useSaveAssessment(id?: string) {
+  return useApiMutation<AssessmentDetail, AssessmentInput>(
+    (body) =>
+      id
+        ? apiClient.patch<AssessmentDetail>(`${BASE}/assessments/${id}`, body)
+        : apiClient.post<AssessmentDetail>(`${BASE}/assessments`, body),
+    { invalidateKeys: INVALIDATE },
+  );
+}
+
+export function useAssessmentAction() {
+  return useApiMutation<
+    unknown,
+    { id: string; action: 'activate' | 'archive' | 'new-version' | 'duplicate' }
+  >(({ id, action }) => apiClient.post(`${BASE}/assessments/${id}/${action}`), {
+    invalidateKeys: INVALIDATE,
+  });
+}
+
+export function useInvites(applicationId: string) {
+  return useApiQuery<AssessmentInvite[]>(
+    queryKeys.recruitment.invites(applicationId),
+    `${BASE}/assessments/applications/${applicationId}/invites`,
+    { staleTime: STALE_TIME.REALTIME },
+  );
+}
+
+export function useSendInvite() {
+  return useApiMutation<
+    { inviteId: string; link: string; expiresAt: string },
+    { assessmentId: string; applicationId: string; validDays?: number }
+  >(
+    ({ assessmentId, ...body }) =>
+      apiClient.post(`${BASE}/assessments/${assessmentId}/invite`, body),
+    { invalidateKeys: INVALIDATE },
+  );
+}
+
+export function useGradeInvite() {
+  return useApiMutation<unknown, { inviteId: string; manualPoints: number }>(
+    ({ inviteId, manualPoints }) =>
+      apiClient.post(`${BASE}/assessments/invites/${inviteId}/grade`, {
+        manualPoints,
+      }),
+    { invalidateKeys: INVALIDATE },
+  );
+}
+
+export function useUpdateStage(vacancyId: string) {
+  return useApiMutation<
+    unknown,
+    {
+      stageId: string;
+      slaDays?: number | null;
+      assessmentId?: string | null;
+      name?: string;
+    }
+  >(
+    ({ stageId, ...body }) =>
+      apiClient.patch(`${BASE}/vacancies/${vacancyId}/stages/${stageId}`, body),
     { invalidateKeys: INVALIDATE },
   );
 }

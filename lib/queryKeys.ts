@@ -1504,6 +1504,18 @@ export const queryKeys = {
       [...queryKeys.recruitment.all, 'application', id] as const,
     applicationStats: () =>
       [...queryKeys.recruitment.all, 'application-stats'] as const,
+    interviews: (params: Record<string, unknown>) =>
+      [...queryKeys.recruitment.all, 'interviews', params] as const,
+    interview: (id: string) =>
+      [...queryKeys.recruitment.all, 'interview', id] as const,
+    interviewSummary: (id: string) =>
+      [...queryKeys.recruitment.all, 'interview-summary', id] as const,
+    assessments: (params: Record<string, unknown>) =>
+      [...queryKeys.recruitment.all, 'assessments', params] as const,
+    assessment: (id: string) =>
+      [...queryKeys.recruitment.all, 'assessment', id] as const,
+    invites: (applicationId: string) =>
+      [...queryKeys.recruitment.all, 'invites', applicationId] as const,
     board: (vacancyId: string) =>
       [...queryKeys.recruitment.all, 'board', vacancyId] as const,
     settings: () => [...queryKeys.recruitment.all, 'settings'] as const,

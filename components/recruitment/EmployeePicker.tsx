@@ -17,6 +17,8 @@ export interface EmployeePickerProps {
   /** Nome a mostrar quando já há um valor (ex.: ao editar). */
   initialLabel?: string;
   onChange: (userId: number | undefined) => void;
+  /** Chamado com id e nome ao escolher (para quem gere uma lista de pessoas). */
+  onPick?: (user: { id: number; fullName: string }) => void;
   placeholder?: string;
 }
 
@@ -25,6 +27,7 @@ export function EmployeePicker({
   value,
   initialLabel,
   onChange,
+  onPick,
   placeholder = 'Escreva o nome para procurar…',
 }: EmployeePickerProps) {
   const [search, setSearch] = useState('');
@@ -71,6 +74,7 @@ export function EmployeePicker({
             const picked = users.find((u) => String(u.id) === e.target.value);
             if (!picked) return;
             setLabel(picked.fullName);
+            onPick?.({ id: picked.id, fullName: picked.fullName });
             onChange(picked.id);
             setSearch('');
           }}

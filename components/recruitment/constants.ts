@@ -8,12 +8,21 @@ import {
   Users,
   KanbanSquare,
   Globe,
+  CalendarClock,
+  ClipboardCheck,
   type LucideIcon,
 } from 'lucide-react';
 import type { PillTabItem } from '@/components/ui/PillTabs';
 import type { Role } from '@/lib/roles';
 import type { StatusBadgeMap } from '@/lib/statusBadge';
 import type {
+  AssessmentStatus,
+  AssessmentType,
+  InterviewMode,
+  InterviewStatus,
+  InterviewType,
+  QuestionType,
+  Recommendation,
   ApplicationStatus,
   ApprovalRole,
   CandidateSource,
@@ -80,6 +89,20 @@ export const TABS: RecruitmentTab[] = [
     hint: 'Quadro por etapa',
     icon: KanbanSquare,
     roles: RECRUITMENT_READ_ROLES,
+  },
+  {
+    id: 'interviews',
+    label: 'Entrevistas',
+    hint: 'Agenda e avaliações',
+    icon: CalendarClock,
+    roles: RECRUITMENT_READ_ROLES,
+  },
+  {
+    id: 'assessments',
+    label: 'Testes',
+    hint: 'Biblioteca e resultados',
+    icon: ClipboardCheck,
+    roles: [...RECRUITMENT_ADMIN_ROLES, 'AUDITOR'],
   },
   {
     id: 'portal',
@@ -261,4 +284,54 @@ export const SOURCE_LABEL: Record<CandidateSource, string> = {
   SPONTANEOUS: 'Candidatura espontânea',
   MANUAL: 'Registo manual',
   OTHER: 'Outra',
+};
+
+export const INTERVIEW_TYPE_LABEL: Record<InterviewType, string> = {
+  HR: 'Entrevista RH',
+  TECHNICAL: 'Entrevista técnica',
+  MANAGER: 'Entrevista com o gestor',
+  PANEL: 'Painel',
+};
+
+export const INTERVIEW_MODE_LABEL: Record<InterviewMode, string> = {
+  ONSITE: 'Presencial',
+  ZOOM: 'Zoom',
+  TEAMS: 'Teams',
+  PHONE: 'Telefone',
+  OTHER: 'Outra',
+};
+
+export const INTERVIEW_STATUS: StatusBadgeMap<InterviewStatus> = {
+  SCHEDULED: { label: 'Agendada', cls: INFO },
+  COMPLETED: { label: 'Concluída', cls: OK },
+  CANCELLED: { label: 'Cancelada', cls: NEUTRAL },
+  NO_SHOW: { label: 'Faltou', cls: BAD },
+};
+
+export const RECOMMENDATION_LABEL: Record<Recommendation, string> = {
+  ADVANCE: 'Avança',
+  MAYBE: 'Talvez',
+  NO_ADVANCE: 'Não avança',
+};
+
+export const ASSESSMENT_TYPE_LABEL: Record<AssessmentType, string> = {
+  TECHNICAL: 'Técnico',
+  PSYCHOMETRIC: 'Psicométrico',
+  BEHAVIORAL: 'Comportamental',
+  LANGUAGE: 'Idiomas',
+  APTITUDE: 'Lógica / aptidão',
+};
+
+export const ASSESSMENT_STATUS: StatusBadgeMap<AssessmentStatus> = {
+  DRAFT: { label: 'Rascunho', cls: NEUTRAL },
+  ACTIVE: { label: 'Ativo', cls: OK },
+  ARCHIVED: { label: 'Arquivado', cls: WARN },
+};
+
+export const QUESTION_TYPE_LABEL: Record<QuestionType, string> = {
+  SINGLE: 'Escolha única',
+  MULTIPLE: 'Escolha múltipla',
+  TRUE_FALSE: 'Verdadeiro/Falso',
+  SHORT: 'Resposta curta',
+  CODE: 'Código / caso prático',
 };
