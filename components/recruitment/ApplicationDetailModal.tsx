@@ -1,0 +1,464 @@
+// components/recruitment/ApplicationDetailModal.tsx
+// Detalhe da candidatura: candidato, pontuação, histórico de etapas, notas e ações.
+// Decisões (mover, reprovar, pontuar…) são do RH/ADMIN; gestores com acesso só adicionam
+// notas. A triagem por IA, quando existir, é apenas apoio e nunca decide.
+
+'use client';
+
+import { useState } from 'react';
+import { AlertCircle, AlertTriangle } from 'lucide-react';
+import {
+  useApplication,
+  useApplicationAction,
+  useApplicationBoard,
+} from '@/hooks/useRecruitment';
+import type { ApplicationAction } from '@/hooks/useRecruitment';
+import { useCurrentRole } from '@/hooks/useCurrentRole';
+import { useToast } from '@/providers/ToastProvider';
+import { formatDate } from '@/lib/format';
+import { resolveBadge } from '@/lib/statusBadge';
+import { Button } from '@/components/ui/Button';
+import { FormField } from '@/components/ui/FormField';
+import { Input } from '@/components/ui/Input';
+import { Modal, ModalContent } from '@/components/ui/Modal';
+import { NativeSelect } from '@/components/ui/NativeSelect';
+import { QueryBoundary } from '@/components/ui/QueryBoundary';
+import { Textarea } from '@/components/ui/Textarea';
+import { ApplicationTestsSection } from './ApplicationTestsSection';
+import { ReferencesSection } from './ReferencesSection';
+import { OfferFormModal } from './OfferFormModal';
+import { ScheduleInterviewModal } from './ScheduleInterviewModal';
+import { ScreeningSection } from './ScreeningSection';
+import { APPLICATION_STATUS, RECRUITMENT_ADMIN_ROLES } from './constants';
+import type { ApplicationDetail } from './types';
+
+export interface ApplicationDetailModalProps {
+  id: string;
+  onClose: () => void;
+}
+
+function Body({ a }: { a: ApplicationDetail }) {
+  const notify = useToast();
+  const role = useCurrentRole();
+  const isAdmin = !!role && RECRUITMENT_ADMIN_ROLES.includes(role);
+  const act = useApplicationAction(a.id);
+  // Etapas da vaga (seletor de mover e nomes no histórico).
+  const stages = useApplicationBoard(a.vacancyId ?? '').data?.stages ?? [];
+  const [error, setError] = useState('');
+  const [stageId, setStageId] = useState('');
+  const [score, setScore] = useState(
+    a.score ? String(Math.round(Number(a.score))) : '',
+  );
+  const [note, setNote] = useState('');
+  const [notePrivate, setNotePrivate] = useState(true);
+  const [rejecting, setRejecting] = useState(false);
+  const [reason, setReason] = useState('');
+  const [notify_, setNotify] = useState(true);
+  const [scheduling, setScheduling] = useState(false);
+  const [offering, setOffering] = useState(false);
+
+  const st = resolveBadge(APPLICATION_STATUS, a.status);
+  const stageName = (id: string | null) =>
+    stages.find((s) => s.id === id)?.name ?? (id ? 'Etapa removida' : '—');
+
+  const run = (v: ApplicationAction, success: string, after?: () => void) => {
+    setError('');
+    act.mutate(v, {
+      onSuccess: () => {
+        notify({ title: success, intent: 'success' });
+        after?.();
+      },
+      onError: (e) =>
+        setError(e.message || 'Não foi possível concluir a ação.'),
+    });
+  };
+
+  return (
+    <div className="mt-4 space-y-5">
+      {offering && (
+        <OfferFormModal
+          applicationId={a.id}
+          onClose={() => setOffering(false)}
+        />
+      )}
+      {scheduling && (
+        <ScheduleInterviewModal
+          applicationId={a.id}
+          onClose={() => setScheduling(false)}
+        />
+      )}
+      <div className="flex flex-wrap items-center gap-2">
+        <span
+          className={`rounded-pill px-2.5 py-0.5 text-xs font-semibold ${st.cls}`}
+        >
+          {st.label}
+        </span>
+        {a.stage && (
+          <span className="rounded-pill bg-surface-sunken px-2.5 py-0.5 text-xs font-semibold text-ink-muted">
+            {a.stage.name}
+          </span>
+        )}
+        {a.stalled && (
+          <span className="inline-flex items-center gap-1 rounded-pill bg-warning-subtle px-2.5 py-0.5 text-xs font-semibold text-warning-ink">
+            <AlertTriangle size={12} aria-hidden /> Parada além do SLA
+          </span>
+        )}
+        {a.knockoutPassed === false && (
+          <span className="rounded-pill bg-danger-subtle px-2.5 py-0.5 text-xs font-semibold text-danger-ink">
+            Falhou pergunta eliminatória
+          </span>
+        )}
+      </div>
+
+      <dl className="grid gap-4 sm:grid-cols-3">
+        <div>
+          <dt className="font-body text-xs font-semibold uppercase tracking-wide text-ink-muted">
+            Candidato
+          </dt>
+          <dd className="mt-0.5 font-body text-sm text-ink">
+            {a.candidate.fullName}
+          </dd>
+        </div>
+        <div>
+          <dt className="font-body text-xs font-semibold uppercase tracking-wide text-ink-muted">
+            E-mail
+          </dt>
+          <dd className="mt-0.5 break-words font-body text-sm text-ink">
+            {a.candidate.email}
+          </dd>
+        </div>
+        <div>
+          <dt className="font-body text-xs font-semibold uppercase tracking-wide text-ink-muted">
+            Candidatou-se em
+          </dt>
+          <dd className="mt-0.5 font-body text-sm text-ink">
+            {formatDate(a.appliedAt)}
+          </dd>
+        </div>
+      </dl>
+
+      <ScreeningSection
+        applicationId={a.id}
+        screening={a.screening}
+        hasVacancy={Boolean(a.vacancyId)}
+        canManage={isAdmin}
+      />
+
+      {a.rejectionReason && (
+        <p className="font-body text-sm text-ink-muted">
+          Motivo da reprovação: {a.rejectionReason}
+          {a.rejectionNote ? ` — ${a.rejectionNote}` : ''}
+        </p>
+      )}
+
+      <div>
+        <h4 className="font-body text-xs font-semibold uppercase tracking-wide text-ink-muted">
+          Histórico
+        </h4>
+        <ol className="mt-2 space-y-1.5">
+          {a.history.map((h) => (
+            <li key={h.id} className="font-body text-sm text-ink">
+              <span className="text-xs text-ink-muted">
+                {formatDate(h.createdAt)} ·{' '}
+              </span>
+              {h.toStageId
+                ? `→ ${stageName(h.toStageId)}`
+                : (h.reason ?? 'Atualização')}
+              {h.toStageId && h.reason ? ` (${h.reason})` : ''}
+            </li>
+          ))}
+        </ol>
+      </div>
+
+      <ApplicationTestsSection applicationId={a.id} canManage={isAdmin} />
+      {isAdmin && <ReferencesSection applicationId={a.id} />}
+
+      <div>
+        <h4 className="font-body text-xs font-semibold uppercase tracking-wide text-ink-muted">
+          Notas
+        </h4>
+        {a.notes.length === 0 ? (
+          <p className="mt-1 font-body text-sm text-ink-muted">Sem notas.</p>
+        ) : (
+          <ul className="mt-2 space-y-2">
+            {a.notes.map((n) => (
+              <li
+                key={n.id}
+                className="rounded-card border border-border bg-surface p-3"
+              >
+                <p className="whitespace-pre-wrap font-body text-sm text-ink">
+                  {n.body}
+                </p>
+                <p className="mt-1 text-xs text-ink-muted">
+                  {formatDate(n.createdAt)} ·{' '}
+                  {n.isPrivate ? 'privada' : 'visível à equipa'}
+                </p>
+              </li>
+            ))}
+          </ul>
+        )}
+        <div className="mt-3 space-y-2">
+          <Textarea
+            aria-label="Nova nota"
+            rows={2}
+            className="w-full"
+            maxLength={5000}
+            value={note}
+            onChange={(e) => setNote(e.target.value)}
+            placeholder="Escreva uma nota sobre este candidato…"
+          />
+          <div className="flex items-center justify-between gap-3">
+            <label className="flex items-center gap-2 font-body text-sm text-ink">
+              <input
+                type="checkbox"
+                checked={notePrivate}
+                onChange={(e) => setNotePrivate(e.target.checked)}
+              />
+              Nota privada
+            </label>
+            <Button
+              size="sm"
+              intent="secondary"
+              type="button"
+              disabled={act.isPending || !note.trim()}
+              onClick={() =>
+                run(
+                  {
+                    action: 'notes',
+                    body: note.trim(),
+                    isPrivate: notePrivate,
+                  },
+                  'Nota adicionada',
+                  () => setNote(''),
+                )
+              }
+            >
+              Adicionar nota
+            </Button>
+          </div>
+        </div>
+      </div>
+
+      {error && (
+        <div
+          role="alert"
+          className="flex items-center gap-2 rounded-card bg-danger-subtle p-3 text-sm text-danger-ink"
+        >
+          <AlertCircle size={16} strokeWidth={1.75} />
+          {error}
+        </div>
+      )}
+
+      {isAdmin && (
+        <div className="space-y-4 border-t border-border pt-4">
+          {a.status === 'ACTIVE' && (
+            <div className="grid gap-4 sm:grid-cols-2">
+              <FormField label="Mover para etapa" htmlFor="ap-stage">
+                <div className="flex gap-2">
+                  <NativeSelect
+                    id="ap-stage"
+                    className="min-w-0 flex-1"
+                    value={stageId}
+                    onChange={(e) => setStageId(e.target.value)}
+                  >
+                    <option value="">— Escolher —</option>
+                    {stages
+                      .filter((s) => s.id !== a.stageId && s.kind !== 'HIRED')
+                      .map((s) => (
+                        <option key={s.id} value={s.id}>
+                          {s.name}
+                        </option>
+                      ))}
+                  </NativeSelect>
+                  <Button
+                    intent="secondary"
+                    type="button"
+                    disabled={act.isPending || !stageId}
+                    onClick={() =>
+                      run(
+                        { action: 'move', stageId },
+                        'Candidatura movida',
+                        () => setStageId(''),
+                      )
+                    }
+                  >
+                    Mover
+                  </Button>
+                </div>
+              </FormField>
+              <FormField label="Pontuação (0–100)" htmlFor="ap-score">
+                <div className="flex gap-2">
+                  <Input
+                    id="ap-score"
+                    type="number"
+                    min={0}
+                    max={100}
+                    value={score}
+                    onChange={(e) => setScore(e.target.value)}
+                  />
+                  <Button
+                    intent="secondary"
+                    type="button"
+                    disabled={act.isPending || score.trim() === ''}
+                    onClick={() => {
+                      const n = Number(score);
+                      if (!Number.isInteger(n) || n < 0 || n > 100) {
+                        return setError(
+                          'A pontuação deve ser um inteiro entre 0 e 100.',
+                        );
+                      }
+                      run({ action: 'score', score: n }, 'Pontuação guardada');
+                    }}
+                  >
+                    Guardar
+                  </Button>
+                </div>
+              </FormField>
+            </div>
+          )}
+
+          {rejecting && (
+            <div className="space-y-2">
+              <label
+                htmlFor="ap-reason"
+                className="font-body text-sm font-semibold text-ink"
+              >
+                Motivo da reprovação *
+              </label>
+              <Textarea
+                id="ap-reason"
+                rows={2}
+                className="w-full"
+                maxLength={300}
+                value={reason}
+                onChange={(e) => setReason(e.target.value)}
+              />
+              <label className="flex items-center gap-2 font-body text-sm text-ink">
+                <input
+                  type="checkbox"
+                  checked={notify_}
+                  onChange={(e) => setNotify(e.target.checked)}
+                />
+                Enviar e-mail ao candidato
+              </label>
+            </div>
+          )}
+
+          <div className="flex flex-wrap justify-end gap-2">
+            {a.status === 'ACTIVE' && (
+              <>
+                <Button
+                  intent="secondary"
+                  type="button"
+                  onClick={() => setScheduling(true)}
+                >
+                  Agendar entrevista
+                </Button>
+                <Button
+                  intent="secondary"
+                  type="button"
+                  onClick={() => setOffering(true)}
+                >
+                  Criar proposta
+                </Button>
+                <Button
+                  intent="ghost"
+                  type="button"
+                  disabled={act.isPending}
+                  onClick={() =>
+                    run(
+                      { action: 'talent-pool' },
+                      'Movida para o banco de talentos',
+                    )
+                  }
+                >
+                  Banco de talentos
+                </Button>
+                <Button
+                  intent="ghost"
+                  type="button"
+                  disabled={act.isPending}
+                  onClick={() =>
+                    run({ action: 'withdraw' }, 'Desistência registada')
+                  }
+                >
+                  Desistiu
+                </Button>
+                {!rejecting ? (
+                  <Button
+                    intent="ghostDanger"
+                    type="button"
+                    onClick={() => setRejecting(true)}
+                  >
+                    Reprovar
+                  </Button>
+                ) : (
+                  <Button
+                    intent="danger"
+                    type="button"
+                    disabled={act.isPending}
+                    onClick={() => {
+                      if (!reason.trim())
+                        return setError('Indique o motivo da reprovação.');
+                      run(
+                        {
+                          action: 'reject',
+                          reason: reason.trim(),
+                          notifyCandidate: notify_,
+                        },
+                        'Candidatura reprovada',
+                        () => setRejecting(false),
+                      );
+                    }}
+                  >
+                    Confirmar reprovação
+                  </Button>
+                )}
+              </>
+            )}
+            {(a.status === 'REJECTED' ||
+              a.status === 'WITHDRAWN' ||
+              a.status === 'TALENT_POOL') && (
+              <Button
+                type="button"
+                disabled={act.isPending}
+                onClick={() =>
+                  run({ action: 'reactivate' }, 'Candidatura reativada')
+                }
+              >
+                Reativar
+              </Button>
+            )}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+export function ApplicationDetailModal({
+  id,
+  onClose,
+}: ApplicationDetailModalProps) {
+  const query = useApplication(id);
+  return (
+    <Modal open onOpenChange={(open) => !open && onClose()}>
+      <ModalContent
+        title={query.data ? query.data.candidate.fullName : 'Candidatura'}
+        description={
+          query.data?.vacancy
+            ? `${query.data.vacancy.code} · ${query.data.vacancy.title}`
+            : undefined
+        }
+        className="max-h-[90vh] max-w-2xl overflow-y-auto"
+      >
+        <QueryBoundary
+          query={query}
+          errorTitle="Não foi possível carregar a candidatura"
+        >
+          {(a) => <Body a={a} />}
+        </QueryBoundary>
+      </ModalContent>
+    </Modal>
+  );
+}

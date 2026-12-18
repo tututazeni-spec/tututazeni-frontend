@@ -1478,4 +1478,65 @@ export const queryKeys = {
     history: (params: unknown) =>
       [...queryKeys.certificates.all, 'history', params] as const,
   },
+
+  recruitment: {
+    all: ['recruitment'] as const,
+    requisitions: (params: Record<string, unknown>) =>
+      [...queryKeys.recruitment.all, 'requisitions', params] as const,
+    requisition: (id: string) =>
+      [...queryKeys.recruitment.all, 'requisition', id] as const,
+    requisitionStats: () =>
+      [...queryKeys.recruitment.all, 'requisition-stats'] as const,
+    vacancies: (params: Record<string, unknown>) =>
+      [...queryKeys.recruitment.all, 'vacancies', params] as const,
+    vacancy: (id: string) =>
+      [...queryKeys.recruitment.all, 'vacancy', id] as const,
+    vacancyStats: () => [...queryKeys.recruitment.all, 'vacancy-stats'] as const,
+    candidates: (params: Record<string, unknown>) =>
+      [...queryKeys.recruitment.all, 'candidates', params] as const,
+    candidate: (id: string) =>
+      [...queryKeys.recruitment.all, 'candidate', id] as const,
+    candidateDuplicates: (id: string) =>
+      [...queryKeys.recruitment.all, 'candidate-duplicates', id] as const,
+    applications: (params: Record<string, unknown>) =>
+      [...queryKeys.recruitment.all, 'applications', params] as const,
+    application: (id: string) =>
+      [...queryKeys.recruitment.all, 'application', id] as const,
+    applicationStats: () =>
+      [...queryKeys.recruitment.all, 'application-stats'] as const,
+    interviews: (params: Record<string, unknown>) =>
+      [...queryKeys.recruitment.all, 'interviews', params] as const,
+    interview: (id: string) =>
+      [...queryKeys.recruitment.all, 'interview', id] as const,
+    interviewSummary: (id: string) =>
+      [...queryKeys.recruitment.all, 'interview-summary', id] as const,
+    assessments: (params: Record<string, unknown>) =>
+      [...queryKeys.recruitment.all, 'assessments', params] as const,
+    assessment: (id: string) =>
+      [...queryKeys.recruitment.all, 'assessment', id] as const,
+    invites: (applicationId: string) =>
+      [...queryKeys.recruitment.all, 'invites', applicationId] as const,
+    ranking: (vacancyId: string) =>
+      [...queryKeys.recruitment.all, 'ranking', vacancyId] as const,
+    suggestions: (vacancyId: string) =>
+      [...queryKeys.recruitment.all, 'suggestions', vacancyId] as const,
+    offers: (params: Record<string, unknown>) =>
+      [...queryKeys.recruitment.all, 'offers', params] as const,
+    offer: (id: string) =>
+      [...queryKeys.recruitment.all, 'offer', id] as const,
+    checks: (applicationId: string) =>
+      [...queryKeys.recruitment.all, 'checks', applicationId] as const,
+    pools: () => [...queryKeys.recruitment.all, 'pools'] as const,
+    poolMembers: (poolId: string, params: Record<string, unknown>) =>
+      [...queryKeys.recruitment.all, 'pool-members', poolId, params] as const,
+    retention: () => [...queryKeys.recruitment.all, 'retention'] as const,
+    internalMobility: () =>
+      [...queryKeys.recruitment.all, 'internal-mobility'] as const,
+    myReferrals: () => [...queryKeys.recruitment.all, 'my-referrals'] as const,
+    analytics: (params: Record<string, unknown>) =>
+      [...queryKeys.recruitment.all, 'analytics', params] as const,
+    board: (vacancyId: string) =>
+      [...queryKeys.recruitment.all, 'board', vacancyId] as const,
+    settings: () => [...queryKeys.recruitment.all, 'settings'] as const,
+  },
 } as const;

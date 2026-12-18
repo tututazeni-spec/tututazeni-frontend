@@ -10,6 +10,8 @@ const PUBLIC_PATHS = ['/login'];
 // com ou sem login e sem qualquer redireccionamento.
 const OPEN_PATHS = [
   '/verify',
+  // Portal público de carreiras (candidatos externos, sem conta): ver docs/recrutamento.md §2.3.
+  '/carreiras',
   '/health',
   '/auth/reset-password',
   '/auth/instructor-invite',
