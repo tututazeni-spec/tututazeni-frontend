@@ -13,7 +13,9 @@ import {
 import { useObligations, useObligationStats } from '@/hooks/useCompliance';
 import { useDebounce } from '@/hooks/useDebounce';
 import { formatDate } from '@/lib/format';
+import { fetchAllPages, useComplianceExport } from './useComplianceExport';
 import { Button } from '@/components/ui/Button';
+import { ExportMenu } from '@/components/ui/ExportMenu';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { KpiCard } from '@/components/ui/KpiCard';
 import { Pagination } from '@/components/ui/Pagination';
@@ -31,7 +33,12 @@ import {
 import { ObligationCalendar } from './ObligationCalendar';
 import { ObligationDetailModal } from './ObligationDetailModal';
 import { ObligationFormModal } from './ObligationFormModal';
-import { OBLIGATION_CATEGORY, OBLIGATION_STATUS } from './constants';
+import {
+  FREQUENCY_LABEL,
+  OBLIGATION_CATEGORY,
+  OBLIGATION_STATUS,
+} from './constants';
+import type { ExportFormat } from '@/lib/tableExport';
 import { StatusPill } from './shared';
 import type { Obligation, ObligationStatus } from './types';
 
@@ -62,6 +69,36 @@ export function ObligationsTab({ canManage }: ObligationsTabProps) {
   const [detailId, setDetailId] = useState<string | null>(null);
   const [form, setForm] = useState<{ edit?: Obligation } | null>(null);
   const q = useDebounce(search);
+
+  const { exporting, run: runExport } = useComplianceExport('obligations');
+  const exportList = (format: ExportFormat) =>
+    runExport(format, async () => {
+      const rows = await fetchAllPages<Obligation>('/compliance/obligations', {
+        status: filter === 'ALL' ? undefined : filter,
+        q: q.trim() || undefined,
+      });
+      return {
+        title: 'Obrigações de conformidade',
+        headers: [
+          'Obrigação',
+          'Categoria',
+          'Periodicidade',
+          'Prazo',
+          'Responsável',
+          'Fonte legal',
+          'Estado',
+        ],
+        rows: rows.map((o) => [
+          o.title,
+          OBLIGATION_CATEGORY[o.category],
+          FREQUENCY_LABEL[o.frequency],
+          o.dueDate ? formatDate(o.dueDate) : '',
+          o.ownerName ?? '',
+          o.legalSource ?? '',
+          OBLIGATION_STATUS[o.status].label,
+        ]),
+      };
+    });
 
   const stats = useObligationStats();
   const list = useObligations({
@@ -113,11 +150,14 @@ export function ObligationsTab({ canManage }: ObligationsTabProps) {
           value={view}
           onChange={setView}
         />
-        {canManage && (
-          <Button size="sm" onClick={() => setForm({})}>
-            + Nova obrigação
-          </Button>
-        )}
+        <div className="flex items-center gap-3">
+          <ExportMenu loading={exporting} onExport={exportList} />
+          {canManage && (
+            <Button size="sm" onClick={() => setForm({})}>
+              + Nova obrigação
+            </Button>
+          )}
+        </div>
       </div>
 
       {view === 'calendar' ? (

@@ -18,6 +18,9 @@ import { formatDate } from '@/lib/format';
 import { useConfirm } from '@/providers/ConfirmProvider';
 import { useToast } from '@/providers/ToastProvider';
 import { Button } from '@/components/ui/Button';
+import { ExportMenu } from '@/components/ui/ExportMenu';
+import type { ExportFormat } from '@/lib/tableExport';
+import { fetchAllPages, useComplianceExport } from './useComplianceExport';
 import { FormField } from '@/components/ui/FormField';
 import { Input } from '@/components/ui/Input';
 import { Modal, ModalContent } from '@/components/ui/Modal';
@@ -37,7 +40,12 @@ import {
   StatusPill,
   optStr,
 } from './shared';
-import type { PolicyDetail, PolicyFormSource, PolicyVersion } from './types';
+import type {
+  PolicyAcceptanceRow,
+  PolicyDetail,
+  PolicyFormSource,
+  PolicyVersion,
+} from './types';
 
 export interface PolicyDetailModalProps {
   id: string;
@@ -309,7 +317,7 @@ function Body({
       </section>
 
       {p.status === 'PUBLISHED' && p.requiresAcceptance && (
-        <Acceptances id={p.id} />
+        <Acceptances id={p.id} title={p.title} />
       )}
 
       {newVersion && (
@@ -334,9 +342,27 @@ function Body({
   );
 }
 
-function Acceptances({ id }: { id: string }) {
+function Acceptances({ id, title }: { id: string; title: string }) {
   const [pending, setPending] = useState<'all' | 'pending'>('all');
   const [page, setPage] = useState(1);
+  const { exporting, run: runExport } =
+    useComplianceExport('policy-acceptances');
+  const exportList = (format: ExportFormat) =>
+    runExport(format, async () => {
+      const rows = await fetchAllPages<PolicyAcceptanceRow>(
+        `/compliance/policies/${id}/acceptances`,
+        { pending: pending === 'pending' ? 'true' : undefined },
+      );
+      return {
+        title: `Aceites da política: ${title}`,
+        headers: ['Colaborador', 'Departamento', 'Aceitou em'],
+        rows: rows.map((r) => [
+          r.fullName,
+          r.department ?? '',
+          r.acceptedAt ? formatDate(r.acceptedAt) : 'Por aceitar',
+        ]),
+      };
+    });
   const list = usePolicyAcceptances(id, {
     page,
     limit: 10,
@@ -344,7 +370,10 @@ function Acceptances({ id }: { id: string }) {
   });
   return (
     <section className="space-y-3">
-      <SectionTitle title="Aceites da versão em vigor" />
+      <SectionTitle
+        title="Aceites da versão em vigor"
+        action={<ExportMenu loading={exporting} onExport={exportList} />}
+      />
       <PeriodPills
         label="Filtrar aceites"
         options={[

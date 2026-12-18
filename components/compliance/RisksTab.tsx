@@ -22,6 +22,9 @@ import { formatDate } from '@/lib/format';
 import { useConfirm } from '@/providers/ConfirmProvider';
 import { useToast } from '@/providers/ToastProvider';
 import { Button } from '@/components/ui/Button';
+import { ExportMenu } from '@/components/ui/ExportMenu';
+import type { ExportFormat } from '@/lib/tableExport';
+import { fetchAllPages, useComplianceExport } from './useComplianceExport';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { FormField } from '@/components/ui/FormField';
 import { Input } from '@/components/ui/Input';
@@ -82,6 +85,42 @@ export function RisksTab({ canManage }: RisksTabProps) {
   const [form, setForm] = useState<{ edit?: Risk } | null>(null);
   const q = useDebounce(search);
 
+  const { exporting, run: runExport } = useComplianceExport('risks');
+  const exportList = (format: ExportFormat) =>
+    runExport(format, async () => {
+      const rows = await fetchAllPages<Risk>('/compliance/risks', {
+        level: level === 'ALL' ? undefined : level,
+        probability: cell?.probability,
+        impact: cell?.impact,
+        q: q.trim() || undefined,
+      });
+      return {
+        title: 'Registo de riscos de conformidade',
+        headers: [
+          'Risco',
+          'Categoria',
+          'Probabilidade',
+          'Impacto',
+          'Pontuação',
+          'Nível',
+          'Responsável',
+          'Revisão até',
+          'Estado',
+        ],
+        rows: rows.map((r) => [
+          r.title,
+          RISK_CATEGORY[r.category],
+          r.probability,
+          r.impact,
+          r.score,
+          RISK_LEVEL[r.level].label,
+          r.ownerName ?? '',
+          r.reviewDueAt ? formatDate(r.reviewDueAt) : '',
+          RISK_STATUS[r.status].label,
+        ]),
+      };
+    });
+
   const list = useRisks({
     page,
     limit: PAGE_SIZE,
@@ -122,6 +161,7 @@ export function RisksTab({ canManage }: RisksTabProps) {
               setPage(1);
             }}
           />
+          <ExportMenu loading={exporting} onExport={exportList} />
           {canManage && (
             <Button size="sm" onClick={() => setForm({})}>
               + Registar risco

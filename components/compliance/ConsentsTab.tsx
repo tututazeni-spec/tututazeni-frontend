@@ -15,6 +15,9 @@ import {
 import { formatDateTime } from '@/lib/format';
 import { useToast } from '@/providers/ToastProvider';
 import { Button } from '@/components/ui/Button';
+import { ExportMenu } from '@/components/ui/ExportMenu';
+import type { ExportFormat } from '@/lib/tableExport';
+import { fetchAllPages, useComplianceExport } from './useComplianceExport';
 import { Checkbox } from '@/components/ui/Checkbox';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { FormField } from '@/components/ui/FormField';
@@ -33,7 +36,7 @@ import {
   TableRow,
 } from '@/components/ui/Table';
 import { FormModal } from './shared';
-import type { ConsentPurpose } from './types';
+import type { ConsentPurpose, ConsentRecordRow } from './types';
 
 const SECTIONS = [
   { value: 'purposes', label: 'Finalidades' },
@@ -263,6 +266,32 @@ function PurposeForm({
 
 function History() {
   const [page, setPage] = useState(1);
+  const { exporting, run: runExport } = useComplianceExport('consents');
+  const exportList = (format: ExportFormat) =>
+    runExport(format, async () => {
+      const rows = await fetchAllPages<ConsentRecordRow>(
+        '/compliance/consents/records',
+      );
+      return {
+        title: 'Histórico de consentimentos',
+        headers: [
+          'Quando',
+          'Colaborador',
+          'Finalidade',
+          'Ação',
+          'Versão do texto',
+          'Canal',
+        ],
+        rows: rows.map((r) => [
+          formatDateTime(r.createdAt),
+          r.userName ?? `#${r.userId}`,
+          r.purpose.title,
+          r.action === 'GRANTED' ? 'Concedeu' : 'Revogou',
+          `v${r.textVersion}`,
+          r.channel === 'MOBILE' ? 'Telemóvel' : 'Web',
+        ]),
+      };
+    });
   const list = useConsentRecords({ page, limit: 15 });
   return (
     <QueryBoundary

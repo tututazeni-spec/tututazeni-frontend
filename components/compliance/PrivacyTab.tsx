@@ -23,6 +23,9 @@ import { useConfirm } from '@/providers/ConfirmProvider';
 import { useToast } from '@/providers/ToastProvider';
 import { AlertCard } from '@/components/ui/AlertCard';
 import { Button } from '@/components/ui/Button';
+import { ExportMenu } from '@/components/ui/ExportMenu';
+import type { ExportFormat } from '@/lib/tableExport';
+import { fetchAllPages, useComplianceExport } from './useComplianceExport';
 import { Checkbox } from '@/components/ui/Checkbox';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { FormField } from '@/components/ui/FormField';
@@ -88,6 +91,43 @@ function Activities({ canManage }: { canManage: boolean }) {
   const [onlyTransfers, setOnlyTransfers] = useState(false);
   const [form, setForm] = useState<{ edit?: PrivacyActivity } | null>(null);
   const [shown, setShown] = useState<PrivacyActivity | null>(null);
+  const { exporting, run: runExport } =
+    useComplianceExport('privacy-activities');
+  const exportList = (format: ExportFormat) =>
+    runExport(format, async () => {
+      const rows = await fetchAllPages<PrivacyActivity>(
+        '/compliance/privacy/activities',
+        {
+          internationalTransfer: onlyTransfers ? 'true' : undefined,
+        },
+      );
+      return {
+        title: 'Registo de atividades de tratamento de dados pessoais',
+        headers: [
+          'Tratamento',
+          'Finalidade',
+          'Base legal',
+          'Categorias de dados',
+          'Titulares',
+          'Destinatários',
+          'Transferência internacional',
+          'Conservação',
+        ],
+        rows: rows.map((a) => [
+          a.name,
+          a.purpose,
+          LEGAL_BASIS[a.legalBasis],
+          a.dataCategories.join('; '),
+          a.dataSubjects,
+          a.recipients.join('; '),
+          a.internationalTransfer
+            ? `Sim — ${a.destinationCountry ?? ''}`
+            : 'Não',
+          a.retentionPeriod ?? '',
+        ]),
+      };
+    });
+
   const list = usePrivacyActivities({
     page,
     limit: 10,
@@ -107,11 +147,14 @@ function Activities({ canManage }: { canManage: boolean }) {
           />
           Só com transferência internacional
         </label>
-        {canManage && (
-          <Button size="sm" onClick={() => setForm({})}>
-            + Registar tratamento
-          </Button>
-        )}
+        <div className="flex items-center gap-3">
+          <ExportMenu loading={exporting} onExport={exportList} />
+          {canManage && (
+            <Button size="sm" onClick={() => setForm({})}>
+              + Registar tratamento
+            </Button>
+          )}
+        </div>
       </div>
       <QueryBoundary
         query={list}
