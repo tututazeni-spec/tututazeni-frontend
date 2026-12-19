@@ -264,7 +264,7 @@ export const useLrDisciplinaryTimeline = (id: string, enabled = true) =>
   useApiQuery<LrTimelineEvent[]>(
     queryKeys.labourRelations.area('disciplinary-timeline', id),
     `${DIS}/${id}/timeline`,
-    { enabled, staleTime: STALE_TIME.DYNAMIC },
+    { enabled, staleTime: STALE_TIME.DYNAMIC, meta: { silent: true } },
   );
 
 export const useLrDisciplinaryDeadlines = (id: string, enabled = true) =>
@@ -278,7 +278,7 @@ export const useLrDisciplinaryRecidivism = (id: string, enabled: boolean) =>
   useApiQuery<LrRecidivism>(
     queryKeys.labourRelations.area('disciplinary-recidivism', id),
     `${DIS}/${id}/recidivism`,
-    { enabled, staleTime: STALE_TIME.DYNAMIC },
+    { enabled, staleTime: STALE_TIME.DYNAMIC, meta: { silent: true } },
   );
 
 export const useCreateLrDisciplinary = () =>
@@ -409,7 +409,7 @@ export const useLrDisciplinaryProposals = (id: string, enabled: boolean) =>
   useApiQuery<LrProposal[]>(
     queryKeys.labourRelations.area('disciplinary-proposals', id),
     `${DIS}/${id}/proposals`,
-    { enabled, staleTime: STALE_TIME.DYNAMIC },
+    { enabled, staleTime: STALE_TIME.DYNAMIC, meta: { silent: true } },
   );
 
 export const useResolveLrProposal = (id: string) =>
@@ -428,7 +428,7 @@ export const useLrDisciplinaryDocuments = (id: string) =>
   useApiQuery<LrDisciplinaryDocument[]>(
     queryKeys.labourRelations.area('disciplinary-documents', id),
     `${DOCS}/cases/${id}`,
-    { staleTime: STALE_TIME.DYNAMIC },
+    { staleTime: STALE_TIME.DYNAMIC, meta: { silent: true } },
   );
 
 export const useGenerateLrDocument = (id: string) =>
