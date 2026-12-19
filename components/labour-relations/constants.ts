@@ -16,7 +16,7 @@ import {
 } from 'lucide-react';
 import type { PillTabItem } from '@/components/ui/PillTabs';
 import type { Role } from '@/lib/roles';
-import { ADMIN_ROLES } from '@/lib/roles';
+import { ADMIN_ROLES, AUTHENTICATED_ROLES } from '@/lib/roles';
 import type { StatusBadgeMap } from '@/lib/statusBadge';
 import type {
   LrAppealStatus,
@@ -69,7 +69,8 @@ export const TABS: LrTab[] = [
     label: 'Processos disciplinares',
     hint: 'Instrução e decisão',
     icon: Gavel,
-    roles: LR_READ_ROLES,
+    // Aberta a todos os perfis autenticados: o backend só devolve os casos a que cada pessoa tem acesso.
+    roles: AUTHENTICATED_ROLES,
   },
   {
     id: 'occurrences',

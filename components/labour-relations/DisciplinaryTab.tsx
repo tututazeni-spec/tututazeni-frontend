@@ -26,6 +26,7 @@ import {
   DISCIPLINARY_STATUS,
   DISCIPLINARY_STATUS_ORDER,
   LR_MANAGE_ROLES,
+  LR_READ_ROLES,
   SEVERITY,
 } from './constants';
 import { DisciplinaryDetailModal } from './DisciplinaryDetailModal';
@@ -77,12 +78,14 @@ function Row({
 
 export function DisciplinaryTab() {
   const canManage = useHasRole(LR_MANAGE_ROLES);
+  // Os KPIs são agregados de todo o tenant: só quem pode ler o módulo os vê (e o pedido nem sai).
+  const canReadKpis = useHasRole(LR_READ_ROLES);
   const [status, setStatus] = useState<StatusFilter>('ALL');
   const [page, setPage] = useState(1);
   const [creating, setCreating] = useState(false);
   const [openId, setOpenId] = useState<string | null>(null);
 
-  const kpis = useLrDisciplinaryKpis();
+  const kpis = useLrDisciplinaryKpis(canReadKpis);
   const queue = useLrDisciplinaryQueue(canManage);
   const list = useLrDisciplinaryList({
     status: status === 'ALL' ? undefined : status,
@@ -106,44 +109,50 @@ export function DisciplinaryTab() {
         />
       )}
 
-      <QueryBoundary
-        query={kpis}
-        errorTitle="Não foi possível carregar os indicadores"
-      >
-        {(k) => (
-          <>
-            {k.deadlinesAtRisk > 0 && (
-              <AlertCard
-                variant="danger"
-                title="Prazos em risco"
-                message={`${k.deadlinesAtRisk} ${k.deadlinesAtRisk === 1 ? 'prazo está' : 'prazos estão'} ultrapassado ou perto do fim. Abra os processos para os tratar.`}
-              />
-            )}
-            <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-              <KpiCard icon={Gavel} label="Processos ativos" value={k.active} />
-              <KpiCard
-                icon={Hourglass}
-                label="Prazos em risco"
-                value={k.deadlinesAtRisk}
-              />
-              <KpiCard
-                icon={Timer}
-                label="Prazo médio de conclusão"
-                value={
-                  k.averageDaysToConclude === null
-                    ? '—'
-                    : `${k.averageDaysToConclude} dias`
-                }
-              />
-              <KpiCard
-                icon={Percent}
-                label="Taxa de recursos"
-                value={k.appealRate === null ? '—' : `${k.appealRate}%`}
-              />
-            </div>
-          </>
-        )}
-      </QueryBoundary>
+      {canReadKpis && (
+        <QueryBoundary
+          query={kpis}
+          errorTitle="Não foi possível carregar os indicadores"
+        >
+          {(k) => (
+            <>
+              {k.deadlinesAtRisk > 0 && (
+                <AlertCard
+                  variant="danger"
+                  title="Prazos em risco"
+                  message={`${k.deadlinesAtRisk} ${k.deadlinesAtRisk === 1 ? 'prazo está' : 'prazos estão'} ultrapassado ou perto do fim. Abra os processos para os tratar.`}
+                />
+              )}
+              <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+                <KpiCard
+                  icon={Gavel}
+                  label="Processos ativos"
+                  value={k.active}
+                />
+                <KpiCard
+                  icon={Hourglass}
+                  label="Prazos em risco"
+                  value={k.deadlinesAtRisk}
+                />
+                <KpiCard
+                  icon={Timer}
+                  label="Prazo médio de conclusão"
+                  value={
+                    k.averageDaysToConclude === null
+                      ? '—'
+                      : `${k.averageDaysToConclude} dias`
+                  }
+                />
+                <KpiCard
+                  icon={Percent}
+                  label="Taxa de recursos"
+                  value={k.appealRate === null ? '—' : `${k.appealRate}%`}
+                />
+              </div>
+            </>
+          )}
+        </QueryBoundary>
+      )}
 
       <Card>
         <CardBody>

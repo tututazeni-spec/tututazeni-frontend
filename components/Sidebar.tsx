@@ -4,7 +4,12 @@ import Image from 'next/image';
 import { usePathname } from 'next/navigation';
 import { logout } from '@/lib/apiClient';
 import { useCurrentRole } from '@/hooks/useCurrentRole';
-import { ADMIN_ROLES, filterNavSections, type Role } from '@/lib/roles';
+import {
+  ADMIN_ROLES,
+  AUTHENTICATED_ROLES,
+  filterNavSections,
+  type Role,
+} from '@/lib/roles';
 import {
   LayoutDashboard,
   BookOpen,
@@ -211,7 +216,9 @@ const NAV: Array<{ label: string; items: NavItem[] }> = [
         href: '/labour-relations',
         icon: Gavel,
         label: 'Relações Laborais',
-        roles: ['ADMIN', 'RH', 'DIRECTOR', 'AUDITOR'],
+        // Todos os perfis autenticados: cada pessoa só vê na aba os seus processos (ver
+        // components/labour-relations/constants.ts). As restantes abas continuam restritas.
+        roles: AUTHENTICATED_ROLES,
       },
       // DIRECTOR entra só para o separador "Apagados" (restaurar ciclos 360º
       // que eliminou) — a página filtra os restantes separadores por papel,

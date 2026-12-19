@@ -232,11 +232,11 @@ export const useMarkLrParticipantInformed = (id: string) =>
 // ── 11.2 Processos disciplinares ──
 const DIS = `${BASE}/disciplinary`;
 
-export const useLrDisciplinaryKpis = () =>
+export const useLrDisciplinaryKpis = (enabled = true) =>
   useApiQuery<LrDisciplinaryKpis>(
     queryKeys.labourRelations.area('disciplinary-kpis'),
     `${DIS}/kpis`,
-    { staleTime: STALE_TIME.DYNAMIC },
+    { enabled, staleTime: STALE_TIME.DYNAMIC },
   );
 
 export const useLrDisciplinaryList = (filters: LrDisciplinaryFilters) =>
