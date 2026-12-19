@@ -44,6 +44,7 @@ import {
   Users,
   UserCog,
   ClipboardList,
+  Target,
 } from 'lucide-react';
 
 const TABS: (PillTabItem & { id: TabId })[] = [
@@ -71,6 +72,12 @@ const TABS: (PillTabItem & { id: TabId })[] = [
     label: 'Avaliadores',
     hint: 'Quem avalia',
     icon: UserCog,
+  },
+  {
+    id: 'teamReviews',
+    label: 'Desempenho',
+    hint: 'Equipa, ciclos e metas',
+    icon: Target,
   },
   {
     id: 'questionnaires',

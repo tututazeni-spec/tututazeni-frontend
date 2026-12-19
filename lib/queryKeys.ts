@@ -442,6 +442,8 @@ export const queryKeys = {
       [...queryKeys.evaluation360.all, 'pending-manager-reviews'] as const,
     performanceCycles: () =>
       [...queryKeys.evaluation360.all, 'performance-cycles'] as const,
+    goals: (userId: number, cycleId: string) =>
+      [...queryKeys.evaluation360.all, 'goals', userId, cycleId] as const,
     // Aba "Avaliações 360°" (docs/evaluation360.md §2) — lista filtrada,
     // chave própria para não colidir com o cache de cycles() (usado por
     // hooks/useEvaluation360.ts só para resolver o "ciclo activo").

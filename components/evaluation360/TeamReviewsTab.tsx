@@ -9,8 +9,11 @@
 import { useState } from 'react';
 import { ClipboardCheck } from 'lucide-react';
 import { SubmitReviewModal } from './SubmitReviewModal';
+import { GoalsModal } from './GoalsModal';
+import { PerformanceCycleModal } from './PerformanceCycleModal';
 import { useApiMutation, useApiQuery } from '@/hooks/useApiQuery';
 import { useHasRole } from '@/hooks/useCurrentRole';
+import { useCurrentUser } from '@/hooks/useCurrentUser';
 import { apiClient } from '@/lib/apiClient';
 import { queryKeys } from '@/lib/queryKeys';
 import { STALE_TIME } from '@/lib/queryClient';
@@ -45,6 +48,7 @@ function formatDate(iso: string): string {
 function OpenReviewsBar() {
   const notify = useToast();
   const [cycleId, setCycleId] = useState('');
+  const [creating, setCreating] = useState(false);
   const { data: cycles = [] } = useApiQuery<PerformanceCycleRow[]>(
     queryKeys.evaluation360.performanceCycles(),
     '/evaluation360/performance-cycles',
@@ -101,6 +105,15 @@ function OpenReviewsBar() {
       >
         Gerar avaliações pendentes
       </Button>
+      <Button intent="ghost" onClick={() => setCreating(true)}>
+        Novo ciclo
+      </Button>
+      {creating && (
+        <PerformanceCycleModal
+          onClose={() => setCreating(false)}
+          onCreated={(id) => setCycleId(String(id))}
+        />
+      )}
     </div>
   );
 }
@@ -108,6 +121,9 @@ function OpenReviewsBar() {
 export function TeamReviewsTab() {
   const isAdmin = useHasRole(ADMIN_ROLES);
   const [selected, setSelected] = useState<PendingReview | null>(null);
+  const [goalsFor, setGoalsFor] = useState<PendingReview | null>(null);
+  const [myGoalsOpen, setMyGoalsOpen] = useState(false);
+  const { data: me } = useCurrentUser();
   const { data, isLoading, isError, refetch } = useApiQuery<PendingReview[]>(
     queryKeys.evaluation360.pendingReviews(),
     '/evaluation360/reviews/pending-manager',
@@ -123,6 +139,16 @@ export function TeamReviewsTab() {
           Avaliações de desempenho à espera da tua nota. Ao submeter, a matriz 9
           box actualiza-se sozinha.
         </p>
+      </div>
+
+      <div>
+        <Button
+          intent="ghost"
+          onClick={() => setMyGoalsOpen(true)}
+          disabled={!me}
+        >
+          As minhas metas
+        </Button>
       </div>
 
       {isAdmin && <OpenReviewsBar />}
@@ -163,10 +189,32 @@ export function TeamReviewsTab() {
                   {formatDate(r.dueDate)}
                 </div>
               </div>
-              <Button onClick={() => setSelected(r)}>Avaliar</Button>
+              <div className="flex shrink-0 gap-2">
+                <Button intent="ghost" onClick={() => setGoalsFor(r)}>
+                  Metas
+                </Button>
+                <Button onClick={() => setSelected(r)}>Avaliar</Button>
+              </div>
             </li>
           ))}
         </ul>
+      )}
+
+      {goalsFor && (
+        <GoalsModal
+          userId={goalsFor.userId}
+          userName={goalsFor.userName}
+          initialCycleId={goalsFor.cycleId}
+          onClose={() => setGoalsFor(null)}
+        />
+      )}
+      {myGoalsOpen && me && (
+        <GoalsModal
+          userId={Number(me.id)}
+          userName={me.fullName}
+          readOnly
+          onClose={() => setMyGoalsOpen(false)}
+        />
       )}
 
       {selected && (
