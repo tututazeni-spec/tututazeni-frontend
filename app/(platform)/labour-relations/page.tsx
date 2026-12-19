@@ -11,6 +11,7 @@ import { useCurrentRole, useHasRole } from '@/hooks/useCurrentRole';
 import { useLrSettings } from '@/hooks/useLabourRelations';
 import { filterByRole } from '@/lib/roles';
 import { ComingSoonTab } from '@/components/labour-relations/ComingSoonTab';
+import { DisciplinaryTab } from '@/components/labour-relations/DisciplinaryTab';
 import { OccurrencesTab } from '@/components/labour-relations/OccurrencesTab';
 import { SettingsTab } from '@/components/labour-relations/SettingsTab';
 import { LR_READ_ROLES, TABS } from '@/components/labour-relations/constants';
@@ -63,7 +64,9 @@ export default function LabourRelationsPage() {
           <div className="mx-auto max-w-7xl px-6 py-6">
             {visibleTabs.map((t) => (
               <TabsContent key={t.id} value={t.id}>
-                {t.id === 'occurrences' ? (
+                {t.id === 'disciplinary' ? (
+                  <DisciplinaryTab />
+                ) : t.id === 'occurrences' ? (
                   <OccurrencesTab />
                 ) : t.id === 'settings' ? (
                   <SettingsTab />

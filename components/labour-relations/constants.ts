@@ -19,7 +19,19 @@ import type { Role } from '@/lib/roles';
 import { ADMIN_ROLES } from '@/lib/roles';
 import type { StatusBadgeMap } from '@/lib/statusBadge';
 import type {
+  LrAppealStatus,
+  LrChargeDeliveryMethod,
+  LrDecisionOutcome,
+  LrDocumentKind,
+  LrProposalTarget,
+  LrDeadlineKind,
+  LrDeadlineRisk,
   LrDeadlineMode,
+  LrDiligenceKind,
+  LrDisciplinaryOrigin,
+  LrDisciplinaryStatus,
+  LrHearingStatus,
+  LrProposalStatus,
   LrOccurrenceStatus,
   LrParticipantKind,
   LrSanctionKind,
@@ -166,4 +178,108 @@ export const PARTICIPANT_KIND: Record<LrParticipantKind, string> = {
   INVOLVED: 'Envolvido',
   WITNESS: 'Testemunha',
   AFFECTED: 'Afetado',
+};
+
+// ── 11.2 Processos disciplinares ──
+export const DISCIPLINARY_STATUS: StatusBadgeMap<LrDisciplinaryStatus> = {
+  OPEN: { label: 'Aberto', cls: 'bg-warning-subtle text-warning-ink' },
+  PRELIMINARY: { label: 'Em análise', cls: 'bg-info-subtle text-info-ink' },
+  INSTRUCTION: { label: 'Em instrução', cls: 'bg-info-subtle text-info-ink' },
+  CHARGE_ISSUED: {
+    label: 'Nota de culpa emitida',
+    cls: 'bg-warning-subtle text-warning-ink',
+  },
+  DEFENSE: { label: 'Em defesa', cls: 'bg-warning-subtle text-warning-ink' },
+  DECISION: { label: 'Em decisão', cls: 'bg-info-subtle text-info-ink' },
+  DECIDED: { label: 'Decidido', cls: 'bg-success-subtle text-success-ink' },
+  APPEAL: { label: 'Em recurso', cls: 'bg-warning-subtle text-warning-ink' },
+  CLOSED: { label: 'Encerrado', cls: 'bg-surface-sunken text-ink-muted' },
+  ARCHIVED: { label: 'Arquivado', cls: 'bg-surface-sunken text-ink-muted' },
+  VOIDED: { label: 'Anulado', cls: 'bg-danger-subtle text-danger-ink' },
+};
+
+export const DISCIPLINARY_STATUS_ORDER: LrDisciplinaryStatus[] = [
+  'OPEN',
+  'PRELIMINARY',
+  'INSTRUCTION',
+  'CHARGE_ISSUED',
+  'DEFENSE',
+  'DECISION',
+  'DECIDED',
+  'APPEAL',
+  'CLOSED',
+  'ARCHIVED',
+];
+
+export const DISCIPLINARY_ORIGIN: Record<LrDisciplinaryOrigin, string> = {
+  MANAGER: 'Gestor',
+  HR: 'Recursos Humanos',
+  OCCURRENCE: 'Ocorrência',
+  COMPLAINT: 'Denúncia',
+};
+
+export const DILIGENCE_KIND: Record<LrDiligenceKind, string> = {
+  INTERVIEW: 'Entrevista',
+  WITNESS: 'Testemunho',
+  INSPECTION: 'Inspeção',
+  OTHER: 'Outra',
+};
+
+export const HEARING_STATUS: Record<LrHearingStatus, string> = {
+  SCHEDULED: 'Agendada',
+  HELD: 'Realizada',
+  CANCELLED: 'Cancelada',
+};
+
+export const PROPOSAL_STATUS: StatusBadgeMap<LrProposalStatus> = {
+  PENDING: { label: 'Por decidir', cls: 'bg-warning-subtle text-warning-ink' },
+  CONFIRMED: { label: 'Aprovada', cls: 'bg-success-subtle text-success-ink' },
+  REJECTED: { label: 'Rejeitada', cls: 'bg-danger-subtle text-danger-ink' },
+};
+
+export const DEADLINE_KIND: Record<LrDeadlineKind, string> = {
+  PRELIMINARY: 'Análise preliminar',
+  CHARGE_RESPONSE: 'Resposta à nota de culpa',
+  DECISION: 'Decisão',
+  APPEAL: 'Recurso',
+  PRESCRIPTION: 'Prescrição',
+};
+
+export const DEADLINE_RISK: StatusBadgeMap<LrDeadlineRisk> = {
+  DONE: { label: 'Cumprido', cls: 'bg-success-subtle text-success-ink' },
+  PAUSED: { label: 'Em pausa', cls: 'bg-surface-sunken text-ink-muted' },
+  OVERDUE: { label: 'Ultrapassado', cls: 'bg-danger-subtle text-danger-ink' },
+  AT_RISK: { label: 'Em risco', cls: 'bg-warning-subtle text-warning-ink' },
+  ON_TRACK: { label: 'Dentro do prazo', cls: 'bg-info-subtle text-info-ink' },
+};
+
+// ── 11.2 — Parte 2 ──
+export const CHARGE_DELIVERY: Record<LrChargeDeliveryMethod, string> = {
+  IN_PERSON: 'Em mão',
+  EMAIL: 'Correio eletrónico',
+  REGISTERED_MAIL: 'Carta registada',
+  PLATFORM: 'Plataforma',
+};
+
+export const DECISION_OUTCOME: Record<LrDecisionOutcome, string> = {
+  ARCHIVE: 'Arquivar',
+  SANCTION: 'Aplicar sanção',
+};
+
+export const APPEAL_STATUS: Record<LrAppealStatus, string> = {
+  FILED: 'Apresentado',
+  UPHELD: 'Decisão mantida',
+  REVERSED: 'Decisão revogada',
+  WITHDRAWN: 'Retirado',
+};
+
+export const PROPOSAL_TARGET: Record<LrProposalTarget, string> = {
+  PAYROLL: 'Processamento salarial',
+  ATTENDANCE: 'Assiduidade',
+};
+
+export const DOCUMENT_KIND: Record<LrDocumentKind, string> = {
+  CHARGE: 'Nota de culpa',
+  MINUTES: 'Ata de audiência',
+  DECISION: 'Decisão',
 };
