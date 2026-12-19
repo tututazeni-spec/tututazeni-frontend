@@ -95,7 +95,12 @@ function Body({
   // A vista interna é a única que recebe as diligências; o colaborador e o requerente não.
   const internal = c.diligences !== undefined && c.suspensions !== undefined;
   const finished = FINISHED.includes(c.status);
-  const canWrite = internal && !finished && c.status !== 'OPEN';
+  // Instrução só faz sentido depois de aberta; em OPEN/PRELIMINARY ainda não há nada a registar.
+  const instructing =
+    internal && c.status !== 'OPEN' && c.status !== 'PRELIMINARY';
+  const canWrite = instructing && !finished;
+  // O requerente (vista de observador) não tem acesso ao histórico: nem se pede ao backend.
+  const canSeeTimeline = internal || 'charge' in c;
 
   return (
     <div className="space-y-5">
@@ -151,7 +156,7 @@ function Body({
         <Assignments c={c} canManage={canManage} />
       )}
 
-      {internal && c.status !== 'OPEN' && (
+      {instructing && (
         <DisciplinaryInstruction
           c={c}
           canWrite={canWrite}
@@ -175,7 +180,7 @@ function Body({
 
       {internal && canManage && <Recidivism id={c.id} />}
 
-      <Timeline id={c.id} />
+      {canSeeTimeline && <Timeline id={c.id} />}
 
       {canManage && (c.status === 'OPEN' || c.status === 'PRELIMINARY') && (
         <div className="flex flex-wrap justify-end gap-2 border-t border-line pt-4">
