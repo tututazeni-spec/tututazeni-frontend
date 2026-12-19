@@ -44,6 +44,7 @@ import {
   UserSearch,
   CalendarClock,
   Scale,
+  Gavel,
 } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useMobileNavStore } from '@/lib/mobileNav';
@@ -205,6 +206,12 @@ const NAV: Array<{ label: string; items: NavItem[] }> = [
         href: '/compliance',
         icon: Scale,
         label: 'Conformidade e Governação',
+      },
+      {
+        href: '/labour-relations',
+        icon: Gavel,
+        label: 'Relações Laborais',
+        roles: ['ADMIN', 'RH', 'DIRECTOR', 'AUDITOR'],
       },
       // DIRECTOR entra só para o separador "Apagados" (restaurar ciclos 360º
       // que eliminou) — a página filtra os restantes separadores por papel,

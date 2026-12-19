@@ -1493,6 +1493,13 @@ export const queryKeys = {
       [...queryKeys.compliance.all, area, params ?? null] as const,
   },
 
+  // Módulo 11 — Relações Laborais. `area` = aba/submódulo (settings, infractions…).
+  labourRelations: {
+    all: ['labour-relations'] as const,
+    area: (area: string, params?: unknown) =>
+      [...queryKeys.labourRelations.all, area, params ?? null] as const,
+  },
+
   recruitment: {
     all: ['recruitment'] as const,
     requisitions: (params: Record<string, unknown>) =>
