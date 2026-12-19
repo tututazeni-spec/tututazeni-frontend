@@ -175,7 +175,12 @@ export interface Goal {
   weight: number;
   dueDate: string | null;
   completedAt: string | null;
-  actions?: { id: number; title: string; status: ActionStatus; progress: number }[];
+  actions?: {
+    id: number;
+    title: string;
+    status: ActionStatus;
+    progress: number;
+  }[];
   careerGoal?: { id: number; title: string; progress: number } | null;
 }
 
@@ -242,6 +247,54 @@ export type View =
 // outro" (evaluation360.service.ts#getNineBox): só a contagem de pessoas
 // naquele quadrante, nunca participantId/name/score. Movido de
 // components/evaluation360/types.ts junto com o separador "Matriz 9 Box".
+export type NineBoxLevel = 'LOW' | 'MID' | 'HIGH';
+export type NineBoxKey = `${NineBoxLevel}_${NineBoxLevel}`;
+
+/** Cartão da matriz calculada (GET /evaluation360/analytics/nine-box/matrix). */
+export interface NineBoxCardData {
+  box: NineBoxKey;
+  label: string;
+  performance: NineBoxLevel;
+  potential: NineBoxLevel;
+  count: number;
+  percentage: number;
+  /** Variação face ao período anterior; null quando não há período anterior. */
+  delta: number | null;
+}
+
+export interface NineBoxMatrix {
+  period: {
+    cycleIds: number[];
+    cycleNames: string[];
+    previousCycleName: string | null;
+  };
+  cards: NineBoxCardData[];
+  totals: { eligible: number; classified: number; insufficient: number };
+  insufficientByReason: { reason: string; label: string; count: number }[];
+  thresholds: { mid: number; high: number };
+  lastUpdated: string | null;
+}
+
+export interface NineBoxEmployee {
+  userId: number;
+  fullName: string;
+  department: string | null;
+  position: string | null;
+  classification: {
+    performance: number;
+    potential: number;
+    label: string;
+  } | null;
+  insufficientLabel: string | null;
+}
+
+export interface NineBoxPeriod {
+  id: number;
+  name: string;
+  startDate: string;
+  endDate: string;
+}
+
 export interface NineBoxEntry {
   performance: 'LOW' | 'MID' | 'HIGH';
   potential: 'LOW' | 'MID' | 'HIGH';

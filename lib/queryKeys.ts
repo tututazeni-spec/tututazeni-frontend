@@ -453,6 +453,17 @@ export const queryKeys = {
       ] as const,
     nineBox: (cycleId: string) =>
       [...queryKeys.evaluation360.all, 'nine-box', cycleId] as const,
+    nineBoxPeriods: () =>
+      [...queryKeys.evaluation360.all, 'nine-box', 'periods'] as const,
+    nineBoxMatrix: (params: object) =>
+      [...queryKeys.evaluation360.all, 'nine-box', 'matrix', params] as const,
+    nineBoxEmployees: (params: object) =>
+      [
+        ...queryKeys.evaluation360.all,
+        'nine-box',
+        'employees',
+        params,
+      ] as const,
     feedbacks: (userId: string) =>
       [...queryKeys.evaluation360.all, 'feedbacks', userId] as const,
     form: (cycleId: string, evaluateeId: string) =>
@@ -1512,7 +1523,8 @@ export const queryKeys = {
       [...queryKeys.recruitment.all, 'vacancies', params] as const,
     vacancy: (id: string) =>
       [...queryKeys.recruitment.all, 'vacancy', id] as const,
-    vacancyStats: () => [...queryKeys.recruitment.all, 'vacancy-stats'] as const,
+    vacancyStats: () =>
+      [...queryKeys.recruitment.all, 'vacancy-stats'] as const,
     candidates: (params: Record<string, unknown>) =>
       [...queryKeys.recruitment.all, 'candidates', params] as const,
     candidate: (id: string) =>
@@ -1543,8 +1555,7 @@ export const queryKeys = {
       [...queryKeys.recruitment.all, 'suggestions', vacancyId] as const,
     offers: (params: Record<string, unknown>) =>
       [...queryKeys.recruitment.all, 'offers', params] as const,
-    offer: (id: string) =>
-      [...queryKeys.recruitment.all, 'offer', id] as const,
+    offer: (id: string) => [...queryKeys.recruitment.all, 'offer', id] as const,
     checks: (applicationId: string) =>
       [...queryKeys.recruitment.all, 'checks', applicationId] as const,
     pools: () => [...queryKeys.recruitment.all, 'pools'] as const,
