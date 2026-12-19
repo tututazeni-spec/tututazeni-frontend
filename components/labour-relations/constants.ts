@@ -17,11 +17,15 @@ import {
 import type { PillTabItem } from '@/components/ui/PillTabs';
 import type { Role } from '@/lib/roles';
 import { ADMIN_ROLES } from '@/lib/roles';
+import type { StatusBadgeMap } from '@/lib/statusBadge';
 import type {
   LrDeadlineMode,
+  LrOccurrenceStatus,
+  LrParticipantKind,
   LrSanctionKind,
   LrSeverity,
   LrTabId,
+  LrTriageDecision,
 } from './types';
 
 /** LR_READ_ROLES (backend). */
@@ -124,4 +128,42 @@ export const SANCTION_KIND: Record<LrSanctionKind, string> = {
   FINANCIAL: 'Financeira',
   TERMINATION: 'Cessação',
   OTHER: 'Outra',
+};
+
+export const OCCURRENCE_STATUS: StatusBadgeMap<LrOccurrenceStatus> = {
+  REPORTED: { label: 'Por triar', cls: 'bg-warning-subtle text-warning-ink' },
+  TRIAGE: { label: 'Em triagem', cls: 'bg-info-subtle text-info-ink' },
+  MONITORING: {
+    label: 'Em acompanhamento',
+    cls: 'bg-info-subtle text-info-ink',
+  },
+  FORWARDED: { label: 'Encaminhada', cls: 'bg-info-subtle text-info-ink' },
+  RESOLVED: { label: 'Resolvida', cls: 'bg-success-subtle text-success-ink' },
+  CLOSED: { label: 'Só registo', cls: 'bg-surface-sunken text-ink-muted' },
+  VOIDED: { label: 'Anulada', cls: 'bg-danger-subtle text-danger-ink' },
+};
+
+export const OCCURRENCE_STATUS_ORDER: LrOccurrenceStatus[] = [
+  'REPORTED',
+  'TRIAGE',
+  'MONITORING',
+  'FORWARDED',
+  'RESOLVED',
+  'CLOSED',
+  'VOIDED',
+];
+
+export const TRIAGE_DECISION: Record<LrTriageDecision, string> = {
+  RECORD_ONLY: 'Só registo',
+  FOLLOW_UP: 'Acompanhamento',
+  CONFLICT: 'Encaminhar para conflito',
+  DISCIPLINARY: 'Encaminhar para processo disciplinar',
+  COMPLAINT: 'Encaminhar para denúncia',
+  SAFETY: 'Encaminhar para Saúde e Segurança',
+};
+
+export const PARTICIPANT_KIND: Record<LrParticipantKind, string> = {
+  INVOLVED: 'Envolvido',
+  WITNESS: 'Testemunha',
+  AFFECTED: 'Afetado',
 };
