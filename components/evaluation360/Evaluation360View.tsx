@@ -28,6 +28,7 @@ import { QuestionariosTab } from './QuestionariosTab';
 import { ResultadosTab } from './ResultadosTab';
 import { FeedbackTab } from './FeedbackTab';
 import { RelatoriosTab } from './RelatoriosTab';
+import { TeamReviewsTab } from './TeamReviewsTab';
 import { useHasRole } from '@/hooks/useCurrentRole';
 import { EVAL_OVERVIEW_ROLES, EVAL_CREATOR_ROLES } from '@/lib/roles';
 import { Tabs } from '@/components/ui/Tabs';
@@ -134,7 +135,8 @@ export function Evaluation360View({
   const canSeeOverview = useHasRole(EVAL_OVERVIEW_ROLES);
   const canManage = useHasRole(EVAL_CREATOR_ROLES);
   const visibleTabs = TABS.filter((t) => {
-    if (t.id === 'adminOverview' || t.id === 'reports') return canSeeOverview;
+    if (t.id === 'adminOverview' || t.id === 'reports' || t.id === 'teamReviews')
+      return canSeeOverview;
     if (MANAGEMENT_TAB_IDS.includes(t.id)) return canManage;
     return true;
   });
@@ -159,6 +161,8 @@ export function Evaluation360View({
         return <QuestionariosTab />;
       case 'feedback':
         return feedbackTargetId ? <FeedbackTab feedbacks={feedbacks} /> : null;
+      case 'teamReviews':
+        return canSeeOverview ? <TeamReviewsTab /> : null;
       case 'reports':
         return canSeeOverview ? <RelatoriosTab /> : null;
       case 'cycles':

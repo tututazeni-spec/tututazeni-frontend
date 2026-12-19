@@ -437,6 +437,11 @@ export const queryKeys = {
     competencies: (tag?: string) =>
       [...queryKeys.evaluation360.all, 'competencies', tag] as const,
     cycles: () => [...queryKeys.evaluation360.all, 'cycles'] as const,
+    // Avaliação de desempenho do gestor (alimenta a matriz 9 box)
+    pendingReviews: () =>
+      [...queryKeys.evaluation360.all, 'pending-manager-reviews'] as const,
+    performanceCycles: () =>
+      [...queryKeys.evaluation360.all, 'performance-cycles'] as const,
     // Aba "Avaliações 360°" (docs/evaluation360.md §2) — lista filtrada,
     // chave própria para não colidir com o cache de cycles() (usado por
     // hooks/useEvaluation360.ts só para resolver o "ciclo activo").
