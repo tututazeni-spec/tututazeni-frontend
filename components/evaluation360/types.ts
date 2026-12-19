@@ -18,7 +18,8 @@ export type TabId =
   | 'evaluators'
   | 'questionnaires'
   | 'results'
-  | 'reports';
+  | 'reports'
+  | 'teamReviews';
 
 export interface CompetencyScore {
   id: string;

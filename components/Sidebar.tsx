@@ -4,7 +4,12 @@ import Image from 'next/image';
 import { usePathname } from 'next/navigation';
 import { logout } from '@/lib/apiClient';
 import { useCurrentRole } from '@/hooks/useCurrentRole';
-import { ADMIN_ROLES, filterNavSections, type Role } from '@/lib/roles';
+import {
+  ADMIN_ROLES,
+  AUTHENTICATED_ROLES,
+  filterNavSections,
+  type Role,
+} from '@/lib/roles';
 import {
   LayoutDashboard,
   BookOpen,
@@ -44,6 +49,7 @@ import {
   UserSearch,
   CalendarClock,
   Scale,
+  Gavel,
 } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useMobileNavStore } from '@/lib/mobileNav';
@@ -205,6 +211,14 @@ const NAV: Array<{ label: string; items: NavItem[] }> = [
         href: '/compliance',
         icon: Scale,
         label: 'Conformidade e Governação',
+      },
+      {
+        href: '/labour-relations',
+        icon: Gavel,
+        label: 'Relações Laborais',
+        // Todos os perfis autenticados: cada pessoa só vê na aba os seus processos (ver
+        // components/labour-relations/constants.ts). As restantes abas continuam restritas.
+        roles: AUTHENTICATED_ROLES,
       },
       // DIRECTOR entra só para o separador "Apagados" (restaurar ciclos 360º
       // que eliminou) — a página filtra os restantes separadores por papel,

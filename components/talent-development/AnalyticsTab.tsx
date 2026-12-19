@@ -30,7 +30,8 @@ import {
 import { ProgressBar } from '@/components/ui/ProgressBar';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { StatusBadge } from '@/components/ui/StatusBadge';
-import { GRADE_COLOR, STATUS_CFG } from './constants';
+import { GRADE_COLOR } from './constants';
+import type { StatusBadgeMap } from '@/lib/statusBadge';
 import type { DashboardData, HealthScore } from './types';
 
 const METRIC_LABELS: Record<string, string> = {
@@ -52,17 +53,63 @@ const METRIC_COLORS: Record<string, string> = {
 };
 const METRIC_COLOR_FALLBACK = '#5B7083';
 
-// Cores por posição da linha (azul primeiro), para listas de estados.
-const ROW_COLORS = [
-  '#1267B8', // azul
-  '#0E9AA7', // turquesa
-  '#2E9E6B', // verde
-  '#7B5CD6', // roxo
-  '#D9822B', // âmbar
-  '#D6455D', // carmim
-  '#3F6FD8', // índigo
-  '#5B7083', // ardósia
-];
+// Estados do PDI em português, cada um na sua cor, com letra branca.
+const PLAN_STATUS_COLOR: Record<string, string> = {
+  DRAFT: '#6B7280',
+  PENDING_APPROVAL: '#D9822B',
+  ACTIVE: '#1267B8',
+  PAUSED: '#7B5CD6',
+  AT_RISK: '#D6455D',
+  COMPLETED: '#2E9E6B',
+  PARTIALLY_COMPLETED: '#0E9AA7',
+  CANCELLED: '#4B5563',
+  OVERDUE: '#B42318',
+};
+
+const PLAN_STATUS_LABEL: Record<string, string> = {
+  DRAFT: 'Rascunho',
+  PENDING_APPROVAL: 'Aguarda aprovação',
+  ACTIVE: 'Activo',
+  PAUSED: 'Em pausa',
+  AT_RISK: 'Em risco',
+  COMPLETED: 'Concluído',
+  PARTIALLY_COMPLETED: 'Parcialmente concluído',
+  CANCELLED: 'Cancelado',
+  OVERDUE: 'Em atraso',
+};
+
+// Classes completas (literais) para o Tailwind as detectar.
+const PLAN_STATUS_CFG: StatusBadgeMap<string> = {
+  DRAFT: { label: PLAN_STATUS_LABEL.DRAFT, cls: 'bg-[#6B7280] text-white' },
+  PENDING_APPROVAL: {
+    label: PLAN_STATUS_LABEL.PENDING_APPROVAL,
+    cls: 'bg-[#D9822B] text-white',
+  },
+  ACTIVE: { label: PLAN_STATUS_LABEL.ACTIVE, cls: 'bg-[#1267B8] text-white' },
+  PAUSED: { label: PLAN_STATUS_LABEL.PAUSED, cls: 'bg-[#7B5CD6] text-white' },
+  AT_RISK: { label: PLAN_STATUS_LABEL.AT_RISK, cls: 'bg-[#D6455D] text-white' },
+  COMPLETED: {
+    label: PLAN_STATUS_LABEL.COMPLETED,
+    cls: 'bg-[#2E9E6B] text-white',
+  },
+  PARTIALLY_COMPLETED: {
+    label: PLAN_STATUS_LABEL.PARTIALLY_COMPLETED,
+    cls: 'bg-[#0E9AA7] text-white',
+  },
+  CANCELLED: {
+    label: PLAN_STATUS_LABEL.CANCELLED,
+    cls: 'bg-[#4B5563] text-white',
+  },
+  OVERDUE: { label: PLAN_STATUS_LABEL.OVERDUE, cls: 'bg-[#B42318] text-white' },
+};
+
+// Legenda curta do grau (limiares iguais aos do backend: 80/65/50).
+const GRADE_LEGEND: Record<string, string> = {
+  A: 'Excelente',
+  B: 'Bom',
+  C: 'Razoável — a melhorar',
+  D: 'Abaixo de 50 — precisa de atenção',
+};
 
 function metricIntent(value: number): string {
   if (value >= 70) return 'text-success-ink';
@@ -109,6 +156,7 @@ export function AnalyticsTab() {
         />
         <SpeedometerStatCard
           label="Com PDI Activo"
+          labelClassName="text-ink-label"
           value={dash?.kpis.pdpCoverage ?? 0}
           bands={RATE_BANDS}
           display={`${dash?.kpis.pdpCoverage ?? 0}%`}
@@ -137,11 +185,11 @@ export function AnalyticsTab() {
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
         {/* Talent Health Score */}
         {!health && healthQuery.isError && (
-          <Card>
+          <Card className="overflow-hidden">
+            <div className="px-4 py-3 border-b border-border bg-brand-dark text-xs font-medium text-white uppercase tracking-wide">
+              Pontuação de Saúde do Talento
+            </div>
             <CardBody>
-              <h3 className="mb-2 font-display font-semibold text-ink">
-                Pontuação de Saúde do Talento
-              </h3>
               <p className="font-body text-xs text-ink-faint">
                 Não foi possível carregar a pontuação de saúde do talento.
               </p>
@@ -149,13 +197,13 @@ export function AnalyticsTab() {
           </Card>
         )}
         {health && (
-          <Card>
+          <Card className="overflow-hidden">
+            <div className="px-4 py-3 border-b border-border bg-brand-dark text-xs font-medium text-white uppercase tracking-wide">
+              Pontuação de Saúde do Talento
+            </div>
             <CardBody className="flex flex-col items-center">
-              <h3 className="mb-4 self-start font-display font-semibold text-ink">
-                Pontuação de Saúde do Talento
-              </h3>
               <div
-                className={`mb-4 flex h-28 w-28 flex-col items-center justify-center rounded-full border-4 ${grade.border}`}
+                className={`flex h-28 w-28 flex-col items-center justify-center rounded-full border-4 ${grade.border}`}
               >
                 <span
                   className={`font-display text-4xl font-black ${grade.text}`}
@@ -166,6 +214,11 @@ export function AnalyticsTab() {
                   {health.healthScore}/100
                 </span>
               </div>
+              <p
+                className={`mb-4 mt-2 font-body text-xs font-semibold ${grade.text}`}
+              >
+                {GRADE_LEGEND[health.grade] ?? ''}
+              </p>
               <div className="w-full space-y-2">
                 {Object.entries(health.metrics).map(([k, v]) => {
                   const value = v as number;
@@ -203,7 +256,7 @@ export function AnalyticsTab() {
           </div>
           <CardBody>
             <div className="space-y-3">
-              {dash?.plansByStatus.map((s, i) => {
+              {dash?.plansByStatus.map((s) => {
                 const total = dash.plansByStatus.reduce(
                   (sum, x) => sum + x.count,
                   0,
@@ -212,14 +265,16 @@ export function AnalyticsTab() {
                 return (
                   <div key={s.status}>
                     <div className="mb-1 flex justify-between font-body text-xs">
-                      <StatusBadge value={s.status} map={STATUS_CFG} />
+                      <StatusBadge value={s.status} map={PLAN_STATUS_CFG} />
                       <span className="font-semibold text-ink">
                         {s.count} ({pct}%)
                       </span>
                     </div>
                     <ProgressBar
                       value={pct}
-                      color={ROW_COLORS[i % ROW_COLORS.length]}
+                      color={
+                        PLAN_STATUS_COLOR[s.status] ?? METRIC_COLOR_FALLBACK
+                      }
                     />
                   </div>
                 );

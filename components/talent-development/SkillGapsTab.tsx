@@ -226,7 +226,7 @@ export function SkillGapsTab() {
                         color="#0F1F3D"
                       />
                     </div>
-                    <p className="col-start-2 font-display text-lg font-bold md:col-start-auto md:text-right">
+                    <p className="col-start-2 text-sm md:col-start-auto md:text-right">
                       -{item.avgGap}
                       <span className="ml-1 font-body text-micro font-normal md:hidden">
                         lacuna média
