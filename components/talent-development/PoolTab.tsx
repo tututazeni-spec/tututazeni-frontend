@@ -22,10 +22,9 @@ import { SearchInput } from '@/components/ui/SearchInput';
 import { Select } from '@/components/ui/Select';
 import { ProgressBar } from '@/components/ui/ProgressBar';
 import { Skeleton } from '@/components/ui/Skeleton';
-import { StatusBadge } from '@/components/ui/StatusBadge';
 import { ErrorBoundary } from '@/components/ui/ErrorBoundary';
 import { NineBoxMatrix } from './NineBoxMatrix';
-import { TIER_CFG, TIER_LABEL } from './constants';
+import { TIER_LABEL } from './constants';
 import type { NineBoxResponse, PoolMeta, TalentUser, Tier } from './types';
 
 const TIER_SUMMARY: { label: string; key: string; tier: Tier }[] = [
@@ -227,9 +226,9 @@ export function PoolTab() {
                   <span className="font-display text-sm font-bold md:text-center">
                     {t.scores.talent.toFixed(1)}
                   </span>
-                  <div className="md:flex md:justify-center">
-                    <StatusBadge value={t.tier} map={TIER_CFG} variant="pill" />
-                  </div>
+                  <span className="text-sm md:text-center">
+                    {TIER_LABEL[t.tier]}
+                  </span>
                 </div>
               ))}
             </div>
