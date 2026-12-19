@@ -272,6 +272,8 @@ export interface NineBoxMatrix {
   totals: { eligible: number; classified: number; insufficient: number };
   insufficientByReason: { reason: string; label: string; count: number }[];
   thresholds: { mid: number; high: number };
+  /** Versão dos pesos em vigor (0 = predefinidos). */
+  config: { version: number };
   lastUpdated: string | null;
 }
 
@@ -286,6 +288,30 @@ export interface NineBoxEmployee {
     label: string;
   } | null;
   insufficientLabel: string | null;
+}
+
+export interface NineBoxConfigView {
+  version: number;
+  note: string | null;
+  updatedAt: string | null;
+  /** Pesos em % (cada grupo soma 100). */
+  percent: {
+    performance: Record<string, number>;
+    potential: Record<string, number>;
+  };
+  thresholds: { mid: number; high: number };
+}
+
+export interface NineBoxHistoryRow {
+  id: number;
+  cycleId: number;
+  cycleName: string;
+  box: NineBoxKey;
+  label: string;
+  performance: number;
+  potential: number;
+  configVersion: number;
+  calculatedAt: string;
 }
 
 export interface NineBoxPeriod {

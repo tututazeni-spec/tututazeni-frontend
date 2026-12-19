@@ -453,6 +453,10 @@ export const queryKeys = {
       ] as const,
     nineBox: (cycleId: string) =>
       [...queryKeys.evaluation360.all, 'nine-box', cycleId] as const,
+    nineBoxConfig: () =>
+      [...queryKeys.evaluation360.all, 'nine-box', 'config'] as const,
+    nineBoxHistory: (userId: number) =>
+      [...queryKeys.evaluation360.all, 'nine-box', 'history', userId] as const,
     nineBoxPeriods: () =>
       [...queryKeys.evaluation360.all, 'nine-box', 'periods'] as const,
     nineBoxMatrix: (params: object) =>

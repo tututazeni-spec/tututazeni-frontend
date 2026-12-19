@@ -9,19 +9,26 @@
 'use client';
 
 import { useMemo, useState } from 'react';
-import { useNineBoxMatrix } from '@/hooks/useNineBoxMatrix';
+import {
+  useNineBoxConfig,
+  useNineBoxMatrix,
+  useSaveNineBoxSnapshot,
+} from '@/hooks/useNineBoxMatrix';
+import { useHasRole } from '@/hooks/useCurrentRole';
 import type { NineBoxFilters } from '@/hooks/useNineBoxMatrix';
 import { useApiQuery } from '@/hooks/useApiQuery';
 import { queryKeys } from '@/lib/queryKeys';
 import { STALE_TIME } from '@/lib/queryClient';
 import { formatDateTime } from '@/lib/format';
 import { AlertCard } from '@/components/ui/AlertCard';
-import { Avatar } from '@/components/ui/Avatar';
+import { Button } from '@/components/ui/Button';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { ErrorBoundary } from '@/components/ui/ErrorBoundary';
 import { Modal, ModalContent } from '@/components/ui/Modal';
 import { Select } from '@/components/ui/Select';
 import { Skeleton } from '@/components/ui/Skeleton';
+import { NineBoxConfigModal } from './NineBoxConfigModal';
+import { NineBoxEmployeeRow } from './NineBoxEmployeeRow';
 import { NineBoxGrid } from './NineBoxGrid';
 import type { NineBoxCardData } from './types';
 
@@ -49,6 +56,7 @@ export function NineBoxTab() {
   const [from, setFrom] = useState('');
   const [to, setTo] = useState('');
   const [drill, setDrill] = useState<string | null>(null);
+  const [configOpen, setConfigOpen] = useState(false);
 
   const filters: NineBoxFilters = {
     ...(period === CUSTOM
@@ -68,6 +76,10 @@ export function NineBoxTab() {
     employees,
     employeesLoading,
   } = useNineBoxMatrix(filters, drill);
+
+  const isAdmin = useHasRole(['ADMIN']);
+  const configQuery = useNineBoxConfig(canSeeNineBox);
+  const saveSnapshot = useSaveNineBoxSnapshot();
 
   const departmentsQuery = useApiQuery<{
     data: { id: number; name: string }[];
@@ -192,6 +204,37 @@ export function NineBoxTab() {
           </div>
         )}
 
+        <div className="flex flex-wrap items-center gap-3">
+          <Button
+            intent="onDark"
+            size="sm"
+            loading={saveSnapshot.isPending}
+            onClick={() => saveSnapshot.mutate(filters)}
+          >
+            Guardar no histórico
+          </Button>
+          {isAdmin && configQuery.data && (
+            <Button
+              intent="onDarkGhost"
+              size="sm"
+              onClick={() => setConfigOpen(true)}
+            >
+              Configurar pesos e limites
+            </Button>
+          )}
+          {matrix && (
+            <span className="font-body text-xs text-white/70">
+              Pesos:{' '}
+              {matrix.config.version === 0
+                ? 'predefinidos'
+                : `versão ${matrix.config.version}`}
+              {' · '}Baixo &lt; {matrix.thresholds.mid} · Médio{' '}
+              {matrix.thresholds.mid}–{matrix.thresholds.high - 1} · Alto ≥{' '}
+              {matrix.thresholds.high}
+            </span>
+          )}
+        </div>
+
         {matrix && matrix.period.cycleNames.length > 0 && (
           <p className="m-0 font-body text-xs text-white/70">
             Período: {matrix.period.cycleNames.join(', ')}
@@ -254,6 +297,15 @@ export function NineBoxTab() {
         ) : null}
       </div>
 
+      {isAdmin && configQuery.data && (
+        <NineBoxConfigModal
+          key={configQuery.data.version}
+          open={configOpen}
+          onClose={() => setConfigOpen(false)}
+          config={configQuery.data}
+        />
+      )}
+
       <Modal
         open={drill !== null}
         onOpenChange={(open) => {
@@ -279,26 +331,7 @@ export function NineBoxTab() {
           ) : (
             <ul className="m-0 flex max-h-96 list-none flex-col divide-y divide-border overflow-y-auto p-0">
               {employees.map((e) => (
-                <li
-                  key={e.userId}
-                  className="flex items-center gap-3 py-2.5 font-body"
-                >
-                  <Avatar name={e.fullName} url={undefined} size="sm" />
-                  <div className="min-w-0 flex-1">
-                    <p className="m-0 truncate text-sm font-semibold text-ink">
-                      {e.fullName}
-                    </p>
-                    <p className="m-0 truncate text-xs text-ink-muted">
-                      {[e.position, e.department].filter(Boolean).join(' · ') ||
-                        '–'}
-                    </p>
-                  </div>
-                  <span className="shrink-0 text-right text-xs text-ink-muted">
-                    {e.classification
-                      ? `Perf. ${e.classification.performance} · Pot. ${e.classification.potential}`
-                      : e.insufficientLabel}
-                  </span>
-                </li>
+                <NineBoxEmployeeRow key={e.userId} employee={e} />
               ))}
             </ul>
           )}
