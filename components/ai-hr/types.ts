@@ -9,7 +9,8 @@ export type AiHrTabId =
   | 'documents'
   | 'recruitment'
   | 'skills'
-  | 'sentiment';
+  | 'sentiment'
+  | 'performance';
 
 export type AssistantMode = 'ASK' | 'DRAFT' | 'SUMMARIZE' | 'TASKS';
 
@@ -1069,4 +1070,213 @@ export interface SentimentHistoryItem {
   comments: number;
   index: number | null;
   alerts: number;
+}
+
+// ─── 16.4 AI Performance Insights ───────────────────────────────────────
+
+export type PerformanceDirection = 'UP' | 'DOWN' | 'STABLE';
+
+export interface PerformanceTrendPoint {
+  cycleId: number;
+  cycleName: string;
+  people: number;
+  avg: number;
+}
+
+export interface PerformanceGroupTrend {
+  key: string;
+  label: string;
+  points: PerformanceTrendPoint[];
+  delta: number | null;
+  direction: PerformanceDirection;
+}
+
+export interface PerformanceDimensionStat {
+  key: string;
+  label: string;
+  people: number;
+  avg: number;
+}
+
+export type PerformanceFactorStrength =
+  'NEGLIGIBLE' | 'WEAK' | 'MODERATE' | 'STRONG';
+
+export interface PerformanceFactor {
+  factor: 'TRAINING' | 'TENURE' | 'OVERTIME';
+  label: string;
+  people: number;
+  r: number | null;
+  strength: PerformanceFactorStrength;
+  direction: 'POSITIVE' | 'NEGATIVE' | 'NONE';
+  note: string;
+}
+
+export interface PerformanceTeamAlert {
+  key: string;
+  label: string;
+  code: 'GOALS_DROP' | 'SCORE_DROP' | 'GOALS_AT_RISK';
+  severity: 'WARNING' | 'CRITICAL';
+  message: string;
+}
+
+export interface PerformanceBiasSignal {
+  code: string;
+  label: string;
+  detail: string;
+}
+
+export interface PerformanceReviewerFinding {
+  reviewerId: number;
+  reviewerName: string;
+  reviews: number;
+  mean: number;
+  sd: number;
+  deviation: number;
+  calibrationShift: number | null;
+  signals: PerformanceBiasSignal[];
+  flagged: boolean;
+}
+
+export interface PerformanceBias {
+  orgMean: number;
+  orgSd: number;
+  analysedReviewers: number;
+  suppressedReviewers: number;
+  flagged: number;
+  findings: PerformanceReviewerFinding[];
+  note: string | null;
+}
+
+export interface PerformancePayload {
+  generatedAt: string;
+  scopeKey: string;
+  scopeLabel: string;
+  cycle: { id: number; name: string } | null;
+  cycles: { id: number; name: string }[];
+  people: number;
+  suppressed: boolean;
+  summary: string;
+  overall: PerformanceGroupTrend | null;
+  groups: PerformanceGroupTrend[];
+  suppressedGroups: number;
+  dimensions: {
+    strongest: PerformanceDimensionStat[];
+    weakest: PerformanceDimensionStat[];
+    suppressed: number;
+  } | null;
+  factors: PerformanceFactor[];
+  alerts: PerformanceTeamAlert[];
+  bias: PerformanceBias | null;
+  biasComputed: boolean;
+}
+
+export interface PerformanceOverview {
+  enabled: boolean;
+  killSwitch: boolean;
+  canView: boolean;
+  canGenerate: boolean;
+  canSeeBias: boolean;
+  canGenerateBias: boolean;
+  orgWide: boolean;
+  minGroupSize: number;
+  disclaimer: string;
+  kpis: {
+    analyses: number;
+    cyclesAnalysed: number;
+    biasFlagged: number | null;
+    teamsFlagged: number;
+    drafts: number;
+  };
+}
+
+export interface PerformanceCycleOption {
+  id: number;
+  name: string;
+  status: string;
+}
+
+export interface PerformancePerson {
+  id: number;
+  fullName: string;
+  department: string | null;
+}
+
+export interface PerformanceAnalyzeBody {
+  cycleId?: number;
+  departmentId?: number;
+  refresh?: boolean;
+}
+
+export type PerformanceAnalyzeResult =
+  | {
+      ok: true;
+      reused: boolean;
+      suggestionId: string;
+      payload: PerformancePayload;
+    }
+  | { ok: true; insufficientData: true; reason: string }
+  | { ok: false; status: string; message: string };
+
+export interface PerformanceLatest {
+  suggestion: {
+    id: string;
+    status: string;
+    createdAt: string;
+    payload: PerformancePayload;
+  } | null;
+}
+
+export interface PerformanceHistoryItem {
+  id: string;
+  createdAt: string;
+  scopeLabel: string;
+  cycle: { id: number; name: string } | null;
+  people: number;
+  alerts: number;
+  biasFlagged: number | null;
+}
+
+export interface PerformanceSummaryPayload {
+  generatedAt: string;
+  subjectId: number;
+  subjectName: string;
+  cycle: { id: number; name: string };
+  aiAvailable: boolean;
+  commentsConsidered: number;
+  sensitiveCount: number;
+  themes: { label: string; summary: string; examples: string[] }[];
+  strengths: string[];
+  improvements: string[];
+  draft: string;
+}
+
+export interface PerformanceGuidePayload {
+  generatedAt: string;
+  subjectId: number;
+  subjectName: string;
+  cycle: { id: number; name: string };
+  aiAvailable: boolean;
+  facts: {
+    score: number | null;
+    previousScore: number | null;
+    goals: { title: string; status: string; progress: number }[];
+    strongest: string[];
+    weakest: string[];
+    trainingsCompleted: number;
+  };
+  opening: string;
+  discussionPoints: string[];
+  questions: string[];
+  language: { avoid: string; prefer: string }[];
+  followUp: string[];
+}
+
+export type PerformanceDraftResult<T> =
+  | { ok: true; suggestionId: string; payload: T }
+  | { ok: false; status: string; message: string };
+
+export interface PerformanceBiasReport {
+  id: string;
+  createdAt: string;
+  flagged: number;
 }

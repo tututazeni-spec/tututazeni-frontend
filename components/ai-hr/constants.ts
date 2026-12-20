@@ -8,6 +8,7 @@ import {
   Compass,
   FileSearch,
   GraduationCap,
+  LineChart,
   Network,
   SmilePlus,
   UserSearch,
@@ -67,6 +68,15 @@ export const TABS: AiHrTab[] = [
     label: 'Sentimento',
     hint: 'Clima e temas nos comentários dos inquéritos, sempre agregado',
     icon: SmilePlus,
+    roles: AUTHENTICATED_ROLES.filter((r) =>
+      ['ADMIN', 'RH', 'AUDITOR', 'DIRECTOR', 'GESTOR', 'LIDER'].includes(r),
+    ),
+  },
+  {
+    id: 'performance',
+    label: 'Desempenho',
+    hint: 'Padrões, calibração e apoio às conversas de desempenho',
+    icon: LineChart,
     roles: AUTHENTICATED_ROLES.filter((r) =>
       ['ADMIN', 'RH', 'AUDITOR', 'DIRECTOR', 'GESTOR', 'LIDER'].includes(r),
     ),

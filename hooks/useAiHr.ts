@@ -7,6 +7,17 @@ import { apiClient } from '@/lib/apiClient';
 import { queryKeys } from '@/lib/queryKeys';
 import { STALE_TIME } from '@/lib/queryClient';
 import type {
+  PerformanceAnalyzeBody,
+  PerformanceAnalyzeResult,
+  PerformanceBiasReport,
+  PerformanceCycleOption,
+  PerformanceDraftResult,
+  PerformanceGuidePayload,
+  PerformanceHistoryItem,
+  PerformanceLatest,
+  PerformanceOverview,
+  PerformancePerson,
+  PerformanceSummaryPayload,
   SentimentAnalyzeBody,
   SentimentAnalyzeResult,
   SentimentHistoryItem,
@@ -750,4 +761,94 @@ export const useSentimentAnalyze = () =>
 export const useSentimentFeedback = () =>
   useApiMutation<unknown, { id: string; helpful: boolean }>(({ id, helpful }) =>
     apiClient.post(`${SENTIMENT}/analyses/${id}/feedback`, { helpful }),
+  );
+
+// ─── 16.4 AI Performance Insights ───────────────────────────────────────
+
+const PERFORMANCE = `${BASE}/performance-insights`;
+const PERFORMANCE_KEYS = [
+  queryKeys.aiHr.area('performance-overview'),
+  queryKeys.aiHr.area('performance-latest'),
+  queryKeys.aiHr.area('performance-history'),
+];
+
+export const usePerformanceOverview = () =>
+  useApiQuery<PerformanceOverview>(
+    queryKeys.aiHr.area('performance-overview'),
+    `${PERFORMANCE}/overview`,
+    { staleTime: STALE_TIME.DYNAMIC },
+  );
+
+export const usePerformanceLatest = (enabled: boolean) =>
+  useApiQuery<PerformanceLatest>(
+    queryKeys.aiHr.area('performance-latest'),
+    `${PERFORMANCE}/latest`,
+    { enabled, staleTime: STALE_TIME.DYNAMIC },
+  );
+
+export const usePerformanceHistory = (enabled: boolean) =>
+  useApiQuery<{ items: PerformanceHistoryItem[] }>(
+    queryKeys.aiHr.area('performance-history'),
+    `${PERFORMANCE}/history`,
+    { enabled, staleTime: STALE_TIME.DYNAMIC },
+  );
+
+export const usePerformanceCycles = (enabled: boolean) =>
+  useApiQuery<{ items: PerformanceCycleOption[] }>(
+    queryKeys.aiHr.area('performance-cycles'),
+    `${PERFORMANCE}/cycles`,
+    { enabled, staleTime: STALE_TIME.DYNAMIC },
+  );
+
+export const usePerformancePeople = (q: string, enabled: boolean) =>
+  useApiQuery<{ items: PerformancePerson[] }>(
+    queryKeys.aiHr.area('performance-people', q),
+    `${PERFORMANCE}/people?q=${encodeURIComponent(q)}`,
+    { enabled, staleTime: STALE_TIME.DYNAMIC },
+  );
+
+export const usePerformanceBiasReports = (enabled: boolean) =>
+  useApiQuery<{ items: PerformanceBiasReport[] }>(
+    queryKeys.aiHr.area('performance-bias-reports'),
+    `${PERFORMANCE}/bias-reports`,
+    { enabled, staleTime: STALE_TIME.DYNAMIC },
+  );
+
+export const usePerformanceAnalyze = () =>
+  useApiMutation<PerformanceAnalyzeResult, PerformanceAnalyzeBody>(
+    (body) =>
+      apiClient.post<PerformanceAnalyzeResult>(`${PERFORMANCE}/analyze`, body),
+    { invalidateKeys: PERFORMANCE_KEYS },
+  );
+
+interface PerformancePersonBody {
+  userId: number;
+  cycleId?: number;
+}
+
+export const usePerformanceFeedbackSummary = () =>
+  useApiMutation<
+    PerformanceDraftResult<PerformanceSummaryPayload>,
+    PerformancePersonBody
+  >((body) =>
+    apiClient.post<PerformanceDraftResult<PerformanceSummaryPayload>>(
+      `${PERFORMANCE}/feedback-summary`,
+      body,
+    ),
+  );
+
+export const usePerformanceConversationGuide = () =>
+  useApiMutation<
+    PerformanceDraftResult<PerformanceGuidePayload>,
+    PerformancePersonBody
+  >((body) =>
+    apiClient.post<PerformanceDraftResult<PerformanceGuidePayload>>(
+      `${PERFORMANCE}/conversation-guide`,
+      body,
+    ),
+  );
+
+export const usePerformanceFeedback = () =>
+  useApiMutation<unknown, { id: string; helpful: boolean }>(({ id, helpful }) =>
+    apiClient.post(`${PERFORMANCE}/suggestions/${id}/feedback`, { helpful }),
   );
