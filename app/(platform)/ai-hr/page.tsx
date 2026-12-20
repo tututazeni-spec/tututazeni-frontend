@@ -2,7 +2,7 @@
 
 // Container do módulo 16 — IA aplicada ao RH (docs/ia-aplicada-rh.md): gere a aba activa e delega
 // dados e apresentação a components/ai-hr/. A IA sugere, o humano decide. As abas entram uma a
-// uma (16.1 já; 16.2–16.12 pela ordem do plano). O RBAC espelha AI_USER_ROLES no backend.
+// uma (16.1 e 16.10 já; as restantes pela ordem do plano). O RBAC espelha AI_USER_ROLES no backend.
 
 import { useState } from 'react';
 import { Lock } from 'lucide-react';
@@ -10,6 +10,7 @@ import { useCurrentRole } from '@/hooks/useCurrentRole';
 import { filterByRole } from '@/lib/roles';
 import { TABS } from '@/components/ai-hr/constants';
 import { HrAssistantTab } from '@/components/ai-hr/hr-assistant/HrAssistantTab';
+import { KnowledgeAssistantTab } from '@/components/ai-hr/knowledge/KnowledgeAssistantTab';
 import type { AiHrTabId } from '@/components/ai-hr/types';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { BANNER_TABS_CLASS, ModuleBanner } from '@/components/ui/ModuleBanner';
@@ -51,6 +52,9 @@ export default function AiHrPage() {
           <div className="mx-auto max-w-7xl px-6 py-6">
             <TabsContent value="hr-assistant">
               <HrAssistantTab />
+            </TabsContent>
+            <TabsContent value="knowledge">
+              <KnowledgeAssistantTab />
             </TabsContent>
           </div>
         </Tabs>

@@ -2,7 +2,7 @@
 // Navegação e rótulos (PT) do módulo 16. Os perfis espelham AI_USER_ROLES em
 // src/ai-hr/core/ai-hr.constants.ts (qualquer autenticado usa a IA; o auditor só lê).
 
-import { Bot, type LucideIcon } from 'lucide-react';
+import { BookOpen, Bot, type LucideIcon } from 'lucide-react';
 import type { PillTabItem } from '@/components/ui/PillTabs';
 import type { Role } from '@/lib/roles';
 import { AUTHENTICATED_ROLES } from '@/lib/roles';
@@ -21,6 +21,13 @@ export const TABS: AiHrTab[] = [
     label: 'Assistente de RH',
     hint: 'Consultas, redacção e resumos',
     icon: Bot,
+    roles: AUTHENTICATED_ROLES.filter((r) => r !== 'AUDITOR'),
+  },
+  {
+    id: 'knowledge',
+    label: 'Conhecimento',
+    hint: 'Pesquisa nos documentos internos',
+    icon: BookOpen,
     roles: AUTHENTICATED_ROLES.filter((r) => r !== 'AUDITOR'),
   },
 ];
@@ -66,6 +73,7 @@ export const ACTION_LABELS: Readonly<Record<string, string>> = {
   'assistant.CREATE_TASK': 'Criar tarefa',
   'assistant.OPEN_REQUISITION': 'Abrir requisição',
   'assistant.SCHEDULE_MEETING': 'Agendar reunião',
+  'knowledge.OPEN_TICKET': 'Pedido ao atendimento',
 };
 
 export const BLOCK_LABELS: Readonly<Record<string, string>> = {

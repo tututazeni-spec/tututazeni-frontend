@@ -13,6 +13,13 @@ import type {
   AssistantOverview,
   ConversationDetail,
   ConversationSummary,
+  KnowledgeAskBody,
+  KnowledgeAskResult,
+  KnowledgeGap,
+  KnowledgeOverview,
+  KnowledgeSourcesInfo,
+  KnowledgeSyncStats,
+  KnowledgeSourceType,
 } from '@/components/ai-hr/types';
 
 const BASE = '/ai-hr';
@@ -105,5 +112,78 @@ export const useDecideSuggestion = () =>
 export const useSetAssistantEnabled = () =>
   useApiMutation<unknown, boolean>(
     (enabled) => apiClient.patch(`${BASE}/features/HR_ASSISTANT`, { enabled }),
+    { invalidateKeys: INVALIDATE },
+  );
+
+// ─── 16.10 AI Knowledge Assistant ───────────────────────────────────────
+
+export const useKnowledgeOverview = () =>
+  useApiQuery<KnowledgeOverview>(
+    queryKeys.aiHr.area('knowledge-overview'),
+    `${BASE}/knowledge/overview`,
+    { staleTime: STALE_TIME.DYNAMIC },
+  );
+
+export const useKnowledgeAsk = () =>
+  useApiMutation<KnowledgeAskResult, KnowledgeAskBody>(
+    (body) => apiClient.post<KnowledgeAskResult>(`${BASE}/knowledge/ask`, body),
+    { invalidateKeys: [queryKeys.aiHr.area('knowledge-overview')] },
+  );
+
+export const useKnowledgeFeedback = () =>
+  useApiMutation<
+    { id: string; helpful: boolean },
+    { id: string; helpful: boolean }
+  >(
+    ({ id, helpful }) =>
+      apiClient.post(`${BASE}/knowledge/messages/${id}/feedback`, { helpful }),
+    { invalidateKeys: [queryKeys.aiHr.area('knowledge-overview')] },
+  );
+
+/** Prepara o pedido ao atendimento: devolve uma sugestão que o utilizador decide. */
+export const useKnowledgeProposeTicket = () =>
+  useApiMutation<AiSuggestion, string>(
+    (id) =>
+      apiClient.post<AiSuggestion>(
+        `${BASE}/knowledge/messages/${id}/ticket`,
+        {},
+      ),
+    { invalidateKeys: INVALIDATE },
+  );
+
+export const useKnowledgeSources = (enabled: boolean) =>
+  useApiQuery<KnowledgeSourcesInfo>(
+    queryKeys.aiHr.area('knowledge-sources'),
+    `${BASE}/knowledge/sources`,
+    { enabled, staleTime: STALE_TIME.DYNAMIC },
+  );
+
+export const useKnowledgeGaps = (enabled: boolean) =>
+  useApiQuery<KnowledgeGap[]>(
+    queryKeys.aiHr.area('knowledge-gaps'),
+    `${BASE}/knowledge/gaps`,
+    { enabled, staleTime: STALE_TIME.DYNAMIC },
+  );
+
+export const useUpdateKnowledgeSources = () =>
+  useApiMutation<
+    { stats: KnowledgeSyncStats[] },
+    {
+      sources?: Partial<Record<KnowledgeSourceType, boolean>>;
+      excludeKeywords?: string[];
+    }
+  >((body) => apiClient.put(`${BASE}/knowledge/sources`, body), {
+    invalidateKeys: INVALIDATE,
+  });
+
+export const useKnowledgeReindex = () =>
+  useApiMutation<{ stats: KnowledgeSyncStats[] }, void>(
+    () => apiClient.post(`${BASE}/knowledge/reindex`, {}),
+    { invalidateKeys: INVALIDATE },
+  );
+
+export const useSetKnowledgeEnabled = () =>
+  useApiMutation<unknown, boolean>(
+    (enabled) => apiClient.patch(`${BASE}/features/KNOWLEDGE`, { enabled }),
     { invalidateKeys: INVALIDATE },
   );
