@@ -226,6 +226,7 @@ export function VacationsTab({ onSelectUser }: VacationsTabProps = {}) {
             className="w-full col-span-2 md:col-span-1"
           />
           <Select
+            variant="underline"
             className="w-full"
             value={String(filters.year)}
             onValueChange={(v) => set({ year: Number(v) })}

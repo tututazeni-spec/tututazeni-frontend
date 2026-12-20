@@ -145,6 +145,7 @@ export function HolidaysPanel() {
         <div className="grid grid-cols-1 items-end gap-3 p-4 md:grid-cols-[1fr_8rem]">
           <FormField label="Localização" htmlFor="holiday-location">
             <Select
+              variant="underline"
               items={locationItems}
               value={location}
               onValueChange={setLocation}
@@ -153,6 +154,7 @@ export function HolidaysPanel() {
           </FormField>
           <FormField label="Ano" htmlFor="holiday-year">
             <Input
+              variant="underline"
               id="holiday-year"
               type="number"
               min={2000}

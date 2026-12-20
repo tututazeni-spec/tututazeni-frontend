@@ -254,6 +254,7 @@ export function ApplicationsTab() {
         />
         <div className="flex flex-wrap items-center gap-3">
           <NativeSelect
+            variant="underline"
             aria-label="Vaga"
             density="sm"
             value={vacancyId}
@@ -273,6 +274,7 @@ export function ApplicationsTab() {
           </NativeSelect>
           {view === 'list' && (
             <SearchInput
+              variant="underline"
               aria-label="Pesquisar candidaturas"
               placeholder="Pesquisar por nome ou e-mail"
               value={search}

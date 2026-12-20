@@ -17,6 +17,7 @@ import {
   ThumbsUp,
   TrendingDown,
   TrendingUp,
+  User,
   Users,
 } from 'lucide-react';
 import {
@@ -40,7 +41,7 @@ import { Card, CardBody, CardHeader } from '@/components/ui/Card';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { Input } from '@/components/ui/Input';
 import { KpiCard } from '@/components/ui/KpiCard';
-import { NativeSelect } from '@/components/ui/NativeSelect';
+import { Select } from '@/components/ui/Select';
 import { PeriodPills } from '@/components/ui/Pills';
 import { QueryBoundary } from '@/components/ui/QueryBoundary';
 import { Skeleton } from '@/components/ui/Skeleton';
@@ -268,18 +269,20 @@ function PatternsPane({ overview }: { overview: PerformanceOverview }) {
           {overview.canGenerate && (
             <div className="flex flex-wrap items-end gap-3">
               <div className="w-64">
-                <NativeSelect
-                  aria-label="Ciclo de avaliação"
-                  value={cycleId}
-                  onChange={(e) => setCycleId(e.target.value)}
-                >
-                  <option value="">Ciclo mais recente</option>
-                  {(cycles.data?.items ?? []).map((c) => (
-                    <option key={c.id} value={c.id}>
-                      {c.name}
-                    </option>
-                  ))}
-                </NativeSelect>
+                <Select
+                  variant="underline"
+                  icon={RefreshCw}
+                  items={[
+                    { value: 'LATEST', label: 'Ciclo mais recente' },
+                    ...(cycles.data?.items ?? []).map((c) => ({
+                      value: String(c.id),
+                      label: c.name,
+                    })),
+                  ]}
+                  value={cycleId || 'LATEST'}
+                  onValueChange={(v) => setCycleId(v === 'LATEST' ? '' : v)}
+                  className="w-full"
+                />
               </div>
               <Button
                 onClick={() => run(Boolean(current))}
@@ -750,6 +753,7 @@ function PersonPane({
         <div className="flex flex-wrap items-end gap-3">
           <div className="w-64">
             <Input
+              variant="underline"
               aria-label="Pesquisar pessoa"
               placeholder={
                 overview.orgWide
@@ -764,24 +768,21 @@ function PersonPane({
             />
           </div>
           <div className="w-64">
-            <NativeSelect
-              aria-label="Pessoa"
-              value={userId}
-              onChange={(e) => setUserId(e.target.value)}
+            <Select
+              variant="underline"
+              icon={User}
+              placeholder={
+                needsSearch ? 'Pesquise primeiro por nome' : 'Escolha a pessoa'
+              }
+              items={(people.data?.items ?? []).map((p) => ({
+                value: String(p.id),
+                label: `${p.fullName}${p.department ? ` — ${p.department}` : ''}`,
+              }))}
+              value={userId || undefined}
+              onValueChange={setUserId}
               disabled={needsSearch}
-            >
-              <option value="">
-                {needsSearch
-                  ? 'Pesquise primeiro por nome'
-                  : 'Escolha a pessoa'}
-              </option>
-              {(people.data?.items ?? []).map((p) => (
-                <option key={p.id} value={p.id}>
-                  {p.fullName}
-                  {p.department ? ` — ${p.department}` : ''}
-                </option>
-              ))}
-            </NativeSelect>
+              className="w-full"
+            />
           </div>
           <Button onClick={run} disabled={!userId || pending}>
             {pending

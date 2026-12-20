@@ -195,6 +195,7 @@ export function ModulosView({ initialCourseId }: ModulosViewProps) {
             <div className="min-w-[160px] flex-1">
               <FormField label="Curso" htmlFor="courseId">
                 <Select
+                  variant="underline"
                   items={courseItems}
                   value={courseIdInput}
                   onValueChange={(v) => {

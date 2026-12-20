@@ -18,19 +18,28 @@ export interface NativeSelectProps extends Omit<
   invalid?: boolean;
   /** `sm` (36px) para barras de filtros densas; `md` (48px) alinha com <Input>. */
   density?: 'sm' | 'md';
+  /** `underline` = design dos filtros (só linha por baixo), igual ao Input/Select. */
+  variant?: 'box' | 'underline';
 }
 
 export const NativeSelect = forwardRef<HTMLSelectElement, NativeSelectProps>(
-  ({ className, invalid, density = 'md', children, ...props }, ref) => (
+  (
+    { className, invalid, density = 'md', variant = 'box', children, ...props },
+    ref,
+  ) => (
     <div className={cn('relative inline-block max-w-full', className)}>
       <select
         ref={ref}
         aria-invalid={invalid || undefined}
         className={cn(
-          'w-full appearance-none rounded-lg border border-gray-200 bg-white py-2 pl-3 pr-9 font-body text-sm text-field-ink',
-          density === 'sm' ? 'min-h-[36px]' : 'min-h-[40px]',
-          'focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20',
-          'disabled:cursor-not-allowed disabled:opacity-50',
+          variant === 'underline'
+            ? 'min-h-[44px] w-full appearance-none rounded-none border-0 border-b border-brand-line bg-transparent pb-2.5 pl-1 pr-9 pt-3 font-body text-sm text-field-ink transition-colors hover:border-brand-muted focus:border-brand focus:outline-none focus:ring-0 disabled:cursor-not-allowed disabled:opacity-50'
+            : [
+                'w-full appearance-none rounded-lg border border-gray-200 bg-white py-2 pl-3 pr-9 font-body text-sm text-field-ink',
+                density === 'sm' ? 'min-h-[36px]' : 'min-h-[40px]',
+                'focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20',
+                'disabled:cursor-not-allowed disabled:opacity-50',
+              ],
           invalid &&
             'border-danger focus:border-danger focus:ring-danger-subtle',
         )}

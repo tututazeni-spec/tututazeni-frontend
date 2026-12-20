@@ -170,6 +170,7 @@ function MyBalance() {
           >
             <EmployeePicker
               id="ta-tb-user"
+              variant="underline"
               value={userId}
               onChange={setUserId}
               placeholder="Escreva o nome (vazio = o meu saldo)"

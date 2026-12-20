@@ -131,6 +131,7 @@ export function PayslipListView({ onSelect, onCreate }: PayslipListViewProps) {
     <div>
       <div className="mb-5 flex flex-wrap items-center gap-3">
         <Input
+          variant="underline"
           value={search}
           onChange={(e) => {
             setSearch(e.target.value);

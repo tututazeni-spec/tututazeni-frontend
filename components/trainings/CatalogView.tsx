@@ -18,7 +18,8 @@ import { Skeleton } from '@/components/ui/Skeleton';
 import { LEVEL_CFG, TYPE_CFG } from './constants';
 import { TrainingCard } from './TrainingCard';
 import type { Training, TrainingLevel, TrainingType } from './types';
-import { NativeSelect } from '@/components/ui/NativeSelect';
+import { Select } from '@/components/ui/Select';
+import { BarChart3, Filter } from 'lucide-react';
 
 interface CatalogViewProps {
   onSelect: (id: number) => void;
@@ -56,34 +57,38 @@ export function CatalogView({ onSelect }: CatalogViewProps) {
           }}
           className="min-w-[160px] flex-1"
         />
-        <NativeSelect
-          value={type}
-          onChange={(e) => {
-            setType(e.target.value as TrainingType | '');
+        <Select
+          variant="underline"
+          icon={Filter}
+          items={[
+            { value: 'ALL', label: 'Todos os formatos' },
+            ...Object.entries(TYPE_CFG).map(([k, v]) => ({
+              value: k,
+              label: `${v.icon} ${v.label}`,
+            })),
+          ]}
+          value={type || 'ALL'}
+          onValueChange={(v) => {
+            setType(v === 'ALL' ? '' : (v as TrainingType));
             setPage(1);
           }}
-        >
-          <option value="">Todos os formatos</option>
-          {Object.entries(TYPE_CFG).map(([k, v]) => (
-            <option key={k} value={k}>
-              {v.icon} {v.label}
-            </option>
-          ))}
-        </NativeSelect>
-        <NativeSelect
-          value={level}
-          onChange={(e) => {
-            setLevel(e.target.value as TrainingLevel | '');
+        />
+        <Select
+          variant="underline"
+          icon={BarChart3}
+          items={[
+            { value: 'ALL', label: 'Todos os níveis' },
+            ...Object.entries(LEVEL_CFG).map(([k, v]) => ({
+              value: k,
+              label: v.label,
+            })),
+          ]}
+          value={level || 'ALL'}
+          onValueChange={(v) => {
+            setLevel(v === 'ALL' ? '' : (v as TrainingLevel));
             setPage(1);
           }}
-        >
-          <option value="">Todos os níveis</option>
-          {Object.entries(LEVEL_CFG).map(([k, v]) => (
-            <option key={k} value={k}>
-              {v.label}
-            </option>
-          ))}
-        </NativeSelect>
+        />
         <span className="font-body text-xs text-ink-faint">
           {data?.total ?? 0} treinamentos
         </span>

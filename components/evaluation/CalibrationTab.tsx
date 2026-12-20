@@ -8,7 +8,7 @@
 
 'use client';
 
-import { History, Lock, Unlock } from 'lucide-react';
+import { Building2, History, Lock, RefreshCw, Unlock } from 'lucide-react';
 import { AlertCard } from '@/components/ui/AlertCard';
 import { useState } from 'react';
 import { useApiMutation } from '@/hooks/useApiQuery';
@@ -107,6 +107,8 @@ export function CalibrationTab() {
               Ciclo
             </label>
             <Select
+              variant="underline"
+              icon={RefreshCw}
               items={cycleItems}
               value={cycleId}
               onValueChange={setCycleId}
@@ -119,6 +121,8 @@ export function CalibrationTab() {
               Departamento (opcional)
             </label>
             <Select
+              variant="underline"
+              icon={Building2}
               items={departmentItems}
               value={departmentId || ALL}
               onValueChange={(v) => setDepartmentId(v === ALL ? '' : v)}

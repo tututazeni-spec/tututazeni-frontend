@@ -121,6 +121,7 @@ export function DeductionsView() {
     <div>
       <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
         <Input
+          variant="underline"
           type="month"
           value={period}
           onChange={(e) => setPeriod(e.target.value)}

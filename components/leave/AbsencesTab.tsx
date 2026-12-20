@@ -240,6 +240,7 @@ export function AbsencesTab() {
             ]}
           />
           <Input
+            variant="underline"
             type="date"
             aria-label="Desde"
             value={filters.from}
@@ -247,6 +248,7 @@ export function AbsencesTab() {
             className="w-full"
           />
           <Input
+            variant="underline"
             type="date"
             aria-label="Até"
             min={filters.from}

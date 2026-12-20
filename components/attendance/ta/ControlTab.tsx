@@ -6,7 +6,7 @@
 'use client';
 
 import { useState } from 'react';
-import { Download, ScanSearch, ShieldAlert } from 'lucide-react';
+import { Download, Filter, ScanSearch, ShieldAlert } from 'lucide-react';
 import { downloadTaCsv, useTa, useTaMutation } from '@/hooks/useTimeAttendance';
 import { useHasRole } from '@/hooks/useCurrentRole';
 import { useToast } from '@/providers/ToastProvider';
@@ -14,6 +14,7 @@ import { Button } from '@/components/ui/Button';
 import { Badge } from '@/components/ui/Badge';
 import { Input } from '@/components/ui/Input';
 import { NativeSelect } from '@/components/ui/NativeSelect';
+import { Select } from '@/components/ui/Select';
 import { Textarea } from '@/components/ui/Textarea';
 import { FormField } from '@/components/ui/FormField';
 import { KpiCard } from '@/components/ui/KpiCard';
@@ -145,22 +146,22 @@ function Alerts() {
             setPage(1);
           }}
         />
-        <NativeSelect
-          aria-label="Tipo de alerta"
-          density="sm"
-          value={kind}
-          onChange={(e) => {
-            setKind(e.target.value as AlertKind | '');
+        <Select
+          variant="underline"
+          icon={Filter}
+          items={[
+            { value: 'ALL', label: 'Todos os tipos' },
+            ...(Object.keys(ALERT_KIND_LABEL) as AlertKind[]).map((k) => ({
+              value: k,
+              label: ALERT_KIND_LABEL[k],
+            })),
+          ]}
+          value={kind || 'ALL'}
+          onValueChange={(v) => {
+            setKind(v === 'ALL' ? '' : (v as AlertKind));
             setPage(1);
           }}
-        >
-          <option value="">Todos os tipos</option>
-          {(Object.keys(ALERT_KIND_LABEL) as AlertKind[]).map((k) => (
-            <option key={k} value={k}>
-              {ALERT_KIND_LABEL[k]}
-            </option>
-          ))}
-        </NativeSelect>
+        />
       </div>
       <QueryBoundary
         query={list}
@@ -313,6 +314,7 @@ function Reports() {
           <FormField label="De" htmlFor="ta-rp-from">
             <Input
               id="ta-rp-from"
+              variant="underline"
               type="date"
               value={from}
               onChange={(e) => setFrom(e.target.value)}
@@ -321,12 +323,17 @@ function Reports() {
           <FormField label="Até" htmlFor="ta-rp-to">
             <Input
               id="ta-rp-to"
+              variant="underline"
               type="date"
               value={to}
               onChange={(e) => setTo(e.target.value)}
             />
           </FormField>
-          <DepartmentSelect value={departmentId} onChange={setDepartmentId} />
+          <DepartmentSelect
+            variant="underline"
+            value={departmentId}
+            onChange={setDepartmentId}
+          />
         </div>
       </Section>
       <QueryBoundary
@@ -618,25 +625,24 @@ function Tables() {
       <div className="mb-3 flex flex-wrap items-end gap-3">
         {type === 'PAYROLL_CLOSE' ? (
           <FormField label="Período fechado" htmlFor="ta-tb-close">
-            <NativeSelect
-              id="ta-tb-close"
-              value={closeId}
-              onChange={(e) => setCloseId(e.target.value)}
-            >
-              <option value="">Escolher…</option>
-              {(closes.data ?? []).map((c) => (
-                <option key={c.id} value={c.id}>
-                  {shortDate(c.startDate.slice(0, 10))} →{' '}
-                  {shortDate(c.endDate.slice(0, 10))}
-                </option>
-              ))}
-            </NativeSelect>
+            <Select
+              variant="underline"
+              icon={Filter}
+              placeholder="Escolher…"
+              items={(closes.data ?? []).map((c) => ({
+                value: String(c.id),
+                label: `${shortDate(c.startDate.slice(0, 10))} → ${shortDate(c.endDate.slice(0, 10))}`,
+              }))}
+              value={closeId || undefined}
+              onValueChange={setCloseId}
+            />
           </FormField>
         ) : (
           <>
             <FormField label="De" htmlFor="ta-tb-from">
               <Input
                 id="ta-tb-from"
+                variant="underline"
                 type="date"
                 value={from}
                 onChange={(e) => setFrom(e.target.value)}
@@ -645,12 +651,17 @@ function Tables() {
             <FormField label="Até" htmlFor="ta-tb-to">
               <Input
                 id="ta-tb-to"
+                variant="underline"
                 type="date"
                 value={to}
                 onChange={(e) => setTo(e.target.value)}
               />
             </FormField>
-            <DepartmentSelect value={departmentId} onChange={setDepartmentId} />
+            <DepartmentSelect
+              variant="underline"
+              value={departmentId}
+              onChange={setDepartmentId}
+            />
           </>
         )}
       </div>

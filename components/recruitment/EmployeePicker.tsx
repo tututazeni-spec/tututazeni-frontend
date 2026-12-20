@@ -20,6 +20,8 @@ export interface EmployeePickerProps {
   /** Chamado com id e nome ao escolher (para quem gere uma lista de pessoas). */
   onPick?: (user: { id: number; fullName: string }) => void;
   placeholder?: string;
+  /** `underline` = Filtros Underline (só linha por baixo), para barras de filtros. */
+  variant?: 'box' | 'underline';
 }
 
 export function EmployeePicker({
@@ -29,6 +31,7 @@ export function EmployeePicker({
   onChange,
   onPick,
   placeholder = 'Escreva o nome para procurar…',
+  variant = 'box',
 }: EmployeePickerProps) {
   const [search, setSearch] = useState('');
   const [label, setLabel] = useState(initialLabel ?? '');
@@ -37,7 +40,13 @@ export function EmployeePicker({
 
   if (value !== undefined) {
     return (
-      <div className="flex items-center gap-2 rounded-control border-[1.5px] border-border-strong bg-surface px-3 py-2">
+      <div
+        className={
+          variant === 'underline'
+            ? 'flex min-h-[44px] items-center gap-2 border-b border-brand-line px-1 pb-2.5 pt-3'
+            : 'flex items-center gap-2 rounded-control border-[1.5px] border-border-strong bg-surface px-3 py-2'
+        }
+      >
         <span className="min-w-0 flex-1 truncate font-body text-sm text-ink">
           {label || `Colaborador #${value}`}
         </span>
@@ -60,6 +69,7 @@ export function EmployeePicker({
     <div className="space-y-2">
       <Input
         id={id}
+        variant={variant === 'underline' ? 'underline' : undefined}
         value={search}
         onChange={(e) => setSearch(e.target.value)}
         placeholder={placeholder}
@@ -68,6 +78,7 @@ export function EmployeePicker({
       {searching && (
         <NativeSelect
           className="w-full"
+          variant={variant}
           aria-label="Resultados da pesquisa"
           value=""
           onChange={(e) => {

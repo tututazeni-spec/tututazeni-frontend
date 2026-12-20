@@ -55,6 +55,7 @@ export function CandidatesTab({ canCreate }: CandidatesTabProps) {
       <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
         <div className="flex flex-wrap items-center gap-3">
           <SearchInput
+            variant="underline"
             aria-label="Pesquisar candidatos"
             placeholder="Pesquisar por nome ou e-mail"
             value={search}
@@ -64,6 +65,7 @@ export function CandidatesTab({ canCreate }: CandidatesTabProps) {
             }}
           />
           <SearchInput
+            variant="underline"
             aria-label="Filtrar por competências"
             placeholder="Competências (separadas por vírgula)"
             value={skills}
@@ -73,6 +75,7 @@ export function CandidatesTab({ canCreate }: CandidatesTabProps) {
             }}
           />
           <NativeSelect
+            variant="underline"
             aria-label="Filtrar por origem"
             density="sm"
             value={source}

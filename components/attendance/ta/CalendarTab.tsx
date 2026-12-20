@@ -177,8 +177,13 @@ export function CalendarTab() {
       >
         {view !== 'MY' && (
           <div className="mb-3 flex flex-wrap items-end gap-3">
-            <DepartmentSelect value={departmentId} onChange={setDepartmentId} />
+            <DepartmentSelect
+              variant="underline"
+              value={departmentId}
+              onChange={setDepartmentId}
+            />
             <Input
+              variant="underline"
               type="search"
               placeholder="Pesquisar colaborador"
               aria-label="Pesquisar colaborador"

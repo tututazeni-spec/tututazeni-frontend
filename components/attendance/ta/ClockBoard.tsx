@@ -151,6 +151,7 @@ export function ClockBoard({ canWrite }: { canWrite: boolean }) {
             <FormField label="Dia" htmlFor="ta-board-date">
               <Input
                 id="ta-board-date"
+                variant="underline"
                 type="date"
                 value={date}
                 max={todayYmd()}
@@ -163,6 +164,7 @@ export function ClockBoard({ canWrite }: { canWrite: boolean }) {
             <FormField label="Departamento" htmlFor="ta-board-dep">
               <DepartmentSelect
                 id="ta-board-dep"
+                variant="underline"
                 value={departmentId}
                 onChange={(v) => {
                   setDepartmentId(v);
@@ -173,6 +175,7 @@ export function ClockBoard({ canWrite }: { canWrite: boolean }) {
             <FormField label="Pesquisar" htmlFor="ta-board-search">
               <Input
                 id="ta-board-search"
+                variant="underline"
                 type="search"
                 placeholder="Pesquisar colaborador"
                 value={search}

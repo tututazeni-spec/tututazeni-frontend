@@ -66,6 +66,7 @@ export function AssessmentsTab({ canManage }: AssessmentsTabProps) {
     <div className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <SearchInput
+          variant="underline"
           aria-label="Pesquisar testes"
           placeholder="Pesquisar por título"
           value={search}

@@ -110,6 +110,7 @@ export function OverviewTab({ leaveTypes }: OverviewTabProps) {
         <label className="text-xs text-ink-muted space-y-1">
           <span>De</span>
           <Input
+            variant="underline"
             type="date"
             value={filters.from}
             max={filters.to || undefined}
@@ -120,6 +121,7 @@ export function OverviewTab({ leaveTypes }: OverviewTabProps) {
         <label className="text-xs text-ink-muted space-y-1">
           <span>Até</span>
           <Input
+            variant="underline"
             type="date"
             value={filters.to}
             min={filters.from || undefined}

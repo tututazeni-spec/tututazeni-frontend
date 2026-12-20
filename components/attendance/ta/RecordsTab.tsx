@@ -10,12 +10,17 @@ import {
   FileCheck2,
   Lock,
   RefreshCcw,
-  TrendingDown,
   Clock3,
+  Filter,
   UserX,
-  Percent,
 } from 'lucide-react';
-import { downloadTaCsv, useTa, useTaMutation } from '@/hooks/useTimeAttendance';
+import {
+  downloadTaCsv,
+  downloadTaExport,
+  useTa,
+  useTaMutation,
+} from '@/hooks/useTimeAttendance';
+import { ExportMenu } from '@/components/ui/ExportMenu';
 import { useHasRole } from '@/hooks/useCurrentRole';
 import { useCurrentUser } from '@/hooks/useCurrentUser';
 import { useToast } from '@/providers/ToastProvider';
@@ -25,8 +30,10 @@ import { Badge } from '@/components/ui/Badge';
 import { Input } from '@/components/ui/Input';
 import { Textarea } from '@/components/ui/Textarea';
 import { NativeSelect } from '@/components/ui/NativeSelect';
+import { Select } from '@/components/ui/Select';
 import { FormField } from '@/components/ui/FormField';
 import { KpiCard } from '@/components/ui/KpiCard';
+import { DonutStatCard } from '@/components/ui/charts/DonutStatCard';
 import { PeriodPills } from '@/components/ui/Pills';
 import { Pagination } from '@/components/ui/Pagination';
 import { QueryBoundary } from '@/components/ui/QueryBoundary';
@@ -118,18 +125,14 @@ function RecordsKpis() {
     >
       {(k) => (
         <KpiGrid>
-          <KpiCard
+          <DonutStatCard
             label="Taxa de presença"
-            value={`${k.presenceRate}%`}
-            icon={Percent}
-            intent="success"
+            value={k.presenceRate}
             sub="no mês"
           />
-          <KpiCard
+          <DonutStatCard
             label="Taxa de absentismo"
-            value={`${k.absenteeismRate}%`}
-            icon={TrendingDown}
-            intent="warning"
+            value={k.absenteeismRate}
             sub="no mês"
           />
           <KpiCard
@@ -173,85 +176,97 @@ function DailyView() {
   const [justify, setJustify] = useState<number[] | null>(null);
 
   return (
-    <Section
-      title="Presenças do dia"
-      hint="Apuramento calculado sobre o horário atribuído; recalculável enquanto o período estiver aberto."
-      actions={
-        <>
-          <Button
-            size="sm"
-            intent="secondary"
-            onClick={() =>
-              void downloadTaCsv('/records/export', {
-                from: date,
-                to: date,
-                departmentId,
-              })
-            }
-          >
-            <Download size={14} aria-hidden /> Exportar
-          </Button>
-          {canWrite && (
-            <Button
-              size="sm"
-              intent="secondary"
-              loading={recalc.isPending}
-              onClick={() =>
-                recalc.mutate(
+    <section className="rounded-panel border border-border bg-surface p-4 shadow-sm sm:p-5">
+      <div className="mb-3 flex flex-wrap items-end justify-between gap-3">
+        <div className="min-w-0">
+          <h2 className="font-display text-xl font-extrabold leading-tight text-brand sm:text-2xl">
+            Presenças do dia
+          </h2>
+          <p className="mt-0.5 font-body text-xs text-ink-muted">
+            Apuramento calculado sobre o horário atribuído; recalculável
+            enquanto o período estiver aberto.
+          </p>
+        </div>
+        <div className="ml-auto flex flex-wrap items-end justify-end gap-3">
+          <FormField label="Dia" htmlFor="ta-rec-date">
+            <Input
+              id="ta-rec-date"
+              variant="underline"
+              type="date"
+              value={date}
+              max={todayYmd()}
+              onChange={(e) => {
+                setDate(e.target.value || todayYmd());
+                setPage(1);
+              }}
+            />
+          </FormField>
+          <FormField label="Departamento" htmlFor="ta-rec-dep">
+            <DepartmentSelect
+              id="ta-rec-dep"
+              variant="underline"
+              value={departmentId}
+              onChange={(v) => {
+                setDepartmentId(v);
+                setPage(1);
+              }}
+            />
+          </FormField>
+          <FormField label="Estado" htmlFor="ta-rec-status">
+            <Select
+              variant="underline"
+              icon={Filter}
+              items={[
+                { value: 'ALL', label: 'Todos os estados' },
+                ...(Object.keys(DAY_STATUS_BADGE) as DayStatus[]).map((st) => ({
+                  value: st,
+                  label: DAY_STATUS_BADGE[st].label,
+                })),
+              ]}
+              value={status || 'ALL'}
+              onValueChange={(v) => {
+                setStatus(v === 'ALL' ? '' : (v as DayStatus));
+                setPage(1);
+              }}
+            />
+          </FormField>
+          <div className="flex flex-wrap items-center gap-2">
+            <ExportMenu
+              formats={['csv', 'pdf']}
+              onExport={(format) =>
+                void downloadTaExport(
+                  '/records/export',
                   { from: date, to: date, departmentId },
-                  {
-                    onSuccess: () =>
-                      notify({ title: 'Dia recalculado', intent: 'success' }),
-                  },
+                  format,
+                  'Presenças do dia',
+                ).catch(() =>
+                  notify({
+                    title: 'Não foi possível exportar',
+                    intent: 'danger',
+                  }),
                 )
               }
-            >
-              <RefreshCcw size={14} aria-hidden /> Recalcular
-            </Button>
-          )}
-        </>
-      }
-    >
-      <div className="mb-3 flex flex-wrap items-end gap-3">
-        <FormField label="Dia" htmlFor="ta-rec-date">
-          <Input
-            id="ta-rec-date"
-            type="date"
-            value={date}
-            max={todayYmd()}
-            onChange={(e) => {
-              setDate(e.target.value || todayYmd());
-              setPage(1);
-            }}
-          />
-        </FormField>
-        <FormField label="Departamento" htmlFor="ta-rec-dep">
-          <DepartmentSelect
-            id="ta-rec-dep"
-            value={departmentId}
-            onChange={(v) => {
-              setDepartmentId(v);
-              setPage(1);
-            }}
-          />
-        </FormField>
-        <FormField label="Estado" htmlFor="ta-rec-status">
-          <NativeSelect
-            id="ta-rec-status"
-            value={status}
-            onChange={(e) => {
-              setStatus(e.target.value as DayStatus | '');
-              setPage(1);
-            }}
-          >
-            <option value="">Todos</option>
-            {(Object.keys(DAY_STATUS_BADGE) as DayStatus[]).map((s) => (
-              <option key={s} value={s}>
-                {DAY_STATUS_BADGE[s].label}
-              </option>
-            ))}
-          </NativeSelect>
-        </FormField>
+            />
+            {canWrite && (
+              <Button
+                size="sm"
+                intent="secondary"
+                loading={recalc.isPending}
+                onClick={() =>
+                  recalc.mutate(
+                    { from: date, to: date, departmentId },
+                    {
+                      onSuccess: () =>
+                        notify({ title: 'Dia recalculado', intent: 'success' }),
+                    },
+                  )
+                }
+              >
+                <RefreshCcw size={14} aria-hidden /> Recalcular
+              </Button>
+            )}
+          </div>
+        </div>
       </div>
       <QueryBoundary
         query={days}
@@ -353,7 +368,7 @@ function DailyView() {
           onClose={() => setJustify(null)}
         />
       )}
-    </Section>
+    </section>
   );
 }
 
@@ -460,10 +475,11 @@ function SheetView() {
         </Button>
       }
     >
-      <div className="mb-3 flex flex-wrap items-end gap-3">
+      <div className="mb-3 flex flex-wrap items-end justify-end gap-3">
         <FormField label="Mês" htmlFor="ta-sheet-month">
           <Input
             id="ta-sheet-month"
+            variant="underline"
             type="month"
             value={month}
             onChange={(e) => setMonth(e.target.value || todayYmd().slice(0, 7))}
@@ -474,6 +490,7 @@ function SheetView() {
             <FormField label="Colaborador" htmlFor="ta-sheet-user">
               <EmployeePicker
                 id="ta-sheet-user"
+                variant="underline"
                 value={userId}
                 onChange={setUserId}
                 initialLabel=""
@@ -871,10 +888,11 @@ function CloseView() {
         title="Fechar período"
         hint="Bloqueia as alterações do período e envia as faltas e horas extra à folha de salários."
       >
-        <div className="mb-3 flex flex-wrap items-end gap-3">
+        <div className="mb-3 flex flex-wrap items-end justify-end gap-3">
           <FormField label="De" htmlFor="ta-close-from">
             <Input
               id="ta-close-from"
+              variant="underline"
               type="date"
               value={from}
               onChange={(e) => setFrom(e.target.value)}
@@ -883,6 +901,7 @@ function CloseView() {
           <FormField label="Até" htmlFor="ta-close-to">
             <Input
               id="ta-close-to"
+              variant="underline"
               type="date"
               value={to}
               onChange={(e) => setTo(e.target.value)}
@@ -891,6 +910,7 @@ function CloseView() {
           <FormField label="Departamento" htmlFor="ta-close-dep">
             <DepartmentSelect
               id="ta-close-dep"
+              variant="underline"
               value={departmentId}
               onChange={setDepartmentId}
             />

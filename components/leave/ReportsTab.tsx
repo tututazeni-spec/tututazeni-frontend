@@ -167,6 +167,7 @@ export function ReportsTab({ leaveTypes }: ReportsTabProps) {
             {usesPeriod ? (
               <>
                 <Input
+                  variant="underline"
                   type="date"
                   aria-label="Desde"
                   value={filters.from}
@@ -174,6 +175,7 @@ export function ReportsTab({ leaveTypes }: ReportsTabProps) {
                   className={cn(pillCls, 'w-40')}
                 />
                 <Input
+                  variant="underline"
                   type="date"
                   aria-label="Até"
                   min={filters.from}
@@ -184,6 +186,7 @@ export function ReportsTab({ leaveTypes }: ReportsTabProps) {
               </>
             ) : null}
             <Input
+              variant="underline"
               type="number"
               aria-label="Ano"
               min={2000}
