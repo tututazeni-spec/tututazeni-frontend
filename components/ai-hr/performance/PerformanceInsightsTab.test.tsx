@@ -1,5 +1,5 @@
 import { describe, expect, test, vi, beforeEach } from 'vitest';
-import { fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { PerformanceInsightsTab } from './PerformanceInsightsTab';
 import type { PerformanceOverview, PerformancePayload } from '../types';
 
@@ -21,6 +21,8 @@ const { state, query, mutation } = vi.hoisted(() => {
   return { state, query, mutation };
 });
 
+const downloadFromApi = vi.hoisted(() => vi.fn().mockResolvedValue(undefined));
+vi.mock('@/lib/download', () => ({ downloadFromApi }));
 vi.mock('@/providers/ToastProvider', () => ({ useToast: () => vi.fn() }));
 vi.mock('@/hooks/useAiHr', () => ({
   usePerformanceOverview: () => query(state.overview),
@@ -134,7 +136,7 @@ describe('PerformanceInsightsTab', () => {
     ).toBeInTheDocument();
   });
 
-  test('RH vê a calibração e os sinais dos avaliadores', () => {
+  test('RH vê a calibração e os sinais dos avaliadores', async () => {
     state.overview = overview({
       canSeeBias: true,
       canGenerateBias: true,
@@ -174,6 +176,22 @@ describe('PerformanceInsightsTab', () => {
     expect(screen.getByText('Ana Gestora')).toBeInTheDocument();
     expect(screen.getByText(/indulgência/)).toBeInTheDocument();
     expect(screen.getByText('Acesso restrito ao RH')).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: /Exportar Excel/ }));
+    expect(downloadFromApi).toHaveBeenCalledWith(
+      '/ai-hr/performance-insights/bias-reports/export/xlsx',
+      expect.objectContaining({ fallbackName: 'calibracao-avaliadores.xlsx' }),
+    );
+    await waitFor(() =>
+      expect(
+        screen.getByRole('button', { name: /Exportar PDF/ }),
+      ).not.toBeDisabled(),
+    );
+    fireEvent.click(screen.getByRole('button', { name: /Exportar PDF/ }));
+    expect(downloadFromApi).toHaveBeenCalledWith(
+      '/ai-hr/performance-insights/bias-reports/export/pdf',
+      expect.anything(),
+    );
   });
 
   test('equipa pequena mostra resultados ocultos em vez de números', () => {

@@ -8,6 +8,7 @@
 import { useState } from 'react';
 import {
   AlertTriangle,
+  Download,
   BarChart3,
   ClipboardList,
   RefreshCw,
@@ -30,6 +31,7 @@ import {
   usePerformanceOverview,
   usePerformancePeople,
 } from '@/hooks/useAiHr';
+import { downloadFromApi } from '@/lib/download';
 import { useToast } from '@/providers/ToastProvider';
 import { AlertCard } from '@/components/ui/AlertCard';
 import { Badge } from '@/components/ui/Badge';
@@ -535,6 +537,27 @@ function FactorRow({ factor }: { factor: PerformanceFactor }) {
 // ── Calibração dos avaliadores (RH/Admin/Auditoria) ────────────────────────
 
 function BiasPane({ overview }: { overview: PerformanceOverview }) {
+  const toast = useToast();
+  const [exporting, setExporting] = useState<'xlsx' | 'pdf' | null>(null);
+  const exportReport = async (format: 'xlsx' | 'pdf') => {
+    setExporting(format);
+    try {
+      await downloadFromApi(
+        `/ai-hr/performance-insights/bias-reports/export/${format}`,
+        {
+          fallbackName: `calibracao-avaliadores.${format}`,
+          errorMessage: 'Não foi possível exportar a calibração',
+        },
+      );
+    } catch (e) {
+      toast({
+        title: e instanceof Error ? e.message : 'Não foi possível exportar',
+        intent: 'danger',
+      });
+    } finally {
+      setExporting(null);
+    }
+  };
   const latest = usePerformanceLatest(overview.canView);
   const reports = usePerformanceBiasReports(overview.canSeeBias);
   const bias = latest.data?.suggestion?.payload.bias ?? null;
@@ -613,6 +636,26 @@ function BiasPane({ overview }: { overview: PerformanceOverview }) {
                 </li>
               ))}
             </ul>
+            <div className="flex flex-wrap items-center gap-2">
+              <Button
+                intent="secondary"
+                size="sm"
+                disabled={exporting !== null}
+                onClick={() => void exportReport('xlsx')}
+              >
+                <Download className="mr-2 h-4 w-4" aria-hidden />
+                {exporting === 'xlsx' ? 'A exportar…' : 'Exportar Excel'}
+              </Button>
+              <Button
+                intent="secondary"
+                size="sm"
+                disabled={exporting !== null}
+                onClick={() => void exportReport('pdf')}
+              >
+                <Download className="mr-2 h-4 w-4" aria-hidden />
+                {exporting === 'pdf' ? 'A exportar…' : 'Exportar PDF'}
+              </Button>
+            </div>
             <p className="text-xs text-ink-muted">
               Relatórios guardados: {reports.data?.items.length ?? 0}.
             </p>
