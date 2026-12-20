@@ -290,7 +290,6 @@ function Active({ overview }: { overview: SentimentOverview }) {
         <CardHeader>
           <h3 className="text-base font-semibold text-ink">
             Histórico de análises
-            {day ? ` em ${day.split('-').reverse().join('/')}` : ''}
           </h3>
         </CardHeader>
         <CardBody>
