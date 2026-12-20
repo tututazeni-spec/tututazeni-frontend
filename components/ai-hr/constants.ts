@@ -2,11 +2,11 @@
 // Navegação e rótulos (PT) do módulo 16. Os perfis espelham AI_USER_ROLES em
 // src/ai-hr/core/ai-hr.constants.ts (qualquer autenticado usa a IA; o auditor só lê).
 
-import { BookOpen, Bot, type LucideIcon } from 'lucide-react';
+import { BookOpen, Bot, Compass, type LucideIcon } from 'lucide-react';
 import type { PillTabItem } from '@/components/ui/PillTabs';
 import type { Role } from '@/lib/roles';
 import { AUTHENTICATED_ROLES } from '@/lib/roles';
-import type { AiHrTabId, AssistantMode } from './types';
+import type { AiHrTabId, AssistantMode, CareerPathKind } from './types';
 
 export interface AiHrTab extends PillTabItem {
   id: AiHrTabId;
@@ -28,6 +28,13 @@ export const TABS: AiHrTab[] = [
     label: 'Conhecimento',
     hint: 'Pesquisa nos documentos internos',
     icon: BookOpen,
+    roles: AUTHENTICATED_ROLES.filter((r) => r !== 'AUDITOR'),
+  },
+  {
+    id: 'career',
+    label: 'Carreira',
+    hint: 'Percursos, lacunas e plano de acção',
+    icon: Compass,
     roles: AUTHENTICATED_ROLES.filter((r) => r !== 'AUDITOR'),
   },
 ];
@@ -82,4 +89,24 @@ export const BLOCK_LABELS: Readonly<Record<string, string>> = {
   DEGRADED: 'IA temporariamente indisponível',
   ERROR: 'IA temporariamente indisponível',
   INVALID: 'Resposta não validada',
+};
+
+export const PATH_KIND_LABELS: Readonly<Record<CareerPathKind, string>> = {
+  PLAN_TARGET: 'Objectivo do seu plano',
+  PROGRESSION: 'Progressão directa',
+  PATH_NEXT: 'Próximo passo do percurso',
+  LATERAL: 'Movimento lateral',
+};
+
+export const ACTION_TYPE_LABELS: Readonly<Record<string, string>> = {
+  COURSE: 'Curso',
+  MENTORING: 'Mentoria',
+  READING: 'Leitura',
+  PROJECT: 'Projecto',
+  JOB_ROTATION: 'Rotação de funções',
+  SHADOWING: 'Acompanhamento',
+  WORKSHOP: 'Workshop',
+  CERTIFICATION: 'Certificação',
+  PEER_COACHING: 'Coaching entre pares',
+  MICROLEARNING: 'Microformação',
 };

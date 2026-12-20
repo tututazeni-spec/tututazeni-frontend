@@ -13,6 +13,19 @@ import type {
   AssistantOverview,
   ConversationDetail,
   ConversationSummary,
+  CareerAddToPdiBody,
+  CareerAddToPdiResult,
+  CareerGenerateResult,
+  CareerGuideAudience,
+  CareerGuideResult,
+  CareerLatest,
+  CareerOpportunities,
+  CareerOverview,
+  CareerPreferences,
+  CareerRoleOption,
+  CareerSharedResult,
+  CareerSimulation,
+  CareerTeamMember,
   KnowledgeAskBody,
   KnowledgeAskResult,
   KnowledgeGap,
@@ -186,4 +199,97 @@ export const useSetKnowledgeEnabled = () =>
   useApiMutation<unknown, boolean>(
     (enabled) => apiClient.patch(`${BASE}/features/KNOWLEDGE`, { enabled }),
     { invalidateKeys: INVALIDATE },
+  );
+
+// ─── 16.11 AI Career Recommendations ────────────────────────────────────
+
+const CAREER = `${BASE}/career`;
+const CAREER_KEYS = [
+  queryKeys.aiHr.area('career-overview'),
+  queryKeys.aiHr.area('career-latest'),
+  queryKeys.aiHr.area('career-opportunities'),
+];
+
+export const useCareerOverview = () =>
+  useApiQuery<CareerOverview>(
+    queryKeys.aiHr.area('career-overview'),
+    `${CAREER}/overview`,
+    { staleTime: STALE_TIME.DYNAMIC },
+  );
+
+export const useCareerLatest = (enabled: boolean) =>
+  useApiQuery<CareerLatest>(
+    queryKeys.aiHr.area('career-latest'),
+    `${CAREER}/recommendations/latest`,
+    { enabled, staleTime: STALE_TIME.DYNAMIC },
+  );
+
+export const useUpdateCareerPreferences = () =>
+  useApiMutation<
+    CareerPreferences,
+    { optedIn?: boolean; shareWithManager?: boolean }
+  >((body) => apiClient.put<CareerPreferences>(`${CAREER}/preferences`, body), {
+    invalidateKeys: CAREER_KEYS,
+  });
+
+export const useGenerateCareer = () =>
+  useApiMutation<CareerGenerateResult, { refresh?: boolean }>(
+    (body) =>
+      apiClient.post<CareerGenerateResult>(`${CAREER}/recommendations`, body),
+    { invalidateKeys: CAREER_KEYS },
+  );
+
+export const useCareerSimulate = () =>
+  useApiMutation<CareerSimulation, number>((targetRoleId) =>
+    apiClient.post<CareerSimulation>(`${CAREER}/simulate`, { targetRoleId }),
+  );
+
+export const useCareerOpportunities = (enabled: boolean) =>
+  useApiQuery<CareerOpportunities>(
+    queryKeys.aiHr.area('career-opportunities'),
+    `${CAREER}/opportunities`,
+    { enabled, staleTime: STALE_TIME.DYNAMIC },
+  );
+
+export const useCareerGuide = () =>
+  useApiMutation<
+    CareerGuideResult,
+    { audience: CareerGuideAudience; employeeId?: number }
+  >((body) => apiClient.post<CareerGuideResult>(`${CAREER}/guide`, body));
+
+export const useCareerAddToPdi = () =>
+  useApiMutation<CareerAddToPdiResult, CareerAddToPdiBody>(
+    ({ id, ...body }) =>
+      apiClient.post<CareerAddToPdiResult>(
+        `${CAREER}/suggestions/${id}/pdi`,
+        body,
+      ),
+    { invalidateKeys: CAREER_KEYS },
+  );
+
+export const useCareerFeedback = () =>
+  useApiMutation<unknown, { id: string; helpful: boolean }>(({ id, helpful }) =>
+    apiClient.post(`${CAREER}/suggestions/${id}/feedback`, { helpful }),
+  );
+
+export const useCareerTeam = (enabled: boolean) =>
+  useApiQuery<{ items: CareerTeamMember[] }>(
+    queryKeys.aiHr.area('career-team'),
+    `${CAREER}/team`,
+    { enabled, staleTime: STALE_TIME.DYNAMIC },
+  );
+
+export const useCareerShared = (employeeId: number | null) =>
+  useApiQuery<CareerSharedResult>(
+    queryKeys.aiHr.area('career-shared', employeeId),
+    `${CAREER}/team/${employeeId}`,
+    { enabled: employeeId !== null, staleTime: STALE_TIME.REALTIME },
+  );
+
+/** Funções de carreira activas, para o simulador «e se…». */
+export const useCareerRoleOptions = (enabled: boolean) =>
+  useApiQuery<CareerRoleOption[]>(
+    queryKeys.aiHr.area('career-role-options'),
+    '/career-plans/roles',
+    { enabled, staleTime: STALE_TIME.STATIC },
   );

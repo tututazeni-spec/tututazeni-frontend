@@ -1,7 +1,7 @@
 // components/ai-hr/types.ts
 // Tipos do módulo 16 — IA aplicada ao RH. Espelham as respostas de src/ai-hr/ no backend.
 
-export type AiHrTabId = 'hr-assistant' | 'knowledge';
+export type AiHrTabId = 'hr-assistant' | 'knowledge' | 'career';
 
 export type AssistantMode = 'ASK' | 'DRAFT' | 'SUMMARIZE' | 'TASKS';
 
@@ -186,4 +186,178 @@ export interface KnowledgeSyncStats {
   unchanged: number;
   skipped: number;
   removed: number;
+}
+
+// ─── 16.11 AI Career Recommendations ────────────────────────────────────
+
+export interface CareerPreferences {
+  optedIn: boolean;
+  optedInAt: string | null;
+  shareWithManager: boolean;
+  sharedAt: string | null;
+}
+
+export interface CareerKpis {
+  ownRecommendations: number;
+  suppressed?: boolean;
+  minGroupSize?: number;
+  optedIn?: number | null;
+  employeesWithPath?: number;
+  suggestionsAppliedToPdi?: number;
+  internalMovementsLast90d?: number;
+  satisfactionPercent?: number | null;
+}
+
+export interface CareerOverview {
+  enabled: boolean;
+  killSwitch: boolean;
+  canUse: boolean;
+  disclaimer: string;
+  preferences: CareerPreferences;
+  kpis: CareerKpis;
+}
+
+export interface CareerSkillGap {
+  skillId: number;
+  name: string;
+  required: number;
+  current: number;
+  gap: number;
+  mandatory: boolean;
+}
+
+export type CareerPathKind =
+  'PLAN_TARGET' | 'PROGRESSION' | 'PATH_NEXT' | 'LATERAL';
+
+export interface CareerAction {
+  type: string;
+  title: string;
+  why: string;
+  skillId?: number;
+  courseId?: number;
+  courseTitle?: string;
+  months?: number;
+}
+
+export interface CareerPath {
+  roleId: number;
+  roleName: string;
+  kind: CareerPathKind;
+  readiness: number | null;
+  estimatedMonths: number;
+  minMonthsInRole: number | null;
+  approvals: string[];
+  summary: string;
+  gaps: CareerSkillGap[];
+  actions: CareerAction[];
+}
+
+export interface CareerPayload {
+  generatedAt: string;
+  aiAvailable: boolean;
+  currentRole: { id: number; name: string } | null;
+  monthsInRole: number;
+  paths: CareerPath[];
+}
+
+export type CareerGenerateResult =
+  | {
+      ok: true;
+      insufficientData: false;
+      suggestionId: string;
+      reused: boolean;
+      aiAvailable: boolean;
+      payload: CareerPayload;
+      disclaimer: string;
+    }
+  | { ok: true; insufficientData: true; reason: string; disclaimer: string }
+  | { ok: false; status: string; message: string };
+
+export interface CareerLatest {
+  suggestion: {
+    id: string;
+    status: AiSuggestionStatus;
+    createdAt: string;
+    expiresAt: string | null;
+    appliedPlanId: number | null;
+    payload: CareerPayload;
+  } | null;
+  disclaimer: string;
+}
+
+export interface CareerSimulation {
+  role: { id: number; name: string };
+  currentRole: { id: number; name: string } | null;
+  directProgression: boolean;
+  readiness: number | null;
+  gaps: CareerSkillGap[];
+  monthsInRole: number;
+  minMonthsInRole: number | null;
+  estimatedMonths: number;
+  approvals: string[];
+  disclaimer: string;
+}
+
+export interface CareerOpportunity {
+  id: string;
+  title: string;
+  location: string | null;
+  closingDate: string | null;
+  match: { score: number; matchedSkills: string[]; missingSkills: string[] };
+}
+
+export interface CareerOpportunities {
+  items: CareerOpportunity[];
+  note: string;
+  disclaimer: string;
+}
+
+export type CareerGuideAudience = 'EMPLOYEE' | 'MANAGER';
+
+export interface CareerGuide {
+  opening: string;
+  questions: string[];
+  talkingPoints: string[];
+  nextSteps: string[];
+}
+
+export type CareerGuideResult =
+  | { ok: true; guide: CareerGuide; disclaimer: string }
+  | { ok: false; status: string; message: string };
+
+export interface CareerAddToPdiBody {
+  id: string;
+  roleIds: number[];
+  planId?: number;
+  /** Índices das acções a adicionar; omitir = todas. */
+  actionIndexes?: number[];
+}
+
+export interface CareerAddToPdiResult {
+  planId: number;
+  added: number;
+  skipped: number;
+}
+
+export interface CareerTeamMember {
+  userId: number;
+  fullName: string;
+  sharedAt: string | null;
+}
+
+export interface CareerSharedResult {
+  suggestion: {
+    id: string;
+    status: string;
+    createdAt: string;
+    payload: CareerPayload;
+  } | null;
+  disclaimer: string;
+}
+
+export interface CareerRoleOption {
+  id: number;
+  name: string;
+  department?: string | null;
+  level?: number | null;
 }
