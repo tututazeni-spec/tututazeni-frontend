@@ -6,17 +6,22 @@
 
 import { useState } from 'react';
 import {
-  Download,
   MapPinOff,
   PlusCircle,
   Timer,
   UserCheck,
   FileWarning,
 } from 'lucide-react';
-import { downloadTaCsv, useTa, useTaMutation } from '@/hooks/useTimeAttendance';
+import {
+  downloadTaExport,
+  useTa,
+  useTaMutation,
+} from '@/hooks/useTimeAttendance';
 import { useToast } from '@/providers/ToastProvider';
 import { useDebounce } from '@/hooks/useDebounce';
 import { Button } from '@/components/ui/Button';
+import { ExportMenu } from '@/components/ui/ExportMenu';
+import type { ExportFormat } from '@/lib/tableExport';
 import { Badge } from '@/components/ui/Badge';
 import { Input } from '@/components/ui/Input';
 import { Textarea } from '@/components/ui/Textarea';
@@ -29,7 +34,14 @@ import { QueryBoundary } from '@/components/ui/QueryBoundary';
 import { StatusBadge } from '@/components/ui/StatusBadge';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { EmployeePicker } from '@/components/recruitment/EmployeePicker';
-import { KpiGrid, Section, SimpleTable, TD, TaModal } from './shared';
+import {
+  DepartmentSelect,
+  KpiGrid,
+  Section,
+  SimpleTable,
+  TD,
+  TaModal,
+} from './shared';
 import {
   ENTRY_TYPE_LABEL,
   REQUEST_STATUS_BADGE,
@@ -75,22 +87,31 @@ export function ClockBoard({ canWrite }: { canWrite: boolean }) {
   const [date, setDate] = useState(todayYmd());
   const [filter, setFilter] = useState<BoardFilter>('ALL');
   const [search, setSearch] = useState('');
+  const [departmentId, setDepartmentId] = useState<number | undefined>();
   const [page, setPage] = useState(1);
   const [manual, setManual] = useState(false);
   const q = useDebounce(search);
   const board = useTa<BoardResponse>(
     '/clock/board',
-    { date, filter, search: q.trim() || undefined, page, limit: PAGE_SIZE },
+    {
+      date,
+      filter,
+      departmentId,
+      search: q.trim() || undefined,
+      page,
+      limit: PAGE_SIZE,
+    },
     { refetchInterval: 60_000 },
   );
 
-  async function exportCsv() {
+  async function exportBoard(format: ExportFormat) {
     try {
-      await downloadTaCsv('/clock/board/export', {
-        date,
-        filter,
-        search: q.trim() || undefined,
-      });
+      await downloadTaExport(
+        '/clock/board/export',
+        { date, filter, departmentId, search: q.trim() || undefined },
+        format,
+        'Marcações da equipa',
+      );
     } catch {
       notify({ title: 'Não foi possível exportar', intent: 'danger' });
     }
@@ -100,16 +121,14 @@ export function ClockBoard({ canWrite }: { canWrite: boolean }) {
     <div className="space-y-4">
       <Section
         title="Marcações da equipa"
+        titleClassName="text-xl font-extrabold leading-tight text-brand sm:text-2xl"
         hint="Quem está a trabalhar, quem falta e o que precisa de ser tratado."
         actions={
           <>
-            <Button
-              size="sm"
-              intent="secondary"
-              onClick={() => void exportCsv()}
-            >
-              <Download size={14} aria-hidden /> Exportar
-            </Button>
+            <ExportMenu
+              formats={['csv', 'pdf']}
+              onExport={(f) => void exportBoard(f)}
+            />
             {canWrite && (
               <Button size="sm" onClick={() => setManual(true)}>
                 <PlusCircle size={14} aria-hidden /> Marcação manual
@@ -118,42 +137,53 @@ export function ClockBoard({ canWrite }: { canWrite: boolean }) {
           </>
         }
       >
-        <div className="mb-3 flex flex-wrap items-end gap-3">
-          <FormField label="Dia" htmlFor="ta-board-date">
-            <Input
-              id="ta-board-date"
-              type="date"
-              value={date}
-              max={todayYmd()}
-              onChange={(e) => {
-                setDate(e.target.value || todayYmd());
-                setPage(1);
-              }}
-            />
-          </FormField>
-          <FormField label="Pesquisar" htmlFor="ta-board-search">
-            <Input
-              id="ta-board-search"
-              type="search"
-              placeholder="Pesquisar colaborador"
-              value={search}
-              onChange={(e) => {
-                setSearch(e.target.value);
-                setPage(1);
-              }}
-            />
-          </FormField>
+        <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
+          <PeriodPills
+            label="Filtrar marcações"
+            options={FILTERS}
+            value={filter}
+            onChange={(v) => {
+              setFilter(v);
+              setPage(1);
+            }}
+          />
+          <div className="flex flex-wrap items-end justify-end gap-3">
+            <FormField label="Dia" htmlFor="ta-board-date">
+              <Input
+                id="ta-board-date"
+                type="date"
+                value={date}
+                max={todayYmd()}
+                onChange={(e) => {
+                  setDate(e.target.value || todayYmd());
+                  setPage(1);
+                }}
+              />
+            </FormField>
+            <FormField label="Departamento" htmlFor="ta-board-dep">
+              <DepartmentSelect
+                id="ta-board-dep"
+                value={departmentId}
+                onChange={(v) => {
+                  setDepartmentId(v);
+                  setPage(1);
+                }}
+              />
+            </FormField>
+            <FormField label="Pesquisar" htmlFor="ta-board-search">
+              <Input
+                id="ta-board-search"
+                type="search"
+                placeholder="Pesquisar colaborador"
+                value={search}
+                onChange={(e) => {
+                  setSearch(e.target.value);
+                  setPage(1);
+                }}
+              />
+            </FormField>
+          </div>
         </div>
-        <PeriodPills
-          label="Filtrar marcações"
-          options={FILTERS}
-          value={filter}
-          onChange={(v) => {
-            setFilter(v);
-            setPage(1);
-          }}
-          className="mb-4"
-        />
 
         <QueryBoundary
           query={board}
@@ -210,11 +240,12 @@ export function ClockBoard({ canWrite }: { canWrite: boolean }) {
                       <tr key={r.userId}>
                         <td className={`${TD} font-semibold`}>{r.fullName}</td>
                         <td className={TD}>
-                          <Badge intent={STATUS_LABEL[r.status].intent}>
+                          <Badge solid intent={STATUS_LABEL[r.status].intent}>
                             {STATUS_LABEL[r.status].label}
                           </Badge>
                           {r.outsideLocation && (
                             <Badge
+                              solid
                               intent="warning"
                               dot={false}
                               className="ml-1"

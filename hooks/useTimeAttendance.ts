@@ -8,6 +8,11 @@ import { apiClient } from '@/lib/apiClient';
 import { queryKeys } from '@/lib/queryKeys';
 import { STALE_TIME } from '@/lib/queryClient';
 import { saveBlob } from '@/lib/download';
+import {
+  csvTextToPdf,
+  exportTable,
+  type ExportFormat,
+} from '@/lib/tableExport';
 import type { CsvFile } from '@/components/attendance/ta/types';
 
 const BASE = '/time-attendance';
@@ -103,10 +108,76 @@ export async function downloadTaCsv(
   saveCsvFile(file);
 }
 
+/**
+ * Como downloadTaCsv, mas deixa escolher o formato: CSV vem do backend tal e
+ * qual; PDF é gerado no browser a partir desse mesmo CSV (mesmas linhas).
+ */
+export async function downloadTaExport(
+  path: string,
+  params: TaParams | undefined,
+  format: ExportFormat,
+  title: string,
+): Promise<void> {
+  const file = await apiClient.get<CsvFile>(`${BASE}${path}`, { params });
+  if (format === 'pdf') {
+    await csvTextToPdf(file.csv, title, file.filename.replace(/\.csv$/i, ''));
+    return;
+  }
+  saveCsvFile(file);
+}
+
 /** Pede um export em JSON ao backend e grava o ficheiro. */
 export async function downloadTaJson(path: string): Promise<void> {
   const file = await apiClient.get<{ filename: string; data: unknown }>(
     `${BASE}${path}`,
   );
   saveJsonFile(file);
+}
+
+type Cell = string | number | null | undefined;
+
+const cellText = (v: unknown): string => {
+  if (v === null || v === undefined) return '';
+  if (typeof v === 'object') return JSON.stringify(v);
+  return String(v);
+};
+
+/** Achata o JSON dos dados pessoais em linhas «Secção | Campo | Valor» para o PDF. */
+function flattenMyData(data: unknown): Cell[][] {
+  const rows: Cell[][] = [];
+  const root: Record<string, unknown> =
+    data && typeof data === 'object' && !Array.isArray(data)
+      ? (data as Record<string, unknown>)
+      : { dados: data };
+  for (const [section, value] of Object.entries(root)) {
+    if (Array.isArray(value)) {
+      value.forEach((item, i) => {
+        if (item && typeof item === 'object') {
+          for (const [k, v] of Object.entries(item as Record<string, unknown>))
+            rows.push([`${section} #${i + 1}`, k, cellText(v)]);
+        } else rows.push([section, `#${i + 1}`, cellText(item)]);
+      });
+    } else if (value && typeof value === 'object') {
+      for (const [k, v] of Object.entries(value as Record<string, unknown>))
+        rows.push([section, k, cellText(v)]);
+    } else rows.push([section, '', cellText(value)]);
+  }
+  return rows;
+}
+
+/** Exportação dos próprios dados (Lei n.º 22/11): JSON do backend, ou PDF gerado no browser. */
+export async function downloadTaMyData(format: 'json' | 'pdf'): Promise<void> {
+  const file = await apiClient.get<{ filename: string; data: unknown }>(
+    `${BASE}/privacy/my-data`,
+  );
+  if (format === 'json') {
+    saveJsonFile(file);
+    return;
+  }
+  await exportTable('pdf', {
+    title: 'Os meus dados de ponto',
+    headers: ['Secção', 'Campo', 'Valor'],
+    rows: flattenMyData(file.data),
+    filename: file.filename.replace(/\.json$/i, ''),
+  });
 }

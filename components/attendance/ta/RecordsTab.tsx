@@ -45,6 +45,7 @@ import {
 import { TA_ADMIN_ROLES, TA_MANAGER_ROLES, TA_READ_ROLES } from './constants';
 import {
   DAY_STATUS_BADGE,
+  DAY_STATUS_SOLID,
   REQUEST_STATUS_BADGE,
   fmtMin,
   monthRange,
@@ -285,7 +286,7 @@ function DailyView() {
                     <td className={TD}>
                       <StatusBadge
                         value={r.status}
-                        map={DAY_STATUS_BADGE}
+                        map={DAY_STATUS_SOLID}
                         variant="pill"
                       />
                       {r.locked && (

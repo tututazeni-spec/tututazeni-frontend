@@ -37,7 +37,8 @@ export default function AttendancePage() {
     <div className="min-h-screen bg-canvas">
       <div className="mx-auto max-w-7xl px-6 pt-6">
         <ModuleBanner
-          src="/images/calendario.jpeg"
+          src="/images/assiduidade.png"
+          position="center 30%"
           title="Presenças e Horários"
           hint="Ponto, assiduidade, turnos, horas extra e banco de horas"
           action={

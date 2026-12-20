@@ -139,6 +139,22 @@ export const DAY_STATUS_BADGE: StatusBadgeMap<DayStatus> = {
   INCOMPLETE: { label: 'Incompleto', cls: WARN },
 };
 
+/** Versão cheia de DAY_STATUS_BADGE: cada estado com a sua cor e letras brancas. */
+export const DAY_STATUS_SOLID: StatusBadgeMap<DayStatus> = {
+  PRESENT: { label: 'Presente', cls: 'bg-success text-white' },
+  LATE: { label: 'Atraso', cls: 'bg-warning text-white' },
+  EARLY_LEAVE: { label: 'Saída antecipada', cls: 'bg-accent-hover text-white' },
+  JUSTIFIED_ABSENCE: { label: 'Falta justificada', cls: 'bg-info text-white' },
+  UNJUSTIFIED_ABSENCE: {
+    label: 'Falta injustificada',
+    cls: 'bg-danger text-white',
+  },
+  DAY_OFF: { label: 'Folga', cls: 'bg-ink-muted text-white' },
+  HOLIDAY: { label: 'Feriado', cls: 'bg-brand-muted text-white' },
+  LEAVE: { label: 'Férias/Licença', cls: 'bg-brand text-white' },
+  INCOMPLETE: { label: 'Incompleto', cls: 'bg-brand-mid text-white' },
+};
+
 export const REQUEST_STATUS_BADGE: StatusBadgeMap<RequestStatus> = {
   PENDING: { label: 'Por decidir', cls: WARN },
   APPROVED: { label: 'Aprovado', cls: OK },

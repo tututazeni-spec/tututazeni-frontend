@@ -17,12 +17,15 @@ export function Section({
   actions,
   children,
   className,
+  titleClassName,
 }: {
   title: string;
   hint?: string;
   actions?: ReactNode;
   children: ReactNode;
   className?: string;
+  /** Substitui o tamanho/cor do título (ex.: o mesmo de «Os meus dados»). */
+  titleClassName?: string;
 }) {
   return (
     <section
@@ -33,7 +36,14 @@ export function Section({
     >
       <header className="mb-3 flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
-          <h2 className="font-display text-base font-bold text-ink">{title}</h2>
+          <h2
+            className={cn(
+              'font-display text-base font-bold text-ink',
+              titleClassName,
+            )}
+          >
+            {title}
+          </h2>
           {hint && (
             <p className="mt-0.5 font-body text-xs text-ink-muted">{hint}</p>
           )}

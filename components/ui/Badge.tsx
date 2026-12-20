@@ -10,8 +10,19 @@ const INTENT_CLASSES = {
   neutral: 'bg-surface-sunken text-ink-muted',
 } as const;
 
+/** Variante cheia: fundo na cor do estado e letras brancas. */
+const SOLID_CLASSES = {
+  success: 'bg-success text-white',
+  warning: 'bg-warning text-white',
+  danger: 'bg-danger text-white',
+  info: 'bg-info text-white',
+  neutral: 'bg-ink-muted text-white',
+} as const;
+
 export interface BadgeProps extends HTMLAttributes<HTMLSpanElement> {
   intent?: keyof typeof INTENT_CLASSES;
+  /** Fundo cheio na cor do estado com letras brancas. */
+  solid?: boolean;
   /** Ponto colorido antes do texto. `false` para um badge só com texto. */
   dot?: boolean;
 }
@@ -19,6 +30,7 @@ export interface BadgeProps extends HTMLAttributes<HTMLSpanElement> {
 export function Badge({
   intent = 'neutral',
   dot = true,
+  solid = false,
   className,
   children,
   ...props
@@ -27,7 +39,7 @@ export function Badge({
     <span
       className={cn(
         'inline-flex items-center gap-1.5 rounded-pill px-2.5 py-0.5 font-body text-xs font-semibold',
-        INTENT_CLASSES[intent],
+        (solid ? SOLID_CLASSES : INTENT_CLASSES)[intent],
         className,
       )}
       {...props}
