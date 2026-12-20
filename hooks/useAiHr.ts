@@ -896,6 +896,13 @@ export const useWorkforceHistory = (enabled: boolean) =>
     { enabled, staleTime: STALE_TIME.DYNAMIC },
   );
 
+export const useWorkforceDepartments = (enabled: boolean) =>
+  useApiQuery<{ items: { id: number; name: string }[]; minGroupSize: number }>(
+    queryKeys.aiHr.area('workforce-departments'),
+    `${WORKFORCE}/departments`,
+    { enabled, staleTime: STALE_TIME.DYNAMIC },
+  );
+
 export const useWorkforceAnalyze = () =>
   useApiMutation<WorkforceAnalyzeResult, WorkforceAnalyzeBody>(
     (body) =>

@@ -1358,6 +1358,12 @@ export interface WorkforcePayload {
   suppressed: boolean;
   metrics: WorkforceMetric[];
   influences: { code: string; text: string }[];
+  planning: {
+    plannedHeadcount: number;
+    currentHeadcount: number;
+    gap: number;
+    months: { month: string; forecast: number; gap: number }[];
+  } | null;
   checks: {
     metric: WorkforceMetricKey;
     month: string;
@@ -1387,7 +1393,7 @@ export interface WorkforceOverview {
     analyses: number;
     accuracy: number | null;
     anomalies: number;
-    plansUsed: number;
+    planGap: number | null;
     lastGeneratedAt: string | null;
   };
 }

@@ -7,14 +7,16 @@
 
 import { useState } from 'react';
 import {
-  Activity,
   AlertTriangle,
   BarChart3,
+  Building2,
+  ClipboardCheck,
   RefreshCw,
   Target,
 } from 'lucide-react';
 import {
   useWorkforceAnalyze,
+  useWorkforceDepartments,
   useWorkforceHistory,
   useWorkforceLatest,
   useWorkforceOverview,
@@ -28,6 +30,7 @@ import { EmptyState } from '@/components/ui/EmptyState';
 import { KpiCard } from '@/components/ui/KpiCard';
 import { PeriodPills } from '@/components/ui/Pills';
 import { QueryBoundary } from '@/components/ui/QueryBoundary';
+import { Select } from '@/components/ui/Select';
 import { Skeleton } from '@/components/ui/Skeleton';
 import {
   AreaLineChart,
@@ -104,6 +107,8 @@ function Active({ overview }: { overview: WorkforceOverview }) {
   const latest = useWorkforceLatest(overview.canView);
   const history = useWorkforceHistory(overview.canView);
   const analyze = useWorkforceAnalyze();
+  const depts = useWorkforceDepartments(overview.canGenerate);
+  const [deptId, setDeptId] = useState<string>('ALL');
   const [horizon, setHorizon] = useState<number>(6);
   const [fresh, setFresh] = useState<WorkforcePayload | null>(null);
   const [notice, setNotice] = useState<{
@@ -117,7 +122,11 @@ function Active({ overview }: { overview: WorkforceOverview }) {
   const run = () => {
     setNotice(null);
     analyze.mutate(
-      { horizon, refresh: Boolean(payload) },
+      {
+        horizon,
+        ...(deptId !== 'ALL' ? { departmentId: Number(deptId) } : {}),
+        refresh: true,
+      },
       {
         onSuccess: (r) => {
           if (!r.ok) {
@@ -162,10 +171,11 @@ function Active({ overview }: { overview: WorkforceOverview }) {
           sub="Na última análise"
         />
         <KpiCard
-          icon={Activity}
-          label="Previsões em planos"
-          value={k.plansUsed}
-          sub="Ligação ao Planeamento"
+          icon={ClipboardCheck}
+          label="Lacuna face ao plano"
+          value={k.planGap === null ? '—' : k.planGap}
+          intent={k.planGap ? 'warning' : 'success'}
+          sub="Lugares planeados − efectivo"
         />
       </div>
 
@@ -197,6 +207,22 @@ function Active({ overview }: { overview: WorkforceOverview }) {
                 value={horizon}
                 onChange={setHorizon}
               />
+              <div className="w-56">
+                <Select
+                  variant="underline"
+                  icon={Building2}
+                  items={[
+                    { value: 'ALL', label: 'Toda a organização' },
+                    ...(depts.data?.items ?? []).map((d) => ({
+                      value: String(d.id),
+                      label: d.name,
+                    })),
+                  ]}
+                  value={deptId}
+                  onValueChange={setDeptId}
+                  className="w-full"
+                />
+              </div>
               <Button onClick={run} disabled={analyze.isPending}>
                 <RefreshCw className="mr-2 h-4 w-4" aria-hidden />
                 {analyze.isPending
@@ -325,6 +351,8 @@ function Result({ payload }: { payload: WorkforcePayload }) {
           />
         </>
       )}
+
+      {payload.planning && <PlanningBlock planning={payload.planning} />}
 
       {payload.influences.length > 0 && (
         <div>
@@ -505,6 +533,50 @@ function MetricView({
           })}
         </div>
       )}
+    </div>
+  );
+}
+
+function PlanningBlock({
+  planning,
+}: {
+  planning: NonNullable<WorkforcePayload['planning']>;
+}) {
+  return (
+    <div className="space-y-2">
+      <h4 className="text-sm font-semibold text-ink">
+        Previsão × plano de lugares
+      </h4>
+      <p className="text-sm text-ink-muted">
+        Há {planning.plannedHeadcount} lugares planeados nos cargos e{' '}
+        {planning.currentHeadcount} pessoas hoje (
+        {planning.gap > 0
+          ? `faltam ${planning.gap}`
+          : planning.gap < 0
+            ? `há ${-planning.gap} acima do plano`
+            : 'plano cumprido'}
+        ).
+      </p>
+      <div className="overflow-x-auto">
+        <table className="w-full text-sm">
+          <thead className="text-left text-xs text-ink-muted">
+            <tr>
+              <th className="py-1 pr-3">Mês</th>
+              <th className="py-1 pr-3">Efectivo previsto</th>
+              <th className="py-1">Lugares por preencher</th>
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-line">
+            {planning.months.map((m) => (
+              <tr key={m.month}>
+                <td className="py-1 pr-3">{m.month}</td>
+                <td className="py-1 pr-3">{m.forecast}</td>
+                <td className="py-1">{m.gap}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
     </div>
   );
 }

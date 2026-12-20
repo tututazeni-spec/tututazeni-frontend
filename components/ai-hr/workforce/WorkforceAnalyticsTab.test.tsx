@@ -38,6 +38,8 @@ vi.mock('@/hooks/useAiHr', () => ({
         : null,
     }),
   useWorkforceHistory: () => query({ items: [] }),
+  useWorkforceDepartments: () =>
+    query({ items: [{ id: 1, name: 'Operações' }], minGroupSize: 5 }),
   useWorkforceAnalyze: () => ({ mutate: () => undefined, isPending: false }),
 }));
 
@@ -54,7 +56,7 @@ const overview = (
     analyses: 2,
     accuracy: 91,
     anomalies: 1,
-    plansUsed: 0,
+    planGap: 5,
     lastGeneratedAt: null,
   },
   ...over,
@@ -73,6 +75,12 @@ const payload = (over: Partial<WorkforcePayload> = {}): WorkforcePayload => ({
   minGroupSize: 5,
   suppressed: false,
   influences: [{ code: 'SEASONALITY', text: 'Há um padrão sazonal.' }],
+  planning: {
+    plannedHeadcount: 120,
+    currentHeadcount: 111,
+    gap: 9,
+    months: [{ month: '2026-01', forecast: 113, gap: 7 }],
+  },
   checks: [],
   accuracy: null,
   generatedAt: '2026-12-20T10:00:00Z',
@@ -195,6 +203,8 @@ describe('WorkforceAnalyticsTab', () => {
     expect(
       screen.getByText(/1 grupo\(s\) pequeno\(s\) não mostrado\(s\)/),
     ).toBeTruthy();
+    expect(screen.getByText('Previsão × plano de lugares')).toBeTruthy();
+    expect(screen.getByText(/faltam 9/)).toBeTruthy();
     // Métrica sem dados não é oferecida como indicador.
     expect(screen.queryByText('Custo de pessoal')).toBeNull();
   });
