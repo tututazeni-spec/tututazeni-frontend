@@ -6,16 +6,19 @@
 
 import { useMemo, useState } from 'react';
 import {
-  Download,
+  CalendarDays,
   FileCheck2,
+  FileText,
   Lock,
   RefreshCcw,
+  Users,
   Clock3,
   Filter,
+  Upload,
   UserX,
+  X,
 } from 'lucide-react';
 import {
-  downloadTaCsv,
   downloadTaExport,
   useTa,
   useTaMutation,
@@ -35,6 +38,7 @@ import { FormField } from '@/components/ui/FormField';
 import { KpiCard } from '@/components/ui/KpiCard';
 import { DonutStatCard } from '@/components/ui/charts/DonutStatCard';
 import { PeriodPills } from '@/components/ui/Pills';
+import { BANNER_ACTION, BANNER_GHOST, TaBanner } from './TaBanner';
 import { Pagination } from '@/components/ui/Pagination';
 import { QueryBoundary } from '@/components/ui/QueryBoundary';
 import { StatusBadge } from '@/components/ui/StatusBadge';
@@ -75,6 +79,7 @@ import type {
 type View = 'DAILY' | 'SHEET' | 'JUSTIFICATIONS' | 'CLOSE';
 
 const PAGE_SIZE = 25;
+const MAX_FILES = 5;
 
 export function RecordsTab() {
   const isReader = useHasRole(TA_READ_ROLES);
@@ -177,96 +182,100 @@ function DailyView() {
 
   return (
     <section className="rounded-panel border border-border bg-surface p-4 shadow-sm sm:p-5">
-      <div className="mb-3 flex flex-wrap items-end justify-between gap-3">
-        <div className="min-w-0">
-          <h2 className="font-display text-xl font-extrabold leading-tight text-brand sm:text-2xl">
-            Presenças do dia
-          </h2>
-          <p className="mt-0.5 font-body text-xs text-ink-muted">
-            Apuramento calculado sobre o horário atribuído; recalculável
-            enquanto o período estiver aberto.
-          </p>
-        </div>
-        <div className="ml-auto flex flex-wrap items-end justify-end gap-3">
-          <FormField label="Dia" htmlFor="ta-rec-date">
-            <Input
-              id="ta-rec-date"
-              variant="underline"
-              type="date"
-              value={date}
-              max={todayYmd()}
-              onChange={(e) => {
-                setDate(e.target.value || todayYmd());
-                setPage(1);
-              }}
-            />
-          </FormField>
-          <FormField label="Departamento" htmlFor="ta-rec-dep">
-            <DepartmentSelect
-              id="ta-rec-dep"
-              variant="underline"
-              value={departmentId}
-              onChange={(v) => {
-                setDepartmentId(v);
-                setPage(1);
-              }}
-            />
-          </FormField>
-          <FormField label="Estado" htmlFor="ta-rec-status">
-            <Select
-              variant="underline"
-              icon={Filter}
-              items={[
-                { value: 'ALL', label: 'Todos os estados' },
-                ...(Object.keys(DAY_STATUS_BADGE) as DayStatus[]).map((st) => ({
-                  value: st,
-                  label: DAY_STATUS_BADGE[st].label,
-                })),
-              ]}
-              value={status || 'ALL'}
-              onValueChange={(v) => {
-                setStatus(v === 'ALL' ? '' : (v as DayStatus));
-                setPage(1);
-              }}
-            />
-          </FormField>
-          <div className="flex flex-wrap items-center gap-2">
-            <ExportMenu
-              formats={['csv', 'pdf']}
-              onExport={(format) =>
-                void downloadTaExport(
-                  '/records/export',
-                  { from: date, to: date, departmentId },
-                  format,
-                  'Presenças do dia',
-                ).catch(() =>
-                  notify({
-                    title: 'Não foi possível exportar',
-                    intent: 'danger',
-                  }),
-                )
-              }
-            />
-            {canWrite && (
-              <Button
-                size="sm"
-                intent="secondary"
-                loading={recalc.isPending}
-                onClick={() =>
-                  recalc.mutate(
+      <div className="mb-3 flex flex-col items-stretch gap-3">
+        <TaBanner
+          icon={Users}
+          eyebrow="Presenças do dia"
+          headline={date.split('-').reverse().join('/')}
+          message="Apuramento calculado sobre o horário atribuído; recalculável enquanto o período estiver aberto."
+        >
+          <div className="flex flex-wrap items-end justify-start gap-3">
+            <FormField label="Dia" htmlFor="ta-rec-date">
+              <Input
+                id="ta-rec-date"
+                className="[color-scheme:dark]"
+                variant="dark"
+                type="date"
+                value={date}
+                max={todayYmd()}
+                onChange={(e) => {
+                  setDate(e.target.value || todayYmd());
+                  setPage(1);
+                }}
+              />
+            </FormField>
+            <FormField label="Departamento" htmlFor="ta-rec-dep">
+              <DepartmentSelect
+                id="ta-rec-dep"
+                variant="dark"
+                value={departmentId}
+                onChange={(v) => {
+                  setDepartmentId(v);
+                  setPage(1);
+                }}
+              />
+            </FormField>
+            <FormField label="Estado" htmlFor="ta-rec-status">
+              <Select
+                variant="dark"
+                icon={Filter}
+                items={[
+                  { value: 'ALL', label: 'Todos os estados' },
+                  ...(Object.keys(DAY_STATUS_BADGE) as DayStatus[]).map(
+                    (st) => ({
+                      value: st,
+                      label: DAY_STATUS_BADGE[st].label,
+                    }),
+                  ),
+                ]}
+                value={status || 'ALL'}
+                onValueChange={(v) => {
+                  setStatus(v === 'ALL' ? '' : (v as DayStatus));
+                  setPage(1);
+                }}
+              />
+            </FormField>
+            <div className="ml-auto flex flex-wrap items-center gap-2">
+              <ExportMenu
+                formats={['csv', 'pdf']}
+                onExport={(format) =>
+                  void downloadTaExport(
+                    '/records/export',
                     { from: date, to: date, departmentId },
-                    {
-                      onSuccess: () =>
-                        notify({ title: 'Dia recalculado', intent: 'success' }),
-                    },
+                    format,
+                    'Presenças do dia',
+                  ).catch(() =>
+                    notify({
+                      title: 'Não foi possível exportar',
+                      intent: 'danger',
+                    }),
                   )
                 }
-              >
-                <RefreshCcw size={14} aria-hidden /> Recalcular
-              </Button>
-            )}
+              />
+              {canWrite && (
+                <Button
+                  size="sm"
+                  className={BANNER_ACTION}
+                  loading={recalc.isPending}
+                  onClick={() =>
+                    recalc.mutate(
+                      { from: date, to: date, departmentId },
+                      {
+                        onSuccess: () =>
+                          notify({
+                            title: 'Dia recalculado',
+                            intent: 'success',
+                          }),
+                      },
+                    )
+                  }
+                >
+                  <RefreshCcw size={14} aria-hidden /> Recalcular
+                </Button>
+              )}
+            </div>
           </div>
-        </div>
+        </TaBanner>
       </div>
       <QueryBoundary
         query={days}
@@ -443,6 +452,7 @@ function MassJustifyModal({
 // ─── Folha de ponto ───────────────────────────────────────────────────────────
 
 function SheetView() {
+  const notify = useToast();
   const me = useCurrentUser();
   const isReader = useHasRole(TA_READ_ROLES);
   const [month, setMonth] = useState(todayYmd().slice(0, 7));
@@ -456,49 +466,80 @@ function SheetView() {
   );
 
   return (
-    <Section
-      title="Folha de ponto mensal"
-      actions={
-        <Button
-          size="sm"
-          intent="secondary"
-          disabled={!target}
-          onClick={() =>
-            void downloadTaCsv('/records/export', {
-              from: range.from,
-              to: range.to,
-              userId: target,
-            })
+    <section className="rounded-panel border border-border bg-surface p-4 shadow-sm sm:p-5">
+      <div className="mb-3">
+        <TaBanner
+          icon={CalendarDays}
+          eyebrow="Folha de ponto mensal"
+          headline={new Date(`${month}-01T12:00:00`).toLocaleDateString(
+            'pt-PT',
+            { month: 'long', year: 'numeric' },
+          )}
+          message={
+            sheet.data ? (
+              <>
+                <strong>{sheet.data.user.fullName}</strong> ·{' '}
+                {sheet.data.totals.presentDays} dias presente ·{' '}
+                {sheet.data.totals.lateDays} atrasos ·{' '}
+                {sheet.data.totals.unjustifiedAbsences} faltas injustificadas ·
+                Trabalhadas {fmtMin(sheet.data.totals.workedMinutes)} de{' '}
+                {fmtMin(sheet.data.totals.expectedMinutes)} · Extra{' '}
+                {fmtMin(sheet.data.totals.overtimeMinutes)} · Saldo{' '}
+                {fmtMin(sheet.data.totals.balanceMinutes)}
+              </>
+            ) : (
+              'Resumo mensal de presenças, atrasos, faltas e saldo do colaborador.'
+            )
           }
         >
-          <Download size={14} aria-hidden /> Exportar CSV
-        </Button>
-      }
-    >
-      <div className="mb-3 flex flex-wrap items-end justify-end gap-3">
-        <FormField label="Mês" htmlFor="ta-sheet-month">
-          <Input
-            id="ta-sheet-month"
-            variant="underline"
-            type="month"
-            value={month}
-            onChange={(e) => setMonth(e.target.value || todayYmd().slice(0, 7))}
-          />
-        </FormField>
-        {isReader && (
-          <div className="min-w-[260px]">
-            <FormField label="Colaborador" htmlFor="ta-sheet-user">
-              <EmployeePicker
-                id="ta-sheet-user"
-                variant="underline"
-                value={userId}
-                onChange={setUserId}
-                initialLabel=""
-                placeholder="O próprio (ou procurar colaborador)"
+          <div className="flex flex-wrap items-end justify-start gap-3">
+            <FormField label="Mês" htmlFor="ta-sheet-month">
+              <Input
+                id="ta-sheet-month"
+                className="[color-scheme:dark]"
+                variant="dark"
+                type="month"
+                value={month}
+                onChange={(e) =>
+                  setMonth(e.target.value || todayYmd().slice(0, 7))
+                }
               />
             </FormField>
+            {isReader && (
+              <div className="min-w-[260px]">
+                <FormField label="Colaborador" htmlFor="ta-sheet-user">
+                  <EmployeePicker
+                    id="ta-sheet-user"
+                    variant="dark"
+                    value={userId}
+                    onChange={setUserId}
+                    initialLabel=""
+                    placeholder="O próprio (ou procurar colaborador)"
+                  />
+                </FormField>
+              </div>
+            )}
+            <div className="ml-auto flex flex-wrap items-center gap-2">
+              <ExportMenu
+                formats={['csv', 'pdf']}
+                disabled={!target}
+                onExport={(format) =>
+                  void downloadTaExport(
+                    '/records/export',
+                    { from: range.from, to: range.to, userId: target },
+                    format,
+                    'Folha de ponto mensal',
+                  ).catch(() =>
+                    notify({
+                      title: 'Não foi possível exportar',
+                      intent: 'danger',
+                    }),
+                  )
+                }
+              />
+            </div>
           </div>
-        )}
+        </TaBanner>
       </div>
       {target && (
         <QueryBoundary
@@ -507,17 +548,6 @@ function SheetView() {
         >
           {(s) => (
             <>
-              <p className="mb-3 font-body text-sm text-ink">
-                <strong>{s.user.fullName}</strong> · {s.totals.presentDays} dias
-                presente · {s.totals.lateDays} atrasos ·{' '}
-                {s.totals.unjustifiedAbsences} faltas injustificadas ·
-                Trabalhadas {fmtMin(s.totals.workedMinutes)} de{' '}
-                {fmtMin(s.totals.expectedMinutes)} · Extra{' '}
-                {fmtMin(s.totals.overtimeMinutes)} · Saldo{' '}
-                <span className={balanceClass(s.totals.balanceMinutes)}>
-                  {fmtMin(s.totals.balanceMinutes)}
-                </span>
-              </p>
               {s.days.length === 0 ? (
                 <EmptyState variant="inline" title="Sem registos neste mês" />
               ) : (
@@ -539,7 +569,7 @@ function SheetView() {
                       <td className={TD}>
                         <StatusBadge
                           value={r.status}
-                          map={DAY_STATUS_BADGE}
+                          map={DAY_STATUS_SOLID}
                           variant="pill"
                         />
                       </td>
@@ -568,7 +598,7 @@ function SheetView() {
           )}
         </QueryBoundary>
       )}
-    </Section>
+    </section>
   );
 }
 
@@ -592,26 +622,41 @@ function JustificationsView() {
     ({ approve, note: n }) => ({ approve, note: n }),
   );
   return (
-    <Section
-      title="Justificações de faltas e atrasos"
-      hint="O colaborador submete motivo e anexo; o gestor ou RH aprova ou rejeita."
-      actions={
-        <Button size="sm" onClick={() => setCreating(true)}>
-          <FileCheck2 size={14} aria-hidden /> Justificar uma falta
-        </Button>
-      }
-    >
-      <PeriodPills
-        label="Estado"
-        options={[
-          { value: 'PENDING', label: 'Por decidir' },
-          { value: 'APPROVED', label: 'Aprovadas' },
-          { value: 'REJECTED', label: 'Rejeitadas' },
-        ]}
-        value={status}
-        onChange={setStatus}
-        className="mb-3"
-      />
+    <section className="rounded-panel border border-border bg-surface p-4 shadow-sm sm:p-5">
+      <div className="mb-3">
+        <TaBanner
+          icon={FileCheck2}
+          eyebrow="Justificações de faltas e atrasos"
+          headline={
+            status === 'PENDING'
+              ? 'Por decidir'
+              : status === 'APPROVED'
+                ? 'Aprovadas'
+                : 'Rejeitadas'
+          }
+          message="O colaborador submete motivo e anexo; o gestor ou RH aprova ou rejeita."
+        >
+          <div className="flex flex-wrap items-center gap-3">
+            <PeriodPills
+              label="Estado"
+              options={[
+                { value: 'PENDING', label: 'Por decidir' },
+                { value: 'APPROVED', label: 'Aprovadas' },
+                { value: 'REJECTED', label: 'Rejeitadas' },
+              ]}
+              value={status}
+              onChange={setStatus}
+            />
+            <Button
+              size="sm"
+              className={`ml-auto ${BANNER_ACTION}`}
+              onClick={() => setCreating(true)}
+            >
+              <FileCheck2 size={14} aria-hidden /> Justificar uma falta
+            </Button>
+          </div>
+        </TaBanner>
+      </div>
       <QueryBoundary
         query={list}
         errorTitle="Não foi possível carregar as justificações"
@@ -716,7 +761,7 @@ function JustificationsView() {
         }
       </QueryBoundary>
       {creating && <NewJustificationModal onClose={() => setCreating(false)} />}
-    </Section>
+    </section>
   );
 }
 
@@ -729,28 +774,47 @@ function NewJustificationModal({ onClose }: { onClose: () => void }) {
   );
   const [typeCode, setTypeCode] = useState('');
   const [reason, setReason] = useState('');
-  const [attachment, setAttachment] = useState<string | null>(null);
+  const [files, setFiles] = useState<
+    { name: string; size: number; data: string }[]
+  >([]);
   const send = useTaMutation<Record<string, unknown>>(
     'post',
     '/records/justifications',
   );
   const type = (types.data ?? []).find((t) => t.code === typeCode);
-  const needsFile = !!type?.requiresAttachment && !attachment;
+  const needsFile = !!type?.requiresAttachment && files.length === 0;
 
-  function onFile(file: File | undefined) {
-    if (!file) return setAttachment(null);
-    if (file.size > 3_000_000) {
-      notify({
-        title: 'Ficheiro demasiado grande',
-        description: 'Máximo de 3 MB.',
-        intent: 'danger',
-      });
-      return;
-    }
-    const reader = new FileReader();
-    reader.onload = () =>
-      setAttachment(typeof reader.result === 'string' ? reader.result : null);
-    reader.readAsDataURL(file);
+  function onFiles(list: FileList | null) {
+    if (!list) return;
+    Array.from(list).forEach((file) => {
+      if (files.length >= MAX_FILES) {
+        notify({
+          title: 'Máximo de documentos atingido',
+          description: `Pode anexar até ${MAX_FILES} documentos.`,
+          intent: 'danger',
+        });
+        return;
+      }
+      if (file.size > 3_000_000) {
+        notify({
+          title: 'Ficheiro demasiado grande',
+          description: `${file.name}: máximo de 3 MB.`,
+          intent: 'danger',
+        });
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = () => {
+        const data = typeof reader.result === 'string' ? reader.result : '';
+        if (!data) return;
+        setFiles((cur) =>
+          cur.length >= MAX_FILES
+            ? cur
+            : [...cur, { name: file.name, size: file.size, data }],
+        );
+      };
+      reader.readAsDataURL(file);
+    });
   }
 
   return (
@@ -768,7 +832,7 @@ function NewJustificationModal({ onClose }: { onClose: () => void }) {
             kind,
             typeCode,
             reason: reason.trim(),
-            attachments: attachment ? [attachment] : undefined,
+            attachments: files.length ? files.map((f) => f.data) : undefined,
           },
           {
             onSuccess: () => {
@@ -830,18 +894,59 @@ function NewJustificationModal({ onClose }: { onClose: () => void }) {
       <FormField
         label={
           type?.requiresAttachment
-            ? 'Anexo (obrigatório): atestado ou declaração'
-            : 'Anexo (opcional)'
+            ? 'Documentos (obrigatório): atestado ou declaração'
+            : 'Documentos (opcional)'
         }
         htmlFor="ta-j-file"
+        hint={`PDF ou imagem, até 3 MB cada, máximo ${MAX_FILES} documentos.`}
       >
-        <input
-          id="ta-j-file"
-          type="file"
-          accept="image/*,application/pdf"
-          className="block font-body text-sm"
-          onChange={(e) => onFile(e.target.files?.[0])}
-        />
+        <div>
+          <label
+            htmlFor="ta-j-file"
+            className="flex cursor-pointer flex-col items-center gap-1 rounded-control border-[1.5px] border-dashed border-border-strong bg-surface-sunken px-4 py-5 text-center font-body text-sm text-ink-muted transition-colors hover:border-brand hover:text-brand"
+          >
+            <Upload size={22} aria-hidden />
+            <span className="font-semibold">Carregar documentos</span>
+            <span className="text-xs">Clique para escolher ficheiros</span>
+          </label>
+          <input
+            id="ta-j-file"
+            type="file"
+            multiple
+            accept="image/*,application/pdf"
+            className="sr-only"
+            onChange={(e) => {
+              onFiles(e.target.files);
+              e.target.value = '';
+            }}
+          />
+          {files.length > 0 && (
+            <ul className="mt-2 space-y-1.5">
+              {files.map((f, i) => (
+                <li
+                  key={`${f.name}-${i}`}
+                  className="flex items-center gap-2 rounded-control border border-border bg-surface px-3 py-1.5 font-body text-sm text-ink"
+                >
+                  <FileText size={14} aria-hidden className="shrink-0" />
+                  <span className="min-w-0 flex-1 truncate">{f.name}</span>
+                  <span className="shrink-0 text-xs text-ink-muted">
+                    {Math.max(1, Math.round(f.size / 1024))} KB
+                  </span>
+                  <button
+                    type="button"
+                    aria-label={`Remover ${f.name}`}
+                    className="shrink-0 text-ink-muted hover:text-danger"
+                    onClick={() =>
+                      setFiles((cur) => cur.filter((_, j) => j !== i))
+                    }
+                  >
+                    <X size={14} aria-hidden />
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
       </FormField>
     </TaModal>
   );
@@ -884,108 +989,115 @@ function CloseView() {
 
   return (
     <div className="space-y-4">
-      <Section
-        title="Fechar período"
-        hint="Bloqueia as alterações do período e envia as faltas e horas extra à folha de salários."
-      >
-        <div className="mb-3 flex flex-wrap items-end justify-end gap-3">
-          <FormField label="De" htmlFor="ta-close-from">
-            <Input
-              id="ta-close-from"
-              variant="underline"
-              type="date"
-              value={from}
-              onChange={(e) => setFrom(e.target.value)}
-            />
-          </FormField>
-          <FormField label="Até" htmlFor="ta-close-to">
-            <Input
-              id="ta-close-to"
-              variant="underline"
-              type="date"
-              value={to}
-              onChange={(e) => setTo(e.target.value)}
-            />
-          </FormField>
-          <FormField label="Departamento" htmlFor="ta-close-dep">
-            <DepartmentSelect
-              id="ta-close-dep"
-              variant="underline"
-              value={departmentId}
-              onChange={setDepartmentId}
-            />
-          </FormField>
-        </div>
-        <QueryBoundary
-          query={preview}
-          errorTitle="Não foi possível validar o período"
+      <section className="rounded-panel border border-border bg-surface p-4 shadow-sm sm:p-5">
+        <TaBanner
+          icon={Lock}
+          eyebrow="Fechar período"
+          headline={`${from.split('-').reverse().join('/')} – ${to.split('-').reverse().join('/')}`}
+          message="Bloqueia as alterações do período e envia as faltas e horas extra à folha de salários."
         >
-          {(p) => (
-            <div className="space-y-3 font-body text-sm text-ink">
-              <ul className="grid gap-1 sm:grid-cols-2">
-                <li>
-                  Colaboradores: <strong>{p.users}</strong>
-                </li>
-                <li>
-                  Justificações por decidir:{' '}
-                  <strong>{p.pendingJustifications}</strong>
-                </li>
-                <li>
-                  Correcções por decidir:{' '}
-                  <strong>{p.pendingCorrections}</strong>
-                </li>
-                <li>
-                  Horas extra por decidir:{' '}
-                  <strong>{p.unapprovedOvertime}</strong>
-                </li>
-                <li>
-                  Dias incompletos: <strong>{p.incompleteDays}</strong>
-                </li>
-                <li>
-                  Faltas injustificadas:{' '}
-                  <strong>{p.unjustifiedAbsences}</strong>
-                </li>
-              </ul>
-              {p.blockers.length > 0 && (
-                <p className="rounded-control bg-warning-subtle px-3 py-2 text-warning-ink">
-                  Para fechar, resolva primeiro: {p.blockers.join('; ')}.
-                </p>
-              )}
-              {p.incompleteDays > 0 && (
-                <label className="flex items-center gap-2 text-ink-muted">
-                  <Checkbox
-                    checked={acceptIncomplete}
-                    onChange={(e) => setAcceptIncomplete(e.target.checked)}
-                  />
-                  Fechar mesmo com dias incompletos
-                </label>
-              )}
-              <Button
-                disabled={
-                  !p.canClose || (p.incompleteDays > 0 && !acceptIncomplete)
-                }
-                loading={close.isPending}
-                onClick={() =>
-                  close.mutate(
-                    { from, to, departmentId, acceptIncomplete },
-                    {
-                      onSuccess: () =>
-                        notify({
-                          title: 'Período fechado',
-                          description:
-                            'Os dados seguiram para a folha de salários.',
-                          intent: 'success',
-                        }),
-                    },
-                  )
-                }
-              >
-                <Lock size={14} aria-hidden /> Fechar período
-              </Button>
-            </div>
-          )}
-        </QueryBoundary>
-      </Section>
+          <div className="mb-4 flex flex-wrap items-end justify-start gap-3">
+            <FormField label="De" htmlFor="ta-close-from">
+              <Input
+                id="ta-close-from"
+                className="[color-scheme:dark]"
+                variant="dark"
+                type="date"
+                value={from}
+                onChange={(e) => setFrom(e.target.value)}
+              />
+            </FormField>
+            <FormField label="Até" htmlFor="ta-close-to">
+              <Input
+                id="ta-close-to"
+                className="[color-scheme:dark]"
+                variant="dark"
+                type="date"
+                value={to}
+                onChange={(e) => setTo(e.target.value)}
+              />
+            </FormField>
+            <FormField label="Departamento" htmlFor="ta-close-dep">
+              <DepartmentSelect
+                id="ta-close-dep"
+                variant="dark"
+                value={departmentId}
+                onChange={setDepartmentId}
+              />
+            </FormField>
+          </div>
+          <QueryBoundary
+            query={preview}
+            errorTitle="Não foi possível validar o período"
+          >
+            {(p) => (
+              <div className="space-y-3 font-body text-sm text-white">
+                <ul className="grid gap-1 sm:grid-cols-2">
+                  <li>
+                    Colaboradores: <strong>{p.users}</strong>
+                  </li>
+                  <li>
+                    Justificações por decidir:{' '}
+                    <strong>{p.pendingJustifications}</strong>
+                  </li>
+                  <li>
+                    Correcções por decidir:{' '}
+                    <strong>{p.pendingCorrections}</strong>
+                  </li>
+                  <li>
+                    Horas extra por decidir:{' '}
+                    <strong>{p.unapprovedOvertime}</strong>
+                  </li>
+                  <li>
+                    Dias incompletos: <strong>{p.incompleteDays}</strong>
+                  </li>
+                  <li>
+                    Faltas injustificadas:{' '}
+                    <strong>{p.unjustifiedAbsences}</strong>
+                  </li>
+                </ul>
+                {p.blockers.length > 0 && (
+                  <p className="rounded-control bg-warning-subtle px-3 py-2 text-warning-ink">
+                    Para fechar, resolva primeiro: {p.blockers.join('; ')}.
+                  </p>
+                )}
+                {p.incompleteDays > 0 && (
+                  <label className="flex items-center gap-2 text-white/90">
+                    <Checkbox
+                      checked={acceptIncomplete}
+                      onChange={(e) => setAcceptIncomplete(e.target.checked)}
+                    />
+                    Fechar mesmo com dias incompletos
+                  </label>
+                )}
+                <Button
+                  className={BANNER_ACTION}
+                  disabled={
+                    !p.canClose || (p.incompleteDays > 0 && !acceptIncomplete)
+                  }
+                  loading={close.isPending}
+                  onClick={() =>
+                    close.mutate(
+                      { from, to, departmentId, acceptIncomplete },
+                      {
+                        onSuccess: () =>
+                          notify({
+                            title: 'Período fechado',
+                            description:
+                              'Os dados seguiram para a folha de salários.',
+                            intent: 'success',
+                          }),
+                      },
+                    )
+                  }
+                >
+                  <Lock size={14} aria-hidden /> Fechar período
+                </Button>
+              </div>
+            )}
+          </QueryBoundary>
+        </TaBanner>
+      </section>
 
       <Section title="Períodos fechados">
         <QueryBoundary

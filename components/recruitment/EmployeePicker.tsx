@@ -21,7 +21,7 @@ export interface EmployeePickerProps {
   onPick?: (user: { id: number; fullName: string }) => void;
   placeholder?: string;
   /** `underline` = Filtros Underline (só linha por baixo), para barras de filtros. */
-  variant?: 'box' | 'underline';
+  variant?: 'box' | 'underline' | 'dark';
 }
 
 export function EmployeePicker({
@@ -42,12 +42,20 @@ export function EmployeePicker({
     return (
       <div
         className={
-          variant === 'underline'
-            ? 'flex min-h-[44px] items-center gap-2 border-b border-brand-line px-1 pb-2.5 pt-3'
-            : 'flex items-center gap-2 rounded-control border-[1.5px] border-border-strong bg-surface px-3 py-2'
+          variant === 'dark'
+            ? 'flex min-h-[44px] items-center gap-2 rounded-full bg-white/10 px-4 text-white'
+            : variant === 'underline'
+              ? 'flex min-h-[44px] items-center gap-2 border-b border-brand-line px-1 pb-2.5 pt-3'
+              : 'flex items-center gap-2 rounded-control border-[1.5px] border-border-strong bg-surface px-3 py-2'
         }
       >
-        <span className="min-w-0 flex-1 truncate font-body text-sm text-ink">
+        <span
+          className={
+            variant === 'dark'
+              ? 'min-w-0 flex-1 truncate font-body text-sm text-white'
+              : 'min-w-0 flex-1 truncate font-body text-sm text-ink'
+          }
+        >
           {label || `Colaborador #${value}`}
         </span>
         <IconButton
@@ -69,7 +77,9 @@ export function EmployeePicker({
     <div className="space-y-2">
       <Input
         id={id}
-        variant={variant === 'underline' ? 'underline' : undefined}
+        variant={
+          variant === 'underline' || variant === 'dark' ? variant : undefined
+        }
         value={search}
         onChange={(e) => setSearch(e.target.value)}
         placeholder={placeholder}
@@ -78,7 +88,7 @@ export function EmployeePicker({
       {searching && (
         <NativeSelect
           className="w-full"
-          variant={variant}
+          variant={variant === 'dark' ? undefined : variant}
           aria-label="Resultados da pesquisa"
           value=""
           onChange={(e) => {

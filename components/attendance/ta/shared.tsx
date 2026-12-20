@@ -182,13 +182,13 @@ export function DepartmentSelect({
   value: number | undefined;
   onChange: (id: number | undefined) => void;
   id?: string;
-  variant?: 'box' | 'underline';
+  variant?: 'box' | 'underline' | 'dark';
 }) {
   const options = useDepartmentOptions();
-  if (variant === 'underline') {
+  if (variant === 'underline' || variant === 'dark') {
     return (
       <Select
-        variant="underline"
+        variant={variant}
         icon={Building2}
         items={[
           { value: ALL_DEPARTMENTS, label: 'Todos os departamentos' },
