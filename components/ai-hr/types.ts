@@ -390,6 +390,7 @@ export interface DocumentsOverview {
   canUse: boolean;
   canBatch: boolean;
   canReveal: boolean;
+  canChooseSubject: boolean;
   disclaimer: string;
   uploadPurpose: string;
   batchMax: number;

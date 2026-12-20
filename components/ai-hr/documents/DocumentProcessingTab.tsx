@@ -39,6 +39,8 @@ import { Button } from '@/components/ui/Button';
 import { Card, CardBody } from '@/components/ui/Card';
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
 import { EmptyState } from '@/components/ui/EmptyState';
+import { EmployeePicker } from '@/components/recruitment/EmployeePicker';
+import { FormField } from '@/components/ui/FormField';
 import { Input } from '@/components/ui/Input';
 import { KpiCard } from '@/components/ui/KpiCard';
 import { PeriodPills } from '@/components/ui/Pills';
@@ -109,6 +111,7 @@ export function DocumentProcessingTab() {
             <>
               <Kpis k={o.kpis} />
               <Uploader
+                canChooseSubject={o.canChooseSubject}
                 canBatch={o.canBatch}
                 batchMax={o.batchMax}
                 onOpen={setOpenId}
@@ -168,10 +171,12 @@ async function readAll(files: File[]) {
 }
 
 function Uploader({
+  canChooseSubject,
   canBatch,
   batchMax,
   onOpen,
 }: {
+  canChooseSubject: boolean;
   canBatch: boolean;
   batchMax: number;
   onOpen: (id: string) => void;
@@ -181,6 +186,8 @@ function Uploader({
   const single = useExtractDocument();
   const batch = useExtractDocumentBatch();
   const [report, setReport] = useState<DocumentBatchResult | null>(null);
+  // Colaborador a quem os documentos dizem respeito (só RH); vazio = o próprio.
+  const [subjectUserId, setSubjectUserId] = useState<number | undefined>();
   const busy = single.isPending || batch.isPending;
 
   const onFiles = async (list: FileList | null) => {
@@ -205,18 +212,21 @@ function Uploader({
     }
     const data = await readAll(files);
     if (data.length === 1) {
-      single.mutate(data[0], {
-        onSuccess: (d) => {
-          toast({
-            title: 'Documento lido — reveja os campos',
-            intent: 'success',
-          });
-          onOpen(d.id);
+      single.mutate(
+        { ...data[0], subjectUserId },
+        {
+          onSuccess: (d) => {
+            toast({
+              title: 'Documento lido — reveja os campos',
+              intent: 'success',
+            });
+            onOpen(d.id);
+          },
         },
-      });
+      );
     } else {
       batch.mutate(
-        { files: data },
+        { files: data, subjectUserId },
         {
           onSuccess: (r) => {
             setReport(r);
@@ -261,6 +271,20 @@ function Uploader({
             </Button>
           </div>
         </div>
+        {canChooseSubject && (
+          <FormField
+            label="Documentos de que colaborador?"
+            htmlFor="doc-subject"
+            hint="Por omissão, os documentos ficam no seu nome. Escolha um colaborador para carregar em nome dele."
+          >
+            <EmployeePicker
+              id="doc-subject"
+              value={subjectUserId}
+              onChange={setSubjectUserId}
+              placeholder="O próprio (ou procurar colaborador)"
+            />
+          </FormField>
+        )}
         {report && <BatchReport r={report} onOpen={onOpen} />}
       </CardBody>
     </Card>

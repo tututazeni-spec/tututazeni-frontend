@@ -340,8 +340,11 @@ export const useDocumentFile = (id: string | null) =>
 
 /** Carrega o ficheiro (POST /uploads) e extrai; devolve o id da extracção. */
 export const useExtractDocument = () =>
-  useApiMutation<DocumentDetail, { fileName: string; dataUrl: string }>(
-    async ({ fileName, dataUrl }) => {
+  useApiMutation<
+    DocumentDetail,
+    { fileName: string; dataUrl: string; subjectUserId?: number }
+  >(
+    async ({ fileName, dataUrl, subjectUserId }) => {
       const up = await apiClient.post<{ id: string }>('/uploads', {
         fileName,
         dataUrl,
@@ -350,6 +353,7 @@ export const useExtractDocument = () =>
       });
       return apiClient.post<DocumentDetail>(`${DOCS}/extractions`, {
         fileId: up.id,
+        subjectUserId,
       });
     },
     { invalidateKeys: DOC_KEYS },
@@ -359,9 +363,12 @@ export const useExtractDocument = () =>
 export const useExtractDocumentBatch = () =>
   useApiMutation<
     DocumentBatchResult,
-    { files: { fileName: string; dataUrl: string }[] }
+    {
+      files: { fileName: string; dataUrl: string }[];
+      subjectUserId?: number;
+    }
   >(
-    async ({ files }) => {
+    async ({ files, subjectUserId }) => {
       const ids: string[] = [];
       const failed: DocumentBatchResult['items'] = [];
       for (const f of files) {
@@ -383,6 +390,7 @@ export const useExtractDocumentBatch = () =>
       const r = ids.length
         ? await apiClient.post<DocumentBatchResult>(`${DOCS}/batch`, {
             fileIds: ids,
+            subjectUserId,
           })
         : { batchId: '', processed: 0, failed: 0, items: [] };
       return {
