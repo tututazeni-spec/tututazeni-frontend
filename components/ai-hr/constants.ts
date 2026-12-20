@@ -9,6 +9,8 @@ import {
   FileSearch,
   GraduationCap,
   LineChart,
+  ShieldAlert,
+  TrendingUp,
   Network,
   SmilePlus,
   UserSearch,
@@ -79,6 +81,24 @@ export const TABS: AiHrTab[] = [
     icon: LineChart,
     roles: AUTHENTICATED_ROLES.filter((r) =>
       ['ADMIN', 'RH', 'AUDITOR', 'DIRECTOR', 'GESTOR', 'LIDER'].includes(r),
+    ),
+  },
+  {
+    id: 'workforce',
+    label: 'Força de trabalho',
+    hint: 'Previsões agregadas, cenários e anomalias',
+    icon: TrendingUp,
+    roles: AUTHENTICATED_ROLES.filter((r) =>
+      ['ADMIN', 'RH', 'AUDITOR', 'DIRECTOR'].includes(r),
+    ),
+  },
+  {
+    id: 'risk',
+    label: 'Riscos',
+    hint: 'Sinais de risco com revisão humana',
+    icon: ShieldAlert,
+    roles: AUTHENTICATED_ROLES.filter((r) =>
+      ['ADMIN', 'RH', 'AUDITOR', 'DIRECTOR'].includes(r),
     ),
   },
   {

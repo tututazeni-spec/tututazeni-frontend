@@ -10,7 +10,9 @@ export type AiHrTabId =
   | 'recruitment'
   | 'skills'
   | 'sentiment'
-  | 'performance';
+  | 'performance'
+  | 'workforce'
+  | 'risk';
 
 export type AssistantMode = 'ASK' | 'DRAFT' | 'SUMMARIZE' | 'TASKS';
 
@@ -1279,4 +1281,247 @@ export interface PerformanceBiasReport {
   id: string;
   createdAt: string;
   flagged: number;
+}
+
+// ─── 16.7 AI Workforce Analytics ─────────────────────────────────────────
+
+export type WorkforceMetricKey =
+  | 'HEADCOUNT'
+  | 'TURNOVER'
+  | 'EXITS'
+  | 'ABSENTEEISM'
+  | 'OVERTIME'
+  | 'PAYROLL_COST';
+
+export interface WorkforceSeriesPoint {
+  month: string;
+  value: number;
+}
+
+export interface WorkforceForecastPoint {
+  month: string;
+  value: number;
+  low: number;
+  high: number;
+}
+
+export interface WorkforceForecast {
+  history: WorkforceSeriesPoint[];
+  baseline: WorkforceForecastPoint[];
+  optimistic: WorkforceForecastPoint[];
+  pessimistic: WorkforceForecastPoint[];
+  sigma: number;
+  seasonal: boolean;
+  insufficient: boolean;
+  backtest: { months: number; mape: number | null; reliability: number };
+}
+
+export interface WorkforceAnomaly {
+  month: string;
+  value: number;
+  expected: number;
+  score: number;
+  direction: 'UP' | 'DOWN';
+}
+
+export interface WorkforceContributor {
+  groupKey: string;
+  label: string;
+  headcount: number;
+  current: number;
+  previous: number;
+  delta: number;
+}
+
+export interface WorkforceMetric {
+  key: WorkforceMetricKey;
+  label: string;
+  unit: string;
+  available: boolean;
+  reason?: string;
+  forecast: WorkforceForecast | null;
+  anomalies: WorkforceAnomaly[];
+  contributors: {
+    month: string;
+    groups: WorkforceContributor[];
+    suppressed: number;
+  }[];
+  reliability: 'ALTA' | 'MEDIA' | 'BAIXA' | null;
+  explanation: string;
+}
+
+export interface WorkforcePayload {
+  scopeKey: string;
+  scopeLabel: string;
+  horizon: number;
+  minGroupSize: number;
+  suppressed: boolean;
+  metrics: WorkforceMetric[];
+  influences: { code: string; text: string }[];
+  checks: {
+    metric: WorkforceMetricKey;
+    month: string;
+    predicted: number;
+    actual: number;
+    deviation: number;
+    deviationPct: number | null;
+  }[];
+  accuracy: number | null;
+  explanation: {
+    source: 'AI' | 'RULES';
+    summary: string;
+    drivers: string[];
+    assumptionsToReview: string[];
+  };
+  generatedAt: string;
+}
+
+export interface WorkforceOverview {
+  enabled: boolean;
+  killSwitch: boolean;
+  canView: boolean;
+  canGenerate: boolean;
+  minGroupSize: number;
+  disclaimer: string;
+  kpis: {
+    analyses: number;
+    accuracy: number | null;
+    anomalies: number;
+    plansUsed: number;
+    lastGeneratedAt: string | null;
+  };
+}
+
+export interface WorkforceAnalyzeBody {
+  horizon?: number;
+  departmentId?: number;
+  refresh?: boolean;
+}
+
+export type WorkforceAnalyzeResult =
+  | {
+      ok: true;
+      reused: boolean;
+      suggestionId?: string;
+      payload: WorkforcePayload;
+    }
+  | { ok: false; status: string; message: string };
+
+export interface WorkforceLatest {
+  suggestion: {
+    id: string;
+    status: string;
+    createdAt: string;
+    payload: WorkforcePayload;
+  } | null;
+}
+
+export interface WorkforceHistoryItem {
+  id: string;
+  title: string;
+  createdAt: string;
+  status: string;
+}
+
+// ─── 16.12 AI Risk Detection ─────────────────────────────────────────────
+
+export type RiskStatus =
+  'NEW' | 'IN_REVIEW' | 'CONFIRMED' | 'FALSE_POSITIVE' | 'RESOLVED';
+export type RiskSeverity = 'LOW' | 'MEDIUM' | 'HIGH' | 'CRITICAL';
+export type RiskCategory = 'CONFORMIDADE' | 'PESSOAS' | 'PROCESSOS' | 'DADOS';
+export type RiskSensitivity = 'LOW' | 'NORMAL' | 'HIGH';
+
+export interface RiskOverview {
+  enabled: boolean;
+  killSwitch: boolean;
+  canView: boolean;
+  canManage: boolean;
+  minGroupSize: number;
+  disclaimer: string;
+  kpis: {
+    open: number;
+    generated: number;
+    confirmed: number;
+    falsePositive: number;
+    resolved: number;
+    precision: number | null;
+    avgHoursToReview: number | null;
+    mitigated: number;
+  } | null;
+  byCategory: { category: RiskCategory; open: number; critical: number }[];
+  critical: {
+    id: string;
+    title: string;
+    severity: RiskSeverity;
+    category: RiskCategory;
+    status: RiskStatus;
+  }[];
+  trend: { weekStart: string; generated: number }[];
+}
+
+export interface RiskReview {
+  id: string;
+  reviewerId: number;
+  fromStatus: RiskStatus;
+  toStatus: RiskStatus;
+  comment: string | null;
+  evidence: string | null;
+  createdAt: string;
+}
+
+export interface RiskSignal {
+  id: string;
+  category: RiskCategory;
+  type: string;
+  severity: RiskSeverity;
+  title: string;
+  explanation: string;
+  data: Record<string, unknown> | null;
+  suggestedAction: string | null;
+  status: RiskStatus;
+  assigneeId: number | null;
+  createdAt: string;
+  updatedAt: string;
+  reviews?: RiskReview[];
+}
+
+export interface RiskSignalsFilters {
+  status?: RiskStatus;
+  category?: RiskCategory;
+  severity?: RiskSeverity;
+  page?: number;
+}
+
+export interface RiskSignalsPage {
+  total: number;
+  page: number;
+  pageSize: number;
+  items: RiskSignal[];
+}
+
+export type RiskScanResult =
+  | { ok: true; created: number; updated: number; skipped: number }
+  | { ok: false; status: string; message: string };
+
+export interface RiskPrecisionRow {
+  type: string;
+  label: string;
+  category: RiskCategory;
+  generated: number;
+  confirmed: number;
+  falsePositive: number;
+  resolved: number;
+  pending: number;
+  precision: number | null;
+  learningFactor: number;
+}
+
+export interface RiskConfig {
+  config: {
+    sensitivity: Record<string, RiskSensitivity>;
+    thresholds: Record<string, number>;
+    disabled: string[];
+  };
+  types: { type: string; label: string; category: RiskCategory }[];
+  canManage: boolean;
 }

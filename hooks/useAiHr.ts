@@ -7,6 +7,19 @@ import { apiClient } from '@/lib/apiClient';
 import { queryKeys } from '@/lib/queryKeys';
 import { STALE_TIME } from '@/lib/queryClient';
 import type {
+  RiskConfig,
+  RiskOverview,
+  RiskPrecisionRow,
+  RiskScanResult,
+  RiskSignal,
+  RiskSignalsFilters,
+  RiskSignalsPage,
+  RiskStatus,
+  WorkforceAnalyzeBody,
+  WorkforceAnalyzeResult,
+  WorkforceHistoryItem,
+  WorkforceLatest,
+  WorkforceOverview,
   PerformanceAnalyzeBody,
   PerformanceAnalyzeResult,
   PerformanceBiasReport,
@@ -852,3 +865,124 @@ export const usePerformanceFeedback = () =>
   useApiMutation<unknown, { id: string; helpful: boolean }>(({ id, helpful }) =>
     apiClient.post(`${PERFORMANCE}/suggestions/${id}/feedback`, { helpful }),
   );
+
+// ─── 16.7 AI Workforce Analytics ────────────────────────────────────────
+
+const WORKFORCE = `${BASE}/workforce-analytics`;
+const WORKFORCE_KEYS = [
+  queryKeys.aiHr.area('workforce-overview'),
+  queryKeys.aiHr.area('workforce-latest'),
+  queryKeys.aiHr.area('workforce-history'),
+];
+
+export const useWorkforceOverview = () =>
+  useApiQuery<WorkforceOverview>(
+    queryKeys.aiHr.area('workforce-overview'),
+    `${WORKFORCE}/overview`,
+    { staleTime: STALE_TIME.DYNAMIC },
+  );
+
+export const useWorkforceLatest = (enabled: boolean) =>
+  useApiQuery<WorkforceLatest>(
+    queryKeys.aiHr.area('workforce-latest'),
+    `${WORKFORCE}/latest`,
+    { enabled, staleTime: STALE_TIME.DYNAMIC },
+  );
+
+export const useWorkforceHistory = (enabled: boolean) =>
+  useApiQuery<{ items: WorkforceHistoryItem[] }>(
+    queryKeys.aiHr.area('workforce-history'),
+    `${WORKFORCE}/history`,
+    { enabled, staleTime: STALE_TIME.DYNAMIC },
+  );
+
+export const useWorkforceAnalyze = () =>
+  useApiMutation<WorkforceAnalyzeResult, WorkforceAnalyzeBody>(
+    (body) =>
+      apiClient.post<WorkforceAnalyzeResult>(`${WORKFORCE}/analyze`, body),
+    { invalidateKeys: WORKFORCE_KEYS },
+  );
+
+// ─── 16.12 AI Risk Detection ────────────────────────────────────────────
+
+const RISK = `${BASE}/risk-detection`;
+const RISK_KEYS = [
+  queryKeys.aiHr.area('risk-overview'),
+  queryKeys.aiHr.area('risk-signals'),
+  queryKeys.aiHr.area('risk-precision'),
+];
+
+export const useRiskOverview = () =>
+  useApiQuery<RiskOverview>(
+    queryKeys.aiHr.area('risk-overview'),
+    `${RISK}/overview`,
+    { staleTime: STALE_TIME.DYNAMIC },
+  );
+
+export const useRiskSignals = (f: RiskSignalsFilters, enabled: boolean) => {
+  const qs = new URLSearchParams();
+  if (f.status) qs.set('status', f.status);
+  if (f.category) qs.set('category', f.category);
+  if (f.severity) qs.set('severity', f.severity);
+  qs.set('page', String(f.page ?? 1));
+  return useApiQuery<RiskSignalsPage>(
+    queryKeys.aiHr.area('risk-signals', f),
+    `${RISK}/signals?${qs.toString()}`,
+    { enabled, staleTime: STALE_TIME.DYNAMIC },
+  );
+};
+
+export const useRiskSignal = (id: string | null) =>
+  useApiQuery<{ signal: RiskSignal }>(
+    queryKeys.aiHr.area('risk-signal', id),
+    `${RISK}/signals/${id ?? ''}`,
+    { enabled: Boolean(id), staleTime: STALE_TIME.DYNAMIC },
+  );
+
+export const useRiskPrecision = (enabled: boolean) =>
+  useApiQuery<{ items: RiskPrecisionRow[] }>(
+    queryKeys.aiHr.area('risk-precision'),
+    `${RISK}/precision`,
+    { enabled, staleTime: STALE_TIME.DYNAMIC },
+  );
+
+export const useRiskConfig = (enabled: boolean) =>
+  useApiQuery<RiskConfig>(
+    queryKeys.aiHr.area('risk-config'),
+    `${RISK}/config`,
+    { enabled, staleTime: STALE_TIME.DYNAMIC },
+  );
+
+export const useRiskScan = () =>
+  useApiMutation<RiskScanResult, void>(
+    () => apiClient.post<RiskScanResult>(`${RISK}/scan`, {}),
+    { invalidateKeys: [...RISK_KEYS, queryKeys.aiHr.area('risk-signal')] },
+  );
+
+interface RiskReviewBody {
+  id: string;
+  toStatus: RiskStatus;
+  comment?: string;
+  evidence?: string;
+}
+
+export const useRiskReview = () =>
+  useApiMutation<unknown, RiskReviewBody>(
+    ({ id, ...body }) => apiClient.post(`${RISK}/signals/${id}/review`, body),
+    { invalidateKeys: [...RISK_KEYS, queryKeys.aiHr.area('risk-signal')] },
+  );
+
+export const useRiskAssign = () =>
+  useApiMutation<unknown, { id: string; assigneeId: number }>(
+    ({ id, assigneeId }) =>
+      apiClient.patch(`${RISK}/signals/${id}/assign`, { assigneeId }),
+    { invalidateKeys: [...RISK_KEYS, queryKeys.aiHr.area('risk-signal')] },
+  );
+
+export const useRiskConfigUpdate = () =>
+  useApiMutation<
+    unknown,
+    { sensitivity?: Record<string, string>; disabled?: string[] }
+  >((body) => apiClient.patch(`${RISK}/config`, body), {
+    invalidateKeys: [queryKeys.aiHr.area('risk-config')],
+  });

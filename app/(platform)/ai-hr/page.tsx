@@ -15,6 +15,8 @@ import { LearningRecommendationsTab } from '@/components/ai-hr/learning/Learning
 import { SkillsIntelligenceTab } from '@/components/ai-hr/skills/SkillsIntelligenceTab';
 import { PerformanceInsightsTab } from '@/components/ai-hr/performance/PerformanceInsightsTab';
 import { SentimentAnalysisTab } from '@/components/ai-hr/sentiment/SentimentAnalysisTab';
+import { WorkforceAnalyticsTab } from '@/components/ai-hr/workforce/WorkforceAnalyticsTab';
+import { RiskDetectionTab } from '@/components/ai-hr/risk/RiskDetectionTab';
 import { CareerRecommendationsTab } from '@/components/ai-hr/career/CareerRecommendationsTab';
 import { HrAssistantTab } from '@/components/ai-hr/hr-assistant/HrAssistantTab';
 import { KnowledgeAssistantTab } from '@/components/ai-hr/knowledge/KnowledgeAssistantTab';
@@ -74,6 +76,12 @@ export default function AiHrPage() {
             </TabsContent>
             <TabsContent value="performance">
               <PerformanceInsightsTab />
+            </TabsContent>
+            <TabsContent value="workforce">
+              <WorkforceAnalyticsTab />
+            </TabsContent>
+            <TabsContent value="risk">
+              <RiskDetectionTab />
             </TabsContent>
             <TabsContent value="career">
               <CareerRecommendationsTab />
