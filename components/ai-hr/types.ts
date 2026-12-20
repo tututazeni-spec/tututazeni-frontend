@@ -8,7 +8,8 @@ export type AiHrTabId =
   | 'career'
   | 'documents'
   | 'recruitment'
-  | 'skills';
+  | 'skills'
+  | 'sentiment';
 
 export type AssistantMode = 'ASK' | 'DRAFT' | 'SUMMARIZE' | 'TASKS';
 
@@ -924,4 +925,148 @@ export interface SkillsCatalogDecisionBody {
   action: 'CREATE' | 'DISMISS';
   name?: string;
   type?: SkillType;
+}
+
+// ─── 16.8 AI Sentiment Analysis ─────────────────────────────────────────
+
+export type SentimentLabel = 'POSITIVE' | 'NEUTRAL' | 'NEGATIVE';
+
+export interface SentimentThemeStat {
+  theme: string;
+  label: string;
+  count: number;
+  /** -100 a 100 */
+  index: number;
+  positive: number;
+  neutral: number;
+  negative: number;
+}
+
+export interface SentimentDepartmentStat {
+  departmentId: number | null;
+  name: string;
+  respondents: number;
+  comments: number;
+  index: number;
+  topThemes: { theme: string; label: string; count: number }[];
+}
+
+export interface SentimentExample {
+  theme: string;
+  label: string;
+  sentiment: SentimentLabel;
+  text: string;
+}
+
+export interface SentimentAggregate {
+  suppressed: boolean;
+  respondents: number;
+  comments: number;
+  index: number;
+  distribution: { positive: number; neutral: number; negative: number };
+  averageIntensity: number;
+  themes: SentimentThemeStat[];
+  departments: SentimentDepartmentStat[];
+  examples: SentimentExample[];
+  sensitiveCount: number;
+  suppressedGroups: number;
+}
+
+export interface SentimentAlert {
+  kind: 'DEPARTMENT' | 'THEME';
+  key: string;
+  label: string;
+  previousIndex: number;
+  currentIndex: number;
+  delta: number;
+  severity: 'WARNING' | 'CRITICAL';
+  actions: string[];
+}
+
+export interface SentimentComparison {
+  previousAt: string;
+  previousIndex: number;
+  currentIndex: number;
+  delta: number;
+  themes: {
+    theme: string;
+    label: string;
+    previousIndex: number;
+    currentIndex: number;
+    delta: number;
+  }[];
+}
+
+export interface SentimentPayload {
+  generatedAt: string;
+  aiAvailable: boolean;
+  scopeKey: string;
+  scopeLabel: string;
+  days: number;
+  summary: string;
+  aggregate: SentimentAggregate;
+  alerts: SentimentAlert[];
+  comparison: SentimentComparison | null;
+  completedActions: { title: string; completedAt: string }[];
+  sensitive: { count: number; channel: string } | null;
+}
+
+export interface SentimentKpis {
+  analyses: number;
+  comments: number;
+  index: number | null;
+  topTheme: string | null;
+  alerts: number;
+}
+
+export interface SentimentOverview {
+  enabled: boolean;
+  killSwitch: boolean;
+  canView: boolean;
+  canGovern: boolean;
+  minGroupSize: number;
+  disclaimer: string;
+  kpis: SentimentKpis;
+}
+
+export interface SentimentSurveyOption {
+  id: number;
+  title: string;
+  type: string;
+  responses: number;
+}
+
+export interface SentimentAnalyzeBody {
+  surveyId?: number;
+  days?: number;
+  refresh?: boolean;
+}
+
+export type SentimentAnalyzeResult =
+  | {
+      ok: true;
+      reused: boolean;
+      suggestionId: string;
+      payload: SentimentPayload;
+    }
+  | { ok: true; insufficientData: true; reason: string }
+  | { ok: false; status: string; message: string };
+
+export interface SentimentLatest {
+  suggestion: {
+    id: string;
+    status: string;
+    createdAt: string;
+    payload: SentimentPayload;
+  } | null;
+}
+
+export interface SentimentHistoryItem {
+  id: string;
+  createdAt: string;
+  scopeKey: string;
+  scopeLabel: string;
+  comments: number;
+  index: number | null;
+  alerts: number;
 }

@@ -9,6 +9,7 @@ import {
   FileSearch,
   GraduationCap,
   Network,
+  SmilePlus,
   UserSearch,
   type LucideIcon,
 } from 'lucide-react';
@@ -60,6 +61,15 @@ export const TABS: AiHrTab[] = [
     hint: 'Competências sugeridas, mapa e pesquisa de pessoas',
     icon: Network,
     roles: AUTHENTICATED_ROLES.filter((r) => r !== 'AUDITOR'),
+  },
+  {
+    id: 'sentiment',
+    label: 'Sentimento',
+    hint: 'Clima e temas nos comentários dos inquéritos, sempre agregado',
+    icon: SmilePlus,
+    roles: AUTHENTICATED_ROLES.filter((r) =>
+      ['ADMIN', 'RH', 'AUDITOR', 'DIRECTOR', 'GESTOR', 'LIDER'].includes(r),
+    ),
   },
   {
     id: 'career',

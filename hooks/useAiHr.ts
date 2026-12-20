@@ -7,6 +7,12 @@ import { apiClient } from '@/lib/apiClient';
 import { queryKeys } from '@/lib/queryKeys';
 import { STALE_TIME } from '@/lib/queryClient';
 import type {
+  SentimentAnalyzeBody,
+  SentimentAnalyzeResult,
+  SentimentHistoryItem,
+  SentimentLatest,
+  SentimentOverview,
+  SentimentSurveyOption,
   AiSuggestion,
   AssistantChatBody,
   AssistantChatResult,
@@ -695,4 +701,53 @@ export const useSkillsCatalogDecision = () =>
         queryKeys.aiHr.area('skills-map'),
       ],
     },
+  );
+
+// ─── 16.8 AI Sentiment Analysis ─────────────────────────────────────────
+
+const SENTIMENT = `${BASE}/sentiment`;
+const SENTIMENT_KEYS = [
+  queryKeys.aiHr.area('sentiment-overview'),
+  queryKeys.aiHr.area('sentiment-latest'),
+  queryKeys.aiHr.area('sentiment-history'),
+];
+
+export const useSentimentOverview = () =>
+  useApiQuery<SentimentOverview>(
+    queryKeys.aiHr.area('sentiment-overview'),
+    `${SENTIMENT}/overview`,
+    { staleTime: STALE_TIME.DYNAMIC },
+  );
+
+export const useSentimentLatest = (enabled: boolean) =>
+  useApiQuery<SentimentLatest>(
+    queryKeys.aiHr.area('sentiment-latest'),
+    `${SENTIMENT}/latest`,
+    { enabled, staleTime: STALE_TIME.DYNAMIC },
+  );
+
+export const useSentimentSurveys = (enabled: boolean) =>
+  useApiQuery<{ items: SentimentSurveyOption[] }>(
+    queryKeys.aiHr.area('sentiment-surveys'),
+    `${SENTIMENT}/surveys`,
+    { enabled, staleTime: STALE_TIME.DYNAMIC },
+  );
+
+export const useSentimentHistory = (day: string, enabled: boolean) =>
+  useApiQuery<{ items: SentimentHistoryItem[] }>(
+    queryKeys.aiHr.area('sentiment-history', day),
+    day ? `${SENTIMENT}/history?day=${day}` : `${SENTIMENT}/history`,
+    { enabled, staleTime: STALE_TIME.DYNAMIC },
+  );
+
+export const useSentimentAnalyze = () =>
+  useApiMutation<SentimentAnalyzeResult, SentimentAnalyzeBody>(
+    (body) =>
+      apiClient.post<SentimentAnalyzeResult>(`${SENTIMENT}/analyze`, body),
+    { invalidateKeys: SENTIMENT_KEYS },
+  );
+
+export const useSentimentFeedback = () =>
+  useApiMutation<unknown, { id: string; helpful: boolean }>(({ id, helpful }) =>
+    apiClient.post(`${SENTIMENT}/analyses/${id}/feedback`, { helpful }),
   );
