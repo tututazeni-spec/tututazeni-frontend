@@ -1,7 +1,7 @@
 // components/ai-hr/sentiment/SentimentAnalysisTab.tsx
 // 16.8 AI Sentiment Analysis: sentimento e temas dos comentários livres dos inquéritos, sempre
 // agregado e anónimo (grupos pequenos ocultos, sem pontuação por pessoa). O RH gera a análise;
-// as chefias vêem só a sua equipa. Os filtros (Dia e Pesquisar) ficam à direita do cartão.
+// as chefias vêem só a sua equipa.
 
 'use client';
 
@@ -31,11 +31,9 @@ import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { Card, CardBody, CardHeader } from '@/components/ui/Card';
 import { EmptyState } from '@/components/ui/EmptyState';
-import { Input } from '@/components/ui/Input';
 import { KpiCard } from '@/components/ui/KpiCard';
 import { NativeSelect } from '@/components/ui/NativeSelect';
 import { QueryBoundary } from '@/components/ui/QueryBoundary';
-import { SearchInput } from '@/components/ui/SearchInput';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { AiBadge } from '../core/AiBadge';
 import { BLOCK_LABELS } from '../constants';
@@ -59,11 +57,6 @@ const WINDOWS: readonly { value: string; label: string }[] = [
 ];
 
 const signed = (n: number) => (n > 0 ? `+${n}` : String(n));
-const norm = (t: string) =>
-  t
-    .normalize('NFD')
-    .replace(/\p{Diacritic}/gu, '')
-    .toLowerCase();
 
 export function SentimentAnalysisTab() {
   const overview = useSentimentOverview();
@@ -109,9 +102,7 @@ function Active({ overview }: { overview: SentimentOverview }) {
 
   const [surveyId, setSurveyId] = useState('');
   const [days, setDays] = useState('180');
-  const [day, setDay] = useState('');
-  const [search, setSearch] = useState('');
-  const history = useSentimentHistory(day, overview.canView);
+  const history = useSentimentHistory('', overview.canView);
   const [notice, setNotice] = useState<{
     variant: 'warning' | 'danger';
     title: string;
@@ -213,27 +204,6 @@ function Active({ overview }: { overview: SentimentOverview }) {
             </h3>
             <AiBadge />
           </div>
-          <div className="flex flex-wrap items-center justify-end gap-3">
-            <label className="flex items-center gap-2 text-sm text-ink-muted">
-              Dia
-              <Input
-                type="date"
-                variant="underline"
-                value={day}
-                onChange={(e) => setDay(e.target.value)}
-                className="w-40"
-                aria-label="Filtrar análises por dia"
-              />
-            </label>
-            <SearchInput
-              variant="underline"
-              placeholder="Pesquisar"
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              className="w-52"
-              aria-label="Pesquisar temas, equipas e exemplos"
-            />
-          </div>
         </CardHeader>
         <CardBody className="space-y-4">
           {overview.canGovern && (
@@ -289,7 +259,6 @@ function Active({ overview }: { overview: SentimentOverview }) {
             <Result
               id={current.id}
               payload={current.payload}
-              search={search}
               onFeedback={(helpful) =>
                 feedback.mutate(
                   { id: current.id, helpful },
@@ -326,35 +295,27 @@ function Active({ overview }: { overview: SentimentOverview }) {
         </CardHeader>
         <CardBody>
           {(history.data?.items ?? []).length === 0 ? (
-            <p className="text-sm text-ink-muted">
-              {day ? 'Sem análises neste dia.' : 'Sem análises ainda.'}
-            </p>
+            <p className="text-sm text-ink-muted">Sem análises ainda.</p>
           ) : (
             <ul className="divide-y divide-border">
-              {(history.data?.items ?? [])
-                .filter(
-                  (h) => !search || norm(h.scopeLabel).includes(norm(search)),
-                )
-                .map((h) => (
-                  <li
-                    key={h.id}
-                    className="flex flex-wrap items-center justify-between gap-2 py-2 text-sm"
-                  >
-                    <span className="text-ink">{h.scopeLabel}</span>
-                    <span className="flex items-center gap-3 text-ink-muted">
-                      <span>
-                        {new Date(h.createdAt).toLocaleString('pt-PT')}
-                      </span>
-                      <span>{h.comments} comentário(s)</span>
-                      <span>
-                        Índice {h.index === null ? '—' : signed(h.index)}
-                      </span>
-                      {h.alerts > 0 && (
-                        <Badge intent="warning">{h.alerts} alerta(s)</Badge>
-                      )}
+              {(history.data?.items ?? []).map((h) => (
+                <li
+                  key={h.id}
+                  className="flex flex-wrap items-center justify-between gap-2 py-2 text-sm"
+                >
+                  <span className="text-ink">{h.scopeLabel}</span>
+                  <span className="flex items-center gap-3 text-ink-muted">
+                    <span>{new Date(h.createdAt).toLocaleString('pt-PT')}</span>
+                    <span>{h.comments} comentário(s)</span>
+                    <span>
+                      Índice {h.index === null ? '—' : signed(h.index)}
                     </span>
-                  </li>
-                ))}
+                    {h.alerts > 0 && (
+                      <Badge intent="warning">{h.alerts} alerta(s)</Badge>
+                    )}
+                  </span>
+                </li>
+              ))}
             </ul>
           )}
         </CardBody>
@@ -366,21 +327,16 @@ function Active({ overview }: { overview: SentimentOverview }) {
 function Result({
   id,
   payload,
-  search,
   onFeedback,
 }: {
   id: string;
   payload: SentimentPayload;
-  search: string;
   onFeedback: (helpful: boolean) => void;
 }) {
   const a = payload.aggregate;
-  const q = norm(search);
-  const match = (...parts: string[]) =>
-    !q || parts.some((p) => norm(p).includes(q));
-  const themes = a.themes.filter((t) => match(t.label));
-  const departments = a.departments.filter((d) => match(d.name));
-  const examples = a.examples.filter((e) => match(e.label, e.text));
+  const themes = a.themes;
+  const departments = a.departments;
+  const examples = a.examples;
 
   return (
     <div className="space-y-5" data-analysis-id={id}>
