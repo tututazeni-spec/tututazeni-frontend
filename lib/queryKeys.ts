@@ -1508,6 +1508,13 @@ export const queryKeys = {
       [...queryKeys.certificates.all, 'history', params] as const,
   },
 
+  // Módulo 16 — IA aplicada ao RH. `area` = aba/submódulo (assistant-overview, suggestions…).
+  aiHr: {
+    all: ['ai-hr'] as const,
+    area: (area: string, params?: unknown) =>
+      [...queryKeys.aiHr.all, area, params ?? null] as const,
+  },
+
   // Módulo 17 — Conformidade, Auditoria e Governação. `area` = submódulo (obligations, policies…).
   compliance: {
     all: ['compliance'] as const,

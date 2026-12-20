@@ -1,0 +1,77 @@
+// components/ai-hr/constants.ts
+// Navegação e rótulos (PT) do módulo 16. Os perfis espelham AI_USER_ROLES em
+// src/ai-hr/core/ai-hr.constants.ts (qualquer autenticado usa a IA; o auditor só lê).
+
+import { Bot, type LucideIcon } from 'lucide-react';
+import type { PillTabItem } from '@/components/ui/PillTabs';
+import type { Role } from '@/lib/roles';
+import { AUTHENTICATED_ROLES } from '@/lib/roles';
+import type { AiHrTabId, AssistantMode } from './types';
+
+export interface AiHrTab extends PillTabItem {
+  id: AiHrTabId;
+  icon: LucideIcon;
+  roles: readonly Role[];
+}
+
+// As restantes abas (16.2 a 16.12) entram uma a uma, pela ordem do plano de execução.
+export const TABS: AiHrTab[] = [
+  {
+    id: 'hr-assistant',
+    label: 'Assistente de RH',
+    hint: 'Consultas, redacção e resumos',
+    icon: Bot,
+    roles: AUTHENTICATED_ROLES.filter((r) => r !== 'AUDITOR'),
+  },
+];
+
+export const MODE_OPTIONS: readonly {
+  value: AssistantMode;
+  label: string;
+  placeholder: string;
+}[] = [
+  {
+    value: 'ASK',
+    label: 'Consultar',
+    placeholder:
+      'Ex.: Quantos colaboradores têm formação obrigatória a vencer este mês?',
+  },
+  {
+    value: 'DRAFT',
+    label: 'Redigir',
+    placeholder:
+      'Ex.: Escreve um anúncio interno sobre o novo horário de verão.',
+  },
+  {
+    value: 'SUMMARIZE',
+    label: 'Resumir',
+    placeholder: 'Cole aqui o texto (ata, relatório, conversa) a resumir.',
+  },
+  {
+    value: 'TASKS',
+    label: 'Próximos passos',
+    placeholder:
+      'Ex.: Lista de verificação para a integração de um novo colaborador.',
+  },
+];
+
+/** Perguntas de exemplo mostradas numa conversa vazia (modo Consultar). */
+export const EXAMPLE_QUESTIONS: readonly string[] = [
+  'Quantas formações obrigatórias vencem nos próximos 30 dias?',
+  'Quantos pedidos de licença estão pendentes?',
+  'Qual é o estado das requisições de vagas?',
+];
+
+export const ACTION_LABELS: Readonly<Record<string, string>> = {
+  'assistant.CREATE_TASK': 'Criar tarefa',
+  'assistant.OPEN_REQUISITION': 'Abrir requisição',
+  'assistant.SCHEDULE_MEETING': 'Agendar reunião',
+};
+
+export const BLOCK_LABELS: Readonly<Record<string, string>> = {
+  BLOCKED: 'Pedido não permitido',
+  QUOTA: 'Limite de utilização atingido',
+  DEGRADED: 'IA temporariamente indisponível',
+  ERROR: 'IA temporariamente indisponível',
+  INVALID: 'Resposta não validada',
+};

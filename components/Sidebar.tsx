@@ -50,6 +50,7 @@ import {
   CalendarClock,
   Scale,
   Gavel,
+  Sparkles,
 } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useMobileNavStore } from '@/lib/mobileNav';
@@ -207,6 +208,12 @@ const NAV: Array<{ label: string; items: NavItem[] }> = [
       // Todos os perfis: os colaboradores usam «O meu espaço» (políticas, consentimentos,
       // reportar); a página esconde as abas de gestão a quem não as pode usar
       // (components/compliance/constants.ts).
+      {
+        href: '/ai-hr',
+        icon: Sparkles,
+        label: 'IA aplicada ao RH',
+        roles: AUTHENTICATED_ROLES.filter((r) => r !== 'AUDITOR'),
+      },
       {
         href: '/compliance',
         icon: Scale,
