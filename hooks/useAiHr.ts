@@ -14,6 +14,13 @@ import type {
   ConversationDetail,
   ConversationSummary,
   CareerAddToPdiBody,
+  BiasReportView,
+  DuplicatePair,
+  RecruitmentGenerateKind,
+  RecruitmentGenerateResult,
+  RecruitmentMessagePurpose,
+  RecruitmentOrganization,
+  RecruitmentOverview,
   DocumentBatchResult,
   DocumentConfirmBody,
   DocumentDetail,
@@ -421,4 +428,66 @@ export const useRejectDocument = () =>
 export const useRevealDocumentField = () =>
   useApiMutation<{ id: string; value: string | null }, string>((fieldId) =>
     apiClient.post(`${DOCS}/fields/${fieldId}/reveal`, {}),
+  );
+
+// ─── 16.2 AI Recruitment ────────────────────────────────────────────────
+
+const REC = `${BASE}/recruitment`;
+const REC_KEYS = [
+  queryKeys.aiHr.area('recruitment-overview'),
+  queryKeys.aiHr.area('recruitment-bias'),
+];
+
+export const useRecruitmentOverview = () =>
+  useApiQuery<RecruitmentOverview>(
+    queryKeys.aiHr.area('recruitment-overview'),
+    `${REC}/overview`,
+    { staleTime: STALE_TIME.DYNAMIC },
+  );
+
+export const useSetRecruitmentEnabled = () =>
+  useApiMutation<unknown, boolean>(
+    (enabled) => apiClient.patch(`${BASE}/features/RECRUITMENT`, { enabled }),
+    { invalidateKeys: INVALIDATE },
+  );
+
+export const useGenerateBiasReport = () =>
+  useApiMutation<BiasReportView, void>(
+    () => apiClient.post<BiasReportView>(`${REC}/bias`, {}),
+    { invalidateKeys: REC_KEYS },
+  );
+
+export const useRecruitmentGenerate = () =>
+  useApiMutation<
+    RecruitmentGenerateResult,
+    { kind: RecruitmentGenerateKind; vacancyId: string }
+  >((body) =>
+    apiClient.post<RecruitmentGenerateResult>(`${REC}/generate`, body),
+  );
+
+export const useRecruitmentMessageDraft = () =>
+  useApiMutation<
+    RecruitmentGenerateResult,
+    { applicationId: string; purpose: RecruitmentMessagePurpose }
+  >((body) =>
+    apiClient.post<RecruitmentGenerateResult>(`${REC}/message-draft`, body),
+  );
+
+export const useRecruitmentInterviewSummary = () =>
+  useApiMutation<RecruitmentGenerateResult, { interviewId: string }>((body) =>
+    apiClient.post<RecruitmentGenerateResult>(`${REC}/interview-summary`, body),
+  );
+
+export const useRecruitmentOrganization = (vacancyId: string | null) =>
+  useApiQuery<RecruitmentOrganization>(
+    queryKeys.aiHr.area('recruitment-organization', vacancyId),
+    `${REC}/vacancies/${vacancyId}/organization`,
+    { enabled: vacancyId !== null, staleTime: STALE_TIME.DYNAMIC },
+  );
+
+export const useRecruitmentDuplicates = (enabled: boolean) =>
+  useApiQuery<{ items: DuplicatePair[]; note: string }>(
+    queryKeys.aiHr.area('recruitment-duplicates'),
+    `${REC}/duplicates`,
+    { enabled, staleTime: STALE_TIME.DYNAMIC },
   );

@@ -7,6 +7,7 @@ import {
   Bot,
   Compass,
   FileSearch,
+  UserSearch,
   type LucideIcon,
 } from 'lucide-react';
 import type { PillTabItem } from '@/components/ui/PillTabs';
@@ -49,6 +50,15 @@ export const TABS: AiHrTab[] = [
     hint: 'Classificação e extracção com revisão humana',
     icon: FileSearch,
     roles: AUTHENTICATED_ROLES.filter((r) => r !== 'AUDITOR'),
+  },
+  {
+    id: 'recruitment',
+    label: 'Recrutamento',
+    hint: 'Triagem, redacção e organização de candidaturas',
+    icon: UserSearch,
+    roles: AUTHENTICATED_ROLES.filter(
+      (r) => r === 'ADMIN' || r === 'RH' || r === 'AUDITOR',
+    ),
   },
 ];
 
@@ -137,4 +147,37 @@ export const DOCUMENT_STATUS_LABELS: Readonly<Record<string, string>> = {
   PENDING_REVIEW: 'Por rever',
   CONFIRMED: 'Confirmado',
   REJECTED: 'Rejeitado',
+};
+
+export const GENERATE_KIND_OPTIONS: readonly {
+  value: string;
+  label: string;
+}[] = [
+  { value: 'VACANCY_DESCRIPTION', label: 'Descrição de vaga' },
+  { value: 'ANNOUNCEMENT', label: 'Anúncio' },
+  { value: 'ELIMINATORY_QUESTIONS', label: 'Perguntas eliminatórias' },
+  { value: 'INTERVIEW_QUESTIONS', label: 'Perguntas de entrevista' },
+  { value: 'SCORECARD', label: 'Grelha de avaliação' },
+];
+
+export const MESSAGE_PURPOSE_OPTIONS: readonly {
+  value: string;
+  label: string;
+}[] = [
+  { value: 'ACKNOWLEDGE', label: 'Confirmar recepção' },
+  { value: 'INVITE_INTERVIEW', label: 'Convidar para entrevista' },
+  { value: 'NEXT_STEPS', label: 'Próximos passos' },
+  { value: 'FEEDBACK_UNSUCCESSFUL', label: 'Não seguimento (com respeito)' },
+];
+
+export const STAGE_HINT_LABELS: Readonly<Record<string, string>> = {
+  ADVANCE_REVIEW: 'Rever primeiro: boa adequação',
+  REVIEW: 'Rever',
+  LOW_FIT_REVIEW: 'Rever com atenção: adequação baixa',
+  NO_SCORE: 'CV por analisar',
+};
+
+export const BIAS_DIMENSION_LABELS: Readonly<Record<string, string>> = {
+  AGE_BAND: 'Faixa etária',
+  NATIONALITY: 'Nacionalidade',
 };

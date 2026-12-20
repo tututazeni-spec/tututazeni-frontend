@@ -38,6 +38,15 @@ export default function CandidateTrackingPage() {
     },
     onError: (e: Error) => setMessage(e.message),
   });
+  const humanReview = useMutation({
+    mutationFn: () =>
+      careersFetch(`${path}/human-review`, { method: 'POST', body: {} }),
+    onSuccess: () =>
+      setMessage(
+        'Pedido registado. Um recrutador irá rever a sua candidatura e contactá-lo.',
+      ),
+    onError: (e: Error) => setMessage(e.message),
+  });
   const erasure = useMutation({
     mutationFn: () =>
       careersFetch(`${path}/erasure-request`, { method: 'POST', body: {} }),
@@ -110,6 +119,23 @@ export default function CandidateTrackingPage() {
                 </li>
               ))}
             </ol>
+          )}
+
+          {s.aiNotice && (
+            <div className="mt-6 rounded-card border border-border bg-surface-sunken p-4">
+              <p className="font-body text-sm text-ink">{s.aiNotice.text}</p>
+              {s.aiNotice.canRequestReview && (
+                <Button
+                  className="mt-3"
+                  intent="secondary"
+                  type="button"
+                  disabled={humanReview.isPending}
+                  onClick={() => humanReview.mutate()}
+                >
+                  Pedir revisão por uma pessoa
+                </Button>
+              )}
+            </div>
           )}
 
           {message && (

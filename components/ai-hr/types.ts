@@ -1,7 +1,8 @@
 // components/ai-hr/types.ts
 // Tipos do módulo 16 — IA aplicada ao RH. Espelham as respostas de src/ai-hr/ no backend.
 
-export type AiHrTabId = 'hr-assistant' | 'knowledge' | 'career' | 'documents';
+export type AiHrTabId =
+  'hr-assistant' | 'knowledge' | 'career' | 'documents' | 'recruitment';
 
 export type AssistantMode = 'ASK' | 'DRAFT' | 'SUMMARIZE' | 'TASKS';
 
@@ -475,4 +476,117 @@ export interface DocumentConfirmBody {
   id: string;
   docType?: string;
   corrections: { fieldId: string; value: string }[];
+}
+
+// ─── 16.2 AI Recruitment ────────────────────────────────────────────────
+
+export type RecruitmentGenerateKind =
+  | 'VACANCY_DESCRIPTION'
+  | 'ANNOUNCEMENT'
+  | 'ELIMINATORY_QUESTIONS'
+  | 'INTERVIEW_QUESTIONS'
+  | 'SCORECARD';
+
+export type RecruitmentMessagePurpose =
+  'ACKNOWLEDGE' | 'INVITE_INTERVIEW' | 'NEXT_STEPS' | 'FEEDBACK_UNSUCCESSFUL';
+
+export interface RecruitmentKpis {
+  windowDays: number;
+  processed: number;
+  failed: number;
+  overridden: number;
+  agreementPct: number | null;
+  avgScoreGap: number | null;
+  estimatedMinutesSaved: number;
+}
+
+export interface BiasGroupRow {
+  dimension: 'AGE_BAND' | 'NATIONALITY';
+  group: string;
+  n: number;
+  avgScore: number;
+  advanceRate: number;
+  ratio: number | null;
+  flagged: boolean;
+}
+
+export interface BiasStageRow {
+  stage: string;
+  n: number;
+  avgScore: number;
+  overrideRate: number;
+}
+
+export interface BiasFindings {
+  groups: BiasGroupRow[];
+  stages: BiasStageRow[];
+  suppressedGroups: number;
+  total: number;
+}
+
+export interface BiasReportView {
+  id: string;
+  createdAt: string;
+  flagged: number;
+  findings: BiasFindings;
+}
+
+export interface RecruitmentOverview {
+  enabled: boolean;
+  killSwitch: boolean;
+  canUse: boolean;
+  readOnly: boolean;
+  disclaimer: string;
+  candidateNotice: string;
+  minGroupSize: number;
+  kpis: RecruitmentKpis;
+  lastBiasReport: BiasReportView | null;
+}
+
+export interface RecruitmentSuggestionView {
+  id: string;
+  kind: string;
+  title: string;
+  payload: Record<string, unknown>;
+  rationale: string;
+  confidence: number;
+  limitations: string | null;
+  status: AiSuggestionStatus;
+  createdAt: string;
+}
+
+export type RecruitmentGenerateResult =
+  | { ok: true; suggestion: RecruitmentSuggestionView }
+  | { ok: false; status: string; message: string };
+
+export type StageHint =
+  'ADVANCE_REVIEW' | 'REVIEW' | 'LOW_FIT_REVIEW' | 'NO_SCORE';
+
+export interface OrganizationItem {
+  applicationId: string;
+  candidate: { id: string; fullName: string };
+  stage: string | null;
+  score: number | null;
+  hint: StageHint;
+  suggestedStage: string | null;
+  tags: string[];
+}
+
+export interface RecruitmentOrganization {
+  items: OrganizationItem[];
+  groups: string[][];
+  note: string;
+}
+
+export interface DuplicateCandidate {
+  id: string;
+  fullName: string;
+  email: string;
+  phone: string | null;
+}
+
+export interface DuplicatePair {
+  reasons: ('PHONE' | 'NAME')[];
+  a: DuplicateCandidate;
+  b: DuplicateCandidate;
 }

@@ -51,6 +51,8 @@ export interface ApplyResult {
 }
 
 export interface TrackStatus {
+  /** Aviso de transparência quando há apoio de IA na triagem (null = sem IA). */
+  aiNotice?: { text: string; canRequestReview: boolean } | null;
   vacancy: { title: string } | null;
   candidateFirstName: string;
   status: 'ACTIVE' | 'HIRED' | 'REJECTED' | 'WITHDRAWN' | 'TALENT_POOL';
