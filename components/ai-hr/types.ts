@@ -1,7 +1,7 @@
 // components/ai-hr/types.ts
 // Tipos do módulo 16 — IA aplicada ao RH. Espelham as respostas de src/ai-hr/ no backend.
 
-export type AiHrTabId = 'hr-assistant' | 'knowledge' | 'career';
+export type AiHrTabId = 'hr-assistant' | 'knowledge' | 'career' | 'documents';
 
 export type AssistantMode = 'ASK' | 'DRAFT' | 'SUMMARIZE' | 'TASKS';
 
@@ -360,4 +360,118 @@ export interface CareerRoleOption {
   name: string;
   department?: string | null;
   level?: number | null;
+}
+
+// ─── 16.9 AI Document Processing ────────────────────────────────────────
+
+export type DocumentStatus = 'PENDING_REVIEW' | 'CONFIRMED' | 'REJECTED';
+
+export interface DocumentTypeInfo {
+  code: string;
+  label: string;
+  sensitive: boolean;
+}
+
+export interface DocumentKpis {
+  windowDays: number;
+  scope: 'organization' | 'self';
+  processed: number;
+  pending: number;
+  confirmed: number;
+  rejected: number;
+  classifiedCorrectPct: number | null;
+  fieldsCorrected: number;
+  estimatedMinutesSaved: number;
+}
+
+export interface DocumentsOverview {
+  enabled: boolean;
+  killSwitch: boolean;
+  canUse: boolean;
+  canBatch: boolean;
+  canReveal: boolean;
+  disclaimer: string;
+  uploadPurpose: string;
+  batchMax: number;
+  types: DocumentTypeInfo[];
+  kpis: DocumentKpis;
+}
+
+export interface DocumentListItem {
+  id: string;
+  fileName: string;
+  docType: string;
+  docTypeLabel: string;
+  sensitive: boolean;
+  status: DocumentStatus;
+  warnings: string[];
+  subjectName: string | null;
+  batchId: string | null;
+  fieldCount: number;
+  createdAt: string;
+}
+
+export interface DocumentField {
+  id: string;
+  key: string;
+  label: string;
+  kind: 'date' | 'text' | 'id' | 'number' | 'enum';
+  value: string | null;
+  confidence: number;
+  source: 'RULE' | 'AI';
+  masked: boolean;
+  corrected: boolean;
+  missing: boolean;
+}
+
+export interface DocumentWarning {
+  code: string;
+  label: string;
+}
+
+export interface DocumentDetail {
+  id: string;
+  fileName: string;
+  mimeType: string;
+  docType: string;
+  docTypeLabel: string;
+  docTypeConfidence: number;
+  docTypeCorrectedTo: string | null;
+  sensitive: boolean;
+  status: DocumentStatus;
+  usedAi: boolean;
+  subject: { id: number; fullName: string } | null;
+  warnings: DocumentWarning[];
+  rejectionReason: string | null;
+  reviewedAt: string | null;
+  createdAt: string;
+  fields: DocumentField[];
+  canReveal: boolean;
+  disclaimer: string;
+}
+
+export interface DocumentFile {
+  fileName: string;
+  mimeType: string;
+  dataUrl: string;
+}
+
+export interface DocumentBatchItem {
+  fileId: string;
+  ok: boolean;
+  extractionId?: string;
+  error?: string;
+}
+
+export interface DocumentBatchResult {
+  batchId: string;
+  processed: number;
+  failed: number;
+  items: DocumentBatchItem[];
+}
+
+export interface DocumentConfirmBody {
+  id: string;
+  docType?: string;
+  corrections: { fieldId: string; value: string }[];
 }

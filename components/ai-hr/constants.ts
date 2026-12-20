@@ -2,7 +2,13 @@
 // Navegação e rótulos (PT) do módulo 16. Os perfis espelham AI_USER_ROLES em
 // src/ai-hr/core/ai-hr.constants.ts (qualquer autenticado usa a IA; o auditor só lê).
 
-import { BookOpen, Bot, Compass, type LucideIcon } from 'lucide-react';
+import {
+  BookOpen,
+  Bot,
+  Compass,
+  FileSearch,
+  type LucideIcon,
+} from 'lucide-react';
 import type { PillTabItem } from '@/components/ui/PillTabs';
 import type { Role } from '@/lib/roles';
 import { AUTHENTICATED_ROLES } from '@/lib/roles';
@@ -35,6 +41,13 @@ export const TABS: AiHrTab[] = [
     label: 'Carreira',
     hint: 'Percursos, lacunas e plano de acção',
     icon: Compass,
+    roles: AUTHENTICATED_ROLES.filter((r) => r !== 'AUDITOR'),
+  },
+  {
+    id: 'documents',
+    label: 'Documentos',
+    hint: 'Classificação e extracção com revisão humana',
+    icon: FileSearch,
     roles: AUTHENTICATED_ROLES.filter((r) => r !== 'AUDITOR'),
   },
 ];
@@ -109,4 +122,19 @@ export const ACTION_TYPE_LABELS: Readonly<Record<string, string>> = {
   CERTIFICATION: 'Certificação',
   PEER_COACHING: 'Coaching entre pares',
   MICROLEARNING: 'Microformação',
+};
+
+export const DOCUMENT_WARNING_LABELS: Readonly<Record<string, string>> = {
+  ILLEGIBLE: 'Ilegível ou sem texto',
+  EXPIRED: 'Expirado',
+  INCOMPLETE: 'Campos em falta',
+  INCONSISTENT_NAME: 'Nome diferente do registo',
+  INCONSISTENT_BIRTHDATE: 'Data de nascimento diferente do registo',
+  DUPLICATE: 'Possível duplicado',
+};
+
+export const DOCUMENT_STATUS_LABELS: Readonly<Record<string, string>> = {
+  PENDING_REVIEW: 'Por rever',
+  CONFIRMED: 'Confirmado',
+  REJECTED: 'Rejeitado',
 };

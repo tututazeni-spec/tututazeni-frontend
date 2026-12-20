@@ -14,6 +14,13 @@ import type {
   ConversationDetail,
   ConversationSummary,
   CareerAddToPdiBody,
+  DocumentBatchResult,
+  DocumentConfirmBody,
+  DocumentDetail,
+  DocumentFile,
+  DocumentListItem,
+  DocumentStatus,
+  DocumentsOverview,
   CareerAddToPdiResult,
   CareerGenerateResult,
   CareerGuideAudience,
@@ -292,4 +299,118 @@ export const useCareerRoleOptions = (enabled: boolean) =>
     queryKeys.aiHr.area('career-role-options'),
     '/career-plans/roles',
     { enabled, staleTime: STALE_TIME.STATIC },
+  );
+
+// ─── 16.9 AI Document Processing ────────────────────────────────────────
+
+const DOCS = `${BASE}/documents`;
+const DOC_KEYS = [
+  queryKeys.aiHr.area('documents-overview'),
+  queryKeys.aiHr.area('documents-list'),
+  queryKeys.aiHr.area('documents-detail'),
+];
+
+export const useDocumentsOverview = () =>
+  useApiQuery<DocumentsOverview>(
+    queryKeys.aiHr.area('documents-overview'),
+    `${DOCS}/overview`,
+    { staleTime: STALE_TIME.DYNAMIC },
+  );
+
+export const useDocumentExtractions = (status: DocumentStatus | undefined) =>
+  useApiQuery<{ items: DocumentListItem[] }>(
+    queryKeys.aiHr.area('documents-list', status ?? 'all'),
+    `${DOCS}/extractions`,
+    { params: status ? { status } : undefined, staleTime: STALE_TIME.DYNAMIC },
+  );
+
+export const useDocumentDetail = (id: string | null) =>
+  useApiQuery<DocumentDetail>(
+    queryKeys.aiHr.area('documents-detail', id),
+    `${DOCS}/extractions/${id}`,
+    { enabled: id !== null, staleTime: STALE_TIME.REALTIME },
+  );
+
+export const useDocumentFile = (id: string | null) =>
+  useApiQuery<DocumentFile>(
+    queryKeys.aiHr.area('documents-file', id),
+    `${DOCS}/extractions/${id}/file`,
+    { enabled: id !== null, staleTime: STALE_TIME.STATIC },
+  );
+
+/** Carrega o ficheiro (POST /uploads) e extrai; devolve o id da extracção. */
+export const useExtractDocument = () =>
+  useApiMutation<DocumentDetail, { fileName: string; dataUrl: string }>(
+    async ({ fileName, dataUrl }) => {
+      const up = await apiClient.post<{ id: string }>('/uploads', {
+        fileName,
+        dataUrl,
+        policy: 'DOCUMENT',
+        purpose: 'AI_DOCUMENT_EXTRACTION',
+      });
+      return apiClient.post<DocumentDetail>(`${DOCS}/extractions`, {
+        fileId: up.id,
+      });
+    },
+    { invalidateKeys: DOC_KEYS },
+  );
+
+/** Lote (RH): carrega todos os ficheiros e processa-os num só pedido. */
+export const useExtractDocumentBatch = () =>
+  useApiMutation<
+    DocumentBatchResult,
+    { files: { fileName: string; dataUrl: string }[] }
+  >(
+    async ({ files }) => {
+      const ids: string[] = [];
+      const failed: DocumentBatchResult['items'] = [];
+      for (const f of files) {
+        try {
+          const up = await apiClient.post<{ id: string }>('/uploads', {
+            ...f,
+            policy: 'DOCUMENT',
+            purpose: 'AI_DOCUMENT_EXTRACTION',
+          });
+          ids.push(up.id);
+        } catch (e) {
+          failed.push({
+            fileId: f.fileName,
+            ok: false,
+            error: e instanceof Error ? e.message : 'Falha ao carregar.',
+          });
+        }
+      }
+      const r = ids.length
+        ? await apiClient.post<DocumentBatchResult>(`${DOCS}/batch`, {
+            fileIds: ids,
+          })
+        : { batchId: '', processed: 0, failed: 0, items: [] };
+      return {
+        ...r,
+        failed: r.failed + failed.length,
+        items: [...failed, ...r.items],
+      };
+    },
+    { invalidateKeys: DOC_KEYS },
+  );
+
+export const useConfirmDocument = () =>
+  useApiMutation<DocumentDetail, DocumentConfirmBody>(
+    ({ id, ...body }) =>
+      apiClient.post<DocumentDetail>(`${DOCS}/extractions/${id}/confirm`, body),
+    { invalidateKeys: DOC_KEYS },
+  );
+
+export const useRejectDocument = () =>
+  useApiMutation<DocumentDetail, { id: string; reason?: string }>(
+    ({ id, reason }) =>
+      apiClient.post<DocumentDetail>(`${DOCS}/extractions/${id}/reject`, {
+        reason,
+      }),
+    { invalidateKeys: DOC_KEYS },
+  );
+
+export const useRevealDocumentField = () =>
+  useApiMutation<{ id: string; value: string | null }, string>((fieldId) =>
+    apiClient.post(`${DOCS}/fields/${fieldId}/reveal`, {}),
   );
