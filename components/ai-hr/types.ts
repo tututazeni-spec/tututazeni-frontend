@@ -2,7 +2,12 @@
 // Tipos do módulo 16 — IA aplicada ao RH. Espelham as respostas de src/ai-hr/ no backend.
 
 export type AiHrTabId =
-  'hr-assistant' | 'knowledge' | 'career' | 'documents' | 'recruitment';
+  | 'hr-assistant'
+  | 'knowledge'
+  | 'learning'
+  | 'career'
+  | 'documents'
+  | 'recruitment';
 
 export type AssistantMode = 'ASK' | 'DRAFT' | 'SUMMARIZE' | 'TASKS';
 
@@ -589,4 +594,131 @@ export interface DuplicatePair {
   reasons: ('PHONE' | 'NAME')[];
   a: DuplicateCandidate;
   b: DuplicateCandidate;
+}
+
+// ─── 16.3 AI Learning Recommendations ───────────────────────────────────
+
+export type LearningKind = 'COURSE' | 'EVENT' | 'LIBRARY';
+export type LearningPriority = 'MANDATORY' | 'ROLE' | 'DEVELOPMENT';
+
+export interface LearningKpis {
+  ownRecommendations: number;
+  suppressed?: boolean;
+  minGroupSize?: number;
+  employeesWithPlan?: number;
+  recommendedCourses?: number;
+  adoptionPercent?: number | null;
+  gapsClosed?: number;
+  satisfactionPercent?: number | null;
+}
+
+export interface LearningOverview {
+  enabled: boolean;
+  killSwitch: boolean;
+  canUse: boolean;
+  disclaimer: string;
+  kpis: LearningKpis;
+}
+
+export interface LearningItem {
+  key: string;
+  kind: LearningKind;
+  refId: string;
+  title: string;
+  category: string | null;
+  priority: LearningPriority;
+  reason: 'MANDATORY_PENDING' | 'ROLE_GAP' | 'TARGET_GAP';
+  skills: string[];
+  hours: number | null;
+  deadline: string | null;
+  startAt: string | null;
+  enrolled: boolean;
+  why: string;
+  score: number;
+}
+
+export interface LearningTimelineStep {
+  key: string;
+  hours: number;
+  startWeek: number;
+  endWeek: number;
+  dueDate: string | null;
+  atRisk: boolean;
+}
+
+export interface LearningPayload {
+  generatedAt: string;
+  aiAvailable: boolean;
+  currentRole: { id: number; name: string } | null;
+  targetRole: { id: number; name: string } | null;
+  gaps: CareerSkillGap[];
+  summary: string;
+  items: LearningItem[];
+  timeline: {
+    steps: LearningTimelineStep[];
+    totalHours: number;
+    totalWeeks: number;
+    hoursPerWeek: number;
+  };
+  hidden: string[];
+  missingThemes: string[];
+}
+
+export type LearningGenerateResult =
+  | {
+      ok: true;
+      insufficientData: false;
+      suggestionId: string;
+      reused: boolean;
+      aiAvailable: boolean;
+      payload: LearningPayload;
+      disclaimer: string;
+    }
+  | { ok: true; insufficientData: true; reason: string; disclaimer: string }
+  | { ok: false; status: string; message: string };
+
+export interface LearningLatest {
+  suggestion: {
+    id: string;
+    status: AiSuggestionStatus;
+    createdAt: string;
+    expiresAt: string | null;
+    payload: LearningPayload;
+  } | null;
+  disclaimer: string;
+}
+
+export interface LearningTeamMember {
+  userId: number;
+  fullName: string;
+  lastGeneratedAt: string | null;
+}
+
+export interface LearningSupported {
+  suggestion: {
+    id: string;
+    status: string;
+    createdAt: string;
+    payload: LearningPayload;
+  } | null;
+  disclaimer: string;
+}
+
+export interface LearningTeamNeed {
+  skillId: number;
+  name: string;
+  people: number;
+  percent: number;
+  avgGap: number;
+  catalogMissing: boolean;
+}
+
+export interface LearningTeamNeeds {
+  suppressed: boolean;
+  minGroupSize: number;
+  population: number;
+  withGaps: number;
+  needs: LearningTeamNeed[];
+  missingThemes: string[];
+  scope: 'direct_reports' | 'organization' | 'department';
 }

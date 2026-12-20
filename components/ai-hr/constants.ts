@@ -7,13 +7,20 @@ import {
   Bot,
   Compass,
   FileSearch,
+  GraduationCap,
   UserSearch,
   type LucideIcon,
 } from 'lucide-react';
 import type { PillTabItem } from '@/components/ui/PillTabs';
 import type { Role } from '@/lib/roles';
 import { AUTHENTICATED_ROLES } from '@/lib/roles';
-import type { AiHrTabId, AssistantMode, CareerPathKind } from './types';
+import type {
+  AiHrTabId,
+  AssistantMode,
+  CareerPathKind,
+  LearningKind,
+  LearningPriority,
+} from './types';
 
 export interface AiHrTab extends PillTabItem {
   id: AiHrTabId;
@@ -35,6 +42,13 @@ export const TABS: AiHrTab[] = [
     label: 'Conhecimento',
     hint: 'Pesquisa nos documentos internos',
     icon: BookOpen,
+    roles: AUTHENTICATED_ROLES.filter((r) => r !== 'AUDITOR'),
+  },
+  {
+    id: 'learning',
+    label: 'Formação',
+    hint: 'Cursos, eventos e leituras para as suas lacunas',
+    icon: GraduationCap,
     roles: AUTHENTICATED_ROLES.filter((r) => r !== 'AUDITOR'),
   },
   {
@@ -180,4 +194,24 @@ export const STAGE_HINT_LABELS: Readonly<Record<string, string>> = {
 export const BIAS_DIMENSION_LABELS: Readonly<Record<string, string>> = {
   AGE_BAND: 'Faixa etária',
   NATIONALITY: 'Nacionalidade',
+};
+
+export const LEARNING_PRIORITY_LABELS: Readonly<
+  Record<LearningPriority, string>
+> = {
+  MANDATORY: 'Obrigatória',
+  ROLE: 'Necessária ao cargo',
+  DEVELOPMENT: 'Desenvolvimento',
+};
+
+export const LEARNING_KIND_LABELS: Readonly<Record<LearningKind, string>> = {
+  COURSE: 'Curso',
+  EVENT: 'Evento',
+  LIBRARY: 'Leitura',
+};
+
+export const LEARNING_SCOPE_LABELS: Readonly<Record<string, string>> = {
+  direct_reports: 'A minha equipa directa',
+  organization: 'Toda a organização',
+  department: 'Departamento',
 };

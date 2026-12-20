@@ -40,6 +40,12 @@ import type {
   CareerSharedResult,
   CareerSimulation,
   CareerTeamMember,
+  LearningGenerateResult,
+  LearningLatest,
+  LearningOverview,
+  LearningSupported,
+  LearningTeamMember,
+  LearningTeamNeeds,
   KnowledgeAskBody,
   KnowledgeAskResult,
   KnowledgeGap,
@@ -213,6 +219,74 @@ export const useSetKnowledgeEnabled = () =>
   useApiMutation<unknown, boolean>(
     (enabled) => apiClient.patch(`${BASE}/features/KNOWLEDGE`, { enabled }),
     { invalidateKeys: INVALIDATE },
+  );
+
+// ─── 16.3 AI Learning Recommendations ───────────────────────────────────
+
+const LEARN = `${BASE}/learning`;
+const LEARN_KEYS = [
+  queryKeys.aiHr.area('learning-overview'),
+  queryKeys.aiHr.area('learning-latest'),
+];
+
+export const useLearningOverview = () =>
+  useApiQuery<LearningOverview>(
+    queryKeys.aiHr.area('learning-overview'),
+    `${LEARN}/overview`,
+    { staleTime: STALE_TIME.DYNAMIC },
+  );
+
+export const useLearningLatest = (enabled: boolean) =>
+  useApiQuery<LearningLatest>(
+    queryKeys.aiHr.area('learning-latest'),
+    `${LEARN}/recommendations/latest`,
+    { enabled, staleTime: STALE_TIME.DYNAMIC },
+  );
+
+export const useGenerateLearning = () =>
+  useApiMutation<LearningGenerateResult, { refresh?: boolean }>(
+    (body) =>
+      apiClient.post<LearningGenerateResult>(`${LEARN}/recommendations`, body),
+    { invalidateKeys: LEARN_KEYS },
+  );
+
+export const useLearningHide = () =>
+  useApiMutation<
+    { hidden: string[] },
+    { id: string; key: string; restore?: boolean }
+  >(
+    ({ id, ...body }) =>
+      apiClient.post<{ hidden: string[] }>(
+        `${LEARN}/suggestions/${id}/hide`,
+        body,
+      ),
+    { invalidateKeys: [queryKeys.aiHr.area('learning-latest')] },
+  );
+
+export const useLearningFeedback = () =>
+  useApiMutation<unknown, { id: string; helpful: boolean }>(({ id, helpful }) =>
+    apiClient.post(`${LEARN}/suggestions/${id}/feedback`, { helpful }),
+  );
+
+export const useLearningTeam = (enabled: boolean) =>
+  useApiQuery<{ items: LearningTeamMember[] }>(
+    queryKeys.aiHr.area('learning-team'),
+    `${LEARN}/team`,
+    { enabled, staleTime: STALE_TIME.DYNAMIC },
+  );
+
+export const useLearningSupported = (employeeId: number | null) =>
+  useApiQuery<LearningSupported>(
+    queryKeys.aiHr.area('learning-supported', employeeId),
+    `${LEARN}/team/${employeeId}`,
+    { enabled: employeeId !== null, staleTime: STALE_TIME.REALTIME },
+  );
+
+export const useLearningTeamNeeds = (enabled: boolean) =>
+  useApiQuery<LearningTeamNeeds>(
+    queryKeys.aiHr.area('learning-team-needs'),
+    `${LEARN}/team-needs`,
+    { enabled, staleTime: STALE_TIME.DYNAMIC },
   );
 
 // ─── 16.11 AI Career Recommendations ────────────────────────────────────
