@@ -40,6 +40,19 @@ import type {
   CareerSharedResult,
   CareerSimulation,
   CareerTeamMember,
+  SkillsCatalogDecisionBody,
+  SkillsCatalogGenerateResult,
+  SkillsCatalogLatest,
+  SkillsExtractBody,
+  SkillsExtractResult,
+  SkillsLatest,
+  SkillsMap,
+  SkillsOverview,
+  SkillsPeopleSearch,
+  SkillsSupported,
+  SkillsTeamMember,
+  SkillsDecisionBody,
+  SkillInferenceItem,
   LearningGenerateResult,
   LearningLatest,
   LearningOverview,
@@ -564,4 +577,122 @@ export const useRecruitmentDuplicates = (enabled: boolean) =>
     queryKeys.aiHr.area('recruitment-duplicates'),
     `${REC}/duplicates`,
     { enabled, staleTime: STALE_TIME.DYNAMIC },
+  );
+
+// ─── 16.5 AI Skills Intelligence ────────────────────────────────────────
+
+const SKILLS = `${BASE}/skills`;
+const SKILLS_KEYS = [
+  queryKeys.aiHr.area('skills-overview'),
+  queryKeys.aiHr.area('skills-latest'),
+  queryKeys.aiHr.area('skills-team'),
+  queryKeys.aiHr.area('skills-map'),
+];
+
+export const useSkillsOverview = () =>
+  useApiQuery<SkillsOverview>(
+    queryKeys.aiHr.area('skills-overview'),
+    `${SKILLS}/overview`,
+    { staleTime: STALE_TIME.DYNAMIC },
+  );
+
+export const useSkillsLatest = (enabled: boolean) =>
+  useApiQuery<SkillsLatest>(
+    queryKeys.aiHr.area('skills-latest'),
+    `${SKILLS}/inferences/latest`,
+    { enabled, staleTime: STALE_TIME.DYNAMIC },
+  );
+
+export const useSkillsExtract = () =>
+  useApiMutation<SkillsExtractResult, SkillsExtractBody>(
+    (body) => apiClient.post<SkillsExtractResult>(`${SKILLS}/extract`, body),
+    { invalidateKeys: SKILLS_KEYS },
+  );
+
+export const useSkillsDecision = () =>
+  useApiMutation<
+    { item: SkillInferenceItem; pending: number },
+    SkillsDecisionBody
+  >(
+    ({ id, skillId, employeeId, ...body }) =>
+      apiClient.post<{ item: SkillInferenceItem; pending: number }>(
+        employeeId === undefined
+          ? `${SKILLS}/inferences/${id}/items/${skillId}/decision`
+          : `${SKILLS}/team/${employeeId}/inferences/${id}/items/${skillId}/decision`,
+        body,
+      ),
+    {
+      invalidateKeys: [...SKILLS_KEYS, queryKeys.aiHr.area('skills-supported')],
+    },
+  );
+
+export const useSkillsFeedback = () =>
+  useApiMutation<unknown, { id: string; helpful: boolean }>(({ id, helpful }) =>
+    apiClient.post(`${SKILLS}/inferences/${id}/feedback`, { helpful }),
+  );
+
+export const useSkillsTeam = (enabled: boolean) =>
+  useApiQuery<{ items: SkillsTeamMember[] }>(
+    queryKeys.aiHr.area('skills-team'),
+    `${SKILLS}/team`,
+    { enabled, staleTime: STALE_TIME.DYNAMIC },
+  );
+
+export const useSkillsSupported = (employeeId: number | null) =>
+  useApiQuery<SkillsSupported>(
+    queryKeys.aiHr.area('skills-supported', employeeId),
+    `${SKILLS}/team/${employeeId}`,
+    { enabled: employeeId !== null, staleTime: STALE_TIME.REALTIME },
+  );
+
+export const useSkillsMap = (enabled: boolean) =>
+  useApiQuery<SkillsMap>(queryKeys.aiHr.area('skills-map'), `${SKILLS}/map`, {
+    enabled,
+    staleTime: STALE_TIME.DYNAMIC,
+  });
+
+export const useSkillsSearch = (
+  skill: string,
+  minLevel: number | null,
+  enabled: boolean,
+) => {
+  const qs = new URLSearchParams({ skill });
+  if (minLevel !== null) qs.set('minLevel', String(minLevel));
+  return useApiQuery<SkillsPeopleSearch>(
+    queryKeys.aiHr.area('skills-search', `${skill}|${minLevel}`),
+    `${SKILLS}/search?${qs.toString()}`,
+    { enabled, staleTime: STALE_TIME.REALTIME },
+  );
+};
+
+export const useSkillsCatalogLatest = (enabled: boolean) =>
+  useApiQuery<SkillsCatalogLatest>(
+    queryKeys.aiHr.area('skills-catalog'),
+    `${SKILLS}/catalog-suggestions/latest`,
+    { enabled, staleTime: STALE_TIME.DYNAMIC },
+  );
+
+export const useSkillsCatalogGenerate = () =>
+  useApiMutation<SkillsCatalogGenerateResult, { refresh?: boolean }>(
+    (body) =>
+      apiClient.post<SkillsCatalogGenerateResult>(
+        `${SKILLS}/catalog-suggestions`,
+        body,
+      ),
+    { invalidateKeys: [queryKeys.aiHr.area('skills-catalog')] },
+  );
+
+export const useSkillsCatalogDecision = () =>
+  useApiMutation<unknown, SkillsCatalogDecisionBody>(
+    ({ id, key, ...body }) =>
+      apiClient.post(
+        `${SKILLS}/catalog-suggestions/${id}/items/${encodeURIComponent(key)}/decision`,
+        body,
+      ),
+    {
+      invalidateKeys: [
+        queryKeys.aiHr.area('skills-catalog'),
+        queryKeys.aiHr.area('skills-map'),
+      ],
+    },
   );

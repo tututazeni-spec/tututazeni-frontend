@@ -8,6 +8,7 @@ import {
   Compass,
   FileSearch,
   GraduationCap,
+  Network,
   UserSearch,
   type LucideIcon,
 } from 'lucide-react';
@@ -20,6 +21,8 @@ import type {
   CareerPathKind,
   LearningKind,
   LearningPriority,
+  SkillEvidenceSource,
+  SkillType,
 } from './types';
 
 export interface AiHrTab extends PillTabItem {
@@ -49,6 +52,13 @@ export const TABS: AiHrTab[] = [
     label: 'Formação',
     hint: 'Cursos, eventos e leituras para as suas lacunas',
     icon: GraduationCap,
+    roles: AUTHENTICATED_ROLES.filter((r) => r !== 'AUDITOR'),
+  },
+  {
+    id: 'skills',
+    label: 'Competências',
+    hint: 'Competências sugeridas, mapa e pesquisa de pessoas',
+    icon: Network,
     roles: AUTHENTICATED_ROLES.filter((r) => r !== 'AUDITOR'),
   },
   {
@@ -214,4 +224,36 @@ export const LEARNING_SCOPE_LABELS: Readonly<Record<string, string>> = {
   direct_reports: 'A minha equipa directa',
   organization: 'Toda a organização',
   department: 'Departamento',
+};
+
+export const SKILL_SOURCE_LABELS: Readonly<
+  Record<SkillEvidenceSource, string>
+> = {
+  PROFILE: 'Perfil e cargo',
+  ROLE: 'Descrição da função',
+  TRAINING: 'Formações concluídas',
+  DOCUMENT: 'Certificados e diplomas',
+  TEXT: 'Texto fornecido por si',
+};
+
+export const SKILL_TYPE_LABELS: Readonly<Record<SkillType, string>> = {
+  TECHNICAL: 'Técnica',
+  BEHAVIORAL: 'Comportamental',
+  LEADERSHIP: 'Liderança',
+  LANGUAGE: 'Língua',
+  CERTIFICATION: 'Certificação',
+  TOOL: 'Ferramenta',
+};
+
+export const SKILL_LEVEL_LABELS: Readonly<Record<number, string>> = {
+  1: 'Básico',
+  2: 'Elementar',
+  3: 'Intermédio',
+  4: 'Avançado',
+  5: 'Especialista',
+};
+
+export const SKILL_NOTE_LABELS: Readonly<Record<string, string>> = {
+  ALREADY_IN_PROFILE: 'Já constava do seu perfil; nada foi alterado',
+  SKILL_INACTIVE: 'Competência já não está activa no catálogo',
 };

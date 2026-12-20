@@ -7,7 +7,8 @@ export type AiHrTabId =
   | 'learning'
   | 'career'
   | 'documents'
-  | 'recruitment';
+  | 'recruitment'
+  | 'skills';
 
 export type AssistantMode = 'ASK' | 'DRAFT' | 'SUMMARIZE' | 'TASKS';
 
@@ -721,4 +722,206 @@ export interface LearningTeamNeeds {
   needs: LearningTeamNeed[];
   missingThemes: string[];
   scope: 'direct_reports' | 'organization' | 'department';
+}
+
+// ─── 16.5 AI Skills Intelligence ─────────────────────────────────────────
+
+export type SkillEvidenceSource =
+  'PROFILE' | 'ROLE' | 'TRAINING' | 'DOCUMENT' | 'TEXT';
+export type SkillItemDecision = 'PENDING' | 'CONFIRMED' | 'DISMISSED';
+export type SkillType =
+  | 'TECHNICAL'
+  | 'BEHAVIORAL'
+  | 'LEADERSHIP'
+  | 'LANGUAGE'
+  | 'CERTIFICATION'
+  | 'TOOL';
+
+export interface SkillsKpis {
+  ownAnalyses: number;
+  suppressed?: boolean;
+  minGroupSize?: number;
+  employeesAnalysed?: number;
+  skillsExtracted?: number;
+  confirmationPercent?: number | null;
+  catalogCoveragePercent?: number | null;
+  emergingSkills?: number;
+}
+
+export interface SkillsOverview {
+  enabled: boolean;
+  killSwitch: boolean;
+  canUse: boolean;
+  canGovern: boolean;
+  canSeeMap: boolean;
+  searchVisibility: boolean;
+  disclaimer: string;
+  kpis: SkillsKpis;
+}
+
+export interface SkillInferenceItem {
+  skillId: number;
+  name: string;
+  category: string | null;
+  level: number;
+  maxLevel: number;
+  confidence: number;
+  why: string;
+  evidence: { source: SkillEvidenceSource; label: string }[];
+  decision: SkillItemDecision;
+  decidedBy?: 'SELF' | 'MANAGER';
+  confirmedLevel?: number;
+  note?: 'ALREADY_IN_PROFILE' | 'SKILL_INACTIVE';
+}
+
+export interface SkillInferencePayload {
+  generatedAt: string;
+  aiAvailable: boolean;
+  sources: SkillEvidenceSource[];
+  summary: string;
+  items: SkillInferenceItem[];
+  uncatalogued: string[];
+}
+
+export interface SkillsExtractBody {
+  sources?: SkillEvidenceSource[];
+  text?: string;
+  refresh?: boolean;
+}
+
+export type SkillsExtractResult =
+  | {
+      ok: true;
+      insufficientData: false;
+      suggestionId: string;
+      reused: boolean;
+      aiAvailable: boolean;
+      payload: SkillInferencePayload;
+      disclaimer: string;
+    }
+  | { ok: true; insufficientData: true; reason: string; disclaimer: string }
+  | { ok: false; status: string; message: string };
+
+export interface SkillsLatest {
+  suggestion: {
+    id: string;
+    status: AiSuggestionStatus;
+    createdAt: string;
+    expiresAt: string | null;
+    payload: SkillInferencePayload;
+  } | null;
+  disclaimer: string;
+}
+
+export interface SkillsDecisionBody {
+  id: string;
+  skillId: number;
+  action: 'CONFIRM' | 'DISMISS';
+  level?: number;
+  /** Só na confirmação pela chefia directa. */
+  employeeId?: number;
+}
+
+export interface SkillsTeamMember {
+  userId: number;
+  fullName: string;
+  pendingItems: number;
+  lastGeneratedAt: string | null;
+}
+
+export interface SkillsSupported {
+  suggestion: {
+    id: string;
+    status: string;
+    createdAt: string;
+    payload: SkillInferencePayload;
+  } | null;
+  disclaimer: string;
+}
+
+export interface SkillsMapRow {
+  skillId: number;
+  name: string;
+  holders: number;
+  avgLevel: number;
+  validatedPercent: number;
+}
+
+export interface SkillsMap {
+  suppressed: boolean;
+  minGroupSize: number;
+  population: number;
+  scope: string;
+  catalogCoveragePercent: number | null;
+  coverage: SkillsMapRow[];
+  gaps: {
+    skillId: number;
+    name: string;
+    required: number;
+    meeting: number;
+    missing: number;
+  }[];
+  emerging: {
+    skillId: number;
+    name: string;
+    holders: number;
+    recent: number;
+  }[];
+  hiddenSkills: number;
+}
+
+export interface SkillsPeopleSearch {
+  skills: string[];
+  optedInPopulation: number;
+  people: {
+    userId: number;
+    fullName: string;
+    department: string | null;
+    position: string | null;
+    skills: { name: string; level: number; validated: boolean }[];
+  }[];
+}
+
+export interface SkillsCatalogItem {
+  key: string;
+  name: string;
+  type: SkillType;
+  description: string;
+  vacancies: number;
+  employees: number;
+  decision: 'PENDING' | 'CREATED' | 'DISMISSED';
+}
+
+export interface SkillsCatalogPayload {
+  generatedAt: string;
+  aiAvailable: boolean;
+  items: SkillsCatalogItem[];
+}
+
+export type SkillsCatalogGenerateResult =
+  | {
+      ok: true;
+      empty: false;
+      reused: boolean;
+      suggestionId: string;
+      payload: SkillsCatalogPayload;
+    }
+  | { ok: true; empty: true; reused: false }
+  | { ok: false; status: string; message: string };
+
+export interface SkillsCatalogLatest {
+  suggestion: {
+    id: string;
+    status: string;
+    createdAt: string;
+    payload: SkillsCatalogPayload;
+  } | null;
+}
+
+export interface SkillsCatalogDecisionBody {
+  id: string;
+  key: string;
+  action: 'CREATE' | 'DISMISS';
+  name?: string;
+  type?: SkillType;
 }

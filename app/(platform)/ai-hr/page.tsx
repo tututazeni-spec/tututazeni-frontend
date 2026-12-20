@@ -2,7 +2,7 @@
 
 // Container do módulo 16 — IA aplicada ao RH (docs/ia-aplicada-rh.md): gere a aba activa e delega
 // dados e apresentação a components/ai-hr/. A IA sugere, o humano decide. As abas entram uma a
-// uma (16.1, 16.2, 16.3, 16.9, 16.10 e 16.11 já; as restantes pela ordem do plano). O RBAC espelha AI_USER_ROLES no backend.
+// uma (16.1, 16.2, 16.3, 16.5, 16.9, 16.10 e 16.11 já; as restantes pela ordem do plano). O RBAC espelha AI_USER_ROLES no backend.
 
 import { useState } from 'react';
 import { Lock } from 'lucide-react';
@@ -12,6 +12,7 @@ import { TABS } from '@/components/ai-hr/constants';
 import { RecruitmentAiTab } from '@/components/ai-hr/recruitment/RecruitmentAiTab';
 import { DocumentProcessingTab } from '@/components/ai-hr/documents/DocumentProcessingTab';
 import { LearningRecommendationsTab } from '@/components/ai-hr/learning/LearningRecommendationsTab';
+import { SkillsIntelligenceTab } from '@/components/ai-hr/skills/SkillsIntelligenceTab';
 import { CareerRecommendationsTab } from '@/components/ai-hr/career/CareerRecommendationsTab';
 import { HrAssistantTab } from '@/components/ai-hr/hr-assistant/HrAssistantTab';
 import { KnowledgeAssistantTab } from '@/components/ai-hr/knowledge/KnowledgeAssistantTab';
@@ -62,6 +63,9 @@ export default function AiHrPage() {
             </TabsContent>
             <TabsContent value="learning">
               <LearningRecommendationsTab />
+            </TabsContent>
+            <TabsContent value="skills">
+              <SkillsIntelligenceTab />
             </TabsContent>
             <TabsContent value="career">
               <CareerRecommendationsTab />
