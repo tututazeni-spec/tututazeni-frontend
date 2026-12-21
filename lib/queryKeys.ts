@@ -1529,6 +1529,13 @@ export const queryKeys = {
       [...queryKeys.labourRelations.all, area, params ?? null] as const,
   },
 
+  // Módulo 10 — Saúde, Segurança e Bem-estar. `area` = aba/submódulo (exams, incidents…).
+  healthSafety: {
+    all: ['health-safety'] as const,
+    area: (area: string, params?: unknown) =>
+      [...queryKeys.healthSafety.all, area, params ?? null] as const,
+  },
+
   recruitment: {
     all: ['recruitment'] as const,
     requisitions: (params: Record<string, unknown>) =>

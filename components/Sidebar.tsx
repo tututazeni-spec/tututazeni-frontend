@@ -51,6 +51,7 @@ import {
   Scale,
   Gavel,
   Sparkles,
+  HeartPulse,
 } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useMobileNavStore } from '@/lib/mobileNav';
@@ -225,6 +226,15 @@ const NAV: Array<{ label: string; items: NavItem[] }> = [
         label: 'Relações Laborais',
         // Todos os perfis autenticados: cada pessoa só vê na aba os seus processos (ver
         // components/labour-relations/constants.ts). As restantes abas continuam restritas.
+        roles: AUTHENTICATED_ROLES,
+      },
+      {
+        href: '/health-safety',
+        icon: HeartPulse,
+        label: 'Saúde e Segurança',
+        // Todos os perfis autenticados: cada pessoa vê o que lhe diz respeito (aptidão, EPI,
+        // formação, reportar). As abas de gestão aparecem conforme as funções no módulo
+        // (components/health-safety/constants.ts).
         roles: AUTHENTICATED_ROLES,
       },
       // DIRECTOR entra só para o separador "Apagados" (restaurar ciclos 360º
