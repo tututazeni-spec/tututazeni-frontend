@@ -21,6 +21,8 @@ export interface AttachedFile {
 }
 
 const MAX_BYTES = 4 * 1024 * 1024; // política ATTACHMENT do servidor
+const TARGET_BYTES = 3.5 * 1024 * 1024; // folga abaixo do limite, após a codificação
+const MAX_SIDE = 2560; // lado maior de uma foto enviada (chega para ler detalhes)
 
 function toDataUrl(file: File): Promise<string> {
   return new Promise((resolve, reject) => {
@@ -29,6 +31,54 @@ function toDataUrl(file: File): Promise<string> {
     r.onerror = () => reject(new Error('Não foi possível ler o ficheiro.'));
     r.readAsDataURL(file);
   });
+}
+
+function loadImage(file: File): Promise<HTMLImageElement> {
+  return new Promise((resolve, reject) => {
+    const url = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = () => {
+      URL.revokeObjectURL(url);
+      resolve(img);
+    };
+    img.onerror = () => {
+      URL.revokeObjectURL(url);
+      reject(new Error('Não foi possível abrir a imagem.'));
+    };
+    img.src = url;
+  });
+}
+
+/**
+ * Fotos de telemóvel passam facilmente os 4 MB: redimensiona (lado maior ≤ 2560 px) e recodifica em
+ * JPEG, baixando a qualidade até caber. Só mexe em imagens acima do limite; PDF e imagens pequenas
+ * seguem tal como estão. Devolve o ficheiro final (nome com .jpg quando recodificado).
+ */
+export async function shrinkImage(file: File): Promise<File> {
+  if (!file.type.startsWith('image/') || file.size <= TARGET_BYTES) return file;
+  const img = await loadImage(file);
+  const scale = Math.min(1, MAX_SIDE / Math.max(img.width, img.height));
+  const canvas = document.createElement('canvas');
+  canvas.width = Math.max(1, Math.round(img.width * scale));
+  canvas.height = Math.max(1, Math.round(img.height * scale));
+  const ctx = canvas.getContext('2d');
+  if (!ctx) throw new Error('Não foi possível reduzir a imagem.');
+  ctx.fillStyle = '#fff'; // PNG com transparência passa a fundo branco
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+  for (const quality of [0.85, 0.75, 0.65, 0.5]) {
+    const blob = await new Promise<Blob | null>((r) =>
+      canvas.toBlob(r, 'image/jpeg', quality),
+    );
+    if (blob && blob.size <= TARGET_BYTES) {
+      return new File([blob], file.name.replace(/\.[^.]+$/, '') + '.jpg', {
+        type: 'image/jpeg',
+      });
+    }
+  }
+  throw new Error(
+    'A imagem continua demasiado grande; tire a foto com menor resolução.',
+  );
 }
 
 export function FileAttach({
@@ -60,18 +110,19 @@ export function FileAttach({
         setError(`No máximo ${max} ficheiro(s).`);
         break;
       }
-      if (file.size > MAX_BYTES) {
-        setError(`«${file.name}» excede 4 MB.`);
-        continue;
-      }
       try {
-        const dataUrl = await toDataUrl(file);
+        const ready = await shrinkImage(file);
+        if (ready.size > MAX_BYTES) {
+          setError(`«${file.name}» excede 4 MB (os PDF não são comprimidos).`);
+          continue;
+        }
+        const dataUrl = await toDataUrl(ready);
         const up = await upload.mutateAsync({
-          fileName: file.name,
+          fileName: ready.name,
           dataUrl,
           purpose,
         });
-        next.push({ id: up.id, fileName: up.fileName ?? file.name });
+        next.push({ id: up.id, fileName: up.fileName ?? ready.name });
       } catch (e) {
         setError(errMsg(e, 'Não foi possível enviar o ficheiro.'));
       }
