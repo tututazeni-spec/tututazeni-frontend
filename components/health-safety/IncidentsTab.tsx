@@ -40,6 +40,7 @@ import {
   RISK_LEVEL,
   localToIso,
 } from './constants';
+import { FileAttach, type AttachedFile } from './FileAttach';
 import { IncidentDetailModal } from './IncidentDetailModal';
 import {
   errMsg,
@@ -66,6 +67,7 @@ function ReportForm({ onClose }: { onClose: () => void }) {
   const [description, setDescription] = useState('');
   const [measures, setMeasures] = useState('');
   const [injured, setInjured] = useState<DirectoryUser | null>(null);
+  const [photos, setPhotos] = useState<AttachedFile[]>([]);
   const [coords, setCoords] = useState<{ lat: number; lng: number } | null>(
     null,
   );
@@ -97,6 +99,7 @@ function ReportForm({ onClose }: { onClose: () => void }) {
         description: description.trim(),
         immediateMeasures: optStr(measures),
         people: injured ? [{ role: 'INJURED', userId: injured.id }] : undefined,
+        photoFileIds: photos.length ? photos.map((p) => p.id) : undefined,
         latitude: coords?.lat,
         longitude: coords?.lng,
       },
@@ -187,6 +190,14 @@ function ReportForm({ onClose }: { onClose: () => void }) {
         htmlFor="inc-injured"
         value={injured}
         onChange={setInjured}
+      />
+      <FileAttach
+        label="Fotografias (até 5)"
+        purpose="HS_EVIDENCE"
+        value={photos}
+        onChange={setPhotos}
+        max={5}
+        camera
       />
       <div className="flex items-center gap-3">
         <Button intent="secondary" size="sm" type="button" onClick={locate}>

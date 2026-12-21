@@ -19,6 +19,7 @@ import { NativeSelect } from '@/components/ui/NativeSelect';
 import { QueryBoundary } from '@/components/ui/QueryBoundary';
 import { Textarea } from '@/components/ui/Textarea';
 import {
+  downloadIncidentPhoto,
   useAddCause,
   useAdvanceIncident,
   useCompleteInvestigation,
@@ -40,6 +41,7 @@ import {
   INCIDENT_STATUS,
   RISK_LEVEL,
 } from './constants';
+import { FileAttach, type AttachedFile } from './FileAttach';
 import { errMsg, Field, ListCard, RowItem } from './HsParts';
 import type { HsIncidentStatus, IncidentDetail } from './types';
 
@@ -151,6 +153,7 @@ function Body({ d, id }: { d: IncidentDetail; id: string }) {
     'HUMAN' | 'TECHNICAL' | 'ORGANIZATIONAL'
   >('ORGANIZATIONAL');
   const [newAction, setNewAction] = useState(false);
+  const [proofs, setProofs] = useState<Record<string, AttachedFile[]>>({});
   const fail = (e: unknown) =>
     notify({
       title: errMsg(e, 'Não foi possível concluir.'),
@@ -190,6 +193,23 @@ function Body({ d, id }: { d: IncidentDetail; id: string }) {
               Medidas imediatas: {d.immediateMeasures}
             </p>
           )}
+        </Section>
+      )}
+      {(d.photoFileIds?.length ?? 0) > 0 && (
+        <Section title="Fotografias">
+          <div className="flex flex-wrap gap-2">
+            {d.photoFileIds?.map((fid, i) => (
+              <Button
+                key={fid}
+                size="sm"
+                intent="secondary"
+                type="button"
+                onClick={() => void downloadIncidentPhoto(id, fid)}
+              >
+                Foto {i + 1}
+              </Button>
+            ))}
+          </div>
         </Section>
       )}
       {d.people && d.people.length > 0 && (
@@ -577,13 +597,26 @@ function Body({ d, id }: { d: IncidentDetail; id: string }) {
                           : 'Confirmado'}
                     </Badge>
                     {n.status === 'PENDING' && (
+                      <FileAttach
+                        label=""
+                        purpose="HS_EVIDENCE"
+                        value={proofs[n.id] ?? []}
+                        onChange={(f) => setProofs({ ...proofs, [n.id]: f })}
+                      />
+                    )}
+                    {n.status === 'PENDING' && (
                       <Button
                         size="xs"
                         intent="ghost"
                         type="button"
                         onClick={() =>
                           updNotif.mutate(
-                            { incidentId: id, id: n.id, status: 'SENT' },
+                            {
+                              incidentId: id,
+                              id: n.id,
+                              status: 'SENT',
+                              proofFileId: proofs[n.id]?.[0]?.id,
+                            },
                             {
                               onSuccess: ok('Comunicação registada'),
                               onError: fail,

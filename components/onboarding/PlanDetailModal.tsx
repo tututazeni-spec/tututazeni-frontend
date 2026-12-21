@@ -23,6 +23,7 @@
 
 'use client';
 
+import { OnboardingSafetyChecklist } from '@/components/health-safety/OnboardingSafetyChecklist';
 import { useState } from 'react';
 import {
   AlertCircle,
@@ -391,6 +392,9 @@ export function PlanDetailModal({
                 />
               ))}
             </div>
+
+            {/* Saúde e Segurança — exame de admissão, EPI, políticas e formação (só leitura) */}
+            <OnboardingSafetyChecklist userId={data.user.id} />
 
             {/* Avaliação de Integração — docs/onboarding.md ponto 9. Só faz
                 sentido depois do onboarding concluído; despoleta um

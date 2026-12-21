@@ -11,6 +11,7 @@ import { useHsProfile } from '@/hooks/useHealthSafety';
 import { ExamsTab } from '@/components/health-safety/ExamsTab';
 import { IncidentsTab } from '@/components/health-safety/IncidentsTab';
 import { IndicatorsTab } from '@/components/health-safety/IndicatorsTab';
+import { MySummaryCard } from '@/components/health-safety/MySummaryCard';
 import { OccupationalTab } from '@/components/health-safety/OccupationalTab';
 import { PpeTab } from '@/components/health-safety/PpeTab';
 import { RisksTab } from '@/components/health-safety/RisksTab';
@@ -89,6 +90,9 @@ export default function HealthSafetyPage() {
             <Tabs value={tab} onValueChange={(v) => setSelected(v as HsTabId)}>
               <div className={`mx-auto max-w-7xl ${BANNER_TABS_CLASS}`}>
                 <PillTabsList items={visible} />
+              </div>
+              <div className="mx-auto max-w-7xl px-6 pt-6">
+                <MySummaryCard onOpen={setSelected} />
               </div>
               <div className="mx-auto max-w-7xl px-6 py-6">
                 {visible.map((t) => (

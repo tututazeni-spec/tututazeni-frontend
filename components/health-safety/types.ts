@@ -276,6 +276,7 @@ export interface PolicyDetail extends PolicyRow {
     content: string;
     changeNote: string | null;
     publishedAt: string | null;
+    fileId: string | null;
   }[];
 }
 
@@ -297,6 +298,20 @@ export interface InspectionRow {
   status: HsInspectionStatus;
   findingsTotal: number;
   findingsOpen: number;
+}
+
+export interface InspectionDetail extends InspectionRow {
+  checklist: { item: string; ok: boolean | null; note: string | null }[] | null;
+}
+
+export interface ExternalTraining {
+  id: string;
+  userId: number;
+  entityName: string;
+  completedAt: string;
+  validUntil: string | null;
+  fileId: string | null;
+  requirement: { name: string };
 }
 
 export interface SafetyKpis {
@@ -347,6 +362,7 @@ export interface IncidentSummary {
   lostDays?: number;
   sickLeave?: 'NONE' | 'ON_LEAVE' | 'RETURNED';
   peopleCount?: number;
+  photoFileIds?: string[];
   people?: IncidentPerson[];
 }
 
@@ -711,4 +727,33 @@ export interface KpiSnapshot {
   id: string;
   period: string;
   createdAt: string;
+}
+
+// ── Integração (Onboarding) ──
+export type ChecklistState = 'DONE' | 'SCHEDULED' | 'PENDING';
+
+export interface OnboardingChecklistItem {
+  kind: 'ADMISSION_EXAM' | 'PPE' | 'POLICY' | 'TRAINING';
+  title: string;
+  state: ChecklistState;
+  tab: 'exams' | 'ppe' | 'safety' | 'training';
+}
+
+export interface MySafetySummary {
+  fitness: {
+    fitness: HsFitness | null;
+    validUntil: string | null;
+    genericRestrictions: string | null;
+  } | null;
+  upcomingExams: { id: string; scheduledAt: string; location: string | null }[];
+  ppe: { missing: number; toAcknowledge: number };
+  training: { required: number; attention: number };
+  policiesToRead: number;
+  recentIncidents: {
+    id: string;
+    seq: number;
+    kind: HsIncidentKind;
+    status: HsIncidentStatus;
+    occurredAt: string;
+  }[];
 }

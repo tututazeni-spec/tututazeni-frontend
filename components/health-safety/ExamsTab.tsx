@@ -28,6 +28,7 @@ import { QueryBoundary } from '@/components/ui/QueryBoundary';
 import { Textarea } from '@/components/ui/Textarea';
 import {
   downloadExamMap,
+  downloadExamResultFile,
   useCompleteExam,
   useCreateExam,
   useCreateExamType,
@@ -42,6 +43,7 @@ import {
 import { formatDate, formatDateTime } from '@/lib/format';
 import { useToast } from '@/providers/ToastProvider';
 import { EXAM_KIND, EXAM_STATUS, FITNESS } from './constants';
+import { FileAttach, type AttachedFile } from './FileAttach';
 import {
   errMsg,
   KpiGrid,
@@ -160,6 +162,7 @@ function CompleteForm({
   const [until, setUntil] = useState('');
   const [restr, setRestr] = useState('');
   const [clinical, setClinical] = useState('');
+  const [files, setFiles] = useState<AttachedFile[]>([]);
   const [error, setError] = useState('');
   const submit = () => {
     setError('');
@@ -170,6 +173,7 @@ function CompleteForm({
         validUntil: until ? new Date(until).toISOString() : undefined,
         genericRestrictions: optStr(restr),
         clinicalSummary: optStr(clinical),
+        fileId: files[0]?.id,
       },
       {
         onSuccess: () => {
@@ -237,6 +241,12 @@ function CompleteForm({
           onChange={(e) => setClinical(e.target.value)}
         />
       </FormField>
+      <FileAttach
+        label="Anexo clínico (restrito ao médico)"
+        purpose="HS_CLINICAL_ATTACHMENT"
+        value={files}
+        onChange={setFiles}
+      />
     </FormModal>
   );
 }
@@ -575,6 +585,23 @@ export function ExamsTab() {
                             <StatusPill map={FITNESS} value={e.fitness} />
                           )}
                           <StatusPill map={EXAM_STATUS} value={e.status} />
+                          {e.status === 'DONE' && isDoctor && (
+                            <Button
+                              size="sm"
+                              intent="ghost"
+                              type="button"
+                              onClick={() =>
+                                void downloadExamResultFile(e.id).catch(() =>
+                                  notify({
+                                    title: 'Este exame não tem anexo.',
+                                    intent: 'danger',
+                                  }),
+                                )
+                              }
+                            >
+                              Anexo clínico
+                            </Button>
+                          )}
                           {e.status === 'SCHEDULED' && canSchedule && (
                             <>
                               {isDoctor && (

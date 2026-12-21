@@ -29,8 +29,12 @@ import type {
   IncidentKpis,
   IncidentSummary,
   IndicatorDashboard,
+  ExternalTraining,
+  InspectionDetail,
   InspectionRow,
   KpiSnapshot,
+  MySafetySummary,
+  OnboardingChecklistItem,
   OccDetail,
   OccKpis,
   OccRow,
@@ -145,6 +149,31 @@ export const useCreateHsEntity = () =>
       invalidateKeys: INVALIDATE,
     },
   );
+
+/** Envia um ficheiro para o armazenamento comum; devolve o id a associar ao registo. */
+export const useHsUpload = () =>
+  useApiMutation<
+    { id: string; fileName?: string },
+    { fileName: string; dataUrl: string; purpose: string }
+  >(
+    (body) =>
+      apiClient.post<{ id: string; fileName?: string }>('/uploads', {
+        ...body,
+        policy: 'ATTACHMENT',
+      }),
+    {},
+  );
+
+// ── Integração (Onboarding) e resumo pessoal (telemóvel) ──
+export const useHsOnboardingChecklist = (userId: number | undefined) =>
+  useApiQuery<OnboardingChecklistItem[]>(
+    key('onboarding', userId),
+    `${BASE}/onboarding/${userId}`,
+    { enabled: userId !== undefined, retry: false, ...DYN },
+  );
+
+export const useMySafetySummary = () =>
+  useApiQuery<MySafetySummary>(key('my-summary'), `${BASE}/me/summary`, DYN);
 
 // ── 10.1 Saúde ocupacional ──
 const OCC = `${BASE}/occupational`;
@@ -301,6 +330,7 @@ export const useCompleteExam = () =>
       validUntil?: string;
       genericRestrictions?: string;
       clinicalSummary?: string;
+      fileId?: string;
     }
   >(({ id, ...body }) => apiClient.post(`${EX}/${id}/complete`, body), {
     invalidateKeys: INVALIDATE,
@@ -357,6 +387,7 @@ export const useCreatePolicy = () =>
       kind: string;
       category?: string;
       content: string;
+      fileId?: string;
     }
   >((body) => apiClient.post<PolicyRow>(`${SAF}/policies`, body), {
     invalidateKeys: INVALIDATE,
@@ -398,6 +429,46 @@ export const useCreateInspection = () =>
     }
   >((body) => apiClient.post<InspectionRow>(`${SAF}/inspections`, body), {
     invalidateKeys: INVALIDATE,
+  });
+
+export const useInspection = (id: string | null) =>
+  useApiQuery<InspectionDetail>(
+    key('inspection', id),
+    `${SAF}/inspections/${id}`,
+    {
+      enabled: id !== null,
+      ...DYN,
+    },
+  );
+
+export const useExternalTrainings = (enabled: boolean) =>
+  useApiQuery<ExternalTraining[]>(
+    key('external-trainings'),
+    `${BASE}/training/external`,
+    {
+      enabled,
+      ...DYN,
+    },
+  );
+
+export const downloadIncidentPhoto = (id: string, fileId: string) =>
+  downloadFromApi(`${BASE}/incidents/${id}/photos/${fileId}`, {
+    fallbackName: 'fotografia',
+  });
+
+export const downloadExamResultFile = (id: string) =>
+  downloadFromApi(`${BASE}/exams/${id}/result-file`, {
+    fallbackName: 'anexo-clinico',
+  });
+
+export const downloadPolicyFile = (id: string, version: number) =>
+  downloadFromApi(`${BASE}/safety/policies/${id}/versions/${version}/file`, {
+    fallbackName: 'anexo-politica',
+  });
+
+export const downloadExternalTrainingFile = (id: string) =>
+  downloadFromApi(`${BASE}/training/external/${id}/file`, {
+    fallbackName: 'certificado',
   });
 
 export const useCompleteInspection = () =>
@@ -505,6 +576,7 @@ export const useCreateIncident = () =>
       severity?: string;
       immediateMeasures?: string;
       people?: { role: string; userId?: number; externalName?: string }[];
+      photoFileIds?: string[];
       latitude?: number;
       longitude?: number;
     }
@@ -594,7 +666,13 @@ export const useUpdateAction = () =>
 export const useUpdateNotification = () =>
   useApiMutation<
     unknown,
-    { incidentId: string; id: string; status: string; reference?: string }
+    {
+      incidentId: string;
+      id: string;
+      status: string;
+      reference?: string;
+      proofFileId?: string;
+    }
   >(
     ({ incidentId, id, ...body }) =>
       apiClient.patch(`${INC}/${incidentId}/notifications/${id}`, body),
@@ -826,6 +904,7 @@ export const useAddExternalTraining = () =>
       entityName: string;
       completedAt: string;
       validUntil?: string;
+      fileId?: string;
     }
   >((body) => apiClient.post(`${TRN}/external`, body), {
     invalidateKeys: INVALIDATE,

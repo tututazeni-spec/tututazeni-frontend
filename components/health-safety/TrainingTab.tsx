@@ -16,9 +16,11 @@ import { KpiCard } from '@/components/ui/KpiCard';
 import { NativeSelect } from '@/components/ui/NativeSelect';
 import { QueryBoundary } from '@/components/ui/QueryBoundary';
 import {
+  downloadExternalTrainingFile,
   useAddExternalTraining,
   useCreateRequirement,
   useEnrollNeeded,
+  useExternalTrainings,
   useHsProfile,
   useMyTraining,
   useTrainingKpis,
@@ -28,6 +30,7 @@ import {
 import { formatDate } from '@/lib/format';
 import { useToast } from '@/providers/ToastProvider';
 import { TRAINING_STATUS } from './constants';
+import { FileAttach, type AttachedFile } from './FileAttach';
 import {
   errMsg,
   KpiGrid,
@@ -133,6 +136,7 @@ function ExternalForm({ onClose }: { onClose: () => void }) {
   const [entity, setEntity] = useState('');
   const [done, setDone] = useState('');
   const [until, setUntil] = useState('');
+  const [files, setFiles] = useState<AttachedFile[]>([]);
   const [error, setError] = useState('');
   return (
     <FormModal
@@ -150,6 +154,7 @@ function ExternalForm({ onClose }: { onClose: () => void }) {
             entityName: entity.trim(),
             completedAt: new Date(done).toISOString(),
             validUntil: until ? new Date(until).toISOString() : undefined,
+            fileId: files[0]?.id,
           },
           {
             onSuccess: () => {
@@ -207,7 +212,59 @@ function ExternalForm({ onClose }: { onClose: () => void }) {
           />
         </FormField>
       </div>
+      <FileAttach
+        label="Certificado (PDF ou imagem)"
+        purpose="HS_EVIDENCE"
+        value={files}
+        onChange={setFiles}
+      />
     </FormModal>
+  );
+}
+
+function ExternalList() {
+  const notify = useToast();
+  const list = useExternalTrainings(true);
+  return (
+    <QueryBoundary query={list}>
+      {(rows) =>
+        rows.length === 0 ? null : (
+          <section className="space-y-2">
+            <h3 className="font-display text-sm font-bold text-ink">
+              Formações externas
+            </h3>
+            <ListCard>
+              {rows.map((r) => (
+                <RowItem
+                  key={r.id}
+                  title={r.requirement.name}
+                  subtitle={`${r.entityName} · ${formatDate(r.completedAt)}${r.validUntil ? ` · válida até ${formatDate(r.validUntil)}` : ''}`}
+                  right={
+                    r.fileId ? (
+                      <Button
+                        size="sm"
+                        intent="ghost"
+                        type="button"
+                        onClick={() =>
+                          void downloadExternalTrainingFile(r.id).catch(() =>
+                            notify({
+                              title: 'Não foi possível descarregar.',
+                              intent: 'danger',
+                            }),
+                          )
+                        }
+                      >
+                        Certificado
+                      </Button>
+                    ) : undefined
+                  }
+                />
+              ))}
+            </ListCard>
+          </section>
+        )
+      }
+    </QueryBoundary>
   );
 }
 
@@ -457,6 +514,7 @@ export function TrainingTab() {
           }
         </QueryBoundary>
       )}
+      {view === 'REQUIREMENTS' && canSee && <ExternalList />}
       {dlg === 'req' && <RequirementForm onClose={() => setDlg(null)} />}
       {dlg === 'ext' && <ExternalForm onClose={() => setDlg(null)} />}
     </div>

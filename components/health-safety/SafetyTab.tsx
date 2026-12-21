@@ -28,6 +28,7 @@ import { QueryBoundary } from '@/components/ui/QueryBoundary';
 import { Textarea } from '@/components/ui/Textarea';
 import { useCurrentUser } from '@/hooks/useCurrentUser';
 import {
+  downloadPolicyFile,
   useCompleteInspection,
   useCreateEquipment,
   useCreateInspection,
@@ -35,6 +36,7 @@ import {
   useCreatePolicy,
   useEquipment,
   useHsProfile,
+  useInspection,
   useInspections,
   useMeetings,
   useNewPolicyVersion,
@@ -48,6 +50,7 @@ import {
 import { formatDate } from '@/lib/format';
 import { useToast } from '@/providers/ToastProvider';
 import { INSPECTION_STATUS, POLICY_KIND, POLICY_STATUS } from './constants';
+import { FileAttach, type AttachedFile } from './FileAttach';
 import {
   errMsg,
   KpiGrid,
@@ -70,6 +73,7 @@ function PolicyForm({ onClose }: { onClose: () => void }) {
   const [kind, setKind] = useState<HsPolicyKind>('POLICY');
   const [category, setCategory] = useState('');
   const [content, setContent] = useState('');
+  const [files, setFiles] = useState<AttachedFile[]>([]);
   const [error, setError] = useState('');
   return (
     <FormModal
@@ -90,6 +94,7 @@ function PolicyForm({ onClose }: { onClose: () => void }) {
             kind,
             category: optStr(category),
             content: content.trim(),
+            fileId: files[0]?.id,
           },
           {
             onSuccess: () => {
@@ -149,6 +154,12 @@ function PolicyForm({ onClose }: { onClose: () => void }) {
           onChange={(e) => setContent(e.target.value)}
         />
       </FormField>
+      <FileAttach
+        label="Anexo (opcional)"
+        purpose="HS_POLICY_ATTACHMENT"
+        value={files}
+        onChange={setFiles}
+      />
     </FormModal>
   );
 }
@@ -204,6 +215,18 @@ function PolicyDetailModal({
               <StatusPill map={POLICY_STATUS} value={p.status} />
             </div>
             {p.versions[0] && <PlainText text={p.versions[0].content} />}
+            {p.versions[0]?.fileId && (
+              <Button
+                size="sm"
+                intent="secondary"
+                type="button"
+                onClick={() =>
+                  void downloadPolicyFile(id, p.versions[0].version)
+                }
+              >
+                Descarregar anexo
+              </Button>
+            )}
             {p.status === 'PUBLISHED' && !canManage && !p.acknowledged && (
               <Button
                 type="button"
@@ -411,6 +434,124 @@ function InspectionForm({ onClose }: { onClose: () => void }) {
   );
 }
 
+function CompleteInspectionForm({
+  id,
+  onClose,
+}: {
+  id: string;
+  onClose: () => void;
+}) {
+  const notify = useToast();
+  const detail = useInspection(id);
+  const complete = useCompleteInspection();
+  const [marks, setMarks] = useState<Record<number, 'OK' | 'NC' | 'NA'>>({});
+  const [notes, setNotes] = useState<Record<number, string>>({});
+  const [extra, setExtra] = useState('');
+  const [error, setError] = useState('');
+  const items = detail.data?.checklist ?? [];
+  const submit = () => {
+    setError('');
+    if (items.some((_, i) => marks[i] === undefined)) {
+      return setError(
+        'Marque todos os itens da checklist (conforme, não conforme ou n/a).',
+      );
+    }
+    const checklist = items.map((c, i) => ({
+      item: c.item,
+      // n/a fica sem resultado (null não é aceite): guarda ok=true com nota «n/a».
+      ok: marks[i] !== 'NC',
+      note: marks[i] === 'NA' ? 'n/a' : notes[i]?.trim() || undefined,
+    }));
+    // Cada item não conforme passa a achado; a descrição livre acrescenta um achado extra.
+    const findings = [
+      ...items.flatMap((c, i) =>
+        marks[i] === 'NC'
+          ? [
+              {
+                description: `${c.item}${notes[i]?.trim() ? `: ${notes[i].trim()}` : ''}`,
+              },
+            ]
+          : [],
+      ),
+      ...(extra.trim() ? [{ description: extra.trim() }] : []),
+    ];
+    complete.mutate(
+      { id, checklist, findings },
+      {
+        onSuccess: () => {
+          notify({ title: 'Inspeção concluída', intent: 'success' });
+          onClose();
+        },
+        onError: (e) => setError(errMsg(e, 'Não foi possível concluir.')),
+      },
+    );
+  };
+  return (
+    <FormModal
+      title="Concluir inspeção"
+      description="Os itens não conformes viram não conformidades para acompanhar."
+      onClose={onClose}
+      onSubmit={submit}
+      pending={complete.isPending}
+      error={error}
+      submitLabel="Concluir"
+      wide
+    >
+      <QueryBoundary query={detail}>
+        {() => (
+          <div className="space-y-3">
+            {items.length === 0 && (
+              <p className="font-body text-sm text-ink-muted">
+                Esta inspeção não tem checklist.
+              </p>
+            )}
+            {items.map((c, i) => (
+              <div
+                key={c.item}
+                className="grid gap-2 sm:grid-cols-[1fr_160px_1fr] sm:items-end"
+              >
+                <p className="font-body text-sm text-ink">{c.item}</p>
+                <NativeSelect
+                  aria-label={`Resultado: ${c.item}`}
+                  value={marks[i] ?? ''}
+                  onChange={(e) =>
+                    setMarks({
+                      ...marks,
+                      [i]: e.target.value as 'OK' | 'NC' | 'NA',
+                    })
+                  }
+                >
+                  <option value="">—</option>
+                  <option value="OK">Conforme</option>
+                  <option value="NC">Não conforme</option>
+                  <option value="NA">Não aplicável</option>
+                </NativeSelect>
+                <Input
+                  aria-label={`Nota: ${c.item}`}
+                  placeholder="Nota (opcional)"
+                  value={notes[i] ?? ''}
+                  onChange={(e) => setNotes({ ...notes, [i]: e.target.value })}
+                />
+              </div>
+            ))}
+            <FormField
+              label="Outra não conformidade (opcional)"
+              htmlFor="insp-extra"
+            >
+              <Textarea
+                id="insp-extra"
+                rows={3}
+                value={extra}
+                onChange={(e) => setExtra(e.target.value)}
+              />
+            </FormField>
+          </div>
+        )}
+      </QueryBoundary>
+    </FormModal>
+  );
+}
+
 function SimpleForm({
   title,
   fields,
@@ -480,7 +621,6 @@ export function SafetyTab() {
   const meetings = useMeetings(staff && view === 'MEETINGS');
   const createEquipment = useCreateEquipment();
   const createMeeting = useCreateMeeting();
-  const completeInspection = useCompleteInspection();
 
   const views: { value: View; label: string }[] = [
     { value: 'POLICIES', label: 'Políticas e procedimentos' },
@@ -781,35 +921,9 @@ export function SafetyTab() {
         />
       )}
       {completing && (
-        <SimpleForm
-          title="Concluir inspeção"
-          pending={completeInspection.isPending}
+        <CompleteInspectionForm
+          id={completing}
           onClose={() => setCompleting(null)}
-          fields={[
-            {
-              id: 'finding',
-              label: 'Não conformidade encontrada (opcional)',
-              multiline: true,
-            },
-          ]}
-          onSubmit={(v) => {
-            completeInspection.mutate(
-              {
-                id: completing,
-                checklist: [],
-                findings: v.finding?.trim()
-                  ? [{ description: v.finding.trim() }]
-                  : [],
-              },
-              {
-                onSuccess: () => {
-                  notify({ title: 'Inspeção concluída', intent: 'success' });
-                  setCompleting(null);
-                },
-              },
-            );
-            return null;
-          }}
         />
       )}
       {openId && (

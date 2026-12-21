@@ -11,6 +11,7 @@
 
 'use client';
 
+import { OnboardingSafetyChecklist } from '@/components/health-safety/OnboardingSafetyChecklist';
 import { useState, type ReactNode } from 'react';
 import {
   ClipboardList,
@@ -448,6 +449,11 @@ export function MyPlanView() {
             })}
           </div>
         </SectionCard>
+      )}
+
+      {/* Saúde e Segurança — o que a SST exige a quem entra (só leitura) */}
+      {activeTab === 'tasks' && owner?.id !== undefined && (
+        <OnboardingSafetyChecklist userId={owner.id} />
       )}
 
       {/* Documentos — lista no desenho da lista de Avaliados (evaluation360) */}
