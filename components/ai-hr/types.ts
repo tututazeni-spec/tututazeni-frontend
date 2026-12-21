@@ -12,7 +12,8 @@ export type AiHrTabId =
   | 'sentiment'
   | 'performance'
   | 'workforce'
-  | 'risk';
+  | 'risk'
+  | 'talent';
 
 export type AssistantMode = 'ASK' | 'DRAFT' | 'SUMMARIZE' | 'TASKS';
 
@@ -1530,4 +1531,216 @@ export interface RiskConfig {
   };
   types: { type: string; label: string; category: RiskCategory }[];
   canManage: boolean;
+}
+
+// ─── 16.6 AI Talent Intelligence ─────────────────────────────────────────────
+
+export type TalentTargetType = 'ROLE' | 'CRITICAL' | 'SKILLS';
+export type TalentDecision = 'PENDING' | 'SHORTLISTED' | 'DISMISSED';
+export type TalentFitBand = 'STRONG' | 'PARTIAL' | 'EARLY';
+export type TalentPoolPurpose = 'MENTORING' | 'DEVELOPMENT' | 'ROTATION';
+
+export interface TalentKpis {
+  consultations: number;
+  shortlisted: number;
+  acceptanceRate: number | null;
+  criticalPositionsWithSuggestions: number;
+  biasFlags: number | null;
+  windowDays: number;
+}
+
+export interface TalentOverview {
+  enabled: boolean;
+  killSwitch: boolean;
+  canUse: boolean;
+  canGovern: boolean;
+  canAudit: boolean;
+  scope: 'ORGANIZATION' | 'TEAM';
+  optedInPopulation: number;
+  disclaimer: string;
+  kpis: TalentKpis | null;
+}
+
+export interface TalentTargets {
+  roles: { id: number; name: string; department: string }[];
+  criticalPositions: { id: number; name: string }[];
+  skills: { id: number; name: string }[];
+}
+
+export interface TalentTargetBody {
+  type: TalentTargetType;
+  roleId?: number;
+  criticalPositionId?: number;
+  skillIds?: number[];
+  minLevel?: number;
+  title?: string;
+}
+
+export interface TalentFactor {
+  key: 'SKILLS' | 'PERFORMANCE' | 'TRAINING' | 'INTEREST' | 'EXPERIENCE';
+  label: string;
+  value: number | null;
+  weight: number;
+  detail: string;
+}
+
+export interface TalentSkillMatch {
+  skillId: number;
+  name: string;
+  level: number;
+  requiredLevel: number;
+  mandatory: boolean;
+  validated: boolean;
+}
+
+export interface TalentPersonRef {
+  userId: number;
+  fullName: string;
+  department: string | null;
+  position: string | null;
+}
+
+export interface TalentCandidateItem extends TalentPersonRef {
+  fit: number;
+  band: TalentFitBand;
+  coverage: number;
+  factors: TalentFactor[];
+  strengths: TalentSkillMatch[];
+  gaps: TalentSkillMatch[];
+  mandatoryMissing: number;
+  why: string;
+  alreadySuccessor: boolean;
+  decision: TalentDecision;
+  decidedAt?: string;
+  reason?: string;
+}
+
+export interface TalentCandidatesPayload {
+  generatedAt: string;
+  aiAvailable: boolean;
+  target: { type: string; title: string };
+  summary: string;
+  evaluatedCount: number;
+  items: TalentCandidateItem[];
+}
+
+export type TalentCandidatesResult =
+  | {
+      ok: true;
+      insufficientData: false;
+      suggestionId: string;
+      reused: boolean;
+      payload: TalentCandidatesPayload;
+      disclaimer: string;
+    }
+  | { ok: true; insufficientData: true; reason: string; disclaimer: string }
+  | { ok: false; status: string; message: string };
+
+export interface TalentPoolItem extends TalentPersonRef {
+  reason: string;
+  metric: { label: string; value: number };
+  decision: TalentDecision;
+}
+
+export interface TalentPoolPayload {
+  generatedAt: string;
+  purpose: TalentPoolPurpose;
+  skills: string[];
+  minLevel: number;
+  items: TalentPoolItem[];
+}
+
+export type TalentPoolResult =
+  | {
+      ok: true;
+      insufficientData: false;
+      suggestionId: string;
+      payload: TalentPoolPayload;
+      disclaimer: string;
+    }
+  | { ok: true; insufficientData: true; reason: string; disclaimer: string }
+  | { ok: false; status: string; message: string };
+
+export interface TalentHiddenItem extends TalentPersonRef {
+  unusedSkills: { skillId: number; name: string; level: number }[];
+  roles: { roleId: number; name: string; coverage: number }[];
+}
+
+export type TalentHiddenResult =
+  | {
+      ok: true;
+      items: TalentHiddenItem[];
+      evaluated: number;
+      optedInPopulation: number;
+      disclaimer: string;
+    }
+  | { ok: false; status: string; message: string };
+
+export interface TalentCompareResult {
+  ok: true;
+  target: { type: string; title: string };
+  people: (TalentPersonRef & {
+    fit: number;
+    band: TalentFitBand;
+    coverage: number;
+    factors: TalentFactor[];
+  })[];
+  criteria: {
+    skillId: number;
+    name: string;
+    requiredLevel: number;
+    mandatory: boolean;
+    levels: { userId: number; level: number }[];
+  }[];
+  disclaimer: string;
+}
+
+export interface TalentSearchResult {
+  skills: string[];
+  optedInPopulation: number;
+  people: (TalentPersonRef & {
+    availableForMobility: boolean;
+    skills: { name: string; level: number; validated: boolean }[];
+  })[];
+}
+
+export interface TalentRecentItem {
+  id: string;
+  kind: string;
+  title: string;
+  status: AiSuggestionStatus;
+  createdAt: string;
+  total: number;
+  pending: number;
+  shortlisted: number;
+}
+
+export interface TalentSuggestionDetail {
+  id: string;
+  kind: string;
+  status: AiSuggestionStatus;
+  createdAt: string;
+  payload: TalentCandidatesPayload | TalentPoolPayload;
+  disclaimer: string;
+}
+
+export interface TalentBiasFinding {
+  stage: string;
+  group: string;
+  total: number;
+  rate: number;
+  impactRatio: number;
+  flagged: boolean;
+}
+
+export interface TalentBiasReport {
+  id: string;
+  createdAt: string;
+  flagged: number;
+  findings: {
+    findings: TalentBiasFinding[];
+    suppressedGroups: number;
+    flagged: number;
+  };
+  note?: string;
 }

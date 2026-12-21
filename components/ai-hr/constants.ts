@@ -14,6 +14,7 @@ import {
   Network,
   SmilePlus,
   UserSearch,
+  UserCheck,
   type LucideIcon,
 } from 'lucide-react';
 import type { PillTabItem } from '@/components/ui/PillTabs';
@@ -64,6 +65,15 @@ export const TABS: AiHrTab[] = [
     hint: 'Competências sugeridas, mapa e pesquisa de pessoas',
     icon: Network,
     roles: AUTHENTICATED_ROLES.filter((r) => r !== 'AUDITOR'),
+  },
+  {
+    id: 'talent',
+    label: 'Talento',
+    hint: 'Candidatos internos, talento oculto e grupos de desenvolvimento',
+    icon: UserCheck,
+    roles: AUTHENTICATED_ROLES.filter((r) =>
+      ['ADMIN', 'RH', 'DIRECTOR', 'GESTOR', 'LIDER'].includes(r),
+    ),
   },
   {
     id: 'sentiment',

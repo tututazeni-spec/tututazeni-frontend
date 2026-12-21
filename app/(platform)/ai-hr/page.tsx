@@ -2,7 +2,7 @@
 
 // Container do módulo 16 — IA aplicada ao RH (docs/ia-aplicada-rh.md): gere a aba activa e delega
 // dados e apresentação a components/ai-hr/. A IA sugere, o humano decide. As abas entram uma a
-// uma (16.1, 16.2, 16.3, 16.5, 16.9, 16.10 e 16.11 já; as restantes pela ordem do plano). O RBAC espelha AI_USER_ROLES no backend.
+// uma (16.1 a 16.12 já; as restantes pela ordem do plano). O RBAC espelha AI_USER_ROLES no backend.
 
 import { useState } from 'react';
 import { Lock } from 'lucide-react';
@@ -17,6 +17,7 @@ import { PerformanceInsightsTab } from '@/components/ai-hr/performance/Performan
 import { SentimentAnalysisTab } from '@/components/ai-hr/sentiment/SentimentAnalysisTab';
 import { WorkforceAnalyticsTab } from '@/components/ai-hr/workforce/WorkforceAnalyticsTab';
 import { RiskDetectionTab } from '@/components/ai-hr/risk/RiskDetectionTab';
+import { TalentIntelligenceTab } from '@/components/ai-hr/talent/TalentIntelligenceTab';
 import { CareerRecommendationsTab } from '@/components/ai-hr/career/CareerRecommendationsTab';
 import { HrAssistantTab } from '@/components/ai-hr/hr-assistant/HrAssistantTab';
 import { KnowledgeAssistantTab } from '@/components/ai-hr/knowledge/KnowledgeAssistantTab';
@@ -70,6 +71,9 @@ export default function AiHrPage() {
             </TabsContent>
             <TabsContent value="skills">
               <SkillsIntelligenceTab />
+            </TabsContent>
+            <TabsContent value="talent">
+              <TalentIntelligenceTab />
             </TabsContent>
             <TabsContent value="sentiment">
               <SentimentAnalysisTab />

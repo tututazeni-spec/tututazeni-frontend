@@ -7,6 +7,18 @@ import { apiClient } from '@/lib/apiClient';
 import { queryKeys } from '@/lib/queryKeys';
 import { STALE_TIME } from '@/lib/queryClient';
 import type {
+  TalentBiasReport,
+  TalentCandidatesResult,
+  TalentCompareResult,
+  TalentHiddenResult,
+  TalentOverview,
+  TalentPoolPurpose,
+  TalentPoolResult,
+  TalentRecentItem,
+  TalentSearchResult,
+  TalentSuggestionDetail,
+  TalentTargetBody,
+  TalentTargets,
   RiskConfig,
   RiskOverview,
   RiskPrecisionRow,
@@ -993,3 +1005,130 @@ export const useRiskConfigUpdate = () =>
   >((body) => apiClient.patch(`${RISK}/config`, body), {
     invalidateKeys: [queryKeys.aiHr.area('risk-config')],
   });
+
+// ─── 16.6 AI Talent Intelligence ─────────────────────────────────────────
+const TALENT = `${BASE}/talent`;
+const TALENT_KEYS = [
+  queryKeys.aiHr.area('talent-overview'),
+  queryKeys.aiHr.area('talent-recent'),
+  queryKeys.aiHr.area('talent-suggestion'),
+];
+
+export const useTalentOverview = () =>
+  useApiQuery<TalentOverview>(
+    queryKeys.aiHr.area('talent-overview'),
+    `${TALENT}/overview`,
+    { staleTime: STALE_TIME.DYNAMIC },
+  );
+
+export const useTalentTargets = (enabled: boolean) =>
+  useApiQuery<TalentTargets>(
+    queryKeys.aiHr.area('talent-targets'),
+    `${TALENT}/targets`,
+    { enabled, staleTime: STALE_TIME.STATIC },
+  );
+
+export const useTalentRecent = (enabled: boolean) =>
+  useApiQuery<{ items: TalentRecentItem[] }>(
+    queryKeys.aiHr.area('talent-recent'),
+    `${TALENT}/suggestions/recent`,
+    { enabled, staleTime: STALE_TIME.DYNAMIC },
+  );
+
+export const useTalentSuggestion = (id: string | null) =>
+  useApiQuery<TalentSuggestionDetail>(
+    queryKeys.aiHr.area('talent-suggestion', id),
+    `${TALENT}/suggestions/${id ?? ''}`,
+    { enabled: Boolean(id), staleTime: STALE_TIME.REALTIME },
+  );
+
+export const useTalentCandidates = () =>
+  useApiMutation<
+    TalentCandidatesResult,
+    { target: TalentTargetBody; departmentId?: number; refresh?: boolean }
+  >(
+    (body) =>
+      apiClient.post<TalentCandidatesResult>(`${TALENT}/candidates`, body),
+    {
+      invalidateKeys: TALENT_KEYS,
+    },
+  );
+
+export const useTalentCompare = () =>
+  useApiMutation<
+    TalentCompareResult | { ok: false; status: string; message: string },
+    { target: TalentTargetBody; userIds: number[] }
+  >((body) => apiClient.post(`${TALENT}/compare`, body));
+
+export const useTalentHidden = (
+  departmentId: number | null,
+  enabled: boolean,
+) =>
+  useApiQuery<TalentHiddenResult>(
+    queryKeys.aiHr.area('talent-hidden', departmentId),
+    `${TALENT}/hidden${departmentId ? `?departmentId=${departmentId}` : ''}`,
+    { enabled, staleTime: STALE_TIME.DYNAMIC },
+  );
+
+export const useTalentPool = () =>
+  useApiMutation<
+    TalentPoolResult,
+    {
+      purpose: TalentPoolPurpose;
+      skillIds: number[];
+      minLevel?: number;
+      departmentId?: number;
+    }
+  >((body) => apiClient.post<TalentPoolResult>(`${TALENT}/pools`, body), {
+    invalidateKeys: TALENT_KEYS,
+  });
+
+export const useTalentSearch = (
+  skill: string,
+  minLevel: number | null,
+  availableOnly: boolean,
+  enabled: boolean,
+) => {
+  const qs = new URLSearchParams({ skill });
+  if (minLevel !== null) qs.set('minLevel', String(minLevel));
+  if (availableOnly) qs.set('availableOnly', 'true');
+  return useApiQuery<TalentSearchResult>(
+    queryKeys.aiHr.area(
+      'talent-search',
+      `${skill}|${minLevel}|${availableOnly}`,
+    ),
+    `${TALENT}/search?${qs.toString()}`,
+    { enabled, staleTime: STALE_TIME.REALTIME },
+  );
+};
+
+export const useTalentDecision = () =>
+  useApiMutation<
+    unknown,
+    {
+      id: string;
+      userId: number;
+      action: 'SHORTLIST' | 'DISMISS';
+      reason?: string;
+    }
+  >(
+    ({ id, userId, ...body }) =>
+      apiClient.post(
+        `${TALENT}/suggestions/${id}/items/${userId}/decision`,
+        body,
+      ),
+    { invalidateKeys: TALENT_KEYS },
+  );
+
+export const useTalentBiasReports = (enabled: boolean) =>
+  useApiQuery<{ items: TalentBiasReport[] }>(
+    queryKeys.aiHr.area('talent-bias'),
+    `${TALENT}/bias-reports`,
+    { enabled, staleTime: STALE_TIME.DYNAMIC },
+  );
+
+export const useTalentBiasGenerate = () =>
+  useApiMutation<TalentBiasReport, void>(
+    () => apiClient.post<TalentBiasReport>(`${TALENT}/bias-reports`, {}),
+    { invalidateKeys: [queryKeys.aiHr.area('talent-bias'), ...TALENT_KEYS] },
+  );
