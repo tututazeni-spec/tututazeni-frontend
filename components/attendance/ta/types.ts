@@ -484,6 +484,7 @@ export interface OvertimeRequest {
   id: string;
   userId: number;
   userName: string;
+  departmentName?: string | null;
   date: YMD;
   startTime: string | null;
   endTime: string | null;
