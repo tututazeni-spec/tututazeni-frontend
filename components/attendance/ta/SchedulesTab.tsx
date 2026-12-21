@@ -5,7 +5,7 @@
 'use client';
 
 import Image from 'next/image';
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import {
   Archive,
   ArchiveRestore,
@@ -32,7 +32,7 @@ import { PeriodPills } from '@/components/ui/Pills';
 import { QueryBoundary } from '@/components/ui/QueryBoundary';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { EmployeePicker } from '@/components/recruitment/EmployeePicker';
-import { DepartmentSelect, Section, SimpleTable, TD, TaModal } from './shared';
+import { DepartmentSelect, Section, TaModal } from './shared';
 import { TA_ADMIN_ROLES } from './constants';
 import {
   SCHEDULE_TYPE_LABEL,
@@ -120,6 +120,62 @@ export function SchedulesTab() {
 }
 
 // ─── Modelos ──────────────────────────────────────────────────────────────────
+
+function HeroPanel({
+  title,
+  description,
+  actions,
+  children,
+}: {
+  title: string;
+  description?: string;
+  actions?: ReactNode;
+  children: ReactNode;
+}) {
+  return (
+    <section className="overflow-hidden rounded-panel border border-border bg-surface shadow-md">
+      <div className="relative overflow-hidden bg-gradient-to-br from-[#04163f] via-[#0a2260] to-[#0e3180] px-5 pb-10 pt-4 text-white sm:px-8 sm:pb-12 sm:pt-5">
+        <div
+          aria-hidden
+          className="pointer-events-none absolute -right-10 -top-12 h-52 w-52 rounded-full border-[8px] border-emerald-400/60 bg-gradient-to-br from-emerald-500/30 to-transparent blur-[1px]"
+        />
+        <Image
+          src="/images/calendario.jpeg"
+          alt=""
+          aria-hidden
+          width={768}
+          height={512}
+          className="pointer-events-none absolute inset-y-0 right-0 hidden h-full w-2/5 object-cover sm:block lg:w-1/3"
+          style={{
+            maskImage: 'linear-gradient(to right, transparent, #000 35%)',
+            WebkitMaskImage: 'linear-gradient(to right, transparent, #000 35%)',
+          }}
+        />
+        <div className="relative min-w-0 max-w-lg">
+          <h2 className="font-display text-2xl font-extrabold leading-tight sm:text-3xl">
+            {title}
+          </h2>
+          {description && (
+            <p className="mt-2 font-body text-sm leading-snug text-white/90">
+              {description}
+            </p>
+          )}
+          {actions && (
+            <div className="mt-3 flex flex-wrap items-center gap-4 text-white/85">
+              {actions}
+            </div>
+          )}
+        </div>
+      </div>
+      <div
+        className="relative -mt-6 bg-surface p-4 sm:p-5"
+        style={{ borderTopLeftRadius: 20, borderTopRightRadius: 20 }}
+      >
+        {children}
+      </div>
+    </section>
+  );
+}
 
 function Models({ canEdit }: { canEdit: boolean }) {
   const notify = useToast();
@@ -629,6 +685,14 @@ function ScheduleModal({
 
 // ─── Atribuições ──────────────────────────────────────────────────────────────
 
+/** Atribuições de departamento ficam à frente das restantes, seja qual for o título; cada grupo mantém a sua ordem. */
+function departmentsFirst(rows: ScheduleAssignment[]): ScheduleAssignment[] {
+  return [
+    ...rows.filter((r) => r.scope === 'DEPARTMENT'),
+    ...rows.filter((r) => r.scope !== 'DEPARTMENT'),
+  ];
+}
+
 function Assignments({ canEdit }: { canEdit: boolean }) {
   const notify = useToast();
   const [activeOnly, setActiveOnly] = useState(true);
@@ -642,15 +706,19 @@ function Assignments({ canEdit }: { canEdit: boolean }) {
     ({ endDate }) => ({ endDate }),
   );
   const [previewUser, setPreviewUser] = useState<number | undefined>();
+  const models = useTa<Schedule[]>('/schedules', { includeArchived: true });
+  const daysBySchedule = new Map(
+    (models.data ?? []).map((m) => [m.id, m.days] as const),
+  );
 
   return (
     <div className="space-y-4">
-      <Section
+      <HeroPanel
         title="Quem tem que horário"
-        hint="Prioridade: individual › equipa › cargo › local › departamento › empresa. O histórico nunca é sobrescrito."
+        description="Prioridade: individual › equipa › cargo › local › departamento › empresa. O histórico nunca é sobrescrito."
         actions={
           <>
-            <label className="flex items-center gap-1.5 font-body text-xs text-ink-muted">
+            <label className="flex items-center gap-1.5 font-body text-sm text-white/85">
               <Checkbox
                 checked={activeOnly}
                 onChange={(e) => setActiveOnly(e.target.checked)}
@@ -658,7 +726,11 @@ function Assignments({ canEdit }: { canEdit: boolean }) {
               Só em vigor
             </label>
             {canEdit && (
-              <Button size="sm" onClick={() => setAssigning(true)}>
+              <Button
+                intent="onDark"
+                className="rounded-pill"
+                onClick={() => setAssigning(true)}
+              >
                 <UserPlus size={14} aria-hidden /> Atribuir horário
               </Button>
             )}
@@ -669,78 +741,123 @@ function Assignments({ canEdit }: { canEdit: boolean }) {
           query={list}
           errorTitle="Não foi possível carregar as atribuições"
         >
-          {(rows) =>
-            rows.length === 0 ? (
+          {(fetched) => {
+            const rows = departmentsFirst(fetched);
+            return rows.length === 0 ? (
               <EmptyState variant="inline" title="Sem atribuições" />
             ) : (
-              <SimpleTable
-                caption="Atribuições de horários"
-                columns={[
-                  'Destino',
-                  'Âmbito',
-                  'Horário',
-                  'Início',
-                  'Fim',
-                  'Motivo',
-                  '',
-                ]}
-              >
+              <ul className="divide-y divide-border font-body">
                 {rows.map((a) => (
-                  <tr key={a.id}>
-                    <td className={`${TD} font-semibold`}>{a.targetName}</td>
-                    <td className={TD}>{SCOPE_LABEL[a.scope]}</td>
-                    <td className={TD}>{a.schedule.name}</td>
-                    <td className={TD}>
-                      {shortDate(a.startDate.slice(0, 10))}
-                    </td>
-                    <td className={TD}>
-                      {a.endDate ? shortDate(a.endDate.slice(0, 10)) : '—'}
-                    </td>
-                    <td className={`${TD} text-xs text-ink-muted`}>
-                      {a.reason ?? '—'}
-                    </td>
-                    <td className={TD}>
-                      <div className="flex gap-1">
-                        {a.scope === 'USER' && a.scopeRefId && (
-                          <Button
-                            size="xs"
-                            intent="ghost"
-                            onClick={() =>
-                              setPreviewUser(a.scopeRefId ?? undefined)
-                            }
-                          >
-                            Ver semana
-                          </Button>
+                  <li
+                    key={a.id}
+                    className="flex flex-col gap-3 py-3 first:pt-0 last:pb-0 lg:flex-row lg:items-center lg:gap-6"
+                  >
+                    <div className="min-w-0 flex-1">
+                      <div className="flex flex-wrap items-center gap-3">
+                        <strong className="text-xl font-extrabold text-brand">
+                          {a.targetName}
+                        </strong>
+                        <span className="rounded-pill bg-blue-700 px-3 py-0.5 text-sm font-semibold text-white">
+                          {SCOPE_LABEL[a.scope]}
+                        </span>
+                      </div>
+                      <div className="max-w-4xl">
+                        {daysBySchedule.has(a.scheduleId) && (
+                          <ul className="mt-2.5 grid grid-cols-7 gap-2 text-center sm:gap-3">
+                            {Array.from({ length: 7 }, (_, wd) => {
+                              const d = daysBySchedule
+                                .get(a.scheduleId)
+                                ?.find((x) => x.weekday === wd);
+                              return (
+                                <li
+                                  key={wd}
+                                  className={
+                                    d?.isWorkday
+                                      ? 'rounded-panel bg-gradient-to-b from-[#0a2a6b] to-[#04163f] px-1 py-1.5 text-white shadow-sm'
+                                      : 'rounded-panel bg-slate-200 px-1 py-1.5 text-slate-600'
+                                  }
+                                >
+                                  <div className="text-xs font-semibold sm:text-sm">
+                                    {WEEKDAY_SHORT[wd]}
+                                  </div>
+                                  <div className="text-xs font-bold sm:text-sm">
+                                    {d?.isWorkday
+                                      ? fmtMin(d.expectedMinutes)
+                                      : '—'}
+                                  </div>
+                                </li>
+                              );
+                            })}
+                          </ul>
                         )}
-                        {canEdit && !a.endDate && (
-                          <Button
-                            size="xs"
-                            intent="ghost"
-                            onClick={() =>
-                              end.mutate(
-                                { id: a.id, endDate: todayYmd() },
-                                {
-                                  onSuccess: () =>
-                                    notify({
-                                      title: 'Atribuição terminada',
-                                      intent: 'success',
-                                    }),
-                                },
-                              )
-                            }
-                          >
-                            Terminar
-                          </Button>
+                        <p className="mt-2 text-sm text-ink-muted">
+                          <span className="font-semibold text-ink">
+                            Motivo:
+                          </span>{' '}
+                          {a.reason ?? '—'}
+                        </p>
+                        {((a.scope === 'USER' && a.scopeRefId) ||
+                          (canEdit && !a.endDate)) && (
+                          <div className="mt-3 grid gap-2 sm:grid-cols-2 sm:gap-3">
+                            {a.scope === 'USER' && a.scopeRefId && (
+                              <Button
+                                intent="primary"
+                                className="h-9 rounded-pill bg-blue-700 text-sm shadow-md hover:bg-blue-800"
+                                onClick={() =>
+                                  setPreviewUser(a.scopeRefId ?? undefined)
+                                }
+                              >
+                                Ver semana
+                              </Button>
+                            )}
+                            {canEdit && !a.endDate && (
+                              <Button
+                                intent="ghost"
+                                className="h-9 rounded-pill border border-slate-200 bg-slate-100 text-sm text-brand shadow-sm hover:bg-slate-200 hover:text-brand"
+                                onClick={() =>
+                                  end.mutate(
+                                    { id: a.id, endDate: todayYmd() },
+                                    {
+                                      onSuccess: () =>
+                                        notify({
+                                          title: 'Atribuição terminada',
+                                          intent: 'success',
+                                        }),
+                                    },
+                                  )
+                                }
+                              >
+                                Terminar
+                              </Button>
+                            )}
+                          </div>
                         )}
                       </div>
-                    </td>
-                  </tr>
+                    </div>
+                    <div className="shrink-0 rounded-panel border-2 border-dashed border-brand/40 bg-brand-soft px-5 py-3 text-center lg:w-56">
+                      <p className="mb-1.5 border-b border-brand/20 pb-1.5 text-base font-extrabold text-brand">
+                        {a.schedule.name}
+                      </p>
+                      <p className="text-[11px] font-bold uppercase tracking-widest text-ink-muted">
+                        Período
+                      </p>
+                      <p className="mt-0.5 text-lg font-extrabold text-brand">
+                        {shortDate(a.startDate.slice(0, 10))}
+                        {a.endDate
+                          ? ` → ${shortDate(a.endDate.slice(0, 10))}`
+                          : ' → sem fim'}
+                      </p>
+                      <p className="mt-1 border-t border-brand/20 pt-1 text-sm font-semibold text-ink">
+                        {a.endDate ? 'Terminada' : 'Em vigor'}
+                      </p>
+                    </div>
+                  </li>
                 ))}
-              </SimpleTable>
-            )
-          }
+              </ul>
+            );
+          }}
         </QueryBoundary>
-      </Section>
+      </HeroPanel>
       <WeekPreviewPanel userId={previewUser} />
       {assigning && <AssignModal onClose={() => setAssigning(false)} />}
     </div>
@@ -755,9 +872,11 @@ function WeekPreviewPanel({ userId }: { userId?: number }) {
     days: 7,
   });
   return (
-    <Section
+    <HeroPanel
       title="Pré-visualizar a semana"
-      hint={userId ? undefined : 'O seu horário efectivo nos próximos 7 dias.'}
+      description={
+        userId ? undefined : 'O seu horário efectivo nos próximos 7 dias.'
+      }
     >
       <div className="mb-3 flex items-end gap-2">
         <FormField label="A partir de" htmlFor="ta-prev-from">
@@ -768,9 +887,21 @@ function WeekPreviewPanel({ userId }: { userId?: number }) {
             onChange={(e) => setFrom(e.target.value || todayYmd())}
           />
         </FormField>
+        {from > todayYmd() && (
+          <Button
+            intent="ghost"
+            className="h-9 rounded-pill border border-slate-200 bg-slate-100 text-sm text-brand shadow-sm hover:bg-slate-200 hover:text-brand"
+            onClick={() => {
+              const prev = addDaysYmd(from, -7);
+              setFrom(prev < todayYmd() ? todayYmd() : prev);
+            }}
+          >
+            Semana anterior
+          </Button>
+        )}
         <Button
-          size="sm"
-          intent="secondary"
+          intent="ghost"
+          className="h-9 rounded-pill border border-slate-200 bg-slate-100 text-sm text-brand shadow-sm hover:bg-slate-200 hover:text-brand"
           onClick={() => setFrom(addDaysYmd(from, 7))}
         >
           Semana seguinte
@@ -785,23 +916,34 @@ function WeekPreviewPanel({ userId }: { userId?: number }) {
             <p className="mb-2 font-body text-sm font-semibold text-ink">
               {p.user.fullName}
             </p>
-            <ul className="grid grid-cols-7 gap-1 text-center font-body text-xs">
+            <ul className="grid grid-cols-7 gap-2 text-center font-body sm:gap-3">
               {p.days.map((d) => (
-                <li key={d.date} className="rounded border border-border p-1.5">
-                  <div className="font-semibold text-ink">
+                <li
+                  key={d.date}
+                  className={
+                    d.holiday
+                      ? 'rounded-panel bg-warning-subtle px-1 py-2 text-warning-ink'
+                      : d.schedule?.isWorkday || !d.schedule
+                        ? 'rounded-panel bg-gradient-to-b from-[#0a2a6b] to-[#04163f] px-1 py-2 text-white shadow-sm'
+                        : 'rounded-panel bg-slate-200 px-1 py-2 text-slate-600'
+                  }
+                >
+                  <div className="text-xs font-semibold sm:text-sm">
                     {shortDate(d.date)}
                   </div>
                   {d.holiday ? (
-                    <div className="text-warning-ink">{d.holiday}</div>
+                    <div className="text-xs font-bold sm:text-sm">
+                      {d.holiday}
+                    </div>
                   ) : d.schedule?.isWorkday ? (
-                    <div className="text-brand">
+                    <div className="text-xs font-bold sm:text-sm">
                       {d.schedule.startTime}–{d.schedule.endTime}
-                      <div className="text-ink-muted">
+                      <div className="font-semibold text-white/80">
                         {fmtMin(d.schedule.expectedMinutes)}
                       </div>
                     </div>
                   ) : (
-                    <div className="text-ink-muted">
+                    <div className="break-words text-xs font-bold leading-tight sm:text-sm">
                       {d.schedule ? 'Folga' : 'Sem horário'}
                     </div>
                   )}
@@ -811,7 +953,7 @@ function WeekPreviewPanel({ userId }: { userId?: number }) {
           </div>
         )}
       </QueryBoundary>
-    </Section>
+    </HeroPanel>
   );
 }
 
