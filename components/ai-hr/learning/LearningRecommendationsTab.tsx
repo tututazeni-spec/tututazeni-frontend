@@ -56,14 +56,7 @@ import type {
   LearningPayload,
   LearningPriority,
 } from '../types';
-
-const LEADER_ROLES: readonly string[] = [
-  'ADMIN',
-  'RH',
-  'DIRECTOR',
-  'GESTOR',
-  'LIDER',
-];
+import { EVAL_CREATOR_ROLES } from '@/lib/roles';
 
 const PRIORITY_INTENT: Readonly<
   Record<LearningPriority, 'danger' | 'warning' | 'info'>
@@ -580,7 +573,7 @@ function ItemCard({
 
 function LeaderSection() {
   const role = useCurrentRole();
-  const isLeader = role !== undefined && LEADER_ROLES.includes(role);
+  const isLeader = role !== undefined && EVAL_CREATOR_ROLES.includes(role);
   if (!isLeader) return null;
   return (
     <div className="space-y-5">
