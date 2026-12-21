@@ -42,6 +42,8 @@ import {
   UserField,
   type DirectoryUser,
 } from './HsParts';
+import { TrainingBlockCheck } from './TrainingBlockCheck';
+import { EMPTY_RULE, RuleFields, type RuleValue } from './RuleFields';
 import type { HsTrainingStatus } from './types';
 
 type View = 'MINE' | 'MATRIX' | 'REQUIREMENTS';
@@ -54,6 +56,7 @@ function RequirementForm({ onClose }: { onClose: () => void }) {
   const [trainingId, setTrainingId] = useState('');
   const [months, setMonths] = useState('');
   const [blocks, setBlocks] = useState(false);
+  const [rule, setRule] = useState<RuleValue>(EMPTY_RULE);
   const [error, setError] = useState('');
   return (
     <FormModal
@@ -71,6 +74,8 @@ function RequirementForm({ onClose }: { onClose: () => void }) {
             trainingId: optNum(trainingId),
             validityMonths: optNum(months),
             blocksAssignment: blocks,
+            positionIds: rule.positionIds,
+            riskCategories: rule.riskCategories,
           },
           {
             onSuccess: () => {
@@ -116,6 +121,11 @@ function RequirementForm({ onClose }: { onClose: () => void }) {
           />
         </FormField>
       </div>
+      <RuleFields
+        value={rule}
+        onChange={setRule}
+        hint="Quem ocupa estes cargos ou está exposto a estes riscos tem de ter a formação."
+      />
       <label className="flex items-center gap-2 font-body text-sm text-ink">
         <Checkbox
           checked={blocks}
@@ -403,6 +413,7 @@ export function TrainingTab() {
 
       {view === 'MATRIX' && (
         <>
+          {canSee && <TrainingBlockCheck />}
           <NativeSelect
             aria-label="Estado"
             value={status}

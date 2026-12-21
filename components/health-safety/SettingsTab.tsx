@@ -29,6 +29,9 @@ import {
   useRemoveHsStaff,
   useUpdateHsSettings,
 } from '@/hooks/useHealthSafety';
+import { useApiQuery } from '@/hooks/useApiQuery';
+import { STALE_TIME } from '@/lib/queryClient';
+import { queryKeys } from '@/lib/queryKeys';
 import { useToast } from '@/providers/ToastProvider';
 import { INCIDENT_KIND, INDICATOR_LABEL, STAFF_ROLE } from './constants';
 import {
@@ -58,6 +61,19 @@ function RulesForm({ s }: { s: HsSettings }) {
   );
   const [minGroup, setMinGroup] = useState(String(s.wellbeingMinGroupSize));
   const [block, setBlock] = useState(s.blockUntrainedAssignment);
+  const [approvalProcess, setApprovalProcess] = useState(
+    s.policyApprovalProcessId?.toString() ?? '',
+  );
+  const templates = useApiQuery<{
+    data: { id: number; title: string; code: string }[];
+  }>(
+    queryKeys.processes.library({ status: 'ACTIVE', limit: 100, picker: true }),
+    '/processes',
+    {
+      params: { status: 'ACTIVE', limit: 100 },
+      staleTime: STALE_TIME.SEMI_STATIC,
+    },
+  );
   const [consent, setConsent] = useState(s.requireHealthConsent);
   const [targets, setTargets] = useState<Record<string, string>>(
     Object.fromEntries(
@@ -91,6 +107,9 @@ function RulesForm({ s }: { s: HsSettings }) {
         estimatedHoursPerWorkerMonth: optNum(hours),
         wellbeingMinGroupSize: optNum(minGroup),
         blockUntrainedAssignment: block,
+        policyApprovalProcessId: approvalProcess
+          ? Number(approvalProcess)
+          : null,
         requireHealthConsent: consent,
         kpiTargets,
       },
@@ -194,6 +213,25 @@ function RulesForm({ s }: { s: HsSettings }) {
             />
           </FormField>
         </div>
+        <FormField
+          label="Aprovação de políticas"
+          htmlFor="cfg-approval"
+          hint="Se escolher um modelo, as políticas só se publicam depois de concluído esse processo."
+        >
+          <NativeSelect
+            id="cfg-approval"
+            className="w-full"
+            value={approvalProcess}
+            onChange={(e) => setApprovalProcess(e.target.value)}
+          >
+            <option value="">Aprovação direta por Admin/RH</option>
+            {(templates.data?.data ?? []).map((t) => (
+              <option key={t.id} value={t.id}>
+                {t.title} ({t.code})
+              </option>
+            ))}
+          </NativeSelect>
+        </FormField>
         <label className="flex items-center gap-2 font-body text-sm text-ink">
           <Checkbox
             checked={block}

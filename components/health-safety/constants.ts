@@ -19,6 +19,8 @@ import type { PillTabItem } from '@/components/ui/PillTabs';
 import type { StatusBadgeMap } from '@/lib/statusBadge';
 import type {
   HsActionStatus,
+  HsBrigadeRole,
+  HsDrillStatus,
   HsControlHierarchy,
   HsExamKind,
   HsExamStatus,
@@ -326,3 +328,16 @@ export const INDICATOR_LABEL: Record<string, string> = {
 /** Data local «AAAA-MM-DDTHH:mm» (input datetime-local) → ISO UTC. */
 export const localToIso = (v: string): string | undefined =>
   v ? new Date(v).toISOString() : undefined;
+
+export const BRIGADE_ROLE: Record<HsBrigadeRole, string> = {
+  COORDINATOR: 'Coordenação',
+  FIRE: 'Combate a incêndios',
+  FIRST_AID: 'Primeiros socorros',
+  EVACUATION: 'Evacuação',
+};
+
+export const DRILL_STATUS: StatusBadgeMap<HsDrillStatus> = {
+  PLANNED: { label: 'Planeado', cls: WARN },
+  DONE: { label: 'Realizado', cls: OK },
+  CANCELLED: { label: 'Cancelado', cls: MUTED },
+};

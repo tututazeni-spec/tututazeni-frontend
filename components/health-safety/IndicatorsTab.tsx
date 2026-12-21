@@ -26,6 +26,7 @@ import {
 import { useToast } from '@/providers/ToastProvider';
 import { INDICATOR_LABEL, SEMAPHORE } from './constants';
 import { errMsg, KpiGrid, ListCard, RowItem } from './HsParts';
+import { MonthlyClosings } from './MonthlyClosings';
 import type { NamedCount, TrendPoint } from './types';
 
 const PERIODS = [
@@ -356,6 +357,7 @@ export function IndicatorsTab() {
           </div>
         )}
       </QueryBoundary>
+      <MonthlyClosings />
     </div>
   );
 }

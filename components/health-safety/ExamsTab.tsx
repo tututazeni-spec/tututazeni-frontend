@@ -43,6 +43,7 @@ import {
 import { formatDate, formatDateTime } from '@/lib/format';
 import { useToast } from '@/providers/ToastProvider';
 import { EXAM_KIND, EXAM_STATUS, FITNESS } from './constants';
+import { ExamCalendar } from './ExamCalendar';
 import { FileAttach, type AttachedFile } from './FileAttach';
 import {
   errMsg,
@@ -55,9 +56,10 @@ import {
   UserField,
   type DirectoryUser,
 } from './HsParts';
+import { EMPTY_RULE, RuleFields, type RuleValue } from './RuleFields';
 import type { ExamRow, HsExamKind, HsFitness } from './types';
 
-type View = 'SCHEDULED' | 'OVERDUE' | 'DONE' | 'DUE' | 'CATALOG';
+type View = 'SCHEDULED' | 'CALENDAR' | 'OVERDUE' | 'DONE' | 'DUE' | 'CATALOG';
 
 function ScheduleForm({
   preset,
@@ -303,6 +305,7 @@ function TypeForm({ onClose }: { onClose: () => void }) {
   const [name, setName] = useState('');
   const [kind, setKind] = useState<HsExamKind>('PERIODIC');
   const [months, setMonths] = useState('');
+  const [rule, setRule] = useState<RuleValue>(EMPTY_RULE);
   const [error, setError] = useState('');
   return (
     <FormModal
@@ -316,7 +319,14 @@ function TypeForm({ onClose }: { onClose: () => void }) {
           return setError('Código: letras maiúsculas, números e _.');
         if (!name.trim()) return setError('Indique o nome.');
         create.mutate(
-          { code, name: name.trim(), kind, periodicityMonths: optNum(months) },
+          {
+            code,
+            name: name.trim(),
+            kind,
+            periodicityMonths: optNum(months),
+            positionIds: rule.positionIds,
+            riskCategories: rule.riskCategories,
+          },
           {
             onSuccess: () => {
               notify({ title: 'Tipo de exame criado', intent: 'success' });
@@ -366,6 +376,11 @@ function TypeForm({ onClose }: { onClose: () => void }) {
           />
         </FormField>
       </div>
+      <RuleFields
+        value={rule}
+        onChange={setRule}
+        hint="Os cargos e riscos que obrigam a este exame (alimenta «Devidos»)."
+      />
     </FormModal>
   );
 }
@@ -398,6 +413,7 @@ export function ExamsTab() {
 
   const views: { value: View; label: string }[] = [
     { value: 'SCHEDULED', label: 'Agendados' },
+    { value: 'CALENDAR', label: 'Calendário' },
     { value: 'OVERDUE', label: 'Em atraso' },
     { value: 'DONE', label: 'Realizados' },
     ...(canSchedule
@@ -482,7 +498,9 @@ export function ExamsTab() {
         </div>
       </div>
 
-      {view === 'CATALOG' ? (
+      {view === 'CALENDAR' ? (
+        <ExamCalendar />
+      ) : view === 'CATALOG' ? (
         <QueryBoundary query={types}>
           {(rows) => (
             <div className="space-y-3">

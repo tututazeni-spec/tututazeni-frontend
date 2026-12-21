@@ -49,9 +49,11 @@ import {
   RowItem,
   SubTabs,
 } from './HsParts';
+import { PositionProfileView } from './PositionProfileView';
+import { EMPTY_RULE, RuleFields, type RuleValue } from './RuleFields';
 import type { HsControlHierarchy, HsRiskCategory, HsRiskLevel } from './types';
 
-type View = 'LIST' | 'MAP';
+type View = 'LIST' | 'MAP' | 'PROFILE';
 
 function RiskForm({ onClose }: { onClose: () => void }) {
   const notify = useToast();
@@ -65,6 +67,7 @@ function RiskForm({ onClose }: { onClose: () => void }) {
   const [sev, setSev] = useState('3');
   const [rProb, setRProb] = useState('');
   const [rSev, setRSev] = useState('');
+  const [rule, setRule] = useState<RuleValue>(EMPTY_RULE);
   const [error, setError] = useState('');
   const submit = () => {
     setError('');
@@ -75,6 +78,7 @@ function RiskForm({ onClose }: { onClose: () => void }) {
         title: title.trim(),
         activity: optStr(activity),
         location: optStr(location),
+        positionIds: rule.positionIds,
         hazards: [
           {
             description: desc.trim(),
@@ -129,6 +133,12 @@ function RiskForm({ onClose }: { onClose: () => void }) {
           />
         </FormField>
       </div>
+      <RuleFields
+        value={rule}
+        onChange={setRule}
+        withRisk={false}
+        hint="Cargos expostos a esta atividade — define o perfil de risco do cargo."
+      />
       <FormField label="Perigo identificado" htmlFor="rk-desc">
         <Textarea
           id="rk-desc"
@@ -445,6 +455,7 @@ export function RisksTab() {
           options={[
             { value: 'LIST' as View, label: 'Avaliações' },
             { value: 'MAP' as View, label: 'Mapa de riscos' },
+            { value: 'PROFILE' as View, label: 'Perfil do cargo' },
           ]}
           value={view}
           onChange={setView}
@@ -475,7 +486,9 @@ export function RisksTab() {
         </div>
       </div>
 
-      {view === 'MAP' ? (
+      {view === 'PROFILE' ? (
+        <PositionProfileView />
+      ) : view === 'MAP' ? (
         <QueryBoundary query={heat}>
           {(cells) =>
             cells.length === 0 ? (

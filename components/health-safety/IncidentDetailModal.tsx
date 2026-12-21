@@ -129,6 +129,91 @@ function ActionForm({
   );
 }
 
+/** Conclusão (evidência) ou verificação de eficácia de uma ação corretiva. */
+function CloseActionForm({
+  actionId,
+  mode,
+  onClose,
+}: {
+  actionId: string;
+  mode: 'DONE' | 'VERIFIED';
+  onClose: () => void;
+}) {
+  const notify = useToast();
+  const upd = useUpdateAction();
+  const [note, setNote] = useState('');
+  const [files, setFiles] = useState<AttachedFile[]>([]);
+  const [error, setError] = useState('');
+  const done = mode === 'DONE';
+  return (
+    <FormModal
+      title={done ? 'Concluir ação corretiva' : 'Verificar eficácia'}
+      description={
+        done
+          ? 'Descreva o que foi feito e anexe a prova (foto ou PDF).'
+          : 'Registe como confirmou que a ação resolveu a causa.'
+      }
+      onClose={onClose}
+      pending={upd.isPending}
+      error={error}
+      submitLabel={done ? 'Concluir' : 'Verificar'}
+      onSubmit={() => {
+        if (!note.trim() && !(done && files.length))
+          return setError(
+            done
+              ? 'Indique a evidência (texto) ou anexe um ficheiro.'
+              : 'Indique como a eficácia foi verificada.',
+          );
+        upd.mutate(
+          done
+            ? {
+                id: actionId,
+                status: 'DONE',
+                evidenceNote: optStr(note),
+                evidenceFileId: files[0]?.id,
+              }
+            : {
+                id: actionId,
+                status: 'VERIFIED',
+                effectivenessNote: note.trim(),
+              },
+          {
+            onSuccess: () => {
+              notify({
+                title: done ? 'Ação concluída' : 'Eficácia verificada',
+                intent: 'success',
+              });
+              onClose();
+            },
+            onError: (e) => setError(errMsg(e, 'Não foi possível guardar.')),
+          },
+        );
+      }}
+    >
+      <FormField
+        label={done ? 'O que foi feito' : 'Verificação'}
+        htmlFor="ca-note"
+      >
+        <Textarea
+          id="ca-note"
+          rows={3}
+          value={note}
+          onChange={(e) => setNote(e.target.value)}
+        />
+      </FormField>
+      {done && (
+        <FileAttach
+          label="Evidência (foto ou PDF)"
+          purpose="HS_EVIDENCE"
+          value={files}
+          onChange={setFiles}
+          camera
+        />
+      )}
+    </FormModal>
+  );
+}
+
 function Body({ d, id }: { d: IncidentDetail; id: string }) {
   const notify = useToast();
   const me = useCurrentUser();
@@ -153,6 +238,10 @@ function Body({ d, id }: { d: IncidentDetail; id: string }) {
     'HUMAN' | 'TECHNICAL' | 'ORGANIZATIONAL'
   >('ORGANIZATIONAL');
   const [newAction, setNewAction] = useState(false);
+  const [closing, setClosing] = useState<{
+    id: string;
+    mode: 'DONE' | 'VERIFIED';
+  } | null>(null);
   const [proofs, setProofs] = useState<Record<string, AttachedFile[]>>({});
   const fail = (e: unknown) =>
     notify({
@@ -516,19 +605,7 @@ function Body({ d, id }: { d: IncidentDetail; id: string }) {
                           size="xs"
                           intent="ghost"
                           type="button"
-                          onClick={() =>
-                            updAction.mutate(
-                              {
-                                id: a.id,
-                                status: 'DONE',
-                                evidenceNote: 'Concluída',
-                              },
-                              {
-                                onSuccess: ok('Ação concluída'),
-                                onError: fail,
-                              },
-                            )
-                          }
+                          onClick={() => setClosing({ id: a.id, mode: 'DONE' })}
                         >
                           Concluir
                         </Button>
@@ -539,17 +616,7 @@ function Body({ d, id }: { d: IncidentDetail; id: string }) {
                         intent="ghost"
                         type="button"
                         onClick={() =>
-                          updAction.mutate(
-                            {
-                              id: a.id,
-                              status: 'VERIFIED',
-                              effectivenessNote: 'Eficácia verificada',
-                            },
-                            {
-                              onSuccess: ok('Eficácia verificada'),
-                              onError: fail,
-                            },
-                          )
+                          setClosing({ id: a.id, mode: 'VERIFIED' })
                         }
                       >
                         Verificar eficácia
@@ -658,6 +725,13 @@ function Body({ d, id }: { d: IncidentDetail; id: string }) {
       )}
       {newAction && (
         <ActionForm incidentId={id} onClose={() => setNewAction(false)} />
+      )}
+      {closing && (
+        <CloseActionForm
+          actionId={closing.id}
+          mode={closing.mode}
+          onClose={() => setClosing(null)}
+        />
       )}
     </div>
   );

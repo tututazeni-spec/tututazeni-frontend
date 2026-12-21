@@ -47,6 +47,8 @@ import {
   UserField,
   type DirectoryUser,
 } from './HsParts';
+import { PpeInspectForm } from './PpeInspectForm';
+import { EMPTY_RULE, RuleFields, type RuleValue } from './RuleFields';
 import type { HsPpeCategory } from './types';
 
 type View = 'MINE' | 'ASSIGNED' | 'MISSING' | 'STOCK' | 'CATALOG';
@@ -154,6 +156,7 @@ function TypeForm({ onClose }: { onClose: () => void }) {
   const [category, setCategory] = useState<HsPpeCategory>('HEAD');
   const [life, setLife] = useState('');
   const [cost, setCost] = useState('');
+  const [rule, setRule] = useState<RuleValue>(EMPTY_RULE);
   const [error, setError] = useState('');
   return (
     <FormModal
@@ -174,6 +177,8 @@ function TypeForm({ onClose }: { onClose: () => void }) {
             category,
             lifeMonths: optNum(life),
             unitCost: optStr(cost),
+            positionIds: rule.positionIds,
+            riskCategories: rule.riskCategories,
           },
           {
             onSuccess: () => {
@@ -232,6 +237,11 @@ function TypeForm({ onClose }: { onClose: () => void }) {
           />
         </FormField>
       </div>
+      <RuleFields
+        value={rule}
+        onChange={setRule}
+        hint="Os cargos e riscos que exigem este EPI (alimenta «EPI em falta»)."
+      />
     </FormModal>
   );
 }
@@ -411,6 +421,10 @@ export function PpeTab() {
   const [view, setView] = useState<View>('MINE');
   const [page, setPage] = useState(1);
   const [expiring, setExpiring] = useState(false);
+  const [inspecting, setInspecting] = useState<{
+    id: string;
+    label: string;
+  } | null>(null);
   const [dlg, setDlg] = useState<'assign' | 'type' | 'stock' | null>(null);
   const notify = useToast();
   const kpis = usePpeKpis(canSee);
@@ -543,6 +557,21 @@ export function PpeTab() {
                                 intent="ghost"
                                 type="button"
                                 onClick={() =>
+                                  setInspecting({
+                                    id: a.id,
+                                    label: `${a.fullName} · ${a.typeName}`,
+                                  })
+                                }
+                              >
+                                Inspecionar
+                              </Button>
+                            )}
+                            {canManage && a.status === 'ACTIVE' && (
+                              <Button
+                                size="sm"
+                                intent="ghost"
+                                type="button"
+                                onClick={() =>
                                   ret.mutate(
                                     {
                                       id: a.id,
@@ -654,6 +683,13 @@ export function PpeTab() {
       )}
       {dlg === 'assign' && <AssignForm onClose={() => setDlg(null)} />}
       {dlg === 'type' && <TypeForm onClose={() => setDlg(null)} />}
+      {inspecting && (
+        <PpeInspectForm
+          assignmentId={inspecting.id}
+          label={inspecting.label}
+          onClose={() => setInspecting(null)}
+        />
+      )}
       {dlg === 'stock' && <StockForm onClose={() => setDlg(null)} />}
     </div>
   );

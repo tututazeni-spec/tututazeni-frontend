@@ -108,6 +108,7 @@ export interface HsSettings {
   estimatedHoursPerWorkerMonth: number | null;
   wellbeingMinGroupSize: number;
   blockUntrainedAssignment: boolean;
+  policyApprovalProcessId: number | null;
   requireHealthConsent: boolean;
   retentionMonths: number | null;
   kpiTargets: Record<string, number> | null;
@@ -219,6 +220,8 @@ export interface ExamType {
   name: string;
   kind: HsExamKind;
   periodicityMonths: number | null;
+  positionIds?: number[];
+  riskCategories?: HsRiskCategory[];
   isActive: boolean;
 }
 
@@ -270,6 +273,7 @@ export interface PolicyRow {
 }
 
 export interface PolicyDetail extends PolicyRow {
+  approval?: PolicyApproval | null;
   versions: {
     id: string;
     version: number;
@@ -506,6 +510,8 @@ export interface PpeType {
   name: string;
   category: HsPpeCategory;
   lifeMonths: number | null;
+  positionIds?: number[];
+  riskCategories?: HsRiskCategory[];
   isActive: boolean;
 }
 
@@ -570,6 +576,8 @@ export interface TrainingRequirement {
   trainingId: number | null;
   validityMonths: number | null;
   blocksAssignment: boolean;
+  positionIds?: number[];
+  riskCategories?: HsRiskCategory[];
   isActive: boolean;
 }
 
@@ -727,6 +735,7 @@ export interface KpiSnapshot {
   id: string;
   period: string;
   createdAt: string;
+  closedById?: number | null;
 }
 
 // ── Integração (Onboarding) ──
@@ -756,4 +765,98 @@ export interface MySafetySummary {
     status: HsIncidentStatus;
     occurredAt: string;
   }[];
+}
+
+// ── Lacunas de ecrã ──
+export interface ExamCalendarEntry {
+  id: string;
+  userId: number;
+  fullName: string;
+  date: string;
+  label: string;
+  location: string | null;
+  justifiedAbsence: boolean;
+  scope: 'ALL' | 'TEAM';
+}
+
+export interface PositionRiskProfile {
+  positionId: number;
+  riskCategories: HsRiskCategory[];
+  examTypes: {
+    id: string;
+    name: string;
+    kind: HsExamKind;
+    periodicityMonths: number | null;
+  }[];
+  ppeTypes: { id: string; name: string; category: HsPpeCategory }[];
+  trainingRequirements: {
+    id: string;
+    name: string;
+    validityMonths: number | null;
+  }[];
+}
+
+export interface RiskPostCheck {
+  ok: boolean;
+  blocking: boolean;
+  missing: { requirementId: string; name: string; status: HsTrainingStatus }[];
+}
+
+// ── Planos de emergência ──
+export type HsBrigadeRole = 'COORDINATOR' | 'FIRE' | 'FIRST_AID' | 'EVACUATION';
+export type HsDrillStatus = 'PLANNED' | 'DONE' | 'CANCELLED';
+
+export interface BrigadeMember {
+  id: string;
+  userId: number;
+  fullName: string;
+  role: HsBrigadeRole;
+  isDeputy: boolean;
+}
+
+export interface AssemblyPoint {
+  id: string;
+  name: string;
+  location: string;
+  capacity: number | null;
+  notes: string | null;
+}
+
+export interface EmergencyContact {
+  id: string;
+  name: string;
+  phone: string;
+  kind: string | null;
+}
+
+export interface EmergencyDrill {
+  id: string;
+  title: string;
+  scenario: string | null;
+  location: string | null;
+  plannedAt: string;
+  durationMin: number;
+  status: HsDrillStatus;
+  eventId: number | null;
+  performedAt: string | null;
+  evacuationSeconds: number | null;
+  expectedCount: number | null;
+  presentCount: number | null;
+  observations: string | null;
+}
+
+export interface EmergencyOverview {
+  planId: string;
+  canManage: boolean;
+  brigade: BrigadeMember[];
+  missingRoles: HsBrigadeRole[];
+  points: AssemblyPoint[];
+  contacts: EmergencyContact[];
+  drills: EmergencyDrill[];
+}
+
+export interface PolicyApproval {
+  instanceId: number;
+  code: string | null;
+  status: 'IN_PROGRESS' | 'COMPLETED' | 'CANCELLED' | 'ON_HOLD';
 }

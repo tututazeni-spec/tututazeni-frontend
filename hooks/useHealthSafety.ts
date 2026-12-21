@@ -12,6 +12,9 @@ import type {
   Consultation,
   CorrectiveAction,
   DueExam,
+  EmergencyDrill,
+  EmergencyOverview,
+  ExamCalendarEntry,
   EmergencyEquipment,
   ExamKpis,
   ExamRow,
@@ -24,6 +27,8 @@ import type {
   HsSettingsPatch,
   HsStaff,
   HsStaffRole,
+  PositionRiskProfile,
+  RiskPostCheck,
   IncidentBoardColumn,
   IncidentDetail,
   IncidentKpis,
@@ -268,6 +273,7 @@ export const useCreateExamType = () =>
       kind: string;
       periodicityMonths?: number;
       positionIds?: number[];
+      riskCategories?: string[];
     }
   >((body) => apiClient.post<ExamType>(`${EX}/types`, body), {
     invalidateKeys: INVALIDATE,
@@ -657,6 +663,7 @@ export const useUpdateAction = () =>
       id: string;
       status?: string;
       evidenceNote?: string;
+      evidenceFileId?: string;
       effectivenessNote?: string;
     }
   >(({ id, ...body }) => apiClient.patch(`${INC}/actions/${id}`, body), {
@@ -762,6 +769,8 @@ export const useCreatePpeType = () =>
       category: string;
       lifeMonths?: number;
       unitCost?: string;
+      positionIds?: number[];
+      riskCategories?: string[];
     }
   >((body) => apiClient.post<PpeType>(`${PPE}/types`, body), {
     invalidateKeys: INVALIDATE,
@@ -866,6 +875,8 @@ export const useCreateRequirement = () =>
       trainingId?: number;
       validityMonths?: number;
       blocksAssignment?: boolean;
+      positionIds?: number[];
+      riskCategories?: string[];
     }
   >(
     (body) => apiClient.post<TrainingRequirement>(`${TRN}/requirements`, body),
@@ -1092,3 +1103,149 @@ export const downloadAnnualReport = (year: number) =>
     params: { year },
     fallbackName: `relatorio-sst-${year}.pdf`,
   });
+
+// ── Lacunas de ecrã (calendário, perfil do cargo, inspeção de EPI, bloqueio, Payroll) ──
+export const useExamCalendar = (range: { from: string; to: string }) =>
+  useApiQuery<ExamCalendarEntry[]>(
+    key('exams-calendar', range),
+    `${EX}/calendar`,
+    {
+      params: { ...range },
+      ...DYN,
+    },
+  );
+
+export const usePositionProfile = (positionId: number | null) =>
+  useApiQuery<PositionRiskProfile>(
+    key('position-profile', { positionId }),
+    `${OCC}/position-profile/${positionId ?? 0}`,
+    { enabled: positionId !== null, ...DYN },
+  );
+
+export const useInspectPpe = () =>
+  useApiMutation<
+    unknown,
+    { id: string; result: 'OK' | 'REPLACE' | 'FAIL'; note?: string }
+  >(
+    ({ id, ...body }) =>
+      apiClient.post(`${PPE}/assignments/${id}/inspect`, body),
+    {
+      invalidateKeys: INVALIDATE,
+    },
+  );
+
+export const useTrainingCheck = (userId: number | null) =>
+  useApiQuery<RiskPostCheck>(
+    key('training-check', { userId }),
+    `${TRN}/check/${userId ?? 0}`,
+    { enabled: userId !== null, ...DYN },
+  );
+
+export const downloadPayrollExport = (range: { from: string; to: string }) =>
+  downloadFromApi(`${INC}/payroll-export`, {
+    params: range,
+    fallbackName: 'baixas-sst-payroll.csv',
+  });
+
+// ── Planos de emergência (brigadas, pontos de encontro, contactos, simulacros) ──
+const EMG = `${BASE}/safety/emergency`;
+
+export const useEmergencyPlan = (planId: string) =>
+  useApiQuery<EmergencyOverview>(
+    key('emergency', { planId }),
+    `${EMG}/plans/${planId}`,
+    DYN,
+  );
+
+export const useAddBrigadeMember = () =>
+  useApiMutation<
+    unknown,
+    { planId: string; userId: number; role: string; isDeputy?: boolean }
+  >(
+    ({ planId, ...body }) =>
+      apiClient.post(`${EMG}/plans/${planId}/brigade`, body),
+    {
+      invalidateKeys: INVALIDATE,
+    },
+  );
+
+export const useRemoveBrigadeMember = () =>
+  useApiMutation<unknown, string>(
+    (id) => apiClient.delete(`${EMG}/brigade/${id}`),
+    { invalidateKeys: INVALIDATE },
+  );
+
+export const useCreateAssemblyPoint = () =>
+  useApiMutation<
+    unknown,
+    {
+      planId: string;
+      name: string;
+      location: string;
+      capacity?: number;
+      notes?: string;
+    }
+  >(
+    ({ planId, ...body }) =>
+      apiClient.post(`${EMG}/plans/${planId}/points`, body),
+    {
+      invalidateKeys: INVALIDATE,
+    },
+  );
+
+export const useCreateEmergencyContact = () =>
+  useApiMutation<
+    unknown,
+    { planId: string; name: string; phone: string; kind?: string }
+  >(
+    ({ planId, ...body }) =>
+      apiClient.post(`${EMG}/plans/${planId}/contacts`, body),
+    {
+      invalidateKeys: INVALIDATE,
+    },
+  );
+
+export const useRemoveEmergencyContact = () =>
+  useApiMutation<unknown, string>(
+    (id) => apiClient.delete(`${EMG}/contacts/${id}`),
+    { invalidateKeys: INVALIDATE },
+  );
+
+export const useScheduleDrill = () =>
+  useApiMutation<
+    EmergencyDrill,
+    {
+      planId: string;
+      title: string;
+      scenario?: string;
+      location?: string;
+      plannedAt: string;
+      durationMin?: number;
+      departmentId?: number;
+    }
+  >(
+    ({ planId, ...body }) =>
+      apiClient.post<EmergencyDrill>(`${EMG}/plans/${planId}/drills`, body),
+    {
+      invalidateKeys: INVALIDATE,
+    },
+  );
+
+export const useCompleteDrill = () =>
+  useApiMutation<
+    unknown,
+    {
+      id: string;
+      evacuationSeconds?: number;
+      presentCount?: number;
+      observations?: string;
+    }
+  >(({ id, ...body }) => apiClient.post(`${EMG}/drills/${id}/complete`, body), {
+    invalidateKeys: INVALIDATE,
+  });
+
+export const useCancelDrill = () =>
+  useApiMutation<unknown, string>(
+    (id) => apiClient.post(`${EMG}/drills/${id}/cancel`),
+    { invalidateKeys: INVALIDATE },
+  );

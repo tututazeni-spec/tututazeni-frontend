@@ -48,6 +48,7 @@ import {
   useSafetyKpis,
 } from '@/hooks/useHealthSafety';
 import { formatDate } from '@/lib/format';
+import { EmergencyPlanPanel } from './EmergencyPlanPanel';
 import { useToast } from '@/providers/ToastProvider';
 import { INSPECTION_STATUS, POLICY_KIND, POLICY_STATUS } from './constants';
 import { FileAttach, type AttachedFile } from './FileAttach';
@@ -214,6 +215,28 @@ function PolicyDetailModal({
               <Badge>{POLICY_KIND[p.kind]}</Badge>
               <StatusPill map={POLICY_STATUS} value={p.status} />
             </div>
+            {p.approval && (
+              <AlertCard
+                variant={
+                  p.approval.status === 'COMPLETED'
+                    ? 'success'
+                    : p.approval.status === 'CANCELLED'
+                      ? 'warning'
+                      : 'info'
+                }
+                compact
+                title={`Aprovação ${p.approval.code ?? `#${p.approval.instanceId}`}`}
+                message={
+                  p.approval.status === 'COMPLETED'
+                    ? 'Aprovada no módulo de Processos. Já pode publicar.'
+                    : p.approval.status === 'CANCELLED'
+                      ? 'A aprovação foi cancelada. Volte a enviar para revisão.'
+                      : 'A aprovação está em curso no módulo de Processos. A publicação fica disponível quando terminar.'
+                }
+                actionUrl="/processes"
+                actionLabel="Ver em Processos"
+              />
+            )}
             {p.versions[0] && <PlainText text={p.versions[0].content} />}
             {p.versions[0]?.fileId && (
               <Button
@@ -257,6 +280,9 @@ function PolicyDetailModal({
                     <Button
                       size="sm"
                       type="button"
+                      disabled={
+                        p.approval ? p.approval.status !== 'COMPLETED' : false
+                      }
                       onClick={() => run('publish', 'Política publicada')}
                     >
                       Aprovar e publicar
@@ -342,6 +368,12 @@ function PolicyDetailModal({
                 </p>
               </>
             )}
+            {p.kind === 'EMERGENCY_PLAN' && p.status === 'PUBLISHED' && (
+              <EmergencyPlanPanel planId={id} />
+            )}
+            {p.kind === 'EMERGENCY_PLAN' &&
+              p.status !== 'PUBLISHED' &&
+              canManage && <EmergencyPlanPanel planId={id} />}
           </div>
         )}
       </QueryBoundary>

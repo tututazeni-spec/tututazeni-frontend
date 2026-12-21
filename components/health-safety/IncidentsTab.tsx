@@ -53,6 +53,7 @@ import {
   UserField,
   type DirectoryUser,
 } from './HsParts';
+import { PayrollExportForm } from './PayrollExportForm';
 import type { HsIncidentKind, HsRiskLevel, IncidentSummary } from './types';
 
 type View = 'LIST' | 'BOARD' | 'MINE';
@@ -242,6 +243,7 @@ export function IncidentsTab() {
   const [view, setView] = useState<View>('LIST');
   const [page, setPage] = useState(1);
   const [reporting, setReporting] = useState(false);
+  const [payroll, setPayroll] = useState(false);
   const [openId, setOpenId] = useState<string | null>(null);
   const kpis = useIncidentKpis();
   const list = useIncidents({
@@ -335,9 +337,21 @@ export function IncidentsTab() {
             setPage(1);
           }}
         />
-        <Button type="button" size="sm" onClick={() => setReporting(true)}>
-          Reportar ocorrência
-        </Button>
+        <div className="flex gap-2">
+          {p?.isAdmin && (
+            <Button
+              type="button"
+              size="sm"
+              intent="secondary"
+              onClick={() => setPayroll(true)}
+            >
+              Exportar para Payroll
+            </Button>
+          )}
+          <Button type="button" size="sm" onClick={() => setReporting(true)}>
+            Reportar ocorrência
+          </Button>
+        </div>
       </div>
 
       {view === 'BOARD' ? (
@@ -403,6 +417,7 @@ export function IncidentsTab() {
         </QueryBoundary>
       )}
       {reporting && <ReportForm onClose={() => setReporting(false)} />}
+      {payroll && <PayrollExportForm onClose={() => setPayroll(false)} />}
       {openId && (
         <IncidentDetailModal id={openId} onClose={() => setOpenId(null)} />
       )}
