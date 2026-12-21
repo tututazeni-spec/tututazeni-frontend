@@ -6,7 +6,7 @@
 'use client';
 
 import { useState } from 'react';
-import { Coins, Hourglass, Inbox, Plus, ScanSearch, Users } from 'lucide-react';
+import { Hourglass, Inbox, Plus, ScanSearch, Users } from 'lucide-react';
 import { useTa, useTaMutation } from '@/hooks/useTimeAttendance';
 import { useHasRole } from '@/hooks/useCurrentRole';
 import { useCurrentUser } from '@/hooks/useCurrentUser';
@@ -19,6 +19,7 @@ import { Textarea } from '@/components/ui/Textarea';
 import { NativeSelect } from '@/components/ui/NativeSelect';
 import { FormField } from '@/components/ui/FormField';
 import { KpiCard } from '@/components/ui/KpiCard';
+import { WalletStat } from '@/components/roi-impact/WalletStat';
 import { PeriodPills } from '@/components/ui/Pills';
 import { Pagination } from '@/components/ui/Pagination';
 import { ProgressBar } from '@/components/ui/ProgressBar';
@@ -96,15 +97,23 @@ function OvertimeKpisPanel() {
               intent="primary"
               sub="aprovadas"
             />
-            <KpiCard
-              label="Custo estimado"
-              value={k.estimatedCost === null ? '—' : formatKz(k.estimatedCost)}
-              icon={Coins}
-              intent="warning"
-              sub={
-                k.estimatedCost === null ? 'visível ao RH' : 'com majorações'
-              }
-            />
+            <div className="flex items-center justify-center">
+              <WalletStat
+                zoom
+                tight
+                plainValue
+                image="/images/carteira-vermelha.png"
+                money="coins"
+                tone="red"
+                label="Custo estimado"
+                value={
+                  k.estimatedCost === null ? '—' : formatKz(k.estimatedCost)
+                }
+                sub={
+                  k.estimatedCost === null ? 'visível ao RH' : 'com majorações'
+                }
+              />
+            </div>
             <KpiCard
               label="Pedidos pendentes"
               value={k.pendingRequests}

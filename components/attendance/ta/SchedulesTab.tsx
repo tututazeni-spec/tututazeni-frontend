@@ -23,6 +23,8 @@ import {
 } from '@/components/onboarding/planData';
 import { Button } from '@/components/ui/Button';
 import { Checkbox } from '@/components/ui/Checkbox';
+import { AlertCard } from '@/components/ui/AlertCard';
+import { Avatar } from '@/components/ui/Avatar';
 import { Badge } from '@/components/ui/Badge';
 import { Input } from '@/components/ui/Input';
 import { Textarea } from '@/components/ui/Textarea';
@@ -1123,22 +1125,48 @@ function AssignModal({ onClose }: { onClose: () => void }) {
 // ─── Conflitos ────────────────────────────────────────────────────────────────
 
 function Conflicts() {
-  const conflicts = useTa<ScheduleConflicts>('/schedules/conflicts');
+  const [departmentId, setDepartmentId] = useState<number | undefined>();
+  const conflicts = useTa<ScheduleConflicts>('/schedules/conflicts', {
+    departmentId,
+  });
+  const [assignUser, setAssignUser] = useState<{
+    id: number;
+    fullName: string;
+    firstDay: string;
+  } | null>(null);
+  const [fixing, setFixing] = useState<
+    ScheduleConflicts['overlaps'][number] | null
+  >(null);
   return (
     <Section
       title="Conflitos e lacunas"
       hint="Atribuições sobrepostas e colaboradores sem horário nos próximos 30 dias."
+      titleClassName="text-2xl font-extrabold leading-tight sm:text-3xl"
     >
+      <div className="mb-3 w-64">
+        <DepartmentSelect
+          variant="underline"
+          value={departmentId}
+          onChange={setDepartmentId}
+        />
+      </div>
       <QueryBoundary
         query={conflicts}
         errorTitle="Não foi possível verificar os conflitos"
       >
         {(c) => (
           <div className="space-y-3 font-body text-sm text-ink">
-            <p>
-              Atribuições sobrepostas: <strong>{c.overlaps.length}</strong> ·
-              Colaboradores sem horário: <strong>{c.unassignedTotal}</strong>
-            </p>
+            {(c.overlaps.length > 0 || c.unassignedTotal > 0) && (
+              <AlertCard
+                variant="warning"
+                title={
+                  c.unassignedTotal > 0
+                    ? `${c.unassignedTotal} ${c.unassignedTotal === 1 ? 'colaborador sem horário' : 'colaboradores sem horário'}`
+                    : `${c.overlaps.length} ${c.overlaps.length === 1 ? 'atribuição sobreposta' : 'atribuições sobrepostas'}`
+                }
+                message={`Atribuições sobrepostas: ${c.overlaps.length} · Colaboradores sem horário: ${c.unassignedTotal}. Atribua um horário para evitar faltas indevidas.`}
+              />
+            )}
             {c.overlaps.length === 0 && c.unassignedTotal === 0 && (
               <EmptyState
                 variant="inline"
@@ -1146,17 +1174,51 @@ function Conflicts() {
                 description="Todos os colaboradores têm um horário atribuído."
               />
             )}
+            {c.overlaps.length > 0 && (
+              <ul className="grid gap-1 sm:grid-cols-2">
+                {c.overlaps.map((o) => (
+                  <li key={`${o.scope}:${o.scopeRefId ?? ''}`}>
+                    <button
+                      type="button"
+                      onClick={() => setFixing(o)}
+                      className="flex w-full justify-between rounded bg-danger-subtle px-3 py-1.5 text-left text-danger-ink hover:brightness-95"
+                    >
+                      <span className="font-semibold">
+                        {SCOPE_LABEL[o.scope]}
+                        {o.scopeRefId ? ` #${o.scopeRefId}` : ''}
+                      </span>
+                      <span className="text-xs">
+                        {o.assignments.length} sobrepostas · corrigir
+                      </span>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            )}
             {c.unassigned.length > 0 && (
               <ul className="grid gap-1 sm:grid-cols-2">
                 {c.unassigned.slice(0, 40).map((u) => (
-                  <li
-                    key={u.id}
-                    className="flex justify-between rounded bg-warning-subtle px-3 py-1.5 text-warning-ink"
-                  >
-                    <span>{u.fullName}</span>
-                    <span className="text-xs">
-                      sem horário desde {shortDate(u.firstDay)}
-                    </span>
+                  <li key={u.id}>
+                    <button
+                      type="button"
+                      onClick={() => setAssignUser(u)}
+                      title="Atribuir horário"
+                      className="flex w-full items-center justify-between gap-3 rounded px-2 py-1.5 text-left text-[#0F1F3D] hover:bg-slate-100"
+                    >
+                      <span className="flex min-w-0 items-center gap-2.5">
+                        <Avatar
+                          name={u.fullName}
+                          url={u.avatarUrl ?? undefined}
+                          className="h-8 w-8 shrink-0 text-xs"
+                        />
+                        <span className="truncate font-semibold hover:underline">
+                          {u.fullName}
+                        </span>
+                      </span>
+                      <span className="shrink-0 text-xs">
+                        sem horário desde {shortDate(u.firstDay)}
+                      </span>
+                    </button>
                   </li>
                 ))}
               </ul>
@@ -1164,6 +1226,151 @@ function Conflicts() {
           </div>
         )}
       </QueryBoundary>
+      {assignUser && (
+        <QuickAssignModal
+          user={assignUser}
+          onClose={() => setAssignUser(null)}
+        />
+      )}
+      {fixing && (
+        <FixOverlapModal overlap={fixing} onClose={() => setFixing(null)} />
+      )}
     </Section>
+  );
+}
+
+/** Modal pequeno: atribui um horário individual a um colaborador sem horário. */
+function QuickAssignModal({
+  user,
+  onClose,
+}: {
+  user: { id: number; fullName: string; firstDay: string };
+  onClose: () => void;
+}) {
+  const notify = useToast();
+  const schedules = useTa<Schedule[]>('/schedules');
+  const [scheduleId, setScheduleId] = useState('');
+  const [startDate, setStartDate] = useState(user.firstDay);
+  const send = useTaMutation<Record<string, unknown>>(
+    'post',
+    '/schedules/assignments',
+  );
+  return (
+    <TaModal
+      open
+      onClose={onClose}
+      title="Atribuir horário"
+      description={user.fullName}
+      submitLabel="Atribuir"
+      disabled={!scheduleId || !startDate}
+      loading={send.isPending}
+      onSubmit={() =>
+        send.mutate(
+          {
+            scheduleId,
+            targets: [{ scope: 'USER', scopeRefId: user.id }],
+            startDate,
+            reason: 'Atribuição a partir dos conflitos (sem horário)',
+          },
+          {
+            onSuccess: () => {
+              notify({ title: 'Horário atribuído', intent: 'success' });
+              onClose();
+            },
+          },
+        )
+      }
+    >
+      <FormField label="Horário" htmlFor="ta-qa-sch">
+        <NativeSelect
+          id="ta-qa-sch"
+          value={scheduleId}
+          onChange={(e) => setScheduleId(e.target.value)}
+        >
+          <option value="">Escolher…</option>
+          {(schedules.data ?? []).map((s) => (
+            <option key={s.id} value={s.id}>
+              {s.name}
+            </option>
+          ))}
+        </NativeSelect>
+      </FormField>
+      <FormField label="Início" htmlFor="ta-qa-from">
+        <Input
+          id="ta-qa-from"
+          type="date"
+          value={startDate}
+          onChange={(e) => setStartDate(e.target.value)}
+        />
+      </FormField>
+    </TaModal>
+  );
+}
+
+/** Modal pequeno: termina as atribuições anteriores na véspera da seguinte. */
+function FixOverlapModal({
+  overlap,
+  onClose,
+}: {
+  overlap: ScheduleConflicts['overlaps'][number];
+  onClose: () => void;
+}) {
+  const notify = useToast();
+  const list = useTa<ScheduleAssignment[]>('/schedules/assignments');
+  const end = useTaMutation<{ id: string; endDate: string }>(
+    'patch',
+    (v) => `/schedules/assignments/${v.id}/end`,
+    ({ endDate }) => ({ endDate }),
+  );
+  const rows = (list.data ?? [])
+    .filter((a) => overlap.assignments.includes(a.id))
+    .sort((a, b) => a.startDate.localeCompare(b.startDate));
+  const endFor = (i: number): string => {
+    const own = rows[i].startDate.slice(0, 10);
+    const dayBefore = addDaysYmd(rows[i + 1].startDate.slice(0, 10), -1);
+    return dayBefore < own ? own : dayBefore;
+  };
+  return (
+    <TaModal
+      open
+      onClose={onClose}
+      title="Corrigir sobreposição"
+      description="Termine a atribuição anterior na véspera da seguinte. O histórico não é apagado."
+      submitLabel="Corrigir"
+      disabled={rows.length < 2}
+      loading={end.isPending}
+      onSubmit={async () => {
+        try {
+          for (let i = 0; i < rows.length - 1; i++) {
+            await end.mutateAsync({ id: rows[i].id, endDate: endFor(i) });
+          }
+          notify({ title: 'Sobreposição corrigida', intent: 'success' });
+          onClose();
+        } catch {
+          /* o erro é mostrado pelo handler global */
+        }
+      }}
+    >
+      <QueryBoundary query={list} errorTitle="Não foi possível carregar">
+        {() => (
+          <ul className="space-y-1.5 font-body text-sm">
+            {rows.map((a, i) => (
+              <li key={a.id} className="rounded bg-slate-100 px-3 py-2 text-ink">
+                <strong>{a.schedule.name}</strong> ·{' '}
+                {shortDate(a.startDate.slice(0, 10))}
+                {a.endDate
+                  ? ` → ${shortDate(a.endDate.slice(0, 10))}`
+                  : ' → sem fim'}
+                <span className="block text-xs text-ink-muted">
+                  {i < rows.length - 1
+                    ? `Passa a terminar em ${shortDate(endFor(i))}`
+                    : 'Mantém-se em vigor'}
+                </span>
+              </li>
+            ))}
+          </ul>
+        )}
+      </QueryBoundary>
+    </TaModal>
   );
 }

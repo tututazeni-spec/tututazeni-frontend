@@ -370,7 +370,12 @@ export interface ScheduleConflicts {
     scopeRefId: number | null;
     assignments: string[];
   }>;
-  unassigned: Array<{ id: number; fullName: string; firstDay: YMD }>;
+  unassigned: Array<{
+    id: number;
+    fullName: string;
+    firstDay: YMD;
+    avatarUrl?: string | null;
+  }>;
   unassignedTotal: number;
 }
 
