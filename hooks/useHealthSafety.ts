@@ -866,6 +866,38 @@ export const useTrainingRequirements = () =>
     },
   );
 
+interface TitledRow {
+  id: number;
+  title: string;
+}
+
+/** Cursos e formações publicados, para escolher num seletor em vez de escrever um ID. */
+export const useRequirementSources = (enabled = true) => {
+  const courses = useApiQuery<{ data: TitledRow[] }>(
+    key('req-source-courses'),
+    '/courses',
+    {
+      params: { limit: 100 },
+      staleTime: STALE_TIME.SEMI_STATIC,
+      enabled,
+    },
+  );
+  const trainings = useApiQuery<{ data: TitledRow[] }>(
+    key('req-source-trainings'),
+    '/trainings',
+    {
+      params: { limit: 100 },
+      staleTime: STALE_TIME.SEMI_STATIC,
+      enabled,
+    },
+  );
+  return {
+    courses: courses.data?.data ?? [],
+    trainings: trainings.data?.data ?? [],
+    loading: courses.isLoading || trainings.isLoading,
+  };
+};
+
 export const useCreateRequirement = () =>
   useApiMutation<
     TrainingRequirement,

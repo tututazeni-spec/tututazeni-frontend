@@ -23,6 +23,7 @@ import {
   useExternalTrainings,
   useHsProfile,
   useMyTraining,
+  useRequirementSources,
   useTrainingKpis,
   useTrainingMatrix,
   useTrainingRequirements,
@@ -51,6 +52,7 @@ type View = 'MINE' | 'MATRIX' | 'REQUIREMENTS';
 function RequirementForm({ onClose }: { onClose: () => void }) {
   const notify = useToast();
   const create = useCreateRequirement();
+  const sources = useRequirementSources();
   const [name, setName] = useState('');
   const [courseId, setCourseId] = useState('');
   const [trainingId, setTrainingId] = useState('');
@@ -95,21 +97,41 @@ function RequirementForm({ onClose }: { onClose: () => void }) {
         />
       </FormField>
       <div className="grid gap-4 sm:grid-cols-3">
-        <FormField label="ID do curso" htmlFor="rq-course">
-          <Input
+        <FormField label="Curso" htmlFor="rq-course">
+          <NativeSelect
             id="rq-course"
-            type="number"
+            className="w-full"
             value={courseId}
+            disabled={sources.loading}
             onChange={(e) => setCourseId(e.target.value)}
-          />
+          >
+            <option value="">
+              {sources.loading ? 'A carregar…' : 'Nenhum'}
+            </option>
+            {sources.courses.map((c) => (
+              <option key={c.id} value={c.id}>
+                {c.title}
+              </option>
+            ))}
+          </NativeSelect>
         </FormField>
-        <FormField label="ID da formação" htmlFor="rq-training">
-          <Input
+        <FormField label="Formação" htmlFor="rq-training">
+          <NativeSelect
             id="rq-training"
-            type="number"
+            className="w-full"
             value={trainingId}
+            disabled={sources.loading}
             onChange={(e) => setTrainingId(e.target.value)}
-          />
+          >
+            <option value="">
+              {sources.loading ? 'A carregar…' : 'Nenhuma'}
+            </option>
+            {sources.trainings.map((t) => (
+              <option key={t.id} value={t.id}>
+                {t.title}
+              </option>
+            ))}
+          </NativeSelect>
         </FormField>
         <FormField label="Validade (meses)" htmlFor="rq-months">
           <Input
@@ -330,6 +352,7 @@ export function TrainingTab() {
     canSee && view === 'MATRIX',
   );
   const reqs = useTrainingRequirements();
+  const sources = useRequirementSources();
   const enroll = useEnrollNeeded();
 
   const views: { value: View; label: string }[] = [
@@ -483,7 +506,7 @@ export function TrainingTab() {
                   <RowItem
                     key={r.id}
                     title={r.name}
-                    subtitle={`${r.courseId ? `Curso #${r.courseId}` : r.trainingId ? `Formação #${r.trainingId}` : 'Só formações externas'}${r.validityMonths ? ` · validade ${r.validityMonths} meses` : ''}`}
+                    subtitle={`${r.courseId ? `Curso: ${sources.courses.find((c) => c.id === r.courseId)?.title ?? `#${r.courseId}`}` : r.trainingId ? `Formação: ${sources.trainings.find((t) => t.id === r.trainingId)?.title ?? `#${r.trainingId}`}` : 'Só formações externas'}${r.validityMonths ? ` · validade ${r.validityMonths} meses` : ''}`}
                     right={
                       <>
                         {r.blocksAssignment && (
