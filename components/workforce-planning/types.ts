@@ -924,3 +924,17 @@ export interface DepartmentOption {
   id: number;
   name: string;
 }
+
+// ─── Exportação e resumos com IA ─────────────────────────────────────────
+
+export type ReportKind = 'headcount' | 'plan' | 'budget' | 'scenario' | 'gaps';
+
+export interface AiSummary {
+  available: boolean;
+  message?: string;
+  summary?: string;
+  highlights?: string[];
+  risks?: string[];
+  questions?: string[];
+  source?: string;
+}

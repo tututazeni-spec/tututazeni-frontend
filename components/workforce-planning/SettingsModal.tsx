@@ -85,6 +85,7 @@ function Form({
       .map(([k, v]) => `${k}=${v}`)
       .join('\n'),
   );
+  const [aiSummaries, setAiSummaries] = useState(initial.aiSummariesEnabled);
   const [snapshots, setSnapshots] = useState(initial.snapshotAutoEnabled);
   const [empSuccession, setEmpSuccession] = useState(
     initial.employeeSeesSuccession,
@@ -112,6 +113,7 @@ function Form({
       aggregateMinGroupSize: optNum(minGroup) ?? 5,
       exchangeRates: rates,
       snapshotAutoEnabled: snapshots,
+      aiSummariesEnabled: aiSummaries,
       employeeSeesSuccession: empSuccession,
     };
     for (const f of NUM_FIELDS) {
@@ -213,6 +215,14 @@ function Form({
             onChange={(e) => setSnapshots(e.target.checked)}
           />
           Fotografia mensal automática do headcount
+        </label>
+        <label className="flex items-center gap-2 font-body text-sm text-ink">
+          <Checkbox
+            checked={aiSummaries}
+            onChange={(e) => setAiSummaries(e.target.checked)}
+          />
+          Resumos com IA (só dados agregados; requer a IA ativa em Definições ›
+          IA)
         </label>
         <label className="flex items-center gap-2 font-body text-sm text-ink">
           <Checkbox

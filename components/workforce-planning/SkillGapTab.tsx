@@ -60,6 +60,7 @@ import {
   StatGrid,
   StatusPill,
 } from './shared';
+import { ReportActions } from './ReportActions';
 import type { GapItem, SuggestionKind } from './types';
 
 const STATE: Record<
@@ -123,6 +124,7 @@ export function SkillGapTab() {
               ))}
             </NativeSelect>
           )}
+          {id && <ReportActions kind="gaps" id={id} />}
           {canRun && (
             <Button size="sm" onClick={() => setRunning(true)}>
               <Play size={14} aria-hidden /> Nova análise

@@ -79,6 +79,7 @@ import {
   StatusPill,
   THIS_YEAR,
 } from './shared';
+import { ReportActions } from './ReportActions';
 import type { ScenarioType } from './types';
 
 const SENS_LABEL: Record<string, string> = {
@@ -292,6 +293,12 @@ export function ScenariosTab() {
                                 >
                                   <Download size={14} aria-hidden /> CSV
                                 </Button>
+                              )}
+                              {s && (
+                                <ReportActions
+                                  kind="scenario"
+                                  id={d.scenario.id}
+                                />
                               )}
                             </div>
                           </div>

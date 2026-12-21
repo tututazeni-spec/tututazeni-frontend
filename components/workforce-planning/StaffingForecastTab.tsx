@@ -71,6 +71,7 @@ import {
   THIS_YEAR,
   useDepartmentName,
 } from './shared';
+import { ReportActions } from './ReportActions';
 import type {
   CreatePlanBody,
   ForecastFactors,
@@ -253,6 +254,7 @@ export function StaffingForecastTab() {
                               map={VERSION_STATUS}
                               value={d.version.status}
                             />
+                            <ReportActions kind="plan" id={d.version.id} />
                             <ActionBar
                               actions={nextActions(d.version.status, 'PLAN', {
                                 manage: canManage,

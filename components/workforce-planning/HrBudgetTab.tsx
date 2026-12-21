@@ -71,6 +71,7 @@ import {
   StatusPill,
   THIS_YEAR,
 } from './shared';
+import { ReportActions } from './ReportActions';
 import type { BudgetCategory, WorkflowAction } from './types';
 
 const ASSUMPTION_LABEL: Record<string, string> = {
@@ -383,6 +384,7 @@ export function HrBudgetTab() {
                           >
                             <Download size={14} aria-hidden /> Exportar CSV
                           </Button>
+                          <ReportActions kind="budget" id={d.budget.id} />
                           {currencies.length > 1 && (
                             <NativeSelect
                               aria-label="Moeda de apresentação"

@@ -41,6 +41,7 @@ import { useHasRole } from '@/hooks/useCurrentRole';
 import { useToast } from '@/providers/ToastProvider';
 import { HEADCOUNT_GROUPS, WFP_MANAGE_ROLES } from './constants';
 import { downloadText, int, pct, periodLabel } from './format';
+import { ReportActions } from './ReportActions';
 import { errMsg, MiniBar, SectionTitle, StatCard, StatGrid } from './shared';
 import type { ApprovedVsRealRow, HeadcountGroupBy } from './types';
 
@@ -118,6 +119,10 @@ export function HeadcountTab() {
 
   return (
     <div className="space-y-6">
+      <div className="flex justify-end">
+        <ReportActions kind="headcount" />
+      </div>
+
       <QueryBoundary query={kpis}>
         {(k) => (
           <StatGrid>

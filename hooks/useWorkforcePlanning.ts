@@ -7,6 +7,8 @@ import { apiClient } from '@/lib/apiClient';
 import { queryKeys } from '@/lib/queryKeys';
 import { STALE_TIME } from '@/lib/queryClient';
 import type {
+  AiSummary,
+  ReportKind,
   ApprovedVsRealRow,
   BudgetCompare,
   BudgetDetail,
@@ -714,4 +716,11 @@ export const useImportPointsCsv = () =>
     ({ id, csv }) =>
       apiClient.post(`${BASE}/productivity/metrics/${id}/import`, { csv }),
     { invalidateKeys: ALL },
+  );
+
+// ─── Exportação e resumos com IA ─────────────────────────────────────────
+
+export const useAiSummary = () =>
+  useApiMutation<AiSummary, { kind: ReportKind; id?: string }>((body) =>
+    apiClient.post<AiSummary>(`${BASE}/ai/summary`, body),
   );
