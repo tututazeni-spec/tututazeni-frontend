@@ -18,6 +18,7 @@ import {
   BookOpen,
   Clock,
   HeartPulse,
+  Network,
   ShieldCheck,
   Smile,
   Sparkles,
@@ -39,6 +40,7 @@ import { EngagementPanel } from '@/components/dashboard-rh/EngagementPanel';
 import { HeadcountPanel } from '@/components/dashboard-rh/HeadcountPanel';
 import { OverviewPanel } from '@/components/dashboard-rh/OverviewPanel';
 import { PayrollPanel } from '@/components/dashboard-rh/PayrollPanel';
+import { PlanningPanel } from '@/components/dashboard-rh/PlanningPanel';
 import { SafetyPanel } from '@/components/dashboard-rh/SafetyPanel';
 import { PerformancePanel } from '@/components/dashboard-rh/PerformancePanel';
 import { PredictionsPanel } from '@/components/dashboard-rh/PredictionsPanel';
@@ -99,6 +101,12 @@ const PANELS: {
     label: 'Saúde e Segurança',
     hint: 'Acidentes e conformidade',
     icon: HeartPulse,
+  },
+  {
+    id: 'planning',
+    label: 'Planeamento',
+    hint: 'Efetivos, orçamento e sucessão',
+    icon: Network,
   },
   {
     id: 'payroll',
@@ -217,6 +225,9 @@ export default function DashboardRhPage() {
           </TabsContent>
           <TabsContent value="safety">
             <SafetyPanel />
+          </TabsContent>
+          <TabsContent value="planning">
+            <PlanningPanel />
           </TabsContent>
           <TabsContent value="payroll">
             <PayrollPanel />

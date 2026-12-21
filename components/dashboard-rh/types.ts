@@ -16,7 +16,8 @@ export type Panel =
   | 'predictions'
   | 'talent'
   | 'correlations'
-  | 'safety';
+  | 'safety'
+  | 'planning';
 
 export interface Alert {
   type: string;
