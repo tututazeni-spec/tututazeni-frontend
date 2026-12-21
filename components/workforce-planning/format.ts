@@ -54,19 +54,27 @@ export function signed(v: number): string {
   return v > 0 ? `+${v.toLocaleString('pt-PT')}` : v.toLocaleString('pt-PT');
 }
 
-/** "2027-Q1" → "T1 2027"; "2027-03" → "mar 2027"; "2027" → "2027". */
+const MONTHS_PT = [
+  'jan',
+  'fev',
+  'mar',
+  'abr',
+  'mai',
+  'jun',
+  'jul',
+  'ago',
+  'set',
+  'out',
+  'nov',
+  'dez',
+] as const;
+
+/** "2027-Q1" → "T1 2027"; "2027-03" → "mar 2027"; "2027" → "2027" (independente do ICU do browser). */
 export function periodLabel(p: string): string {
   const q = /^(\d{4})-Q(\d)$/.exec(p);
   if (q) return `T${q[2]} ${q[1]}`;
   const m = /^(\d{4})-(\d{2})$/.exec(p);
-  if (m) {
-    const d = new Date(Date.UTC(Number(m[1]), Number(m[2]) - 1, 1));
-    return d.toLocaleDateString('pt-PT', {
-      month: 'short',
-      year: 'numeric',
-      timeZone: 'UTC',
-    });
-  }
+  if (m) return `${MONTHS_PT[Number(m[2]) - 1] ?? m[2]} ${m[1]}`;
   return p;
 }
 
