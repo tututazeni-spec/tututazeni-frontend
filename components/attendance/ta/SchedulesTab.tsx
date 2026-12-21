@@ -4,6 +4,7 @@
 
 'use client';
 
+import Image from 'next/image';
 import { useState } from 'react';
 import {
   Archive,
@@ -137,147 +138,195 @@ function Models({ canEdit }: { canEdit: boolean }) {
     () => undefined,
   );
   return (
-    <Section
-      title="Modelos de horário"
-      hint="Horas em minutos, com tolerâncias, arredondamentos e regras de desconto de intervalo."
-      actions={
-        <>
-          <label className="flex items-center gap-1.5 font-body text-xs text-ink-muted">
-            <Checkbox
-              checked={archived}
-              onChange={(e) => setArchived(e.target.checked)}
-            />{' '}
-            Ver arquivados
-          </label>
-          {canEdit && (
-            <Button size="sm" onClick={() => setEditing('NEW')}>
-              <Plus size={14} aria-hidden /> Novo horário
-            </Button>
-          )}
-        </>
-      }
-    >
-      <QueryBoundary
-        query={list}
-        errorTitle="Não foi possível carregar os horários"
-      >
-        {(rows) =>
-          rows.length === 0 ? (
-            <EmptyState
-              title="Ainda não há horários"
-              description="Crie o horário da empresa para começar a apurar a assiduidade."
-            />
-          ) : (
-            <ul className="grid gap-3 md:grid-cols-2">
-              {rows.map((s) => (
-                <li
-                  key={s.id}
-                  className="rounded-card border border-border p-3 font-body text-sm"
-                >
-                  <div className="flex flex-wrap items-center gap-2">
-                    <strong className="text-ink">{s.name}</strong>
-                    <Badge intent="info" dot={false}>
-                      {SCHEDULE_TYPE_LABEL[s.type]}
-                    </Badge>
-                    {s.archived && (
-                      <Badge intent="neutral" dot={false}>
-                        Arquivado
-                      </Badge>
-                    )}
-                  </div>
-                  <p className="mt-1 text-xs text-ink-muted">
-                    Vigência: {shortDate(s.validFrom.slice(0, 10))}
-                    {s.validTo
-                      ? ` → ${shortDate(s.validTo.slice(0, 10))}`
-                      : ' → sem fim'}{' '}
-                    · {s.assignmentCount ?? 0} atribuições
-                  </p>
-                  <ul className="mt-2 grid grid-cols-7 gap-1 text-center text-[11px]">
-                    {Array.from({ length: 7 }, (_, wd) => {
-                      const d = s.days.find((x) => x.weekday === wd);
-                      return (
-                        <li
-                          key={wd}
-                          className={
-                            d?.isWorkday
-                              ? 'rounded bg-brand-soft px-0.5 py-1 text-brand'
-                              : 'rounded bg-surface-sunken px-0.5 py-1 text-ink-muted'
-                          }
-                        >
-                          <div className="font-semibold">
-                            {WEEKDAY_SHORT[wd]}
-                          </div>
-                          <div>
-                            {d?.isWorkday ? fmtMin(d.expectedMinutes) : '—'}
-                          </div>
-                        </li>
-                      );
-                    })}
-                  </ul>
-                  {canEdit && (
-                    <div className="mt-3 flex flex-wrap gap-2">
-                      <Button
-                        size="xs"
-                        intent="secondary"
-                        onClick={() => setEditing(s)}
-                      >
-                        <Pencil size={12} aria-hidden /> Editar
-                      </Button>
-                      <Button
-                        size="xs"
-                        intent="ghost"
-                        onClick={() =>
-                          dup.mutate(s.id, {
-                            onSuccess: () =>
-                              notify({
-                                title: 'Horário duplicado',
-                                intent: 'success',
-                              }),
-                          })
-                        }
-                      >
-                        <Copy size={12} aria-hidden /> Duplicar
-                      </Button>
-                      <Button
-                        size="xs"
-                        intent="ghost"
-                        onClick={() =>
-                          arch.mutate(
-                            { id: s.id, archive: !s.archived },
-                            {
-                              onSuccess: () =>
-                                notify({
-                                  title: s.archived
-                                    ? 'Horário reposto'
-                                    : 'Horário arquivado',
-                                  intent: 'success',
-                                }),
-                            },
-                          )
-                        }
-                      >
-                        {s.archived ? (
-                          <ArchiveRestore size={12} aria-hidden />
-                        ) : (
-                          <Archive size={12} aria-hidden />
-                        )}{' '}
-                        {s.archived ? 'Repor' : 'Arquivar'}
-                      </Button>
-                    </div>
-                  )}
-                </li>
-              ))}
-            </ul>
-          )
-        }
-      </QueryBoundary>
-      {editing && (
-        <ScheduleModal
-          schedule={editing === 'NEW' ? null : editing}
-          onClose={() => setEditing(null)}
+    <section className="overflow-hidden rounded-panel border border-border bg-surface shadow-md">
+      <div className="relative overflow-hidden bg-gradient-to-br from-[#04163f] via-[#0a2260] to-[#0e3180] px-5 pb-10 pt-4 text-white sm:px-8 sm:pb-12 sm:pt-5">
+        <div
+          aria-hidden
+          className="pointer-events-none absolute -right-10 -top-12 h-52 w-52 rounded-full border-[8px] border-emerald-400/60 bg-gradient-to-br from-emerald-500/30 to-transparent blur-[1px]"
         />
-      )}
-    </Section>
+        <Image
+          src="/images/calendario.jpeg"
+          alt=""
+          aria-hidden
+          width={768}
+          height={512}
+          className="pointer-events-none absolute inset-y-0 right-0 hidden h-full w-2/5 object-cover sm:block lg:w-1/3"
+          style={{
+            maskImage: 'linear-gradient(to right, transparent, #000 35%)',
+            WebkitMaskImage: 'linear-gradient(to right, transparent, #000 35%)',
+          }}
+        />
+        <div className="relative flex flex-wrap items-center justify-between gap-6">
+          <div className="min-w-0 max-w-lg">
+            <h2 className="font-display text-2xl font-extrabold leading-tight sm:text-3xl">
+              Modelos de horário
+            </h2>
+            <p className="mt-2 font-body text-sm leading-snug text-white/90">
+              Horas em minutos, com tolerâncias, arredondamentos e regras de
+              desconto de intervalo.
+            </p>
+            <div className="mt-3 flex flex-wrap items-center gap-4">
+              <label className="flex items-center gap-1.5 font-body text-sm text-white/85">
+                <Checkbox
+                  checked={archived}
+                  onChange={(e) => setArchived(e.target.checked)}
+                />{' '}
+                Ver arquivados
+              </label>
+              {canEdit && (
+                <Button
+                  intent="onDark"
+                  className="rounded-pill"
+                  onClick={() => setEditing('NEW')}
+                >
+                  <Plus size={14} aria-hidden /> Novo horário
+                </Button>
+              )}
+            </div>
+          </div>
+        </div>
+      </div>
+      <div
+        className="relative -mt-6 bg-surface p-4 sm:p-5"
+        style={{ borderTopLeftRadius: 20, borderTopRightRadius: 20 }}
+      >
+        <QueryBoundary
+          query={list}
+          errorTitle="Não foi possível carregar os horários"
+        >
+          {(rows) =>
+            rows.length === 0 ? (
+              <EmptyState
+                title="Ainda não há horários"
+                description="Crie o horário da empresa para começar a apurar a assiduidade."
+              />
+            ) : (
+              <ul className="divide-y divide-border font-body">
+                {rows.map((s) => (
+                  <li
+                    key={s.id}
+                    className="flex flex-col gap-3 py-3 first:pt-0 last:pb-0 lg:flex-row lg:items-center lg:gap-6"
+                  >
+                    <div className="min-w-0 flex-1">
+                      <div className="flex flex-wrap items-center gap-3">
+                        <strong className="text-xl font-extrabold text-brand">
+                          {s.name}
+                        </strong>
+                        <span className="rounded-pill bg-blue-700 px-3 py-0.5 text-sm font-semibold text-white">
+                          {SCHEDULE_TYPE_LABEL[s.type]}
+                        </span>
+                        {s.archived && (
+                          <span className="rounded-pill bg-surface-sunken px-3 py-0.5 text-sm font-semibold text-ink-muted">
+                            Arquivado
+                          </span>
+                        )}
+                      </div>
+                      <div className="max-w-4xl">
+                        <ul className="mt-2.5 grid grid-cols-7 gap-2 text-center sm:gap-3">
+                          {Array.from({ length: 7 }, (_, wd) => {
+                            const d = s.days.find((x) => x.weekday === wd);
+                            return (
+                              <li
+                                key={wd}
+                                className={
+                                  d?.isWorkday
+                                    ? 'rounded-panel bg-gradient-to-b from-[#0a2a6b] to-[#04163f] px-1 py-1.5 text-white shadow-sm'
+                                    : 'rounded-panel bg-slate-200 px-1 py-1.5 text-slate-600'
+                                }
+                              >
+                                <div className="text-xs font-semibold sm:text-sm">
+                                  {WEEKDAY_SHORT[wd]}
+                                </div>
+                                <div className="text-xs font-bold sm:text-sm">
+                                  {d?.isWorkday
+                                    ? fmtMin(d.expectedMinutes)
+                                    : '—'}
+                                </div>
+                              </li>
+                            );
+                          })}
+                        </ul>
+                        {canEdit && (
+                          <div className="mt-3 grid gap-2 sm:grid-cols-[1.25fr_1fr_1fr] sm:gap-3">
+                            <Button
+                              intent="primary"
+                              className="h-9 rounded-pill bg-blue-700 text-sm shadow-md hover:bg-blue-800"
+                              onClick={() => setEditing(s)}
+                            >
+                              <Pencil size={16} aria-hidden /> Editar
+                            </Button>
+                            <Button
+                              intent="ghost"
+                              className="h-9 rounded-pill border border-slate-200 bg-slate-100 text-sm text-brand shadow-sm hover:bg-slate-200 hover:text-brand"
+                              onClick={() =>
+                                dup.mutate(s.id, {
+                                  onSuccess: () =>
+                                    notify({
+                                      title: 'Horário duplicado',
+                                      intent: 'success',
+                                    }),
+                                })
+                              }
+                            >
+                              <Copy size={16} aria-hidden /> Duplicar
+                            </Button>
+                            <Button
+                              intent="ghost"
+                              className="h-9 rounded-pill border border-slate-200 bg-slate-100 text-sm text-brand shadow-sm hover:bg-slate-200 hover:text-brand"
+                              onClick={() =>
+                                arch.mutate(
+                                  { id: s.id, archive: !s.archived },
+                                  {
+                                    onSuccess: () =>
+                                      notify({
+                                        title: s.archived
+                                          ? 'Horário reposto'
+                                          : 'Horário arquivado',
+                                        intent: 'success',
+                                      }),
+                                  },
+                                )
+                              }
+                            >
+                              {s.archived ? (
+                                <ArchiveRestore size={16} aria-hidden />
+                              ) : (
+                                <Archive size={16} aria-hidden />
+                              )}{' '}
+                              {s.archived ? 'Repor' : 'Arquivar'}
+                            </Button>
+                          </div>
+                        )}
+                      </div>
+                    </div>
+                    <div className="shrink-0 rounded-panel border-2 border-dashed border-brand/40 bg-brand-soft px-5 py-3 text-center lg:w-56">
+                      <p className="text-[11px] font-bold uppercase tracking-widest text-ink-muted">
+                        Vigência
+                      </p>
+                      <p className="mt-0.5 text-lg font-extrabold text-brand">
+                        {shortDate(s.validFrom.slice(0, 10))}
+                        {s.validTo
+                          ? ` → ${shortDate(s.validTo.slice(0, 10))}`
+                          : ' → sem fim'}
+                      </p>
+                      <p className="mt-1 border-t border-brand/20 pt-1 text-sm font-semibold text-ink">
+                        {s.assignmentCount ?? 0} atribuições
+                      </p>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            )
+          }
+        </QueryBoundary>
+        {editing && (
+          <ScheduleModal
+            schedule={editing === 'NEW' ? null : editing}
+            onClose={() => setEditing(null)}
+          />
+        )}
+      </div>
+    </section>
   );
 }
 

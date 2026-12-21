@@ -258,6 +258,7 @@ export interface Justification {
   id: string;
   userId: number;
   userName: string;
+  userAvatarUrl?: string | null;
   date: YMD;
   kind: 'ABSENCE' | 'LATE' | 'EARLY_LEAVE';
   typeName: string | null;

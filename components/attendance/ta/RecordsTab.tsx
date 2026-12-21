@@ -6,10 +6,14 @@
 
 import { useMemo, useState } from 'react';
 import {
+  Ban,
   CalendarDays,
+  Check,
+  CheckCircle2,
   FileCheck2,
   FileText,
   Lock,
+  Paperclip,
   RefreshCcw,
   Users,
   Clock3,
@@ -28,8 +32,10 @@ import { useHasRole } from '@/hooks/useCurrentRole';
 import { useCurrentUser } from '@/hooks/useCurrentUser';
 import { useToast } from '@/providers/ToastProvider';
 import { Button } from '@/components/ui/Button';
+import { useConfirm } from '@/providers/ConfirmProvider';
 import { Checkbox } from '@/components/ui/Checkbox';
 import { Badge } from '@/components/ui/Badge';
+import { Avatar } from '@/components/ui/Avatar';
 import { Input } from '@/components/ui/Input';
 import { Textarea } from '@/components/ui/Textarea';
 import { NativeSelect } from '@/components/ui/NativeSelect';
@@ -672,88 +678,143 @@ function JustificationsView() {
               {l.data.map((j) => (
                 <li
                   key={j.id}
-                  className="rounded-card border border-border p-3 font-body text-sm"
+                  className="flex sm:h-44 overflow-hidden rounded-panel border border-border bg-surface font-body text-sm shadow-sm"
                 >
-                  <div className="flex flex-wrap items-center gap-2">
-                    <strong className="text-ink">{j.userName}</strong>
-                    <span className="text-ink-muted">
-                      {j.date.slice(0, 10)}
-                    </span>
-                    <Badge intent="info" dot={false}>
-                      {j.kind === 'ABSENCE'
-                        ? 'Falta'
-                        : j.kind === 'LATE'
-                          ? 'Atraso'
-                          : 'Saída antecipada'}
-                    </Badge>
-                    {j.typeName && (
-                      <span className="text-xs text-ink-muted">
-                        {j.typeName} ·{' '}
-                        {j.paid ? 'remunerada' : 'sem remuneração'}
-                      </span>
-                    )}
-                    <StatusBadge
-                      value={j.status}
-                      map={REQUEST_STATUS_BADGE}
-                      variant="pill"
+                  <div className="flex w-28 shrink-0 items-center justify-center bg-gradient-to-br from-[#16346b] via-[#2a5aa8] to-[#3b6fbf] sm:w-40">
+                    <Avatar
+                      name={j.userName}
+                      url={j.userAvatarUrl ?? undefined}
+                      className="h-20 w-20 text-xl ring-4 ring-white sm:h-24 sm:w-24"
                     />
                   </div>
-                  <p className="mt-1 text-ink-muted">{j.reason}</p>
-                  {j.attachments.length > 0 && (
-                    <p className="mt-1 text-xs text-ink-muted">
-                      {j.attachments.length} anexo(s)
-                    </p>
-                  )}
-                  {canWrite && j.status === 'PENDING' && (
-                    <div className="mt-2 flex flex-wrap items-center gap-2">
-                      <Input
-                        aria-label="Nota da decisão"
-                        placeholder="Nota (opcional)"
-                        className="max-w-xs"
-                        value={note[j.id] ?? ''}
-                        onChange={(e) =>
-                          setNote((n) => ({ ...n, [j.id]: e.target.value }))
+                  <div className="flex min-w-0 flex-1 flex-col p-4">
+                    <div className="flex flex-wrap items-start justify-between gap-2">
+                      <div className="min-w-0">
+                        <strong className="block truncate text-lg font-bold text-brand">
+                          {j.userName}
+                        </strong>
+                      </div>
+                      <Badge
+                        solid
+                        dot={false}
+                        intent={
+                          j.status === 'APPROVED'
+                            ? 'success'
+                            : j.status === 'REJECTED'
+                              ? 'danger'
+                              : j.status === 'PENDING'
+                                ? 'warning'
+                                : 'neutral'
                         }
-                      />
-                      <Button
-                        size="sm"
-                        loading={review.isPending}
-                        onClick={() =>
-                          review.mutate(
-                            { id: j.id, approve: true, note: note[j.id] },
-                            {
-                              onSuccess: () =>
-                                notify({
-                                  title: 'Justificação aprovada',
-                                  intent: 'success',
-                                }),
-                            },
-                          )
-                        }
+                        className="px-3 py-1.5 text-sm"
                       >
-                        Aprovar
-                      </Button>
-                      <Button
-                        size="sm"
-                        intent="danger"
-                        loading={review.isPending}
-                        onClick={() =>
-                          review.mutate(
-                            { id: j.id, approve: false, note: note[j.id] },
-                            {
-                              onSuccess: () =>
-                                notify({
-                                  title: 'Justificação rejeitada',
-                                  intent: 'info',
-                                }),
-                            },
-                          )
-                        }
-                      >
-                        Rejeitar
-                      </Button>
+                        {j.status === 'APPROVED' ? (
+                          <CheckCircle2 size={14} aria-hidden />
+                        ) : j.status === 'REJECTED' ? (
+                          <X size={14} aria-hidden />
+                        ) : j.status === 'PENDING' ? (
+                          <Clock3 size={14} aria-hidden />
+                        ) : (
+                          <Ban size={14} aria-hidden />
+                        )}
+                        {j.status === 'APPROVED'
+                          ? 'Aprovada'
+                          : j.status === 'REJECTED'
+                            ? 'Rejeitada'
+                            : j.status === 'PENDING'
+                              ? 'Por decidir'
+                              : 'Cancelada'}
+                      </Badge>
                     </div>
-                  )}
+                    <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1.5">
+                      <span className="inline-flex items-center gap-1.5 font-semibold text-ink">
+                        <CalendarDays
+                          size={14}
+                          aria-hidden
+                          className="text-ink-muted"
+                        />
+                        {j.date.slice(0, 10)}
+                      </span>
+                      <Badge dot={false} className="bg-brand text-white">
+                        {j.kind === 'ABSENCE'
+                          ? 'Falta'
+                          : j.kind === 'LATE'
+                            ? 'Atraso'
+                            : 'Saída antecipada'}
+                      </Badge>
+                      {j.typeName && (
+                        <span className="text-ink">
+                          {j.typeName} ·{' '}
+                          {j.paid ? 'remunerada' : 'sem remuneração'}
+                        </span>
+                      )}
+                      {j.attachments.length > 0 && (
+                        <span className="ml-auto inline-flex items-center gap-1.5 text-ink-muted">
+                          <Paperclip size={14} aria-hidden />
+                          {j.attachments.length === 1
+                            ? '1 anexo'
+                            : `${j.attachments.length} anexos`}
+                        </span>
+                      )}
+                    </div>
+                    <p className="mt-2 line-clamp-2 text-base font-semibold text-ink">
+                      {j.reason}
+                    </p>
+
+                    {canWrite && j.status === 'PENDING' && (
+                      <div className="mt-auto flex flex-wrap items-center gap-2 border-t border-border pt-2">
+                        <div className="relative min-w-[12rem] flex-1">
+                          <Input
+                            aria-label="Nota da decisão"
+                            placeholder="Nota (opcional)"
+                            className="rounded-pill bg-surface-sunken"
+                            value={note[j.id] ?? ''}
+                            onChange={(e) =>
+                              setNote((n) => ({ ...n, [j.id]: e.target.value }))
+                            }
+                          />
+                        </div>
+                        <Button
+                          intent="primary"
+                          className="rounded-pill hover:bg-success active:bg-success"
+                          loading={review.isPending}
+                          onClick={() =>
+                            review.mutate(
+                              { id: j.id, approve: true, note: note[j.id] },
+                              {
+                                onSuccess: () =>
+                                  notify({
+                                    title: 'Justificação aprovada',
+                                    intent: 'success',
+                                  }),
+                              },
+                            )
+                          }
+                        >
+                          <Check size={16} aria-hidden /> Aprovar
+                        </Button>
+                        <Button
+                          intent="primary"
+                          className="rounded-pill hover:bg-danger active:bg-danger"
+                          loading={review.isPending}
+                          onClick={() =>
+                            review.mutate(
+                              { id: j.id, approve: false, note: note[j.id] },
+                              {
+                                onSuccess: () =>
+                                  notify({
+                                    title: 'Justificação rejeitada',
+                                    intent: 'info',
+                                  }),
+                              },
+                            )
+                          }
+                        >
+                          <X size={16} aria-hidden /> Rejeitar
+                        </Button>
+                      </div>
+                    )}
+                  </div>
                 </li>
               ))}
             </ul>
@@ -986,6 +1047,7 @@ function CloseView() {
     ({ approve }) => ({ approve }),
   );
   const me = useCurrentUser();
+  const confirm = useConfirm();
 
   return (
     <div className="space-y-4">
@@ -1032,30 +1094,40 @@ function CloseView() {
           >
             {(p) => (
               <div className="space-y-3 font-body text-sm text-white">
-                <ul className="grid gap-1 sm:grid-cols-2">
-                  <li>
-                    Colaboradores: <strong>{p.users}</strong>
-                  </li>
-                  <li>
-                    Justificações por decidir:{' '}
-                    <strong>{p.pendingJustifications}</strong>
-                  </li>
-                  <li>
-                    Correcções por decidir:{' '}
-                    <strong>{p.pendingCorrections}</strong>
-                  </li>
-                  <li>
-                    Horas extra por decidir:{' '}
-                    <strong>{p.unapprovedOvertime}</strong>
-                  </li>
-                  <li>
-                    Dias incompletos: <strong>{p.incompleteDays}</strong>
-                  </li>
-                  <li>
-                    Faltas injustificadas:{' '}
-                    <strong>{p.unjustifiedAbsences}</strong>
-                  </li>
-                </ul>
+                <dl className="grid gap-x-10 sm:grid-cols-2">
+                  {[
+                    { label: 'Colaboradores', value: p.users, plain: true },
+                    {
+                      label: 'Justificações por decidir',
+                      value: p.pendingJustifications,
+                    },
+                    {
+                      label: 'Correcções por decidir',
+                      value: p.pendingCorrections,
+                    },
+                    {
+                      label: 'Horas extra por decidir',
+                      value: p.unapprovedOvertime,
+                    },
+                    { label: 'Dias incompletos', value: p.incompleteDays },
+                    {
+                      label: 'Faltas injustificadas',
+                      value: p.unjustifiedAbsences,
+                    },
+                  ].map((k) => (
+                    <div
+                      key={k.label}
+                      className="flex items-baseline justify-between border-b border-white/20 py-2"
+                    >
+                      <dt className="text-white/80">{k.label}</dt>
+                      <dd
+                        className={`text-base font-semibold tabular-nums ${!k.plain && k.value > 0 ? 'text-amber-300' : 'text-white'}`}
+                      >
+                        {k.value}
+                      </dd>
+                    </div>
+                  ))}
+                </dl>
                 {p.blockers.length > 0 && (
                   <p className="rounded-control bg-warning-subtle px-3 py-2 text-warning-ink">
                     Para fechar, resolva primeiro: {p.blockers.join('; ')}.
@@ -1076,7 +1148,14 @@ function CloseView() {
                     !p.canClose || (p.incompleteDays > 0 && !acceptIncomplete)
                   }
                   loading={close.isPending}
-                  onClick={() =>
+                  onClick={async () => {
+                    const ok = await confirm({
+                      title: `Fechar o período ${from.split('-').reverse().join('/')} – ${to.split('-').reverse().join('/')}?`,
+                      message:
+                        'As alterações deste período ficam bloqueadas e as faltas e horas extra seguem para a folha de salários. Para voltar a mexer é preciso pedir a reabertura.',
+                      confirmLabel: 'Fechar período',
+                    });
+                    if (!ok) return;
                     close.mutate(
                       { from, to, departmentId, acceptIncomplete },
                       {
@@ -1088,8 +1167,8 @@ function CloseView() {
                             intent: 'success',
                           }),
                       },
-                    )
-                  }
+                    );
+                  }}
                 >
                   <Lock size={14} aria-hidden /> Fechar período
                 </Button>
@@ -1111,71 +1190,89 @@ function CloseView() {
                 title="Ainda não há períodos fechados"
               />
             ) : (
-              <ul className="divide-y divide-border font-body text-sm">
+              <ul className="space-y-3 font-body text-sm">
                 {rows.map((c) => (
                   <li
                     key={c.id}
-                    className="flex flex-wrap items-center gap-3 py-2"
+                    className="flex overflow-hidden rounded-panel border border-border bg-surface shadow-sm"
                   >
-                    <strong className="text-ink">
-                      {shortDate(c.startDate)} → {shortDate(c.endDate)}
-                    </strong>
-                    <Badge
-                      intent={c.status === 'CLOSED' ? 'success' : 'neutral'}
-                    >
-                      {c.status === 'CLOSED' ? 'Fechado' : 'Reaberto'}
-                    </Badge>
-                    <span className="text-xs text-ink-muted">
-                      por {c.closedByName ?? '—'}
-                    </span>
-                    {c.reopenReason && c.status === 'CLOSED' && (
-                      <span className="text-xs text-warning-ink">
-                        Reabertura pedida por {c.reopenRequestedByName}:{' '}
-                        {c.reopenReason}
+                    <div className="flex w-28 shrink-0 items-center justify-center bg-gradient-to-br from-[#16346b] via-[#2a5aa8] to-[#3b6fbf] sm:w-40">
+                      <span className="flex h-16 w-16 items-center justify-center rounded-full bg-blue-500 text-white shadow-md ring-4 ring-white">
+                        <Lock size={28} aria-hidden />
                       </span>
-                    )}
-                    <div className="ml-auto flex gap-2">
-                      {c.status === 'CLOSED' && !c.reopenReason && (
-                        <Button
-                          size="xs"
-                          intent="secondary"
-                          onClick={() => setReopening(c)}
+                    </div>
+                    <div className="flex min-w-0 flex-1 flex-col gap-2 p-4">
+                      <div className="flex flex-wrap items-start justify-between gap-2">
+                        <strong className="text-lg font-bold text-brand">
+                          {shortDate(c.startDate)} → {shortDate(c.endDate)}
+                        </strong>
+                        <Badge
+                          solid
+                          dot={false}
+                          intent={c.status === 'CLOSED' ? 'success' : 'neutral'}
+                          className="px-3 py-1.5 text-sm"
                         >
-                          Pedir reabertura
-                        </Button>
+                          {c.status === 'CLOSED' ? 'Fechado' : 'Reaberto'}
+                        </Badge>
+                      </div>
+                      <p className="text-ink">
+                        Fechado por{' '}
+                        <span className="font-semibold">
+                          {c.closedByName ?? '—'}
+                        </span>
+                      </p>
+                      {c.reopenReason && c.status === 'CLOSED' && (
+                        <p className="text-warning-ink">
+                          Reabertura pedida por {c.reopenRequestedByName}:{' '}
+                          {c.reopenReason}
+                        </p>
                       )}
-                      {c.status === 'CLOSED' &&
-                        c.reopenReason &&
-                        me.data?.role?.name === 'ADMIN' && (
-                          <>
+                      {((c.status === 'CLOSED' && !c.reopenReason) ||
+                        (c.status === 'CLOSED' &&
+                          c.reopenReason &&
+                          me.data?.role?.name === 'ADMIN')) && (
+                        <div className="mt-auto flex flex-wrap items-center justify-end gap-2 border-t border-border pt-3">
+                          {!c.reopenReason ? (
                             <Button
-                              size="xs"
-                              onClick={() =>
-                                decide.mutate(
-                                  { id: c.id, approve: true },
-                                  {
-                                    onSuccess: () =>
-                                      notify({
-                                        title: 'Período reaberto',
-                                        intent: 'success',
-                                      }),
-                                  },
-                                )
-                              }
+                              intent="primary"
+                              className="rounded-pill"
+                              onClick={() => setReopening(c)}
                             >
-                              Aprovar reabertura
+                              Pedir reabertura
                             </Button>
-                            <Button
-                              size="xs"
-                              intent="danger"
-                              onClick={() =>
-                                decide.mutate({ id: c.id, approve: false })
-                              }
-                            >
-                              Recusar
-                            </Button>
-                          </>
-                        )}
+                          ) : (
+                            <>
+                              <Button
+                                intent="primary"
+                                className="rounded-pill hover:bg-success active:bg-success"
+                                onClick={() =>
+                                  decide.mutate(
+                                    { id: c.id, approve: true },
+                                    {
+                                      onSuccess: () =>
+                                        notify({
+                                          title: 'Período reaberto',
+                                          intent: 'success',
+                                        }),
+                                    },
+                                  )
+                                }
+                              >
+                                Aprovar reabertura
+                              </Button>
+                              <Button
+                                intent="primary"
+                                className="rounded-pill hover:bg-danger active:bg-danger"
+                                onClick={() =>
+                                  decide.mutate({ id: c.id, approve: false })
+                                }
+                              >
+                                Recusar
+                              </Button>
+                            </>
+                          )}
+                        </div>
+                      )}
                     </div>
                   </li>
                 ))}
