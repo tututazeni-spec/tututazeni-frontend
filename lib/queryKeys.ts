@@ -1529,6 +1529,13 @@ export const queryKeys = {
       [...queryKeys.administration.all, area, params ?? null] as const,
   },
 
+  // Módulo 19 — Integrações e Gestão de API. `area` = aba/submódulo (connectors, sync, bank…).
+  integrations: {
+    all: ['integrations'] as const,
+    area: (area: string, params?: unknown) =>
+      [...queryKeys.integrations.all, area, params ?? null] as const,
+  },
+
   // Módulo 12 — Planeamento da Força de Trabalho. `area` = aba/submódulo (headcount, plans…).
   workforcePlanning: {
     all: ['workforce-planning'] as const,
