@@ -178,17 +178,20 @@ export function DepartmentSelect({
   onChange,
   id = 'ta-department',
   variant,
+  className,
 }: {
   value: number | undefined;
   onChange: (id: number | undefined) => void;
   id?: string;
   variant?: 'box' | 'underline' | 'dark';
+  className?: string;
 }) {
   const options = useDepartmentOptions();
   if (variant === 'underline' || variant === 'dark') {
     return (
       <Select
         variant={variant}
+        className={className}
         icon={Building2}
         items={[
           { value: ALL_DEPARTMENTS, label: 'Todos os departamentos' },

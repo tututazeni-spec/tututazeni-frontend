@@ -242,7 +242,8 @@ function GridView() {
           onChange={setSpan}
         />
         <DepartmentSelect
-          variant="underline"
+          variant="dark"
+          className="rounded-pill border-[1.5px] border-brand bg-brand font-semibold hover:bg-brand focus-visible:bg-brand"
           value={departmentId}
           onChange={setDepartmentId}
         />
@@ -994,34 +995,63 @@ function Rotations() {
                   className="rounded-card border border-border p-3 font-body text-sm"
                 >
                   <div className="flex flex-wrap items-center gap-2">
-                    <strong className="text-ink">{r.name}</strong>
-                    <span className="text-xs text-ink-muted">
-                      ciclo de {r.cycleLength} dias
-                    </span>
+                    <strong className="font-display text-base text-[#0F1F3D]">
+                      {r.name}
+                    </strong>
                     {canWrite && (
                       <div className="ml-auto flex gap-2">
                         <Button
                           size="xs"
                           intent="secondary"
+                          className="rounded-pill border-[1.5px] border-brand px-3.5 font-semibold text-brand"
                           onClick={() => setAdding(r)}
                         >
                           Adicionar colaborador
                         </Button>
-                        <Button size="xs" onClick={() => setGenerating(r)}>
+                        <Button
+                          size="xs"
+                          className="rounded-pill border-[1.5px] border-brand bg-brand px-3.5 font-semibold text-white"
+                          onClick={() => setGenerating(r)}
+                        >
                           <Wand2 size={12} aria-hidden /> Gerar turnos
                         </Button>
                       </div>
                     )}
                   </div>
-                  <p className="mt-1 text-xs text-ink-muted">
-                    {r.pattern.map((p) => tplName(p)).join(' → ')}
-                  </p>
+                  <dl className="mt-2">
+                    {[
+                      {
+                        label: 'Duração do ciclo',
+                        value: `${r.cycleLength} dias`,
+                      },
+                      {
+                        label: 'Colaboradores',
+                        value: String(r.members.length),
+                      },
+                    ].map((k) => (
+                      <div
+                        key={k.label}
+                        className="flex items-baseline justify-between border-b border-[#0F1F3D]/15 py-2"
+                      >
+                        <dt className="text-ink-muted">{k.label}</dt>
+                        <dd className="text-base font-semibold tabular-nums text-[#0F1F3D]">
+                          {k.value}
+                        </dd>
+                      </div>
+                    ))}
+                    <div className="flex items-baseline justify-between gap-4 border-b border-[#0F1F3D]/15 py-2">
+                      <dt className="shrink-0 text-ink-muted">Sequência</dt>
+                      <dd className="text-right font-semibold text-[#0F1F3D]">
+                        {r.pattern.map((p) => tplName(p)).join(' → ')}
+                      </dd>
+                    </div>
+                  </dl>
                   {r.members.length > 0 && (
-                    <ul className="mt-2 flex flex-wrap gap-2">
+                    <ul className="mt-3 flex flex-wrap gap-2">
                       {r.members.map((m) => (
                         <li
                           key={m.id}
-                          className="flex items-center gap-1 rounded-pill bg-surface-sunken px-2.5 py-1 text-xs text-ink"
+                          className="flex items-center gap-1 py-1 text-xs font-semibold text-[#0F1F3D]"
                         >
                           {m.fullName} · desde{' '}
                           {shortDate(m.startDate.slice(0, 10))}
@@ -1029,7 +1059,7 @@ function Rotations() {
                             <button
                               type="button"
                               aria-label={`Retirar ${m.fullName}`}
-                              className="text-ink-muted hover:text-danger-ink"
+                              className="text-[#0F1F3D]/60 hover:text-danger-ink"
                               onClick={() => removeMember.mutate(m.id)}
                             >
                               ×
