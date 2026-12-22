@@ -109,6 +109,7 @@ export function RequisitionsTab({
         />
         <div className="flex items-center gap-3">
           <SearchInput
+            variant="underline"
             aria-label="Pesquisar requisições"
             placeholder="Pesquisar por código ou título"
             value={search}

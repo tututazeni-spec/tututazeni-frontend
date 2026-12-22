@@ -53,6 +53,7 @@ function Members({ poolId }: { poolId: string }) {
     <div className="space-y-3">
       <div className="flex flex-wrap gap-3">
         <SearchInput
+          variant="underline"
           aria-label="Pesquisar membros"
           placeholder="Nome"
           value={search}
@@ -62,6 +63,7 @@ function Members({ poolId }: { poolId: string }) {
           }}
         />
         <SearchInput
+          variant="underline"
           aria-label="Competências"
           placeholder="Competências (vírgula)"
           value={skills}
@@ -71,6 +73,7 @@ function Members({ poolId }: { poolId: string }) {
           }}
         />
         <SearchInput
+          variant="underline"
           aria-label="Local"
           placeholder="Local"
           value={location}

@@ -17,6 +17,7 @@ import {
   BarChart2,
   BookOpen,
   Clock,
+  HeartPulse,
   ShieldCheck,
   Smile,
   Sparkles,
@@ -38,6 +39,7 @@ import { EngagementPanel } from '@/components/dashboard-rh/EngagementPanel';
 import { HeadcountPanel } from '@/components/dashboard-rh/HeadcountPanel';
 import { OverviewPanel } from '@/components/dashboard-rh/OverviewPanel';
 import { PayrollPanel } from '@/components/dashboard-rh/PayrollPanel';
+import { SafetyPanel } from '@/components/dashboard-rh/SafetyPanel';
 import { PerformancePanel } from '@/components/dashboard-rh/PerformancePanel';
 import { PredictionsPanel } from '@/components/dashboard-rh/PredictionsPanel';
 import { SkillsPanel } from '@/components/dashboard-rh/SkillsPanel';
@@ -92,6 +94,12 @@ const PANELS: {
     icon: ShieldCheck,
   },
   { id: 'attendance', label: 'Presenças', hint: 'Assiduidade', icon: Clock },
+  {
+    id: 'safety',
+    label: 'Saúde e Segurança',
+    hint: 'Acidentes e conformidade',
+    icon: HeartPulse,
+  },
   {
     id: 'payroll',
     label: 'Folha Salarial',
@@ -206,6 +214,9 @@ export default function DashboardRhPage() {
           </TabsContent>
           <TabsContent value="attendance">
             <AttendancePanel />
+          </TabsContent>
+          <TabsContent value="safety">
+            <SafetyPanel />
           </TabsContent>
           <TabsContent value="payroll">
             <PayrollPanel />

@@ -7,6 +7,8 @@ import { useEffect, useState, type ReactNode } from 'react';
 import { Modal, ModalContent } from '@/components/ui/Modal';
 import { Button } from '@/components/ui/Button';
 import { NativeSelect } from '@/components/ui/NativeSelect';
+import { Select } from '@/components/ui/Select';
+import { Building2 } from 'lucide-react';
 import { useDepartmentOptions } from '@/components/evaluation/filterOptions';
 import { cn } from '@/lib/cn';
 
@@ -17,12 +19,15 @@ export function Section({
   actions,
   children,
   className,
+  titleClassName,
 }: {
   title: string;
   hint?: string;
   actions?: ReactNode;
   children: ReactNode;
   className?: string;
+  /** Substitui o tamanho/cor do título (ex.: o mesmo de «Os meus dados»). */
+  titleClassName?: string;
 }) {
   return (
     <section
@@ -33,7 +38,14 @@ export function Section({
     >
       <header className="mb-3 flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
-          <h2 className="font-display text-base font-bold text-ink">{title}</h2>
+          <h2
+            className={cn(
+              'font-display text-base font-bold text-ink',
+              titleClassName,
+            )}
+          >
+            {title}
+          </h2>
           {hint && (
             <p className="mt-0.5 font-body text-xs text-ink-muted">{hint}</p>
           )}
@@ -158,20 +170,41 @@ export function balanceClass(min: number): string {
   return 'text-ink-muted';
 }
 
+const ALL_DEPARTMENTS = 'ALL';
+
 /** Filtro por departamento (árvore de GET /departments/tree). Valor vazio = todos. */
 export function DepartmentSelect({
   value,
   onChange,
   id = 'ta-department',
+  variant,
 }: {
   value: number | undefined;
   onChange: (id: number | undefined) => void;
   id?: string;
+  variant?: 'box' | 'underline' | 'dark';
 }) {
   const options = useDepartmentOptions();
+  if (variant === 'underline' || variant === 'dark') {
+    return (
+      <Select
+        variant={variant}
+        icon={Building2}
+        items={[
+          { value: ALL_DEPARTMENTS, label: 'Todos os departamentos' },
+          ...options.map((o) => ({ value: String(o.value), label: o.label })),
+        ]}
+        value={value === undefined ? ALL_DEPARTMENTS : String(value)}
+        onValueChange={(v) =>
+          onChange(v === ALL_DEPARTMENTS ? undefined : Number(v))
+        }
+      />
+    );
+  }
   return (
     <NativeSelect
       id={id}
+      variant={variant}
       aria-label="Departamento"
       value={value === undefined ? '' : String(value)}
       onChange={(e) =>

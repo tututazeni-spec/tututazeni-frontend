@@ -7,22 +7,28 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
+  CalendarDays,
   CloudOff,
   LogIn,
   LogOut,
   MapPin,
-  Pencil,
   Coffee,
   Play,
   Download,
 } from 'lucide-react';
 import {
-  downloadTaJson,
+  downloadTaMyData,
   useTa,
   useTaMutation,
 } from '@/hooks/useTimeAttendance';
 import { useToast } from '@/providers/ToastProvider';
 import { Button } from '@/components/ui/Button';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from '@/components/ui/DropdownMenu';
 import { Checkbox } from '@/components/ui/Checkbox';
 import { Badge } from '@/components/ui/Badge';
 import { Input } from '@/components/ui/Input';
@@ -32,11 +38,21 @@ import { FormField } from '@/components/ui/FormField';
 import { QueryBoundary } from '@/components/ui/QueryBoundary';
 import { StatusBadge } from '@/components/ui/StatusBadge';
 import { EmptyState } from '@/components/ui/EmptyState';
+import { ArtCard } from './ArtCard';
+import { TodayEntriesCard } from './TodayEntriesCard';
 import { cn } from '@/lib/cn';
-import { Section, TaModal, useNow } from './shared';
+import { useCurrentUser } from '@/hooks/useCurrentUser';
 import {
-  ENTRY_SOURCE_LABEL,
+  Section,
+  SimpleTable,
+  TD,
+  TaModal,
+  balanceClass,
+  useNow,
+} from './shared';
+import {
   ENTRY_TYPE_LABEL,
+  DAY_STATUS_SOLID,
   REQUEST_STATUS_BADGE,
   addDaysYmd,
   fmtMin,
@@ -55,6 +71,7 @@ import type {
   ClockState,
   ClockStateResponse,
   CorrectionRequest,
+  DaysResponse,
   EntryType,
   Paginated,
   TimeEntry,
@@ -64,12 +81,32 @@ type PunchBody = QueuedPunch;
 
 const STATE_LABEL: Record<
   ClockState,
-  { label: string; intent: 'success' | 'warning' | 'neutral' }
+  { label: string; intent: 'success' | 'warning' | 'danger' }
 > = {
-  OUT: { label: 'Fora', intent: 'neutral' },
+  OUT: { label: 'Fora', intent: 'danger' },
   WORKING: { label: 'Em trabalho', intent: 'success' },
   BREAK: { label: 'Em intervalo', intent: 'warning' },
 };
+
+const MANUAL_NOTE = '__manual__';
+
+const NOTE_PRESETS = [
+  'Reunião externa',
+  'Visita a cliente',
+  'Formação fora da empresa',
+  'Trabalho remoto',
+  'Deslocação em serviço',
+  'Consulta médica',
+  'Diligência bancária ou administrativa',
+  'Entrada antecipada',
+  'Saída antecipada',
+  'Atraso por trânsito',
+  'Esquecimento de marcação anterior',
+  'Horas extra autorizadas',
+  'Almoço de trabalho',
+  'Falha do equipamento de ponto',
+  'Substituição de colega',
+] as const;
 
 const TYPE_ICON = {
   CLOCK_IN: LogIn,
@@ -99,6 +136,8 @@ export function MyClock() {
   const punch = useTaMutation<PunchBody>('post', '/clock/punch');
   const now = useNow();
   const [note, setNote] = useState('');
+  /** '' = sem nota; MANUAL_NOTE = texto livre; senão, uma das NOTE_PRESETS. */
+  const [notePreset, setNotePreset] = useState('');
   const [consent, setConsent] = useState(false);
   const [queue, setQueue] = useState<QueuedPunch[]>([]);
   const queued = queue.length;
@@ -233,6 +272,7 @@ export function MyClock() {
         intent: 'info',
       });
       setNote('');
+      setNotePreset('');
       return;
     }
     punch.mutate(body, {
@@ -242,6 +282,7 @@ export function MyClock() {
           intent: 'success',
         });
         setNote('');
+        setNotePreset('');
       },
     });
   }
@@ -253,54 +294,129 @@ export function MyClock() {
     >
       {(d) => (
         <div className="grid gap-4 lg:grid-cols-[minmax(0,380px)_minmax(0,1fr)]">
-          <Section title="Marcar ponto" hint={dateLabel}>
-            <div className="text-center">
-              <p
-                className="font-display text-5xl font-bold tabular-nums text-brand"
-                aria-live="off"
-                aria-label={`Hora actual ${clock}`}
-              >
-                {clock}
-              </p>
-              <div className="mt-2 flex items-center justify-center gap-2">
-                <Badge intent={STATE_LABEL[shownState].intent}>
-                  {STATE_LABEL[shownState].label}
-                </Badge>
-                <span className="font-body text-sm text-ink-muted">
-                  Hoje:{' '}
-                  <strong className="text-ink">{fmtMin(liveMinutes)}</strong>
+          <section className="relative overflow-hidden rounded-[28px] border-2 border-white/80 p-4 shadow-[0_10px_40px_rgba(30,64,140,0.18)]">
+            {/* Fundo: salão desfocado, como no desenho (ponto.jpg) */}
+            <div
+              aria-hidden
+              className="pointer-events-none absolute inset-0 scale-110 bg-cover bg-center blur-2xl"
+              style={{ backgroundImage: 'url(/images/assiduidade.png)' }}
+            />
+            <div
+              aria-hidden
+              className="pointer-events-none absolute inset-0 bg-gradient-to-b from-white/70 via-white/55 to-info-subtle/80"
+            />
+
+            <div className="relative rounded-[24px] border border-white/80 bg-white/35 px-4 pb-5 pt-4 shadow-[inset_0_1px_0_rgba(255,255,255,0.9)] backdrop-blur-md">
+              <div className="text-center">
+                <span
+                  aria-hidden
+                  style={{
+                    backgroundImage:
+                      'linear-gradient(180deg, #4f94f5 0%, #2563d8 100%)',
+                  }}
+                  className="mx-auto flex h-[60px] w-[60px] items-center justify-center rounded-[16px] text-white shadow-[0_6px_14px_rgba(37,99,216,0.35)]"
+                >
+                  <CalendarDays size={32} strokeWidth={1.8} />
                 </span>
+                <h2 className="mt-3 font-display text-[28px] font-extrabold leading-tight text-brand">
+                  Marcar ponto
+                </h2>
+                <p className="font-body text-lg text-brand/80">{dateLabel}</p>
+                <p
+                  className="font-display text-[64px] font-extrabold leading-none tabular-nums text-brand"
+                  aria-live="off"
+                  aria-label={`Hora actual ${clock}`}
+                >
+                  {clock}
+                </p>
+                <div className="mt-4 flex items-center justify-center gap-4">
+                  <Badge
+                    solid
+                    intent={STATE_LABEL[shownState].intent}
+                    className="px-4 py-1.5 text-lg"
+                  >
+                    {STATE_LABEL[shownState].label}
+                  </Badge>
+                  <span aria-hidden className="h-7 w-px bg-brand/25" />
+                  <span className="font-body text-lg font-bold text-brand">
+                    Hoje: {fmtMin(liveMinutes)}
+                  </span>
+                </div>
+              </div>
+
+              <div
+                className={cn(
+                  'mt-4 grid gap-3',
+                  nextTypes.length > 1 && 'grid-cols-2',
+                )}
+              >
+                {nextTypes.map((n) => {
+                  const Icon = TYPE_ICON[n.type];
+                  return (
+                    <Button
+                      key={n.type}
+                      size="md"
+                      className={cn(
+                        'w-full !rounded-[16px] py-4 text-base font-bold shadow-[0_6px_14px_rgba(15,31,61,0.25)]',
+                        '!text-white',
+                        n.type !== 'CLOCK_OUT' && '!bg-brand',
+                      )}
+                      style={
+                        n.type === 'CLOCK_OUT'
+                          ? { backgroundColor: '#c0291d' }
+                          : undefined
+                      }
+                      intent={n.type === 'CLOCK_OUT' ? 'danger' : 'primary'}
+                      loading={punch.isPending}
+                      onClick={() => void doPunch(n.type)}
+                    >
+                      <Icon size={22} aria-hidden /> {n.label}
+                    </Button>
+                  );
+                })}
               </div>
             </div>
 
-            <div className="mt-4 grid gap-2">
-              {nextTypes.map((n) => {
-                const Icon = TYPE_ICON[n.type];
-                return (
-                  <Button
-                    key={n.type}
-                    size="md"
-                    className="w-full py-3 text-base"
-                    intent={n.type === 'CLOCK_OUT' ? 'danger' : 'primary'}
-                    loading={punch.isPending}
-                    onClick={() => void doPunch(n.type)}
-                  >
-                    <Icon size={18} aria-hidden /> {n.label}
-                  </Button>
-                );
-              })}
-            </div>
-
-            <div className="mt-3 space-y-2">
-              <FormField label="Nota (opcional)" htmlFor="ta-note">
-                <Input
-                  id="ta-note"
-                  value={note}
-                  maxLength={300}
-                  onChange={(e) => setNote(e.target.value)}
-                  placeholder="Ex.: reunião externa"
-                />
-              </FormField>
+            <div className="relative mt-9 space-y-2">
+              <div className="relative">
+                <label
+                  htmlFor="ta-note-preset"
+                  className="absolute -top-[26px] left-5 z-10 px-1 font-body text-base font-medium text-brand"
+                >
+                  Nota (opcional)
+                </label>
+                <NativeSelect
+                  id="ta-note-preset"
+                  className="w-full [&_select]:rounded-[24px] [&_select]:border-2 [&_select]:border-white/90 [&_select]:bg-white/50 [&_select]:px-5 [&_select]:py-4 [&_select]:text-lg [&_select]:font-semibold [&_select]:text-brand [&_select]:shadow-sm [&_select]:backdrop-blur-sm"
+                  value={notePreset}
+                  onChange={(e) => {
+                    const v = e.target.value;
+                    setNotePreset(v);
+                    setNote(v === MANUAL_NOTE ? '' : v);
+                  }}
+                >
+                  <option value="">Sem nota</option>
+                  {NOTE_PRESETS.map((p) => (
+                    <option key={p} value={p}>
+                      {p}
+                    </option>
+                  ))}
+                  <option value={MANUAL_NOTE}>
+                    Outro (escrever manualmente)
+                  </option>
+                </NativeSelect>
+              </div>
+              {notePreset === MANUAL_NOTE && (
+                <FormField label="Nota manual" htmlFor="ta-note">
+                  <Input
+                    id="ta-note"
+                    value={note}
+                    maxLength={300}
+                    onChange={(e) => setNote(e.target.value)}
+                    placeholder="Escreva a sua nota"
+                  />
+                </FormField>
+              )}
               {d.geo.enabled && (
                 <label className="flex items-start gap-2 font-body text-xs text-ink-muted">
                   <Checkbox
@@ -323,32 +439,17 @@ export function MyClock() {
                 </p>
               )}
             </div>
-          </Section>
+          </section>
 
-          <Section
-            title="Marcações de hoje"
-            hint="A marcação original nunca é apagada: as correcções ficam ligadas a ela."
-            actions={
-              <Button
-                size="sm"
-                intent="secondary"
-                onClick={() => setShowCorrection(true)}
-              >
-                <Pencil size={14} aria-hidden /> Pedir correcção
-              </Button>
-            }
+          <TodayEntriesCard
+            entries={d.entries}
+            tz={tz}
+            onRequestCorrection={() => setShowCorrection(true)}
           >
-            {d.entries.length === 0 ? (
-              <EmptyState variant="inline" title="Ainda sem marcações hoje" />
-            ) : (
-              <ul className="divide-y divide-border">
-                {d.entries.map((e) => (
-                  <EntryRow key={e.id} e={e} tz={tz} />
-                ))}
-              </ul>
-            )}
             <MyCorrections />
-          </Section>
+          </TodayEntriesCard>
+
+          <MyDailyRecord date={d.today} />
 
           <OwnDataExport />
 
@@ -361,15 +462,92 @@ export function MyClock() {
   );
 }
 
+/** Apuramento do próprio dia — mesma tabela da aba Assiduidade. */
+function MyDailyRecord({ date }: { date: string }) {
+  const me = useCurrentUser();
+  const days = useTa<DaysResponse>(
+    '/records/days',
+    { date, userId: me.data?.id },
+    { enabled: Boolean(me.data?.id) },
+  );
+  const rows = days.data?.data ?? [];
+
+  return (
+    <Section
+      title="Apuramento diário"
+      hint="Calculado a partir do horário e das suas marcações."
+      className="lg:col-span-2"
+    >
+      {days.isLoading ? (
+        <p className="font-body text-sm text-ink-muted">A carregar…</p>
+      ) : days.isError ? (
+        <EmptyState
+          variant="inline"
+          title="Não foi possível carregar o apuramento"
+        />
+      ) : rows.length === 0 ? (
+        <EmptyState variant="inline" title="Ainda sem apuramento para hoje" />
+      ) : (
+        <SimpleTable
+          caption="Apuramento diário"
+          columns={[
+            'Colaborador',
+            'Estado',
+            'Entrada',
+            'Saída',
+            'Previstas',
+            'Trabalhadas',
+            'Atraso',
+            'Extra',
+            'Saldo',
+          ]}
+        >
+          {rows.map((r) => (
+            <tr key={r.id}>
+              <td className={`${TD} font-semibold`}>{r.userName}</td>
+              <td className={TD}>
+                <StatusBadge
+                  value={r.status}
+                  map={DAY_STATUS_SOLID}
+                  variant="pill"
+                />
+              </td>
+              <td className={`${TD} tabular-nums`}>{timeOf(r.firstIn)}</td>
+              <td className={`${TD} tabular-nums`}>{timeOf(r.lastOut)}</td>
+              <td className={`${TD} tabular-nums`}>
+                {fmtMin(r.expectedMinutes)}
+              </td>
+              <td className={`${TD} tabular-nums`}>
+                {fmtMin(r.workedMinutes)}
+              </td>
+              <td className={`${TD} tabular-nums`}>
+                {r.lateMinutes ? `${r.lateMinutes} min` : '—'}
+              </td>
+              <td className={`${TD} tabular-nums`}>
+                {r.overtimeMinutes ? fmtMin(r.overtimeMinutes) : '—'}
+              </td>
+              <td
+                className={`${TD} tabular-nums ${balanceClass(r.balanceMinutes)}`}
+              >
+                {fmtMin(r.balanceMinutes)}
+              </td>
+            </tr>
+          ))}
+        </SimpleTable>
+      )}
+    </Section>
+  );
+}
+
 /** Lei n.º 22/11: o colaborador exporta todos os dados de ponto que lhe dizem respeito. */
 function OwnDataExport() {
   const notify = useToast();
   const [busy, setBusy] = useState(false);
 
-  async function exportData() {
+  async function exportData(format: 'json' | 'pdf') {
     setBusy(true);
     try {
-      await downloadTaJson('/privacy/my-data');
+      await downloadTaMyData(format);
     } catch {
       notify({
         title: 'Não foi possível exportar os seus dados',
@@ -381,61 +559,38 @@ function OwnDataExport() {
   }
 
   return (
-    <Section
+    <ArtCard
+      className="lg:col-span-2"
       title="Os meus dados"
-      hint="Marcações, dias apurados, justificações, horas extra e banco de horas. A localização é anonimizada passado o prazo de retenção da empresa."
-      actions={
-        <Button
-          size="sm"
-          intent="secondary"
-          loading={busy}
-          onClick={() => void exportData()}
-        >
-          <Download size={14} aria-hidden /> Exportar os meus dados
-        </Button>
-      }
+      description="Marcações, dias apurados, justificações, horas extra e banco de horas. A localização é anonimizada passado o prazo de retenção da empresa."
     >
-      <p className="font-body text-sm text-ink-muted">
-        Recebe um ficheiro JSON com tudo o que o ponto regista sobre si.
-      </p>
-    </Section>
-  );
-}
-
-function EntryRow({ e, tz }: { e: TimeEntry; tz: string }) {
-  return (
-    <li
-      className={cn(
-        'flex flex-wrap items-center gap-2 py-2 font-body text-sm',
-        e.superseded && 'opacity-50',
-      )}
-    >
-      <span className="w-14 font-semibold tabular-nums text-ink">
-        {timeOf(e.occurredAt, tz)}
-      </span>
-      <span className="text-ink">{ENTRY_TYPE_LABEL[e.type]}</span>
-      <span className="text-xs text-ink-muted">
-        {ENTRY_SOURCE_LABEL[e.source]}
-      </span>
-      {e.offline && (
-        <Badge intent="info" dot={false}>
-          Offline
-        </Badge>
-      )}
-      {e.outsideLocation && (
-        <Badge intent="warning" dot={false}>
-          Fora do local
-        </Badge>
-      )}
-      {e.correctsId && (
-        <Badge intent="neutral" dot={false}>
-          Correcção
-        </Badge>
-      )}
-      {e.note && (
-        <span className="text-xs italic text-ink-muted">«{e.note}»</span>
-      )}
-    </li>
+      <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1">
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <Button
+              type="button"
+              intent="secondary"
+              loading={busy}
+              className="cursor-pointer !rounded-pill border-2 border-brand !bg-white px-5 py-1.5 text-sm font-bold !text-brand shadow-sm transition duration-200 hover:-translate-y-0.5 hover:!bg-brand hover:!text-white hover:shadow-md active:translate-y-0"
+            >
+              <Download size={16} aria-hidden /> Exportar os meus dados
+            </Button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="start">
+            <DropdownMenuItem onSelect={() => void exportData('json')}>
+              Exportar JSON
+            </DropdownMenuItem>
+            <DropdownMenuItem onSelect={() => void exportData('pdf')}>
+              Exportar PDF
+            </DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
+        <p className="font-body text-xs text-brand/80">
+          Recebe um ficheiro (JSON ou PDF) com tudo o que o ponto regista sobre
+          si.
+        </p>
+      </div>
+    </ArtCard>
   );
 }
 

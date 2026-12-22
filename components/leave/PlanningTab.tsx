@@ -132,6 +132,7 @@ export function PlanningTab({ leaveTypes = [] }: PlanningTabProps = {}) {
         </h3>
         <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
           <Input
+            variant="underline"
             type="date"
             aria-label="Desde"
             value={filters.from}
@@ -139,6 +140,7 @@ export function PlanningTab({ leaveTypes = [] }: PlanningTabProps = {}) {
             className="w-full"
           />
           <Input
+            variant="underline"
             type="date"
             aria-label="Até"
             min={filters.from}

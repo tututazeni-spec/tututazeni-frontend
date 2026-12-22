@@ -242,6 +242,7 @@ export function ReportsView() {
     <div>
       <div className="mb-5 flex flex-wrap items-center gap-3">
         <Select
+          variant="underline"
           items={REPORT_ITEMS}
           value={type}
           onValueChange={setType}

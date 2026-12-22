@@ -170,7 +170,11 @@ function GridView() {
           value={span}
           onChange={setSpan}
         />
-        <DepartmentSelect value={departmentId} onChange={setDepartmentId} />
+        <DepartmentSelect
+          variant="underline"
+          value={departmentId}
+          onChange={setDepartmentId}
+        />
         {isAdmin && (
           <label className="flex items-center gap-1.5 font-body text-xs text-ink-muted">
             <Checkbox

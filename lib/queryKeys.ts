@@ -1508,6 +1508,13 @@ export const queryKeys = {
       [...queryKeys.certificates.all, 'history', params] as const,
   },
 
+  // Módulo 16 — IA aplicada ao RH. `area` = aba/submódulo (assistant-overview, suggestions…).
+  aiHr: {
+    all: ['ai-hr'] as const,
+    area: (area: string, params?: unknown) =>
+      [...queryKeys.aiHr.all, area, params ?? null] as const,
+  },
+
   // Módulo 17 — Conformidade, Auditoria e Governação. `area` = submódulo (obligations, policies…).
   compliance: {
     all: ['compliance'] as const,
@@ -1520,6 +1527,13 @@ export const queryKeys = {
     all: ['labour-relations'] as const,
     area: (area: string, params?: unknown) =>
       [...queryKeys.labourRelations.all, area, params ?? null] as const,
+  },
+
+  // Módulo 10 — Saúde, Segurança e Bem-estar. `area` = aba/submódulo (exams, incidents…).
+  healthSafety: {
+    all: ['health-safety'] as const,
+    area: (area: string, params?: unknown) =>
+      [...queryKeys.healthSafety.all, area, params ?? null] as const,
   },
 
   recruitment: {

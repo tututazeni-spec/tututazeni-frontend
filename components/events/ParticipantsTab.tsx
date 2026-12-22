@@ -618,6 +618,7 @@ function AddParticipantsModal({
               )}
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                 <Select
+                  variant="underline"
                   items={[
                     { value: 'ALL', label: 'Todos os departamentos' },
                     ...departmentOptions,
@@ -627,6 +628,7 @@ function AddParticipantsModal({
                   className="w-full"
                 />
                 <Input
+                  variant="underline"
                   value={userSearch}
                   onChange={(e) => setUserSearch(e.target.value)}
                   className="w-full"

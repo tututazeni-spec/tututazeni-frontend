@@ -205,6 +205,7 @@ export function OnboardingsTab({
               De
             </label>
             <Input
+              variant="underline"
               type="date"
               value={filters.from}
               onChange={(e) => updateFilters({ from: e.target.value })}
@@ -215,6 +216,7 @@ export function OnboardingsTab({
               Até
             </label>
             <Input
+              variant="underline"
               type="date"
               value={filters.to}
               onChange={(e) => updateFilters({ to: e.target.value })}

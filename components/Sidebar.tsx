@@ -50,6 +50,8 @@ import {
   CalendarClock,
   Scale,
   Gavel,
+  Sparkles,
+  HeartPulse,
 } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useMobileNavStore } from '@/lib/mobileNav';
@@ -208,6 +210,12 @@ const NAV: Array<{ label: string; items: NavItem[] }> = [
       // reportar); a página esconde as abas de gestão a quem não as pode usar
       // (components/compliance/constants.ts).
       {
+        href: '/ai-hr',
+        icon: Sparkles,
+        label: 'IA aplicada ao RH',
+        roles: AUTHENTICATED_ROLES.filter((r) => r !== 'AUDITOR'),
+      },
+      {
         href: '/compliance',
         icon: Scale,
         label: 'Conformidade e Governação',
@@ -218,6 +226,15 @@ const NAV: Array<{ label: string; items: NavItem[] }> = [
         label: 'Relações Laborais',
         // Todos os perfis autenticados: cada pessoa só vê na aba os seus processos (ver
         // components/labour-relations/constants.ts). As restantes abas continuam restritas.
+        roles: AUTHENTICATED_ROLES,
+      },
+      {
+        href: '/health-safety',
+        icon: HeartPulse,
+        label: 'Saúde e Segurança',
+        // Todos os perfis autenticados: cada pessoa vê o que lhe diz respeito (aptidão, EPI,
+        // formação, reportar). As abas de gestão aparecem conforme as funções no módulo
+        // (components/health-safety/constants.ts).
         roles: AUTHENTICATED_ROLES,
       },
       // DIRECTOR entra só para o separador "Apagados" (restaurar ciclos 360º

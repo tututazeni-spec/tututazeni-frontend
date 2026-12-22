@@ -132,6 +132,7 @@ export function LicensesTab({ leaveTypes, onCancel }: LicensesTabProps) {
           />
           <div className="col-span-2 flex min-w-0 items-center gap-2">
             <Input
+              variant="underline"
               type="date"
               aria-label="Desde"
               value={filters.from}
@@ -142,6 +143,7 @@ export function LicensesTab({ leaveTypes, onCancel }: LicensesTabProps) {
               até
             </span>
             <Input
+              variant="underline"
               type="date"
               aria-label="Até"
               min={filters.from}
