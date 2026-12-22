@@ -206,6 +206,7 @@ export interface ModuleRow {
   subject: string;
   enabled: boolean;
   licensed: boolean;
+  planAllowed: boolean;
   settingsCount: number;
   customized: number;
 }

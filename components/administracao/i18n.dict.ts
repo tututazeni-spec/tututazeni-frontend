@@ -130,6 +130,7 @@ export const ADM_DICT: Record<string, { en: string; fr: string }> = {
   Avaliações: { en: 'Evaluations', fr: 'Évaluations' },
   Beta: { en: 'Beta', fr: 'Bêta' },
   Bloqueado: { en: 'Locked', fr: 'Verrouillé' },
+  'Fora do plano': { en: 'Not in plan', fr: 'Hors forfait' },
   'Campo — {key}': { en: 'Field — {key}', fr: 'Champ — {key}' },
   'Campo guardado': { en: 'Field saved', fr: 'Champ enregistré' },
   'Campo obrigatório.': {

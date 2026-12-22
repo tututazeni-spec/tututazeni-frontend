@@ -160,6 +160,8 @@ export function ModulesTab() {
                     </div>
                     {!m.licensed ? (
                       <Badge intent="warning">{t('Bloqueado')}</Badge>
+                    ) : !m.planAllowed && !m.enabled ? (
+                      <Badge intent="warning">{t('Fora do plano')}</Badge>
                     ) : (
                       <label className="flex items-center gap-2 font-body text-xs text-ink">
                         <Checkbox
