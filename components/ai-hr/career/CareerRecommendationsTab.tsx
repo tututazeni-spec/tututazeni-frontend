@@ -64,14 +64,7 @@ import type {
   CareerPayload,
   CareerSimulation,
 } from '../types';
-
-const LEADER_ROLES: readonly string[] = [
-  'ADMIN',
-  'RH',
-  'DIRECTOR',
-  'GESTOR',
-  'LIDER',
-];
+import { EVAL_CREATOR_ROLES } from '@/lib/roles';
 
 const months = (n: number) => (n === 1 ? '1 mês' : `${n} meses`);
 
@@ -951,7 +944,7 @@ function GuideCard({
 
 function TeamSection() {
   const role = useCurrentRole();
-  const isLeader = role !== undefined && LEADER_ROLES.includes(role);
+  const isLeader = role !== undefined && EVAL_CREATOR_ROLES.includes(role);
   const team = useCareerTeam(isLeader);
   const [employeeId, setEmployeeId] = useState<number | null>(null);
   if (!isLeader) return null;
