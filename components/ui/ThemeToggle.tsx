@@ -8,6 +8,7 @@
 import { Monitor, Moon, Sun, type LucideIcon } from 'lucide-react';
 import { cn } from '@/lib/cn';
 import { useTheme } from '@/hooks/useTheme';
+import { useLocale } from '@/hooks/useLocale';
 import type { Theme } from '@/lib/theme';
 
 const OPTIONS: { value: Theme; label: string; icon: LucideIcon }[] = [
@@ -22,10 +23,11 @@ export interface ThemeToggleProps {
 
 export function ThemeToggle({ className }: ThemeToggleProps) {
   const { theme, setTheme } = useTheme();
+  const { t } = useLocale();
   return (
     <div
       role="radiogroup"
-      aria-label="Tema"
+      aria-label={t('Tema')}
       className={cn(
         'inline-flex items-center gap-0.5 rounded-pill border border-border bg-surface-sunken p-0.5',
         className,
@@ -39,8 +41,8 @@ export function ThemeToggle({ className }: ThemeToggleProps) {
             type="button"
             role="radio"
             aria-checked={active}
-            aria-label={label}
-            title={label}
+            aria-label={t(label)}
+            title={t(label)}
             onClick={() => setTheme(value)}
             className={cn(
               'inline-flex h-6 w-6 items-center justify-center rounded-pill transition-colors',

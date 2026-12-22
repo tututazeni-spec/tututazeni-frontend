@@ -14,6 +14,8 @@ import { useAnyModalOpen } from '@/lib/modalVisibility';
 import { pollInterval } from '@/lib/polling';
 import { Input } from '@/components/ui/Input';
 import { ThemeToggle } from '@/components/ui/ThemeToggle';
+import { LanguageSwitcher } from '@/components/ui/LanguageSwitcher';
+import { useLocale } from '@/hooks/useLocale';
 
 interface TopbarProps {
   title?: string;
@@ -21,6 +23,7 @@ interface TopbarProps {
 
 export default function Topbar({ title }: TopbarProps) {
   const router = useRouter();
+  const { t } = useLocale();
   const { data: user } = useCurrentUser();
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState('');
@@ -82,7 +85,7 @@ export default function Topbar({ title }: TopbarProps) {
           type="button"
           className="app-menu-button"
           onClick={toggleMobileNav}
-          aria-label="Abrir menu de navegação"
+          aria-label={t('Abrir menu de navegação')}
           aria-expanded={mobileNavOpen}
           aria-controls="navegacao-principal"
           style={{
@@ -101,8 +104,8 @@ export default function Topbar({ title }: TopbarProps) {
         <button
           type="button"
           onClick={() => router.push('/dashboard')}
-          aria-label="Painel"
-          title="Painel"
+          aria-label={t('Painel')}
+          title={t('Painel')}
           style={{
             display: 'flex',
             alignItems: 'center',
@@ -130,7 +133,7 @@ export default function Topbar({ title }: TopbarProps) {
         >
           <button
             type="submit"
-            aria-label="Pesquisar"
+            aria-label={t('Pesquisar')}
             style={{
               display: 'flex',
               alignItems: 'center',
@@ -145,7 +148,7 @@ export default function Topbar({ title }: TopbarProps) {
           <Input
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Pesquisar..."
+            placeholder={t('Pesquisar...')}
             style={{
               border: 'none',
               background: 'transparent',
@@ -161,11 +164,12 @@ export default function Topbar({ title }: TopbarProps) {
       {/* Right */}
       <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
         <FeedbackButton />
+        <LanguageSwitcher />
         <ThemeToggle />
         <button
           type="button"
           onClick={() => router.push('/notifications')}
-          aria-label="Notificações"
+          aria-label={t('Notificações')}
           style={{
             position: 'relative',
             display: 'flex',
@@ -195,7 +199,7 @@ export default function Topbar({ title }: TopbarProps) {
         <button
           type="button"
           onClick={() => setOpen(true)}
-          aria-label="Abrir foto de perfil"
+          aria-label={t('Abrir foto de perfil')}
           className="app-topbar-identity"
           style={{
             display: 'flex',
@@ -208,7 +212,7 @@ export default function Topbar({ title }: TopbarProps) {
           }}
         >
           <Avatar
-            name={user?.fullName ?? 'Utilizador'}
+            name={user?.fullName ?? t('Utilizador')}
             url={user?.avatarUrl ?? undefined}
             size="sm"
           />
@@ -221,7 +225,7 @@ export default function Topbar({ title }: TopbarProps) {
                 margin: 0,
               }}
             >
-              {user?.fullName ?? 'Utilizador'}
+              {user?.fullName ?? t('Utilizador')}
             </p>
             <p style={{ fontSize: 11, color: 'var(--color-ink-faint)', margin: 0 }}>
               {user?.email ?? ''}
@@ -230,10 +234,10 @@ export default function Topbar({ title }: TopbarProps) {
         </button>
 
         <Modal open={open} onOpenChange={setOpen}>
-          <ModalContent title="Foto de perfil">
+          <ModalContent title={t('Foto de perfil')}>
             <div className="mt-4">
               <AvatarUploader
-                name={user?.fullName ?? 'Utilizador'}
+                name={user?.fullName ?? t('Utilizador')}
                 url={user?.avatarUrl ?? undefined}
                 size="lg"
               />
