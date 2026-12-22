@@ -53,13 +53,14 @@ import type {
   FormSchemaDef,
 } from './types';
 
+import { t } from './i18n';
 const STATUS_INTENT = {
   DRAFT: 'warning',
   PUBLISHED: 'success',
   ARCHIVED: 'neutral',
 } as const;
 const EMPTY: FormSchemaDef = {
-  sections: [{ title: 'Dados gerais', fields: [] }],
+  sections: [{ title: t('Dados gerais'), fields: [] }],
 };
 const slug = (s: string) =>
   s
@@ -114,7 +115,7 @@ function Builder({ id, onClose }: { id: string | null; onClose: () => void }) {
                 {
                   key: `campo_${sec.fields.length + 1}_${Date.now() % 1000}`,
                   type: 'TEXT' as FormFieldType,
-                  label: 'Novo campo',
+                  label: t('Novo campo'),
                 },
               ],
             },
@@ -141,11 +142,11 @@ function Builder({ id, onClose }: { id: string | null; onClose: () => void }) {
     }));
 
   const submit = () => {
-    if (!name.trim()) return setError('Indique o nome do formulário.');
+    if (!name.trim()) return setError(t('Indique o nome do formulário.'));
     const body = { name, module: module || undefined, schema };
     const done = {
       onSuccess: () => {
-        toast({ title: 'Formulário guardado', intent: 'success' });
+        toast({ title: t('Formulário guardado'), intent: 'success' });
         onClose();
       },
       onError: (e: Error) => setError(errMsg(e)),
@@ -159,9 +160,9 @@ function Builder({ id, onClose }: { id: string | null; onClose: () => void }) {
       title={
         id
           ? readOnly
-            ? 'Formulário (só leitura)'
-            : 'Editar formulário'
-          : 'Novo formulário'
+            ? t('Formulário (só leitura)')
+            : t('Editar formulário')
+          : t('Novo formulário')
       }
       onClose={onClose}
       onSubmit={submit}
@@ -171,14 +172,16 @@ function Builder({ id, onClose }: { id: string | null; onClose: () => void }) {
       wide
       description={
         readOnly
-          ? 'Está publicado ou arquivado: para alterar, crie uma nova versão.'
+          ? t(
+              'Está publicado ou arquivado: para alterar, crie uma nova versão.',
+            )
           : undefined
       }
     >
       <div className="grid gap-5 lg:grid-cols-2">
         <div className="space-y-3">
           <div className="grid grid-cols-2 gap-3">
-            <FormField label="Nome" htmlFor="b-name">
+            <FormField label={t('Nome')} htmlFor="b-name">
               <Input
                 id="b-name"
                 value={name}
@@ -186,7 +189,7 @@ function Builder({ id, onClose }: { id: string | null; onClose: () => void }) {
                 onChange={(e) => setName(e.target.value)}
               />
             </FormField>
-            <FormField label="Utilizado em" htmlFor="b-mod">
+            <FormField label={t('Utilizado em')} htmlFor="b-mod">
               <NativeSelect
                 id="b-mod"
                 className="w-full"
@@ -194,7 +197,7 @@ function Builder({ id, onClose }: { id: string | null; onClose: () => void }) {
                 disabled={readOnly}
                 onChange={(e) => setModule(e.target.value)}
               >
-                <option value="">— Geral —</option>
+                <option value="">{t('— Geral —')}</option>
                 {Object.entries(FORM_MODULE_LABEL).map(([v, l]) => (
                   <option key={v} value={v}>
                     {l}
@@ -205,7 +208,7 @@ function Builder({ id, onClose }: { id: string | null; onClose: () => void }) {
           </div>
           {schema.sections.map((sec, si) => (
             <Panel key={si} className="space-y-3">
-              <FormField label="Título da secção" htmlFor={`b-sec-${si}`}>
+              <FormField label={t('Título da secção')} htmlFor={`b-sec-${si}`}>
                 <Input
                   id={`b-sec-${si}`}
                   value={sec.title}
@@ -232,7 +235,7 @@ function Builder({ id, onClose }: { id: string | null; onClose: () => void }) {
                   >
                     <div className="grid grid-cols-2 gap-2">
                       <Input
-                        aria-label="Rótulo do campo"
+                        aria-label={t('Rótulo do campo')}
                         value={f.label}
                         disabled={readOnly}
                         onChange={(e) =>
@@ -243,7 +246,7 @@ function Builder({ id, onClose }: { id: string | null; onClose: () => void }) {
                         }
                       />
                       <NativeSelect
-                        aria-label="Tipo do campo"
+                        aria-label={t('Tipo do campo')}
                         className="w-full"
                         value={f.type}
                         disabled={readOnly}
@@ -262,8 +265,8 @@ function Builder({ id, onClose }: { id: string | null; onClose: () => void }) {
                     </div>
                     {f.type === 'LIST' && (
                       <Input
-                        aria-label="Opções (separadas por vírgula)"
-                        placeholder="Opções separadas por vírgula"
+                        aria-label={t('Opções (separadas por vírgula)')}
+                        placeholder={t('Opções separadas por vírgula')}
                         value={(f.options ?? []).join(', ')}
                         disabled={readOnly}
                         onChange={(e) =>
@@ -286,11 +289,11 @@ function Builder({ id, onClose }: { id: string | null; onClose: () => void }) {
                             patchField(si, fi, { required: e.target.checked })
                           }
                         />{' '}
-                        Obrigatório
+                        {t('Obrigatório')}
                       </label>
                       {previous.length > 0 && (
                         <NativeSelect
-                          aria-label="Mostrar só se"
+                          aria-label={t('Mostrar só se')}
                           density="sm"
                           value={f.showIf?.field ?? ''}
                           disabled={readOnly}
@@ -305,7 +308,7 @@ function Builder({ id, onClose }: { id: string | null; onClose: () => void }) {
                             })
                           }
                         >
-                          <option value="">Sempre visível</option>
+                          <option value="">{t('Sempre visível')}</option>
                           {previous.map((p) => (
                             <option key={p.key} value={p.key}>
                               Só se «{p.label}» =
@@ -315,7 +318,7 @@ function Builder({ id, onClose }: { id: string | null; onClose: () => void }) {
                       )}
                       {f.showIf && (
                         <Input
-                          aria-label="Valor da condição"
+                          aria-label={t('Valor da condição')}
                           className="w-32"
                           value={String(f.showIf.equals)}
                           disabled={readOnly}
@@ -335,7 +338,7 @@ function Builder({ id, onClose }: { id: string | null; onClose: () => void }) {
                             type="button"
                             intent="ghost"
                             size="icon"
-                            aria-label="Subir"
+                            aria-label={t('Subir')}
                             onClick={() => moveField(si, fi, -1)}
                           >
                             <ArrowUp size={14} aria-hidden />
@@ -344,7 +347,7 @@ function Builder({ id, onClose }: { id: string | null; onClose: () => void }) {
                             type="button"
                             intent="ghost"
                             size="icon"
-                            aria-label="Descer"
+                            aria-label={t('Descer')}
                             onClick={() => moveField(si, fi, 1)}
                           >
                             <ArrowDown size={14} aria-hidden />
@@ -353,7 +356,7 @@ function Builder({ id, onClose }: { id: string | null; onClose: () => void }) {
                             type="button"
                             intent="ghostDanger"
                             size="icon"
-                            aria-label="Remover campo"
+                            aria-label={t('Remover campo')}
                             onClick={() => removeField(si, fi)}
                           >
                             <Trash2 size={14} aria-hidden />
@@ -371,7 +374,7 @@ function Builder({ id, onClose }: { id: string | null; onClose: () => void }) {
                   size="sm"
                   onClick={() => addField(si)}
                 >
-                  <Plus size={14} aria-hidden /> Adicionar campo
+                  <Plus size={14} aria-hidden /> {t('Adicionar campo')}
                 </Button>
               )}
             </Panel>
@@ -385,18 +388,21 @@ function Builder({ id, onClose }: { id: string | null; onClose: () => void }) {
                 setSchema((s) => ({
                   sections: [
                     ...s.sections,
-                    { title: `Secção ${s.sections.length + 1}`, fields: [] },
+                    {
+                      title: t('Secção {n}', { n: s.sections.length + 1 }),
+                      fields: [],
+                    },
                   ],
                 }))
               }
             >
-              <Plus size={14} aria-hidden /> Nova secção
+              <Plus size={14} aria-hidden /> {t('Nova secção')}
             </Button>
           )}
         </div>
         <Panel className="space-y-2">
           <h3 className="flex items-center gap-2 font-display text-sm font-bold text-ink">
-            <Eye size={14} aria-hidden /> Pré-visualização
+            <Eye size={14} aria-hidden /> {t('Pré-visualização')}
           </h3>
           <FormRenderer
             schema={schema}
@@ -428,11 +434,13 @@ export function FormsTab() {
   return (
     <div className="space-y-4">
       <SectionTitle
-        title="Formulários"
-        hint="Formulários personalizados para Recrutamento, Integração, Avaliações e pedidos internos."
+        title={t('Formulários')}
+        hint={t(
+          'Formulários personalizados para Recrutamento, Integração, Avaliações e pedidos internos.',
+        )}
         action={
           <Button onClick={() => setBuilder({ id: null })}>
-            <Plus size={16} aria-hidden /> Novo formulário
+            <Plus size={16} aria-hidden /> {t('Novo formulário')}
           </Button>
         }
       />
@@ -441,19 +449,19 @@ export function FormsTab() {
           d.data.length === 0 ? (
             <EmptyState
               icon={Workflow}
-              title="Ainda não há formulários"
-              description="Crie o primeiro com o construtor."
+              title={t('Ainda não há formulários')}
+              description={t('Crie o primeiro com o construtor.')}
             />
           ) : (
             <Table>
               <TableHead>
                 <TableRow>
-                  <TableHeaderCell>Nome</TableHeaderCell>
-                  <TableHeaderCell>Utilizado em</TableHeaderCell>
-                  <TableHeaderCell>Versão</TableHeaderCell>
-                  <TableHeaderCell>Estado</TableHeaderCell>
-                  <TableHeaderCell>Submissões</TableHeaderCell>
-                  <TableHeaderCell>Ações</TableHeaderCell>
+                  <TableHeaderCell>{t('Nome')}</TableHeaderCell>
+                  <TableHeaderCell>{t('Utilizado em')}</TableHeaderCell>
+                  <TableHeaderCell>{t('Versão')}</TableHeaderCell>
+                  <TableHeaderCell>{t('Estado')}</TableHeaderCell>
+                  <TableHeaderCell>{t('Submissões')}</TableHeaderCell>
+                  <TableHeaderCell>{t('Ações')}</TableHeaderCell>
                 </TableRow>
               </TableHead>
               <TableBody>
@@ -461,7 +469,7 @@ export function FormsTab() {
                   <TableRow key={f.id}>
                     <TableCell className="font-semibold">{f.name}</TableCell>
                     <TableCell>
-                      {f.module ? FORM_MODULE_LABEL[f.module] : 'Geral'}
+                      {f.module ? FORM_MODULE_LABEL[f.module] : t('Geral')}
                     </TableCell>
                     <TableCell>v{f.version}</TableCell>
                     <TableCell>
@@ -479,11 +487,11 @@ export function FormsTab() {
                         >
                           {f.status === 'DRAFT' ? (
                             <>
-                              <Pencil size={14} aria-hidden /> Editar
+                              <Pencil size={14} aria-hidden /> {t('Editar')}
                             </>
                           ) : (
                             <>
-                              <Eye size={14} aria-hidden /> Ver
+                              <Eye size={14} aria-hidden /> {t('Ver')}
                             </>
                           )}
                         </Button>
@@ -491,10 +499,10 @@ export function FormsTab() {
                           <Button
                             size="sm"
                             onClick={() =>
-                              run(f, 'publish', 'Formulário publicado')
+                              run(f, 'publish', t('Formulário publicado'))
                             }
                           >
-                            Publicar
+                            {t('Publicar')}
                           </Button>
                         )}
                         {f.status !== 'DRAFT' && (
@@ -505,11 +513,11 @@ export function FormsTab() {
                               run(
                                 f,
                                 'versions',
-                                'Nova versão criada em rascunho',
+                                t('Nova versão criada em rascunho'),
                               )
                             }
                           >
-                            Nova versão
+                            {t('Nova versão')}
                           </Button>
                         )}
                         {f.status === 'PUBLISHED' && (
@@ -517,17 +525,17 @@ export function FormsTab() {
                             intent="ghost"
                             size="sm"
                             onClick={() =>
-                              run(f, 'archive', 'Formulário arquivado')
+                              run(f, 'archive', t('Formulário arquivado'))
                             }
                           >
-                            Arquivar
+                            {t('Arquivar')}
                           </Button>
                         )}
                         {f.status === 'DRAFT' && f.submissionCount === 0 && (
                           <Button
                             intent="ghostDanger"
                             size="icon"
-                            aria-label="Eliminar rascunho"
+                            aria-label={t('Eliminar rascunho')}
                             onClick={() => setDel(f)}
                           >
                             <Trash2 size={14} aria-hidden />
@@ -551,15 +559,17 @@ export function FormsTab() {
       )}
       {del && (
         <ConfirmDialog
-          title="Eliminar rascunho?"
-          message={`«${del.name}» será eliminado definitivamente.`}
-          confirmLabel="Eliminar"
+          title={t('Eliminar rascunho?')}
+          message={t('«{name}» será eliminado definitivamente.', {
+            name: del.name,
+          })}
+          confirmLabel={t('Eliminar')}
           destructive
           onCancel={() => setDel(null)}
           onConfirm={() =>
             remove.mutate(del.id, {
               onSuccess: () => {
-                toast({ title: 'Rascunho eliminado', intent: 'success' });
+                toast({ title: t('Rascunho eliminado'), intent: 'success' });
                 setDel(null);
               },
               onError: (e) => {

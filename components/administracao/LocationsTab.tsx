@@ -37,6 +37,7 @@ import { errMsg, FormGrid, FormModal, Panel, SectionTitle } from './shared';
 import { LocationSelect } from './LocationSelect';
 import type { Facility, FacilityType } from './types';
 
+import { t } from './i18n';
 function FacilityModal({
   facility,
   onClose,
@@ -59,14 +60,14 @@ function FacilityModal({
   const [error, setError] = useState('');
   const set = (k: keyof typeof f, v: string) => setF((p) => ({ ...p, [k]: v }));
   const submit = () => {
-    if (!f.name.trim()) return setError('Indique o nome da instalação.');
+    if (!f.name.trim()) return setError(t('Indique o nome da instalação.'));
     const lat = f.latitude ? Number(f.latitude.replace(',', '.')) : undefined;
     const lng = f.longitude ? Number(f.longitude.replace(',', '.')) : undefined;
     if (
       (lat !== undefined && (!Number.isFinite(lat) || Math.abs(lat) > 90)) ||
       (lng !== undefined && (!Number.isFinite(lng) || Math.abs(lng) > 180))
     )
-      return setError('Coordenadas inválidas.');
+      return setError(t('Coordenadas inválidas.'));
     const body = {
       name: f.name,
       type: f.type,
@@ -78,7 +79,7 @@ function FacilityModal({
     };
     const done = {
       onSuccess: () => {
-        toast({ title: 'Instalação guardada', intent: 'success' });
+        toast({ title: t('Instalação guardada'), intent: 'success' });
         onClose();
       },
       onError: (e: Error) => setError(errMsg(e)),
@@ -88,7 +89,7 @@ function FacilityModal({
   };
   return (
     <FormModal
-      title={facility ? 'Editar instalação' : 'Nova instalação'}
+      title={facility ? t('Editar instalação') : t('Nova instalação')}
       onClose={onClose}
       onSubmit={submit}
       pending={create.isPending || update.isPending}
@@ -96,14 +97,14 @@ function FacilityModal({
       wide
     >
       <FormGrid>
-        <FormField label="Nome" htmlFor="f-name">
+        <FormField label={t('Nome')} htmlFor="f-name">
           <Input
             id="f-name"
             value={f.name}
             onChange={(e) => set('name', e.target.value)}
           />
         </FormField>
-        <FormField label="Tipo" htmlFor="f-type">
+        <FormField label={t('Tipo')} htmlFor="f-type">
           <NativeSelect
             id="f-type"
             className="w-full"
@@ -117,7 +118,7 @@ function FacilityModal({
             ))}
           </NativeSelect>
         </FormField>
-        <FormField label="Capacidade (pessoas)" htmlFor="f-cap">
+        <FormField label={t('Capacidade (pessoas)')} htmlFor="f-cap">
           <Input
             id="f-cap"
             type="number"
@@ -126,21 +127,21 @@ function FacilityModal({
             onChange={(e) => set('capacity', e.target.value)}
           />
         </FormField>
-        <FormField label="Morada" htmlFor="f-addr">
+        <FormField label={t('Morada')} htmlFor="f-addr">
           <Input
             id="f-addr"
             value={f.address}
             onChange={(e) => set('address', e.target.value)}
           />
         </FormField>
-        <FormField label="Latitude" htmlFor="f-lat">
+        <FormField label={t('Latitude')} htmlFor="f-lat">
           <Input
             id="f-lat"
             value={f.latitude}
             onChange={(e) => set('latitude', e.target.value)}
           />
         </FormField>
-        <FormField label="Longitude" htmlFor="f-lng">
+        <FormField label={t('Longitude')} htmlFor="f-lng">
           <Input
             id="f-lng"
             value={f.longitude}
@@ -151,7 +152,7 @@ function FacilityModal({
       <LocationSelect idPrefix="f" cityId={cityId} onChange={setCityId} />
       {facility?.cityName && !cityId && (
         <p className="font-body text-xs text-ink-muted">
-          Localização atual:{' '}
+          {t('Localização atual:')}{' '}
           {[facility.cityName, facility.provinceName, facility.countryName]
             .filter(Boolean)
             .join(', ')}
@@ -173,14 +174,14 @@ function CatalogPanel() {
   const [name, setName] = useState('');
   const [error, setError] = useState('');
   const add = (kind: 'provinces' | 'cities') => {
-    if (!name.trim()) return setError('Indique o nome.');
+    if (!name.trim()) return setError(t('Indique o nome.'));
     const body: Record<string, string> =
       kind === 'provinces' ? { countryId, name } : { provinceId, name };
     create.mutate(
       { kind, body },
       {
         onSuccess: () => {
-          toast({ title: 'Adicionado ao catálogo', intent: 'success' });
+          toast({ title: t('Adicionado ao catálogo'), intent: 'success' });
           setName('');
           setError('');
         },
@@ -191,11 +192,13 @@ function CatalogPanel() {
   return (
     <Panel className="space-y-3">
       <SectionTitle
-        title="Catálogo geográfico"
-        hint="Global para toda a plataforma (Angola e países SADC/CPLP já carregados)."
+        title={t('Catálogo geográfico')}
+        hint={t(
+          'Global para toda a plataforma (Angola e países SADC/CPLP já carregados).',
+        )}
       />
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-        <FormField label="País" htmlFor="g-country">
+        <FormField label={t('País')} htmlFor="g-country">
           <NativeSelect
             id="g-country"
             className="w-full"
@@ -205,7 +208,7 @@ function CatalogPanel() {
               setProvinceId('');
             }}
           >
-            <option value="">— Escolher —</option>
+            <option value="">{t('— Escolher —')}</option>
             {(countries.data ?? []).map((c) => (
               <option key={c.id} value={c.id}>
                 {c.name}
@@ -214,7 +217,7 @@ function CatalogPanel() {
             ))}
           </NativeSelect>
         </FormField>
-        <FormField label="Província" htmlFor="g-prov">
+        <FormField label={t('Província')} htmlFor="g-prov">
           <NativeSelect
             id="g-prov"
             className="w-full"
@@ -222,7 +225,7 @@ function CatalogPanel() {
             disabled={!countryId}
             onChange={(e) => setProvinceId(e.target.value)}
           >
-            <option value="">— Escolher —</option>
+            <option value="">{t('— Escolher —')}</option>
             {(provinces.data ?? []).map((p) => (
               <option key={p.id} value={p.id}>
                 {p.name}
@@ -233,13 +236,13 @@ function CatalogPanel() {
       </div>
       {provinceId && (
         <p className="font-body text-xs text-ink-muted">
-          Cidades:{' '}
-          {(cities.data ?? []).map((c) => c.name).join(', ') || 'nenhuma'}
+          {t('Cidades:')}{' '}
+          {(cities.data ?? []).map((c) => c.name).join(', ') || t('nenhuma')}
         </p>
       )}
       <div className="flex flex-wrap items-end gap-2">
         <div className="min-w-[220px] flex-1">
-          <FormField label="Novo nome" htmlFor="g-name" error={error}>
+          <FormField label={t('Novo nome')} htmlFor="g-name" error={error}>
             <Input
               id="g-name"
               value={name}
@@ -253,7 +256,7 @@ function CatalogPanel() {
           loading={create.isPending}
           onClick={() => add('provinces')}
         >
-          Adicionar província
+          {t('Adicionar província')}
         </Button>
         <Button
           intent="secondary"
@@ -261,7 +264,7 @@ function CatalogPanel() {
           loading={create.isPending}
           onClick={() => add('cities')}
         >
-          Adicionar cidade
+          {t('Adicionar cidade')}
         </Button>
       </div>
     </Panel>
@@ -282,12 +285,14 @@ export function LocationsTab() {
     <div className="space-y-6">
       <div className="space-y-4">
         <SectionTitle
-          title="Instalações"
-          hint="Escritórios, armazéns, fábricas e salas de formação da empresa."
+          title={t('Instalações')}
+          hint={t(
+            'Escritórios, armazéns, fábricas e salas de formação da empresa.',
+          )}
           action={
             canManage ? (
               <Button onClick={() => setModal({ facility: null })}>
-                <Plus size={16} aria-hidden /> Nova instalação
+                <Plus size={16} aria-hidden /> {t('Nova instalação')}
               </Button>
             ) : undefined
           }
@@ -297,22 +302,22 @@ export function LocationsTab() {
             checked={inactive}
             onChange={(e) => setInactive(e.target.checked)}
           />{' '}
-          Mostrar inativas
+          {t('Mostrar inativas')}
         </label>
         <QueryBoundary query={q}>
           {(d) =>
             d.data.length === 0 ? (
-              <EmptyState icon={MapPin} title="Ainda não há instalações" />
+              <EmptyState icon={MapPin} title={t('Ainda não há instalações')} />
             ) : (
               <Table>
                 <TableHead>
                   <TableRow>
-                    <TableHeaderCell>Nome</TableHeaderCell>
-                    <TableHeaderCell>Tipo</TableHeaderCell>
-                    <TableHeaderCell>Local</TableHeaderCell>
-                    <TableHeaderCell>Capacidade</TableHeaderCell>
-                    <TableHeaderCell>Estado</TableHeaderCell>
-                    <TableHeaderCell>Ações</TableHeaderCell>
+                    <TableHeaderCell>{t('Nome')}</TableHeaderCell>
+                    <TableHeaderCell>{t('Tipo')}</TableHeaderCell>
+                    <TableHeaderCell>{t('Local')}</TableHeaderCell>
+                    <TableHeaderCell>{t('Capacidade')}</TableHeaderCell>
+                    <TableHeaderCell>{t('Estado')}</TableHeaderCell>
+                    <TableHeaderCell>{t('Ações')}</TableHeaderCell>
                   </TableRow>
                 </TableHead>
                 <TableBody>
@@ -330,7 +335,7 @@ export function LocationsTab() {
                       <TableCell>{f.capacity ?? '—'}</TableCell>
                       <TableCell>
                         <Badge intent={f.isActive ? 'success' : 'neutral'}>
-                          {f.isActive ? 'Ativa' : 'Inativa'}
+                          {f.isActive ? t('Ativa') : t('Inativa')}
                         </Badge>
                       </TableCell>
                       <TableCell>
@@ -341,7 +346,7 @@ export function LocationsTab() {
                               size="sm"
                               onClick={() => setModal({ facility: f })}
                             >
-                              <Pencil size={14} aria-hidden /> Editar
+                              <Pencil size={14} aria-hidden /> {t('Editar')}
                             </Button>
                             <Button
                               intent="ghost"
@@ -359,7 +364,7 @@ export function LocationsTab() {
                                 )
                               }
                             >
-                              {f.isActive ? 'Desativar' : 'Reativar'}
+                              {f.isActive ? t('Desativar') : t('Reativar')}
                             </Button>
                           </div>
                         )}

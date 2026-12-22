@@ -19,6 +19,7 @@ import { useToast } from '@/providers/ToastProvider';
 import { errMsg, Panel } from './shared';
 import type { CustomFieldEntity, CustomFieldValues } from './types';
 
+import { t } from './i18n';
 type Draft = Record<string, string | number | boolean | null>;
 
 function Editor({
@@ -47,14 +48,14 @@ function Editor({
     );
     if (missing)
       return toast({
-        title: `«${missing.label}» é obrigatório.`,
+        title: t('«{label}» é obrigatório.', { label: missing.label }),
         intent: 'danger',
       });
     save.mutate(
       { entity, entityId, values: draft },
       {
         onSuccess: () =>
-          toast({ title: 'Campos guardados', intent: 'success' }),
+          toast({ title: t('Campos guardados'), intent: 'success' }),
         onError: (e) => toast({ title: errMsg(e), intent: 'danger' }),
       },
     );
@@ -62,7 +63,7 @@ function Editor({
   return (
     <Panel className="space-y-3">
       <h3 className="font-display text-sm font-bold text-ink">
-        Campos adicionais
+        {t('Campos adicionais')}
       </h3>
       {data.fields.map((f) => {
         const id = `cf-${f.key}`;
@@ -71,7 +72,7 @@ function Editor({
         return (
           <FormField
             key={f.id}
-            label={f.sensitive ? `${label} (sensível)` : label}
+            label={f.sensitive ? `${label} ${t('(sensível)')}` : label}
             htmlFor={id}
           >
             {f.type === 'BOOLEAN' ? (
@@ -84,7 +85,7 @@ function Editor({
                     setDraft((d) => ({ ...d, [f.key]: e.target.checked }))
                   }
                 />{' '}
-                Sim
+                {t('Sim')}
               </label>
             ) : f.type === 'LIST' ? (
               <NativeSelect
@@ -96,7 +97,7 @@ function Editor({
                   setDraft((d) => ({ ...d, [f.key]: e.target.value || null }))
                 }
               >
-                <option value="">— Escolher —</option>
+                <option value="">{t('— Escolher —')}</option>
                 {(f.options ?? []).map((o) => (
                   <option key={o} value={o}>
                     {o}
@@ -134,13 +135,13 @@ function Editor({
       {!readOnly && (
         <div className="flex justify-end">
           <Button loading={save.isPending} onClick={submit}>
-            Guardar campos
+            {t('Guardar campos')}
           </Button>
         </div>
       )}
       {readOnly && (
         <p className="flex items-center gap-1 font-body text-xs text-ink-muted">
-          <Lock size={12} aria-hidden /> Só leitura
+          <Lock size={12} aria-hidden /> {t('Só leitura')}
         </p>
       )}
     </Panel>

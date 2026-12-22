@@ -12,6 +12,7 @@ import { Input } from '@/components/ui/Input';
 import { NativeSelect } from '@/components/ui/NativeSelect';
 import type { SettingItem, SettingScalar } from './types';
 
+import { t } from './i18n';
 export interface SettingFieldProps {
   item: SettingItem;
   disabled?: boolean;
@@ -36,15 +37,15 @@ export function SettingField({
     if (item.type === 'NUMBER') {
       const n = Number(draft);
       if (!draft.trim() || !Number.isFinite(n))
-        return setError('Indique um número.');
+        return setError(t('Indique um número.'));
       if (item.min !== null && n < item.min)
-        return setError(`O mínimo é ${item.min}.`);
+        return setError(t('O mínimo é {n}.', { n: item.min }));
       if (item.max !== null && n > item.max)
-        return setError(`O máximo é ${item.max}.`);
+        return setError(t('O máximo é {n}.', { n: item.max }));
       setError('');
       return onSave(n);
     }
-    if (!draft.trim()) return setError('Indique um valor.');
+    if (!draft.trim()) return setError(t('Indique um valor.'));
     setError('');
     onSave(item.type === 'BOOLEAN' ? draft === 'true' : draft.trim());
   };
@@ -61,8 +62,8 @@ export function SettingField({
         <p className="font-body text-xs text-ink-muted">{item.description}</p>
         {item.type === 'NUMBER' && (item.min !== null || item.max !== null) && (
           <p className="font-body text-xs text-ink-faint">
-            Intervalo: {item.min ?? '—'} a {item.max ?? '—'} · defeito{' '}
-            {String(item.default)}
+            {t('Intervalo:')} {item.min ?? '—'} {t('a')} {item.max ?? '—'} ·{' '}
+            {t('defeito')} {String(item.default)}
           </p>
         )}
         {error && (
@@ -110,14 +111,16 @@ export function SettingField({
               loading={pending}
               onClick={save}
             >
-              Guardar
+              {t('Guardar')}
             </Button>
             <Button
               intent="ghost"
               size="sm"
               disabled={item.isDefault}
               onClick={onReset}
-              aria-label={`Repor o valor por defeito de ${item.label}`}
+              aria-label={t('Repor o valor por defeito de {name}', {
+                name: item.label,
+              })}
             >
               <RotateCcw size={14} aria-hidden />
             </Button>

@@ -12,6 +12,7 @@ import {
   useProvinces,
 } from '@/hooks/useAdministration';
 
+import { t } from './i18n';
 export interface LocationSelectProps {
   idPrefix?: string;
   /** Id da cidade escolhida ('' = nenhuma). */
@@ -31,7 +32,7 @@ export function LocationSelect({
   const cities = useCities(provinceId || undefined);
   return (
     <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-      <FormField label="País" htmlFor={`${idPrefix}-country`}>
+      <FormField label={t('País')} htmlFor={`${idPrefix}-country`}>
         <NativeSelect
           id={`${idPrefix}-country`}
           className="w-full"
@@ -42,7 +43,7 @@ export function LocationSelect({
             onChange('');
           }}
         >
-          <option value="">— Escolher —</option>
+          <option value="">{t('— Escolher —')}</option>
           {(countries.data ?? []).map((c) => (
             <option key={c.id} value={c.id}>
               {c.name}
@@ -50,7 +51,7 @@ export function LocationSelect({
           ))}
         </NativeSelect>
       </FormField>
-      <FormField label="Província" htmlFor={`${idPrefix}-prov`}>
+      <FormField label={t('Província')} htmlFor={`${idPrefix}-prov`}>
         <NativeSelect
           id={`${idPrefix}-prov`}
           className="w-full"
@@ -61,7 +62,7 @@ export function LocationSelect({
             onChange('');
           }}
         >
-          <option value="">— Escolher —</option>
+          <option value="">{t('— Escolher —')}</option>
           {(provinces.data ?? []).map((p) => (
             <option key={p.id} value={p.id}>
               {p.name}
@@ -69,7 +70,7 @@ export function LocationSelect({
           ))}
         </NativeSelect>
       </FormField>
-      <FormField label="Cidade" htmlFor={`${idPrefix}-city`}>
+      <FormField label={t('Cidade')} htmlFor={`${idPrefix}-city`}>
         <NativeSelect
           id={`${idPrefix}-city`}
           className="w-full"
@@ -77,7 +78,7 @@ export function LocationSelect({
           disabled={!provinceId}
           onChange={(e) => onChange(e.target.value)}
         >
-          <option value="">— Escolher —</option>
+          <option value="">{t('— Escolher —')}</option>
           {(cities.data ?? []).map((c) => (
             <option key={c.id} value={c.id}>
               {c.name}

@@ -24,10 +24,13 @@ import { TemplatesTab } from '@/components/administracao/TemplatesTab';
 import { TransferTab } from '@/components/administracao/TransferTab';
 import { UnitsTab } from '@/components/administracao/UnitsTab';
 import { ADM_READ_ROLES, TABS } from '@/components/administracao/constants';
+import { ADM_LOCALES, t, useAdmLocale } from '@/components/administracao/i18n';
+
 import type { AdmTabId } from '@/components/administracao/types';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { BANNER_TABS_CLASS, ModuleBanner } from '@/components/ui/ModuleBanner';
 import { PillTabsList } from '@/components/ui/PillTabs';
+import { PeriodPills } from '@/components/ui/Pills';
 import { Tabs, TabsContent } from '@/components/ui/Tabs';
 
 function TabBody({ id }: { id: AdmTabId }) {
@@ -62,27 +65,42 @@ function TabBody({ id }: { id: AdmTabId }) {
 }
 
 export default function AdministracaoPage() {
+  const [locale, setLocale] = useAdmLocale();
   const role = useCurrentRole();
   const me = useCurrentUser();
   const canRead = useHasRole(ADM_READ_ROLES);
   const superAdmin = !!me.data?.isSuperAdmin;
 
-  const visibleTabs = filterByRole(TABS, role).filter(
-    (t) => !t.superAdminOnly || superAdmin,
-  );
+  const visibleTabs = filterByRole(TABS, role)
+    .filter((tab) => !tab.superAdminOnly || superAdmin)
+    .map((tab) => ({ ...tab, label: t(tab.label) }));
   const [selected, setSelected] = useState<AdmTabId | null>(null);
   const tab =
-    selected && visibleTabs.some((t) => t.id === selected)
+    selected && visibleTabs.some((tab) => tab.id === selected)
       ? selected
       : (visibleTabs[0]?.id ?? 'overview');
 
   return (
-    <div className="min-h-screen bg-canvas">
+    <div key={locale} className="min-h-screen bg-canvas" lang={locale}>
       <div className="mx-auto max-w-7xl px-6 pt-6">
         <ModuleBanner
           src="/images/dashboard-rh.jpg"
-          title="Administração da Plataforma"
-          hint="Empresas, estrutura, parâmetros, formulários, modelos, dados e versões"
+          title={t('Administração da Plataforma')}
+          hint={t(
+            'Empresas, estrutura, parâmetros, formulários, modelos, dados e versões',
+          )}
+        />
+      </div>
+
+      <div className="mx-auto flex max-w-7xl justify-end px-6 pt-3">
+        <PeriodPills
+          label={t('Idioma')}
+          value={locale}
+          onChange={setLocale}
+          options={ADM_LOCALES.map((l) => ({
+            value: l,
+            label: l.toUpperCase(),
+          }))}
         />
       </div>
 
@@ -90,8 +108,8 @@ export default function AdministracaoPage() {
         <div className="mx-auto max-w-7xl px-6 py-6">
           <EmptyState
             icon={Lock}
-            title="Sem acesso à Administração"
-            description="O seu perfil não tem permissão para este módulo."
+            title={t('Sem acesso à Administração')}
+            description={t('O seu perfil não tem permissão para este módulo.')}
           />
         </div>
       ) : (
@@ -100,9 +118,9 @@ export default function AdministracaoPage() {
             <PillTabsList items={visibleTabs} />
           </div>
           <div className="mx-auto max-w-7xl px-6 py-6">
-            {visibleTabs.map((t) => (
-              <TabsContent key={t.id} value={t.id}>
-                <TabBody id={t.id} />
+            {visibleTabs.map((tab) => (
+              <TabsContent key={tab.id} value={tab.id}>
+                <TabBody id={tab.id} />
               </TabsContent>
             ))}
           </div>

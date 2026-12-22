@@ -16,6 +16,7 @@ import { queryKeys } from '@/lib/queryKeys';
 import { STALE_TIME } from '@/lib/queryClient';
 import { Panel, SectionTitle } from './shared';
 
+import { t } from './i18n';
 interface DeptRow {
   id: number;
   code: string;
@@ -51,9 +52,9 @@ function Branch({
           {node.name}
         </span>
         <span className="font-body text-xs text-ink-muted">{node.code}</span>
-        {!node.active && <Badge intent="neutral">Inativo</Badge>}
+        {!node.active && <Badge intent="neutral">{t('Inativo')}</Badge>}
         <span className="ml-auto font-body text-xs text-ink-muted">
-          {node._count.users} colaborador(es)
+          {t('{n} colaborador(es)', { n: node._count.users })}
           {node.head ? ` · ${node.head.fullName}` : ''}
           {node.costCenter ? ` · ${node.costCenter}` : ''}
         </span>
@@ -92,12 +93,14 @@ export function DepartmentsTab() {
   return (
     <div className="space-y-4">
       <SectionTitle
-        title="Departamentos"
-        hint="Hierarquia, responsável e centro de custo. A gestão completa faz-se no módulo Departamentos."
+        title={t('Departamentos')}
+        hint={t(
+          'Hierarquia, responsável e centro de custo. A gestão completa faz-se no módulo Departamentos.',
+        )}
         action={
           <Link href="/departments">
             <Button>
-              <ExternalLink size={16} aria-hidden /> Abrir Departamentos
+              <ExternalLink size={16} aria-hidden /> {t('Abrir Departamentos')}
             </Button>
           </Link>
         }
@@ -107,8 +110,8 @@ export function DepartmentsTab() {
           roots.length === 0 ? (
             <EmptyState
               icon={Network}
-              title="Ainda não há departamentos"
-              description="Crie o primeiro no módulo Departamentos."
+              title={t('Ainda não há departamentos')}
+              description={t('Crie o primeiro no módulo Departamentos.')}
             />
           ) : (
             <Panel>

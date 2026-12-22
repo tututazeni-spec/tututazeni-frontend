@@ -35,6 +35,7 @@ import type {
   CustomFieldType,
 } from './types';
 
+import { t } from './i18n';
 const ENTITIES: CustomFieldEntity[] = [
   'USER',
   'COURSE',
@@ -78,17 +79,19 @@ function FieldModal({
   const [touchedKey, setTouchedKey] = useState(false);
   const [error, setError] = useState('');
   const submit = () => {
-    if (!f.label.trim()) return setError('Indique o rótulo do campo.');
+    if (!f.label.trim()) return setError(t('Indique o rótulo do campo.'));
     if (!field && !/^[a-z][a-z0-9_]{1,59}$/.test(f.key))
       return setError(
-        'Identificador inválido: minúsculas, números e _ (2 a 60), começando por letra.',
+        t(
+          'Identificador inválido: minúsculas, números e _ (2 a 60), começando por letra.',
+        ),
       );
     const options = f.options
       .split(',')
       .map((o) => o.trim())
       .filter(Boolean);
     if (f.type === 'LIST' && options.length === 0)
-      return setError('A lista precisa de pelo menos uma opção.');
+      return setError(t('A lista precisa de pelo menos uma opção.'));
     const shared = {
       label: f.label,
       type: f.type,
@@ -99,7 +102,7 @@ function FieldModal({
     };
     const done = {
       onSuccess: () => {
-        toast({ title: 'Campo guardado', intent: 'success' });
+        toast({ title: t('Campo guardado'), intent: 'success' });
         onClose();
       },
       onError: (e: Error) => setError(errMsg(e)),
@@ -109,14 +112,18 @@ function FieldModal({
   };
   return (
     <FormModal
-      title={field ? `Campo — ${field.key}` : 'Novo campo personalizado'}
+      title={
+        field
+          ? t('Campo — {key}', { key: field.key })
+          : t('Novo campo personalizado')
+      }
       onClose={onClose}
       onSubmit={submit}
       pending={create.isPending || update.isPending}
       error={error}
     >
       <FormGrid>
-        <FormField label="Entidade" htmlFor="cf-ent">
+        <FormField label={t('Entidade')} htmlFor="cf-ent">
           <NativeSelect
             id="cf-ent"
             className="w-full"
@@ -136,7 +143,7 @@ function FieldModal({
             ))}
           </NativeSelect>
         </FormField>
-        <FormField label="Rótulo" htmlFor="cf-label">
+        <FormField label={t('Rótulo')} htmlFor="cf-label">
           <Input
             id="cf-label"
             value={f.label}
@@ -150,9 +157,13 @@ function FieldModal({
           />
         </FormField>
         <FormField
-          label="Identificador técnico"
+          label={t('Identificador técnico')}
           htmlFor="cf-key"
-          hint={field ? 'Não pode ser alterado' : 'Ex.: numero_cartao_refeicao'}
+          hint={
+            field
+              ? t('Não pode ser alterado')
+              : t('Ex.: numero_cartao_refeicao')
+          }
         >
           <Input
             id="cf-key"
@@ -165,9 +176,11 @@ function FieldModal({
           />
         </FormField>
         <FormField
-          label="Tipo"
+          label={t('Tipo')}
           htmlFor="cf-type"
-          hint={field ? 'Só muda se não houver valores guardados' : undefined}
+          hint={
+            field ? t('Só muda se não houver valores guardados') : undefined
+          }
         >
           <NativeSelect
             id="cf-type"
@@ -177,18 +190,18 @@ function FieldModal({
               setF((p) => ({ ...p, type: e.target.value as CustomFieldType }))
             }
           >
-            {TYPES.map((t) => (
-              <option key={t} value={t}>
-                {FIELD_TYPE_LABEL[t]}
+            {TYPES.map((ft) => (
+              <option key={ft} value={ft}>
+                {FIELD_TYPE_LABEL[ft]}
               </option>
             ))}
           </NativeSelect>
         </FormField>
         {f.type === 'LIST' && (
           <FormField
-            label="Opções"
+            label={t('Opções')}
             htmlFor="cf-opt"
-            hint="Separadas por vírgula"
+            hint={t('Separadas por vírgula')}
           >
             <Input
               id="cf-opt"
@@ -197,7 +210,7 @@ function FieldModal({
             />
           </FormField>
         )}
-        <FormField label="Ordem" htmlFor="cf-pos">
+        <FormField label={t('Ordem')} htmlFor="cf-pos">
           <Input
             id="cf-pos"
             type="number"
@@ -215,7 +228,7 @@ function FieldModal({
               setF((p) => ({ ...p, required: e.target.checked }))
             }
           />{' '}
-          Obrigatório
+          {t('Obrigatório')}
         </label>
         <label className="flex items-center gap-2 font-body text-sm">
           <Checkbox
@@ -243,17 +256,19 @@ export function CustomFieldsTab() {
   return (
     <div className="space-y-4">
       <SectionTitle
-        title="Campos personalizados"
-        hint="Acrescente campos a colaboradores, cursos, departamentos, unidades e contratos sem alterar as tabelas."
+        title={t('Campos personalizados')}
+        hint={t(
+          'Acrescente campos a colaboradores, cursos, departamentos, unidades e contratos sem alterar as tabelas.',
+        )}
         action={
           <Button onClick={() => setModal({ field: null })}>
-            <Plus size={16} aria-hidden /> Novo campo
+            <Plus size={16} aria-hidden /> {t('Novo campo')}
           </Button>
         }
       />
       <div className="flex flex-wrap items-center gap-4">
         <NativeSelect
-          aria-label="Entidade"
+          aria-label={t('Entidade')}
           value={entity}
           onChange={(e) => setEntity(e.target.value as CustomFieldEntity)}
         >
@@ -268,11 +283,14 @@ export function CustomFieldsTab() {
             checked={inactive}
             onChange={(e) => setInactive(e.target.checked)}
           />{' '}
-          Mostrar inativos
+          {t('Mostrar inativos')}
         </label>
         {q.data && (
           <span className="font-body text-xs text-ink-muted">
-            {q.data.meta.total} de {q.data.meta.limitPerEntity} campos
+            {t('{total} de {max} campos', {
+              total: q.data.meta.total,
+              max: q.data.meta.limitPerEntity,
+            })}
           </span>
         )}
       </div>
@@ -281,18 +299,18 @@ export function CustomFieldsTab() {
           d.data.length === 0 ? (
             <EmptyState
               icon={ListPlus}
-              title="Sem campos personalizados nesta entidade"
+              title={t('Sem campos personalizados nesta entidade')}
             />
           ) : (
             <Table>
               <TableHead>
                 <TableRow>
-                  <TableHeaderCell>Ordem</TableHeaderCell>
-                  <TableHeaderCell>Rótulo</TableHeaderCell>
-                  <TableHeaderCell>Identificador</TableHeaderCell>
-                  <TableHeaderCell>Tipo</TableHeaderCell>
-                  <TableHeaderCell>Opções</TableHeaderCell>
-                  <TableHeaderCell>Ações</TableHeaderCell>
+                  <TableHeaderCell>{t('Ordem')}</TableHeaderCell>
+                  <TableHeaderCell>{t('Rótulo')}</TableHeaderCell>
+                  <TableHeaderCell>{t('Identificador')}</TableHeaderCell>
+                  <TableHeaderCell>{t('Tipo')}</TableHeaderCell>
+                  <TableHeaderCell>{t('Opções')}</TableHeaderCell>
+                  <TableHeaderCell>{t('Ações')}</TableHeaderCell>
                 </TableRow>
               </TableHead>
               <TableBody>
@@ -303,17 +321,17 @@ export function CustomFieldsTab() {
                       <span className="font-semibold">{f.label}</span>{' '}
                       {f.required && (
                         <Badge intent="info" dot={false}>
-                          Obrigatório
+                          {t('Obrigatório')}
                         </Badge>
                       )}{' '}
                       {f.sensitive && (
                         <Badge intent="warning" dot={false}>
-                          <Lock size={10} aria-hidden /> Sensível
+                          <Lock size={10} aria-hidden /> {t('Sensível')}
                         </Badge>
                       )}{' '}
                       {!f.isActive && (
                         <Badge intent="neutral" dot={false}>
-                          Inativo
+                          {t('Inativo')}
                         </Badge>
                       )}
                     </TableCell>
@@ -327,7 +345,7 @@ export function CustomFieldsTab() {
                           size="sm"
                           onClick={() => setModal({ field: f })}
                         >
-                          <Pencil size={14} aria-hidden /> Editar
+                          <Pencil size={14} aria-hidden /> {t('Editar')}
                         </Button>
                         <Button
                           intent="ghost"
@@ -342,7 +360,7 @@ export function CustomFieldsTab() {
                             )
                           }
                         >
-                          {f.isActive ? 'Desativar' : 'Reativar'}
+                          {f.isActive ? t('Desativar') : t('Reativar')}
                         </Button>
                       </div>
                     </TableCell>

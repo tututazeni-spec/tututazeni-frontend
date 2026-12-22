@@ -16,6 +16,7 @@ import { useToast } from '@/providers/ToastProvider';
 import { SettingField } from './SettingField';
 import { errMsg, Panel, SectionTitle } from './shared';
 
+import { t } from './i18n';
 export function GlobalSettingsTab() {
   const toast = useToast();
   const q = useGlobalSettings();
@@ -25,18 +26,22 @@ export function GlobalSettingsTab() {
   return (
     <div className="space-y-4">
       <SectionTitle
-        title="Configurações globais"
-        hint="Parâmetros que valem para toda a plataforma. Cada alteração fica registada com o valor antes e depois."
+        title={t('Configurações globais')}
+        hint={t(
+          'Parâmetros que valem para toda a plataforma. Cada alteração fica registada com o valor antes e depois.',
+        )}
       />
       <AlertCard
         variant="info"
-        title="Segredos ficam fora daqui"
-        message="Chaves de API, palavras-passe de e-mail e fornecedores de voz configuram-se em variáveis de ambiente, nunca nesta página."
+        title={t('Segredos ficam fora daqui')}
+        message={t(
+          'Chaves de API, palavras-passe de e-mail e fornecedores de voz configuram-se em variáveis de ambiente, nunca nesta página.',
+        )}
       />
       <QueryBoundary query={q}>
         {(d) =>
           d.groups.length === 0 ? (
-            <EmptyState icon={Globe2} title="Sem parâmetros" />
+            <EmptyState icon={Globe2} title={t('Sem parâmetros')} />
           ) : (
             <div className="space-y-4">
               {d.groups.map((g) => (
@@ -55,7 +60,7 @@ export function GlobalSettingsTab() {
                           {
                             onSuccess: () =>
                               toast({
-                                title: 'Parâmetro guardado',
+                                title: t('Parâmetro guardado'),
                                 intent: 'success',
                               }),
                             onError: fail,
@@ -66,7 +71,7 @@ export function GlobalSettingsTab() {
                         reset.mutate(item.key, {
                           onSuccess: () =>
                             toast({
-                              title: 'Valor por defeito reposto',
+                              title: t('Valor por defeito reposto'),
                               intent: 'success',
                             }),
                           onError: fail,

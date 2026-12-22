@@ -40,6 +40,7 @@ import { LOCALE_LABEL, TEMPLATE_KIND_LABEL } from './constants';
 import { errMsg, FormGrid, FormModal, Panel, SectionTitle } from './shared';
 import type { TemplateKind, TemplateRow } from './types';
 
+import { t } from './i18n';
 type Locale = 'pt' | 'en' | 'fr';
 
 function Editor({ id, onClose }: { id: string | null; onClose: () => void }) {
@@ -64,15 +65,15 @@ function Editor({ id, onClose }: { id: string | null; onClose: () => void }) {
   const [html, setHtml] = useState('');
   const [error, setError] = useState('');
   if (id && existing.data && !loaded) {
-    const t = existing.data;
+    const tpl = existing.data;
     setF({
-      kind: t.kind,
-      code: t.code,
-      name: t.name,
-      locale: t.locale,
-      subject: t.subject ?? '',
-      body: t.body,
-      global: t.isGlobal,
+      kind: tpl.kind,
+      code: tpl.code,
+      name: tpl.name,
+      locale: tpl.locale,
+      subject: tpl.subject ?? '',
+      body: tpl.body,
+      global: tpl.isGlobal,
     });
     setLoaded(true);
   }
@@ -93,12 +94,12 @@ function Editor({ id, onClose }: { id: string | null; onClose: () => void }) {
     );
   const submit = () => {
     if (!f.name.trim() || !f.body.trim())
-      return setError('Indique o nome e o conteúdo do modelo.');
+      return setError(t('Indique o nome e o conteúdo do modelo.'));
     if (f.kind === 'EMAIL' && !f.subject.trim())
-      return setError('O modelo de e-mail precisa de assunto.');
+      return setError(t('O modelo de e-mail precisa de assunto.'));
     const done = {
       onSuccess: () => {
-        toast({ title: 'Modelo guardado', intent: 'success' });
+        toast({ title: t('Modelo guardado'), intent: 'success' });
         onClose();
       },
       onError: (e: Error) => setError(errMsg(e)),
@@ -127,7 +128,7 @@ function Editor({ id, onClose }: { id: string | null; onClose: () => void }) {
   };
   return (
     <FormModal
-      title={id ? `Modelo — ${f.code}` : 'Novo modelo'}
+      title={id ? t('Modelo — {code}', { code: f.code }) : t('Novo modelo')}
       onClose={onClose}
       onSubmit={submit}
       pending={create.isPending || update.isPending}
@@ -136,12 +137,12 @@ function Editor({ id, onClose }: { id: string | null; onClose: () => void }) {
       wide
       description={
         lockedGlobal
-          ? 'Modelo global da INNOVA: duplique-o para o personalizar.'
+          ? t('Modelo global da INNOVA: duplique-o para o personalizar.')
           : undefined
       }
     >
       <FormGrid>
-        <FormField label="Tipo" htmlFor="t-kind">
+        <FormField label={t('Tipo')} htmlFor="t-kind">
           <NativeSelect
             id="t-kind"
             className="w-full"
@@ -156,7 +157,7 @@ function Editor({ id, onClose }: { id: string | null; onClose: () => void }) {
             ))}
           </NativeSelect>
         </FormField>
-        <FormField label="Idioma" htmlFor="t-loc">
+        <FormField label={t('Idioma')} htmlFor="t-loc">
           <NativeSelect
             id="t-loc"
             className="w-full"
@@ -172,9 +173,9 @@ function Editor({ id, onClose }: { id: string | null; onClose: () => void }) {
           </NativeSelect>
         </FormField>
         <FormField
-          label="Código"
+          label={t('Código')}
           htmlFor="t-code"
-          hint="Ex.: CERT_CONCLUSAO_CURSO"
+          hint={t('Ex.: CERT_CONCLUSAO_CURSO')}
         >
           <Input
             id="t-code"
@@ -183,7 +184,7 @@ function Editor({ id, onClose }: { id: string | null; onClose: () => void }) {
             onChange={(e) => set('code', e.target.value.toUpperCase())}
           />
         </FormField>
-        <FormField label="Nome" htmlFor="t-name">
+        <FormField label={t('Nome')} htmlFor="t-name">
           <Input
             id="t-name"
             value={f.name}
@@ -193,7 +194,7 @@ function Editor({ id, onClose }: { id: string | null; onClose: () => void }) {
         </FormField>
       </FormGrid>
       {f.kind === 'EMAIL' && (
-        <FormField label="Assunto" htmlFor="t-subj">
+        <FormField label={t('Assunto')} htmlFor="t-subj">
           <Input
             id="t-subj"
             value={f.subject}
@@ -216,7 +217,7 @@ function Editor({ id, onClose }: { id: string | null; onClose: () => void }) {
           {!lockedGlobal && (
             <div
               className="flex flex-wrap gap-1.5"
-              aria-label="Variáveis disponíveis"
+              aria-label={t('Variáveis disponíveis')}
             >
               {(vars.data?.data ?? []).map((v) => (
                 <Button
@@ -244,7 +245,7 @@ function Editor({ id, onClose }: { id: string | null; onClose: () => void }) {
         <Panel className="space-y-2">
           <div className="flex items-center justify-between">
             <h3 className="flex items-center gap-2 font-display text-sm font-bold text-ink">
-              <Eye size={14} aria-hidden /> Pré-visualização
+              <Eye size={14} aria-hidden /> {t('Pré-visualização')}
             </h3>
             <Button
               type="button"
@@ -260,7 +261,9 @@ function Editor({ id, onClose }: { id: string | null; onClose: () => void }) {
             <SafeHtml html={html} />
           ) : (
             <p className="font-body text-xs text-ink-muted">
-              Carregue em «Atualizar» para ver o resultado com dados de exemplo.
+              {t(
+                'Carregue em «Atualizar» para ver o resultado com dados de exemplo.',
+              )}
             </p>
           )}
         </Panel>
@@ -268,7 +271,7 @@ function Editor({ id, onClose }: { id: string | null; onClose: () => void }) {
       {existing.data && existing.data.versions.length > 1 && (
         <div className="space-y-1">
           <h3 className="flex items-center gap-2 font-display text-sm font-bold text-ink">
-            <History size={14} aria-hidden /> Versões
+            <History size={14} aria-hidden /> {t('Versões')}
           </h3>
           <ul className="space-y-1">
             {existing.data.versions.map((v) => (
@@ -289,7 +292,10 @@ function Editor({ id, onClose }: { id: string | null; onClose: () => void }) {
                         {
                           onSuccess: () => {
                             toast({
-                              title: `Versão ${v.version} restaurada como nova versão`,
+                              title: t(
+                                'Versão {v} restaurada como nova versão',
+                                { v: v.version },
+                              ),
                               intent: 'success',
                             });
                             onClose();
@@ -318,10 +324,13 @@ export function TemplatesTab() {
   const q = useTemplates(kind || undefined, locale || undefined);
   const dup = useDuplicateTemplate();
   const [modal, setModal] = useState<{ id: string | null } | null>(null);
-  const duplicate = (t: TemplateRow) =>
-    dup.mutate(t.id, {
+  const duplicate = (tpl: TemplateRow) =>
+    dup.mutate(tpl.id, {
       onSuccess: (n) => {
-        toast({ title: 'Cópia criada para a sua empresa', intent: 'success' });
+        toast({
+          title: t('Cópia criada para a sua empresa'),
+          intent: 'success',
+        });
         setModal({ id: n.id });
       },
       onError: (e) => toast({ title: errMsg(e), intent: 'danger' }),
@@ -329,21 +338,23 @@ export function TemplatesTab() {
   return (
     <div className="space-y-4">
       <SectionTitle
-        title="Modelos"
-        hint="Documentos, e-mails e certificados com variáveis. Só as variáveis da lista são permitidas."
+        title={t('Modelos')}
+        hint={t(
+          'Documentos, e-mails e certificados com variáveis. Só as variáveis da lista são permitidas.',
+        )}
         action={
           <Button onClick={() => setModal({ id: null })}>
-            <Plus size={16} aria-hidden /> Novo modelo
+            <Plus size={16} aria-hidden /> {t('Novo modelo')}
           </Button>
         }
       />
       <div className="flex gap-3">
         <NativeSelect
-          aria-label="Tipo"
+          aria-label={t('Tipo')}
           value={kind}
           onChange={(e) => setKind(e.target.value)}
         >
-          <option value="">Todos os tipos</option>
+          <option value="">{t('Todos os tipos')}</option>
           {Object.entries(TEMPLATE_KIND_LABEL).map(([v, l]) => (
             <option key={v} value={v}>
               {l}
@@ -351,11 +362,11 @@ export function TemplatesTab() {
           ))}
         </NativeSelect>
         <NativeSelect
-          aria-label="Idioma"
+          aria-label={t('Idioma')}
           value={locale}
           onChange={(e) => setLocale(e.target.value)}
         >
-          <option value="">Todos os idiomas</option>
+          <option value="">{t('Todos os idiomas')}</option>
           {Object.entries(LOCALE_LABEL).map(([v, l]) => (
             <option key={v} value={v}>
               {l}
@@ -368,38 +379,40 @@ export function TemplatesTab() {
           d.data.length === 0 ? (
             <EmptyState
               icon={FileText}
-              title="Sem modelos"
-              description="Crie o primeiro ou peça à INNOVA para publicar modelos globais."
+              title={t('Sem modelos')}
+              description={t(
+                'Crie o primeiro ou peça à INNOVA para publicar modelos globais.',
+              )}
             />
           ) : (
             <Table>
               <TableHead>
                 <TableRow>
-                  <TableHeaderCell>Nome</TableHeaderCell>
-                  <TableHeaderCell>Código</TableHeaderCell>
-                  <TableHeaderCell>Tipo</TableHeaderCell>
-                  <TableHeaderCell>Idioma</TableHeaderCell>
-                  <TableHeaderCell>Versão</TableHeaderCell>
-                  <TableHeaderCell>Origem</TableHeaderCell>
-                  <TableHeaderCell>Ações</TableHeaderCell>
+                  <TableHeaderCell>{t('Nome')}</TableHeaderCell>
+                  <TableHeaderCell>{t('Código')}</TableHeaderCell>
+                  <TableHeaderCell>{t('Tipo')}</TableHeaderCell>
+                  <TableHeaderCell>{t('Idioma')}</TableHeaderCell>
+                  <TableHeaderCell>{t('Versão')}</TableHeaderCell>
+                  <TableHeaderCell>{t('Origem')}</TableHeaderCell>
+                  <TableHeaderCell>{t('Ações')}</TableHeaderCell>
                 </TableRow>
               </TableHead>
               <TableBody>
-                {d.data.map((t) => (
-                  <TableRow key={t.id}>
-                    <TableCell className="font-semibold">{t.name}</TableCell>
+                {d.data.map((tpl) => (
+                  <TableRow key={tpl.id}>
+                    <TableCell className="font-semibold">{tpl.name}</TableCell>
                     <TableCell className="font-mono text-xs">
-                      {t.code}
+                      {tpl.code}
                     </TableCell>
-                    <TableCell>{TEMPLATE_KIND_LABEL[t.kind]}</TableCell>
-                    <TableCell>{LOCALE_LABEL[t.locale]}</TableCell>
-                    <TableCell>v{t.version}</TableCell>
+                    <TableCell>{TEMPLATE_KIND_LABEL[tpl.kind]}</TableCell>
+                    <TableCell>{LOCALE_LABEL[tpl.locale]}</TableCell>
+                    <TableCell>v{tpl.version}</TableCell>
                     <TableCell>
                       <Badge
-                        intent={t.isGlobal ? 'info' : 'success'}
+                        intent={tpl.isGlobal ? 'info' : 'success'}
                         dot={false}
                       >
-                        {t.isGlobal ? 'INNOVA' : 'Empresa'}
+                        {tpl.isGlobal ? t('INNOVA') : t('Empresa')}
                       </Badge>
                     </TableCell>
                     <TableCell>
@@ -407,19 +420,19 @@ export function TemplatesTab() {
                         <Button
                           intent="ghost"
                           size="sm"
-                          onClick={() => setModal({ id: t.id })}
+                          onClick={() => setModal({ id: tpl.id })}
                         >
                           <Pencil size={14} aria-hidden />{' '}
-                          {t.isGlobal ? 'Ver' : 'Editar'}
+                          {tpl.isGlobal ? t('Ver') : t('Editar')}
                         </Button>
-                        {t.isGlobal && (
+                        {tpl.isGlobal && (
                           <Button
                             intent="secondary"
                             size="sm"
                             loading={dup.isPending}
-                            onClick={() => duplicate(t)}
+                            onClick={() => duplicate(tpl)}
                           >
-                            <Copy size={14} aria-hidden /> Duplicar
+                            <Copy size={14} aria-hidden /> {t('Duplicar')}
                           </Button>
                         )}
                       </div>

@@ -22,21 +22,25 @@ import { useAdmMonitoring } from '@/hooks/useAdministration';
 import { ACCOUNT_STATUS_LABEL, SERVICE_STATUS_INTENT } from './constants';
 import { dayLabel, Panel, SectionTitle, StatCard, StatGrid } from './shared';
 
+import { t } from './i18n';
 export function MonitoringTab() {
   const q = useAdmMonitoring();
   return (
     <div className="space-y-4">
       <SectionTitle
-        title="Monitorização da plataforma"
-        hint="Estado dos serviços e utilização por empresa (atualiza a cada 30 s)."
+        title={t('Monitorização da plataforma')}
+        hint={t(
+          'Estado dos serviços e utilização por empresa (atualiza a cada 30 s).',
+        )}
         action={
           <div className="flex gap-2">
             <Button intent="secondary" onClick={() => q.refetch()}>
-              <RefreshCw size={16} aria-hidden /> Atualizar
+              <RefreshCw size={16} aria-hidden /> {t('Atualizar')}
             </Button>
             <Link href="/monitoring">
               <Button intent="ghost">
-                <ExternalLink size={16} aria-hidden /> Monitorização completa
+                <ExternalLink size={16} aria-hidden />{' '}
+                {t('Monitorização completa')}
               </Button>
             </Link>
           </div>
@@ -48,14 +52,16 @@ export function MonitoringTab() {
             {d.overall.reasons.length > 0 && (
               <AlertCard
                 variant="warning"
-                title={`Estado geral: ${d.overall.statusLabel}`}
+                title={t('Estado geral: {status}', {
+                  status: d.overall.statusLabel,
+                })}
                 message={d.overall.reasons.slice(0, 3).join(' · ')}
               />
             )}
             <StatGrid>
               <StatCard
                 icon={Activity}
-                label="Estado geral"
+                label={t('Estado geral')}
                 value={d.overall.statusLabel}
                 tone={
                   SERVICE_STATUS_INTENT[d.overall.status] === 'success'
@@ -65,11 +71,11 @@ export function MonitoringTab() {
               />
               <StatCard
                 icon={Activity}
-                label="Versão atual"
+                label={t('Versão atual')}
                 value={d.release.latest ?? '—'}
                 sub={
                   d.release.minAppVersion
-                    ? `App mínima ${d.release.minAppVersion}`
+                    ? t('App mínima {v}', { v: d.release.minAppVersion })
                     : undefined
                 }
               />
@@ -77,11 +83,11 @@ export function MonitoringTab() {
             <Table>
               <TableHead>
                 <TableRow>
-                  <TableHeaderCell>Serviço</TableHeaderCell>
-                  <TableHeaderCell>Estado</TableHeaderCell>
-                  <TableHeaderCell>Latência</TableHeaderCell>
-                  <TableHeaderCell>Disponibilidade 24 h</TableHeaderCell>
-                  <TableHeaderCell>Detalhe</TableHeaderCell>
+                  <TableHeaderCell>{t('Serviço')}</TableHeaderCell>
+                  <TableHeaderCell>{t('Estado')}</TableHeaderCell>
+                  <TableHeaderCell>{t('Latência')}</TableHeaderCell>
+                  <TableHeaderCell>{t('Disponibilidade 24 h')}</TableHeaderCell>
+                  <TableHeaderCell>{t('Detalhe')}</TableHeaderCell>
                 </TableRow>
               </TableHead>
               <TableBody>
@@ -112,16 +118,18 @@ export function MonitoringTab() {
             </Table>
             <Panel>
               <h3 className="mb-2 font-display text-sm font-bold text-ink">
-                Utilização por empresa
+                {t('Utilização por empresa')}
               </h3>
               <Table>
                 <TableHead>
                   <TableRow>
-                    <TableHeaderCell>Empresa</TableHeaderCell>
-                    <TableHeaderCell>Estado</TableHeaderCell>
-                    <TableHeaderCell>Plano</TableHeaderCell>
-                    <TableHeaderCell>Utilizadores ativos</TableHeaderCell>
-                    <TableHeaderCell>Limite</TableHeaderCell>
+                    <TableHeaderCell>{t('Empresa')}</TableHeaderCell>
+                    <TableHeaderCell>{t('Estado')}</TableHeaderCell>
+                    <TableHeaderCell>{t('Plano')}</TableHeaderCell>
+                    <TableHeaderCell>
+                      {t('Utilizadores ativos')}
+                    </TableHeaderCell>
+                    <TableHeaderCell>{t('Limite')}</TableHeaderCell>
                   </TableRow>
                 </TableHead>
                 <TableBody>
@@ -139,7 +147,7 @@ export function MonitoringTab() {
             </Panel>
             {d.release.maintenance && (
               <p className="font-body text-xs text-ink-muted">
-                Manutenção: {dayLabel(d.release.maintenance.start)} →{' '}
+                {t('Manutenção:')} {dayLabel(d.release.maintenance.start)} →{' '}
                 {dayLabel(d.release.maintenance.end)}
               </p>
             )}

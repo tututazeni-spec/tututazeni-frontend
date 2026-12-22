@@ -41,6 +41,7 @@ import {
 } from './shared';
 import type { ImportValidation, TransferEntity } from './types';
 
+import { t } from './i18n';
 const BASE = '/administration/data-transfer';
 const STATUS_INTENT = {
   PENDING: 'neutral',
@@ -101,10 +102,10 @@ function Importer() {
   return (
     <Panel className="space-y-4">
       <h3 className="flex items-center gap-2 font-display text-sm font-bold text-ink">
-        <Upload size={16} aria-hidden /> Importar
+        <Upload size={16} aria-hidden /> {t('Importar')}
       </h3>
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-        <FormField label="O que importar" htmlFor="i-ent">
+        <FormField label={t('O que importar')} htmlFor="i-ent">
           <NativeSelect
             id="i-ent"
             className="w-full"
@@ -121,15 +122,15 @@ function Importer() {
             ))}
           </NativeSelect>
         </FormField>
-        <FormField label="Se já existir" htmlFor="i-mode">
+        <FormField label={t('Se já existir')} htmlFor="i-mode">
           <NativeSelect
             id="i-mode"
             className="w-full"
             value={mode}
             onChange={(e) => setMode(e.target.value as 'SKIP' | 'UPDATE')}
           >
-            <option value="SKIP">Ignorar (não alterar)</option>
-            <option value="UPDATE">Atualizar</option>
+            <option value="SKIP">{t('Ignorar (não alterar)')}</option>
+            <option value="UPDATE">{t('Atualizar')}</option>
           </NativeSelect>
         </FormField>
         <div className="flex items-end gap-2">
@@ -143,7 +144,7 @@ function Importer() {
               )
             }
           >
-            <Download size={16} aria-hidden /> Modelo CSV
+            <Download size={16} aria-hidden /> {t('Modelo CSV')}
           </Button>
           <Button
             intent="ghost"
@@ -160,19 +161,26 @@ function Importer() {
         </div>
       </div>
       <div className="flex flex-wrap items-center gap-3">
-        <FilePicker label="Carregar ficheiro (CSV ou XLSX)" onFile={onFile} />
+        <FilePicker
+          label={t('Carregar ficheiro (CSV ou XLSX)')}
+          onFile={onFile}
+        />
         {fileName && (
           <span className="font-body text-xs text-ink-muted">{fileName}</span>
         )}
         {validate.isPending && (
-          <span className="font-body text-xs text-ink-muted">A validar…</span>
+          <span className="font-body text-xs text-ink-muted">
+            {t('A validar…')}
+          </span>
         )}
       </div>
       {entity === 'USERS' && (
         <AlertCard
           variant="info"
-          title="Colaboradores novos recebem convite"
-          message="Não se define palavra-passe: cada pessoa define a sua pelo convite. Perfil e e-mail de colaboradores existentes nunca são alterados por ficheiro."
+          title={t('Colaboradores novos recebem convite')}
+          message={t(
+            'Não se define palavra-passe: cada pessoa define a sua pelo convite. Perfil e e-mail de colaboradores existentes nunca são alterados por ficheiro.',
+          )}
         />
       )}
 
@@ -181,18 +189,20 @@ function Importer() {
           <div className="flex flex-wrap gap-2">
             <Badge intent="success">{result.toCreate} a criar</Badge>
             <Badge intent="info">{result.toUpdate} a atualizar</Badge>
-            <Badge intent="neutral">{result.toSkip} a ignorar</Badge>
+            <Badge intent="neutral">
+              {t('{n} a ignorar', { n: result.toSkip })}
+            </Badge>
             <Badge intent={result.errorRows ? 'danger' : 'success'}>
-              {result.errorRows} linha(s) com erro
+              {t('{n} linha(s) com erro', { n: result.errorRows })}
             </Badge>
           </div>
           {result.errors.length > 0 && (
             <Table>
               <TableHead>
                 <TableRow>
-                  <TableHeaderCell>Linha</TableHeaderCell>
-                  <TableHeaderCell>Coluna</TableHeaderCell>
-                  <TableHeaderCell>Problema</TableHeaderCell>
+                  <TableHeaderCell>{t('Linha')}</TableHeaderCell>
+                  <TableHeaderCell>{t('Coluna')}</TableHeaderCell>
+                  <TableHeaderCell>{t('Problema')}</TableHeaderCell>
                 </TableRow>
               </TableHead>
               <TableBody>
@@ -212,7 +222,8 @@ function Importer() {
               disabled={result.toCreate + result.toUpdate === 0}
               onClick={run}
             >
-              <CheckCircle2 size={16} aria-hidden /> Confirmar e processar
+              <CheckCircle2 size={16} aria-hidden />{' '}
+              {t('Confirmar e processar')}
             </Button>
             {result.errorRows > 0 && (
               <Button
@@ -221,7 +232,7 @@ function Importer() {
                   download(`${BASE}/jobs/${result.jobId}/errors`, 'erros.csv')
                 }
               >
-                Descarregar erros
+                {t('Descarregar erros')}
               </Button>
             )}
             <p className="self-center font-body text-xs text-ink-muted">
@@ -242,19 +253,22 @@ function Importer() {
           }
           title={
             job.data.status === 'DONE'
-              ? 'Importação concluída'
+              ? t('Importação concluída')
               : job.data.status === 'FAILED'
-                ? 'A importação falhou'
-                : 'A processar em segundo plano'
+                ? t('A importação falhou')
+                : t('A processar em segundo plano')
           }
           message={
             job.data.status === 'DONE'
-              ? `${job.data.okRows ?? 0} registo(s) gravado(s); ${job.data.errorRows ?? 0} linha(s) com erro.`
-              : 'Pode continuar a trabalhar; o estado atualiza sozinho.'
+              ? t('{ok} registo(s) gravado(s); {err} linha(s) com erro.', {
+                  ok: job.data.okRows ?? 0,
+                  err: job.data.errorRows ?? 0,
+                })
+              : t('Pode continuar a trabalhar; o estado atualiza sozinho.')
           }
           {...(job.data.status === 'DONE' && (job.data.errorRows ?? 0) > 0
             ? {
-                actionLabel: 'Descarregar erros',
+                actionLabel: t('Descarregar erros'),
                 onAction: () =>
                   download(`${BASE}/jobs/${job.data!.id}/errors`, 'erros.csv'),
               }
@@ -285,9 +299,9 @@ function Exporter() {
   return (
     <Panel className="space-y-3">
       <h3 className="flex items-center gap-2 font-display text-sm font-bold text-ink">
-        <Download size={16} aria-hidden /> Exportar
+        <Download size={16} aria-hidden /> {t('Exportar')}
       </h3>
-      <FormField label="O que exportar" htmlFor="x-ent">
+      <FormField label={t('O que exportar')} htmlFor="x-ent">
         <NativeSelect
           id="x-ent"
           className="w-full"
@@ -325,33 +339,35 @@ export function TransferTab() {
   return (
     <div className="space-y-6">
       <SectionTitle
-        title="Importação e exportação"
-        hint="Valida primeiro sem gravar; só grava depois de confirmar. Ficheiros temporários são limpos ao fim de 30 dias."
+        title={t('Importação e exportação')}
+        hint={t(
+          'Valida primeiro sem gravar; só grava depois de confirmar. Ficheiros temporários são limpos ao fim de 30 dias.',
+        )}
       />
       <div className="grid gap-4 lg:grid-cols-[2fr_1fr]">
         <Importer />
         <Exporter />
       </div>
       <div className="space-y-3">
-        <SectionTitle title="Histórico" />
+        <SectionTitle title={t('Histórico')} />
         <QueryBoundary query={q}>
           {(d) =>
             d.data.length === 0 ? (
               <EmptyState
                 icon={FileUp}
-                title="Ainda não há importações nem exportações"
+                title={t('Ainda não há importações nem exportações')}
               />
             ) : (
               <>
                 <Table>
                   <TableHead>
                     <TableRow>
-                      <TableHeaderCell>Data</TableHeaderCell>
-                      <TableHeaderCell>Tipo</TableHeaderCell>
-                      <TableHeaderCell>Dados</TableHeaderCell>
-                      <TableHeaderCell>Estado</TableHeaderCell>
-                      <TableHeaderCell>Linhas</TableHeaderCell>
-                      <TableHeaderCell>Erros</TableHeaderCell>
+                      <TableHeaderCell>{t('Data')}</TableHeaderCell>
+                      <TableHeaderCell>{t('Tipo')}</TableHeaderCell>
+                      <TableHeaderCell>{t('Dados')}</TableHeaderCell>
+                      <TableHeaderCell>{t('Estado')}</TableHeaderCell>
+                      <TableHeaderCell>{t('Linhas')}</TableHeaderCell>
+                      <TableHeaderCell>{t('Erros')}</TableHeaderCell>
                     </TableRow>
                   </TableHead>
                   <TableBody>
@@ -360,8 +376,8 @@ export function TransferTab() {
                         <TableCell>{dayLabel(j.createdAt)}</TableCell>
                         <TableCell>
                           {j.direction === 'IMPORT'
-                            ? 'Importação'
-                            : 'Exportação'}{' '}
+                            ? t('Importação')
+                            : t('Exportação')}{' '}
                           ({j.format})
                         </TableCell>
                         <TableCell>{ENTITY_LABEL[j.entity]}</TableCell>
@@ -389,7 +405,10 @@ export function TransferTab() {
                       Anterior
                     </Button>
                     <span className="font-body text-xs text-ink-muted">
-                      Página {d.meta.page} de {d.meta.totalPages}
+                      {t('Página {page} de {total}', {
+                        page: d.meta.page,
+                        total: d.meta.totalPages,
+                      })}
                     </span>
                     <Button
                       intent="ghost"

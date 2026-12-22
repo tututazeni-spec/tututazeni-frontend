@@ -19,6 +19,7 @@ import {
 } from 'lucide-react';
 import type { PillTabItem } from '@/components/ui/PillTabs';
 import { ADMIN_ROLES, type Role } from '@/lib/roles';
+import { t } from './i18n';
 import type { AdmTabId } from './types';
 
 /** ADM_READ_ROLES (backend). */
@@ -135,33 +136,42 @@ export const TABS: AdmTab[] = [
   },
 ];
 
-export const ACCOUNT_STATUS_LABEL: Record<string, string> = {
+/** Mapa de rótulos PT cujas leituras (incl. Object.entries) saem já traduzidas para o idioma atual. */
+function translated(raw: Record<string, string>): Record<string, string> {
+  const out: Record<string, string> = {};
+  for (const k of Object.keys(raw)) {
+    Object.defineProperty(out, k, { enumerable: true, get: () => t(raw[k]) });
+  }
+  return out;
+}
+
+export const ACCOUNT_STATUS_LABEL: Record<string, string> = translated({
   ACTIVE: 'Ativa',
   SUSPENDED: 'Suspensa',
   CLOSED: 'Encerrada',
-};
-export const UNIT_TYPE_LABEL: Record<string, string> = {
+});
+export const UNIT_TYPE_LABEL: Record<string, string> = translated({
   HEADQUARTERS: 'Sede',
   BRANCH: 'Filial',
   REMOTE: 'Remota',
   PROJECT: 'Projeto',
-};
-export const FACILITY_TYPE_LABEL: Record<string, string> = {
+});
+export const FACILITY_TYPE_LABEL: Record<string, string> = translated({
   OFFICE: 'Escritório',
   WAREHOUSE: 'Armazém',
   FACTORY: 'Fábrica',
   TRAINING_ROOM: 'Sala de formação',
   OTHER: 'Outra',
-};
-export const FIELD_TYPE_LABEL: Record<string, string> = {
+});
+export const FIELD_TYPE_LABEL: Record<string, string> = translated({
   TEXT: 'Texto',
   LONG_TEXT: 'Texto longo',
   NUMBER: 'Número',
   DATE: 'Data',
   LIST: 'Lista de opções',
   BOOLEAN: 'Sim / Não',
-};
-export const ENTITY_LABEL: Record<string, string> = {
+});
+export const ENTITY_LABEL: Record<string, string> = translated({
   USER: 'Colaborador',
   COURSE: 'Curso',
   DEPARTMENT: 'Departamento',
@@ -171,42 +181,42 @@ export const ENTITY_LABEL: Record<string, string> = {
   UNITS: 'Unidades',
   FACILITIES: 'Instalações',
   USERS: 'Colaboradores',
-};
-export const FORM_MODULE_LABEL: Record<string, string> = {
+});
+export const FORM_MODULE_LABEL: Record<string, string> = translated({
   RECRUITMENT: 'Recrutamento',
   ONBOARDING: 'Integração',
   EVALUATION: 'Avaliações',
   INCIDENTS: 'Incidentes',
   INTERNAL_REQUESTS: 'Pedidos internos',
   SURVEYS: 'Inquéritos',
-};
-export const FORM_STATUS_LABEL: Record<string, string> = {
+});
+export const FORM_STATUS_LABEL: Record<string, string> = translated({
   DRAFT: 'Rascunho',
   PUBLISHED: 'Publicado',
   ARCHIVED: 'Arquivado',
-};
-export const TEMPLATE_KIND_LABEL: Record<string, string> = {
+});
+export const TEMPLATE_KIND_LABEL: Record<string, string> = translated({
   DOCUMENT: 'Documento',
   EMAIL: 'E-mail',
   CERTIFICATE: 'Certificado',
-};
+});
 export const LOCALE_LABEL: Record<string, string> = {
   pt: 'Português',
   en: 'English',
   fr: 'Français',
 };
-export const TRANSFER_STATUS_LABEL: Record<string, string> = {
+export const TRANSFER_STATUS_LABEL: Record<string, string> = translated({
   PENDING: 'Pendente',
   VALIDATED: 'Validada',
   RUNNING: 'A processar',
   DONE: 'Concluída',
   FAILED: 'Falhou',
-};
-export const RELEASE_STATUS_LABEL: Record<string, string> = {
+});
+export const RELEASE_STATUS_LABEL: Record<string, string> = translated({
   PLANNED: 'Planeada',
   PUBLISHED: 'Publicada',
   REVERTED: 'Revertida',
-};
+});
 export const SERVICE_STATUS_INTENT: Record<
   string,
   'success' | 'warning' | 'danger' | 'neutral'

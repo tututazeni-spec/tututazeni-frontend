@@ -37,6 +37,7 @@ import { RELEASE_STATUS_LABEL } from './constants';
 import { dayLabel, errMsg, FormGrid, FormModal, SectionTitle } from './shared';
 import type { Release } from './types';
 
+import { t } from './i18n';
 const SEMVER = /^\d+\.\d+\.\d+$/;
 const STATUS_INTENT = {
   PLANNED: 'info',
@@ -61,17 +62,19 @@ function ReleaseModal({ onClose }: { onClose: () => void }) {
   const set = (k: keyof typeof f, v: string) => setF((p) => ({ ...p, [k]: v }));
   const submit = () => {
     if (!SEMVER.test(f.version))
-      return setError('Use o formato MAJOR.MINOR.PATCH (por exemplo 1.4.0).');
-    if (!f.pt.trim()) return setError('Escreva as notas em português.');
+      return setError(
+        t('Use o formato MAJOR.MINOR.PATCH (por exemplo 1.4.0).'),
+      );
+    if (!f.pt.trim()) return setError(t('Escreva as notas em português.'));
     if (f.minAppVersion && !SEMVER.test(f.minAppVersion))
-      return setError('Versão mínima da app inválida.');
+      return setError(t('Versão mínima da app inválida.'));
     if (!!f.maintenanceStart !== !!f.maintenanceEnd)
-      return setError('A manutenção precisa de início e fim.');
+      return setError(t('A manutenção precisa de início e fim.'));
     if (
       f.maintenanceStart &&
       new Date(f.maintenanceEnd) <= new Date(f.maintenanceStart)
     )
-      return setError('O fim da manutenção tem de ser depois do início.');
+      return setError(t('O fim da manutenção tem de ser depois do início.'));
     create.mutate(
       {
         version: f.version,
@@ -87,7 +90,7 @@ function ReleaseModal({ onClose }: { onClose: () => void }) {
       },
       {
         onSuccess: () => {
-          toast({ title: 'Versão registada', intent: 'success' });
+          toast({ title: t('Versão registada'), intent: 'success' });
           onClose();
         },
         onError: (e) => setError(errMsg(e)),
@@ -96,7 +99,7 @@ function ReleaseModal({ onClose }: { onClose: () => void }) {
   };
   return (
     <FormModal
-      title="Nova versão"
+      title={t('Nova versão')}
       onClose={onClose}
       onSubmit={submit}
       pending={create.isPending}
@@ -104,28 +107,28 @@ function ReleaseModal({ onClose }: { onClose: () => void }) {
       wide
     >
       <FormGrid>
-        <FormField label="Versão" htmlFor="r-ver" hint="Ex.: 1.4.0">
+        <FormField label={t('Versão')} htmlFor="r-ver" hint={t('Ex.: 1.4.0')}>
           <Input
             id="r-ver"
             value={f.version}
             onChange={(e) => set('version', e.target.value)}
           />
         </FormField>
-        <FormField label="Canal" htmlFor="r-ch">
+        <FormField label={t('Canal')} htmlFor="r-ch">
           <NativeSelect
             id="r-ch"
             className="w-full"
             value={f.channel}
             onChange={(e) => set('channel', e.target.value)}
           >
-            <option value="STABLE">Estável</option>
-            <option value="BETA">Beta</option>
+            <option value="STABLE">{t('Estável')}</option>
+            <option value="BETA">{t('Beta')}</option>
           </NativeSelect>
         </FormField>
         <FormField
-          label="Versão mínima da app móvel"
+          label={t('Versão mínima da app móvel')}
           htmlFor="r-min"
-          hint="Quem tiver menos é obrigado a atualizar"
+          hint={t('Quem tiver menos é obrigado a atualizar')}
         >
           <Input
             id="r-min"
@@ -134,7 +137,7 @@ function ReleaseModal({ onClose }: { onClose: () => void }) {
           />
         </FormField>
         <span />
-        <FormField label="Início da manutenção" htmlFor="r-ms">
+        <FormField label={t('Início da manutenção')} htmlFor="r-ms">
           <Input
             id="r-ms"
             type="datetime-local"
@@ -142,7 +145,7 @@ function ReleaseModal({ onClose }: { onClose: () => void }) {
             onChange={(e) => set('maintenanceStart', e.target.value)}
           />
         </FormField>
-        <FormField label="Fim da manutenção" htmlFor="r-me">
+        <FormField label={t('Fim da manutenção')} htmlFor="r-me">
           <Input
             id="r-me"
             type="datetime-local"
@@ -151,7 +154,7 @@ function ReleaseModal({ onClose }: { onClose: () => void }) {
           />
         </FormField>
       </FormGrid>
-      <FormField label="Notas — Português" htmlFor="r-pt">
+      <FormField label={t('Notas — Português')} htmlFor="r-pt">
         <Textarea
           id="r-pt"
           rows={3}
@@ -159,7 +162,7 @@ function ReleaseModal({ onClose }: { onClose: () => void }) {
           onChange={(e) => set('pt', e.target.value)}
         />
       </FormField>
-      <FormField label="Notas — English" htmlFor="r-en">
+      <FormField label={t('Notas — English')} htmlFor="r-en">
         <Textarea
           id="r-en"
           rows={2}
@@ -167,7 +170,7 @@ function ReleaseModal({ onClose }: { onClose: () => void }) {
           onChange={(e) => set('en', e.target.value)}
         />
       </FormField>
-      <FormField label="Notas — Français" htmlFor="r-fr">
+      <FormField label={t('Notas — Français')} htmlFor="r-fr">
         <Textarea
           id="r-fr"
           rows={2}
@@ -193,14 +196,14 @@ function FlagModal({ onClose }: { onClose: () => void }) {
   const submit = () => {
     if (!/^[a-z][a-z0-9._-]{2,60}$/.test(f.key))
       return setError(
-        'Chave: minúsculas, números, ponto, hífen ou _ (3 a 61).',
+        t('Chave: minúsculas, números, ponto, hífen ou _ (3 a 61).'),
       );
     const rollout = f.rollout ? Number(f.rollout) : undefined;
     if (
       rollout !== undefined &&
       (!Number.isInteger(rollout) || rollout < 0 || rollout > 100)
     )
-      return setError('A percentagem vai de 0 a 100.');
+      return setError(t('A percentagem vai de 0 a 100.'));
     set.mutate(
       {
         key: f.key,
@@ -210,7 +213,7 @@ function FlagModal({ onClose }: { onClose: () => void }) {
       },
       {
         onSuccess: () => {
-          toast({ title: 'Flag guardada', intent: 'success' });
+          toast({ title: t('Flag guardada'), intent: 'success' });
           onClose();
         },
         onError: (e) => setError(errMsg(e)),
@@ -219,28 +222,28 @@ function FlagModal({ onClose }: { onClose: () => void }) {
   };
   return (
     <FormModal
-      title="Feature flag"
+      title={t('Feature flag')}
       onClose={onClose}
       onSubmit={submit}
       pending={set.isPending}
       error={error}
     >
       <FormGrid>
-        <FormField label="Chave" htmlFor="ff-key">
+        <FormField label={t('Chave')} htmlFor="ff-key">
           <Input
             id="ff-key"
             value={f.key}
             onChange={(e) => setF((p) => ({ ...p, key: e.target.value }))}
           />
         </FormField>
-        <FormField label="Âmbito" htmlFor="ff-ten">
+        <FormField label={t('Âmbito')} htmlFor="ff-ten">
           <NativeSelect
             id="ff-ten"
             className="w-full"
             value={f.tenantId}
             onChange={(e) => setF((p) => ({ ...p, tenantId: e.target.value }))}
           >
-            <option value="">Global (todas as empresas)</option>
+            <option value="">{t('Global (todas as empresas)')}</option>
             {(companies.data?.data ?? []).map((c) => (
               <option key={c.id} value={c.id}>
                 {c.tenantName}
@@ -249,9 +252,9 @@ function FlagModal({ onClose }: { onClose: () => void }) {
           </NativeSelect>
         </FormField>
         <FormField
-          label="Lançamento gradual (%)"
+          label={t('Lançamento gradual (%)')}
           htmlFor="ff-roll"
-          hint="Vazio = 100%"
+          hint={t('Vazio = 100%')}
         >
           <Input
             id="ff-roll"
@@ -268,7 +271,7 @@ function FlagModal({ onClose }: { onClose: () => void }) {
           checked={f.enabled}
           onChange={(e) => setF((p) => ({ ...p, enabled: e.target.checked }))}
         />{' '}
-        Ligada
+        {t('Ligada')}
       </label>
     </FormModal>
   );
@@ -290,8 +293,8 @@ export function ReleasesTab() {
           toast({
             title:
               a === 'publish'
-                ? 'Versão publicada'
-                : 'Versão marcada como revertida',
+                ? t('Versão publicada')
+                : t('Versão marcada como revertida'),
             intent: 'success',
           }),
         onError: (e) => toast({ title: errMsg(e), intent: 'danger' }),
@@ -301,11 +304,13 @@ export function ReleasesTab() {
     <div className="space-y-8">
       <div className="space-y-4">
         <SectionTitle
-          title="Versões da plataforma"
-          hint="Versionamento semântico. Uma versão revertida nunca é apagada."
+          title={t('Versões da plataforma')}
+          hint={t(
+            'Versionamento semântico. Uma versão revertida nunca é apagada.',
+          )}
           action={
             <Button onClick={() => setModal('release')}>
-              <Plus size={16} aria-hidden /> Nova versão
+              <Plus size={16} aria-hidden /> {t('Nova versão')}
             </Button>
           }
         />
@@ -314,19 +319,19 @@ export function ReleasesTab() {
             d.data.length === 0 ? (
               <EmptyState
                 icon={Rocket}
-                title="Ainda não há versões registadas"
+                title={t('Ainda não há versões registadas')}
               />
             ) : (
               <Table>
                 <TableHead>
                   <TableRow>
-                    <TableHeaderCell>Versão</TableHeaderCell>
-                    <TableHeaderCell>Canal</TableHeaderCell>
-                    <TableHeaderCell>Estado</TableHeaderCell>
-                    <TableHeaderCell>Publicada</TableHeaderCell>
-                    <TableHeaderCell>App mínima</TableHeaderCell>
-                    <TableHeaderCell>Manutenção</TableHeaderCell>
-                    <TableHeaderCell>Ações</TableHeaderCell>
+                    <TableHeaderCell>{t('Versão')}</TableHeaderCell>
+                    <TableHeaderCell>{t('Canal')}</TableHeaderCell>
+                    <TableHeaderCell>{t('Estado')}</TableHeaderCell>
+                    <TableHeaderCell>{t('Publicada')}</TableHeaderCell>
+                    <TableHeaderCell>{t('App mínima')}</TableHeaderCell>
+                    <TableHeaderCell>{t('Manutenção')}</TableHeaderCell>
+                    <TableHeaderCell>{t('Ações')}</TableHeaderCell>
                   </TableRow>
                 </TableHead>
                 <TableBody>
@@ -337,7 +342,7 @@ export function ReleasesTab() {
                         {r.version === d.current ? ' · atual' : ''}
                       </TableCell>
                       <TableCell>
-                        {r.channel === 'STABLE' ? 'Estável' : 'Beta'}
+                        {r.channel === 'STABLE' ? t('Estável') : t('Beta')}
                       </TableCell>
                       <TableCell>
                         <Badge intent={STATUS_INTENT[r.status]}>
@@ -354,7 +359,7 @@ export function ReleasesTab() {
                       <TableCell>
                         {r.status === 'PLANNED' && (
                           <Button size="sm" onClick={() => run(r, 'publish')}>
-                            Publicar
+                            {t('Publicar')}
                           </Button>
                         )}
                         {r.status === 'PUBLISHED' && (
@@ -363,7 +368,7 @@ export function ReleasesTab() {
                             size="sm"
                             onClick={() => setRevert(r)}
                           >
-                            <Undo2 size={14} aria-hidden /> Reverter
+                            <Undo2 size={14} aria-hidden /> {t('Reverter')}
                           </Button>
                         )}
                       </TableCell>
@@ -377,27 +382,29 @@ export function ReleasesTab() {
       </div>
       <div className="space-y-4">
         <SectionTitle
-          title="Feature flags"
-          hint="Funcionalidades ligadas por empresa ou para todos, com lançamento gradual."
+          title={t('Feature flags')}
+          hint={t(
+            'Funcionalidades ligadas por empresa ou para todos, com lançamento gradual.',
+          )}
           action={
             <Button intent="secondary" onClick={() => setModal('flag')}>
-              <Flag size={16} aria-hidden /> Nova flag
+              <Flag size={16} aria-hidden /> {t('Nova flag')}
             </Button>
           }
         />
         <QueryBoundary query={flags}>
           {(d) =>
             d.data.length === 0 ? (
-              <EmptyState icon={Flag} title="Sem feature flags" />
+              <EmptyState icon={Flag} title={t('Sem feature flags')} />
             ) : (
               <Table>
                 <TableHead>
                   <TableRow>
-                    <TableHeaderCell>Chave</TableHeaderCell>
-                    <TableHeaderCell>Âmbito</TableHeaderCell>
-                    <TableHeaderCell>Estado</TableHeaderCell>
-                    <TableHeaderCell>Lançamento</TableHeaderCell>
-                    <TableHeaderCell>Ações</TableHeaderCell>
+                    <TableHeaderCell>{t('Chave')}</TableHeaderCell>
+                    <TableHeaderCell>{t('Âmbito')}</TableHeaderCell>
+                    <TableHeaderCell>{t('Estado')}</TableHeaderCell>
+                    <TableHeaderCell>{t('Lançamento')}</TableHeaderCell>
+                    <TableHeaderCell>{t('Ações')}</TableHeaderCell>
                   </TableRow>
                 </TableHead>
                 <TableBody>
@@ -407,11 +414,11 @@ export function ReleasesTab() {
                         {f.key}
                       </TableCell>
                       <TableCell>
-                        {f.scope === 'GLOBAL' ? 'Global' : 'Empresa'}
+                        {f.scope === 'GLOBAL' ? t('Global') : t('Empresa')}
                       </TableCell>
                       <TableCell>
                         <Badge intent={f.enabled ? 'success' : 'neutral'}>
-                          {f.enabled ? 'Ligada' : 'Desligada'}
+                          {f.enabled ? t('Ligada') : t('Desligada')}
                         </Badge>
                       </TableCell>
                       <TableCell>{f.rollout ?? 100}%</TableCell>
@@ -419,7 +426,7 @@ export function ReleasesTab() {
                         <Button
                           intent="ghostDanger"
                           size="icon"
-                          aria-label={`Remover ${f.key}`}
+                          aria-label={t('Remover {key}', { key: f.key })}
                           onClick={() =>
                             delFlag.mutate(f.id, {
                               onError: (e) =>
@@ -442,9 +449,11 @@ export function ReleasesTab() {
       {modal === 'flag' && <FlagModal onClose={() => setModal(null)} />}
       {revert && (
         <ConfirmDialog
-          title={`Reverter a versão ${revert.version}?`}
-          message="A versão fica marcada como revertida (não é apagada) e deixa de contar como a versão atual."
-          confirmLabel="Reverter"
+          title={t('Reverter a versão {v}?', { v: revert.version })}
+          message={t(
+            'A versão fica marcada como revertida (não é apagada) e deixa de contar como a versão atual.',
+          )}
+          confirmLabel={t('Reverter')}
           destructive
           onCancel={() => setRevert(null)}
           onConfirm={() => {

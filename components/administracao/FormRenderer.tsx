@@ -11,6 +11,7 @@ import { NativeSelect } from '@/components/ui/NativeSelect';
 import { Textarea } from '@/components/ui/Textarea';
 import type { FormFieldDef, FormSchemaDef } from './types';
 
+import { t } from './i18n';
 export type FormAnswers = Record<string, string | number | boolean | undefined>;
 
 export function isFieldVisible(f: FormFieldDef, answers: FormAnswers): boolean {
@@ -32,16 +33,16 @@ export function validateForm(
         v === '' ||
         (f.type === 'BOOLEAN' && v === undefined);
       if (empty) {
-        if (f.required) errors[f.key] = 'Campo obrigatório.';
+        if (f.required) errors[f.key] = t('Campo obrigatório.');
         continue;
       }
       if (f.type === 'NUMBER') {
         const n = Number(v);
-        if (!Number.isFinite(n)) errors[f.key] = 'Indique um número.';
+        if (!Number.isFinite(n)) errors[f.key] = t('Indique um número.');
         else if (f.min !== undefined && n < f.min)
-          errors[f.key] = `Mínimo ${f.min}.`;
+          errors[f.key] = t('Mínimo {n}.', { n: f.min });
         else if (f.max !== undefined && n > f.max)
-          errors[f.key] = `Máximo ${f.max}.`;
+          errors[f.key] = t('Máximo {n}.', { n: f.max });
       }
     }
   }
@@ -103,7 +104,7 @@ export function FormRenderer({
                       disabled={readOnly}
                       onChange={(e) => set(f.key, e.target.value || undefined)}
                     >
-                      <option value="">— Escolher —</option>
+                      <option value="">{t('— Escolher —')}</option>
                       {(f.options ?? []).map((o) => (
                         <option key={o} value={o}>
                           {o}
@@ -118,7 +119,7 @@ export function FormRenderer({
                         disabled={readOnly}
                         onChange={(e) => set(f.key, e.target.checked)}
                       />{' '}
-                      Sim
+                      {t('Sim')}
                     </label>
                   ) : (
                     <Input

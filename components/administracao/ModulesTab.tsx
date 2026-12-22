@@ -25,6 +25,7 @@ import { SettingField } from './SettingField';
 import { errMsg, Panel, SectionTitle } from './shared';
 import type { ModuleRow } from './types';
 
+import { t } from './i18n';
 function ModuleDetailView({
   module,
   label,
@@ -45,10 +46,12 @@ function ModuleDetailView({
     <div className="space-y-4">
       <SectionTitle
         title={label}
-        hint="Se um parâmetro não for alterado, o módulo comporta-se como até aqui."
+        hint={t(
+          'Se um parâmetro não for alterado, o módulo comporta-se como até aqui.',
+        )}
         action={
           <Button intent="ghost" onClick={onBack}>
-            <ArrowLeft size={16} aria-hidden /> Voltar
+            <ArrowLeft size={16} aria-hidden /> {t('Voltar')}
           </Button>
         }
       />
@@ -67,7 +70,7 @@ function ModuleDetailView({
                     {
                       onSuccess: () =>
                         toast({
-                          title: 'Parâmetro guardado',
+                          title: t('Parâmetro guardado'),
                           intent: 'success',
                         }),
                       onError: fail,
@@ -80,7 +83,7 @@ function ModuleDetailView({
                     {
                       onSuccess: () =>
                         toast({
-                          title: 'Valor por defeito reposto',
+                          title: t('Valor por defeito reposto'),
                           intent: 'success',
                         }),
                       onError: fail,
@@ -121,8 +124,8 @@ export function ModulesTab() {
         onSuccess: () =>
           toast({
             title: enabled
-              ? 'Módulo ligado'
-              : 'Módulo desligado — os dados mantêm-se',
+              ? t('Módulo ligado')
+              : t('Módulo desligado — os dados mantêm-se'),
             intent: 'success',
           }),
         onError: (e) => toast({ title: errMsg(e), intent: 'danger' }),
@@ -132,13 +135,15 @@ export function ModulesTab() {
   return (
     <div className="space-y-4">
       <SectionTitle
-        title="Configurações por módulo"
-        hint="Ligue ou desligue módulos e ajuste o comportamento de cada um para a sua empresa."
+        title={t('Configurações por módulo')}
+        hint={t(
+          'Ligue ou desligue módulos e ajuste o comportamento de cada um para a sua empresa.',
+        )}
       />
       <QueryBoundary query={q}>
         {(d) =>
           d.data.length === 0 ? (
-            <EmptyState icon={Sliders} title="Sem módulos configuráveis" />
+            <EmptyState icon={Sliders} title={t('Sem módulos configuráveis')} />
           ) : (
             <div className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3">
               {d.data.map((m) => (
@@ -154,18 +159,20 @@ export function ModulesTab() {
                       </p>
                     </div>
                     {!m.licensed ? (
-                      <Badge intent="warning">Bloqueado</Badge>
+                      <Badge intent="warning">{t('Bloqueado')}</Badge>
                     ) : (
                       <label className="flex items-center gap-2 font-body text-xs text-ink">
                         <Checkbox
                           checked={m.enabled}
                           disabled={!canManage || activation.isPending}
-                          aria-label={`Módulo ${m.label} ligado`}
+                          aria-label={t('Módulo {name} ligado', {
+                            name: m.label,
+                          })}
                           onChange={(e) =>
                             e.target.checked ? toggle(m, true) : setConfirm(m)
                           }
                         />
-                        {m.enabled ? 'Ligado' : 'Desligado'}
+                        {m.enabled ? t('Ligado') : t('Desligado')}
                       </label>
                     )}
                   </div>
@@ -175,7 +182,7 @@ export function ModulesTab() {
                       size="sm"
                       onClick={() => setOpen(m)}
                     >
-                      Definições
+                      {t('Definições')}
                     </Button>
                   </div>
                 </Panel>
@@ -186,9 +193,11 @@ export function ModulesTab() {
       </QueryBoundary>
       {confirm && (
         <ConfirmDialog
-          title={`Desligar ${confirm.label}?`}
-          message="O módulo deixa de aparecer no menu para todos, mas os dados mantêm-se e voltam quando o ligar de novo."
-          confirmLabel="Desligar"
+          title={t('Desligar {name}?', { name: confirm.label })}
+          message={t(
+            'O módulo deixa de aparecer no menu para todos, mas os dados mantêm-se e voltam quando o ligar de novo.',
+          )}
+          confirmLabel={t('Desligar')}
           destructive
           onCancel={() => setConfirm(null)}
           onConfirm={() => {

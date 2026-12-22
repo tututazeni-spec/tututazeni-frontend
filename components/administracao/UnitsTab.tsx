@@ -27,6 +27,7 @@ import { ADM_MANAGE_ROLES, UNIT_TYPE_LABEL } from './constants';
 import { errMsg, FormGrid, FormModal, Panel, SectionTitle } from './shared';
 import type { OrgUnit, OrgUnitNode, UnitType } from './types';
 
+import { t } from './i18n';
 function UnitModal({
   unit,
   units,
@@ -54,9 +55,9 @@ function UnitModal({
   const [error, setError] = useState('');
   const set = (k: keyof typeof f, v: string) => setF((p) => ({ ...p, [k]: v }));
   const submit = () => {
-    if (!f.name.trim()) return setError('Indique o nome da unidade.');
+    if (!f.name.trim()) return setError(t('Indique o nome da unidade.'));
     if (!unit && !/^[A-Za-z0-9_-]{2,30}$/.test(f.code))
-      return setError('Código inválido (2 a 30 letras, números, - ou _).');
+      return setError(t('Código inválido (2 a 30 letras, números, - ou _).'));
     const base = {
       name: f.name,
       type: f.type,
@@ -70,7 +71,7 @@ function UnitModal({
     const done = {
       onSuccess: () => {
         toast({
-          title: unit ? 'Unidade atualizada' : 'Unidade criada',
+          title: unit ? t('Unidade atualizada') : t('Unidade criada'),
           intent: 'success',
         });
         onClose();
@@ -97,7 +98,9 @@ function UnitModal({
   };
   return (
     <FormModal
-      title={unit ? `Unidade — ${unit.code}` : 'Nova unidade'}
+      title={
+        unit ? t('Unidade — {code}', { code: unit.code }) : t('Nova unidade')
+      }
       onClose={onClose}
       onSubmit={submit}
       pending={create.isPending || update.isPending}
@@ -105,7 +108,7 @@ function UnitModal({
       wide
     >
       <FormGrid>
-        <FormField label="Código" htmlFor="u-code">
+        <FormField label={t('Código')} htmlFor="u-code">
           <Input
             id="u-code"
             value={f.code}
@@ -113,14 +116,14 @@ function UnitModal({
             onChange={(e) => set('code', e.target.value.toUpperCase())}
           />
         </FormField>
-        <FormField label="Nome" htmlFor="u-name">
+        <FormField label={t('Nome')} htmlFor="u-name">
           <Input
             id="u-name"
             value={f.name}
             onChange={(e) => set('name', e.target.value)}
           />
         </FormField>
-        <FormField label="Tipo" htmlFor="u-type">
+        <FormField label={t('Tipo')} htmlFor="u-type">
           <NativeSelect
             id="u-type"
             className="w-full"
@@ -134,14 +137,14 @@ function UnitModal({
             ))}
           </NativeSelect>
         </FormField>
-        <FormField label="Unidade superior" htmlFor="u-parent">
+        <FormField label={t('Unidade superior')} htmlFor="u-parent">
           <NativeSelect
             id="u-parent"
             className="w-full"
             value={f.parentId}
             onChange={(e) => set('parentId', e.target.value)}
           >
-            <option value="">— Nenhuma —</option>
+            <option value="">{t('— Nenhuma —')}</option>
             {units
               .filter((u) => u.id !== unit?.id && u.isActive)
               .map((u) => (
@@ -151,35 +154,35 @@ function UnitModal({
               ))}
           </NativeSelect>
         </FormField>
-        <FormField label="Província" htmlFor="u-prov">
+        <FormField label={t('Província')} htmlFor="u-prov">
           <Input
             id="u-prov"
             value={f.province}
             onChange={(e) => set('province', e.target.value)}
           />
         </FormField>
-        <FormField label="Cidade" htmlFor="u-city">
+        <FormField label={t('Cidade')} htmlFor="u-city">
           <Input
             id="u-city"
             value={f.city}
             onChange={(e) => set('city', e.target.value)}
           />
         </FormField>
-        <FormField label="País" htmlFor="u-cty">
+        <FormField label={t('País')} htmlFor="u-cty">
           <Input
             id="u-cty"
             value={f.country}
             onChange={(e) => set('country', e.target.value)}
           />
         </FormField>
-        <FormField label="Telefone" htmlFor="u-tel">
+        <FormField label={t('Telefone')} htmlFor="u-tel">
           <Input
             id="u-tel"
             value={f.phone}
             onChange={(e) => set('phone', e.target.value)}
           />
         </FormField>
-        <FormField label="E-mail" htmlFor="u-mail">
+        <FormField label={t('E-mail')} htmlFor="u-mail">
           <Input
             id="u-mail"
             type="email"
@@ -187,7 +190,7 @@ function UnitModal({
             onChange={(e) => set('email', e.target.value)}
           />
         </FormField>
-        <FormField label="Morada" htmlFor="u-addr">
+        <FormField label={t('Morada')} htmlFor="u-addr">
           <Input
             id="u-addr"
             value={f.address}
@@ -217,7 +220,7 @@ function DeactivateModal({
       { id: unit.id, moveToUnitId: dest ? Number(dest) : undefined },
       {
         onSuccess: () => {
-          toast({ title: 'Unidade desativada', intent: 'success' });
+          toast({ title: t('Unidade desativada'), intent: 'success' });
           onClose();
         },
         onError: (e) => setError(errMsg(e)),
@@ -225,16 +228,20 @@ function DeactivateModal({
     );
   return (
     <FormModal
-      title={`Desativar ${unit.name}`}
-      description="O histórico mantém-se. Os colaboradores desta unidade passam para a unidade de destino."
+      title={t('Desativar {name}', { name: unit.name })}
+      description={t(
+        'O histórico mantém-se. Os colaboradores desta unidade passam para a unidade de destino.',
+      )}
       onClose={onClose}
       onSubmit={submit}
       pending={deactivate.isPending}
       error={error}
-      submitLabel="Desativar"
+      submitLabel={t('Desativar')}
     >
       <FormField
-        label={`Unidade de destino (${unit.employeeCount} colaborador(es))`}
+        label={t('Unidade de destino ({n} colaborador(es))', {
+          n: unit.employeeCount,
+        })}
         htmlFor="d-dest"
       >
         <NativeSelect
@@ -243,7 +250,7 @@ function DeactivateModal({
           value={dest}
           onChange={(e) => setDest(e.target.value)}
         >
-          <option value="">— Sem colaboradores a mover —</option>
+          <option value="">{t('— Sem colaboradores a mover —')}</option>
           {units
             .filter((u) => u.id !== unit.id && u.isActive)
             .map((u) => (
@@ -284,15 +291,15 @@ function TreeNode({
         <Badge intent={node.type === 'HEADQUARTERS' ? 'info' : 'neutral'}>
           {UNIT_TYPE_LABEL[node.type]}
         </Badge>
-        {!node.isActive && <Badge intent="warning">Inativa</Badge>}
+        {!node.isActive && <Badge intent="warning">{t('Inativa')}</Badge>}
         <span className="font-body text-xs text-ink-muted">
           {[node.city, node.province].filter(Boolean).join(', ')} ·{' '}
-          {node.employeeCount} colaborador(es)
+          {t('{n} colaborador(es)', { n: node.employeeCount })}
         </span>
         {canManage && (
           <span className="ml-auto flex gap-1">
             <Button intent="ghost" size="sm" onClick={() => onEdit(node)}>
-              <Pencil size={14} aria-hidden /> Editar
+              <Pencil size={14} aria-hidden /> {t('Editar')}
             </Button>
             {node.isActive ? (
               node.type !== 'HEADQUARTERS' && (
@@ -346,12 +353,14 @@ export function UnitsTab() {
   return (
     <div className="space-y-4">
       <SectionTitle
-        title="Unidades organizacionais"
-        hint="Sede, filiais e delegações. Um colaborador pode ter departamento (função) e unidade (local)."
+        title={t('Unidades organizacionais')}
+        hint={t(
+          'Sede, filiais e delegações. Um colaborador pode ter departamento (função) e unidade (local).',
+        )}
         action={
           canManage ? (
             <Button onClick={() => setModal({ unit: null })}>
-              <Plus size={16} aria-hidden /> Nova unidade
+              <Plus size={16} aria-hidden /> {t('Nova unidade')}
             </Button>
           ) : undefined
         }
@@ -361,15 +370,15 @@ export function UnitsTab() {
           checked={inactive}
           onChange={(e) => setInactive(e.target.checked)}
         />{' '}
-        Mostrar unidades inativas
+        {t('Mostrar unidades inativas')}
       </label>
       <QueryBoundary query={tree}>
         {(d) =>
           d.data.length === 0 ? (
             <EmptyState
               icon={GitBranch}
-              title="Ainda não há unidades"
-              description="Crie a sede e depois as filiais."
+              title={t('Ainda não há unidades')}
+              description={t('Crie a sede e depois as filiais.')}
             />
           ) : (
             <Panel>

@@ -8,6 +8,7 @@ import { Upload } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { cn } from '@/lib/cn';
 
+import { t } from './i18n';
 export {
   FormModal,
   SectionTitle,
@@ -56,7 +57,7 @@ export function readFile(
     const isXlsx = /\.xlsx$/i.test(file.name);
     const reader = new FileReader();
     reader.onerror = () =>
-      reject(new Error('Não foi possível ler o ficheiro.'));
+      reject(new Error(t('Não foi possível ler o ficheiro.')));
     reader.onload = () => {
       const result = String(reader.result ?? '');
       resolve(
@@ -72,7 +73,7 @@ export function readFile(
 
 export function FilePicker({
   accept = '.csv,.xlsx',
-  label = 'Escolher ficheiro',
+  label = t('Escolher ficheiro'),
   onFile,
 }: {
   accept?: string;
@@ -108,5 +109,5 @@ export function FilePicker({
 }
 
 export function useBoolLabel() {
-  return (v: boolean) => (v ? 'Sim' : 'Não');
+  return (v: boolean) => (v ? t('Sim') : t('Não'));
 }

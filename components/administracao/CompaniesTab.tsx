@@ -34,6 +34,7 @@ import { ACCOUNT_STATUS_LABEL, ADM_MANAGE_ROLES } from './constants';
 import { errMsg, FormGrid, FormModal, SectionTitle } from './shared';
 import type { AccountStatus, Company, CompanyPatch } from './types';
 
+import { t } from './i18n';
 const STATUS_INTENT: Record<AccountStatus, 'success' | 'warning' | 'danger'> = {
   ACTIVE: 'success',
   SUSPENDED: 'warning',
@@ -74,9 +75,9 @@ function EditCompanyModal({
     setF((p) => ({ ...p, [k]: v }));
 
   const submit = () => {
-    if (!f.tenantName.trim()) return setError('Indique o nome da empresa.');
+    if (!f.tenantName.trim()) return setError(t('Indique o nome da empresa.'));
     if (f.defaultCurrency && !CURRENCY.test(f.defaultCurrency))
-      return setError('A moeda usa 3 letras maiúsculas (por exemplo AOA).');
+      return setError(t('A moeda usa 3 letras maiúsculas (por exemplo AOA).'));
     const body: CompanyPatch = Object.fromEntries(
       Object.entries(f).filter(
         ([k, v]) => v !== '' && (superAdmin || k !== 'parentTenantId'),
@@ -86,7 +87,7 @@ function EditCompanyModal({
       { id: company.id, body },
       {
         onSuccess: () => {
-          toast({ title: 'Empresa atualizada', intent: 'success' });
+          toast({ title: t('Empresa atualizada'), intent: 'success' });
           onClose();
         },
         onError: (e) => setError(errMsg(e)),
@@ -96,7 +97,7 @@ function EditCompanyModal({
 
   return (
     <FormModal
-      title={`Empresa — ${company.tenantCode}`}
+      title={t('Empresa — {code}', { code: company.tenantCode })}
       onClose={onClose}
       onSubmit={submit}
       pending={update.isPending}
@@ -104,35 +105,39 @@ function EditCompanyModal({
       wide
     >
       <FormGrid>
-        <FormField label="Nome" htmlFor="c-name">
+        <FormField label={t('Nome')} htmlFor="c-name">
           <Input
             id="c-name"
             value={f.tenantName}
             onChange={(e) => set('tenantName', e.target.value)}
           />
         </FormField>
-        <FormField label="NIF" htmlFor="c-nif" hint="8 a 20 letras ou números">
+        <FormField
+          label={t('NIF')}
+          htmlFor="c-nif"
+          hint={t('8 a 20 letras ou números')}
+        >
           <Input
             id="c-nif"
             value={f.nif ?? ''}
             onChange={(e) => set('nif', e.target.value)}
           />
         </FormField>
-        <FormField label="Setor" htmlFor="c-sector">
+        <FormField label={t('Setor')} htmlFor="c-sector">
           <Input
             id="c-sector"
             value={f.sector ?? ''}
             onChange={(e) => set('sector', e.target.value)}
           />
         </FormField>
-        <FormField label="País da sede" htmlFor="c-country">
+        <FormField label={t('País da sede')} htmlFor="c-country">
           <Input
             id="c-country"
             value={f.country ?? ''}
             onChange={(e) => set('country', e.target.value)}
           />
         </FormField>
-        <FormField label="Fuso horário" htmlFor="c-tz">
+        <FormField label={t('Fuso horário')} htmlFor="c-tz">
           <Input
             id="c-tz"
             value={f.defaultTimezone ?? ''}
@@ -140,9 +145,9 @@ function EditCompanyModal({
           />
         </FormField>
         <FormField
-          label="Moeda base"
+          label={t('Moeda base')}
           htmlFor="c-cur"
-          hint="Só muda se ainda não houver recibos emitidos"
+          hint={t('Só muda se ainda não houver recibos emitidos')}
         >
           <Input
             id="c-cur"
@@ -152,19 +157,19 @@ function EditCompanyModal({
             }
           />
         </FormField>
-        <FormField label="Idioma padrão" htmlFor="c-lang">
+        <FormField label={t('Idioma padrão')} htmlFor="c-lang">
           <NativeSelect
             id="c-lang"
             className="w-full"
             value={f.defaultLanguage ?? 'pt'}
             onChange={(e) => set('defaultLanguage', e.target.value)}
           >
-            <option value="pt">Português</option>
-            <option value="en">English</option>
-            <option value="fr">Français</option>
+            <option value="pt">{t('Português')}</option>
+            <option value="en">{t('English')}</option>
+            <option value="fr">{t('Français')}</option>
           </NativeSelect>
         </FormField>
-        <FormField label="E-mail de contacto" htmlFor="c-mail">
+        <FormField label={t('E-mail de contacto')} htmlFor="c-mail">
           <Input
             id="c-mail"
             type="email"
@@ -172,14 +177,14 @@ function EditCompanyModal({
             onChange={(e) => set('contactEmail', e.target.value)}
           />
         </FormField>
-        <FormField label="Telefone" htmlFor="c-phone">
+        <FormField label={t('Telefone')} htmlFor="c-phone">
           <Input
             id="c-phone"
             value={f.phone ?? ''}
             onChange={(e) => set('phone', e.target.value)}
           />
         </FormField>
-        <FormField label="Sítio web" htmlFor="c-web">
+        <FormField label={t('Sítio web')} htmlFor="c-web">
           <Input
             id="c-web"
             value={f.website ?? ''}
@@ -187,7 +192,7 @@ function EditCompanyModal({
           />
         </FormField>
       </FormGrid>
-      <FormField label="Morada" htmlFor="c-addr">
+      <FormField label={t('Morada')} htmlFor="c-addr">
         <Textarea
           id="c-addr"
           rows={2}
@@ -197,9 +202,9 @@ function EditCompanyModal({
       </FormField>
       {superAdmin && (
         <FormField
-          label="Identificador da empresa-mãe"
+          label={t('Identificador da empresa-mãe')}
           htmlFor="c-parent"
-          hint="Para grupos de empresas; vazio = independente"
+          hint={t('Para grupos de empresas; vazio = independente')}
         >
           <Input
             id="c-parent"
@@ -227,14 +232,14 @@ function CreateCompanyModal({ onClose }: { onClose: () => void }) {
   const set = (k: keyof typeof f, v: string) => setF((p) => ({ ...p, [k]: v }));
   const submit = () => {
     if (!/^[A-Z0-9_]{3,40}$/.test(f.tenantCode))
-      return setError('O código usa só maiúsculas, números e _ (3 a 40).');
-    if (!f.tenantName.trim()) return setError('Indique o nome da empresa.');
+      return setError(t('O código usa só maiúsculas, números e _ (3 a 40).'));
+    if (!f.tenantName.trim()) return setError(t('Indique o nome da empresa.'));
     const body = Object.fromEntries(
       Object.entries(f).filter(([, v]) => v !== ''),
     ) as typeof f;
     create.mutate(body, {
       onSuccess: () => {
-        toast({ title: 'Empresa criada', intent: 'success' });
+        toast({ title: t('Empresa criada'), intent: 'success' });
         onClose();
       },
       onError: (e) => setError(errMsg(e)),
@@ -242,49 +247,53 @@ function CreateCompanyModal({ onClose }: { onClose: () => void }) {
   };
   return (
     <FormModal
-      title="Nova empresa"
+      title={t('Nova empresa')}
       onClose={onClose}
       onSubmit={submit}
       pending={create.isPending}
       error={error}
     >
       <FormGrid>
-        <FormField label="Código" htmlFor="n-code" hint="Ex.: EMPRESA_XYZ">
+        <FormField
+          label={t('Código')}
+          htmlFor="n-code"
+          hint={t('Ex.: EMPRESA_XYZ')}
+        >
           <Input
             id="n-code"
             value={f.tenantCode}
             onChange={(e) => set('tenantCode', e.target.value.toUpperCase())}
           />
         </FormField>
-        <FormField label="Nome" htmlFor="n-name">
+        <FormField label={t('Nome')} htmlFor="n-name">
           <Input
             id="n-name"
             value={f.tenantName}
             onChange={(e) => set('tenantName', e.target.value)}
           />
         </FormField>
-        <FormField label="NIF" htmlFor="n-nif">
+        <FormField label={t('NIF')} htmlFor="n-nif">
           <Input
             id="n-nif"
             value={f.nif}
             onChange={(e) => set('nif', e.target.value)}
           />
         </FormField>
-        <FormField label="Setor" htmlFor="n-sec">
+        <FormField label={t('Setor')} htmlFor="n-sec">
           <Input
             id="n-sec"
             value={f.sector}
             onChange={(e) => set('sector', e.target.value)}
           />
         </FormField>
-        <FormField label="País da sede" htmlFor="n-cty">
+        <FormField label={t('País da sede')} htmlFor="n-cty">
           <Input
             id="n-cty"
             value={f.country}
             onChange={(e) => set('country', e.target.value)}
           />
         </FormField>
-        <FormField label="E-mail de contacto" htmlFor="n-mail">
+        <FormField label={t('E-mail de contacto')} htmlFor="n-mail">
           <Input
             id="n-mail"
             type="email"
@@ -312,12 +321,12 @@ function StatusModal({
   const [reason, setReason] = useState('');
   const [error, setError] = useState('');
   const submit = () => {
-    if (!reason.trim()) return setError('Indique o motivo.');
+    if (!reason.trim()) return setError(t('Indique o motivo.'));
     setStatus.mutate(
       { id: company.id, status, reason },
       {
         onSuccess: () => {
-          toast({ title: 'Estado atualizado', intent: 'success' });
+          toast({ title: t('Estado atualizado'), intent: 'success' });
           onClose();
         },
         onError: (e) => setError(errMsg(e)),
@@ -326,14 +335,14 @@ function StatusModal({
   };
   return (
     <FormModal
-      title={`Estado da conta — ${company.tenantName}`}
-      description="Não se elimina uma empresa: só se suspende ou encerra."
+      title={t('Estado da conta — {name}', { name: company.tenantName })}
+      description={t('Não se elimina uma empresa: só se suspende ou encerra.')}
       onClose={onClose}
       onSubmit={submit}
       pending={setStatus.isPending}
       error={error}
     >
-      <FormField label="Novo estado" htmlFor="s-st">
+      <FormField label={t('Novo estado')} htmlFor="s-st">
         <NativeSelect
           id="s-st"
           className="w-full"
@@ -349,7 +358,7 @@ function StatusModal({
             ))}
         </NativeSelect>
       </FormField>
-      <FormField label="Motivo" htmlFor="s-why">
+      <FormField label={t('Motivo')} htmlFor="s-why">
         <Textarea
           id="s-why"
           rows={3}
@@ -375,19 +384,21 @@ export function CompaniesTab() {
   return (
     <div className="space-y-4">
       <SectionTitle
-        title="Empresas"
-        hint={superAdmin ? 'Todas as empresas da plataforma' : 'A sua empresa'}
+        title={t('Empresas')}
+        hint={
+          superAdmin ? t('Todas as empresas da plataforma') : t('A sua empresa')
+        }
         action={
           superAdmin ? (
             <Button onClick={() => setCreating(true)}>
-              <Plus size={16} aria-hidden /> Nova empresa
+              <Plus size={16} aria-hidden /> {t('Nova empresa')}
             </Button>
           ) : undefined
         }
       />
       {superAdmin && (
         <Input
-          placeholder="Pesquisar por nome, código ou NIF"
+          placeholder={t('Pesquisar por nome, código ou NIF')}
           value={search}
           onChange={(e) => setSearch(e.target.value)}
           className="max-w-sm"
@@ -396,17 +407,20 @@ export function CompaniesTab() {
       <QueryBoundary query={q}>
         {() =>
           rows.length === 0 ? (
-            <EmptyState icon={Building2} title="Nenhuma empresa encontrada" />
+            <EmptyState
+              icon={Building2}
+              title={t('Nenhuma empresa encontrada')}
+            />
           ) : (
             <Table>
               <TableHead>
                 <TableRow>
-                  <TableHeaderCell>Empresa</TableHeaderCell>
-                  <TableHeaderCell>NIF</TableHeaderCell>
-                  <TableHeaderCell>Plano</TableHeaderCell>
-                  <TableHeaderCell>Utilizadores</TableHeaderCell>
-                  <TableHeaderCell>Estado</TableHeaderCell>
-                  <TableHeaderCell>Ações</TableHeaderCell>
+                  <TableHeaderCell>{t('Empresa')}</TableHeaderCell>
+                  <TableHeaderCell>{t('NIF')}</TableHeaderCell>
+                  <TableHeaderCell>{t('Plano')}</TableHeaderCell>
+                  <TableHeaderCell>{t('Utilizadores')}</TableHeaderCell>
+                  <TableHeaderCell>{t('Estado')}</TableHeaderCell>
+                  <TableHeaderCell>{t('Ações')}</TableHeaderCell>
                 </TableRow>
               </TableHead>
               <TableBody>
@@ -418,7 +432,7 @@ export function CompaniesTab() {
                       </div>
                       <div className="text-xs text-ink-muted">
                         {c.tenantCode}
-                        {c.isOwn ? ' · a sua empresa' : ''}
+                        {c.isOwn ? ` · ${t('a sua empresa')}` : ''}
                       </div>
                     </TableCell>
                     <TableCell>{c.nif ?? '—'}</TableCell>
@@ -439,7 +453,7 @@ export function CompaniesTab() {
                             size="sm"
                             onClick={() => setEdit(c)}
                           >
-                            <Pencil size={14} aria-hidden /> Editar
+                            <Pencil size={14} aria-hidden /> {t('Editar')}
                           </Button>
                         )}
                         {superAdmin &&
@@ -450,7 +464,7 @@ export function CompaniesTab() {
                               size="sm"
                               onClick={() => setStatus(c)}
                             >
-                              Estado
+                              {t('Estado')}
                             </Button>
                           )}
                       </div>
