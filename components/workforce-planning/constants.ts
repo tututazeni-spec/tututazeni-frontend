@@ -15,7 +15,12 @@ import {
 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import type { PillTabItem } from '@/components/ui/PillTabs';
-import type { Role } from '@/lib/roles';
+import {
+  ADMIN_ROLES,
+  EVAL_CYCLE_DELETE_ROLES,
+  MGMT_ROLES,
+  type Role,
+} from '@/lib/roles';
 import type { StatusBadgeMap } from '@/lib/statusBadge';
 import type {
   BudgetCategory,
@@ -48,16 +53,11 @@ export const WFP_READ_ROLES: readonly Role[] = [
   'LIDER',
 ];
 /** WFP_MANAGE_ROLES (backend): planeamento e configuração. */
-export const WFP_MANAGE_ROLES: readonly Role[] = ['ADMIN', 'RH'];
+export const WFP_MANAGE_ROLES: readonly Role[] = ADMIN_ROLES;
 /** WFP_PROPOSE_ROLES (backend): propor necessidades e requisitos. */
-export const WFP_PROPOSE_ROLES: readonly Role[] = [
-  'ADMIN',
-  'RH',
-  'GESTOR',
-  'LIDER',
-];
+export const WFP_PROPOSE_ROLES: readonly Role[] = MGMT_ROLES;
 /** WFP_APPROVE_ROLES (backend): direção aprova. */
-export const WFP_APPROVE_ROLES: readonly Role[] = ['DIRECTOR', 'ADMIN'];
+export const WFP_APPROVE_ROLES: readonly Role[] = EVAL_CYCLE_DELETE_ROLES;
 /** WFP_BUDGET_ROLES (backend): custos de pessoal são confidenciais. */
 export const WFP_BUDGET_ROLES: readonly Role[] = [
   'ADMIN',
