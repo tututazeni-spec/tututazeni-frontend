@@ -5,8 +5,9 @@
 'use client';
 
 import { useState } from 'react';
+import { motion, useReducedMotion } from 'framer-motion';
 import {
-  CheckCircle2,
+  CalendarDays,
   FileClock,
   Plus,
   Send,
@@ -18,12 +19,12 @@ import { useHasRole } from '@/hooks/useCurrentRole';
 import { useToast } from '@/providers/ToastProvider';
 import { Button } from '@/components/ui/Button';
 import { Checkbox } from '@/components/ui/Checkbox';
-import { Badge } from '@/components/ui/Badge';
 import { Input } from '@/components/ui/Input';
 import { NativeSelect } from '@/components/ui/NativeSelect';
 import { FormField } from '@/components/ui/FormField';
 import { KpiCard } from '@/components/ui/KpiCard';
 import { HoursStat } from '@/components/ui/HoursStat';
+import { DonutStatCard } from '@/components/ui/charts/DonutStatCard';
 import { PeriodPills } from '@/components/ui/Pills';
 import { QueryBoundary } from '@/components/ui/QueryBoundary';
 import { EmptyState } from '@/components/ui/EmptyState';
@@ -107,70 +108,117 @@ function RosterList() {
   const [openId, setOpenId] = useState<string | null>(null);
   const [creating, setCreating] = useState(false);
   const list = useTa<RosterListItem[]>('/rosters');
+  const still = !!useReducedMotion();
   if (openId) return <RosterView id={openId} onBack={() => setOpenId(null)} />;
   return (
-    <Section
-      title="Escalas de trabalho"
-      hint="Planeamento por período: quantas pessoas, em que posto e a que horas."
-      actions={
-        canWrite && (
-          <Button size="sm" onClick={() => setCreating(true)}>
-            <Plus size={14} aria-hidden /> Nova escala
-          </Button>
-        )
-      }
-    >
-      <QueryBoundary
-        query={list}
-        errorTitle="Não foi possível carregar as escalas"
+    <section className="relative overflow-hidden rounded-[20px] border border-brand-line bg-white shadow-[0_6px_20px_rgba(15,31,61,0.12)]">
+      <div
+        aria-hidden
+        className="pointer-events-none absolute -right-6 -top-10 hidden h-28 w-56 sm:block"
       >
-        {(rows) =>
-          rows.length === 0 ? (
-            <EmptyState
-              title="Ainda não há escalas"
-              description="Crie uma escala e defina primeiro as regras de cobertura."
-            />
-          ) : (
-            <ul className="grid gap-3 md:grid-cols-2">
-              {rows.map((r) => (
-                <li key={r.id}>
-                  <button
-                    type="button"
-                    onClick={() => setOpenId(r.id)}
-                    className="w-full rounded-card border border-border p-3 text-left font-body text-sm transition-shadow hover:shadow-md"
-                  >
-                    <div className="flex flex-wrap items-center gap-2">
-                      <strong className="text-ink">{r.name}</strong>
-                      <Badge
-                        intent={
-                          r.status === 'PUBLISHED' ? 'success' : 'warning'
-                        }
-                      >
-                        {r.status === 'PUBLISHED' ? 'Publicada' : 'Rascunho'}
-                      </Badge>
-                      <span className="text-xs text-ink-muted">
-                        v{r.version}
+        <div className="absolute right-16 top-0 h-full w-14 -skew-x-[35deg] bg-gradient-to-b from-[#2f63c7] to-[#0a2260]" />
+        <div className="absolute right-6 top-0 h-full w-14 -skew-x-[35deg] bg-gradient-to-b from-[#0e3180] to-[#12946B]" />
+        <div className="absolute right-[-10px] top-0 h-full w-14 -skew-x-[35deg] bg-[#12946B]" />
+      </div>
+      <header className="relative flex items-center gap-4 px-5 pb-3 pt-4 sm:px-6">
+        <PanelIcon still={still} />
+        <span aria-hidden className="h-12 w-px shrink-0 bg-[#0a2260]/40" />
+        <div className="min-w-0 sm:max-w-[70%]">
+          <h2 className="font-display text-lg font-bold leading-tight text-[#0a2260]">
+            Escalas de trabalho
+          </h2>
+          <p className="mt-0.5 font-body text-xs text-[#0a2260]/85 sm:text-sm">
+            Planeamento por período: quantas pessoas, em que posto e a que
+            horas.
+          </p>
+        </div>
+      </header>
+      <div className="relative border-t border-brand-line/60 px-5 pb-4 pt-3 sm:px-6">
+        {canWrite && (
+          <div className="mb-3 flex justify-end">
+            <Button size="sm" onClick={() => setCreating(true)}>
+              <Plus size={14} aria-hidden /> Nova escala
+            </Button>
+          </div>
+        )}
+        <QueryBoundary
+          query={list}
+          errorTitle="Não foi possível carregar as escalas"
+        >
+          {(rows) =>
+            rows.length === 0 ? (
+              <EmptyState
+                title="Ainda não há escalas"
+                description="Crie uma escala e defina primeiro as regras de cobertura."
+              />
+            ) : (
+              <ul className="grid gap-3 md:grid-cols-2">
+                {rows.map((r) => (
+                  <li key={r.id}>
+                    <button
+                      type="button"
+                      onClick={() => setOpenId(r.id)}
+                      className="relative block w-full overflow-hidden rounded-[20px] bg-gradient-to-br from-[#04163f] via-[#0a2260] to-[#0e3180] px-5 py-4 text-left font-body text-sm text-white shadow-md transition-shadow hover:shadow-[0_10px_24px_rgba(21,47,89,0.3)]"
+                    >
+                      <span
+                        aria-hidden
+                        className="pointer-events-none absolute -right-8 -top-10 h-28 w-28 rounded-full border-[6px] border-emerald-400/60 bg-gradient-to-br from-emerald-500/30 to-transparent blur-[1px]"
+                      />
+                      <span className="relative block">
+                        <span className="flex flex-wrap items-center gap-2">
+                          <strong className="font-display text-xl font-extrabold leading-tight">
+                            {r.name}
+                          </strong>
+                          <span className="rounded-pill bg-blue-700 px-3 py-0.5 text-xs font-semibold text-white">
+                            {r.status === 'PUBLISHED'
+                              ? 'Publicada'
+                              : 'Rascunho'}
+                          </span>
+                          <span className="text-xs text-white/80">
+                            v{r.version}
+                          </span>
+                        </span>
+                        <span className="mt-1.5 block text-xs text-white/90">
+                          {shortDate(r.startDate.slice(0, 10))} →{' '}
+                          {shortDate(r.endDate.slice(0, 10))} · {r.slotCount}{' '}
+                          postos-turno
+                        </span>
                       </span>
-                    </div>
-                    <p className="mt-1 text-xs text-ink-muted">
-                      {shortDate(r.startDate.slice(0, 10))} →{' '}
-                      {shortDate(r.endDate.slice(0, 10))} · {r.slotCount}{' '}
-                      postos-turno
-                    </p>
-                  </button>
-                </li>
-              ))}
-            </ul>
-          )
-        }
-      </QueryBoundary>
-      {creating && (
-        <CreateRosterModal
-          onClose={() => setCreating(false)}
-          onCreated={setOpenId}
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            )
+          }
+        </QueryBoundary>
+        {creating && (
+          <CreateRosterModal
+            onClose={() => setCreating(false)}
+            onCreated={setOpenId}
+          />
+        )}
+      </div>
+    </section>
+  );
+}
+
+/** Ícone do cabeçalho: halo a pulsar (parado se o utilizador reduz o movimento). */
+function PanelIcon({ still }: { still: boolean }) {
+  return (
+    <span className="relative flex h-16 w-16 shrink-0 items-center justify-center">
+      {!still && (
+        <motion.span
+          aria-hidden
+          className="absolute inset-0 rounded-full bg-[#2f63c7]/30"
+          animate={{ scale: [1, 1.25], opacity: [0.7, 0] }}
+          transition={{ duration: 2, repeat: Infinity, ease: 'easeOut' }}
         />
       )}
-    </Section>
+      <span className="absolute inset-0 rounded-full bg-[#DCE8FA] ring-4 ring-[#EEF3FC]" />
+      <span className="relative flex h-11 w-11 items-center justify-center rounded-full bg-gradient-to-br from-[#04163f] to-[#0e3180] text-white">
+        <CalendarDays size={24} aria-hidden />
+      </span>
+    </span>
   );
 }
 
@@ -460,11 +508,9 @@ function RosterView({ id, onBack }: { id: string; onBack: () => void }) {
               >
                 {(k) => (
                   <KpiGrid>
-                    <KpiCard
+                    <DonutStatCard
                       label="Taxa de cobertura"
-                      value={`${k.coverageRate}%`}
-                      icon={CheckCircle2}
-                      intent="success"
+                      value={k.coverageRate}
                     />
                     <KpiCard
                       label="Turnos descobertos"
@@ -476,11 +522,9 @@ function RosterView({ id, onBack }: { id: string; onBack: () => void }) {
                       label="Horas extra por falta de cobertura"
                       value={fmtHours(k.overtimeMinutes)}
                     />
-                    <KpiCard
+                    <DonutStatCard
                       label="Equidade entre colaboradores"
-                      value={`${k.equityIndex}%`}
-                      icon={CheckCircle2}
-                      intent="info"
+                      value={k.equityIndex}
                     />
                   </KpiGrid>
                 )}
