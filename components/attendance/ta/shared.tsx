@@ -4,6 +4,7 @@
 'use client';
 
 import { useEffect, useState, type ReactNode } from 'react';
+import Image from 'next/image';
 import { Modal, ModalContent } from '@/components/ui/Modal';
 import { Button } from '@/components/ui/Button';
 import { NativeSelect } from '@/components/ui/NativeSelect';
@@ -55,6 +56,64 @@ export function Section({
         )}
       </header>
       {children}
+    </section>
+  );
+}
+
+/** Card com cabeçalho azul-marinho (igual ao dos Modelos de horário). */
+export function HeroSection({
+  title,
+  description,
+  actions,
+  children,
+}: {
+  title: string;
+  description?: string;
+  /** Botões/filtros por baixo da descrição, sobre fundo escuro. */
+  actions?: ReactNode;
+  children: ReactNode;
+}) {
+  return (
+    <section className="overflow-hidden rounded-panel border border-border bg-surface shadow-md">
+      <div className="relative overflow-hidden bg-gradient-to-br from-[#04163f] via-[#0a2260] to-[#0e3180] px-5 pb-10 pt-4 text-white sm:px-8 sm:pb-12 sm:pt-5">
+        <div
+          aria-hidden
+          className="pointer-events-none absolute -right-10 -top-12 h-52 w-52 rounded-full border-[8px] border-emerald-400/60 bg-gradient-to-br from-emerald-500/30 to-transparent blur-[1px]"
+        />
+        <Image
+          src="/images/calendario.jpeg"
+          alt=""
+          aria-hidden
+          width={768}
+          height={512}
+          className="pointer-events-none absolute inset-y-0 right-0 hidden h-full w-2/5 object-cover sm:block lg:w-1/3"
+          style={{
+            maskImage: 'linear-gradient(to right, transparent, #000 35%)',
+            WebkitMaskImage: 'linear-gradient(to right, transparent, #000 35%)',
+          }}
+        />
+        <div className="relative min-w-0 max-w-lg">
+          <h2 className="font-display text-2xl font-extrabold leading-tight sm:text-3xl">
+            {title}
+          </h2>
+          {description && (
+            <p className="mt-2 font-body text-sm leading-snug text-white/90">
+              {description}
+            </p>
+          )}
+          {actions && (
+            <div className="mt-3 flex flex-wrap items-center gap-4">
+              {actions}
+            </div>
+          )}
+        </div>
+      </div>
+      <div
+        className="relative -mt-6 bg-surface p-4 sm:p-5"
+        style={{ borderTopLeftRadius: 20, borderTopRightRadius: 20 }}
+      >
+        {children}
+      </div>
     </section>
   );
 }
