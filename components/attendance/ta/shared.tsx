@@ -4,7 +4,6 @@
 'use client';
 
 import { useEffect, useState, type ReactNode } from 'react';
-import Image from 'next/image';
 import { Modal, ModalContent } from '@/components/ui/Modal';
 import { Button } from '@/components/ui/Button';
 import { NativeSelect } from '@/components/ui/NativeSelect';
@@ -79,18 +78,6 @@ export function HeroSection({
         <div
           aria-hidden
           className="pointer-events-none absolute -right-10 -top-12 h-52 w-52 rounded-full border-[8px] border-emerald-400/60 bg-gradient-to-br from-emerald-500/30 to-transparent blur-[1px]"
-        />
-        <Image
-          src="/images/calendario.jpeg"
-          alt=""
-          aria-hidden
-          width={768}
-          height={512}
-          className="pointer-events-none absolute inset-y-0 right-0 hidden h-full w-2/5 object-cover sm:block lg:w-1/3"
-          style={{
-            maskImage: 'linear-gradient(to right, transparent, #000 35%)',
-            WebkitMaskImage: 'linear-gradient(to right, transparent, #000 35%)',
-          }}
         />
         <div className="relative min-w-0 max-w-lg">
           <h2 className="font-display text-2xl font-extrabold leading-tight sm:text-3xl">
