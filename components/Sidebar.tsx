@@ -53,6 +53,7 @@ import {
   Sparkles,
   HeartPulse,
   Network,
+  Settings2,
 } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useMobileNavStore } from '@/lib/mobileNav';
@@ -244,6 +245,14 @@ const NAV: Array<{ label: string; items: NavItem[] }> = [
         // Chefias veem só a sua área (o backend filtra); o colaborador não tem acesso.
         // Abas e perfis em components/workforce-planning/constants.ts.
         roles: ['ADMIN', 'RH', 'DIRECTOR', 'AUDITOR', 'GESTOR', 'LIDER'],
+      },
+      {
+        href: '/administracao',
+        icon: Settings2,
+        label: 'Administração da Plataforma',
+        // Estrutura, parâmetros, formulários, modelos e dados. As abas só do Super Admin
+        // (globais, versões, monitorização) filtram-se na página (components/administracao/constants.ts).
+        roles: ['ADMIN', 'RH', 'DIRECTOR', 'AUDITOR'],
       },
       {
         href: '/health-safety',
