@@ -37,7 +37,8 @@ import { Pagination } from '@/components/ui/Pagination';
 import { QueryBoundary } from '@/components/ui/QueryBoundary';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { EmployeePicker } from '@/components/recruitment/EmployeePicker';
-import { KpiGrid, Section, TaModal } from './shared';
+import { KpiGrid, TaModal } from './shared';
+import { TopBanner } from './TopBanner';
 import { TA_ADMIN_ROLES, TA_MANAGER_ROLES, TA_READ_ROLES } from './constants';
 import {
   DAY_TYPE_LABEL,
@@ -138,31 +139,24 @@ function OvertimeKpisPanel() {
             />
           </KpiGrid>
           {(k.topEmployees.length > 0 || k.topDepartments.length > 0) && (
-            <div className="mt-3 grid gap-3 md:grid-cols-2">
-              <Section title="Top colaboradores">
-                <ol className="space-y-1 font-body text-sm">
-                  {k.topEmployees.slice(0, 5).map((e) => (
-                    <li key={e.userId} className="flex justify-between">
-                      <span className="text-ink">{e.fullName}</span>
-                      <span className="tabular-nums text-ink-muted">
-                        {fmtHours(e.minutes)}
-                      </span>
-                    </li>
-                  ))}
-                </ol>
-              </Section>
-              <Section title="Top departamentos">
-                <ol className="space-y-1 font-body text-sm">
-                  {k.topDepartments.map((d) => (
-                    <li key={d.name} className="flex justify-between">
-                      <span className="text-ink">{d.name}</span>
-                      <span className="tabular-nums text-ink-muted">
-                        {fmtHours(d.minutes)}
-                      </span>
-                    </li>
-                  ))}
-                </ol>
-              </Section>
+            <div className="mt-3 grid items-start gap-3 md:grid-cols-2">
+              <TopBanner
+                variant="worker"
+                items={k.topEmployees.map((e) => ({
+                  key: String(e.userId),
+                  name: e.fullName,
+                  minutes: e.minutes,
+                  photoUrl: e.avatarUrl,
+                }))}
+              />
+              <TopBanner
+                variant="department"
+                items={k.topDepartments.map((d) => ({
+                  key: d.name,
+                  name: d.name,
+                  minutes: d.minutes,
+                }))}
+              />
             </div>
           )}
         </>

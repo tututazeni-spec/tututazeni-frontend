@@ -513,7 +513,13 @@ export interface OvertimeKpis {
   approvedMinutes: number;
   estimatedCost: number | null;
   pendingRequests: number;
-  topEmployees: Array<{ userId: number; fullName: string; minutes: number }>;
+  topEmployees: Array<{
+    userId: number;
+    fullName: string;
+    minutes: number;
+    /** Só vem preenchido no 1.º lugar. */
+    avatarUrl?: string | null;
+  }>;
   topDepartments: Array<{ name: string; minutes: number }>;
 }
 
