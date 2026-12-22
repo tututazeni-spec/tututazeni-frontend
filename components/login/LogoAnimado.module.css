@@ -1,0 +1,23 @@
+.camada {
+  display: flex;
+  width: 100%;
+  justify-content: center;
+}
+
+/* FadeTransition do logótipo quando o formulário muda de modo.
+   Ao abrir a página quem faz o fade é o cartão inteiro (LoginView). */
+.troca {
+  animation: surgir 800ms ease-in backwards;
+}
+
+@keyframes surgir {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+/* Respeita quem desativou as animações no sistema operativo. */
+@media (prefers-reduced-motion: reduce) {
+  .troca {
+    animation: none;
+  }
+}
