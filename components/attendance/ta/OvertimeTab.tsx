@@ -776,7 +776,8 @@ function UsagePanel() {
                                 : 'bg-[#0a2260]',
                           )}
                           initial={{ width: '0%' }}
-                          animate={{ width: `${Math.max(pct, 2)}%` }}
+                          whileInView={{ width: `${Math.max(pct, 2)}%` }}
+                          viewport={{ once: false, amount: 0.6 }}
                           transition={{
                             duration: 1,
                             delay: idx * 0.12,
