@@ -191,7 +191,7 @@ export interface CalendarFilters {
   departmentId: string;
   managerId: string;
   userId: string;
-  leaveTypeCode: string;
+  category: string;
 }
 
 /** GET /leave/absence-calendar — entradas, cobertura e sobreposições do período. */
