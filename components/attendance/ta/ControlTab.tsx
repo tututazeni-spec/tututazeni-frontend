@@ -5,11 +5,13 @@
 
 'use client';
 
-import { useState } from 'react';
-import { Download, Filter, ScanSearch, ShieldAlert } from 'lucide-react';
+import { useRef, useState } from 'react';
+import { motion, useInView, useReducedMotion } from 'framer-motion';
+import { Download, Filter, ScanSearch } from 'lucide-react';
 import { downloadTaCsv, useTa, useTaMutation } from '@/hooks/useTimeAttendance';
 import { useHasRole } from '@/hooks/useCurrentRole';
 import { useToast } from '@/providers/ToastProvider';
+import { AlertCard } from '@/components/ui/AlertCard';
 import { Button } from '@/components/ui/Button';
 import { Badge } from '@/components/ui/Badge';
 import { Input } from '@/components/ui/Input';
@@ -17,14 +19,16 @@ import { NativeSelect } from '@/components/ui/NativeSelect';
 import { Select } from '@/components/ui/Select';
 import { Textarea } from '@/components/ui/Textarea';
 import { FormField } from '@/components/ui/FormField';
-import { KpiCard } from '@/components/ui/KpiCard';
 import { PeriodPills } from '@/components/ui/Pills';
+import { CountUp } from '@/components/ui/CountUp';
 import { Pagination } from '@/components/ui/Pagination';
 import { QueryBoundary } from '@/components/ui/QueryBoundary';
 import { EmptyState } from '@/components/ui/EmptyState';
+import { DonutStatCard } from '@/components/ui/charts/DonutStatCard';
 import { AreaLineChart } from '@/components/ui/charts/AreaLineChart';
 import { BarChart } from '@/components/ui/charts/BarChart';
 import {
+  ChartPanel,
   DepartmentSelect,
   KpiGrid,
   Section,
@@ -66,11 +70,12 @@ export function ControlTab() {
   const [view, setView] = useState<View>('ALERTS');
   return (
     <div className="space-y-4">
-      <p className="flex items-center gap-2 rounded-control bg-info-subtle px-3 py-2 font-body text-sm text-info-ink">
-        <ShieldAlert size={16} aria-hidden />
-        Os alertas sinalizam situações para análise — nenhuma sanção ou desconto
-        é aplicada automaticamente.
-      </p>
+      <AlertCard
+        variant="info"
+        compact
+        title="Alertas para análise"
+        message="Os alertas sinalizam situações para análise — nenhuma sanção ou desconto é aplicada automaticamente."
+      />
       <PeriodPills
         label="Vista"
         options={[
@@ -343,31 +348,26 @@ function Reports() {
         {(r) => (
           <>
             <KpiGrid>
-              <KpiCard
+              <DonutStatCard
                 label="Taxa de presença"
-                value={`${r.kpis.presenceRate}%`}
-                intent="success"
+                value={r.kpis.presenceRate}
               />
-              <KpiCard
+              <DonutStatCard
                 label="Absentismo"
-                value={`${r.kpis.absenteeismRate}%`}
-                intent="warning"
+                value={r.kpis.absenteeismRate}
               />
-              <KpiCard
+              <DonutStatCard
                 label="Cumprimento de horário"
-                value={`${r.kpis.scheduleCompliance}%`}
-                intent="info"
+                value={r.kpis.scheduleCompliance}
               />
-              <KpiCard
+              <DonutStatCard
                 label="Cobertura das escalas"
-                value={
-                  r.kpis.coverageRate === null ? '—' : `${r.kpis.coverageRate}%`
-                }
-                intent="primary"
+                value={r.kpis.coverageRate ?? 0}
+                sub={r.kpis.coverageRate === null ? 'Sem escalas' : undefined}
               />
             </KpiGrid>
             <div className="grid gap-4 lg:grid-cols-2">
-              <Section title="Tendência de presença (%)">
+              <ChartPanel title="Tendência de presença (%)">
                 {r.presenceTrend.length === 0 ? (
                   <EmptyState variant="inline" title="Sem dados no período" />
                 ) : (
@@ -385,29 +385,28 @@ function Reports() {
                     yFormat={(v) => `${Math.round(v)}%`}
                   />
                 )}
-              </Section>
-              <Section title="Absentismo por departamento (%)">
+              </ChartPanel>
+              <ChartPanel title="Absentismo por departamento (%)">
                 {r.absenteeismByDepartment.length === 0 ? (
                   <EmptyState variant="inline" title="Sem dados no período" />
                 ) : (
                   <BarChart
                     orientation="horizontal"
-                    categories={r.absenteeismByDepartment
-                      .slice(0, 8)
-                      .map((d) => d.name)}
+                    labelWidth={210}
+                    categories={r.absenteeismByDepartment.map((d) => d.name)}
                     series={[
                       {
                         label: 'Absentismo',
-                        values: r.absenteeismByDepartment
-                          .slice(0, 8)
-                          .map((d) => d.absenteeismRate),
+                        values: r.absenteeismByDepartment.map(
+                          (d) => d.absenteeismRate,
+                        ),
                       },
                     ]}
                     yFormat={(v) => `${v}%`}
                   />
                 )}
-              </Section>
-              <Section title="Atrasos por dia da semana">
+              </ChartPanel>
+              <ChartPanel title="Atrasos por dia da semana">
                 <BarChart
                   categories={r.latenessByWeekday.map((d) =>
                     d.label.slice(0, 3),
@@ -419,8 +418,8 @@ function Reports() {
                     },
                   ]}
                 />
-              </Section>
-              <Section title="Horas extra por mês (h)">
+              </ChartPanel>
+              <ChartPanel title="Horas extra por mês (h)">
                 {r.overtimeByMonth.length === 0 ? (
                   <EmptyState
                     variant="inline"
@@ -437,8 +436,8 @@ function Reports() {
                     ]}
                   />
                 )}
-              </Section>
-              <Section title="Evolução do banco de horas (h)">
+              </ChartPanel>
+              <ChartPanel title="Evolução do banco de horas (h)">
                 {r.timeBankEvolution.length === 0 ? (
                   <EmptyState variant="inline" title="Sem movimentos" />
                 ) : (
@@ -455,31 +454,30 @@ function Reports() {
                     ]}
                   />
                 )}
-              </Section>
-              <Section title="Ranking de assiduidade por departamento">
-                <ol className="space-y-1 font-body text-sm">
-                  {r.ranking.slice(0, 8).map((d, i) => (
-                    <li key={d.name} className="flex justify-between">
-                      <span className="text-ink">
-                        {i + 1}. {d.name}
-                      </span>
-                      <span className="tabular-nums text-ink-muted">
-                        {d.presenceRate}%
-                      </span>
-                    </li>
+              </ChartPanel>
+              <ChartPanel title="Ranking de assiduidade por departamento">
+                <ol className="space-y-3 font-body text-sm">
+                  {r.ranking.map((d, i) => (
+                    <RankingRow
+                      key={d.name}
+                      index={i}
+                      name={d.name}
+                      rate={d.presenceRate}
+                      hasData={d.expected > 0}
+                    />
                   ))}
                 </ol>
-              </Section>
+              </ChartPanel>
             </div>
-            <Section title="Mapa de calor de ausências (dia da semana × departamento)">
+            <ChartPanel title="Mapa de calor de ausências (dia da semana × departamento)">
               {r.heatmap.rows.length === 0 ? (
                 <EmptyState variant="inline" title="Sem ausências no período" />
               ) : (
                 <Heatmap weekdays={r.heatmap.weekdays} rows={r.heatmap.rows} />
               )}
-            </Section>
+            </ChartPanel>
             {r.absenceReasons.length > 0 && (
-              <Section title="Motivos de ausência">
+              <ChartPanel title="Motivos de ausência">
                 <ul className="grid gap-1 sm:grid-cols-2 font-body text-sm">
                   {r.absenceReasons.map((x) => (
                     <li
@@ -491,12 +489,67 @@ function Reports() {
                     </li>
                   ))}
                 </ul>
-              </Section>
+              </ChartPanel>
             )}
           </>
         )}
       </QueryBoundary>
     </div>
+  );
+}
+
+/** Linha do ranking: entra em cascata e a barra enche (e o % conta) sempre que aparece no ecrã. */
+function RankingRow({
+  index,
+  name,
+  rate,
+  hasData,
+}: {
+  index: number;
+  name: string;
+  rate: number;
+  hasData: boolean;
+}) {
+  const reduce = useReducedMotion();
+  const ref = useRef<HTMLLIElement>(null);
+  const inView = useInView(ref, { amount: 0.3 });
+  const show = reduce || inView;
+  const delay = reduce ? 0 : Math.min(index, 12) * 0.07;
+  const pct = hasData ? Math.min(100, Math.max(0, rate)) : 0;
+  return (
+    <motion.li
+      ref={ref}
+      initial={reduce ? false : { opacity: 0, x: -12 }}
+      animate={show ? { opacity: 1, x: 0 } : { opacity: 0, x: -12 }}
+      transition={{ duration: reduce ? 0 : 0.4, delay }}
+    >
+      <div className="mb-1 flex justify-between gap-3">
+        <span className="text-ink">
+          {index + 1}. {name}
+        </span>
+        <span className="shrink-0 tabular-nums text-ink-muted">
+          {hasData ? <CountUp value={`${rate}%`} /> : 'Sem registos'}
+        </span>
+      </div>
+      <div
+        role="progressbar"
+        aria-valuenow={pct}
+        aria-valuemin={0}
+        aria-valuemax={100}
+        className="h-2 w-full overflow-hidden rounded-pill bg-surface-sunken"
+      >
+        <motion.div
+          className="h-full rounded-pill bg-accent"
+          initial={reduce ? false : { width: 0 }}
+          animate={{ width: show ? `${pct}%` : 0 }}
+          transition={{
+            duration: reduce ? 0 : 0.9,
+            delay: reduce ? 0 : delay + 0.15,
+            ease: [0.22, 1, 0.36, 1],
+          }}
+        />
+      </div>
+    </motion.li>
   );
 }
 
@@ -538,8 +591,8 @@ function Heatmap({
                   key={i}
                   className="rounded text-center tabular-nums"
                   style={{
-                    background: `rgba(15,31,61,${(0.08 + (c / max) * 0.8).toFixed(2)})`,
-                    color: c / max > 0.45 ? '#fff' : '#0F1F3D',
+                    background: `rgba(34,211,238,${(0.1 + (c / max) * 0.75).toFixed(2)})`,
+                    color: c / max > 0.45 ? '#031a4d' : '#fff',
                   }}
                   title={`${r.department} · ${weekdays[i]}: ${c}`}
                 >

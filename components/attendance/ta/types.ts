@@ -804,7 +804,7 @@ export interface ReportsOverview {
   latenessByWeekday: Array<{ weekday: number; label: string; count: number }>;
   overtimeByMonth: Array<{ month: string; hours: number }>;
   timeBankEvolution: Array<{ month: string; balanceHours: number }>;
-  ranking: Array<{ name: string; presenceRate: number }>;
+  ranking: Array<{ name: string; presenceRate: number; expected: number }>;
   absenceReasons: Array<{ reason: string; count: number }>;
   heatmap: {
     weekdays: string[];
