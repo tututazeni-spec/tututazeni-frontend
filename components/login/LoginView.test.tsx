@@ -75,3 +75,16 @@ describe('LoginView — passo do código por email', () => {
     expect(screen.getByText('Enviámos um novo código.')).toBeTruthy();
   });
 });
+
+describe('LoginView — logótipo animado', () => {
+  test('repete a animação (remonta o logótipo) só quando o modo do formulário muda', () => {
+    const { rerender } = render(<LoginView {...props()} />);
+    const inicial = screen.getByAltText('Innova');
+
+    rerender(<LoginView {...props({ email: 'outro@x.com' })} />);
+    expect(screen.getByAltText('Innova')).toBe(inicial);
+
+    rerender(<LoginView {...props({ needsCode: true })} />);
+    expect(screen.getByAltText('Innova')).not.toBe(inicial);
+  });
+});

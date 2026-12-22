@@ -3,6 +3,7 @@
 
 import { useEffect, useState } from 'react';
 import Image from 'next/image';
+import LogoAnimado from './LogoAnimado';
 
 interface SsoLoginOptions {
   ssoEnabled: boolean;
@@ -77,6 +78,11 @@ export function LoginView({
   const [useLdap, setUseLdap] = useState(false);
   const [shake, setShake] = useState(false);
   const activeError = useLdap ? ldapError : error;
+
+  // Repete a animação do logótipo sempre que o formulário muda de modo.
+  const modo = useLdap ? 'ldap' : needsCode ? 'codigo' : 'senha';
+  const [logo, setLogo] = useState({ modo, gatilho: 0 });
+  if (logo.modo !== modo) setLogo({ modo, gatilho: logo.gatilho + 1 });
 
   // Abana o cartão sempre que aparece um erro novo.
   useEffect(() => {
@@ -158,7 +164,7 @@ export function LoginView({
           box-shadow:
             0 24px 64px rgba(0, 0, 0, 0.3),
             inset 0 1px 0 rgba(255, 255, 255, 0.35);
-          animation: cardIn 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
+          animation: cardIn 0.8s ease-in both;
         }
 
         /* Alternativa para navegadores sem suporte a backdrop-filter */
@@ -179,8 +185,8 @@ export function LoginView({
         }
 
         @keyframes cardIn {
-          from { opacity: 0; transform: translateY(28px) scale(0.97); }
-          to   { opacity: 1; transform: translateY(0) scale(1); }
+          from { opacity: 0; }
+          to   { opacity: 1; }
         }
 
         .login-logo {
@@ -534,14 +540,16 @@ export function LoginView({
 
         <div className={`login-card${shake ? ' is-shaking' : ''}`}>
           <div className="login-logo">
-            <Image
-              className="login-logo-icon"
-              src="/images/innova-logo.png"
-              alt="Innova"
-              width={182}
-              height={59}
-              style={{ objectFit: 'contain' }}
-            />
+            <LogoAnimado gatilho={logo.gatilho}>
+              <Image
+                className="login-logo-icon"
+                src="/images/innova-logo.png"
+                alt="Innova"
+                width={182}
+                height={59}
+                style={{ objectFit: 'contain' }}
+              />
+            </LogoAnimado>
           </div>
 
           <div className="login-divider" />
