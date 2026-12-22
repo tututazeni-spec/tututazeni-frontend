@@ -95,7 +95,7 @@ export function SettingField({
         ) : (
           <Input
             id={id}
-            className="w-56"
+            className="w-full sm:w-56"
             type={item.type === 'NUMBER' ? 'number' : 'text'}
             value={draft}
             disabled={disabled}
