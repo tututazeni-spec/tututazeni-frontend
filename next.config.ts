@@ -40,6 +40,8 @@ if (process.env.NODE_ENV === 'production' && imageHosts.length === 0) {
 
 const nextConfig: NextConfig = {
   output: 'standalone',
+  // Permite um 2.º servidor de desenvolvimento sem corromper o .next do principal.
+  distDir: process.env.NEXT_DIST_DIR ?? '.next',
   experimental: {
     reactCompiler: true,
   },
