@@ -31,6 +31,7 @@ import { EmptyState } from '@/components/ui/EmptyState';
 import { EmployeePicker } from '@/components/recruitment/EmployeePicker';
 import {
   DepartmentSelect,
+  HeroSection,
   KpiGrid,
   Section,
   SimpleTable,
@@ -817,12 +818,16 @@ function Rules() {
   const [creating, setCreating] = useState(false);
   const off = useTaMutation<string>('delete', (id) => `/rosters/rules/${id}`);
   return (
-    <Section
+    <HeroSection
       title="Regras de cobertura"
-      hint="Por departamento, posto, dia e faixa horária: mínimo, ideal e máximo de pessoas."
+      description="Por departamento, posto, dia e faixa horária: mínimo, ideal e máximo de pessoas."
       actions={
         canWrite && (
-          <Button size="sm" onClick={() => setCreating(true)}>
+          <Button
+            intent="onDark"
+            className="rounded-pill"
+            onClick={() => setCreating(true)}
+          >
             <Plus size={14} aria-hidden /> Nova regra
           </Button>
         )
@@ -888,7 +893,7 @@ function Rules() {
         }
       </QueryBoundary>
       {creating && <RuleModal onClose={() => setCreating(false)} />}
-    </Section>
+    </HeroSection>
   );
 }
 
@@ -1030,9 +1035,9 @@ function OpenSlots() {
     (id) => `/rosters/slots/${id}/claim`,
   );
   return (
-    <Section
+    <HeroSection
       title="Vagas de turno em aberto"
-      hint="Pode aceitar as vagas para as quais é elegível (descanso mínimo, ausências e disponibilidade)."
+      description="Pode aceitar as vagas para as quais é elegível (descanso mínimo, ausências e disponibilidade)."
     >
       <QueryBoundary
         query={slots}
@@ -1083,7 +1088,7 @@ function OpenSlots() {
           )
         }
       </QueryBoundary>
-    </Section>
+    </HeroSection>
   );
 }
 
@@ -1099,9 +1104,9 @@ function MyAvailability() {
   const kindOf = (d: string) =>
     list.data?.find((a) => a.date.slice(0, 10) === d)?.kind ?? 'AVAILABLE';
   return (
-    <Section
+    <HeroSection
       title="A minha disponibilidade"
-      hint="Marque os dias em que não pode ou prefere trabalhar. A sugestão de escalas respeita-os."
+      description="Marque os dias em que não pode ou prefere trabalhar. A sugestão de escalas respeita-os."
     >
       <QueryBoundary
         query={list}
@@ -1143,6 +1148,6 @@ function MyAvailability() {
           </ul>
         )}
       </QueryBoundary>
-    </Section>
+    </HeroSection>
   );
 }
