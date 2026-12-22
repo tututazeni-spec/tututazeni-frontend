@@ -24,7 +24,11 @@ import { TemplatesTab } from '@/components/administracao/TemplatesTab';
 import { TransferTab } from '@/components/administracao/TransferTab';
 import { UnitsTab } from '@/components/administracao/UnitsTab';
 import { ADM_READ_ROLES, TABS } from '@/components/administracao/constants';
-import { ADM_LOCALES, t, useAdmLocale } from '@/components/administracao/i18n';
+import {
+  ADM_LOCALES,
+  translateTo,
+  useAdmLocale,
+} from '@/components/administracao/i18n';
 
 import type { AdmTabId } from '@/components/administracao/types';
 import { EmptyState } from '@/components/ui/EmptyState';
@@ -66,6 +70,8 @@ function TabBody({ id }: { id: AdmTabId }) {
 
 export default function AdministracaoPage() {
   const [locale, setLocale] = useAdmLocale();
+  // Depende de `locale` de propósito: o React Compiler memoizaria um t() global (args constantes).
+  const tr = (pt: string) => translateTo(locale, pt);
   const role = useCurrentRole();
   const me = useCurrentUser();
   const canRead = useHasRole(ADM_READ_ROLES);
@@ -73,7 +79,11 @@ export default function AdministracaoPage() {
 
   const visibleTabs = filterByRole(TABS, role)
     .filter((tab) => !tab.superAdminOnly || superAdmin)
-    .map((tab) => ({ ...tab, label: t(tab.label) }));
+    .map((tab) => ({
+      ...tab,
+      label: tr(tab.label),
+      hint: tab.hint ? tr(tab.hint) : tab.hint,
+    }));
   const [selected, setSelected] = useState<AdmTabId | null>(null);
   const tab =
     selected && visibleTabs.some((tab) => tab.id === selected)
@@ -82,19 +92,9 @@ export default function AdministracaoPage() {
 
   return (
     <div key={locale} className="min-h-screen bg-canvas" lang={locale}>
-      <div className="mx-auto max-w-7xl px-6 pt-6">
-        <ModuleBanner
-          src="/images/dashboard-rh.jpg"
-          title={t('Administração da Plataforma')}
-          hint={t(
-            'Empresas, estrutura, parâmetros, formulários, modelos, dados e versões',
-          )}
-        />
-      </div>
-
-      <div className="mx-auto flex max-w-7xl justify-end px-6 pt-3">
+      <div className="mx-auto flex max-w-7xl justify-end px-6 pt-4">
         <PeriodPills
-          label={t('Idioma')}
+          label={tr('Idioma')}
           value={locale}
           onChange={setLocale}
           options={ADM_LOCALES.map((l) => ({
@@ -104,12 +104,22 @@ export default function AdministracaoPage() {
         />
       </div>
 
+      <div className="mx-auto max-w-7xl px-6 pt-3">
+        <ModuleBanner
+          src="/images/dashboard-rh.jpg"
+          title={tr('Administração da Plataforma')}
+          hint={tr(
+            'Empresas, estrutura, parâmetros, formulários, modelos, dados e versões',
+          )}
+        />
+      </div>
+
       {!canRead || visibleTabs.length === 0 ? (
         <div className="mx-auto max-w-7xl px-6 py-6">
           <EmptyState
             icon={Lock}
-            title={t('Sem acesso à Administração')}
-            description={t('O seu perfil não tem permissão para este módulo.')}
+            title={tr('Sem acesso à Administração')}
+            description={tr('O seu perfil não tem permissão para este módulo.')}
           />
         </div>
       ) : (

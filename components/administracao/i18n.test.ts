@@ -57,6 +57,7 @@ describe('i18n do módulo Administração', () => {
     // Chaves usadas só em page.tsx (fora da pasta) são toleradas.
     const tolerated = new Set([
       'Administração da Plataforma',
+      'Resumo',
       'Empresas, estrutura, parâmetros, formulários, modelos, dados e versões',
       'Sem acesso à Administração',
       'O seu perfil não tem permissão para este módulo.',

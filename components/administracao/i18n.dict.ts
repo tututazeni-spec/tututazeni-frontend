@@ -822,4 +822,5 @@ export const ADM_DICT: Record<string, { en: string; fr: string }> = {
   Defeito: { en: 'Default', fr: 'Défaut' },
   Anterior: { en: 'Previous', fr: 'Précédent' },
   Seguinte: { en: 'Next', fr: 'Suivant' },
+  Resumo: { en: 'Summary', fr: 'Résumé' },
 };
