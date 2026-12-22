@@ -23,6 +23,7 @@ import { Input } from '@/components/ui/Input';
 import { NativeSelect } from '@/components/ui/NativeSelect';
 import { FormField } from '@/components/ui/FormField';
 import { KpiCard } from '@/components/ui/KpiCard';
+import { HoursStat } from '@/components/ui/HoursStat';
 import { PeriodPills } from '@/components/ui/Pills';
 import { QueryBoundary } from '@/components/ui/QueryBoundary';
 import { EmptyState } from '@/components/ui/EmptyState';
@@ -471,11 +472,9 @@ function RosterView({ id, onBack }: { id: string; onBack: () => void }) {
                       icon={FileClock}
                       intent="danger"
                     />
-                    <KpiCard
+                    <HoursStat
                       label="Horas extra por falta de cobertura"
                       value={fmtHours(k.overtimeMinutes)}
-                      icon={Sparkles}
-                      intent="warning"
                     />
                     <KpiCard
                       label="Equidade entre colaboradores"

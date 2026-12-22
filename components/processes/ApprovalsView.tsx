@@ -14,7 +14,6 @@ import {
   Hourglass,
   Layers,
   ListFilter,
-  TimerReset,
 } from 'lucide-react';
 import { useApiQuery } from '@/hooks/useApiQuery';
 import { useDebounce } from '@/hooks/useDebounce';
@@ -25,6 +24,7 @@ import { DonutStatCard } from '@/components/ui/charts/DonutStatCard';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { Input } from '@/components/ui/Input';
 import { KpiCard } from '@/components/ui/KpiCard';
+import { HoursStat } from '@/components/ui/HoursStat';
 import { Pagination } from '@/components/ui/Pagination';
 import { Select } from '@/components/ui/Select';
 import { StatusBadge } from '@/components/ui/StatusBadge';
@@ -119,12 +119,10 @@ export function ApprovalsView({ canManage }: ApprovalsViewProps) {
           value={kpis?.decidedToday ?? '—'}
           intent="success"
         />
-        <KpiCard
-          icon={TimerReset}
+        <HoursStat
           label="Tempo médio de decisão"
           value={kpis ? fmtHours(kpis.avgDecisionHours) : '—'}
           sub="últimos 30 dias"
-          intent="warning"
         />
         <DonutStatCard
           label="Taxa de aprovação"

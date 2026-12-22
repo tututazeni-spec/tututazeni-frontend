@@ -8,7 +8,6 @@
 import { useEffect, useRef, useState } from 'react';
 import {
   Bot,
-  Clock,
   MessageSquare,
   Sparkles,
   ThumbsDown,
@@ -33,6 +32,7 @@ import { Button, IconButton } from '@/components/ui/Button';
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { KpiCard } from '@/components/ui/KpiCard';
+import { HoursStat } from '@/components/ui/HoursStat';
 import { PeriodPills } from '@/components/ui/Pills';
 import { QueryBoundary } from '@/components/ui/QueryBoundary';
 import { Textarea } from '@/components/ui/Textarea';
@@ -81,8 +81,7 @@ function Kpis({ k }: { k: AssistantKpis }) {
         value={`${k.suggestionsAccepted}/${k.suggestionsDecided}`}
         sub="Aceites / decididas"
       />
-      <KpiCard
-        icon={Clock}
+      <HoursStat
         label="Tempo poupado"
         value={formatMinutes(k.estimatedMinutesSaved)}
         sub="Estimativa"

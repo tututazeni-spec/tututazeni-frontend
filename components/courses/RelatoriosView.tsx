@@ -12,7 +12,6 @@ import {
   BookOpen,
   Building2,
   CheckCircle2,
-  Clock,
   MapPin,
   TrendingDown,
   TrendingUp,
@@ -33,6 +32,7 @@ import {
 } from '@/components/ui/charts/SpeedometerStatCard';
 import { DonutStatCard } from '@/components/ui/charts/DonutStatCard';
 import { NavyStatCard } from '@/components/ui/NavyStatCard';
+import { HoursStat } from '@/components/ui/HoursStat';
 import { fmtDuration, Skeleton } from './shared';
 import type { CourseReports } from './types';
 
@@ -73,11 +73,9 @@ export function RelatoriosView({ onSelect }: RelatoriosViewProps) {
           display={`${Math.round(data.abandonmentRate)}%`}
         />
         <DonutStatCard label="Progresso médio" value={data.avgProgress} />
-        <NavyStatCard
-          icon={Clock}
+        <HoursStat
           label="Horas de formação"
           value={fmtDuration(data.totalLearningHours)}
-          tone="blue"
         />
         <DonutStatCard
           label="Resultados das avaliações"

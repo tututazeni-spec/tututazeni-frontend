@@ -10,7 +10,6 @@ import {
   CalendarDays,
   Clock,
   CreditCard,
-  Hourglass,
   Inbox,
   Plus,
   ScanSearch,
@@ -30,6 +29,7 @@ import { Textarea } from '@/components/ui/Textarea';
 import { NativeSelect } from '@/components/ui/NativeSelect';
 import { FormField } from '@/components/ui/FormField';
 import { KpiCard } from '@/components/ui/KpiCard';
+import { HoursStat } from '@/components/ui/HoursStat';
 import { WalletStat } from '@/components/roi-impact/WalletStat';
 import { PeriodPills } from '@/components/ui/Pills';
 import { Pagination } from '@/components/ui/Pagination';
@@ -100,11 +100,9 @@ function OvertimeKpisPanel() {
       {(k) => (
         <>
           <KpiGrid>
-            <KpiCard
+            <HoursStat
               label="Horas extra no mês"
               value={fmtHours(k.approvedMinutes)}
-              icon={Hourglass}
-              intent="primary"
               sub="aprovadas"
             />
             <div className="flex items-center justify-center">

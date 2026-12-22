@@ -18,7 +18,6 @@ import {
   Award,
   Star,
   CheckCircle2,
-  Timer,
   Radio,
   TrendingUp,
   UserPlus,
@@ -37,6 +36,7 @@ import {
   SpeedometerStatCard,
 } from '@/components/ui/charts/SpeedometerStatCard';
 import { NavyStatCard } from '@/components/ui/NavyStatCard';
+import { HoursStat } from '@/components/ui/HoursStat';
 import { Skeleton, fmtDuration } from './shared';
 import { InfoPanel } from '@/components/ui/InfoPanel';
 import type { AdminDashboard } from './types';
@@ -275,12 +275,9 @@ export function AdminDashboardView({ onSelect }: AdminDashboardViewProps) {
           tone="orange"
           icon={Star}
         />
-        <NavyStatCard
-          tab="relatorios"
+        <HoursStat
           label="Horas de aprendizagem"
           value={fmtDuration(rates.totalLearningHours)}
-          tone="blue"
-          icon={Timer}
         />
       </div>
 

@@ -23,9 +23,9 @@ import {
   PencilRuler,
   PlayCircle,
   Stamp,
-  Timer,
 } from 'lucide-react';
 import { KpiCard } from '@/components/ui/KpiCard';
+import { HoursStat } from '@/components/ui/HoursStat';
 import { Input } from '@/components/ui/Input';
 import { Select } from '@/components/ui/Select';
 import { StatusBadge } from '@/components/ui/StatusBadge';
@@ -266,13 +266,10 @@ export function DashboardView({ onOpenInstance }: DashboardViewProps) {
               sub="Aguardam decisão"
               intent="warning"
             />
-            <KpiCard
-              icon={Timer}
-              iconIntent="caution"
+            <HoursStat
               label="Tempo médio"
               value={fmtHours(data.kpis.avgDurationHours)}
               sub="Até à conclusão (exclui cancelados e suspensos)"
-              intent="accent"
             />
           </div>
 
