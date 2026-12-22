@@ -28,6 +28,11 @@ import { DonutStatCard } from '@/components/ui/charts/DonutStatCard';
 import { PeriodPills } from '@/components/ui/Pills';
 import { QueryBoundary } from '@/components/ui/QueryBoundary';
 import { EmptyState } from '@/components/ui/EmptyState';
+import {
+  usePositionOptions,
+  useRoleOptions,
+} from '@/components/users/createUserData';
+import { roleLabel } from '@/lib/roles';
 import { EmployeePicker } from '@/components/recruitment/EmployeePicker';
 import {
   DepartmentSelect,
@@ -899,6 +904,8 @@ function Rules() {
 
 function RuleModal({ onClose }: { onClose: () => void }) {
   const notify = useToast();
+  const positions = usePositionOptions();
+  const roles = useRoleOptions();
   const [post, setPost] = useState('');
   const [departmentId, setDepartmentId] = useState<number | undefined>();
   const [weekdays, setWeekdays] = useState<number[]>([1, 2, 3, 4, 5]);
@@ -938,11 +945,31 @@ function RuleModal({ onClose }: { onClose: () => void }) {
       }
     >
       <FormField label="Posto / função" htmlFor="ta-rl-post">
-        <Input
+        <NativeSelect
           id="ta-rl-post"
           value={post}
           onChange={(e) => setPost(e.target.value)}
-        />
+        >
+          <option value="">Seleccione um cargo ou função…</option>
+          {positions.options.length > 0 && (
+            <optgroup label="Cargos">
+              {positions.options.map((o) => (
+                <option key={`p-${o.value}`} value={o.label}>
+                  {o.label}
+                </option>
+              ))}
+            </optgroup>
+          )}
+          {roles.options.length > 0 && (
+            <optgroup label="Funções">
+              {roles.options.map((o) => (
+                <option key={`r-${o.value}`} value={roleLabel(o.label)}>
+                  {roleLabel(o.label)}
+                </option>
+              ))}
+            </optgroup>
+          )}
+        </NativeSelect>
       </FormField>
       <FormField label="Departamento" htmlFor="ta-rl-dep">
         <DepartmentSelect
