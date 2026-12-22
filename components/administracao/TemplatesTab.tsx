@@ -4,7 +4,15 @@
 'use client';
 
 import { useState } from 'react';
-import { Copy, Eye, FileText, History, Pencil, Plus } from 'lucide-react';
+import {
+  Copy,
+  Eye,
+  FileDown,
+  FileText,
+  History,
+  Pencil,
+  Plus,
+} from 'lucide-react';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { Checkbox } from '@/components/ui/Checkbox';
@@ -34,6 +42,7 @@ import {
   useUpdateTemplate,
 } from '@/hooks/useAdministration';
 import { useCurrentUser } from '@/hooks/useCurrentUser';
+import { openFromApi } from '@/lib/download';
 import { dayLabel } from '@/components/workforce-planning/format';
 import { useToast } from '@/providers/ToastProvider';
 import { LOCALE_LABEL, TEMPLATE_KIND_LABEL } from './constants';
@@ -254,7 +263,7 @@ function Editor({ id, onClose }: { id: string | null; onClose: () => void }) {
               loading={preview.isPending}
               onClick={doPreview}
             >
-              Atualizar
+              {t('Atualizar')}
             </Button>
           </div>
           {html ? (
@@ -305,7 +314,7 @@ function Editor({ id, onClose }: { id: string | null; onClose: () => void }) {
                       )
                     }
                   >
-                    Restaurar
+                    {t('Restaurar')}
                   </Button>
                 )}
               </li>
@@ -324,6 +333,11 @@ export function TemplatesTab() {
   const q = useTemplates(kind || undefined, locale || undefined);
   const dup = useDuplicateTemplate();
   const [modal, setModal] = useState<{ id: string | null } | null>(null);
+  const openPdf = (tpl: TemplateRow) =>
+    openFromApi(`/administration/templates/${tpl.id}/pdf`, {
+      fallbackName: `${tpl.code.toLowerCase()}-${tpl.locale}.pdf`,
+      errorMessage: t('Não foi possível gerar o PDF'),
+    }).catch((e: unknown) => toast({ title: errMsg(e), intent: 'danger' }));
   const duplicate = (tpl: TemplateRow) =>
     dup.mutate(tpl.id, {
       onSuccess: (n) => {
@@ -425,6 +439,21 @@ export function TemplatesTab() {
                           <Pencil size={14} aria-hidden />{' '}
                           {tpl.isGlobal ? t('Ver') : t('Editar')}
                         </Button>
+                        {tpl.kind !== 'EMAIL' && (
+                          <Button
+                            intent="ghost"
+                            size="sm"
+                            aria-label={t('PDF de exemplo')}
+                            title={
+                              tpl.kind === 'CERTIFICATE'
+                                ? t('PDF de exemplo com QR de verificação')
+                                : t('PDF de exemplo')
+                            }
+                            onClick={() => void openPdf(tpl)}
+                          >
+                            <FileDown size={14} aria-hidden /> PDF
+                          </Button>
+                        )}
                         {tpl.isGlobal && (
                           <Button
                             intent="secondary"

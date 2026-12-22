@@ -308,7 +308,7 @@ function TreeNode({
                   size="sm"
                   onClick={() => onDeactivate(node)}
                 >
-                  Desativar
+                  {t('Desativar')}
                 </Button>
               )
             ) : (
@@ -318,7 +318,7 @@ function TreeNode({
                 loading={activate.isPending}
                 onClick={() => activate.mutate(node.id)}
               >
-                Reativar
+                {t('Reativar')}
               </Button>
             )}
           </span>

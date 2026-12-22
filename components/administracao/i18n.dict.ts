@@ -809,4 +809,17 @@ export const ADM_DICT: Record<string, { en: string; fr: string }> = {
     fr: 'Versions de la plateforme',
   },
   Voltar: { en: 'Back', fr: 'Retour' },
+  Restaurar: { en: 'Restore', fr: 'Restaurer' },
+  'Não foi possível gerar o PDF': {
+    en: 'The PDF could not be generated',
+    fr: 'Le PDF n’a pas pu être généré',
+  },
+  'PDF de exemplo': { en: 'Sample PDF', fr: 'PDF d’exemple' },
+  'PDF de exemplo com QR de verificação': {
+    en: 'Sample PDF with verification QR',
+    fr: 'PDF d’exemple avec QR de vérification',
+  },
+  Defeito: { en: 'Default', fr: 'Défaut' },
+  Anterior: { en: 'Previous', fr: 'Précédent' },
+  Seguinte: { en: 'Next', fr: 'Suivant' },
 };

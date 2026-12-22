@@ -128,7 +128,7 @@ export function SettingField({
         )}
         {item.isDefault && (
           <Badge intent="neutral" dot={false}>
-            Defeito
+            {t('Defeito')}
           </Badge>
         )}
       </div>

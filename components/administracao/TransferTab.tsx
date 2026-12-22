@@ -402,7 +402,7 @@ export function TransferTab() {
                       disabled={page <= 1}
                       onClick={() => setPage((p) => p - 1)}
                     >
-                      Anterior
+                      {t('Anterior')}
                     </Button>
                     <span className="font-body text-xs text-ink-muted">
                       {t('Página {page} de {total}', {
@@ -416,7 +416,7 @@ export function TransferTab() {
                       disabled={page >= d.meta.totalPages}
                       onClick={() => setPage((p) => p + 1)}
                     >
-                      Seguinte
+                      {t('Seguinte')}
                     </Button>
                   </div>
                 )}
