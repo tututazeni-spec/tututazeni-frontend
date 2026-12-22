@@ -53,6 +53,7 @@ import {
   Sparkles,
   HeartPulse,
   Network,
+  Plug,
   Settings2,
 } from 'lucide-react';
 import { useEffect, useState } from 'react';
@@ -245,6 +246,13 @@ const NAV: Array<{ label: string; items: NavItem[] }> = [
         // Chefias veem só a sua área (o backend filtra); o colaborador não tem acesso.
         // Abas e perfis em components/workforce-planning/constants.ts.
         roles: ['ADMIN', 'RH', 'DIRECTOR', 'AUDITOR', 'GESTOR', 'LIDER'],
+      },
+      {
+        href: '/integracoes',
+        icon: Plug,
+        label: 'Integrações e API',
+        // Conectores, API, sincronização, banco, biometria… Abas e perfis em components/integracoes/constants.ts.
+        roles: ['ADMIN', 'RH', 'DIRECTOR', 'AUDITOR'],
       },
       {
         href: '/administracao',
