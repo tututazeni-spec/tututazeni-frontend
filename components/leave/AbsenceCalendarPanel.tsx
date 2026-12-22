@@ -21,7 +21,11 @@ import { PeriodPills } from '@/components/ui/Pills';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { cn } from '@/lib/cn';
 import { formatDate } from '@/lib/format';
-import { MONTH_NAMES, WEEKDAY_SHORT } from './constants';
+import {
+  CALENDAR_CATEGORY_LIST,
+  MONTH_NAMES,
+  WEEKDAY_SHORT,
+} from './constants';
 import {
   entriesOn,
   monthMatrix,
@@ -347,14 +351,9 @@ export function AbsenceCalendarPanel({
   onViewChange,
   onDateChange,
 }: AbsenceCalendarPanelProps) {
-  // Legenda: os tipos presentes no período, com a cor de cada um; sem dados,
-  // o rótulo genérico "Ausência" a azul. O feriado é sempre a verde.
-  const types = new Map<string, string>();
-  data?.entries.forEach((e) => types.set(e.typeName, e.color ?? BLUE));
+  // Legenda fixa: as 9 categorias do calendário (+ feriado, sempre a verde).
   const legend: Array<{ name: string; color: string }> = [
-    ...(types.size > 0
-      ? [...types.entries()].map(([name, color]) => ({ name, color }))
-      : [{ name: 'Ausência', color: BLUE }]),
+    ...CALENDAR_CATEGORY_LIST.map((c) => ({ name: c.label, color: c.color })),
     { name: 'Feriado', color: GREEN },
   ];
   // Clicar num dia abre a lista de quem está de férias ou ausente nessa data.

@@ -3,17 +3,17 @@
 // colaboradores de férias e todos os ausentes (licenças e faltas) nessa data.
 // Usa as entradas já carregadas pelo calendário, por isso respeita o âmbito e a
 // privacidade do backend: quem não é o titular nem o RH vê só "Férias" ou
-// "Indisponível", nunca o motivo.
+// "Ausente (motivo reservado)", nunca o motivo.
 
 'use client';
 
-import { CalendarDays, Palmtree, UserX } from 'lucide-react';
+import { CalendarDays } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import { Avatar } from '@/components/ui/Avatar';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { Modal, ModalContent } from '@/components/ui/Modal';
 import { formatDate } from '@/lib/format';
-import { VACATION_CODE } from './constants';
+import { CALENDAR_CATEGORY_LIST } from './constants';
 import type { CalendarEntry } from './types';
 
 const FALLBACK_COLOR = '#2563EB';
@@ -100,8 +100,10 @@ export function AbsenceDayModal({
   const sorted = [...entries].sort((a, b) =>
     a.userName.localeCompare(b.userName, 'pt'),
   );
-  const vacation = sorted.filter((e) => e.typeCode === VACATION_CODE);
-  const absent = sorted.filter((e) => e.typeCode !== VACATION_CODE);
+  const groups = CALENDAR_CATEGORY_LIST.map((c) => ({
+    ...c,
+    entries: sorted.filter((e) => e.category === c.value),
+  })).filter((g) => g.entries.length > 0);
   const people = new Set(entries.map((e) => e.userId)).size;
 
   return (
@@ -116,8 +118,8 @@ export function AbsenceDayModal({
         })}
         description={
           people === 0
-            ? 'Ninguém ausente neste dia.'
-            : `${people} colaborador(es) ausente(s) ou de férias`
+            ? 'Sem registos neste dia.'
+            : `${people} colaborador(es) com registos neste dia`
         }
         className="max-w-2xl max-h-[90vh] overflow-y-auto"
       >
@@ -129,14 +131,17 @@ export function AbsenceDayModal({
             </p>
           )}
           {entries.length === 0 ? (
-            <EmptyState
-              variant="inline"
-              title="Sem férias nem ausências neste dia"
-            />
+            <EmptyState variant="inline" title="Sem registos neste dia" />
           ) : (
             <>
-              <Group icon={Palmtree} title="De férias" entries={vacation} />
-              <Group icon={UserX} title="Ausentes" entries={absent} />
+              {groups.map((g) => (
+                <Group
+                  key={g.value}
+                  icon={CalendarDays}
+                  title={g.label}
+                  entries={g.entries}
+                />
+              ))}
             </>
           )}
         </div>

@@ -361,9 +361,21 @@ export interface CsvExport {
 
 export type CalendarView = 'day' | 'week' | 'month' | 'year';
 
+/** As 9 categorias do calendário — e só estas. */
+export type CalendarCategory =
+  | 'LEAVE'
+  | 'VALIDATED_ABSENCE'
+  | 'JUSTIFIED_ABSENCE'
+  | 'COMPENSATION'
+  | 'TRAINING'
+  | 'EVENT'
+  | 'RESERVED'
+  | 'DAY_OFF'
+  | 'SHIFT';
+
 export interface CalendarEntry {
   id: string;
-  kind: 'LEAVE' | 'ABSENCE';
+  category: CalendarCategory;
   userId: number;
   userName: string;
   departmentId: number | null;
@@ -409,12 +421,7 @@ export interface AbsenceCalendarData {
 // ─── §7 Aprovações ──────────────────────────────────────────────────────────
 
 export type ApprovalState =
-  | 'WAITING'
-  | 'PENDING'
-  | 'OVERDUE'
-  | 'APPROVED'
-  | 'REJECTED'
-  | 'OTHER';
+  'WAITING' | 'PENDING' | 'OVERDUE' | 'APPROVED' | 'REJECTED' | 'OTHER';
 
 export type ApprovalListStatus = 'PENDING' | 'OVERDUE' | 'DECIDED' | 'ALL';
 

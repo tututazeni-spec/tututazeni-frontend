@@ -33,6 +33,7 @@ import { formatDate } from '@/lib/format';
 import { cn } from '@/lib/cn';
 import { useToast } from '@/providers/ToastProvider';
 import { todayKey } from './calendarUtils';
+import { CALENDAR_CATEGORY_LIST } from './constants';
 import { AbsenceCalendarPanel } from './AbsenceCalendarPanel';
 import { CoverageAlertsList } from './CoverageAlertsList';
 import {
@@ -44,7 +45,6 @@ import type {
   CalendarEntry,
   CalendarView,
   CsvExport,
-  LeaveType,
 } from './types';
 import { EmptyState } from '@/components/ui/EmptyState';
 
@@ -56,11 +56,7 @@ const VIEWS: Array<{ value: CalendarView; label: string }> = [
   { value: 'year', label: 'Ano' },
 ];
 
-export interface AbsenceCalendarTabProps {
-  leaveTypes: LeaveType[];
-}
-
-export function AbsenceCalendarTab({ leaveTypes }: AbsenceCalendarTabProps) {
+export function AbsenceCalendarTab() {
   const notify = useToast();
   const isReviewer = useHasRole(CAN_PICK_EMPLOYEE_ABSENCE);
   const [filters, setFilters] = useState<CalendarFilters>({
@@ -70,7 +66,7 @@ export function AbsenceCalendarTab({ leaveTypes }: AbsenceCalendarTabProps) {
     departmentId: '',
     managerId: '',
     userId: '',
-    leaveTypeCode: '',
+    category: '',
   });
   const { data, loading } = useAbsenceCalendar(filters);
   const departments = useDepartmentOptions();
@@ -108,8 +104,9 @@ export function AbsenceCalendarTab({ leaveTypes }: AbsenceCalendarTabProps) {
             Calendário de Ausências
           </h2>
           <p className="text-xs text-ink-faint">
-            Férias, licenças e ausências validadas. O motivo nunca é mostrado;
-            fora do RH, só aparece «Férias» ou «Indisponível».
+            Férias, faltas, compensações, formação, eventos, folgas e turnos.
+            Fora do titular e do RH, o motivo nunca é mostrado: só aparece
+            «Ausente (motivo reservado)».
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2 print:hidden">
@@ -169,11 +166,14 @@ export function AbsenceCalendarTab({ leaveTypes }: AbsenceCalendarTabProps) {
             variant="underline"
             icon={Filter}
             className="w-full"
-            value={filters.leaveTypeCode || ALL}
-            onValueChange={(v) => set({ leaveTypeCode: pick(v) })}
+            value={filters.category || ALL}
+            onValueChange={(v) => set({ category: pick(v) })}
             items={[
-              { value: ALL, label: 'Todos os tipos' },
-              ...leaveTypes.map((t) => ({ value: t.code, label: t.name })),
+              { value: ALL, label: 'Todas as categorias' },
+              ...CALENDAR_CATEGORY_LIST.map((c) => ({
+                value: c.value,
+                label: c.label,
+              })),
             ]}
           />
         </div>

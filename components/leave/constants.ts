@@ -18,6 +18,7 @@ import type {
   AbsenceSource,
   ApprovalState,
   LeaveCategory,
+  CalendarCategory,
   LeaveStatus,
   LicensePhase,
   PayRegime,
@@ -45,6 +46,27 @@ export const CATEGORY_LABELS: Record<LeaveCategory, string> = {
 
 /** Código do tipo de licença que representa as férias. */
 export const VACATION_CODE = 'VACATION';
+
+/** Categorias do Calendário de Ausências (cores iguais às do backend). */
+export const CALENDAR_CATEGORY_LIST: Array<{
+  value: CalendarCategory;
+  label: string;
+  color: string;
+}> = [
+  { value: 'LEAVE', label: 'Férias / licenças', color: '#2563EB' },
+  { value: 'VALIDATED_ABSENCE', label: 'Faltas validadas', color: '#DC2626' },
+  {
+    value: 'JUSTIFIED_ABSENCE',
+    label: 'Faltas justificadas',
+    color: '#F59E0B',
+  },
+  { value: 'COMPENSATION', label: 'Compensação de horas', color: '#7C3AED' },
+  { value: 'TRAINING', label: 'Formação', color: '#0891B2' },
+  { value: 'EVENT', label: 'Eventos', color: '#DB2777' },
+  { value: 'RESERVED', label: 'Ausente (motivo reservado)', color: '#94A3B8' },
+  { value: 'DAY_OFF', label: 'Folga', color: '#84CC16' },
+  { value: 'SHIFT', label: 'Turno', color: '#0F1F3D' },
+];
 
 export const MONTH_NAMES = [
   'Jan',
