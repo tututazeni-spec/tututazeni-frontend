@@ -171,6 +171,16 @@ export const OVERTIME_STATUS_BADGE: StatusBadgeMap<OvertimeStatus> = {
   CANCELLED: { label: 'Cancelado', cls: NEUTRAL },
 };
 
+/** Versão cheia de OVERTIME_STATUS_BADGE: cada estado com a sua cor e letras brancas. */
+export const OVERTIME_STATUS_SOLID: StatusBadgeMap<OvertimeStatus> = {
+  PENDING: { label: 'Aguarda gestor', cls: 'bg-warning text-white' },
+  PENDING_HR: { label: 'Aguarda RH', cls: 'bg-warning text-white' },
+  APPROVED: { label: 'Aprovado', cls: 'bg-success text-white' },
+  REJECTED: { label: 'Rejeitado', cls: 'bg-danger text-white' },
+  RETURNED: { label: 'Devolvido', cls: 'bg-info text-white' },
+  CANCELLED: { label: 'Cancelado', cls: 'bg-ink-muted text-white' },
+};
+
 export const SWAP_STATUS_BADGE: StatusBadgeMap<SwapStatus> = {
   PENDING_PEER: { label: 'Aguarda o colega', cls: WARN },
   PENDING_MANAGER: { label: 'Aguarda o gestor', cls: WARN },
