@@ -6,7 +6,19 @@
 'use client';
 
 import { useState } from 'react';
-import { Coins, Hourglass, Inbox, Plus, ScanSearch, Users } from 'lucide-react';
+import {
+  CalendarClock,
+  CalendarDays,
+  Clock,
+  CreditCard,
+  Hourglass,
+  Inbox,
+  Plus,
+  ScanSearch,
+  Users,
+} from 'lucide-react';
+import { cn } from '@/lib/cn';
+import { motion, useReducedMotion } from 'framer-motion';
 import { useTa, useTaMutation } from '@/hooks/useTimeAttendance';
 import { useHasRole } from '@/hooks/useCurrentRole';
 import { useCurrentUser } from '@/hooks/useCurrentUser';
@@ -19,11 +31,10 @@ import { Textarea } from '@/components/ui/Textarea';
 import { NativeSelect } from '@/components/ui/NativeSelect';
 import { FormField } from '@/components/ui/FormField';
 import { KpiCard } from '@/components/ui/KpiCard';
+import { WalletStat } from '@/components/roi-impact/WalletStat';
 import { PeriodPills } from '@/components/ui/Pills';
 import { Pagination } from '@/components/ui/Pagination';
-import { ProgressBar } from '@/components/ui/ProgressBar';
 import { QueryBoundary } from '@/components/ui/QueryBoundary';
-import { StatusBadge } from '@/components/ui/StatusBadge';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { EmployeePicker } from '@/components/recruitment/EmployeePicker';
 import { KpiGrid, Section, TaModal } from './shared';
@@ -96,15 +107,23 @@ function OvertimeKpisPanel() {
               intent="primary"
               sub="aprovadas"
             />
-            <KpiCard
-              label="Custo estimado"
-              value={k.estimatedCost === null ? '—' : formatKz(k.estimatedCost)}
-              icon={Coins}
-              intent="warning"
-              sub={
-                k.estimatedCost === null ? 'visível ao RH' : 'com majorações'
-              }
-            />
+            <div className="flex items-center justify-center">
+              <WalletStat
+                zoom
+                tight
+                plainValue
+                image="/images/carteira-vermelha.png"
+                money="coins"
+                tone="red"
+                label="Custo estimado"
+                value={
+                  k.estimatedCost === null ? '—' : formatKz(k.estimatedCost)
+                }
+                sub={
+                  k.estimatedCost === null ? 'visível ao RH' : 'com majorações'
+                }
+              />
+            </div>
             <KpiCard
               label="Pedidos pendentes"
               value={k.pendingRequests}
@@ -181,22 +200,30 @@ function RequestsList({ view }: { view: View }) {
   );
 
   return (
-    <Section
-      title={
-        view === 'INBOX'
-          ? 'Pedidos por decidir'
-          : view === 'ALL'
-            ? 'Todos os pedidos'
-            : 'Os meus pedidos de horas extra'
-      }
-      hint="Previstas (pedido prévio) ou detectadas no apuramento (ficam pendentes de aprovação)."
-      actions={
-        <>
+    <section className="overflow-hidden rounded-[20px] border border-brand-line bg-white shadow-[0_6px_20px_rgba(15,31,61,0.12)]">
+      <header className="flex flex-wrap items-center justify-between gap-3 bg-gradient-to-br from-[#04163f] via-[#0a2260] to-[#0e3180] px-5 py-4 text-white">
+        <div className="flex min-w-0 items-center gap-3">
+          <CalendarClock size={34} strokeWidth={1.5} aria-hidden />
+          <div className="min-w-0">
+            <h2 className="font-display text-lg font-bold leading-tight">
+              {view === 'INBOX'
+                ? 'Pedidos por decidir'
+                : view === 'ALL'
+                  ? 'Todos os pedidos'
+                  : 'Os meus pedidos de horas extra'}
+            </h2>
+            <p className="font-body text-xs text-white/80 sm:text-sm">
+              Previstas (pedido prévio) ou detectadas no apuramento (ficam
+              pendentes de aprovação).
+            </p>
+          </div>
+        </div>
+        <div className="flex flex-wrap items-center gap-2">
           {isAdmin && (
-            <Button
-              size="sm"
-              intent="secondary"
-              loading={detect.isPending}
+            <button
+              type="button"
+              disabled={detect.isPending}
+              className="inline-flex items-center gap-2 rounded-control border border-white/60 px-4 py-2 font-body text-sm font-semibold text-white transition hover:bg-white/10 disabled:opacity-60"
               onClick={() => {
                 const m = monthRange(todayYmd());
                 detect.mutate(
@@ -211,122 +238,148 @@ function RequestsList({ view }: { view: View }) {
                 );
               }}
             >
-              <ScanSearch size={14} aria-hidden /> Detectar do apuramento
-            </Button>
+              <ScanSearch size={16} aria-hidden />
+              Detectar do apuramento
+            </button>
           )}
-          <Button size="sm" onClick={() => setCreating(true)}>
-            <Plus size={14} aria-hidden /> Novo pedido
-          </Button>
-        </>
-      }
-    >
-      <QueryBoundary
-        query={list}
-        errorTitle="Não foi possível carregar os pedidos"
-      >
-        {(l) =>
-          l.data.length === 0 ? (
-            <EmptyState variant="inline" title="Sem pedidos" />
-          ) : (
-            <>
-              <ul className="space-y-2">
-                {l.data.map((r) => (
-                  <li
-                    key={r.id}
-                    className="rounded-card border border-border p-3 font-body text-sm"
-                  >
-                    <div className="flex flex-wrap items-center gap-2">
-                      <strong className="text-ink">{r.userName}</strong>
-                      <span className="text-ink-muted">
-                        {shortDate(r.date)}{' '}
-                        {r.startTime && `· ${r.startTime}–${r.endTime}`}
-                      </span>
-                      <strong className="tabular-nums text-ink">
-                        {fmtHours(r.minutes)}
-                      </strong>
-                      <Badge intent="neutral" dot={false}>
-                        {DAY_TYPE_LABEL[r.dayType]}
-                      </Badge>
-                      <Badge intent="info" dot={false}>
-                        {TARGET_LABEL[r.target]}
-                      </Badge>
-                      {r.origin === 'DETECTED' && (
-                        <Badge intent="warning" dot={false}>
-                          Detectada
-                        </Badge>
+          <button
+            type="button"
+            className="inline-flex items-center gap-2 rounded-control bg-[#12946B] px-4 py-2 font-body text-sm font-semibold text-white shadow-sm transition hover:brightness-110"
+            onClick={() => setCreating(true)}
+          >
+            <Plus size={16} aria-hidden /> Novo pedido
+          </button>
+        </div>
+      </header>
+      <div className="p-3 sm:p-4">
+        <QueryBoundary
+          query={list}
+          errorTitle="Não foi possível carregar os pedidos"
+        >
+          {(l) =>
+            l.data.length === 0 ? (
+              <EmptyState variant="inline" title="Sem pedidos" />
+            ) : (
+              <>
+                <ul className="space-y-2">
+                  {l.data.map((r) => (
+                    <li
+                      key={r.id}
+                      className="rounded-card border border-l-[3px] border-border border-l-[#2f63c7] bg-gradient-to-br from-white to-[#EEF3FC] p-3 font-body text-sm shadow-sm"
+                    >
+                      <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+                        <strong className="font-display text-base text-[#0F1F3D]">
+                          {r.userName}
+                        </strong>
+                        <span className="text-ink-muted">
+                          {shortDate(r.date)}
+                          {r.startTime && ` · ${r.startTime}–${r.endTime}`}
+                        </span>
+                        <strong className="tabular-nums text-[#0F1F3D]">
+                          {fmtHours(r.minutes)}
+                        </strong>
+                        <span className={PILL_BLUE}>
+                          <CalendarDays size={13} aria-hidden />
+                          {DAY_TYPE_LABEL[r.dayType]}
+                        </span>
+                        <span className={PILL_BLUE}>
+                          <CreditCard size={13} aria-hidden />
+                          {TARGET_LABEL[r.target]}
+                        </span>
+                        <span
+                          className={cn(
+                            'inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-semibold',
+                            OVERTIME_STATUS_BADGE[r.status].cls,
+                          )}
+                        >
+                          <Clock size={13} aria-hidden />
+                          {OVERTIME_STATUS_BADGE[r.status].label}
+                        </span>
+                        {r.origin === 'DETECTED' && (
+                          <Badge intent="warning" dot={false}>
+                            Detectada
+                          </Badge>
+                        )}
+                        {r.hrRequired && (
+                          <Badge intent="danger" dot={false}>
+                            Precisa do RH
+                          </Badge>
+                        )}
+                      </div>
+                      {r.departmentName && (
+                        <p className="mt-0.5 text-xs font-medium uppercase text-ink-muted">
+                          {r.departmentName}
+                        </p>
                       )}
-                      {r.hrRequired && (
-                        <Badge intent="danger" dot={false}>
-                          Precisa do RH
-                        </Badge>
-                      )}
-                      <StatusBadge
-                        value={r.status}
-                        map={OVERTIME_STATUS_BADGE}
-                        variant="pill"
-                      />
-                    </div>
-                    <p className="mt-1 text-ink-muted">
-                      {r.reason}
-                      {r.project ? ` · Projecto: ${r.project}` : ''}
-                    </p>
-                    {r.decisionNote && (
-                      <p className="mt-1 text-xs italic text-ink-muted">
-                        Decisão: {r.decisionNote}
+                      <p className="mt-1 text-ink-muted">
+                        {r.reason}
+                        {r.project ? ` · Projecto: ${r.project}` : ''}
                       </p>
-                    )}
-                    <div className="mt-2 flex flex-wrap gap-2">
-                      {['PENDING', 'PENDING_HR'].includes(r.status) &&
-                        (view === 'INBOX' || view === 'ALL') && (
-                          <Button size="xs" onClick={() => setDeciding(r)}>
-                            Decidir
-                          </Button>
-                        )}
-                      {['PENDING', 'RETURNED'].includes(r.status) &&
-                        view === 'MINE' && (
-                          <>
-                            <Button
-                              size="xs"
-                              intent="secondary"
-                              onClick={() => setEditing(r)}
+                      {r.decisionNote && (
+                        <p className="mt-1 text-xs italic text-ink-muted">
+                          Decisão: {r.decisionNote}
+                        </p>
+                      )}
+                      <div className="mt-2 flex flex-wrap gap-2">
+                        {['PENDING', 'PENDING_HR'].includes(r.status) &&
+                          (view === 'INBOX' || view === 'ALL') && (
+                            <button
+                              type="button"
+                              className="rounded-control bg-[#0a2260] px-4 py-1.5 font-body text-xs font-semibold text-white transition hover:bg-[#0e3180]"
+                              onClick={() => setDeciding(r)}
                             >
-                              {r.status === 'RETURNED'
-                                ? 'Corrigir e reenviar'
-                                : 'Editar'}
-                            </Button>
-                            <Button
-                              size="xs"
-                              intent="ghost"
-                              onClick={() => cancel.mutate(r.id)}
-                            >
-                              Cancelar
-                            </Button>
-                          </>
-                        )}
-                    </div>
-                  </li>
-                ))}
-              </ul>
-              <Pagination
-                page={l.meta.page}
-                totalPages={l.meta.totalPages}
-                onPageChange={setPage}
-                compact
-              />
-            </>
-          )
-        }
-      </QueryBoundary>
-      {creating && <RequestModal onClose={() => setCreating(false)} />}
-      {editing && (
-        <RequestModal existing={editing} onClose={() => setEditing(null)} />
-      )}
-      {deciding && (
-        <DecisionModal request={deciding} onClose={() => setDeciding(null)} />
-      )}
-    </Section>
+                              Decidir
+                            </button>
+                          )}
+                        {['PENDING', 'RETURNED'].includes(r.status) &&
+                          view === 'MINE' && (
+                            <>
+                              <Button
+                                size="xs"
+                                intent="secondary"
+                                onClick={() => setEditing(r)}
+                              >
+                                {r.status === 'RETURNED'
+                                  ? 'Corrigir e reenviar'
+                                  : 'Editar'}
+                              </Button>
+                              <Button
+                                size="xs"
+                                intent="ghost"
+                                onClick={() => cancel.mutate(r.id)}
+                              >
+                                Cancelar
+                              </Button>
+                            </>
+                          )}
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+                <Pagination
+                  page={l.meta.page}
+                  totalPages={l.meta.totalPages}
+                  onPageChange={setPage}
+                  compact
+                />
+              </>
+            )
+          }
+        </QueryBoundary>
+        {creating && <RequestModal onClose={() => setCreating(false)} />}
+        {editing && (
+          <RequestModal existing={editing} onClose={() => setEditing(null)} />
+        )}
+        {deciding && (
+          <DecisionModal request={deciding} onClose={() => setDeciding(null)} />
+        )}
+      </div>
+    </section>
   );
 }
+
+const PILL_BLUE =
+  'inline-flex items-center gap-1 rounded-full bg-[#DCE8FA] px-2.5 py-1 text-xs font-semibold text-[#0F1F3D]';
 
 function RequestModal({
   existing,
@@ -560,57 +613,154 @@ function DecisionModal({
   );
 }
 
+/** Relógio animado: halo a pulsar e ponteiros a rodar (parado se o utilizador reduz o movimento). */
+function AnimatedClock({ still }: { still: boolean }) {
+  const spin = (duration: number) =>
+    still
+      ? undefined
+      : {
+          rotate: 360,
+          transition: { duration, repeat: Infinity, ease: 'linear' as const },
+        };
+  return (
+    <span className="relative flex h-16 w-16 shrink-0 items-center justify-center">
+      {!still && (
+        <motion.span
+          aria-hidden
+          className="absolute inset-0 rounded-full bg-[#2f63c7]/30"
+          animate={{ scale: [1, 1.25], opacity: [0.7, 0] }}
+          transition={{ duration: 2, repeat: Infinity, ease: 'easeOut' }}
+        />
+      )}
+      <span className="absolute inset-0 rounded-full bg-[#DCE8FA] ring-4 ring-[#EEF3FC]" />
+      <span className="relative flex h-11 w-11 items-center justify-center rounded-full bg-gradient-to-br from-[#04163f] to-[#0e3180] text-white">
+        <svg
+          viewBox="0 0 24 24"
+          width="26"
+          height="26"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2"
+          strokeLinecap="round"
+          aria-hidden
+        >
+          <circle cx="12" cy="12" r="9" />
+          <motion.line
+            x1="12"
+            y1="12"
+            x2="12"
+            y2="6.5"
+            style={{ originX: '12px', originY: '12px' }}
+            animate={spin(60)}
+          />
+          <motion.line
+            x1="12"
+            y1="12"
+            x2="15.5"
+            y2="12"
+            style={{ originX: '12px', originY: '12px' }}
+            animate={spin(8)}
+          />
+        </svg>
+      </span>
+    </span>
+  );
+}
+
 function UsagePanel() {
   const usage = useTa<OvertimeUsage>('/overtime/usage');
+  const still = !!useReducedMotion();
   return (
-    <Section
-      title="Os meus limites de horas extra"
-      hint="Alerta quando se aproxima do limite; ao excedê-lo, o pedido exige aprovação reforçada ou é bloqueado."
-    >
-      <QueryBoundary
-        query={usage}
-        errorTitle="Não foi possível carregar os limites"
+    <section className="relative overflow-hidden rounded-[20px] border border-brand-line bg-white shadow-[0_6px_20px_rgba(15,31,61,0.12)]">
+      <div
+        aria-hidden
+        className="pointer-events-none absolute -right-6 -top-10 hidden h-28 w-56 sm:block"
       >
-        {(u) => (
-          <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-            {(
-              Object.entries(u.limits) as Array<
-                [keyof OvertimeUsage['limits'], { used: number; limit: number }]
-              >
-            ).map(([k, v]) => {
-              const label = {
-                daily: 'Diário',
-                weekly: 'Semanal',
-                monthly: 'Mensal',
-                annual: 'Anual',
-              }[k];
-              const pct =
-                v.limit > 0
-                  ? Math.min(100, Math.round((v.used / v.limit) * 100))
-                  : 0;
-              return (
-                <li key={k} className="font-body text-sm">
-                  <div className="mb-1 flex justify-between">
-                    <span className="text-ink">{label}</span>
-                    <span className="tabular-nums text-ink-muted">
+        <div className="absolute right-16 top-0 h-full w-14 -skew-x-[35deg] bg-gradient-to-b from-[#2f63c7] to-[#0a2260]" />
+        <div className="absolute right-6 top-0 h-full w-14 -skew-x-[35deg] bg-gradient-to-b from-[#0e3180] to-[#12946B]" />
+        <div className="absolute right-[-10px] top-0 h-full w-14 -skew-x-[35deg] bg-[#12946B]" />
+      </div>
+      <header className="relative flex items-center gap-4 px-5 pb-3 pt-4 sm:px-6">
+        <AnimatedClock still={still} />
+        <span aria-hidden className="h-12 w-px shrink-0 bg-[#0a2260]/40" />
+        <div className="min-w-0 sm:max-w-[70%]">
+          <h2 className="font-display text-lg font-bold leading-tight text-[#0a2260]">
+            Os meus limites de horas extra
+          </h2>
+          <p className="mt-0.5 font-body text-xs text-[#0a2260]/85 sm:text-sm">
+            Alerta quando se aproxima do limite; ao excedê-lo, o pedido exige
+            aprovação reforçada ou é bloqueado.
+          </p>
+        </div>
+      </header>
+      <div className="relative border-t border-brand-line/60 px-5 pb-4 pt-3 sm:px-6">
+        <QueryBoundary
+          query={usage}
+          errorTitle="Não foi possível carregar os limites"
+        >
+          {(u) => (
+            <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4 lg:gap-0">
+              {(
+                Object.entries(u.limits) as Array<
+                  [
+                    keyof OvertimeUsage['limits'],
+                    { used: number; limit: number },
+                  ]
+                >
+              ).map(([k, v], idx) => {
+                const label = {
+                  daily: 'Diário',
+                  weekly: 'Semanal',
+                  monthly: 'Mensal',
+                  annual: 'Anual',
+                }[k];
+                const pct =
+                  v.limit > 0
+                    ? Math.min(100, Math.round((v.used / v.limit) * 100))
+                    : 0;
+                return (
+                  <li
+                    key={k}
+                    className={cn(
+                      'font-body',
+                      idx > 0 && 'lg:border-l lg:border-brand-line lg:pl-6',
+                      idx < 3 && 'lg:pr-6',
+                    )}
+                  >
+                    <p className="text-sm font-bold text-[#0a2260]">{label}</p>
+                    <p className="mt-0.5 font-display text-xl font-extrabold tabular-nums text-[#0a2260]">
                       {fmtHours(v.used)}{' '}
                       {v.limit > 0 ? `/ ${fmtHours(v.limit)}` : '(sem limite)'}
-                    </span>
-                  </div>
-                  {v.limit > 0 && (
-                    <ProgressBar
-                      value={pct}
-                      intent={
-                        pct >= 100 ? 'danger' : pct >= 80 ? 'warning' : 'accent'
-                      }
-                    />
-                  )}
-                </li>
-              );
-            })}
-          </ul>
-        )}
-      </QueryBoundary>
-    </Section>
+                    </p>
+                    {v.limit > 0 && (
+                      <div
+                        role="progressbar"
+                        aria-valuenow={pct}
+                        aria-valuemin={0}
+                        aria-valuemax={100}
+                        aria-label={`Limite ${label.toLowerCase()}`}
+                        className="mt-2 h-2.5 overflow-hidden rounded-full bg-[#E6EDF8]"
+                      >
+                        <motion.div
+                          className={cn(
+                            'h-full rounded-full',
+                            v.used > v.limit
+                              ? 'bg-danger'
+                              : pct >= 80
+                                ? 'bg-warning'
+                                : 'bg-[#0a2260]',
+                          )}
+                          style={{ width: `${Math.max(pct, 2)}%` }}
+                        />
+                      </div>
+                    )}
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+        </QueryBoundary>
+      </div>
+    </section>
   );
 }

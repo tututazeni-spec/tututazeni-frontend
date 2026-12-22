@@ -258,6 +258,7 @@ export interface Justification {
   id: string;
   userId: number;
   userName: string;
+  userAvatarUrl?: string | null;
   date: YMD;
   kind: 'ABSENCE' | 'LATE' | 'EARLY_LEAVE';
   typeName: string | null;
@@ -369,7 +370,12 @@ export interface ScheduleConflicts {
     scopeRefId: number | null;
     assignments: string[];
   }>;
-  unassigned: Array<{ id: number; fullName: string; firstDay: YMD }>;
+  unassigned: Array<{
+    id: number;
+    fullName: string;
+    firstDay: YMD;
+    avatarUrl?: string | null;
+  }>;
   unassignedTotal: number;
 }
 
@@ -478,6 +484,7 @@ export interface OvertimeRequest {
   id: string;
   userId: number;
   userName: string;
+  departmentName?: string | null;
   date: YMD;
   startTime: string | null;
   endTime: string | null;

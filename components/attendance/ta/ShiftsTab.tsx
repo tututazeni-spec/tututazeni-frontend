@@ -4,11 +4,13 @@
 
 'use client';
 
-import { useState } from 'react';
+import Image from 'next/image';
+import { useState, type ReactNode } from 'react';
 import {
   AlertTriangle,
   ArrowLeft,
   ArrowRight,
+  Info,
   Megaphone,
   Plus,
   Repeat,
@@ -29,7 +31,7 @@ import { QueryBoundary } from '@/components/ui/QueryBoundary';
 import { StatusBadge } from '@/components/ui/StatusBadge';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { EmployeePicker } from '@/components/recruitment/EmployeePicker';
-import { DepartmentSelect, Section, SimpleTable, TD, TaModal } from './shared';
+import { DepartmentSelect, SimpleTable, TD, TaModal } from './shared';
 import { TA_ADMIN_ROLES, TA_MANAGER_ROLES, TA_READ_ROLES } from './constants';
 import {
   SHIFT_KIND_LABEL,
@@ -84,6 +86,61 @@ export function ShiftsTab() {
   );
 }
 
+// ─── Cartão de vidro (desenho escala.jpeg) ───────────────────────────────────
+
+/** Fundo: fotografia de escritório desfocada + painel de vidro por cima. */
+function GlassShell({ children }: { children: ReactNode }) {
+  return (
+    <section className="relative isolate overflow-hidden rounded-[28px] border border-white/60 bg-gradient-to-br from-[#8FA9CF] via-[#C3D3EA] to-[#7F9CC8] p-3 shadow-[0_12px_32px_rgba(15,31,61,0.25)] sm:p-5">
+      <div aria-hidden className="pointer-events-none absolute inset-0 -z-10">
+        <Image
+          src="/images/login-bg.jpg"
+          alt=""
+          fill
+          sizes="(min-width: 1024px) 900px, 100vw"
+          className="scale-110 object-cover blur-[14px]"
+        />
+        <span className="absolute inset-0 bg-gradient-to-br from-[#5F82B8]/55 via-[#9DB5DA]/45 to-[#4F74AE]/55" />
+      </div>
+      <div className="space-y-4 rounded-[24px] border border-white/60 bg-white/25 p-4 shadow-[inset_0_1px_0_rgba(255,255,255,0.8),inset_0_0_30px_rgba(255,255,255,0.25),0_8px_30px_rgba(15,31,61,0.18)] backdrop-blur-xl backdrop-saturate-150 sm:p-5">
+        {children}
+      </div>
+    </section>
+  );
+}
+
+/** Secção com o mesmo cabeçalho do cartão da grelha; o conteúdo fica num painel claro legível. */
+function GlassSection({
+  title,
+  hint,
+  actions,
+  children,
+}: {
+  title: string;
+  hint?: string;
+  actions?: ReactNode;
+  children: ReactNode;
+}) {
+  return (
+    <GlassShell>
+      <header className="flex flex-wrap items-center justify-between gap-4">
+        <div className="min-w-0">
+          <h2 className="font-display text-2xl font-extrabold leading-tight text-[#0F1F3D] sm:text-3xl">
+            {title}
+          </h2>
+          {hint && <p className="font-body text-sm text-white">{hint}</p>}
+        </div>
+        {actions && (
+          <div className="flex flex-wrap items-center gap-2">{actions}</div>
+        )}
+      </header>
+      <div className="rounded-[20px] border border-white/60 bg-white/70 p-3 shadow-[inset_0_1px_0_rgba(255,255,255,0.9)] sm:p-4">
+        {children}
+      </div>
+    </GlassShell>
+  );
+}
+
 // ─── Grelha ───────────────────────────────────────────────────────────────────
 
 function GridView() {
@@ -94,7 +151,12 @@ function GridView() {
   const [span, setSpan] = useState<7 | 28>(7);
   const [departmentId, setDepartmentId] = useState<number | undefined>();
   const to = addDaysYmd(from, span - 1);
-  const grid = useTa<ShiftGrid>('/shifts/grid', { from, to, departmentId });
+  // Só carrega (e mostra nomes) depois de escolher um departamento.
+  const grid = useTa<ShiftGrid>(
+    '/shifts/grid',
+    { from, to, departmentId },
+    { enabled: departmentId !== undefined },
+  );
   const [cell, setCell] = useState<{
     userId: number;
     name: string;
@@ -110,13 +172,23 @@ function GridView() {
   const [force, setForce] = useState(false);
 
   return (
-    <Section
-      title="Escala da equipa"
-      hint="Linhas = colaboradores, colunas = dias, cores por turno. As violações das regras de descanso aparecem a vermelho."
-      actions={
-        canWrite && (
+    <GlassShell>
+      <header className="flex flex-wrap items-center justify-between gap-4">
+        <div className="flex min-w-0 items-center gap-4">
+          <div className="min-w-0">
+            <h2 className="font-display text-2xl font-extrabold leading-tight text-[#0F1F3D] sm:text-3xl">
+              Escala da Equipa
+            </h2>
+            <p className="font-body text-sm text-white">
+              Linhas = colaboradores, colunas = dias, cores por turno. As
+              violações das regras de descanso aparecem a vermelho.
+            </p>
+          </div>
+        </div>
+        {canWrite && (
           <Button
-            size="sm"
+            intent="secondary"
+            className="rounded-pill border border-white/80 bg-white/85 font-bold text-[#0F3A85] shadow-[0_4px_14px_rgba(15,31,61,0.2)] backdrop-blur-md"
             loading={publish.isPending}
             onClick={() =>
               publish.mutate(
@@ -134,11 +206,10 @@ function GridView() {
               )
             }
           >
-            <Megaphone size={14} aria-hidden /> Publicar escala
+            <Megaphone size={16} aria-hidden /> Publicar escala
           </Button>
-        )
-      }
-    >
+        )}
+      </header>
       <div className="mb-3 flex flex-wrap items-end gap-3">
         <div className="flex items-center gap-1">
           <Button
@@ -176,7 +247,7 @@ function GridView() {
           onChange={setDepartmentId}
         />
         {isAdmin && (
-          <label className="flex items-center gap-1.5 font-body text-xs text-ink-muted">
+          <label className="flex items-center gap-1.5 font-body text-xs text-[#0F1F3D]">
             <Checkbox
               checked={force}
               onChange={(e) => setForce(e.target.checked)}
@@ -185,130 +256,154 @@ function GridView() {
           </label>
         )}
       </div>
-      <QueryBoundary
-        query={grid}
-        errorTitle="Não foi possível carregar a escala"
-      >
-        {(g) => (
-          <>
-            {g.violationCount > 0 && (
-              <p className="mb-3 flex items-center gap-2 rounded-control bg-danger-subtle px-3 py-2 font-body text-sm text-danger-ink">
-                <AlertTriangle size={16} aria-hidden /> {g.violationCount}{' '}
-                violação(ões) das regras de descanso/horas neste intervalo.
-              </p>
-            )}
-            {g.rows.length === 0 ? (
-              <EmptyState title="Sem colaboradores neste âmbito" />
-            ) : (
-              <div className="overflow-x-auto rounded-card border border-border">
-                <table className="w-full border-collapse font-body text-xs">
-                  <thead className="bg-surface-sunken text-ink-muted">
-                    <tr>
-                      <th
-                        scope="col"
-                        className="sticky left-0 z-10 min-w-[170px] bg-surface-sunken px-3 py-2 text-left"
-                      >
-                        Colaborador
-                      </th>
-                      {g.days.map((d) => (
+      {departmentId === undefined ? (
+        <EmptyState
+          variant="inline"
+          title="Escolha um departamento"
+          description="Seleccione um departamento no filtro acima para ver a escala da equipa."
+        />
+      ) : (
+        <QueryBoundary
+          query={grid}
+          errorTitle="Não foi possível carregar a escala"
+        >
+          {(g) => (
+            <>
+              {g.violationCount > 0 && (
+                <p className="mb-3 flex items-center gap-2 rounded-control bg-danger-subtle px-3 py-2 font-body text-sm text-danger-ink">
+                  <AlertTriangle size={16} aria-hidden /> {g.violationCount}{' '}
+                  violação(ões) das regras de descanso/horas neste intervalo.
+                </p>
+              )}
+              {g.rows.length === 0 ? (
+                <EmptyState title="Sem colaboradores neste âmbito" />
+              ) : (
+                <div className="overflow-x-auto">
+                  <table className="w-full border-separate border-spacing-1.5 font-body text-xs">
+                    <thead>
+                      <tr>
                         <th
-                          key={d.date}
                           scope="col"
-                          className="min-w-[78px] px-1 py-2 text-center font-semibold"
-                          title={d.holiday ?? undefined}
+                          className="sticky left-0 z-10 min-w-[170px] rounded-xl border border-white/20 bg-gradient-to-b from-[#1A3F85]/90 to-[#0A1F4D]/90 px-4 py-3 text-left text-base font-bold text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.25),0_4px_10px_rgba(10,31,77,0.35)]"
                         >
-                          <div>{WEEKDAY_SHORT[weekdayOfYmd(d.date)]}</div>
-                          <div className="font-normal">{shortDate(d.date)}</div>
-                          {d.holiday && (
-                            <div className="text-warning-ink">Feriado</div>
-                          )}
+                          Colaborador
                         </th>
-                      ))}
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {g.rows.map((r) => {
-                      const bad = new Set(r.violations.map((v) => v.date));
-                      return (
-                        <tr key={r.userId} className="border-t border-border">
+                        {g.days.map((d) => (
                           <th
-                            scope="row"
-                            className="sticky left-0 z-10 bg-surface px-3 py-1.5 text-left font-semibold text-ink"
+                            key={d.date}
+                            scope="col"
+                            className="min-w-[78px] rounded-xl border border-white/20 bg-gradient-to-b from-[#1A3F85]/90 to-[#0A1F4D]/90 px-1 py-2 text-center font-bold text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.25),0_4px_10px_rgba(10,31,77,0.35)]"
+                            title={d.holiday ?? undefined}
                           >
-                            {r.fullName}
-                            {r.violations.length > 0 && (
-                              <span
-                                title={r.violations
-                                  .map((v) => v.message)
-                                  .join('\n')}
-                                className="ml-1 text-danger-ink"
-                              >
-                                <AlertTriangle
-                                  size={12}
-                                  className="inline"
-                                  aria-label="Violações"
-                                />
-                              </span>
+                            <div className="text-base">
+                              {WEEKDAY_SHORT[weekdayOfYmd(d.date)]}
+                            </div>
+                            <div className="text-sm font-semibold">
+                              {shortDate(d.date)}
+                            </div>
+                            {d.holiday && (
+                              <div className="text-[10px] text-amber-200">
+                                Feriado
+                              </div>
                             )}
                           </th>
-                          {g.days.map((d) => {
-                            const c = r.cells[d.date];
-                            const abs = r.absences[d.date];
-                            return (
-                              <td key={d.date} className="p-0.5 text-center">
-                                <button
-                                  type="button"
-                                  disabled={!canWrite}
-                                  onClick={() =>
-                                    setCell({
-                                      userId: r.userId,
-                                      name: r.fullName,
-                                      date: d.date,
-                                      current: c,
-                                    })
-                                  }
-                                  className={`h-9 w-full rounded px-1 text-[11px] font-semibold text-white transition-opacity disabled:cursor-default ${bad.has(d.date) ? 'ring-2 ring-danger' : ''} ${c?.status === 'DRAFT' ? 'opacity-70' : ''}`}
-                                  style={{
-                                    background: abs
-                                      ? '#64748B'
-                                      : (c?.color ?? 'transparent'),
-                                  }}
-                                  aria-label={`${r.fullName}, ${shortDate(d.date)}: ${abs ? `ausente (${abs})` : (c?.name ?? 'sem turno')}`}
+                        ))}
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {g.rows.map((r) => {
+                        const bad = new Set(r.violations.map((v) => v.date));
+                        return (
+                          <tr key={r.userId}>
+                            <th
+                              scope="row"
+                              className="sticky left-0 z-10 border-b border-white/50 bg-[#E6EDF8]/70 px-4 py-2 text-left text-sm font-bold text-[#0F1F3D]"
+                            >
+                              {r.fullName}
+                              {r.violations.length > 0 && (
+                                <span
+                                  title={r.violations
+                                    .map((v) => v.message)
+                                    .join('\n')}
+                                  className="ml-1 text-danger-ink"
                                 >
-                                  {abs ? (
-                                    'Ausente'
-                                  ) : c ? (
-                                    c.name
-                                  ) : (
-                                    <span className="text-ink-muted">·</span>
-                                  )}
-                                </button>
-                              </td>
-                            );
-                          })}
-                        </tr>
-                      );
-                    })}
-                  </tbody>
-                </table>
-              </div>
-            )}
-            <ul className="mt-3 flex flex-wrap gap-3 font-body text-xs text-ink-muted">
-              {g.templates.map((t) => (
-                <li key={t.id} className="flex items-center gap-1.5">
-                  <span
-                    className="inline-block h-3 w-3 rounded"
-                    style={{ background: t.color }}
+                                  <AlertTriangle
+                                    size={12}
+                                    className="inline"
+                                    aria-label="Violações"
+                                  />
+                                </span>
+                              )}
+                            </th>
+                            {g.days.map((d) => {
+                              const c = r.cells[d.date];
+                              const abs = r.absences[d.date];
+                              const glass = abs || !c;
+                              return (
+                                <td key={d.date} className="p-0 text-center">
+                                  <button
+                                    type="button"
+                                    disabled={!canWrite}
+                                    onClick={() =>
+                                      setCell({
+                                        userId: r.userId,
+                                        name: r.fullName,
+                                        date: d.date,
+                                        current: c,
+                                      })
+                                    }
+                                    className={`h-10 w-full rounded-xl px-1 text-xs font-semibold transition-opacity disabled:cursor-default ${glass ? 'border border-white/80 bg-gradient-to-b from-white/75 to-[#C9DAF4]/60 text-[#0F3A85] shadow-[inset_0_1px_0_rgba(255,255,255,0.9),0_3px_8px_rgba(15,31,61,0.12)]' : 'text-white'} ${bad.has(d.date) ? 'ring-2 ring-danger' : ''} ${c?.status === 'DRAFT' ? 'opacity-70' : ''}`}
+                                    style={
+                                      glass
+                                        ? undefined
+                                        : { background: c?.color }
+                                    }
+                                    aria-label={`${r.fullName}, ${shortDate(d.date)}: ${abs ? `ausente (${abs})` : (c?.name ?? 'sem turno')}`}
+                                  >
+                                    {abs ? (
+                                      'Ausente'
+                                    ) : c ? (
+                                      c.name
+                                    ) : (
+                                      <span className="text-[#0F3A85]/50">
+                                        ·
+                                      </span>
+                                    )}
+                                  </button>
+                                </td>
+                              );
+                            })}
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+              <ul className="mt-3 flex flex-wrap items-center gap-3 font-body text-sm font-medium text-[#1E3A6B]">
+                {g.templates.map((t) => (
+                  <li key={t.id} className="flex items-center gap-1.5">
+                    <span
+                      className="inline-block h-3 w-3 rounded"
+                      style={{ background: t.color }}
+                      aria-hidden
+                    />
+                    {t.name} ({t.startTime}–{t.endTime})
+                  </li>
+                ))}
+                <li className="flex items-center gap-2 text-white">
+                  <Info
+                    size={22}
+                    className="fill-[#0F3A85] text-white"
                     aria-hidden
                   />
-                  {t.name} ({t.startTime}–{t.endTime})
+                  Turnos em rascunho aparecem mais claros: {g.draftCount}
                 </li>
-              ))}
-              <li>Turnos em rascunho aparecem mais claros: {g.draftCount}</li>
-            </ul>
-          </>
-        )}
-      </QueryBoundary>
+              </ul>
+            </>
+          )}
+        </QueryBoundary>
+      )}
       {cell && (
         <AssignCellModal
           cell={cell}
@@ -316,7 +411,7 @@ function GridView() {
           onClose={() => setCell(null)}
         />
       )}
-    </Section>
+    </GlassShell>
   );
 }
 
@@ -412,7 +507,7 @@ function MyShifts() {
     to: addDaysYmd(from, 30),
   });
   return (
-    <Section
+    <GlassSection
       title="Os meus turnos"
       hint="Próximos 30 dias (só turnos publicados)."
     >
@@ -452,7 +547,7 @@ function MyShifts() {
           )
         }
       </QueryBoundary>
-    </Section>
+    </GlassSection>
   );
 }
 
@@ -479,7 +574,7 @@ function Swaps() {
     (id) => `/shifts/swaps/${id}/cancel`,
   );
   return (
-    <Section
+    <GlassSection
       title="Trocas de turno"
       hint="O colega aceita, o gestor aprova; o descanso mínimo é validado automaticamente."
       actions={
@@ -598,7 +693,7 @@ function Swaps() {
         }
       </QueryBoundary>
       {proposing && <ProposeSwapModal onClose={() => setProposing(false)} />}
-    </Section>
+    </GlassSection>
   );
 }
 
@@ -689,7 +784,7 @@ function Templates() {
     ({ active }) => ({ active }),
   );
   return (
-    <Section
+    <GlassSection
       title="Modelos de turno"
       hint="Nome, cor, horário (aceita fim antes do início: atravessa a meia-noite) e intervalo."
       actions={
@@ -752,7 +847,7 @@ function Templates() {
         }
       </QueryBoundary>
       {creating && <TemplateModal onClose={() => setCreating(false)} />}
-    </Section>
+    </GlassSection>
   );
 }
 
@@ -873,7 +968,7 @@ function Rotations() {
     (id) => `/shifts/rotations/members/${id}`,
   );
   return (
-    <Section
+    <GlassSection
       title="Rotações de turnos"
       hint="Ciclos de N dias com turnos e folgas, aplicados a cada colaborador a partir da sua data de início."
       actions={
@@ -965,7 +1060,7 @@ function Rotations() {
       {adding && (
         <AddMemberModal rotation={adding} onClose={() => setAdding(null)} />
       )}
-    </Section>
+    </GlassSection>
   );
 }
 

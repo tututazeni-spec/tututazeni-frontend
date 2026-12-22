@@ -52,6 +52,7 @@ import {
   Gavel,
   Sparkles,
   HeartPulse,
+  Network,
 } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useMobileNavStore } from '@/lib/mobileNav';
@@ -76,7 +77,11 @@ const NAV: Array<{ label: string; items: NavItem[] }> = [
       { href: '/live-classes', icon: Play, label: 'Aulas ao Vivo' },
       { href: '/content-library', icon: Library, label: 'Biblioteca' },
       { href: '/ai-tutor', icon: Bot, label: 'Tutor de IA' },
-      { href: '/avatar-training', icon: Presentation, label: 'Treino com Avatar' },
+      {
+        href: '/avatar-training',
+        icon: Presentation,
+        label: 'Treino com Avatar',
+      },
       { href: '/trainings', icon: GraduationCap, label: 'Gestão de Formações' },
       { href: '/events', icon: Calendar, label: 'Eventos Corporativos' },
     ],
@@ -126,7 +131,11 @@ const NAV: Array<{ label: string; items: NavItem[] }> = [
         label: 'Competências',
       },
       { href: '/evaluation360', icon: MessageSquare, label: 'Avaliação 360°' },
-      { href: '/onboarding', icon: UserPlus, label: 'Integração de Novos Colaboradores' },
+      {
+        href: '/onboarding',
+        icon: UserPlus,
+        label: 'Integração de Novos Colaboradores',
+      },
       {
         // Módulo "Recrutamento": requisição de vagas e gestão de vagas (docs/recrutamento.md).
         // Roles = RECRUITMENT_READ_ROLES (src/recruitment/recruitment.constants.ts).
@@ -229,6 +238,14 @@ const NAV: Array<{ label: string; items: NavItem[] }> = [
         roles: AUTHENTICATED_ROLES,
       },
       {
+        href: '/workforce-planning',
+        icon: Network,
+        label: 'Planeamento da Força de Trabalho',
+        // Chefias veem só a sua área (o backend filtra); o colaborador não tem acesso.
+        // Abas e perfis em components/workforce-planning/constants.ts.
+        roles: ['ADMIN', 'RH', 'DIRECTOR', 'AUDITOR', 'GESTOR', 'LIDER'],
+      },
+      {
         href: '/health-safety',
         icon: HeartPulse,
         label: 'Saúde e Segurança',
@@ -307,16 +324,18 @@ export default function Sidebar() {
   // Como na sidebar original: todas as secções abertas por defeito e cada uma
   // recolhível de forma independente. A secção da rota activa fica destacada.
   const activeSection =
-  NAV.find((s) => s.items.some((i) => isActive(pathname, i.href)))?.label ??
-  null;
-const [collapsed, setCollapsed] = useState<Record<string, boolean>>(() =>
-  Object.fromEntries(NAV.map((s) => [s.label, s.label !== activeSection])),
-);
+    NAV.find((s) => s.items.some((i) => isActive(pathname, i.href)))?.label ??
+    null;
+  const [collapsed, setCollapsed] = useState<Record<string, boolean>>(() =>
+    Object.fromEntries(NAV.map((s) => [s.label, s.label !== activeSection])),
+  );
 
   // Se a rota activa estiver numa secção recolhida, volta a abri-la.
   useEffect(() => {
     if (activeSection) {
-      setCollapsed((c) => (c[activeSection] ? { ...c, [activeSection]: false } : c));
+      setCollapsed((c) =>
+        c[activeSection] ? { ...c, [activeSection]: false } : c,
+      );
     }
   }, [activeSection]);
 
@@ -342,163 +361,172 @@ const [collapsed, setCollapsed] = useState<Record<string, boolean>>(() =>
 
   return (
     <>
-    <div
-      className="app-sidebar-backdrop"
-      data-open={mobileOpen}
-      onClick={() => setMobileOpen(false)}
-      aria-hidden="true"
-    />
-    <aside
-      id="navegacao-principal"
-      className="app-sidebar"
-      data-open={mobileOpen}
-      style={{
-        width: 240,
-        position: 'fixed',
-        top: 0,
-        left: 0,
-        height: '100vh',
-        background: 'var(--color-surface)',
-        display: 'flex',
-        flexDirection: 'column',
-        zIndex: 100,
-        borderRight: '1px solid var(--color-border)',
-        boxShadow: '4px 0 24px rgba(15, 31, 61, 0.04)',
-      }}
-    >
-      <style>{`.nav-hover:hover{background:var(--color-brand)!important;color:#fff!important}`}</style>
+      <div
+        className="app-sidebar-backdrop"
+        data-open={mobileOpen}
+        onClick={() => setMobileOpen(false)}
+        aria-hidden="true"
+      />
+      <aside
+        id="navegacao-principal"
+        className="app-sidebar"
+        data-open={mobileOpen}
+        style={{
+          width: 240,
+          position: 'fixed',
+          top: 0,
+          left: 0,
+          height: '100vh',
+          background: 'var(--color-surface)',
+          display: 'flex',
+          flexDirection: 'column',
+          zIndex: 100,
+          borderRight: '1px solid var(--color-border)',
+          boxShadow: '4px 0 24px rgba(15, 31, 61, 0.04)',
+        }}
+      >
+        <style>{`.nav-hover:hover{background:var(--color-brand)!important;color:#fff!important}`}</style>
 
-      {/* Logo */}
-      <div style={{ padding: '24px 20px 16px' }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-          <div
-            style={{
-              width: 146,
-              height: 47,
-              borderRadius: 10,
-              overflow: 'hidden',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              flexShrink: 0,
-            }}
-          >
-            <Image
-              src="/images/innova-logo.png"
-              alt="INNOVA"
-              width={146}
-              height={47}
-              style={{ objectFit: 'contain', width: '100%', height: '100%' }}
-            />
+        {/* Logo */}
+        <div style={{ padding: '24px 20px 16px' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+            <div
+              style={{
+                width: 146,
+                height: 47,
+                borderRadius: 10,
+                overflow: 'hidden',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                flexShrink: 0,
+              }}
+            >
+              <Image
+                src="/images/innova-logo.png"
+                alt="INNOVA"
+                width={146}
+                height={47}
+                style={{ objectFit: 'contain', width: '100%', height: '100%' }}
+              />
+            </div>
           </div>
         </div>
-      </div>
 
-      {/* Nav */}
-      <nav
-        aria-label="Navegação principal"
-        style={{ flex: 1, overflowY: 'auto', padding: '16px 12px 8px' }}
-      >
-        {visibleNav.map((section) => {
-          const isOpen = !collapsed[section.label];
-          const isCurrent = activeSection === section.label;
-          const SectionIcon = SECTION_ICONS[section.label] ?? LayoutDashboard;
-          const Chevron = isOpen ? ChevronUp : ChevronDown;
+        {/* Nav */}
+        <nav
+          aria-label="Navegação principal"
+          style={{ flex: 1, overflowY: 'auto', padding: '16px 12px 8px' }}
+        >
+          {visibleNav.map((section) => {
+            const isOpen = !collapsed[section.label];
+            const isCurrent = activeSection === section.label;
+            const SectionIcon = SECTION_ICONS[section.label] ?? LayoutDashboard;
+            const Chevron = isOpen ? ChevronUp : ChevronDown;
 
-          return (
-            <div key={section.label} style={{ marginBottom: 4 }}>
-              {/* Cabeçalho do grupo */}
-              <button
-                className="nav-hover"
-                onClick={() => toggle(section.label)}
-                aria-expanded={isOpen}
-                style={{
-                  width: '100%',
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: 12,
-                  padding: '11px 14px',
-                  borderRadius: 10,
-                  border: 'none',
-                  cursor: 'pointer',
-                  background: isCurrent ? 'var(--color-brand)' : 'transparent',
-                  color: isCurrent ? '#ffffff' : NAVY,
-                  fontSize: 15,
-                  fontWeight: 500,
-                  textAlign: 'left',
-                  transition: 'background 0.15s, color 0.15s',
-                }}
-              >
-                <SectionIcon size={18} strokeWidth={1.75} />
-                <span style={{ flex: 1 }}>{section.label}</span>
-                <Chevron size={16} strokeWidth={2} />
-              </button>
+            return (
+              <div key={section.label} style={{ marginBottom: 4 }}>
+                {/* Cabeçalho do grupo */}
+                <button
+                  className="nav-hover"
+                  onClick={() => toggle(section.label)}
+                  aria-expanded={isOpen}
+                  style={{
+                    width: '100%',
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: 12,
+                    padding: '11px 14px',
+                    borderRadius: 10,
+                    border: 'none',
+                    cursor: 'pointer',
+                    background: isCurrent
+                      ? 'var(--color-brand)'
+                      : 'transparent',
+                    color: isCurrent ? '#ffffff' : NAVY,
+                    fontSize: 15,
+                    fontWeight: 500,
+                    textAlign: 'left',
+                    transition: 'background 0.15s, color 0.15s',
+                  }}
+                >
+                  <SectionIcon size={18} strokeWidth={1.75} />
+                  <span style={{ flex: 1 }}>{section.label}</span>
+                  <Chevron size={16} strokeWidth={2} />
+                </button>
 
-              {/* Itens do grupo */}
-              <Collapse open={isOpen}>
-                <div style={{ padding: '6px 0 4px' }}>
-                  {section.items.map((item) => {
-                    const active = isActive(pathname, item.href);
-                    return (
-                      <Link
-                        key={item.href}
-                        className="nav-hover"
-                        href={item.href}
-                        style={{
-                          display: 'flex',
-                          alignItems: 'center',
-                          gap: 12,
-                          padding: '9px 14px',
-                          margin: '1px 0',
-                          borderRadius: 10,
-                          textDecoration: 'none',
-                          fontSize: 14,
-                          fontWeight: active ? 600 : 400,
-                          color: NAVY,
-                          background: active ? 'var(--color-brand-soft)' : 'transparent',
-                          transition: 'background 0.15s',
-                        }}
-                      >
-                        <item.icon
-                          size={18}
-                          color="currentColor"
-                          strokeWidth={1.75}
-                          style={{ flexShrink: 0 }}
-                        />
-                        <span style={{ lineHeight: 1.3 }}>{item.label}</span>
-                      </Link>
-                    );
-                  })}
-                </div>
-              </Collapse>
-            </div>
-          );
-        })}
-      </nav>
+                {/* Itens do grupo */}
+                <Collapse open={isOpen}>
+                  <div style={{ padding: '6px 0 4px' }}>
+                    {section.items.map((item) => {
+                      const active = isActive(pathname, item.href);
+                      return (
+                        <Link
+                          key={item.href}
+                          className="nav-hover"
+                          href={item.href}
+                          style={{
+                            display: 'flex',
+                            alignItems: 'center',
+                            gap: 12,
+                            padding: '9px 14px',
+                            margin: '1px 0',
+                            borderRadius: 10,
+                            textDecoration: 'none',
+                            fontSize: 14,
+                            fontWeight: active ? 600 : 400,
+                            color: NAVY,
+                            background: active
+                              ? 'var(--color-brand-soft)'
+                              : 'transparent',
+                            transition: 'background 0.15s',
+                          }}
+                        >
+                          <item.icon
+                            size={18}
+                            color="currentColor"
+                            strokeWidth={1.75}
+                            style={{ flexShrink: 0 }}
+                          />
+                          <span style={{ lineHeight: 1.3 }}>{item.label}</span>
+                        </Link>
+                      );
+                    })}
+                  </div>
+                </Collapse>
+              </div>
+            );
+          })}
+        </nav>
 
-      {/* Logout */}
-      <div style={{ padding: '12px', borderTop: '1px solid var(--color-border)' }}>
-        <button
-          onClick={() => logout()}
+        {/* Logout */}
+        <div
           style={{
-            width: '100%',
-            display: 'flex',
-            alignItems: 'center',
-            gap: 12,
-            padding: '10px 14px',
-            borderRadius: 10,
-            background: 'none',
-            border: 'none',
-            cursor: 'pointer',
-            color: NAVY,
-            fontSize: 14,
+            padding: '12px',
+            borderTop: '1px solid var(--color-border)',
           }}
         >
-          <LogOut size={18} strokeWidth={1.75} />
-          Sair
-        </button>
-      </div>
-    </aside>
+          <button
+            onClick={() => logout()}
+            style={{
+              width: '100%',
+              display: 'flex',
+              alignItems: 'center',
+              gap: 12,
+              padding: '10px 14px',
+              borderRadius: 10,
+              background: 'none',
+              border: 'none',
+              cursor: 'pointer',
+              color: NAVY,
+              fontSize: 14,
+            }}
+          >
+            <LogOut size={18} strokeWidth={1.75} />
+            Sair
+          </button>
+        </div>
+      </aside>
     </>
   );
 }

@@ -1522,6 +1522,13 @@ export const queryKeys = {
       [...queryKeys.compliance.all, area, params ?? null] as const,
   },
 
+  // Módulo 12 — Planeamento da Força de Trabalho. `area` = aba/submódulo (headcount, plans…).
+  workforcePlanning: {
+    all: ['workforce-planning'] as const,
+    area: (area: string, params?: unknown) =>
+      [...queryKeys.workforcePlanning.all, area, params ?? null] as const,
+  },
+
   // Módulo 11 — Relações Laborais. `area` = aba/submódulo (settings, infractions…).
   labourRelations: {
     all: ['labour-relations'] as const,

@@ -4,7 +4,8 @@
 
 'use client';
 
-import { useState } from 'react';
+import Image from 'next/image';
+import { useState, type ReactNode } from 'react';
 import {
   Archive,
   ArchiveRestore,
@@ -22,6 +23,8 @@ import {
 } from '@/components/onboarding/planData';
 import { Button } from '@/components/ui/Button';
 import { Checkbox } from '@/components/ui/Checkbox';
+import { AlertCard } from '@/components/ui/AlertCard';
+import { Avatar } from '@/components/ui/Avatar';
 import { Badge } from '@/components/ui/Badge';
 import { Input } from '@/components/ui/Input';
 import { Textarea } from '@/components/ui/Textarea';
@@ -31,7 +34,7 @@ import { PeriodPills } from '@/components/ui/Pills';
 import { QueryBoundary } from '@/components/ui/QueryBoundary';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { EmployeePicker } from '@/components/recruitment/EmployeePicker';
-import { DepartmentSelect, Section, SimpleTable, TD, TaModal } from './shared';
+import { DepartmentSelect, Section, TaModal } from './shared';
 import { TA_ADMIN_ROLES } from './constants';
 import {
   SCHEDULE_TYPE_LABEL,
@@ -120,6 +123,62 @@ export function SchedulesTab() {
 
 // ─── Modelos ──────────────────────────────────────────────────────────────────
 
+function HeroPanel({
+  title,
+  description,
+  actions,
+  children,
+}: {
+  title: string;
+  description?: string;
+  actions?: ReactNode;
+  children: ReactNode;
+}) {
+  return (
+    <section className="overflow-hidden rounded-panel border border-border bg-surface shadow-md">
+      <div className="relative overflow-hidden bg-gradient-to-br from-[#04163f] via-[#0a2260] to-[#0e3180] px-5 pb-10 pt-4 text-white sm:px-8 sm:pb-12 sm:pt-5">
+        <div
+          aria-hidden
+          className="pointer-events-none absolute -right-10 -top-12 h-52 w-52 rounded-full border-[8px] border-emerald-400/60 bg-gradient-to-br from-emerald-500/30 to-transparent blur-[1px]"
+        />
+        <Image
+          src="/images/calendario.jpeg"
+          alt=""
+          aria-hidden
+          width={768}
+          height={512}
+          className="pointer-events-none absolute inset-y-0 right-0 hidden h-full w-2/5 object-cover sm:block lg:w-1/3"
+          style={{
+            maskImage: 'linear-gradient(to right, transparent, #000 35%)',
+            WebkitMaskImage: 'linear-gradient(to right, transparent, #000 35%)',
+          }}
+        />
+        <div className="relative min-w-0 max-w-lg">
+          <h2 className="font-display text-2xl font-extrabold leading-tight sm:text-3xl">
+            {title}
+          </h2>
+          {description && (
+            <p className="mt-2 font-body text-sm leading-snug text-white/90">
+              {description}
+            </p>
+          )}
+          {actions && (
+            <div className="mt-3 flex flex-wrap items-center gap-4 text-white/85">
+              {actions}
+            </div>
+          )}
+        </div>
+      </div>
+      <div
+        className="relative -mt-6 bg-surface p-4 sm:p-5"
+        style={{ borderTopLeftRadius: 20, borderTopRightRadius: 20 }}
+      >
+        {children}
+      </div>
+    </section>
+  );
+}
+
 function Models({ canEdit }: { canEdit: boolean }) {
   const notify = useToast();
   const [archived, setArchived] = useState(false);
@@ -137,147 +196,195 @@ function Models({ canEdit }: { canEdit: boolean }) {
     () => undefined,
   );
   return (
-    <Section
-      title="Modelos de horário"
-      hint="Horas em minutos, com tolerâncias, arredondamentos e regras de desconto de intervalo."
-      actions={
-        <>
-          <label className="flex items-center gap-1.5 font-body text-xs text-ink-muted">
-            <Checkbox
-              checked={archived}
-              onChange={(e) => setArchived(e.target.checked)}
-            />{' '}
-            Ver arquivados
-          </label>
-          {canEdit && (
-            <Button size="sm" onClick={() => setEditing('NEW')}>
-              <Plus size={14} aria-hidden /> Novo horário
-            </Button>
-          )}
-        </>
-      }
-    >
-      <QueryBoundary
-        query={list}
-        errorTitle="Não foi possível carregar os horários"
-      >
-        {(rows) =>
-          rows.length === 0 ? (
-            <EmptyState
-              title="Ainda não há horários"
-              description="Crie o horário da empresa para começar a apurar a assiduidade."
-            />
-          ) : (
-            <ul className="grid gap-3 md:grid-cols-2">
-              {rows.map((s) => (
-                <li
-                  key={s.id}
-                  className="rounded-card border border-border p-3 font-body text-sm"
-                >
-                  <div className="flex flex-wrap items-center gap-2">
-                    <strong className="text-ink">{s.name}</strong>
-                    <Badge intent="info" dot={false}>
-                      {SCHEDULE_TYPE_LABEL[s.type]}
-                    </Badge>
-                    {s.archived && (
-                      <Badge intent="neutral" dot={false}>
-                        Arquivado
-                      </Badge>
-                    )}
-                  </div>
-                  <p className="mt-1 text-xs text-ink-muted">
-                    Vigência: {shortDate(s.validFrom.slice(0, 10))}
-                    {s.validTo
-                      ? ` → ${shortDate(s.validTo.slice(0, 10))}`
-                      : ' → sem fim'}{' '}
-                    · {s.assignmentCount ?? 0} atribuições
-                  </p>
-                  <ul className="mt-2 grid grid-cols-7 gap-1 text-center text-[11px]">
-                    {Array.from({ length: 7 }, (_, wd) => {
-                      const d = s.days.find((x) => x.weekday === wd);
-                      return (
-                        <li
-                          key={wd}
-                          className={
-                            d?.isWorkday
-                              ? 'rounded bg-brand-soft px-0.5 py-1 text-brand'
-                              : 'rounded bg-surface-sunken px-0.5 py-1 text-ink-muted'
-                          }
-                        >
-                          <div className="font-semibold">
-                            {WEEKDAY_SHORT[wd]}
-                          </div>
-                          <div>
-                            {d?.isWorkday ? fmtMin(d.expectedMinutes) : '—'}
-                          </div>
-                        </li>
-                      );
-                    })}
-                  </ul>
-                  {canEdit && (
-                    <div className="mt-3 flex flex-wrap gap-2">
-                      <Button
-                        size="xs"
-                        intent="secondary"
-                        onClick={() => setEditing(s)}
-                      >
-                        <Pencil size={12} aria-hidden /> Editar
-                      </Button>
-                      <Button
-                        size="xs"
-                        intent="ghost"
-                        onClick={() =>
-                          dup.mutate(s.id, {
-                            onSuccess: () =>
-                              notify({
-                                title: 'Horário duplicado',
-                                intent: 'success',
-                              }),
-                          })
-                        }
-                      >
-                        <Copy size={12} aria-hidden /> Duplicar
-                      </Button>
-                      <Button
-                        size="xs"
-                        intent="ghost"
-                        onClick={() =>
-                          arch.mutate(
-                            { id: s.id, archive: !s.archived },
-                            {
-                              onSuccess: () =>
-                                notify({
-                                  title: s.archived
-                                    ? 'Horário reposto'
-                                    : 'Horário arquivado',
-                                  intent: 'success',
-                                }),
-                            },
-                          )
-                        }
-                      >
-                        {s.archived ? (
-                          <ArchiveRestore size={12} aria-hidden />
-                        ) : (
-                          <Archive size={12} aria-hidden />
-                        )}{' '}
-                        {s.archived ? 'Repor' : 'Arquivar'}
-                      </Button>
-                    </div>
-                  )}
-                </li>
-              ))}
-            </ul>
-          )
-        }
-      </QueryBoundary>
-      {editing && (
-        <ScheduleModal
-          schedule={editing === 'NEW' ? null : editing}
-          onClose={() => setEditing(null)}
+    <section className="overflow-hidden rounded-panel border border-border bg-surface shadow-md">
+      <div className="relative overflow-hidden bg-gradient-to-br from-[#04163f] via-[#0a2260] to-[#0e3180] px-5 pb-10 pt-4 text-white sm:px-8 sm:pb-12 sm:pt-5">
+        <div
+          aria-hidden
+          className="pointer-events-none absolute -right-10 -top-12 h-52 w-52 rounded-full border-[8px] border-emerald-400/60 bg-gradient-to-br from-emerald-500/30 to-transparent blur-[1px]"
         />
-      )}
-    </Section>
+        <Image
+          src="/images/calendario.jpeg"
+          alt=""
+          aria-hidden
+          width={768}
+          height={512}
+          className="pointer-events-none absolute inset-y-0 right-0 hidden h-full w-2/5 object-cover sm:block lg:w-1/3"
+          style={{
+            maskImage: 'linear-gradient(to right, transparent, #000 35%)',
+            WebkitMaskImage: 'linear-gradient(to right, transparent, #000 35%)',
+          }}
+        />
+        <div className="relative flex flex-wrap items-center justify-between gap-6">
+          <div className="min-w-0 max-w-lg">
+            <h2 className="font-display text-2xl font-extrabold leading-tight sm:text-3xl">
+              Modelos de horário
+            </h2>
+            <p className="mt-2 font-body text-sm leading-snug text-white/90">
+              Horas em minutos, com tolerâncias, arredondamentos e regras de
+              desconto de intervalo.
+            </p>
+            <div className="mt-3 flex flex-wrap items-center gap-4">
+              <label className="flex items-center gap-1.5 font-body text-sm text-white/85">
+                <Checkbox
+                  checked={archived}
+                  onChange={(e) => setArchived(e.target.checked)}
+                />{' '}
+                Ver arquivados
+              </label>
+              {canEdit && (
+                <Button
+                  intent="onDark"
+                  className="rounded-pill"
+                  onClick={() => setEditing('NEW')}
+                >
+                  <Plus size={14} aria-hidden /> Novo horário
+                </Button>
+              )}
+            </div>
+          </div>
+        </div>
+      </div>
+      <div
+        className="relative -mt-6 bg-surface p-4 sm:p-5"
+        style={{ borderTopLeftRadius: 20, borderTopRightRadius: 20 }}
+      >
+        <QueryBoundary
+          query={list}
+          errorTitle="Não foi possível carregar os horários"
+        >
+          {(rows) =>
+            rows.length === 0 ? (
+              <EmptyState
+                title="Ainda não há horários"
+                description="Crie o horário da empresa para começar a apurar a assiduidade."
+              />
+            ) : (
+              <ul className="divide-y divide-border font-body">
+                {rows.map((s) => (
+                  <li
+                    key={s.id}
+                    className="flex flex-col gap-3 py-3 first:pt-0 last:pb-0 lg:flex-row lg:items-center lg:gap-6"
+                  >
+                    <div className="min-w-0 flex-1">
+                      <div className="flex flex-wrap items-center gap-3">
+                        <strong className="text-xl font-extrabold text-brand">
+                          {s.name}
+                        </strong>
+                        <span className="rounded-pill bg-blue-700 px-3 py-0.5 text-sm font-semibold text-white">
+                          {SCHEDULE_TYPE_LABEL[s.type]}
+                        </span>
+                        {s.archived && (
+                          <span className="rounded-pill bg-surface-sunken px-3 py-0.5 text-sm font-semibold text-ink-muted">
+                            Arquivado
+                          </span>
+                        )}
+                      </div>
+                      <div className="max-w-4xl">
+                        <ul className="mt-2.5 grid grid-cols-7 gap-2 text-center sm:gap-3">
+                          {Array.from({ length: 7 }, (_, wd) => {
+                            const d = s.days.find((x) => x.weekday === wd);
+                            return (
+                              <li
+                                key={wd}
+                                className={
+                                  d?.isWorkday
+                                    ? 'rounded-panel bg-gradient-to-b from-[#0a2a6b] to-[#04163f] px-1 py-1.5 text-white shadow-sm'
+                                    : 'rounded-panel bg-slate-200 px-1 py-1.5 text-slate-600'
+                                }
+                              >
+                                <div className="text-xs font-semibold sm:text-sm">
+                                  {WEEKDAY_SHORT[wd]}
+                                </div>
+                                <div className="text-xs font-bold sm:text-sm">
+                                  {d?.isWorkday
+                                    ? fmtMin(d.expectedMinutes)
+                                    : '—'}
+                                </div>
+                              </li>
+                            );
+                          })}
+                        </ul>
+                        {canEdit && (
+                          <div className="mt-3 grid gap-2 sm:grid-cols-[1.25fr_1fr_1fr] sm:gap-3">
+                            <Button
+                              intent="primary"
+                              className="h-9 rounded-pill bg-blue-700 text-sm shadow-md hover:bg-blue-800"
+                              onClick={() => setEditing(s)}
+                            >
+                              <Pencil size={16} aria-hidden /> Editar
+                            </Button>
+                            <Button
+                              intent="ghost"
+                              className="h-9 rounded-pill border border-slate-200 bg-slate-100 text-sm text-brand shadow-sm hover:bg-slate-200 hover:text-brand"
+                              onClick={() =>
+                                dup.mutate(s.id, {
+                                  onSuccess: () =>
+                                    notify({
+                                      title: 'Horário duplicado',
+                                      intent: 'success',
+                                    }),
+                                })
+                              }
+                            >
+                              <Copy size={16} aria-hidden /> Duplicar
+                            </Button>
+                            <Button
+                              intent="ghost"
+                              className="h-9 rounded-pill border border-slate-200 bg-slate-100 text-sm text-brand shadow-sm hover:bg-slate-200 hover:text-brand"
+                              onClick={() =>
+                                arch.mutate(
+                                  { id: s.id, archive: !s.archived },
+                                  {
+                                    onSuccess: () =>
+                                      notify({
+                                        title: s.archived
+                                          ? 'Horário reposto'
+                                          : 'Horário arquivado',
+                                        intent: 'success',
+                                      }),
+                                  },
+                                )
+                              }
+                            >
+                              {s.archived ? (
+                                <ArchiveRestore size={16} aria-hidden />
+                              ) : (
+                                <Archive size={16} aria-hidden />
+                              )}{' '}
+                              {s.archived ? 'Repor' : 'Arquivar'}
+                            </Button>
+                          </div>
+                        )}
+                      </div>
+                    </div>
+                    <div className="shrink-0 rounded-panel border-2 border-dashed border-brand/40 bg-brand-soft px-5 py-3 text-center lg:w-56">
+                      <p className="text-[11px] font-bold uppercase tracking-widest text-ink-muted">
+                        Vigência
+                      </p>
+                      <p className="mt-0.5 text-lg font-extrabold text-brand">
+                        {shortDate(s.validFrom.slice(0, 10))}
+                        {s.validTo
+                          ? ` → ${shortDate(s.validTo.slice(0, 10))}`
+                          : ' → sem fim'}
+                      </p>
+                      <p className="mt-1 border-t border-brand/20 pt-1 text-sm font-semibold text-ink">
+                        {s.assignmentCount ?? 0} atribuições
+                      </p>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            )
+          }
+        </QueryBoundary>
+        {editing && (
+          <ScheduleModal
+            schedule={editing === 'NEW' ? null : editing}
+            onClose={() => setEditing(null)}
+          />
+        )}
+      </div>
+    </section>
   );
 }
 
@@ -580,6 +687,14 @@ function ScheduleModal({
 
 // ─── Atribuições ──────────────────────────────────────────────────────────────
 
+/** Atribuições de departamento ficam à frente das restantes, seja qual for o título; cada grupo mantém a sua ordem. */
+function departmentsFirst(rows: ScheduleAssignment[]): ScheduleAssignment[] {
+  return [
+    ...rows.filter((r) => r.scope === 'DEPARTMENT'),
+    ...rows.filter((r) => r.scope !== 'DEPARTMENT'),
+  ];
+}
+
 function Assignments({ canEdit }: { canEdit: boolean }) {
   const notify = useToast();
   const [activeOnly, setActiveOnly] = useState(true);
@@ -593,15 +708,19 @@ function Assignments({ canEdit }: { canEdit: boolean }) {
     ({ endDate }) => ({ endDate }),
   );
   const [previewUser, setPreviewUser] = useState<number | undefined>();
+  const models = useTa<Schedule[]>('/schedules', { includeArchived: true });
+  const daysBySchedule = new Map(
+    (models.data ?? []).map((m) => [m.id, m.days] as const),
+  );
 
   return (
     <div className="space-y-4">
-      <Section
+      <HeroPanel
         title="Quem tem que horário"
-        hint="Prioridade: individual › equipa › cargo › local › departamento › empresa. O histórico nunca é sobrescrito."
+        description="Prioridade: individual › equipa › cargo › local › departamento › empresa. O histórico nunca é sobrescrito."
         actions={
           <>
-            <label className="flex items-center gap-1.5 font-body text-xs text-ink-muted">
+            <label className="flex items-center gap-1.5 font-body text-sm text-white/85">
               <Checkbox
                 checked={activeOnly}
                 onChange={(e) => setActiveOnly(e.target.checked)}
@@ -609,7 +728,11 @@ function Assignments({ canEdit }: { canEdit: boolean }) {
               Só em vigor
             </label>
             {canEdit && (
-              <Button size="sm" onClick={() => setAssigning(true)}>
+              <Button
+                intent="onDark"
+                className="rounded-pill"
+                onClick={() => setAssigning(true)}
+              >
                 <UserPlus size={14} aria-hidden /> Atribuir horário
               </Button>
             )}
@@ -620,78 +743,123 @@ function Assignments({ canEdit }: { canEdit: boolean }) {
           query={list}
           errorTitle="Não foi possível carregar as atribuições"
         >
-          {(rows) =>
-            rows.length === 0 ? (
+          {(fetched) => {
+            const rows = departmentsFirst(fetched);
+            return rows.length === 0 ? (
               <EmptyState variant="inline" title="Sem atribuições" />
             ) : (
-              <SimpleTable
-                caption="Atribuições de horários"
-                columns={[
-                  'Destino',
-                  'Âmbito',
-                  'Horário',
-                  'Início',
-                  'Fim',
-                  'Motivo',
-                  '',
-                ]}
-              >
+              <ul className="divide-y divide-border font-body">
                 {rows.map((a) => (
-                  <tr key={a.id}>
-                    <td className={`${TD} font-semibold`}>{a.targetName}</td>
-                    <td className={TD}>{SCOPE_LABEL[a.scope]}</td>
-                    <td className={TD}>{a.schedule.name}</td>
-                    <td className={TD}>
-                      {shortDate(a.startDate.slice(0, 10))}
-                    </td>
-                    <td className={TD}>
-                      {a.endDate ? shortDate(a.endDate.slice(0, 10)) : '—'}
-                    </td>
-                    <td className={`${TD} text-xs text-ink-muted`}>
-                      {a.reason ?? '—'}
-                    </td>
-                    <td className={TD}>
-                      <div className="flex gap-1">
-                        {a.scope === 'USER' && a.scopeRefId && (
-                          <Button
-                            size="xs"
-                            intent="ghost"
-                            onClick={() =>
-                              setPreviewUser(a.scopeRefId ?? undefined)
-                            }
-                          >
-                            Ver semana
-                          </Button>
+                  <li
+                    key={a.id}
+                    className="flex flex-col gap-3 py-3 first:pt-0 last:pb-0 lg:flex-row lg:items-center lg:gap-6"
+                  >
+                    <div className="min-w-0 flex-1">
+                      <div className="flex flex-wrap items-center gap-3">
+                        <strong className="text-xl font-extrabold text-brand">
+                          {a.targetName}
+                        </strong>
+                        <span className="rounded-pill bg-blue-700 px-3 py-0.5 text-sm font-semibold text-white">
+                          {SCOPE_LABEL[a.scope]}
+                        </span>
+                      </div>
+                      <div className="max-w-4xl">
+                        {daysBySchedule.has(a.scheduleId) && (
+                          <ul className="mt-2.5 grid grid-cols-7 gap-2 text-center sm:gap-3">
+                            {Array.from({ length: 7 }, (_, wd) => {
+                              const d = daysBySchedule
+                                .get(a.scheduleId)
+                                ?.find((x) => x.weekday === wd);
+                              return (
+                                <li
+                                  key={wd}
+                                  className={
+                                    d?.isWorkday
+                                      ? 'rounded-panel bg-gradient-to-b from-[#0a2a6b] to-[#04163f] px-1 py-1.5 text-white shadow-sm'
+                                      : 'rounded-panel bg-slate-200 px-1 py-1.5 text-slate-600'
+                                  }
+                                >
+                                  <div className="text-xs font-semibold sm:text-sm">
+                                    {WEEKDAY_SHORT[wd]}
+                                  </div>
+                                  <div className="text-xs font-bold sm:text-sm">
+                                    {d?.isWorkday
+                                      ? fmtMin(d.expectedMinutes)
+                                      : '—'}
+                                  </div>
+                                </li>
+                              );
+                            })}
+                          </ul>
                         )}
-                        {canEdit && !a.endDate && (
-                          <Button
-                            size="xs"
-                            intent="ghost"
-                            onClick={() =>
-                              end.mutate(
-                                { id: a.id, endDate: todayYmd() },
-                                {
-                                  onSuccess: () =>
-                                    notify({
-                                      title: 'Atribuição terminada',
-                                      intent: 'success',
-                                    }),
-                                },
-                              )
-                            }
-                          >
-                            Terminar
-                          </Button>
+                        <p className="mt-2 text-sm text-ink-muted">
+                          <span className="font-semibold text-ink">
+                            Motivo:
+                          </span>{' '}
+                          {a.reason ?? '—'}
+                        </p>
+                        {((a.scope === 'USER' && a.scopeRefId) ||
+                          (canEdit && !a.endDate)) && (
+                          <div className="mt-3 grid gap-2 sm:grid-cols-2 sm:gap-3">
+                            {a.scope === 'USER' && a.scopeRefId && (
+                              <Button
+                                intent="primary"
+                                className="h-9 rounded-pill bg-blue-700 text-sm shadow-md hover:bg-blue-800"
+                                onClick={() =>
+                                  setPreviewUser(a.scopeRefId ?? undefined)
+                                }
+                              >
+                                Ver semana
+                              </Button>
+                            )}
+                            {canEdit && !a.endDate && (
+                              <Button
+                                intent="ghost"
+                                className="h-9 rounded-pill border border-slate-200 bg-slate-100 text-sm text-brand shadow-sm hover:bg-slate-200 hover:text-brand"
+                                onClick={() =>
+                                  end.mutate(
+                                    { id: a.id, endDate: todayYmd() },
+                                    {
+                                      onSuccess: () =>
+                                        notify({
+                                          title: 'Atribuição terminada',
+                                          intent: 'success',
+                                        }),
+                                    },
+                                  )
+                                }
+                              >
+                                Terminar
+                              </Button>
+                            )}
+                          </div>
                         )}
                       </div>
-                    </td>
-                  </tr>
+                    </div>
+                    <div className="shrink-0 rounded-panel border-2 border-dashed border-brand/40 bg-brand-soft px-5 py-3 text-center lg:w-56">
+                      <p className="mb-1.5 border-b border-brand/20 pb-1.5 text-base font-extrabold text-brand">
+                        {a.schedule.name}
+                      </p>
+                      <p className="text-[11px] font-bold uppercase tracking-widest text-ink-muted">
+                        Período
+                      </p>
+                      <p className="mt-0.5 text-lg font-extrabold text-brand">
+                        {shortDate(a.startDate.slice(0, 10))}
+                        {a.endDate
+                          ? ` → ${shortDate(a.endDate.slice(0, 10))}`
+                          : ' → sem fim'}
+                      </p>
+                      <p className="mt-1 border-t border-brand/20 pt-1 text-sm font-semibold text-ink">
+                        {a.endDate ? 'Terminada' : 'Em vigor'}
+                      </p>
+                    </div>
+                  </li>
                 ))}
-              </SimpleTable>
-            )
-          }
+              </ul>
+            );
+          }}
         </QueryBoundary>
-      </Section>
+      </HeroPanel>
       <WeekPreviewPanel userId={previewUser} />
       {assigning && <AssignModal onClose={() => setAssigning(false)} />}
     </div>
@@ -706,9 +874,11 @@ function WeekPreviewPanel({ userId }: { userId?: number }) {
     days: 7,
   });
   return (
-    <Section
+    <HeroPanel
       title="Pré-visualizar a semana"
-      hint={userId ? undefined : 'O seu horário efectivo nos próximos 7 dias.'}
+      description={
+        userId ? undefined : 'O seu horário efectivo nos próximos 7 dias.'
+      }
     >
       <div className="mb-3 flex items-end gap-2">
         <FormField label="A partir de" htmlFor="ta-prev-from">
@@ -719,9 +889,21 @@ function WeekPreviewPanel({ userId }: { userId?: number }) {
             onChange={(e) => setFrom(e.target.value || todayYmd())}
           />
         </FormField>
+        {from > todayYmd() && (
+          <Button
+            intent="ghost"
+            className="h-9 rounded-pill border border-slate-200 bg-slate-100 text-sm text-brand shadow-sm hover:bg-slate-200 hover:text-brand"
+            onClick={() => {
+              const prev = addDaysYmd(from, -7);
+              setFrom(prev < todayYmd() ? todayYmd() : prev);
+            }}
+          >
+            Semana anterior
+          </Button>
+        )}
         <Button
-          size="sm"
-          intent="secondary"
+          intent="ghost"
+          className="h-9 rounded-pill border border-slate-200 bg-slate-100 text-sm text-brand shadow-sm hover:bg-slate-200 hover:text-brand"
           onClick={() => setFrom(addDaysYmd(from, 7))}
         >
           Semana seguinte
@@ -736,23 +918,34 @@ function WeekPreviewPanel({ userId }: { userId?: number }) {
             <p className="mb-2 font-body text-sm font-semibold text-ink">
               {p.user.fullName}
             </p>
-            <ul className="grid grid-cols-7 gap-1 text-center font-body text-xs">
+            <ul className="grid grid-cols-7 gap-2 text-center font-body sm:gap-3">
               {p.days.map((d) => (
-                <li key={d.date} className="rounded border border-border p-1.5">
-                  <div className="font-semibold text-ink">
+                <li
+                  key={d.date}
+                  className={
+                    d.holiday
+                      ? 'rounded-panel bg-warning-subtle px-1 py-2 text-warning-ink'
+                      : d.schedule?.isWorkday || !d.schedule
+                        ? 'rounded-panel bg-gradient-to-b from-[#0a2a6b] to-[#04163f] px-1 py-2 text-white shadow-sm'
+                        : 'rounded-panel bg-slate-200 px-1 py-2 text-slate-600'
+                  }
+                >
+                  <div className="text-xs font-semibold sm:text-sm">
                     {shortDate(d.date)}
                   </div>
                   {d.holiday ? (
-                    <div className="text-warning-ink">{d.holiday}</div>
+                    <div className="text-xs font-bold sm:text-sm">
+                      {d.holiday}
+                    </div>
                   ) : d.schedule?.isWorkday ? (
-                    <div className="text-brand">
+                    <div className="text-xs font-bold sm:text-sm">
                       {d.schedule.startTime}–{d.schedule.endTime}
-                      <div className="text-ink-muted">
+                      <div className="font-semibold text-white/80">
                         {fmtMin(d.schedule.expectedMinutes)}
                       </div>
                     </div>
                   ) : (
-                    <div className="text-ink-muted">
+                    <div className="break-words text-xs font-bold leading-tight sm:text-sm">
                       {d.schedule ? 'Folga' : 'Sem horário'}
                     </div>
                   )}
@@ -762,7 +955,7 @@ function WeekPreviewPanel({ userId }: { userId?: number }) {
           </div>
         )}
       </QueryBoundary>
-    </Section>
+    </HeroPanel>
   );
 }
 
@@ -932,22 +1125,48 @@ function AssignModal({ onClose }: { onClose: () => void }) {
 // ─── Conflitos ────────────────────────────────────────────────────────────────
 
 function Conflicts() {
-  const conflicts = useTa<ScheduleConflicts>('/schedules/conflicts');
+  const [departmentId, setDepartmentId] = useState<number | undefined>();
+  const conflicts = useTa<ScheduleConflicts>('/schedules/conflicts', {
+    departmentId,
+  });
+  const [assignUser, setAssignUser] = useState<{
+    id: number;
+    fullName: string;
+    firstDay: string;
+  } | null>(null);
+  const [fixing, setFixing] = useState<
+    ScheduleConflicts['overlaps'][number] | null
+  >(null);
   return (
     <Section
       title="Conflitos e lacunas"
       hint="Atribuições sobrepostas e colaboradores sem horário nos próximos 30 dias."
+      titleClassName="text-2xl font-extrabold leading-tight sm:text-3xl"
     >
+      <div className="mb-3 w-64">
+        <DepartmentSelect
+          variant="underline"
+          value={departmentId}
+          onChange={setDepartmentId}
+        />
+      </div>
       <QueryBoundary
         query={conflicts}
         errorTitle="Não foi possível verificar os conflitos"
       >
         {(c) => (
           <div className="space-y-3 font-body text-sm text-ink">
-            <p>
-              Atribuições sobrepostas: <strong>{c.overlaps.length}</strong> ·
-              Colaboradores sem horário: <strong>{c.unassignedTotal}</strong>
-            </p>
+            {(c.overlaps.length > 0 || c.unassignedTotal > 0) && (
+              <AlertCard
+                variant="warning"
+                title={
+                  c.unassignedTotal > 0
+                    ? `${c.unassignedTotal} ${c.unassignedTotal === 1 ? 'colaborador sem horário' : 'colaboradores sem horário'}`
+                    : `${c.overlaps.length} ${c.overlaps.length === 1 ? 'atribuição sobreposta' : 'atribuições sobrepostas'}`
+                }
+                message={`Atribuições sobrepostas: ${c.overlaps.length} · Colaboradores sem horário: ${c.unassignedTotal}. Atribua um horário para evitar faltas indevidas.`}
+              />
+            )}
             {c.overlaps.length === 0 && c.unassignedTotal === 0 && (
               <EmptyState
                 variant="inline"
@@ -955,17 +1174,51 @@ function Conflicts() {
                 description="Todos os colaboradores têm um horário atribuído."
               />
             )}
+            {c.overlaps.length > 0 && (
+              <ul className="grid gap-1 sm:grid-cols-2">
+                {c.overlaps.map((o) => (
+                  <li key={`${o.scope}:${o.scopeRefId ?? ''}`}>
+                    <button
+                      type="button"
+                      onClick={() => setFixing(o)}
+                      className="flex w-full justify-between rounded bg-danger-subtle px-3 py-1.5 text-left text-danger-ink hover:brightness-95"
+                    >
+                      <span className="font-semibold">
+                        {SCOPE_LABEL[o.scope]}
+                        {o.scopeRefId ? ` #${o.scopeRefId}` : ''}
+                      </span>
+                      <span className="text-xs">
+                        {o.assignments.length} sobrepostas · corrigir
+                      </span>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            )}
             {c.unassigned.length > 0 && (
               <ul className="grid gap-1 sm:grid-cols-2">
                 {c.unassigned.slice(0, 40).map((u) => (
-                  <li
-                    key={u.id}
-                    className="flex justify-between rounded bg-warning-subtle px-3 py-1.5 text-warning-ink"
-                  >
-                    <span>{u.fullName}</span>
-                    <span className="text-xs">
-                      sem horário desde {shortDate(u.firstDay)}
-                    </span>
+                  <li key={u.id}>
+                    <button
+                      type="button"
+                      onClick={() => setAssignUser(u)}
+                      title="Atribuir horário"
+                      className="flex w-full items-center justify-between gap-3 rounded px-2 py-1.5 text-left text-[#0F1F3D] hover:bg-slate-100"
+                    >
+                      <span className="flex min-w-0 items-center gap-2.5">
+                        <Avatar
+                          name={u.fullName}
+                          url={u.avatarUrl ?? undefined}
+                          className="h-8 w-8 shrink-0 text-xs"
+                        />
+                        <span className="truncate font-semibold hover:underline">
+                          {u.fullName}
+                        </span>
+                      </span>
+                      <span className="shrink-0 text-xs">
+                        sem horário desde {shortDate(u.firstDay)}
+                      </span>
+                    </button>
                   </li>
                 ))}
               </ul>
@@ -973,6 +1226,151 @@ function Conflicts() {
           </div>
         )}
       </QueryBoundary>
+      {assignUser && (
+        <QuickAssignModal
+          user={assignUser}
+          onClose={() => setAssignUser(null)}
+        />
+      )}
+      {fixing && (
+        <FixOverlapModal overlap={fixing} onClose={() => setFixing(null)} />
+      )}
     </Section>
+  );
+}
+
+/** Modal pequeno: atribui um horário individual a um colaborador sem horário. */
+function QuickAssignModal({
+  user,
+  onClose,
+}: {
+  user: { id: number; fullName: string; firstDay: string };
+  onClose: () => void;
+}) {
+  const notify = useToast();
+  const schedules = useTa<Schedule[]>('/schedules');
+  const [scheduleId, setScheduleId] = useState('');
+  const [startDate, setStartDate] = useState(user.firstDay);
+  const send = useTaMutation<Record<string, unknown>>(
+    'post',
+    '/schedules/assignments',
+  );
+  return (
+    <TaModal
+      open
+      onClose={onClose}
+      title="Atribuir horário"
+      description={user.fullName}
+      submitLabel="Atribuir"
+      disabled={!scheduleId || !startDate}
+      loading={send.isPending}
+      onSubmit={() =>
+        send.mutate(
+          {
+            scheduleId,
+            targets: [{ scope: 'USER', scopeRefId: user.id }],
+            startDate,
+            reason: 'Atribuição a partir dos conflitos (sem horário)',
+          },
+          {
+            onSuccess: () => {
+              notify({ title: 'Horário atribuído', intent: 'success' });
+              onClose();
+            },
+          },
+        )
+      }
+    >
+      <FormField label="Horário" htmlFor="ta-qa-sch">
+        <NativeSelect
+          id="ta-qa-sch"
+          value={scheduleId}
+          onChange={(e) => setScheduleId(e.target.value)}
+        >
+          <option value="">Escolher…</option>
+          {(schedules.data ?? []).map((s) => (
+            <option key={s.id} value={s.id}>
+              {s.name}
+            </option>
+          ))}
+        </NativeSelect>
+      </FormField>
+      <FormField label="Início" htmlFor="ta-qa-from">
+        <Input
+          id="ta-qa-from"
+          type="date"
+          value={startDate}
+          onChange={(e) => setStartDate(e.target.value)}
+        />
+      </FormField>
+    </TaModal>
+  );
+}
+
+/** Modal pequeno: termina as atribuições anteriores na véspera da seguinte. */
+function FixOverlapModal({
+  overlap,
+  onClose,
+}: {
+  overlap: ScheduleConflicts['overlaps'][number];
+  onClose: () => void;
+}) {
+  const notify = useToast();
+  const list = useTa<ScheduleAssignment[]>('/schedules/assignments');
+  const end = useTaMutation<{ id: string; endDate: string }>(
+    'patch',
+    (v) => `/schedules/assignments/${v.id}/end`,
+    ({ endDate }) => ({ endDate }),
+  );
+  const rows = (list.data ?? [])
+    .filter((a) => overlap.assignments.includes(a.id))
+    .sort((a, b) => a.startDate.localeCompare(b.startDate));
+  const endFor = (i: number): string => {
+    const own = rows[i].startDate.slice(0, 10);
+    const dayBefore = addDaysYmd(rows[i + 1].startDate.slice(0, 10), -1);
+    return dayBefore < own ? own : dayBefore;
+  };
+  return (
+    <TaModal
+      open
+      onClose={onClose}
+      title="Corrigir sobreposição"
+      description="Termine a atribuição anterior na véspera da seguinte. O histórico não é apagado."
+      submitLabel="Corrigir"
+      disabled={rows.length < 2}
+      loading={end.isPending}
+      onSubmit={async () => {
+        try {
+          for (let i = 0; i < rows.length - 1; i++) {
+            await end.mutateAsync({ id: rows[i].id, endDate: endFor(i) });
+          }
+          notify({ title: 'Sobreposição corrigida', intent: 'success' });
+          onClose();
+        } catch {
+          /* o erro é mostrado pelo handler global */
+        }
+      }}
+    >
+      <QueryBoundary query={list} errorTitle="Não foi possível carregar">
+        {() => (
+          <ul className="space-y-1.5 font-body text-sm">
+            {rows.map((a, i) => (
+              <li key={a.id} className="rounded bg-slate-100 px-3 py-2 text-ink">
+                <strong>{a.schedule.name}</strong> ·{' '}
+                {shortDate(a.startDate.slice(0, 10))}
+                {a.endDate
+                  ? ` → ${shortDate(a.endDate.slice(0, 10))}`
+                  : ' → sem fim'}
+                <span className="block text-xs text-ink-muted">
+                  {i < rows.length - 1
+                    ? `Passa a terminar em ${shortDate(endFor(i))}`
+                    : 'Mantém-se em vigor'}
+                </span>
+              </li>
+            ))}
+          </ul>
+        )}
+      </QueryBoundary>
+    </TaModal>
   );
 }

@@ -9,6 +9,7 @@ import {
   AlertTriangle,
   ArrowLeft,
   ArrowRight,
+  CalendarDays,
   CalendarPlus,
   Download,
 } from 'lucide-react';
@@ -16,7 +17,7 @@ import { useTa, useTaMutation, saveIcsFile } from '@/hooks/useTimeAttendance';
 import { useHasRole } from '@/hooks/useCurrentRole';
 import { apiClient } from '@/lib/apiClient';
 import { useToast } from '@/providers/ToastProvider';
-import { Button } from '@/components/ui/Button';
+import { Button, IconButton } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
 import { NativeSelect } from '@/components/ui/NativeSelect';
 import { Textarea } from '@/components/ui/Textarea';
@@ -24,7 +25,7 @@ import { FormField } from '@/components/ui/FormField';
 import { PeriodPills } from '@/components/ui/Pills';
 import { QueryBoundary } from '@/components/ui/QueryBoundary';
 import { EmployeePicker } from '@/components/recruitment/EmployeePicker';
-import { DepartmentSelect, Section, TaModal } from './shared';
+import { DepartmentSelect, TaModal } from './shared';
 import { TA_MANAGER_ROLES } from './constants';
 import {
   WEEKDAY_SHORT,
@@ -44,6 +45,12 @@ import type {
 
 type View = 'MY' | 'TEAM' | 'COMPANY';
 type Layout = 'MONTH' | 'TIMELINE';
+
+const SIDEBAR_BG =
+  'linear-gradient(170deg, #1E3A5F 0%, #0F1F3D 55%, #0A1630 100%)';
+
+const tint = (color: string, percent: number) =>
+  `color-mix(in srgb, ${color} ${percent}%, white)`;
 
 const MONTHS = [
   'Janeiro',
@@ -136,138 +143,164 @@ export function CalendarTab() {
         )}
       </div>
 
-      <Section
-        title={`${MONTHS[m - 1]} ${y}`}
-        hint="O colaborador comum vê apenas «Ausente» nos colegas; o motivo é visível ao próprio, ao RH e à chefia directa."
-        actions={
-          <>
-            <Button
-              size="compact"
-              intent="secondary"
-              aria-label="Mês anterior"
-              onClick={() => shift(-1)}
-            >
-              <ArrowLeft size={14} aria-hidden />
-            </Button>
-            <Button
-              size="compact"
-              intent="secondary"
-              aria-label="Mês seguinte"
-              onClick={() => shift(1)}
-            >
-              <ArrowRight size={14} aria-hidden />
-            </Button>
-            <Button
-              size="sm"
-              intent="secondary"
-              onClick={() => void exportIcs()}
-            >
-              <Download size={14} aria-hidden /> ICS
-            </Button>
-            <Button size="sm" intent="secondary" onClick={() => window.print()}>
-              Imprimir / PDF
-            </Button>
-            {canMark && (
-              <Button size="sm" onClick={() => setMarking(true)}>
-                <CalendarPlus size={14} aria-hidden /> Marcar ausência
-              </Button>
-            )}
-          </>
-        }
-      >
-        {view !== 'MY' && (
-          <div className="mb-3 flex flex-wrap items-end gap-3">
-            <DepartmentSelect
-              variant="underline"
-              value={departmentId}
-              onChange={setDepartmentId}
-            />
-            <Input
-              variant="underline"
-              type="search"
-              placeholder="Pesquisar colaborador"
-              aria-label="Pesquisar colaborador"
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-            />
-          </div>
-        )}
-        <QueryBoundary
-          query={cal}
-          errorTitle="Não foi possível carregar o calendário"
+      <div className="flex flex-col overflow-hidden rounded-[24px] border border-brand/10 bg-white shadow-[0_8px_24px_rgba(15,31,61,0.12)] lg:flex-row">
+        <aside
+          className="flex flex-col gap-4 p-5 text-white lg:w-52 lg:shrink-0"
+          style={{ background: SIDEBAR_BG }}
         >
-          {(c) => {
-            const visible = c.entries.filter((e) => !hidden.includes(e.kind));
-            return (
-              <>
-                <ul className="mb-3 flex flex-wrap gap-2 font-body text-xs">
-                  {c.legend.map((l) => {
-                    const off = hidden.includes(l.kind);
-                    return (
-                      <li key={l.kind}>
-                        <button
-                          type="button"
-                          aria-pressed={!off}
-                          onClick={() =>
-                            setHidden((h) =>
-                              off
-                                ? h.filter((k) => k !== l.kind)
-                                : [...h, l.kind],
-                            )
-                          }
-                          className={`flex items-center gap-1.5 rounded-pill border px-2.5 py-1 ${off ? 'border-border text-ink-muted line-through' : 'border-border-strong text-ink'}`}
-                        >
-                          <span
-                            className="inline-block h-2.5 w-2.5 rounded-full"
-                            style={{ background: l.color }}
-                            aria-hidden
-                          />
-                          {l.label}
-                        </button>
-                      </li>
-                    );
-                  })}
-                </ul>
-                {c.coverage.length > 0 && (
-                  <div className="mb-3 rounded-control bg-warning-subtle px-3 py-2 font-body text-sm text-warning-ink">
-                    <p className="flex items-center gap-2 font-semibold">
-                      <AlertTriangle size={16} aria-hidden /> Cobertura mínima
-                      em risco
-                    </p>
-                    <ul className="mt-1 text-xs">
-                      {c.coverage.slice(0, 6).map((v) => (
-                        <li key={`${v.date}-${v.departmentId}`}>
-                          {shortDate(v.date)} · {v.department}: {v.absent} de{' '}
-                          {v.headcount} ausentes ({v.percent}% — limite{' '}
-                          {v.limit}%)
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                )}
-                {layout === 'TIMELINE' && view !== 'MY' ? (
-                  <Timeline
-                    from={c.from}
-                    to={c.to}
-                    entries={visible}
-                    holidays={c.holidays}
-                    onPick={setDetail}
-                  />
-                ) : (
-                  <MonthGrid
-                    from={c.from}
-                    to={c.to}
-                    entries={visible}
-                    holidays={c.holidays}
-                    showNames={view !== 'MY'}
-                    onPick={setDetail}
-                  />
-                )}
-              </>
-            );
-          }}
-        </QueryBoundary>
-      </Section>
+          <span className="flex h-11 w-11 items-center justify-center rounded-card border-2 border-white">
+            <CalendarDays size={22} strokeWidth={1.75} aria-hidden />
+          </span>
+          <h3 className="font-display text-2xl font-bold">Ausências</h3>
+          <hr className="border-white/25" />
+          <ul className="space-y-3">
+            {(cal.data?.legend ?? []).map((l) => {
+              const off = hidden.includes(l.kind);
+              return (
+                <li key={l.kind}>
+                  <button
+                    type="button"
+                    aria-pressed={!off}
+                    onClick={() =>
+                      setHidden((h) =>
+                        off ? h.filter((k) => k !== l.kind) : [...h, l.kind],
+                      )
+                    }
+                    className={`flex items-center gap-2.5 text-left font-body text-sm font-semibold ${off ? 'text-white/50 line-through' : ''}`}
+                  >
+                    <span
+                      aria-hidden
+                      className="h-3.5 w-3.5 shrink-0 rounded-full"
+                      style={{ backgroundColor: l.color }}
+                    />
+                    {l.label}
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
+        </aside>
+
+        <div className="min-w-0 flex-1 space-y-4 bg-surface-sunken p-4">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="flex items-center gap-3">
+              <IconButton
+                icon={ArrowLeft}
+                label="Mês anterior"
+                intent="ghost"
+                className="rounded-full border border-brand/15 bg-white shadow-sm"
+                onClick={() => shift(-1)}
+              />
+              <h3 className="font-display text-xl font-bold capitalize text-brand">
+                {MONTHS[m - 1]} {y}
+              </h3>
+              <IconButton
+                icon={ArrowRight}
+                label="Mês seguinte"
+                intent="ghost"
+                className="rounded-full border border-brand/15 bg-white shadow-sm"
+                onClick={() => shift(1)}
+              />
+              <Button
+                intent="ghost"
+                size="sm"
+                onClick={() => setAnchor(todayYmd().slice(0, 7))}
+              >
+                Hoje
+              </Button>
+            </div>
+            <div className="flex flex-wrap items-center gap-2">
+              <Button
+                size="sm"
+                intent="secondary"
+                onClick={() => void exportIcs()}
+              >
+                <Download size={14} aria-hidden /> ICS
+              </Button>
+              <Button
+                size="sm"
+                intent="secondary"
+                onClick={() => window.print()}
+              >
+                Imprimir / PDF
+              </Button>
+              {canMark && (
+                <Button size="sm" onClick={() => setMarking(true)}>
+                  <CalendarPlus size={14} aria-hidden /> Marcar ausência
+                </Button>
+              )}
+            </div>
+          </div>
+          <p className="font-body text-xs text-ink-muted">
+            O colaborador comum vê apenas «Ausente» nos colegas; o motivo é
+            visível ao próprio, ao RH e à chefia directa.
+          </p>
+          {view !== 'MY' && (
+            <div className="mb-3 flex flex-wrap items-end gap-3">
+              <DepartmentSelect
+                variant="underline"
+                value={departmentId}
+                onChange={setDepartmentId}
+              />
+              <Input
+                variant="underline"
+                type="search"
+                placeholder="Pesquisar colaborador"
+                aria-label="Pesquisar colaborador"
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+              />
+            </div>
+          )}
+          <QueryBoundary
+            query={cal}
+            errorTitle="Não foi possível carregar o calendário"
+          >
+            {(c) => {
+              const visible = c.entries.filter((e) => !hidden.includes(e.kind));
+              return (
+                <>
+                  {c.coverage.length > 0 && (
+                    <div className="mb-3 rounded-control bg-warning-subtle px-3 py-2 font-body text-sm text-warning-ink">
+                      <p className="flex items-center gap-2 font-semibold">
+                        <AlertTriangle size={16} aria-hidden /> Cobertura mínima
+                        em risco
+                      </p>
+                      <ul className="mt-1 text-xs">
+                        {c.coverage.slice(0, 6).map((v) => (
+                          <li key={`${v.date}-${v.departmentId}`}>
+                            {shortDate(v.date)} · {v.department}: {v.absent} de{' '}
+                            {v.headcount} ausentes ({v.percent}% — limite{' '}
+                            {v.limit}%)
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  )}
+                  {layout === 'TIMELINE' && view !== 'MY' ? (
+                    <Timeline
+                      from={c.from}
+                      to={c.to}
+                      entries={visible}
+                      holidays={c.holidays}
+                      onPick={setDetail}
+                    />
+                  ) : (
+                    <MonthGrid
+                      from={c.from}
+                      to={c.to}
+                      entries={visible}
+                      holidays={c.holidays}
+                      showNames={view !== 'MY'}
+                      onPick={setDetail}
+                    />
+                  )}
+                </>
+              );
+            }}
+          </QueryBoundary>
+        </div>
+      </div>
 
       {detail && (
         <TaModal
@@ -324,54 +357,68 @@ function MonthGrid({
   const days = eachDayYmd(start, addDaysYmd(mondayOf(to), 6));
   const holidayBy = new Map(holidays.map((h) => [h.date, h.name]));
   return (
-    <div role="grid" aria-label="Calendário mensal">
-      <div className="grid grid-cols-7 gap-px text-center font-body text-xs font-semibold text-ink-muted">
+    <div className="overflow-x-auto">
+      <div
+        role="grid"
+        aria-label="Calendário mensal"
+        className="grid min-w-[640px] grid-cols-7 gap-2"
+      >
         {[1, 2, 3, 4, 5, 6, 0].map((wd) => (
-          <div key={wd} className="py-1">
+          <div
+            key={wd}
+            className="rounded-card bg-brand/[0.07] py-2 text-center font-body text-sm font-bold text-brand"
+          >
             {WEEKDAY_SHORT[wd]}
           </div>
         ))}
-      </div>
-      <div className="grid grid-cols-7 gap-px rounded-card bg-border">
         {days.map((d) => {
           const inMonth = d >= from && d <= to;
           const list = entriesOn(entries, d);
           const hol = holidayBy.get(d);
+          const isToday = d === todayYmd();
           return (
             <div
               key={d}
-              className={`min-h-[84px] bg-surface p-1 ${inMonth ? '' : 'opacity-40'} ${d === todayYmd() ? 'ring-2 ring-inset ring-brand' : ''}`}
+              className={`min-h-24 space-y-1 rounded-card border border-brand/10 p-2 shadow-[0_1px_3px_rgba(15,31,61,0.08)] ${inMonth ? 'bg-white' : 'bg-white/40'}`}
+              style={isToday ? { background: tint('#2563EB', 14) } : undefined}
             >
-              <div className="flex justify-between font-body text-[11px] text-ink-muted">
-                <span>{Number(d.slice(8))}</span>
+              <div className="flex items-start justify-between gap-1">
+                <span
+                  className={`text-sm font-bold ${inMonth ? 'text-brand' : 'text-brand-muted/60'}`}
+                >
+                  {Number(d.slice(8))}
+                </span>
                 {hol && (
-                  <span className="truncate text-warning-ink" title={hol}>
+                  <span
+                    className="truncate font-body text-micro text-warning-ink"
+                    title={hol}
+                  >
                     {hol}
                   </span>
                 )}
               </div>
-              <ul className="mt-0.5 space-y-0.5">
-                {list.slice(0, 3).map((e) => (
-                  <li key={`${e.id}-${d}`}>
-                    <button
-                      type="button"
-                      onClick={() => onPick(e)}
-                      className="block w-full truncate rounded px-1 py-0.5 text-left text-[11px] font-semibold text-white"
-                      style={{ background: e.color }}
-                      title={showNames ? `${e.userName} — ${e.label}` : e.label}
-                    >
-                      {showNames
-                        ? `${e.userName.split(' ')[0]}: ${e.label}`
-                        : e.label}
-                    </button>
-                  </li>
-                ))}
-                {list.length > 3 && (
-                  <li className="px-1 text-[11px] text-ink-muted">
-                    +{list.length - 3} mais
-                  </li>
-                )}
-              </ul>
+              {list.slice(0, 3).map((e) => (
+                <button
+                  key={`${e.id}-${d}`}
+                  type="button"
+                  onClick={() => onPick(e)}
+                  className="block w-full break-words rounded-control px-1.5 py-1 text-left font-body text-micro font-semibold leading-tight text-brand transition hover:brightness-95"
+                  style={{
+                    background: tint(e.color, 14),
+                    borderLeft: `3px solid ${e.color}`,
+                  }}
+                  title={showNames ? `${e.userName} — ${e.label}` : e.label}
+                >
+                  {showNames
+                    ? `${e.userName.split(' ')[0]}: ${e.label}`
+                    : e.label}
+                </button>
+              ))}
+              {list.length > 3 && (
+                <span className="block font-body text-micro font-semibold text-brand-muted">
+                  +{list.length - 3} mais
+                </span>
+              )}
             </div>
           );
         })}
