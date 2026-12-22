@@ -379,10 +379,16 @@ function MonthGrid({
           return (
             <div
               key={d}
-              className={`min-h-24 space-y-1 rounded-card border border-brand/10 p-2 shadow-[0_1px_3px_rgba(15,31,61,0.08)] ${inMonth ? 'bg-white' : 'bg-white/40'}`}
-              style={isToday ? { background: tint('#2563EB', 14) } : undefined}
+              className={`relative flex min-h-24 flex-col overflow-hidden rounded-card border border-brand/10 shadow-[0_1px_3px_rgba(15,31,61,0.08)] ${inMonth ? 'bg-white' : 'bg-white/40'} ${isToday && list.length > 0 ? 'ring-2 ring-brand' : ''}`}
+              style={
+                isToday && list.length === 0
+                  ? { background: tint('#2563EB', 14) }
+                  : undefined
+              }
             >
-              <div className="flex items-start justify-between gap-1">
+              <div
+                className={`flex items-start justify-between gap-1 p-2 ${list.length > 0 ? 'pointer-events-none absolute inset-x-0 top-0 z-10' : ''}`}
+              >
                 <span
                   className={`text-sm font-bold ${inMonth ? 'text-brand' : 'text-brand-muted/60'}`}
                 >
@@ -397,25 +403,29 @@ function MonthGrid({
                   </span>
                 )}
               </div>
-              {list.slice(0, 3).map((e) => (
-                <button
-                  key={`${e.id}-${d}`}
-                  type="button"
-                  onClick={() => onPick(e)}
-                  className="block w-full break-words rounded-control px-1.5 py-1 text-left font-body text-micro font-semibold leading-tight text-brand transition hover:brightness-95"
-                  style={{
-                    background: tint(e.color, 14),
-                    borderLeft: `3px solid ${e.color}`,
-                  }}
-                  title={showNames ? `${e.userName} — ${e.label}` : e.label}
-                >
-                  {showNames
-                    ? `${e.userName.split(' ')[0]}: ${e.label}`
-                    : e.label}
-                </button>
-              ))}
+              {list.length > 0 && (
+                <div className="flex flex-1 flex-col">
+                  {list.slice(0, 3).map((e, idx) => (
+                    <button
+                      key={`${e.id}-${d}`}
+                      type="button"
+                      onClick={() => onPick(e)}
+                      className={`flex w-full flex-1 basis-0 items-center break-words px-2 py-1 text-left ${idx === 0 ? 'pt-8' : ''} font-body text-micro font-semibold leading-tight text-brand transition hover:brightness-95`}
+                      style={{ background: tint(e.color, 38) }}
+                      title={showNames ? `${e.userName} — ${e.label}` : e.label}
+                    >
+                      {showNames
+                        ? `${e.userName.split(' ')[0]}: ${e.label}`
+                        : e.label}
+                    </button>
+                  ))}
+                </div>
+              )}
               {list.length > 3 && (
-                <span className="block font-body text-micro font-semibold text-brand-muted">
+                <span
+                  className="block px-2 py-1 font-body text-micro font-semibold text-brand"
+                  style={{ background: tint(list[2].color, 38) }}
+                >
                   +{list.length - 3} mais
                 </span>
               )}
@@ -461,9 +471,9 @@ function Timeline({
           <tr>
             <th
               scope="col"
-              className="sticky left-0 z-10 min-w-[150px] bg-surface-sunken px-2 py-1 text-left"
+              className="sticky left-0 z-10 min-w-[150px] bg-surface-sunken px-2 py-1 text-left font-bold text-[#0F1F3D]"
             >
-              Colaborador
+              <span style={{ color: '#0F1F3D' }}>Colaborador</span>
             </th>
             {days.map((d) => (
               <th
@@ -481,7 +491,7 @@ function Timeline({
             <tr key={uid} className="border-t border-border">
               <th
                 scope="row"
-                className="sticky left-0 z-10 bg-surface px-2 py-1 text-left font-semibold text-ink"
+                className="sticky left-0 z-10 bg-surface px-2 py-1 text-left font-semibold text-[#0F1F3D]"
               >
                 {u.name}
               </th>
