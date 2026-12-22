@@ -18,7 +18,7 @@ import { Textarea } from '@/components/ui/Textarea';
 import { FormField } from '@/components/ui/FormField';
 import { KpiCard } from '@/components/ui/KpiCard';
 import { HoursStat } from '@/components/ui/HoursStat';
-import { PeriodPills } from '@/components/ui/Pills';
+import { PeriodPills, actionPillClass } from '@/components/ui/Pills';
 import { Pagination } from '@/components/ui/Pagination';
 import { QueryBoundary } from '@/components/ui/QueryBoundary';
 import { StatusBadge } from '@/components/ui/StatusBadge';
@@ -629,38 +629,40 @@ function TeamBalances({ canAdjust }: { canAdjust: boolean }) {
         }
       </QueryBoundary>
       {canAdjust && (
-        <div className="mt-4 flex flex-wrap items-end gap-2 border-t border-border pt-3">
-          <FormField
-            label="Transição de ano"
-            htmlFor="ta-tb-year"
-            hint="Expira o excesso sobre o máximo (perda ou pagamento, conforme a política)."
-          >
-            <Input
-              id="ta-tb-year"
-              type="number"
-              value={year}
-              onChange={(e) => setYear(Number(e.target.value))}
-            />
-          </FormField>
-          <Button
-            size="sm"
-            intent="secondary"
-            loading={transition.isPending}
-            onClick={() =>
-              transition.mutate(
-                { year },
-                {
-                  onSuccess: (r) =>
-                    notify({
-                      title: `Transição de ${year}: ${r.adjustedUsers} colaboradores ajustados`,
-                      intent: 'success',
-                    }),
-                },
-              )
-            }
-          >
-            Fechar ano
-          </Button>
+        <div className="mt-4 border-t border-border pt-3">
+          <div className="flex items-end gap-2">
+            <FormField label="Transição de ano" htmlFor="ta-tb-year">
+              <Input
+                id="ta-tb-year"
+                type="number"
+                value={year}
+                onChange={(e) => setYear(Number(e.target.value))}
+              />
+            </FormField>
+            <button
+              type="button"
+              className={actionPillClass}
+              disabled={transition.isPending}
+              onClick={() =>
+                transition.mutate(
+                  { year },
+                  {
+                    onSuccess: (r) =>
+                      notify({
+                        title: `Transição de ${year}: ${r.adjustedUsers} colaboradores ajustados`,
+                        intent: 'success',
+                      }),
+                  },
+                )
+              }
+            >
+              {transition.isPending ? 'A fechar…' : 'Fechar ano'}
+            </button>
+          </div>
+          <p className="mt-1 text-xs text-muted-foreground">
+            Expira o excesso sobre o máximo (perda ou pagamento, conforme a
+            política).
+          </p>
         </div>
       )}
       {adjusting && <AdjustModal onClose={() => setAdjusting(false)} />}
