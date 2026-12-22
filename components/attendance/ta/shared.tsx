@@ -3,7 +3,7 @@
 
 'use client';
 
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useState, type CSSProperties, type ReactNode } from 'react';
 import { Modal, ModalContent } from '@/components/ui/Modal';
 import { Button } from '@/components/ui/Button';
 import { NativeSelect } from '@/components/ui/NativeSelect';
@@ -99,6 +99,66 @@ export function HeroSection({
         className="relative -mt-6 bg-surface p-4 sm:p-5"
         style={{ borderTopLeftRadius: 20, borderTopRightRadius: 20 }}
       >
+        {children}
+      </div>
+    </section>
+  );
+}
+
+/** Redefine os tokens de cor para que gráficos e textos filhos fiquem legíveis sobre azul-marinho. */
+const DARK_PANEL_VARS = {
+  '--color-border': 'rgba(147,165,235,0.55)',
+  '--color-ink': '#ffffff',
+  '--color-ink-muted': 'rgba(255,255,255,0.8)',
+  '--color-ink-faint': 'rgba(255,255,255,0.85)',
+  '--color-surface': '#0b2a66',
+  '--color-surface-sunken': 'rgba(255,255,255,0.1)',
+  '--color-accent': '#22d3ee',
+} as CSSProperties;
+
+/**
+ * Card de gráfico no desenho de controlo.jpeg: fundo azul-marinho em degradê,
+ * ondas azuis nos cantos, título branco centrado e grelha em azul claro.
+ */
+export function ChartPanel({
+  title,
+  children,
+  className,
+}: {
+  title: string;
+  children: ReactNode;
+  className?: string;
+}) {
+  return (
+    <section
+      style={DARK_PANEL_VARS}
+      className={cn(
+        'relative overflow-hidden rounded-[28px] bg-gradient-to-br from-[#031a4d] via-[#021545] to-[#020f33] p-4 text-white shadow-md sm:p-6',
+        className,
+      )}
+    >
+      <svg
+        aria-hidden
+        viewBox="0 0 400 300"
+        preserveAspectRatio="none"
+        className="pointer-events-none absolute inset-0 h-full w-full"
+      >
+        <defs>
+          <linearGradient id="cp-wave" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stopColor="#0a4fd6" stopOpacity="0.15" />
+            <stop offset="100%" stopColor="#1e7bff" stopOpacity="0.95" />
+          </linearGradient>
+        </defs>
+        <path d="M290 0H400V110C370 60 330 20 290 0Z" fill="url(#cp-wave)" />
+        <path
+          d="M170 300C230 270 290 270 340 245C370 230 390 215 400 205V300Z"
+          fill="url(#cp-wave)"
+        />
+      </svg>
+      <div className="relative">
+        <h2 className="mb-4 text-center font-display text-xl font-bold leading-tight sm:text-2xl">
+          {title}
+        </h2>
         {children}
       </div>
     </section>
