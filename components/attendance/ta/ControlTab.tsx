@@ -5,7 +5,7 @@
 
 'use client';
 
-import { useRef, useState } from 'react';
+import { useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { motion, useInView, useReducedMotion } from 'framer-motion';
 import { Bell, Download, Filter, RefreshCw } from 'lucide-react';
 import { downloadTaCsv, useTa, useTaMutation } from '@/hooks/useTimeAttendance';
@@ -93,6 +93,138 @@ export function ControlTab() {
     </div>
   );
 }
+
+/** Banner azul-marinho do Controlo (desenho de alertas.jpeg): imagem à esquerda, título, controlos e acções à direita. */
+function ControlBanner({
+  image,
+  title,
+  description,
+  aside,
+  children,
+}: {
+  /** Ilustração à esquerda; sem ela o texto ocupa toda a largura. */
+  image?: string;
+  title: string;
+  description: string;
+  /** Acções no canto superior direito (botões brancos). */
+  aside?: ReactNode;
+  /** Controlos por baixo da descrição. */
+  children?: ReactNode;
+}) {
+  return (
+    <div className="relative flex flex-wrap items-stretch gap-x-6 gap-y-4 overflow-hidden bg-gradient-to-br from-[#04163f] via-[#0a2260] to-[#0e3180] p-4 text-white sm:pr-6">
+      <div
+        aria-hidden
+        className="pointer-events-none absolute -bottom-24 -right-16 h-56 w-96 rounded-full bg-blue-500/30 blur-2xl"
+      />
+      {image && (
+        <div
+          aria-hidden
+          className="relative hidden w-52 shrink-0 self-stretch bg-cover bg-center sm:block"
+          style={{
+            backgroundImage: `url('${image}')`,
+            maskImage: 'linear-gradient(to right, #000 70%, transparent)',
+            WebkitMaskImage: 'linear-gradient(to right, #000 70%, transparent)',
+          }}
+        />
+      )}
+      <div
+        className={cn(
+          'relative min-w-0 flex-1',
+          image && 'border-white/30 sm:border-l sm:pl-6',
+        )}
+      >
+        <h2 className="font-display text-2xl font-extrabold leading-tight sm:text-3xl">
+          {title}
+        </h2>
+        <p className="mt-2 max-w-xl font-body text-sm leading-snug text-white/90">
+          {description}
+        </p>
+        {children && <div className="mt-4 space-y-3">{children}</div>}
+      </div>
+      {aside && (
+        <div className="relative ml-auto flex flex-wrap items-start justify-end gap-2">
+          {aside}
+        </div>
+      )}
+    </div>
+  );
+}
+
+/** Pílulas sobre fundo escuro: translúcidas; a seleccionada e o hover ficam brancas com letra navy. */
+function DarkPills<T extends string>({
+  label,
+  options,
+  value,
+  onChange,
+}: {
+  label: string;
+  options: readonly { value: T; label: string }[];
+  value: T;
+  onChange: (v: T) => void;
+}) {
+  return (
+    <div role="tablist" aria-label={label} className="flex flex-wrap gap-2">
+      {options.map((o) => {
+        const active = o.value === value;
+        return (
+          <button
+            key={o.value}
+            type="button"
+            role="tab"
+            aria-selected={active}
+            onClick={() => onChange(o.value)}
+            className={cn(
+              'rounded-pill border-[1.5px] px-4 py-1.5 font-body text-sm font-semibold transition-colors',
+              active
+                ? 'border-white bg-white text-brand'
+                : 'border-white/40 bg-white/10 text-white hover:border-white hover:bg-white hover:text-brand',
+            )}
+          >
+            {o.label}
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
+/** Faixa branca com os filtros (datas, departamento) dentro do banner escuro. */
+function BannerFilters({
+  children,
+  dark,
+}: {
+  children: ReactNode;
+  /** Sem faixa branca: filtros directamente sobre o azul, em branco. */
+  dark?: boolean;
+}) {
+  return (
+    <div
+      style={dark ? BANNER_DARK_VARS : undefined}
+      className={cn(
+        'flex flex-wrap items-end gap-3',
+        dark
+          ? 'text-white [color-scheme:dark] [&_button]:text-white [&_input]:text-white [&_input]:opacity-100 [&_label]:text-white [&_select]:text-white [&_span]:text-white'
+          : 'rounded-control bg-white px-4 py-3 text-ink shadow-sm',
+      )}
+    >
+      {children}
+    </div>
+  );
+}
+
+/** Tokens de cor para campos legíveis (texto branco) sobre o azul do banner. */
+const BANNER_DARK_VARS = {
+  '--color-border': 'rgba(255,255,255,0.55)',
+  '--color-ink': '#ffffff',
+  '--color-ink-muted': 'rgba(255,255,255,0.85)',
+  '--color-ink-faint': 'rgba(255,255,255,0.85)',
+  '--color-surface': '#0b2a66',
+  '--color-surface-sunken': 'rgba(255,255,255,0.1)',
+} as CSSProperties;
+
+const BANNER_BTN =
+  'inline-flex items-center gap-2 rounded-control bg-white px-4 py-2 font-body text-sm font-semibold text-brand shadow-sm transition-colors hover:bg-surface-sunken';
 
 // ─── Alertas ──────────────────────────────────────────────────────────────────
 
@@ -393,33 +525,38 @@ function Reports() {
   });
   return (
     <div className="space-y-4">
-      <Section title="Período">
-        <div className="flex flex-wrap items-end gap-3">
-          <FormField label="De" htmlFor="ta-rp-from">
-            <Input
-              id="ta-rp-from"
+      <section className="overflow-hidden rounded-panel border border-border bg-surface shadow-md">
+        <ControlBanner
+          title="Gráficos"
+          description="Indicadores de assiduidade por período e departamento: presença, absentismo, atrasos, horas extra e banco de horas."
+        >
+          <BannerFilters dark>
+            <FormField label="De" htmlFor="ta-rp-from">
+              <Input
+                id="ta-rp-from"
+                variant="underline"
+                type="date"
+                value={from}
+                onChange={(e) => setFrom(e.target.value)}
+              />
+            </FormField>
+            <FormField label="Até" htmlFor="ta-rp-to">
+              <Input
+                id="ta-rp-to"
+                variant="underline"
+                type="date"
+                value={to}
+                onChange={(e) => setTo(e.target.value)}
+              />
+            </FormField>
+            <DepartmentSelect
               variant="underline"
-              type="date"
-              value={from}
-              onChange={(e) => setFrom(e.target.value)}
+              value={departmentId}
+              onChange={setDepartmentId}
             />
-          </FormField>
-          <FormField label="Até" htmlFor="ta-rp-to">
-            <Input
-              id="ta-rp-to"
-              variant="underline"
-              type="date"
-              value={to}
-              onChange={(e) => setTo(e.target.value)}
-            />
-          </FormField>
-          <DepartmentSelect
-            variant="underline"
-            value={departmentId}
-            onChange={setDepartmentId}
-          />
-        </div>
-      </Section>
+          </BannerFilters>
+        </ControlBanner>
+      </section>
       <QueryBoundary
         query={data}
         errorTitle="Não foi possível carregar os gráficos"
@@ -717,111 +854,121 @@ function Tables() {
     enabled: type !== 'PAYROLL_CLOSE' || !!closeId,
   });
   return (
-    <Section
-      title="Relatórios"
-      hint="Filtre por período e departamento; exporte em CSV (abre no Excel) ou imprima/guarde em PDF."
-      actions={
-        <>
-          <Button
-            size="sm"
-            intent="secondary"
-            onClick={() =>
-              void downloadTaCsv('/control/reports/export', params)
-            }
-          >
-            <Download size={14} aria-hidden /> CSV / Excel
-          </Button>
-          <Button size="sm" intent="secondary" onClick={() => window.print()}>
-            PDF
-          </Button>
-        </>
-      }
-    >
-      <PeriodPills
-        label="Tipo de relatório"
-        options={[
-          ...TYPES,
-          ...(isAdmin
-            ? [
-                {
-                  value: 'PAYROLL_CLOSE' as ReportType,
-                  label: 'Fecho da folha',
-                },
-              ]
-            : []),
-        ]}
-        value={type}
-        onChange={setType}
-        className="mb-3"
-      />
-      <div className="mb-3 flex flex-wrap items-end gap-3">
-        {type === 'PAYROLL_CLOSE' ? (
-          <FormField label="Período fechado" htmlFor="ta-tb-close">
-            <Select
-              variant="underline"
-              icon={Filter}
-              placeholder="Escolher…"
-              items={(closes.data ?? []).map((c) => ({
-                value: String(c.id),
-                label: `${shortDate(c.startDate.slice(0, 10))} → ${shortDate(c.endDate.slice(0, 10))}`,
-              }))}
-              value={closeId || undefined}
-              onValueChange={setCloseId}
-            />
-          </FormField>
-        ) : (
+    <section className="overflow-hidden rounded-panel border border-border bg-surface shadow-md">
+      <ControlBanner
+        title="Relatórios"
+        description="Filtre por período e departamento; exporte em CSV (abre no Excel) ou imprima/guarde em PDF."
+        aside={
           <>
-            <FormField label="De" htmlFor="ta-tb-from">
-              <Input
-                id="ta-tb-from"
-                variant="underline"
-                type="date"
-                value={from}
-                onChange={(e) => setFrom(e.target.value)}
-              />
-            </FormField>
-            <FormField label="Até" htmlFor="ta-tb-to">
-              <Input
-                id="ta-tb-to"
-                variant="underline"
-                type="date"
-                value={to}
-                onChange={(e) => setTo(e.target.value)}
-              />
-            </FormField>
-            <DepartmentSelect
-              variant="underline"
-              value={departmentId}
-              onChange={setDepartmentId}
-            />
-          </>
-        )}
-      </div>
-      <QueryBoundary
-        query={table}
-        errorTitle="Não foi possível gerar o relatório"
-      >
-        {(t) =>
-          t.rows.length === 0 ? (
-            <EmptyState variant="inline" title="Sem dados para estes filtros" />
-          ) : (
-            <SimpleTable
-              caption={t.title}
-              columns={t.columns.map((c) => c.label)}
+            <button
+              type="button"
+              className={BANNER_BTN}
+              onClick={() =>
+                void downloadTaCsv('/control/reports/export', params)
+              }
             >
-              {t.rows.map((r, i) => (
-                <tr key={i}>
-                  {t.columns.map((c) => (
-                    <td key={c.key} className={TD}>
-                      {r[c.key] ?? '—'}
-                    </td>
-                  ))}
-                </tr>
-              ))}
-            </SimpleTable>
-          )
+              <Download size={16} aria-hidden /> CSV / Excel
+            </button>
+            <button
+              type="button"
+              className={BANNER_BTN}
+              onClick={() => window.print()}
+            >
+              PDF
+            </button>
+          </>
         }
-      </QueryBoundary>
-    </Section>
+      >
+        <DarkPills
+          label="Tipo de relatório"
+          options={[
+            ...TYPES,
+            ...(isAdmin
+              ? [
+                  {
+                    value: 'PAYROLL_CLOSE' as ReportType,
+                    label: 'Fecho da folha',
+                  },
+                ]
+              : []),
+          ]}
+          value={type}
+          onChange={setType}
+        />
+        <BannerFilters dark>
+          {type === 'PAYROLL_CLOSE' ? (
+            <FormField label="Período fechado" htmlFor="ta-tb-close">
+              <Select
+                variant="underline"
+                icon={Filter}
+                placeholder="Escolher…"
+                items={(closes.data ?? []).map((c) => ({
+                  value: String(c.id),
+                  label: `${shortDate(c.startDate.slice(0, 10))} → ${shortDate(c.endDate.slice(0, 10))}`,
+                }))}
+                value={closeId || undefined}
+                onValueChange={setCloseId}
+              />
+            </FormField>
+          ) : (
+            <>
+              <FormField label="De" htmlFor="ta-tb-from">
+                <Input
+                  id="ta-tb-from"
+                  variant="underline"
+                  type="date"
+                  value={from}
+                  onChange={(e) => setFrom(e.target.value)}
+                />
+              </FormField>
+              <FormField label="Até" htmlFor="ta-tb-to">
+                <Input
+                  id="ta-tb-to"
+                  variant="underline"
+                  type="date"
+                  value={to}
+                  onChange={(e) => setTo(e.target.value)}
+                />
+              </FormField>
+              <DepartmentSelect
+                variant="underline"
+                value={departmentId}
+                onChange={setDepartmentId}
+              />
+            </>
+          )}
+        </BannerFilters>
+      </ControlBanner>
+      <div className="p-4 sm:p-5">
+        <QueryBoundary
+          query={table}
+          errorTitle="Não foi possível gerar o relatório"
+        >
+          {(t) =>
+            t.rows.length === 0 ? (
+              <EmptyState
+                variant="inline"
+                title="Sem dados para estes filtros"
+              />
+            ) : (
+              <SimpleTable
+                caption={t.title}
+                columns={t.columns.map((c) => c.label)}
+              >
+                {t.rows.map((r, i) => (
+                  <tr key={i}>
+                    {t.columns.map((c) => (
+                      <td key={c.key} className={TD}>
+                        {r[c.key] ?? '—'}
+                      </td>
+                    ))}
+                  </tr>
+                ))}
+              </SimpleTable>
+            )
+          }
+        </QueryBoundary>
+      </div>
+    </section>
   );
 }
