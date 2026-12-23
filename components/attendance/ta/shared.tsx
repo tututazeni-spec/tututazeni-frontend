@@ -65,22 +65,42 @@ export function HeroSection({
   description,
   actions,
   children,
+  compact,
+  hideDecor,
 }: {
   title: string;
   description?: string;
   /** Botões/filtros por baixo da descrição, sobre fundo escuro. */
   actions?: ReactNode;
   children: ReactNode;
+  /** Cabeçalho mais baixo (menos espaço e título mais pequeno). */
+  compact?: boolean;
+  /** Sem o anel verde decorativo à direita. */
+  hideDecor?: boolean;
 }) {
   return (
     <section className="overflow-hidden rounded-panel border border-border bg-surface shadow-md">
-      <div className="relative overflow-hidden bg-gradient-to-br from-[#04163f] via-[#0a2260] to-[#0e3180] px-5 pb-10 pt-4 text-white sm:px-8 sm:pb-12 sm:pt-5">
-        <div
-          aria-hidden
-          className="pointer-events-none absolute -right-10 -top-12 h-52 w-52 rounded-full border-[8px] border-emerald-400/60 bg-gradient-to-br from-emerald-500/30 to-transparent blur-[1px]"
-        />
-        <div className="relative min-w-0 max-w-lg">
-          <h2 className="font-display text-2xl font-extrabold leading-tight sm:text-3xl">
+      <div
+        className={cn(
+          'relative overflow-hidden bg-gradient-to-br from-[#04163f] via-[#0a2260] to-[#0e3180] px-5 text-white sm:px-8',
+          compact
+            ? 'pb-7 pt-3 sm:pb-8 sm:pt-3.5'
+            : 'pb-10 pt-4 sm:pb-12 sm:pt-5',
+        )}
+      >
+        {!hideDecor && (
+          <div
+            aria-hidden
+            className="pointer-events-none absolute -right-10 -top-12 h-52 w-52 rounded-full border-[8px] border-emerald-400/60 bg-gradient-to-br from-emerald-500/30 to-transparent blur-[1px]"
+          />
+        )}
+        <div className={cn('relative min-w-0', !compact && 'max-w-lg')}>
+          <h2
+            className={cn(
+              'font-display font-extrabold leading-tight',
+              compact ? 'text-lg sm:text-xl' : 'text-2xl sm:text-3xl',
+            )}
+          >
             {title}
           </h2>
           {description && (

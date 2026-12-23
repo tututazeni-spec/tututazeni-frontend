@@ -14,6 +14,7 @@ import { cn } from '@/lib/cn';
 import { useToast } from '@/providers/ToastProvider';
 import { AlertCard } from '@/components/ui/AlertCard';
 import { Button } from '@/components/ui/Button';
+import { Card } from '@/components/ui/Card';
 import { Badge } from '@/components/ui/Badge';
 import { Input } from '@/components/ui/Input';
 import { NativeSelect } from '@/components/ui/NativeSelect';
@@ -31,6 +32,7 @@ import { BarChart } from '@/components/ui/charts/BarChart';
 import {
   ChartPanel,
   DepartmentSelect,
+  HeroSection,
   KpiGrid,
   Section,
   SimpleTable,
@@ -685,13 +687,27 @@ function Reports() {
                 </ol>
               </ChartPanel>
             </div>
-            <ChartPanel title="Mapa de calor de ausências (dia da semana × departamento)">
-              {r.heatmap.rows.length === 0 ? (
-                <EmptyState variant="inline" title="Sem ausências no período" />
-              ) : (
-                <Heatmap weekdays={r.heatmap.weekdays} rows={r.heatmap.rows} />
-              )}
-            </ChartPanel>
+            <HeroSection
+              compact
+              hideDecor
+              title="Mapa de calor de ausências (dia da semana × departamento)"
+            >
+              <div className="space-y-3">
+                {r.heatmap.rows.length === 0 ? (
+                  <Card>
+                    <EmptyState
+                      variant="inline"
+                      title="Sem ausências no período"
+                    />
+                  </Card>
+                ) : (
+                  <Heatmap
+                    weekdays={r.heatmap.weekdays}
+                    rows={r.heatmap.rows}
+                  />
+                )}
+              </div>
+            </HeroSection>
             {r.absenceReasons.length > 0 && (
               <ChartPanel title="Motivos de ausência">
                 <ul className="grid gap-1 sm:grid-cols-2 font-body text-sm">
@@ -769,6 +785,25 @@ function RankingRow({
   );
 }
 
+// Legenda do mapa de calor de ausências — mesmas cores de absenceCellClass.
+const ABSENCE_LEGEND = [
+  { color: '#DC2626', text: 'Mais ausências — maior impacto' },
+  { color: '#D97706', text: 'Ausências acima da média' },
+  { color: '#4D9F2F', text: 'Ausências abaixo da média' },
+  { color: '#15803D', text: 'Menos ausências' },
+  { color: '#6B7A90', text: 'Sem ausências' },
+];
+
+/** Cores cheias com letra branca; escala relativa à linha (departamento): mais ausências = mais vermelho. */
+function absenceCellClass(count: number, min: number, max: number): string {
+  if (count === 0) return 'bg-[#6B7A90] text-white';
+  const t = max > min ? (count - min) / (max - min) : 1;
+  if (t >= 0.75) return 'bg-[#DC2626] text-white';
+  if (t >= 0.5) return 'bg-[#D97706] text-white';
+  if (t >= 0.25) return 'bg-[#4D9F2F] text-white';
+  return 'bg-[#15803D] text-white';
+}
+
 function Heatmap({
   weekdays,
   rows,
@@ -776,50 +811,81 @@ function Heatmap({
   weekdays: string[];
   rows: Array<{ department: string; counts: number[] }>;
 }) {
-  const max = Math.max(1, ...rows.flatMap((r) => r.counts));
   return (
-    <div className="overflow-x-auto">
-      <table className="w-full min-w-[520px] border-separate border-spacing-1 font-body text-xs">
-        <thead>
-          <tr>
-            <th scope="col" className="text-left text-ink-muted">
-              Departamento
-            </th>
-            {weekdays.map((w) => (
+    <>
+      <Card className="overflow-x-auto">
+        <table className="min-w-full font-body text-xs">
+          <thead>
+            <tr>
               <th
-                key={w}
                 scope="col"
-                className="text-center font-semibold text-ink-muted"
+                className="bg-brand-dark px-4 py-2 text-left font-medium text-white"
               >
-                {w.slice(0, 3)}
+                Departamento
               </th>
-            ))}
-          </tr>
-        </thead>
-        <tbody>
-          {rows.map((r) => (
-            <tr key={r.department}>
-              <th scope="row" className="pr-2 text-left font-semibold text-ink">
-                {r.department}
-              </th>
-              {r.counts.map((c, i) => (
-                <td
-                  key={i}
-                  className="rounded text-center tabular-nums"
-                  style={{
-                    background: `rgba(34,211,238,${(0.1 + (c / max) * 0.75).toFixed(2)})`,
-                    color: c / max > 0.45 ? '#031a4d' : '#fff',
-                  }}
-                  title={`${r.department} · ${weekdays[i]}: ${c}`}
+              {weekdays.map((w) => (
+                <th
+                  key={w}
+                  scope="col"
+                  className="whitespace-nowrap bg-brand-dark px-3 py-2 text-center font-medium text-white"
                 >
-                  {c}
-                </td>
+                  {w.slice(0, 3)}
+                </th>
               ))}
             </tr>
+          </thead>
+          <tbody className="divide-y divide-border">
+            {rows.map((r) => {
+              const min = Math.min(...r.counts.filter((c) => c > 0), Infinity);
+              const max = Math.max(0, ...r.counts);
+              return (
+                <tr key={r.department}>
+                  <th
+                    scope="row"
+                    className="px-4 py-2 text-left font-medium text-ink"
+                  >
+                    {r.department}
+                  </th>
+                  {r.counts.map((c, i) => (
+                    <td
+                      key={i}
+                      className={`px-3 py-2 text-center font-semibold tabular-nums ${absenceCellClass(c, min, max)}`}
+                      title={`${r.department} · ${weekdays[i]}: ${c}`}
+                    >
+                      {c}
+                    </td>
+                  ))}
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </Card>
+      <div>
+        <p className="font-body text-xs font-bold text-black">
+          O que significa cada cor
+        </p>
+        <ul className="mt-2 grid grid-cols-1 gap-x-6 gap-y-1.5 sm:grid-cols-2 lg:grid-cols-3">
+          {ABSENCE_LEGEND.map((l) => (
+            <li
+              key={l.color}
+              className="flex items-center gap-2 font-body text-xs text-black"
+            >
+              <span
+                aria-hidden="true"
+                className="h-3.5 w-3.5 shrink-0 rounded-sm"
+                style={{ backgroundColor: l.color }}
+              />
+              {l.text}
+            </li>
           ))}
-        </tbody>
-      </table>
-    </div>
+        </ul>
+        <p className="mt-2 font-body text-xs text-black">
+          A cor compara os dias da semana de cada departamento; o número é a
+          quantidade de ausências no período.
+        </p>
+      </div>
+    </>
   );
 }
 
