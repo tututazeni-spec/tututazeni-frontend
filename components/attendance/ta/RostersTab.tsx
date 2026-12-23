@@ -128,18 +128,10 @@ function RosterList() {
   if (openId) return <RosterView id={openId} onBack={() => setOpenId(null)} />;
   return (
     <section className="relative overflow-hidden rounded-[20px] border border-brand-line bg-white shadow-[0_6px_20px_rgba(15,31,61,0.12)]">
-      <div
-        aria-hidden
-        className="pointer-events-none absolute -right-6 -top-10 hidden h-28 w-56 sm:block"
-      >
-        <div className="absolute right-16 top-0 h-full w-14 -skew-x-[35deg] bg-gradient-to-b from-[#2f63c7] to-[#0a2260]" />
-        <div className="absolute right-6 top-0 h-full w-14 -skew-x-[35deg] bg-gradient-to-b from-[#0e3180] to-[#12946B]" />
-        <div className="absolute right-[-10px] top-0 h-full w-14 -skew-x-[35deg] bg-[#12946B]" />
-      </div>
       <header className="relative flex items-center gap-4 px-5 pb-3 pt-4 sm:px-6">
         <PanelIcon still={still} />
         <span aria-hidden className="h-12 w-px shrink-0 bg-[#0a2260]/40" />
-        <div className="min-w-0 sm:max-w-[70%]">
+        <div className="min-w-0">
           <h2 className="font-display text-lg font-bold leading-tight text-[#0a2260]">
             Escalas de trabalho
           </h2>
@@ -148,15 +140,17 @@ function RosterList() {
             horas.
           </p>
         </div>
-      </header>
-      <div className="relative border-t border-brand-line/60 px-5 pb-4 pt-3 sm:px-6">
         {canWrite && (
-          <div className="mb-3 flex justify-end">
-            <Button size="sm" onClick={() => setCreating(true)}>
-              <Plus size={14} aria-hidden /> Nova escala
-            </Button>
-          </div>
+          <Button
+            size="sm"
+            className="ml-auto shrink-0"
+            onClick={() => setCreating(true)}
+          >
+            <Plus size={14} aria-hidden /> Nova escala
+          </Button>
         )}
+      </header>
+      <div className="relative border-t border-brand-line/60 px-5 pb-3 pt-2 sm:px-6">
         <QueryBoundary
           query={list}
           errorTitle="Não foi possível carregar as escalas"

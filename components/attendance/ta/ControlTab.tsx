@@ -7,13 +7,15 @@
 
 import { useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { motion, useInView, useReducedMotion } from 'framer-motion';
-import { Bell, Download, Filter, RefreshCw } from 'lucide-react';
-import { downloadTaCsv, useTa, useTaMutation } from '@/hooks/useTimeAttendance';
+import { Bell, Filter, Printer, RefreshCw } from 'lucide-react';
+import { useTa, useTaMutation } from '@/hooks/useTimeAttendance';
+import { exportTable } from '@/lib/tableExport';
 import { useHasRole } from '@/hooks/useCurrentRole';
 import { cn } from '@/lib/cn';
 import { useToast } from '@/providers/ToastProvider';
 import { AlertCard } from '@/components/ui/AlertCard';
 import { Button } from '@/components/ui/Button';
+import { ExportMenu } from '@/components/ui/ExportMenu';
 import { Card } from '@/components/ui/Card';
 import { Badge } from '@/components/ui/Badge';
 import { Input } from '@/components/ui/Input';
@@ -225,9 +227,6 @@ const BANNER_DARK_VARS = {
   '--color-surface-sunken': 'rgba(255,255,255,0.1)',
 } as CSSProperties;
 
-const BANNER_BTN =
-  'inline-flex items-center gap-2 rounded-control bg-white px-4 py-2 font-body text-sm font-semibold text-brand shadow-sm transition-colors hover:bg-surface-sunken';
-
 // ─── Alertas ──────────────────────────────────────────────────────────────────
 
 function Alerts() {
@@ -237,6 +236,8 @@ function Alerts() {
   const [status, setStatus] = useState<AlertStatus>('NEW');
   const [kind, setKind] = useState<AlertKind | ''>('');
   const [page, setPage] = useState(1);
+  // A lista só aparece depois de o utilizador clicar num estado ou filtrar, e só se houver resultados.
+  const [touched, setTouched] = useState(false);
   const [acting, setActing] = useState<AttAlert | null>(null);
   const list = useTa<AlertsResponse>('/control/alerts', {
     status,
@@ -288,6 +289,7 @@ function Alerts() {
                     role="tab"
                     aria-selected={active}
                     onClick={() => {
+                      setTouched(true);
                       setStatus(st);
                       setPage(1);
                     }}
@@ -314,6 +316,7 @@ function Alerts() {
                 aria-label="Tipo de alerta"
                 value={kind || 'ALL'}
                 onChange={(e) => {
+                  setTouched(true);
                   setKind(
                     e.target.value === 'ALL'
                       ? ''
@@ -377,70 +380,71 @@ function Alerts() {
           )}
         </div>
       </div>
-      <div className="p-4 sm:p-5">
-        <QueryBoundary
-          query={list}
-          errorTitle="Não foi possível carregar os alertas"
-        >
-          {(l) =>
-            l.data.length === 0 ? (
-              <p className="sr-only">Sem alertas neste estado</p>
-            ) : (
-              <>
-                <ul className="space-y-2">
-                  {l.data.map((a) => (
-                    <li
-                      key={a.id}
-                      className="rounded-card border border-border p-3 font-body text-sm"
-                    >
-                      <div className="flex flex-wrap items-center gap-2">
-                        <Badge intent={SEVERITY[a.severity].intent}>
-                          {SEVERITY[a.severity].label}
-                        </Badge>
-                        <strong className="text-ink">
-                          {ALERT_KIND_LABEL[a.kind]}
-                        </strong>
-                        {a.userName && (
-                          <span className="text-ink">{a.userName}</span>
-                        )}
-                        <span className="text-xs text-ink-muted">
-                          {shortDate(a.date.slice(0, 10))}
-                        </span>
-                        {canAct &&
-                          (a.status === 'NEW' || a.status === 'IN_REVIEW') && (
-                            <Button
-                              size="xs"
-                              className="ml-auto"
-                              intent="secondary"
-                              onClick={() => setActing(a)}
-                            >
-                              Tratar
-                            </Button>
+      {touched && !(list.data && list.data.data.length === 0) && (
+        <div className="p-4 sm:p-5">
+          <QueryBoundary
+            query={list}
+            errorTitle="Não foi possível carregar os alertas"
+          >
+            {(l) =>
+              l.data.length === 0 ? (
+                <p className="sr-only">Sem alertas neste estado</p>
+              ) : (
+                <>
+                  <ul className="space-y-2">
+                    {l.data.map((a) => (
+                      <li
+                        key={a.id}
+                        className="rounded-card border border-border p-3 font-body text-sm"
+                      >
+                        <div className="flex flex-wrap items-center gap-2">
+                          <Badge intent={SEVERITY[a.severity].intent}>
+                            {SEVERITY[a.severity].label}
+                          </Badge>
+                          <strong className="text-ink">
+                            {ALERT_KIND_LABEL[a.kind]}
+                          </strong>
+                          {a.userName && (
+                            <span className="text-ink">{a.userName}</span>
                           )}
-                      </div>
-                      <p className="mt-1 text-ink-muted">{a.message}</p>
-                      {a.resolutionNote && (
-                        <p className="mt-1 text-xs italic text-ink-muted">
-                          Decisão: {a.resolutionNote}
-                        </p>
-                      )}
-                    </li>
-                  ))}
-                </ul>
-                <Pagination
-                  page={l.meta.page}
-                  totalPages={l.meta.totalPages}
-                  onPageChange={setPage}
-                  compact
-                />
-              </>
-            )
-          }
-        </QueryBoundary>
-        {acting && (
-          <AlertModal alert={acting} onClose={() => setActing(null)} />
-        )}
-      </div>
+                          <span className="text-xs text-ink-muted">
+                            {shortDate(a.date.slice(0, 10))}
+                          </span>
+                          {canAct &&
+                            (a.status === 'NEW' ||
+                              a.status === 'IN_REVIEW') && (
+                              <Button
+                                size="xs"
+                                className="ml-auto"
+                                intent="secondary"
+                                onClick={() => setActing(a)}
+                              >
+                                Tratar
+                              </Button>
+                            )}
+                        </div>
+                        <p className="mt-1 text-ink-muted">{a.message}</p>
+                        {a.resolutionNote && (
+                          <p className="mt-1 text-xs italic text-ink-muted">
+                            Decisão: {a.resolutionNote}
+                          </p>
+                        )}
+                      </li>
+                    ))}
+                  </ul>
+                  <Pagination
+                    page={l.meta.page}
+                    totalPages={l.meta.totalPages}
+                    onPageChange={setPage}
+                    compact
+                  />
+                </>
+              )
+            }
+          </QueryBoundary>
+        </div>
+      )}
+      {acting && <AlertModal alert={acting} onClose={() => setActing(null)} />}
     </section>
   );
 }
@@ -923,25 +927,32 @@ function Tables() {
     <section className="overflow-hidden rounded-panel border border-border bg-surface shadow-md">
       <ControlBanner
         title="Relatórios"
-        description="Filtre por período e departamento; exporte em CSV (abre no Excel) ou imprima/guarde em PDF."
+        description="Filtre por período e departamento; exporte em CSV ou Excel, ou imprima/guarde em PDF."
         aside={
           <>
-            <button
-              type="button"
-              className={BANNER_BTN}
-              onClick={() =>
-                void downloadTaCsv('/control/reports/export', params)
-              }
-            >
-              <Download size={16} aria-hidden /> CSV / Excel
-            </button>
-            <button
-              type="button"
-              className={BANNER_BTN}
+            <ExportMenu
+              intent="onDark"
+              label="Exportar"
+              disabled={!table.data || table.data.rows.length === 0}
+              onExport={(fmt) => {
+                const t = table.data;
+                if (!t) return;
+                void exportTable(fmt, {
+                  title: t.title,
+                  headers: t.columns.map((c) => c.label),
+                  rows: t.rows.map((r) => t.columns.map((c) => r[c.key])),
+                });
+              }}
+            />
+            <Button
+              size="sm"
+              intent="onDark"
+              aria-label="Imprimir ou guardar em PDF"
+              title="Imprimir / guardar em PDF"
               onClick={() => window.print()}
             >
-              PDF
-            </button>
+              <Printer size={14} aria-hidden />
+            </Button>
           </>
         }
       >

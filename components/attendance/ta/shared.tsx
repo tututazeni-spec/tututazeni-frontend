@@ -4,6 +4,7 @@
 'use client';
 
 import { useEffect, useState, type CSSProperties, type ReactNode } from 'react';
+import Image from 'next/image';
 import { Modal, ModalContent } from '@/components/ui/Modal';
 import { Button } from '@/components/ui/Button';
 import { NativeSelect } from '@/components/ui/NativeSelect';
@@ -11,6 +12,27 @@ import { Select } from '@/components/ui/Select';
 import { Building2 } from 'lucide-react';
 import { useDepartmentOptions } from '@/components/evaluation/filterOptions';
 import { cn } from '@/lib/cn';
+
+/** Cartão «vidro»: fundo desfocado e painel translúcido (desenho da Escala da Equipa). */
+export function GlassShell({ children }: { children: ReactNode }) {
+  return (
+    <section className="relative isolate overflow-hidden rounded-[28px] border border-white/60 bg-gradient-to-br from-[#8FA9CF] via-[#C3D3EA] to-[#7F9CC8] p-3 shadow-[0_12px_32px_rgba(15,31,61,0.25)] sm:p-5">
+      <div aria-hidden className="pointer-events-none absolute inset-0 -z-10">
+        <Image
+          src="/images/login-bg.jpg"
+          alt=""
+          fill
+          sizes="(min-width: 1024px) 900px, 100vw"
+          className="scale-110 object-cover blur-[14px]"
+        />
+        <span className="absolute inset-0 bg-gradient-to-br from-[#5F82B8]/55 via-[#9DB5DA]/45 to-[#4F74AE]/55" />
+      </div>
+      <div className="space-y-4 rounded-[24px] border border-white/60 bg-white/25 p-4 shadow-[inset_0_1px_0_rgba(255,255,255,0.8),inset_0_0_30px_rgba(255,255,255,0.25),0_8px_30px_rgba(15,31,61,0.18)] backdrop-blur-xl backdrop-saturate-150 sm:p-5">
+        {children}
+      </div>
+    </section>
+  );
+}
 
 /** Secção com título, subtítulo e acções à direita. */
 export function Section({

@@ -31,7 +31,13 @@ import { QueryBoundary } from '@/components/ui/QueryBoundary';
 import { StatusBadge } from '@/components/ui/StatusBadge';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { EmployeePicker } from '@/components/recruitment/EmployeePicker';
-import { DepartmentSelect, SimpleTable, TD, TaModal } from './shared';
+import {
+  DepartmentSelect,
+  GlassShell,
+  SimpleTable,
+  TD,
+  TaModal,
+} from './shared';
 import { TA_ADMIN_ROLES, TA_MANAGER_ROLES, TA_READ_ROLES } from './constants';
 import {
   SHIFT_KIND_LABEL,
@@ -87,27 +93,6 @@ export function ShiftsTab() {
 }
 
 // ─── Cartão de vidro (desenho escala.jpeg) ───────────────────────────────────
-
-/** Fundo: fotografia de escritório desfocada + painel de vidro por cima. */
-function GlassShell({ children }: { children: ReactNode }) {
-  return (
-    <section className="relative isolate overflow-hidden rounded-[28px] border border-white/60 bg-gradient-to-br from-[#8FA9CF] via-[#C3D3EA] to-[#7F9CC8] p-3 shadow-[0_12px_32px_rgba(15,31,61,0.25)] sm:p-5">
-      <div aria-hidden className="pointer-events-none absolute inset-0 -z-10">
-        <Image
-          src="/images/login-bg.jpg"
-          alt=""
-          fill
-          sizes="(min-width: 1024px) 900px, 100vw"
-          className="scale-110 object-cover blur-[14px]"
-        />
-        <span className="absolute inset-0 bg-gradient-to-br from-[#5F82B8]/55 via-[#9DB5DA]/45 to-[#4F74AE]/55" />
-      </div>
-      <div className="space-y-4 rounded-[24px] border border-white/60 bg-white/25 p-4 shadow-[inset_0_1px_0_rgba(255,255,255,0.8),inset_0_0_30px_rgba(255,255,255,0.25),0_8px_30px_rgba(15,31,61,0.18)] backdrop-blur-xl backdrop-saturate-150 sm:p-5">
-        {children}
-      </div>
-    </section>
-  );
-}
 
 /** Secção com o mesmo cabeçalho do cartão da grelha; o conteúdo fica num painel claro legível. */
 function GlassSection({

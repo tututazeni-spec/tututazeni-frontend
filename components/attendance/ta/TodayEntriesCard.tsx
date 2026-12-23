@@ -1,17 +1,17 @@
 // components/attendance/ta/TodayEntriesCard.tsx
 //
-// Card «Marcações de hoje» no desenho de public/images/hoje.jpg: fundo azul
-// claro com círculos suaves, calendário+relógio à esquerda, filete vertical,
-// título/legenda em navy e tabela com cabeçalho #0F1F3D (letras brancas),
+// Card «Marcações de hoje»: vidro translúcido (igual ao da Escala da Equipa),
+// título/legenda no cabeçalho e tabela com cabeçalho #0F1F3D (letras brancas),
 // separadores de coluna e linhas brancas arredondadas.
 
 import type { ReactNode } from 'react';
-import { CalendarDays, Clock, Pencil } from 'lucide-react';
+import { Pencil } from 'lucide-react';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { cn } from '@/lib/cn';
 import { ENTRY_SOURCE_LABEL, ENTRY_TYPE_LABEL, timeOf } from './format';
+import { GlassShell } from './shared';
 import type { TimeEntry } from './types';
 
 const COLS = 'grid grid-cols-[5rem_minmax(0,1fr)_minmax(0,1fr)_minmax(0,2fr)]';
@@ -33,40 +33,15 @@ export function TodayEntriesCard({
   children,
 }: TodayEntriesCardProps) {
   return (
-    <section className="relative overflow-hidden rounded-panel border border-info-subtle bg-gradient-to-br from-info-subtle via-white to-info-subtle p-4 shadow-sm sm:p-5">
-      <div
-        aria-hidden
-        className="pointer-events-none absolute -right-10 -top-16 h-40 w-40 rounded-full bg-info/10"
-      />
-      <div
-        aria-hidden
-        className="pointer-events-none absolute -left-10 bottom-0 h-32 w-32 rounded-full bg-info/10"
-      />
-
+    <GlassShell>
       <div className="relative flex items-stretch gap-4">
-        <div
-          aria-hidden
-          className="relative hidden h-24 w-24 shrink-0 items-center justify-center self-center sm:flex"
-        >
-          <div className="absolute inset-0 rounded-full bg-info/15" />
-          <CalendarDays
-            size={56}
-            strokeWidth={1.6}
-            className="relative text-info"
-          />
-          <span className="absolute -bottom-1 -right-1 flex h-10 w-10 items-center justify-center rounded-full bg-white shadow-md ring-4 ring-brand">
-            <Clock size={20} strokeWidth={2} className="text-brand" />
-          </span>
-        </div>
-        <div aria-hidden className="hidden w-px bg-info/40 sm:block" />
-
         <div className="min-w-0 flex-1">
           <header className="flex flex-wrap items-start justify-between gap-3">
             <div className="min-w-0">
-              <h2 className="font-display text-xl font-bold text-brand">
+              <h2 className="font-display text-2xl font-extrabold leading-tight text-[#0F1F3D] sm:text-3xl">
                 Marcações de hoje
               </h2>
-              <p className="mt-1 max-w-md font-body text-sm text-ink-muted">
+              <p className="mt-1 max-w-md font-body text-sm text-white">
                 A marcação original nunca é apagada: as correcções ficam ligadas
                 a ela.
               </p>
@@ -109,7 +84,7 @@ export function TodayEntriesCard({
           {children}
         </div>
       </div>
-    </section>
+    </GlassShell>
   );
 }
 
