@@ -7,9 +7,10 @@
 
 import { useRef, useState } from 'react';
 import { motion, useInView, useReducedMotion } from 'framer-motion';
-import { Download, Filter, ScanSearch } from 'lucide-react';
+import { Bell, Download, Filter, RefreshCw } from 'lucide-react';
 import { downloadTaCsv, useTa, useTaMutation } from '@/hooks/useTimeAttendance';
 import { useHasRole } from '@/hooks/useCurrentRole';
+import { cn } from '@/lib/cn';
 import { useToast } from '@/providers/ToastProvider';
 import { AlertCard } from '@/components/ui/AlertCard';
 import { Button } from '@/components/ui/Button';
@@ -114,121 +115,199 @@ function Alerts() {
     '/control/alerts/scan',
   );
   return (
-    <Section
-      title="Alertas de irregularidades"
-      hint="Regras configuráveis nas definições (limites de atrasos, faltas consecutivas, banco de horas…)."
-      actions={
-        isAdmin && (
-          <Button
-            size="sm"
-            intent="secondary"
-            loading={scan.isPending}
-            onClick={() =>
-              scan.mutate(undefined, {
-                onSuccess: (r) =>
-                  notify({
-                    title: `${r.created} novos alertas`,
-                    intent: 'success',
-                  }),
-              })
-            }
-          >
-            <ScanSearch size={14} aria-hidden /> Verificar agora
-          </Button>
-        )
-      }
-    >
-      <div className="mb-3 flex flex-wrap items-center gap-3">
-        <PeriodPills
-          label="Estado"
-          options={(Object.keys(STATUS_LABEL) as AlertStatus[]).map((s) => ({
-            value: s,
-            label: `${STATUS_LABEL[s]}${list.data?.counts[s] ? ` (${list.data.counts[s]})` : ''}`,
-          }))}
-          value={status}
-          onChange={(v) => {
-            setStatus(v);
-            setPage(1);
+    <section className="overflow-hidden rounded-panel border border-border bg-surface shadow-md">
+      <div className="relative flex flex-wrap items-stretch gap-x-6 gap-y-4 overflow-hidden bg-gradient-to-br from-[#04163f] via-[#0a2260] to-[#0e3180] p-4 text-white sm:pr-6">
+        <div
+          aria-hidden
+          className="pointer-events-none absolute -bottom-24 -right-16 h-56 w-96 rounded-full bg-blue-500/30 blur-2xl"
+        />
+        <div
+          aria-hidden
+          className="relative hidden w-52 shrink-0 self-stretch bg-cover bg-center sm:block"
+          style={{
+            backgroundImage: "url('/images/alertas-sirene.jpeg')",
+            maskImage: 'linear-gradient(to right, #000 70%, transparent)',
+            WebkitMaskImage: 'linear-gradient(to right, #000 70%, transparent)',
           }}
         />
-        <Select
-          variant="underline"
-          icon={Filter}
-          items={[
-            { value: 'ALL', label: 'Todos os tipos' },
-            ...(Object.keys(ALERT_KIND_LABEL) as AlertKind[]).map((k) => ({
-              value: k,
-              label: ALERT_KIND_LABEL[k],
-            })),
-          ]}
-          value={kind || 'ALL'}
-          onValueChange={(v) => {
-            setKind(v === 'ALL' ? '' : (v as AlertKind));
-            setPage(1);
-          }}
-        />
-      </div>
-      <QueryBoundary
-        query={list}
-        errorTitle="Não foi possível carregar os alertas"
-      >
-        {(l) =>
-          l.data.length === 0 ? (
-            <EmptyState variant="inline" title="Sem alertas neste estado" />
-          ) : (
-            <>
-              <ul className="space-y-2">
-                {l.data.map((a) => (
-                  <li
-                    key={a.id}
-                    className="rounded-card border border-border p-3 font-body text-sm"
-                  >
-                    <div className="flex flex-wrap items-center gap-2">
-                      <Badge intent={SEVERITY[a.severity].intent}>
-                        {SEVERITY[a.severity].label}
-                      </Badge>
-                      <strong className="text-ink">
-                        {ALERT_KIND_LABEL[a.kind]}
-                      </strong>
-                      {a.userName && (
-                        <span className="text-ink">{a.userName}</span>
-                      )}
-                      <span className="text-xs text-ink-muted">
-                        {shortDate(a.date.slice(0, 10))}
-                      </span>
-                      {canAct &&
-                        (a.status === 'NEW' || a.status === 'IN_REVIEW') && (
-                          <Button
-                            size="xs"
-                            className="ml-auto"
-                            intent="secondary"
-                            onClick={() => setActing(a)}
-                          >
-                            Tratar
-                          </Button>
-                        )}
-                    </div>
-                    <p className="mt-1 text-ink-muted">{a.message}</p>
-                    {a.resolutionNote && (
-                      <p className="mt-1 text-xs italic text-ink-muted">
-                        Decisão: {a.resolutionNote}
-                      </p>
+        <div className="relative min-w-0 flex-1 border-white/30 sm:border-l sm:pl-6">
+          <h2 className="font-display text-2xl font-extrabold leading-tight sm:text-3xl">
+            Alertas de irregularidades
+          </h2>
+          <p className="mt-2 max-w-xl font-body text-sm leading-snug text-white/90">
+            Regras configuráveis nas definições (limites de atrasos, faltas
+            consecutivas, banco de horas…)
+          </p>
+          <div className="mt-4 flex flex-wrap items-center gap-3">
+            <div
+              role="tablist"
+              aria-label="Estado"
+              className="flex flex-wrap gap-2"
+            >
+              {(Object.keys(STATUS_LABEL) as AlertStatus[]).map((st) => {
+                const active = st === status;
+                const count = list.data?.counts[st];
+                return (
+                  <button
+                    key={st}
+                    type="button"
+                    role="tab"
+                    aria-selected={active}
+                    onClick={() => {
+                      setStatus(st);
+                      setPage(1);
+                    }}
+                    className={cn(
+                      'rounded-pill border-[1.5px] px-4 py-1.5 font-body text-sm font-semibold transition-colors',
+                      active
+                        ? 'border-white bg-white text-brand'
+                        : 'border-white/40 bg-white/10 text-white hover:border-white hover:bg-white hover:text-brand',
                     )}
-                  </li>
+                  >
+                    {STATUS_LABEL[st]}
+                    {count ? ` (${count})` : ''}
+                  </button>
+                );
+              })}
+            </div>
+            <span
+              aria-hidden
+              className="hidden h-8 w-px bg-white/40 sm:block"
+            />
+            <label className="flex items-center gap-2 rounded-control bg-white px-3 py-1.5 font-body text-sm font-semibold text-brand shadow-sm">
+              <Filter size={18} aria-hidden />
+              <select
+                aria-label="Tipo de alerta"
+                value={kind || 'ALL'}
+                onChange={(e) => {
+                  setKind(
+                    e.target.value === 'ALL'
+                      ? ''
+                      : (e.target.value as AlertKind),
+                  );
+                  setPage(1);
+                }}
+                className="cursor-pointer rounded-control border-0 bg-transparent py-0.5 pr-1 font-body text-sm font-semibold text-brand focus:outline-none focus:ring-2 focus:ring-brand/40"
+              >
+                <option value="ALL" className="text-ink">
+                  Todos os tipos
+                </option>
+                {(Object.keys(ALERT_KIND_LABEL) as AlertKind[]).map((k) => (
+                  <option key={k} value={k} className="text-ink">
+                    {ALERT_KIND_LABEL[k]}
+                  </option>
                 ))}
-              </ul>
-              <Pagination
-                page={l.meta.page}
-                totalPages={l.meta.totalPages}
-                onPageChange={setPage}
-                compact
+              </select>
+            </label>
+          </div>
+        </div>
+        <div className="relative ml-auto flex min-w-[220px] flex-col items-end justify-between gap-4">
+          {isAdmin && (
+            <button
+              type="button"
+              disabled={scan.isPending}
+              onClick={() =>
+                scan.mutate(undefined, {
+                  onSuccess: (r) =>
+                    notify({
+                      title: `${r.created} novos alertas`,
+                      intent: 'success',
+                    }),
+                })
+              }
+              className="inline-flex items-center gap-2 rounded-control bg-white px-4 py-2 font-body text-sm font-semibold text-brand shadow-sm transition-colors hover:bg-surface-sunken disabled:pointer-events-none disabled:opacity-60"
+            >
+              <RefreshCw
+                size={16}
+                aria-hidden
+                className={scan.isPending ? 'animate-spin' : undefined}
               />
-            </>
-          )
-        }
-      </QueryBoundary>
-      {acting && <AlertModal alert={acting} onClose={() => setActing(null)} />}
-    </Section>
+              Verificar agora
+            </button>
+          )}
+          {list.data && list.data.data.length === 0 && (
+            <div className="flex w-full flex-col items-center gap-1 text-center font-body text-base font-semibold">
+              <div className="flex w-full items-center gap-3 text-sky-300">
+                <span
+                  aria-hidden
+                  className="h-px flex-1 bg-current opacity-60"
+                />
+                <Bell size={34} aria-hidden strokeWidth={1.5} />
+                <span
+                  aria-hidden
+                  className="h-px flex-1 bg-current opacity-60"
+                />
+              </div>
+              Sem alertas neste estado
+            </div>
+          )}
+        </div>
+      </div>
+      <div className="p-4 sm:p-5">
+        <QueryBoundary
+          query={list}
+          errorTitle="Não foi possível carregar os alertas"
+        >
+          {(l) =>
+            l.data.length === 0 ? (
+              <p className="sr-only">Sem alertas neste estado</p>
+            ) : (
+              <>
+                <ul className="space-y-2">
+                  {l.data.map((a) => (
+                    <li
+                      key={a.id}
+                      className="rounded-card border border-border p-3 font-body text-sm"
+                    >
+                      <div className="flex flex-wrap items-center gap-2">
+                        <Badge intent={SEVERITY[a.severity].intent}>
+                          {SEVERITY[a.severity].label}
+                        </Badge>
+                        <strong className="text-ink">
+                          {ALERT_KIND_LABEL[a.kind]}
+                        </strong>
+                        {a.userName && (
+                          <span className="text-ink">{a.userName}</span>
+                        )}
+                        <span className="text-xs text-ink-muted">
+                          {shortDate(a.date.slice(0, 10))}
+                        </span>
+                        {canAct &&
+                          (a.status === 'NEW' || a.status === 'IN_REVIEW') && (
+                            <Button
+                              size="xs"
+                              className="ml-auto"
+                              intent="secondary"
+                              onClick={() => setActing(a)}
+                            >
+                              Tratar
+                            </Button>
+                          )}
+                      </div>
+                      <p className="mt-1 text-ink-muted">{a.message}</p>
+                      {a.resolutionNote && (
+                        <p className="mt-1 text-xs italic text-ink-muted">
+                          Decisão: {a.resolutionNote}
+                        </p>
+                      )}
+                    </li>
+                  ))}
+                </ul>
+                <Pagination
+                  page={l.meta.page}
+                  totalPages={l.meta.totalPages}
+                  onPageChange={setPage}
+                  compact
+                />
+              </>
+            )
+          }
+        </QueryBoundary>
+        {acting && (
+          <AlertModal alert={acting} onClose={() => setActing(null)} />
+        )}
+      </div>
+    </section>
   );
 }
 

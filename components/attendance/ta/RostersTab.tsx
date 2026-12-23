@@ -6,7 +6,7 @@
 
 import { useState } from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
-import { CalendarDays, FileClock, Plus, Send } from 'lucide-react';
+import { CalendarDays, FileClock, Plus, Send, User } from 'lucide-react';
 import { useTa, useTaMutation } from '@/hooks/useTimeAttendance';
 import { useHasRole } from '@/hooks/useCurrentRole';
 import { useToast } from '@/providers/ToastProvider';
@@ -639,10 +639,10 @@ function RosterView({ id, onBack }: { id: string; onBack: () => void }) {
                     : 'Escala publicada: use «Rever» para alterar.'}
                 </p>
               </header>
-              <div className="relative grid gap-4 rounded-panel bg-white/95 p-3 text-ink shadow-sm lg:grid-cols-[200px_minmax(0,1fr)]">
+              <div className="relative grid gap-4 rounded-panel bg-white/95 p-3 text-ink shadow-sm lg:grid-cols-[260px_minmax(0,1fr)]">
                 {canWrite && draft && (
                   <ul
-                    className="max-h-[420px] space-y-1 overflow-y-auto"
+                    className="max-h-[70vh] overflow-y-auto rounded-control"
                     aria-label="Colaboradores"
                   >
                     {(people.data?.rows ?? []).map((u) => (
@@ -652,9 +652,15 @@ function RosterView({ id, onBack }: { id: string; onBack: () => void }) {
                         onDragStart={(e) =>
                           e.dataTransfer.setData('text/plain', String(u.userId))
                         }
-                        className="cursor-grab rounded-pill border border-border-strong bg-surface px-3 py-1 font-body text-xs text-ink active:cursor-grabbing"
+                        className="flex cursor-grab items-center gap-3 px-3 py-1.5 font-body text-sm text-brand odd:bg-[#eef2fb] even:bg-white active:cursor-grabbing"
                       >
-                        {u.fullName}
+                        <User
+                          size={18}
+                          fill="currentColor"
+                          aria-hidden
+                          className="shrink-0 text-brand"
+                        />
+                        <span className="truncate">{u.fullName}</span>
                       </li>
                     ))}
                   </ul>
