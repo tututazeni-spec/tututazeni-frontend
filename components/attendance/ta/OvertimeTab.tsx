@@ -695,18 +695,10 @@ function UsagePanel() {
   const still = !!useReducedMotion();
   return (
     <section className="relative overflow-hidden rounded-[20px] border border-brand-line bg-white shadow-[0_6px_20px_rgba(15,31,61,0.12)]">
-      <div
-        aria-hidden
-        className="pointer-events-none absolute -right-6 -top-10 hidden h-28 w-56 sm:block"
-      >
-        <div className="absolute right-16 top-0 h-full w-14 -skew-x-[35deg] bg-gradient-to-b from-[#2f63c7] to-[#0a2260]" />
-        <div className="absolute right-6 top-0 h-full w-14 -skew-x-[35deg] bg-gradient-to-b from-[#0e3180] to-[#12946B]" />
-        <div className="absolute right-[-10px] top-0 h-full w-14 -skew-x-[35deg] bg-[#12946B]" />
-      </div>
       <header className="relative flex items-center gap-4 px-5 pb-3 pt-4 sm:px-6">
         <AnimatedClock still={still} />
         <span aria-hidden className="h-12 w-px shrink-0 bg-[#0a2260]/40" />
-        <div className="min-w-0 sm:max-w-[70%]">
+        <div className="min-w-0">
           <h2 className="font-display text-lg font-bold leading-tight text-[#0a2260]">
             Os meus limites de horas extra
           </h2>
