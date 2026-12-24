@@ -111,6 +111,7 @@ export function RequisitionsTab({
           <SearchInput
             variant="underline"
             aria-label="Pesquisar requisições"
+            className="w-80 max-w-full shrink-0"
             placeholder="Pesquisar por código ou título"
             value={search}
             onChange={(e) => {
@@ -133,17 +134,11 @@ export function RequisitionsTab({
         {({ data, meta }) =>
           data.length === 0 ? (
             <EmptyState
-              icon={ClipboardList}
               title="Sem requisições"
               description={
                 filter === 'ALL' && !q.trim()
                   ? 'Ainda não há pedidos de contratação.'
                   : 'Nenhuma requisição corresponde aos filtros.'
-              }
-              action={
-                canCreate
-                  ? { label: 'Nova requisição', onClick: () => setForm({}) }
-                  : undefined
               }
             />
           ) : (

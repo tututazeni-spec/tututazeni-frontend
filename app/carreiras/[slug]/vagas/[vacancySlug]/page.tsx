@@ -110,6 +110,19 @@ export default function PublicVacancyPage() {
             )}
           </p>
 
+          {(v.professionalArea || v.professionalCategory) && (
+            <p className="mt-1 font-body text-sm text-ink-muted">
+              {[v.professionalArea, v.professionalCategory]
+                .filter(Boolean)
+                .join(' · ')}
+            </p>
+          )}
+
+          {v.summary && (
+            <Section title="Resumo da oportunidade">
+              <p className="whitespace-pre-wrap">{v.summary}</p>
+            </Section>
+          )}
           {v.description && (
             <Section title="Sobre a vaga">
               <p className="whitespace-pre-wrap">{v.description}</p>
@@ -125,9 +138,70 @@ export default function PublicVacancyPage() {
               <p className="whitespace-pre-wrap">{v.responsibilities}</p>
             </Section>
           )}
+          {v.dailyActivities && (
+            <Section title="Atividades diárias">
+              <p className="whitespace-pre-wrap">{v.dailyActivities}</p>
+            </Section>
+          )}
+          {v.expectedResults && (
+            <Section title="Objetivos e resultados esperados">
+              <p className="whitespace-pre-wrap">{v.expectedResults}</p>
+            </Section>
+          )}
+          {v.challenges && (
+            <Section title="Principais desafios">
+              <p className="whitespace-pre-wrap">{v.challenges}</p>
+            </Section>
+          )}
+          {v.teamInfo && (
+            <Section title="A equipa">
+              <p className="whitespace-pre-wrap">{v.teamInfo}</p>
+            </Section>
+          )}
+          {(v.education ||
+            v.educationField ||
+            v.minExperienceYears != null ||
+            v.desiredExperienceYears != null) && (
+            <Section title="Formação e experiência">
+              <ul className="list-disc space-y-1 pl-5">
+                {v.education && <li>Escolaridade mínima: {v.education}</li>}
+                {v.educationField && (
+                  <li>Área de formação: {v.educationField}</li>
+                )}
+                {v.minExperienceYears != null && (
+                  <li>Experiência mínima: {v.minExperienceYears} ano(s)</li>
+                )}
+                {v.desiredExperienceYears != null && (
+                  <li>
+                    Experiência desejada: {v.desiredExperienceYears} ano(s)
+                  </li>
+                )}
+              </ul>
+            </Section>
+          )}
           {(v.mandatoryRequirements?.length ?? 0) > 0 && (
             <Section title="Requisitos">
               <Bullets items={v.mandatoryRequirements} />
+            </Section>
+          )}
+          {(v.technicalSkills?.length ?? 0) > 0 && (
+            <Section title="Competências técnicas obrigatórias">
+              <Bullets items={v.technicalSkills} />
+            </Section>
+          )}
+          {(v.behavioralSkills?.length ?? 0) > 0 && (
+            <Section title="Competências comportamentais obrigatórias">
+              <Bullets items={v.behavioralSkills} />
+            </Section>
+          )}
+          {(v.languages?.length ?? 0) > 0 && (
+            <Section title="Idiomas obrigatórios">
+              <Bullets items={v.languages} />
+            </Section>
+          )}
+          {(v.certifications?.length ?? 0) > 0 && (
+            <Section title="Certificações obrigatórias">
+              <Bullets items={v.certifications} />
             </Section>
           )}
           {(v.desirableRequirements?.length ?? 0) > 0 && (
@@ -135,21 +209,49 @@ export default function PublicVacancyPage() {
               <Bullets items={v.desirableRequirements} />
             </Section>
           )}
-          {(v.technicalSkills?.length ?? 0) +
-            (v.behavioralSkills?.length ?? 0) >
-            0 && (
-            <Section title="Competências">
-              <Bullets
-                items={[
-                  ...(v.technicalSkills ?? []),
-                  ...(v.behavioralSkills ?? []),
-                ]}
-              />
+          {(v.preferredTechnicalSkills?.length ?? 0) > 0 && (
+            <Section title="Competências técnicas valorizadas">
+              <Bullets items={v.preferredTechnicalSkills} />
+            </Section>
+          )}
+          {(v.preferredBehavioralSkills?.length ?? 0) > 0 && (
+            <Section title="Competências comportamentais valorizadas">
+              <Bullets items={v.preferredBehavioralSkills} />
+            </Section>
+          )}
+          {(v.preferredLanguages?.length ?? 0) > 0 && (
+            <Section title="Idiomas valorizados">
+              <Bullets items={v.preferredLanguages} />
+            </Section>
+          )}
+          {(v.preferredCertifications?.length ?? 0) > 0 && (
+            <Section title="Certificações valorizadas">
+              <Bullets items={v.preferredCertifications} />
             </Section>
           )}
           {v.benefits && (
             <Section title="Benefícios">
               <p className="whitespace-pre-wrap">{v.benefits}</p>
+            </Section>
+          )}
+          {(v.subsidies?.length ?? 0) > 0 && (
+            <Section title="Subsídios">
+              <Bullets items={v.subsidies} />
+            </Section>
+          )}
+          {(v.additionalBenefits?.length ?? 0) > 0 && (
+            <Section title="Benefícios adicionais">
+              <Bullets items={v.additionalBenefits} />
+            </Section>
+          )}
+          {v.companyOffer && (
+            <Section title="O que a empresa oferece">
+              <p className="whitespace-pre-wrap">{v.companyOffer}</p>
+            </Section>
+          )}
+          {v.careerProgression && (
+            <Section title="Progressão na carreira">
+              <p className="whitespace-pre-wrap">{v.careerProgression}</p>
             </Section>
           )}
 

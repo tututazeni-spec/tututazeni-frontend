@@ -6,7 +6,7 @@
 'use client';
 
 import { useState } from 'react';
-import { AlertCircle, Gift } from 'lucide-react';
+import { AlertCircle } from 'lucide-react';
 import { useMyReferrals, useRefer } from '@/hooks/useRecruitment';
 import { useToast } from '@/providers/ToastProvider';
 import { formatDate } from '@/lib/format';
@@ -116,7 +116,6 @@ export function ReferralsTab() {
           {(items) =>
             items.length === 0 ? (
               <EmptyState
-                icon={Gift}
                 title="Sem indicações"
                 description="As pessoas que indicar aparecem aqui com o estado."
               />

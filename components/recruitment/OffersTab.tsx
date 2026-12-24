@@ -78,14 +78,8 @@ export function OffersTab({ canManage }: OffersTabProps) {
         {({ data, meta }) =>
           data.length === 0 ? (
             <EmptyState
-              icon={FileSignature}
               title="Sem propostas"
               description="As propostas de emprego criadas aparecem aqui."
-              action={
-                canManage
-                  ? { label: 'Nova proposta', onClick: () => setForm({}) }
-                  : undefined
-              }
             />
           ) : (
             <>

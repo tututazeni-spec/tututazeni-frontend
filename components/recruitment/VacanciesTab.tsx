@@ -105,6 +105,7 @@ export function VacanciesTab({
           <SearchInput
             variant="underline"
             aria-label="Pesquisar vagas"
+            className="w-80 max-w-full shrink-0"
             placeholder="Pesquisar por código ou título"
             value={search}
             onChange={(e) => {
@@ -127,17 +128,11 @@ export function VacanciesTab({
         {({ data, meta }) =>
           data.length === 0 ? (
             <EmptyState
-              icon={Briefcase}
               title="Sem vagas"
               description={
                 filter === 'ALL' && !q.trim()
                   ? 'Crie uma vaga a partir de uma requisição aprovada.'
                   : 'Nenhuma vaga corresponde aos filtros.'
-              }
-              action={
-                canCreateDirect
-                  ? { label: 'Nova vaga', onClick: () => setForm({}) }
-                  : undefined
               }
             />
           ) : (

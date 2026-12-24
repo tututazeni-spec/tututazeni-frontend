@@ -9,7 +9,6 @@ import { useState } from 'react';
 import {
   AlertTriangle,
   Clock,
-  KanbanSquare,
   UserCheck,
   UserPlus,
   UserX,
@@ -276,6 +275,7 @@ export function ApplicationsTab() {
             <SearchInput
               variant="underline"
               aria-label="Pesquisar candidaturas"
+              className="w-80 max-w-full shrink-0"
               placeholder="Pesquisar por nome ou e-mail"
               value={search}
               onChange={(e) => {
@@ -292,7 +292,6 @@ export function ApplicationsTab() {
       {view === 'board' ? (
         !vacancyId ? (
           <EmptyState
-            icon={KanbanSquare}
             title="Escolha uma vaga"
             description="Selecione a vaga para ver o quadro de candidaturas por etapa."
           />
@@ -322,7 +321,6 @@ export function ApplicationsTab() {
             {({ data, meta }) =>
               data.length === 0 ? (
                 <EmptyState
-                  icon={KanbanSquare}
                   title="Sem candidaturas"
                   description="Nenhuma candidatura corresponde aos filtros."
                 />

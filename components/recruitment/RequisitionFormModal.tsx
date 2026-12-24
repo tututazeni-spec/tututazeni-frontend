@@ -18,7 +18,10 @@ import { Input } from '@/components/ui/Input';
 import { Modal, ModalContent } from '@/components/ui/Modal';
 import { NativeSelect } from '@/components/ui/NativeSelect';
 import { Textarea } from '@/components/ui/Textarea';
+import { COST_CENTER_OPTIONS } from '@/components/users/createUserOptions';
+import { ListField } from '@/components/users/createUser/fields';
 import { EmployeePicker } from './EmployeePicker';
+import { MoneyInput, toDigits } from './MoneyInput';
 import {
   CONTRACT_LABEL,
   PRIORITY_LABEL,
@@ -59,9 +62,9 @@ export function RequisitionFormModal({
     r?.contractType ?? '',
   );
   const [workMode, setWorkMode] = useState<string>(r?.workMode ?? '');
-  const [salaryMin, setSalaryMin] = useState(r?.salaryMin ?? '');
-  const [salaryMax, setSalaryMax] = useState(r?.salaryMax ?? '');
-  const [budget, setBudget] = useState(r?.approvedBudget ?? '');
+  const [salaryMin, setSalaryMin] = useState(toDigits(r?.salaryMin));
+  const [salaryMax, setSalaryMax] = useState(toDigits(r?.salaryMax));
+  const [budget, setBudget] = useState(toDigits(r?.approvedBudget));
   const [deadline, setDeadline] = useState(r?.deadline?.slice(0, 10) ?? '');
   const [priority, setPriority] = useState<string>(r?.priority ?? 'MEDIUM');
   const [justification, setJustification] = useState(r?.justification ?? '');
@@ -153,14 +156,14 @@ export function RequisitionFormModal({
                 ))}
               </NativeSelect>
             </FormField>
-            <FormField label="Centro de custo" htmlFor="rq-cc">
-              <Input
-                id="rq-cc"
-                value={costCenter}
-                maxLength={100}
-                onChange={(e) => setCostCenter(e.target.value)}
-              />
-            </FormField>
+            <ListField
+              id="rq-cc"
+              label="Centro de custo"
+              value={costCenter}
+              onChange={setCostCenter}
+              options={COST_CENTER_OPTIONS}
+              custom
+            />
             <FormField label="Localização" htmlFor="rq-loc">
               <Input
                 id="rq-loc"
@@ -240,31 +243,13 @@ export function RequisitionFormModal({
 
           <div className="grid gap-4 sm:grid-cols-3">
             <FormField label="Salário mínimo (Kz)" htmlFor="rq-smin">
-              <Input
-                id="rq-smin"
-                type="number"
-                min={0}
-                value={salaryMin}
-                onChange={(e) => setSalaryMin(e.target.value)}
-              />
+              <MoneyInput id="rq-smin" value={salaryMin} onChange={setSalaryMin} />
             </FormField>
             <FormField label="Salário máximo (Kz)" htmlFor="rq-smax">
-              <Input
-                id="rq-smax"
-                type="number"
-                min={0}
-                value={salaryMax}
-                onChange={(e) => setSalaryMax(e.target.value)}
-              />
+              <MoneyInput id="rq-smax" value={salaryMax} onChange={setSalaryMax} />
             </FormField>
             <FormField label="Orçamento aprovado (Kz)" htmlFor="rq-budget">
-              <Input
-                id="rq-budget"
-                type="number"
-                min={0}
-                value={budget}
-                onChange={(e) => setBudget(e.target.value)}
-              />
+              <MoneyInput id="rq-budget" value={budget} onChange={setBudget} />
             </FormField>
           </div>
 

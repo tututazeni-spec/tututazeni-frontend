@@ -7,7 +7,6 @@
 // vê uma mensagem em vez de pedidos que dariam 403.
 
 import { useState } from 'react';
-import { Lock } from 'lucide-react';
 import { useCurrentRole, useHasRole } from '@/hooks/useCurrentRole';
 import { filterByRole } from '@/lib/roles';
 import {
@@ -49,7 +48,8 @@ export default function RecruitmentPage() {
     <div className="min-h-screen bg-canvas">
       <div className="mx-auto max-w-7xl px-6 pt-6">
         <ModuleBanner
-          src="/images/candidatura.jpg"
+          src="/images/recrutamento.jpeg"
+          position="center 49%"
           title="Recrutamento"
           hint="Da requisição à contratação"
         />
@@ -58,7 +58,6 @@ export default function RecruitmentPage() {
       {visibleTabs.length === 0 ? (
         <div className="mx-auto max-w-7xl px-6 py-6">
           <EmptyState
-            icon={Lock}
             title="Sem acesso ao Recrutamento"
             description="O seu perfil não tem permissão para este módulo."
           />

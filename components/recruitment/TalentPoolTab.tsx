@@ -6,7 +6,7 @@
 'use client';
 
 import { useState } from 'react';
-import { AlertCircle, Star } from 'lucide-react';
+import { AlertCircle } from 'lucide-react';
 import {
   useInternalMobility,
   usePoolAction,
@@ -251,7 +251,6 @@ export function TalentPoolTab() {
           {(list) =>
             list.length === 0 ? (
               <EmptyState
-                icon={Star}
                 title="Sem bancos de talentos"
                 description="Os candidatos espontâneos e os movidos para o banco entram no «Banco geral de talentos»."
               />

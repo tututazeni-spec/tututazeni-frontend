@@ -89,14 +89,8 @@ export function AssessmentsTab({ canManage }: AssessmentsTabProps) {
         {({ data, meta }) =>
           data.length === 0 ? (
             <EmptyState
-              icon={ClipboardCheck}
               title="Sem testes"
               description="Crie testes técnicos, comportamentais ou de aptidão para enviar aos candidatos."
-              action={
-                canManage
-                  ? { label: 'Novo teste', onClick: () => setForm({}) }
-                  : undefined
-              }
             />
           ) : (
             <>

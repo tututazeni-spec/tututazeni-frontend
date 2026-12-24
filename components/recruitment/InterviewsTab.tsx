@@ -4,7 +4,7 @@
 'use client';
 
 import { useMemo, useState } from 'react';
-import { CalendarClock, ChevronLeft, ChevronRight } from 'lucide-react';
+import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { useInterviews } from '@/hooks/useRecruitment';
 import { formatDateTime } from '@/lib/format';
 import { resolveBadge } from '@/lib/statusBadge';
@@ -200,20 +200,11 @@ export function InterviewsTab({ canSchedule }: InterviewsTabProps) {
             </div>
           ) : data.length === 0 ? (
             <EmptyState
-              icon={CalendarClock}
               title="Sem entrevistas"
               description={
                 view === 'mine'
                   ? 'Não tem entrevistas atribuídas.'
                   : 'Ainda não há entrevistas agendadas.'
-              }
-              action={
-                canSchedule
-                  ? {
-                      label: 'Agendar entrevista',
-                      onClick: () => setScheduling(true),
-                    }
-                  : undefined
               }
             />
           ) : (

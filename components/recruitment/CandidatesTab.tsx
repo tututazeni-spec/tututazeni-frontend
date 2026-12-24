@@ -57,6 +57,7 @@ export function CandidatesTab({ canCreate }: CandidatesTabProps) {
           <SearchInput
             variant="underline"
             aria-label="Pesquisar candidatos"
+            className="w-80 max-w-full shrink-0"
             placeholder="Pesquisar por nome ou e-mail"
             value={search}
             onChange={(e) => {
@@ -67,6 +68,7 @@ export function CandidatesTab({ canCreate }: CandidatesTabProps) {
           <SearchInput
             variant="underline"
             aria-label="Filtrar por competências"
+            className="w-96 max-w-full shrink-0"
             placeholder="Competências (separadas por vírgula)"
             value={skills}
             onChange={(e) => {
@@ -106,20 +108,11 @@ export function CandidatesTab({ canCreate }: CandidatesTabProps) {
         {({ data, meta }) =>
           data.length === 0 ? (
             <EmptyState
-              icon={Users}
               title="Sem candidatos"
               description={
                 filtered
                   ? 'Nenhum candidato corresponde aos filtros.'
                   : 'Os candidatos aparecem aqui quando se candidatam ou são registados pelo RH.'
-              }
-              action={
-                canCreate
-                  ? {
-                      label: 'Novo candidato',
-                      onClick: () => setCreating(true),
-                    }
-                  : undefined
               }
             />
           ) : (

@@ -53,6 +53,20 @@ function Field({ label, value }: { label: string; value: React.ReactNode }) {
   );
 }
 
+function TextBlock({ title, text }: { title: string; text: string | null }) {
+  if (!text) return null;
+  return (
+    <div>
+      <h4 className="font-body text-xs font-semibold uppercase tracking-wide text-ink-muted">
+        {title}
+      </h4>
+      <p className="mt-1 whitespace-pre-wrap font-body text-sm text-ink">
+        {text}
+      </p>
+    </div>
+  );
+}
+
 function List({ title, items }: { title: string; items: string[] | null }) {
   if (!items || items.length === 0) return null;
   return (
@@ -150,7 +164,20 @@ function Body({
           label="Contrato"
           value={v.contractType ? CONTRACT_LABEL[v.contractType] : ''}
         />
+        <Field label="Área profissional" value={v.professionalArea} />
+        <Field label="Categoria profissional" value={v.professionalCategory} />
         <Field label="Posições" value={v.headcount} />
+        <Field label="Escolaridade mínima" value={v.education} />
+        <Field label="Área de formação" value={v.educationField} />
+        <Field
+          label="Experiência (mín. / desejada)"
+          value={
+            v.minExperienceYears != null || v.desiredExperienceYears != null
+              ? `${v.minExperienceYears ?? '…'} / ${v.desiredExperienceYears ?? '…'} anos`
+              : ''
+          }
+        />
+        <Field label="Moeda" value={v.currency} />
         <Field
           label="Faixa salarial"
           value={salary ? `${salary}${v.salaryVisible ? '' : ' (oculta)'}` : ''}
@@ -165,15 +192,58 @@ function Body({
         />
       </dl>
 
-      {v.description && (
-        <p className="whitespace-pre-wrap font-body text-sm text-ink">
-          {v.description}
-        </p>
-      )}
-      <List title="Requisitos obrigatórios" items={v.mandatoryRequirements} />
-      <List title="Requisitos desejáveis" items={v.desirableRequirements} />
-      <List title="Competências técnicas" items={v.technicalSkills} />
-      <List title="Competências comportamentais" items={v.behavioralSkills} />
+      <TextBlock title="Resumo da oportunidade" text={v.summary} />
+      <TextBlock title="Descrição completa da função" text={v.description} />
+      <TextBlock
+        title="Principais responsabilidades"
+        text={v.responsibilities}
+      />
+      <TextBlock title="Atividades diárias" text={v.dailyActivities} />
+      <TextBlock
+        title="Objetivos e resultados esperados"
+        text={v.expectedResults}
+      />
+      <TextBlock title="Principais desafios da função" text={v.challenges} />
+      <TextBlock title="Equipa com a qual irá trabalhar" text={v.teamInfo} />
+      <TextBlock title="Benefícios oferecidos" text={v.benefits} />
+      <TextBlock title="O que a empresa oferece" text={v.companyOffer} />
+      <TextBlock
+        title="Possibilidade de progressão na carreira"
+        text={v.careerProgression}
+      />
+      <List
+        title="Competências técnicas obrigatórias"
+        items={v.technicalSkills}
+      />
+      <List
+        title="Competências comportamentais obrigatórias"
+        items={v.behavioralSkills}
+      />
+      <List title="Idiomas obrigatórios" items={v.languages} />
+      <List title="Certificações obrigatórias" items={v.certifications} />
+      <List
+        title="Outros requisitos obrigatórios"
+        items={v.mandatoryRequirements}
+      />
+      <List
+        title="Competências técnicas preferenciais"
+        items={v.preferredTechnicalSkills}
+      />
+      <List
+        title="Competências comportamentais preferenciais"
+        items={v.preferredBehavioralSkills}
+      />
+      <List title="Idiomas preferenciais" items={v.preferredLanguages} />
+      <List
+        title="Certificações preferenciais"
+        items={v.preferredCertifications}
+      />
+      <List
+        title="Outros requisitos preferenciais"
+        items={v.desirableRequirements}
+      />
+      <List title="Subsídios" items={v.subsidies} />
+      <List title="Benefícios adicionais" items={v.additionalBenefits} />
 
       {v.stages && v.stages.length > 0 && (
         <div>
