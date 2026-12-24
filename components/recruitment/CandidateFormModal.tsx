@@ -218,7 +218,9 @@ export function CandidateFormModal({ onClose }: CandidateFormModalProps) {
           if (r.fullName && !fullName) setFullName(r.fullName);
           if (r.email && !email) setEmail(r.email);
           if (r.phone && !phoneNumber) {
-            const hit = DIAL_CODES.find((d) => r.phone?.startsWith(d.code));
+            const hit = [...DIAL_CODES]
+              .sort((x, y) => y.code.length - x.code.length)
+              .find((d) => r.phone?.startsWith(d.code));
             if (hit) setDial(hit.code);
             setPhoneNumber(hit ? r.phone.slice(hit.code.length).trim() : r.phone);
           }
@@ -474,7 +476,7 @@ export function CandidateFormModal({ onClose }: CandidateFormModalProps) {
                   <div className="flex gap-2">
                     <NativeSelect
                       aria-label="Indicativo"
-                      className="w-32 shrink-0"
+                      className="w-48 shrink-0"
                       value={dial}
                       onChange={(e) => setDial(e.target.value)}
                     >
