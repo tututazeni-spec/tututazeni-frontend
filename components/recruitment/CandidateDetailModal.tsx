@@ -122,7 +122,7 @@ function Body({ c, onClose }: { c: CandidateDetail; onClose: () => void }) {
           {c.skills.map((s) => (
             <span
               key={`s-${s}`}
-              className="rounded-pill bg-info-subtle px-2.5 py-0.5 text-xs font-semibold text-info-ink"
+              className="rounded-pill bg-info px-2.5 py-0.5 text-xs font-semibold text-white"
             >
               {s}
             </span>
@@ -130,7 +130,7 @@ function Body({ c, onClose }: { c: CandidateDetail; onClose: () => void }) {
           {c.tags.map((t) => (
             <span
               key={`t-${t}`}
-              className="rounded-pill bg-surface-sunken px-2.5 py-0.5 text-xs font-semibold text-ink-muted"
+              className="rounded-pill bg-ink-faint px-2.5 py-0.5 text-xs font-semibold text-white"
             >
               #{t}
             </span>

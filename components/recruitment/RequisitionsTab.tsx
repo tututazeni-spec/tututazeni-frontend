@@ -164,7 +164,7 @@ export function RequisitionsTab({
                     return (
                       <TableRow
                         key={r.id}
-                        className="cursor-pointer"
+                        className="cursor-pointer hover:bg-transparent"
                         tabIndex={0}
                         onClick={() => setDetailId(r.id)}
                         onKeyDown={(e) => {
@@ -187,7 +187,13 @@ export function RequisitionsTab({
                           {r.deadline ? formatDate(r.deadline) : '—'}
                         </TableCell>
                         <TableCell>
-                          {current ? APPROVAL_ROLE_LABEL[current.role] : '—'}
+                          {current ? (
+                            <span className="rounded-pill bg-info px-2.5 py-0.5 text-xs font-semibold text-white">
+                              {APPROVAL_ROLE_LABEL[current.role]}
+                            </span>
+                          ) : (
+                            '—'
+                          )}
                         </TableCell>
                         <TableCell>
                           <span

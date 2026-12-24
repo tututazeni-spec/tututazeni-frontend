@@ -153,20 +153,20 @@ function Board({
                   )}
                   <div className="mt-2 flex flex-wrap items-center gap-1.5">
                     {a.score !== null && (
-                      <span className="rounded-pill bg-info-subtle px-2 py-0.5 text-xs font-semibold text-info-ink">
+                      <span className="rounded-pill bg-info px-2 py-0.5 text-xs font-semibold text-white">
                         {Math.round(Number(a.score))} pts
                       </span>
                     )}
                     {a.stalled && (
                       <span
                         title="Parada além do SLA"
-                        className="inline-flex items-center gap-1 rounded-pill bg-warning-subtle px-2 py-0.5 text-xs font-semibold text-warning-ink"
+                        className="inline-flex items-center gap-1 rounded-pill bg-warning px-2 py-0.5 text-xs font-semibold text-white"
                       >
                         <AlertTriangle size={11} aria-hidden /> SLA
                       </span>
                     )}
                     {a.knockoutPassed === false && (
-                      <span className="rounded-pill bg-danger-subtle px-2 py-0.5 text-xs font-semibold text-danger-ink">
+                      <span className="rounded-pill bg-danger px-2 py-0.5 text-xs font-semibold text-white">
                         Eliminatória
                       </span>
                     )}

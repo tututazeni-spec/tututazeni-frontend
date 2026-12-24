@@ -143,11 +143,11 @@ export const TABS: RecruitmentTab[] = [
   },
 ];
 
-const OK = 'bg-success-subtle text-success-ink';
-const WARN = 'bg-warning-subtle text-warning-ink';
-const BAD = 'bg-danger-subtle text-danger-ink';
-const INFO = 'bg-info-subtle text-info-ink';
-const NEUTRAL = 'bg-surface-sunken text-ink-muted';
+const OK = 'bg-success text-white';
+const WARN = 'bg-warning text-white';
+const BAD = 'bg-danger text-white';
+const INFO = 'bg-info text-white';
+const NEUTRAL = 'bg-ink-faint text-white';
 
 export const REQUISITION_STATUS: StatusBadgeMap<RequisitionStatus> = {
   DRAFT: { label: 'Rascunho', cls: NEUTRAL },

@@ -52,7 +52,7 @@ function CheckRow({ c }: { c: ReferenceCheck }) {
           <span className="text-ink-muted">({c.refereeCompany})</span>
         )}
         {c.mandatory && (
-          <span className="rounded-pill bg-warning-subtle px-2 py-0.5 text-xs font-semibold text-warning-ink">
+          <span className="rounded-pill bg-warning px-2 py-0.5 text-xs font-semibold text-white">
             Obrigatória
           </span>
         )}

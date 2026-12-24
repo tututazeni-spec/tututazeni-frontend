@@ -222,7 +222,7 @@ export function ScheduleInterviewModal({
                   {people.map((p) => (
                     <li
                       key={p.id}
-                      className="flex items-center gap-1 rounded-pill bg-info-subtle py-0.5 pl-3 pr-1 text-sm font-semibold text-info-ink"
+                      className="flex items-center gap-1 rounded-pill bg-info py-0.5 pl-3 pr-1 text-sm font-semibold text-white"
                     >
                       {p.name}
                       <IconButton

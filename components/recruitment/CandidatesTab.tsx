@@ -159,7 +159,7 @@ export function CandidatesTab({ canCreate }: CandidatesTabProps) {
                           {c.skills.slice(0, 4).map((s) => (
                             <span
                               key={s}
-                              className="rounded-pill bg-info-subtle px-2 py-0.5 text-xs font-semibold text-info-ink"
+                              className="rounded-pill bg-info px-2 py-0.5 text-xs font-semibold text-white"
                             >
                               {s}
                             </span>

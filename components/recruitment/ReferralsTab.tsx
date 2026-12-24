@@ -132,7 +132,7 @@ export function ReferralsTab() {
                     <span className="text-xs text-ink-muted">
                       {formatDate(r.addedAt)}
                     </span>
-                    <span className="rounded-pill bg-info-subtle px-2 py-0.5 text-xs font-semibold text-info-ink">
+                    <span className="rounded-pill bg-info px-2 py-0.5 text-xs font-semibold text-white">
                       {r.referralStatus
                         ? REFERRAL_STATUS_LABEL[r.referralStatus]
                         : '—'}

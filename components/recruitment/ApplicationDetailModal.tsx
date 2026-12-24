@@ -94,17 +94,17 @@ function Body({ a }: { a: ApplicationDetail }) {
           {st.label}
         </span>
         {a.stage && (
-          <span className="rounded-pill bg-surface-sunken px-2.5 py-0.5 text-xs font-semibold text-ink-muted">
+          <span className="rounded-pill bg-ink-faint px-2.5 py-0.5 text-xs font-semibold text-white">
             {a.stage.name}
           </span>
         )}
         {a.stalled && (
-          <span className="inline-flex items-center gap-1 rounded-pill bg-warning-subtle px-2.5 py-0.5 text-xs font-semibold text-warning-ink">
+          <span className="inline-flex items-center gap-1 rounded-pill bg-warning px-2.5 py-0.5 text-xs font-semibold text-white">
             <AlertTriangle size={12} aria-hidden /> Parada além do SLA
           </span>
         )}
         {a.knockoutPassed === false && (
-          <span className="rounded-pill bg-danger-subtle px-2.5 py-0.5 text-xs font-semibold text-danger-ink">
+          <span className="rounded-pill bg-danger px-2.5 py-0.5 text-xs font-semibold text-white">
             Falhou pergunta eliminatória
           </span>
         )}
