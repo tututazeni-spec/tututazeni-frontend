@@ -37,6 +37,7 @@ import { MoneyInput } from './MoneyInput';
 import { TagListField } from './TagListField';
 import {
   BEHAVIORAL_SKILL_OPTIONS,
+  EDUCATION_FIELD_OPTIONS,
   EDUCATION_LEVEL_OPTIONS,
   PROFESSIONAL_AREA_OPTIONS,
   TECHNICAL_SKILL_OPTIONS,
@@ -138,6 +139,7 @@ export function CandidateFormModal({ onClose }: CandidateFormModalProps) {
   const [cv, setCv] = useState<{ name: string; dataUrl: string } | null>(null);
   const [docs, setDocs] = useState<ExtraDoc[]>([]);
   const [docType, setDocType] = useState('COVER_LETTER');
+  const [docName, setDocName] = useState('');
 
   // 5. Observações
   const [internalNote, setInternalNote] = useState('');
@@ -212,9 +214,15 @@ export function CandidateFormModal({ onClose }: CandidateFormModalProps) {
     if (docs.length >= 8) return setError('Máximo de 8 documentos adicionais.');
     setError('');
     const dataUrl = await readFileAsDataUrl(file);
+    setDocName('');
     setDocs((d) => [
       ...d,
-      { id: Date.now(), type: docType, fileName: file.name.slice(0, 200), dataUrl },
+      {
+        id: Date.now(),
+        type: docType,
+        fileName: (docName.trim() || file.name).slice(0, 200),
+        dataUrl,
+      },
     ]);
   };
 
@@ -633,12 +641,12 @@ export function CandidateFormModal({ onClose }: CandidateFormModalProps) {
                 </FormField>
               </div>
               <FormField label="Formação académica" htmlFor="cd-bg">
-                <Input
-                  id="cd-bg"
+                <Combobox
+                  items={EDUCATION_FIELD_OPTIONS}
                   value={academicBackground}
-                  maxLength={300}
-                  placeholder="Ex.: Licenciatura em Economia — ISCTE"
-                  onChange={(e) => setAcademicBackground(e.target.value)}
+                  onValueChange={setAcademicBackground}
+                  placeholder="Selecionar ou escrever (ex.: Economia)"
+                  allowCustom
                 />
               </FormField>
               <TagListField
@@ -887,6 +895,19 @@ export function CandidateFormModal({ onClose }: CandidateFormModalProps) {
                         </option>
                       ))}
                     </NativeSelect>
+                  </FormField>
+                  <FormField
+                    label="Nome do documento"
+                    htmlFor="cd-docname"
+                    hint="Opcional: escreva um nome; sem nome usa o do ficheiro."
+                  >
+                    <Input
+                      id="cd-docname"
+                      value={docName}
+                      maxLength={200}
+                      placeholder="Ex.: Certificado de Excel avançado"
+                      onChange={(e) => setDocName(e.target.value)}
+                    />
                   </FormField>
                   <Button
                     intent="ghost"
