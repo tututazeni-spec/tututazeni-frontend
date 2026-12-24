@@ -35,8 +35,10 @@ import { useDepartmentOptions } from '@/components/onboarding/planData';
 import { EmployeePicker } from './EmployeePicker';
 import { TagListField } from './TagListField';
 import {
+  BEHAVIORAL_SKILL_OPTIONS,
   EDUCATION_LEVEL_OPTIONS,
   PROFESSIONAL_AREA_OPTIONS,
+  TECHNICAL_SKILL_OPTIONS,
 } from './vacancyOptions';
 import {
   CANDIDATE_DOC_TYPES,
@@ -50,6 +52,11 @@ import {
   PRIORITY_CHOICES,
   SOURCE_CHOICES,
 } from './candidateOptions';
+
+const SKILL_OPTIONS = [
+  ...TECHNICAL_SKILL_OPTIONS,
+  ...BEHAVIORAL_SKILL_OPTIONS,
+].filter((o, i, all) => all.findIndex((x) => x.value === o.value) === i);
 
 export interface CandidateFormModalProps {
   onClose: () => void;
@@ -514,11 +521,12 @@ export function CandidateFormModal({ onClose }: CandidateFormModalProps) {
                   />
                 </FormField>
                 <FormField label="Nacionalidade" htmlFor="cd-nat">
-                  <Input
-                    id="cd-nat"
+                  <Combobox
+                    items={COUNTRY_OPTIONS}
                     value={nationality}
-                    maxLength={100}
-                    onChange={(e) => setNationality(e.target.value)}
+                    onValueChange={setNationality}
+                    placeholder="Selecionar ou escrever"
+                    allowCustom
                   />
                 </FormField>
                 <FormField label="LinkedIn" htmlFor="cd-linkedin">
@@ -633,10 +641,11 @@ export function CandidateFormModal({ onClose }: CandidateFormModalProps) {
               <TagListField
                 id="cd-skills"
                 label="Competências principais"
-                options={[]}
+                hint="Escolha da lista ou escreva outra."
+                options={SKILL_OPTIONS}
                 value={skills}
                 onChange={setSkills}
-                placeholder="Escrever e carregar em Enter"
+                placeholder="Escolher ou escrever…"
               />
               <TagListField
                 id="cd-langs"
