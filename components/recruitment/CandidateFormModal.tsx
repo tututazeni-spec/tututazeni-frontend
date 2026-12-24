@@ -41,6 +41,7 @@ import {
   TECHNICAL_SKILL_OPTIONS,
 } from './vacancyOptions';
 import {
+  AVAILABILITY_OPTIONS,
   CANDIDATE_DOC_TYPES,
   CV_MIMES,
   DIAL_CODES,
@@ -48,6 +49,7 @@ import {
   EXPERIENCE_LEVEL_LABEL,
   LANGUAGE_OPTIONS,
   MAX_CV_BYTES,
+  MOBILITY_OPTIONS,
   MAX_DOC_BYTES,
   PRIORITY_CHOICES,
   SOURCE_CHOICES,
@@ -675,19 +677,21 @@ export function CandidateFormModal({ onClose }: CandidateFormModalProps) {
                   />
                 </FormField>
                 <FormField label="Disponibilidade" htmlFor="cd-avail">
-                  <Input
-                    id="cd-avail"
+                  <Combobox
+                    items={AVAILABILITY_OPTIONS}
                     value={availability}
-                    maxLength={100}
-                    onChange={(e) => setAvailability(e.target.value)}
+                    onValueChange={setAvailability}
+                    placeholder="Selecionar ou escrever"
+                    allowCustom
                   />
                 </FormField>
                 <FormField label="Mobilidade" htmlFor="cd-mob">
-                  <Input
-                    id="cd-mob"
+                  <Combobox
+                    items={MOBILITY_OPTIONS}
                     value={mobility}
-                    maxLength={200}
-                    onChange={(e) => setMobility(e.target.value)}
+                    onValueChange={setMobility}
+                    placeholder="Selecionar ou escrever"
+                    allowCustom
                   />
                 </FormField>
               </div>

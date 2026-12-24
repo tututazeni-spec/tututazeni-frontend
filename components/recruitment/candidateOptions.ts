@@ -154,3 +154,24 @@ export const CV_MIMES = [
   'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
 ];
 export const DOC_ACCEPT = '.pdf,.doc,.docx,.png,.jpg,.jpeg';
+
+const plain = (labels: string[]): ComboboxOption[] =>
+  labels.map((label) => ({ value: label, label }));
+
+export const AVAILABILITY_OPTIONS = plain([
+  'Imediata',
+  'Em 15 dias',
+  'Em 30 dias',
+  'Em 60 dias',
+  'Em 90 dias',
+  'A combinar',
+]);
+
+export const MOBILITY_OPTIONS = plain([
+  'Sem mobilidade (só na localidade atual)',
+  'Disponível para deslocações pontuais',
+  'Disponível para viajar com frequência',
+  'Disponível para mudar de província',
+  'Disponível para mudar de país',
+  'Trabalho remoto / híbrido',
+]);
