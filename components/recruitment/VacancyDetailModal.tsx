@@ -28,6 +28,8 @@ import { QueryBoundary } from '@/components/ui/QueryBoundary';
 import {
   CHANNEL_LABEL,
   CONTRACT_LABEL,
+  PRIORITY_LABEL,
+  REASON_LABEL,
   RECRUITMENT_ADMIN_ROLES,
   VACANCY_NEXT,
   VACANCY_STATUS,
@@ -35,6 +37,19 @@ import {
   WORK_MODE_LABEL,
 } from './constants';
 import type { ChannelType, Vacancy, VacancyStatus } from './types';
+
+const yesNoLabel = (v: boolean | null): string =>
+  v === true ? 'Sim' : v === false ? 'Não' : '';
+const SALARY_PERIOD_LABEL: Record<string, string> = {
+  MONTHLY: 'Mensal',
+  WEEKLY: 'Semanal',
+  ANNUAL: 'Anual',
+};
+const COMP_REGIME_LABEL: Record<string, string> = {
+  FIXED: 'Fixo',
+  VARIABLE: 'Variável',
+  MIXED: 'Misto',
+};
 
 export interface VacancyDetailModalProps {
   id: string;
@@ -177,6 +192,53 @@ function Body({
               : ''
           }
         />
+        <Field
+          label="Motivo da contratação"
+          value={v.hiringReason ? REASON_LABEL[v.hiringReason] : ''}
+        />
+        <Field label="Prioridade" value={PRIORITY_LABEL[v.priority]} />
+        <Field
+          label="País / província / município"
+          value={[v.country, v.province, v.municipality]
+            .filter(Boolean)
+            .join(' / ')}
+        />
+        <Field label="Endereço" value={v.workAddress} />
+        <Field label="Horário de trabalho" value={v.workSchedule} />
+        <Field
+          label="Regime de trabalho"
+          value={
+            v.workRegime === 'FULL_TIME'
+              ? 'Tempo inteiro'
+              : v.workRegime === 'PART_TIME'
+                ? 'Tempo parcial'
+                : ''
+          }
+        />
+        <Field
+          label="Disponibilidade para viagens"
+          value={yesNoLabel(v.travelAvailability)}
+        />
+        <Field
+          label="Disponibilidade para deslocações"
+          value={yesNoLabel(v.commuteAvailability)}
+        />
+        <Field
+          label="Mudança de residência"
+          value={yesNoLabel(v.relocationAvailability)}
+        />
+        <Field
+          label="Periodicidade"
+          value={SALARY_PERIOD_LABEL[v.salaryPeriod ?? ''] ?? ''}
+        />
+        <Field
+          label="Salário negociável"
+          value={v.salaryNegotiable ? 'Sim' : 'Não'}
+        />
+        <Field
+          label="Regime de remuneração"
+          value={COMP_REGIME_LABEL[v.compensationRegime ?? ''] ?? ''}
+        />
         <Field label="Moeda" value={v.currency} />
         <Field
           label="Faixa salarial"
@@ -242,6 +304,7 @@ function Body({
         title="Outros requisitos preferenciais"
         items={v.desirableRequirements}
       />
+      <List title="Conhecimentos específicos" items={v.specificKnowledge} />
       <List title="Subsídios" items={v.subsidies} />
       <List title="Benefícios adicionais" items={v.additionalBenefits} />
 

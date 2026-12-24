@@ -93,6 +93,7 @@ export interface RequisitionInput {
   deadline?: string;
   priority?: string;
   justification?: string;
+  desiredSkills?: string[];
 }
 
 export function useSaveRequisition(id?: string) {
@@ -188,6 +189,22 @@ export interface VacancyInput {
   preferredCertifications?: string[];
   subsidies?: string[];
   additionalBenefits?: string[];
+  departmentId?: number;
+  hiringReason?: string;
+  priority?: string;
+  specificKnowledge?: string[];
+  country?: string;
+  province?: string;
+  municipality?: string;
+  workAddress?: string;
+  workSchedule?: string;
+  workRegime?: string;
+  travelAvailability?: boolean;
+  commuteAvailability?: boolean;
+  relocationAvailability?: boolean;
+  salaryPeriod?: string;
+  salaryNegotiable?: boolean;
+  compensationRegime?: string;
   recruiterId?: number;
   hiringManagerId?: number;
   currency?: string;

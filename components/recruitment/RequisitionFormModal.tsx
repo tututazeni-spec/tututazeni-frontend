@@ -11,6 +11,7 @@ import {
   useSaveRequisition,
   type RequisitionInput,
 } from '@/hooks/useRecruitment';
+import { useCurrentUser } from '@/hooks/useCurrentUser';
 import { useToast } from '@/providers/ToastProvider';
 import { Button } from '@/components/ui/Button';
 import { FormField } from '@/components/ui/FormField';
@@ -18,10 +19,14 @@ import { Input } from '@/components/ui/Input';
 import { Modal, ModalContent } from '@/components/ui/Modal';
 import { NativeSelect } from '@/components/ui/NativeSelect';
 import { Textarea } from '@/components/ui/Textarea';
-import { COST_CENTER_OPTIONS } from '@/components/users/createUserOptions';
 import { ListField } from '@/components/users/createUser/fields';
 import { EmployeePicker } from './EmployeePicker';
 import { MoneyInput, toDigits } from './MoneyInput';
+import { TagListField } from './TagListField';
+import {
+  DESIRED_SKILL_OPTIONS,
+  REQUISITION_COST_CENTER_OPTIONS,
+} from './vacancyOptions';
 import {
   CONTRACT_LABEL,
   PRIORITY_LABEL,
@@ -47,6 +52,10 @@ export function RequisitionFormModal({
 }: RequisitionFormModalProps) {
   const notify = useToast();
   const { options: departments } = useDepartmentOptions();
+  const { data: me } = useCurrentUser();
+  const [desiredSkills, setDesiredSkills] = useState<string[]>(
+    r?.desiredSkills ?? [],
+  );
   const [title, setTitle] = useState(r?.title ?? '');
   const [departmentId, setDepartmentId] = useState(
     r?.departmentId ? String(r.departmentId) : '',
@@ -99,6 +108,7 @@ export function RequisitionFormModal({
       deadline: str(deadline),
       priority,
       justification: str(justification),
+      desiredSkills: desiredSkills.length ? desiredSkills : undefined,
     };
     save.mutate(body, {
       onSuccess: () => {
@@ -131,7 +141,7 @@ export function RequisitionFormModal({
             </div>
           )}
 
-          <FormField label="Título da vaga *" htmlFor="rq-title">
+          <FormField label="Título da posição *" htmlFor="rq-title">
             <Input
               id="rq-title"
               value={title}
@@ -141,7 +151,23 @@ export function RequisitionFormModal({
           </FormField>
 
           <div className="grid gap-4 sm:grid-cols-2">
-            <FormField label="Departamento" htmlFor="rq-dept">
+            <FormField
+              label="Gestor solicitante"
+              htmlFor="rq-requester"
+              hint="É quem cria a requisição."
+            >
+              <Input
+                id="rq-requester"
+                readOnly
+                disabled
+                value={
+                  !r || r.requesterId === me?.id
+                    ? (me?.fullName ?? '')
+                    : 'Outro solicitante'
+                }
+              />
+            </FormField>
+            <FormField label="Departamento solicitante" htmlFor="rq-dept">
               <NativeSelect
                 id="rq-dept"
                 className="w-full"
@@ -158,10 +184,10 @@ export function RequisitionFormModal({
             </FormField>
             <ListField
               id="rq-cc"
-              label="Centro de custo"
+              label="Centro de custos"
               value={costCenter}
               onChange={setCostCenter}
-              options={COST_CENTER_OPTIONS}
+              options={REQUISITION_COST_CENTER_OPTIONS}
               custom
             />
             <FormField label="Localização" htmlFor="rq-loc">
@@ -172,7 +198,7 @@ export function RequisitionFormModal({
                 onChange={(e) => setLocation(e.target.value)}
               />
             </FormField>
-            <FormField label="Motivo *" htmlFor="rq-reason">
+            <FormField label="Motivo da contratação *" htmlFor="rq-reason">
               <NativeSelect
                 id="rq-reason"
                 className="w-full"
@@ -199,7 +225,7 @@ export function RequisitionFormModal({
           )}
 
           <div className="grid gap-4 sm:grid-cols-3">
-            <FormField label="Nº de vagas" htmlFor="rq-hc">
+            <FormField label="Número de colaboradores" htmlFor="rq-hc">
               <Input
                 id="rq-hc"
                 type="number"
@@ -209,7 +235,7 @@ export function RequisitionFormModal({
                 onChange={(e) => setHeadcount(e.target.value)}
               />
             </FormField>
-            <FormField label="Tipo de contrato" htmlFor="rq-contract">
+            <FormField label="Tipo de contratação" htmlFor="rq-contract">
               <NativeSelect
                 id="rq-contract"
                 className="w-full"
@@ -224,7 +250,7 @@ export function RequisitionFormModal({
                 ))}
               </NativeSelect>
             </FormField>
-            <FormField label="Regime" htmlFor="rq-mode">
+            <FormField label="Modalidade" htmlFor="rq-mode">
               <NativeSelect
                 id="rq-mode"
                 className="w-full"
@@ -242,19 +268,36 @@ export function RequisitionFormModal({
           </div>
 
           <div className="grid gap-4 sm:grid-cols-3">
-            <FormField label="Salário mínimo (Kz)" htmlFor="rq-smin">
-              <MoneyInput id="rq-smin" value={salaryMin} onChange={setSalaryMin} />
+            <FormField
+              label="Faixa salarial prevista — mínimo (Kz)"
+              htmlFor="rq-smin"
+            >
+              <MoneyInput
+                id="rq-smin"
+                value={salaryMin}
+                onChange={setSalaryMin}
+              />
             </FormField>
-            <FormField label="Salário máximo (Kz)" htmlFor="rq-smax">
-              <MoneyInput id="rq-smax" value={salaryMax} onChange={setSalaryMax} />
+            <FormField
+              label="Faixa salarial prevista — máximo (Kz)"
+              htmlFor="rq-smax"
+            >
+              <MoneyInput
+                id="rq-smax"
+                value={salaryMax}
+                onChange={setSalaryMax}
+              />
             </FormField>
-            <FormField label="Orçamento aprovado (Kz)" htmlFor="rq-budget">
+            <FormField label="Orçamento estimado (Kz)" htmlFor="rq-budget">
               <MoneyInput id="rq-budget" value={budget} onChange={setBudget} />
             </FormField>
           </div>
 
           <div className="grid gap-4 sm:grid-cols-2">
-            <FormField label="Data limite" htmlFor="rq-deadline">
+            <FormField
+              label="Data prevista de contratação"
+              htmlFor="rq-deadline"
+            >
               <Input
                 id="rq-deadline"
                 type="date"
@@ -277,6 +320,15 @@ export function RequisitionFormModal({
               </NativeSelect>
             </FormField>
           </div>
+
+          <TagListField
+            id="rq-skills"
+            label="Competências pretendidas"
+            hint="Perfil profissional desejado; a vaga herda esta lista."
+            options={DESIRED_SKILL_OPTIONS}
+            value={desiredSkills}
+            onChange={setDesiredSkills}
+          />
 
           <FormField
             label="Justificação"

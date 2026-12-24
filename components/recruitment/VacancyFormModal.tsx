@@ -7,6 +7,7 @@
 
 import { useState } from 'react';
 import { AlertCircle } from 'lucide-react';
+import { useDepartmentOptions } from '@/components/onboarding/planData';
 import { useSaveVacancy, type VacancyInput } from '@/hooks/useRecruitment';
 import { useToast } from '@/providers/ToastProvider';
 import { Button } from '@/components/ui/Button';
@@ -16,23 +17,38 @@ import { Modal, ModalContent } from '@/components/ui/Modal';
 import { NativeSelect } from '@/components/ui/NativeSelect';
 import { Textarea } from '@/components/ui/Textarea';
 import { ListField } from '@/components/users/createUser/fields';
+import { COUNTRY_OPTIONS } from '@/components/users/createUserOptions';
 import { EmployeePicker } from './EmployeePicker';
 import { MoneyInput, toDigits } from './MoneyInput';
 import { TagListField } from './TagListField';
 import {
   ADDITIONAL_BENEFIT_OPTIONS,
+  AVAILABILITY_OPTIONS,
   BEHAVIORAL_SKILL_OPTIONS,
   CERTIFICATION_OPTIONS,
+  COMPENSATION_REGIME_OPTIONS,
   CURRENCY_OPTIONS,
   EDUCATION_FIELD_OPTIONS,
   EDUCATION_LEVEL_OPTIONS,
   LANGUAGE_OPTIONS,
+  MUNICIPALITY_OPTIONS,
   PROFESSIONAL_AREA_OPTIONS,
   PROFESSIONAL_CATEGORY_OPTIONS,
+  PROVINCE_OPTIONS,
+  SALARY_PERIOD_OPTIONS,
+  SPECIFIC_KNOWLEDGE_OPTIONS,
   SUBSIDY_OPTIONS,
   TECHNICAL_SKILL_OPTIONS,
+  WORK_REGIME_OPTIONS,
+  WORK_SCHEDULE_VACANCY_OPTIONS,
 } from './vacancyOptions';
-import { CONTRACT_LABEL, VISIBILITY_LABEL, WORK_MODE_LABEL } from './constants';
+import {
+  CONTRACT_LABEL,
+  PRIORITY_LABEL,
+  REASON_LABEL,
+  VISIBILITY_LABEL,
+  WORK_MODE_LABEL,
+} from './constants';
 import type { Requisition, Vacancy } from './types';
 
 export interface VacancyFormModalProps {
@@ -58,6 +74,11 @@ const join = (v: string[] | null | undefined): string => (v ?? []).join('\n');
 const list = (v: string[] | null | undefined): string[] => v ?? [];
 const orUndef = (v: string[]): string[] | undefined =>
   v.length ? v : undefined;
+/** Lista Sim/Não → booleano (vazio = não indicado). */
+const yesNo = (v: string): boolean | undefined =>
+  v === 'YES' ? true : v === 'NO' ? false : undefined;
+const fromBool = (v: boolean | null | undefined): string =>
+  v === true ? 'YES' : v === false ? 'NO' : '';
 
 function Section({ title, hint }: { title: string; hint?: string }) {
   return (
@@ -74,6 +95,7 @@ export function VacancyFormModal({
   onClose,
 }: VacancyFormModalProps) {
   const notify = useToast();
+  const { options: departments } = useDepartmentOptions();
   const [title, setTitle] = useState(v?.title ?? req?.title ?? '');
   const [description, setDescription] = useState(v?.description ?? '');
   const [responsibilities, setResponsibilities] = useState(
@@ -81,7 +103,9 @@ export function VacancyFormModal({
   );
   const [mandatory, setMandatory] = useState(join(v?.mandatoryRequirements));
   const [desirable, setDesirable] = useState(join(v?.desirableRequirements));
-  const [technical, setTechnical] = useState(list(v?.technicalSkills));
+  const [technical, setTechnical] = useState(
+    list(v?.technicalSkills ?? req?.desiredSkills),
+  );
   const [behavioral, setBehavioral] = useState(list(v?.behavioralSkills));
   const [languages, setLanguages] = useState(list(v?.languages));
   const [education, setEducation] = useState(v?.education ?? '');
@@ -148,6 +172,36 @@ export function VacancyFormModal({
   const [visibility, setVisibility] = useState<string>(
     v?.visibility ?? 'EXTERNAL',
   );
+  const [departmentId, setDepartmentId] = useState(
+    (v?.departmentId ?? req?.departmentId)
+      ? String(v?.departmentId ?? req?.departmentId)
+      : '',
+  );
+  const [hiringReason, setHiringReason] = useState<string>(
+    v?.hiringReason ?? req?.reason ?? '',
+  );
+  const [priority, setPriority] = useState<string>(
+    v?.priority ?? req?.priority ?? 'MEDIUM',
+  );
+  const [specificKnowledge, setSpecificKnowledge] = useState(
+    list(v?.specificKnowledge),
+  );
+  const [country, setCountry] = useState(v?.country ?? 'Angola');
+  const [province, setProvince] = useState(v?.province ?? '');
+  const [municipality, setMunicipality] = useState(v?.municipality ?? '');
+  const [workAddress, setWorkAddress] = useState(v?.workAddress ?? '');
+  const [workSchedule, setWorkSchedule] = useState(v?.workSchedule ?? '');
+  const [workRegime, setWorkRegime] = useState(v?.workRegime ?? '');
+  const [travel, setTravel] = useState(fromBool(v?.travelAvailability));
+  const [commute, setCommute] = useState(fromBool(v?.commuteAvailability));
+  const [relocation, setRelocation] = useState(
+    fromBool(v?.relocationAvailability),
+  );
+  const [salaryPeriod, setSalaryPeriod] = useState(v?.salaryPeriod ?? '');
+  const [salaryNegotiable, setSalaryNegotiable] = useState(
+    v?.salaryNegotiable ?? false,
+  );
+  const [compRegime, setCompRegime] = useState(v?.compensationRegime ?? '');
   const [error, setError] = useState('');
 
   const save = useSaveVacancy(v?.id);
@@ -203,6 +257,22 @@ export function VacancyFormModal({
       benefits: str(benefits),
       subsidies: orUndef(subsidies),
       additionalBenefits: orUndef(extraBenefits),
+      departmentId: num(departmentId),
+      hiringReason: str(hiringReason),
+      priority,
+      specificKnowledge: orUndef(specificKnowledge),
+      country: str(country),
+      province: str(province),
+      municipality: str(municipality),
+      workAddress: str(workAddress),
+      workSchedule: str(workSchedule),
+      workRegime: str(workRegime),
+      travelAvailability: yesNo(travel),
+      commuteAvailability: yesNo(commute),
+      relocationAvailability: yesNo(relocation),
+      salaryPeriod: str(salaryPeriod),
+      salaryNegotiable,
+      compensationRegime: str(compRegime),
       currency,
       salaryMin: min,
       salaryMax: max,
@@ -300,6 +370,75 @@ export function VacancyFormModal({
                 value={recruiterId}
                 onChange={setRecruiterId}
               />
+            </FormField>
+            <FormField label="Departamento" htmlFor="vc-dept">
+              <NativeSelect
+                id="vc-dept"
+                className="w-full"
+                value={departmentId}
+                onChange={(e) => setDepartmentId(e.target.value)}
+              >
+                <option value="">— Selecionar —</option>
+                {departments.map((d) => (
+                  <option key={d.value} value={d.value}>
+                    {d.label}
+                  </option>
+                ))}
+              </NativeSelect>
+            </FormField>
+            <FormField label="Número de vagas" htmlFor="vc-hc">
+              <Input
+                id="vc-hc"
+                type="number"
+                min={1}
+                max={500}
+                value={headcount}
+                onChange={(e) => setHeadcount(e.target.value)}
+              />
+            </FormField>
+            <FormField label="Tipo de contratação" htmlFor="vc-contract">
+              <NativeSelect
+                id="vc-contract"
+                className="w-full"
+                value={contractType}
+                onChange={(e) => setContractType(e.target.value)}
+              >
+                <option value="">— Selecionar —</option>
+                {Object.entries(CONTRACT_LABEL).map(([k, l]) => (
+                  <option key={k} value={k}>
+                    {l}
+                  </option>
+                ))}
+              </NativeSelect>
+            </FormField>
+            <FormField label="Motivo da contratação" htmlFor="vc-reason">
+              <NativeSelect
+                id="vc-reason"
+                className="w-full"
+                value={hiringReason}
+                onChange={(e) => setHiringReason(e.target.value)}
+              >
+                <option value="">— Selecionar —</option>
+                {Object.entries(REASON_LABEL).map(([k, l]) => (
+                  <option key={k} value={k}>
+                    {l}
+                  </option>
+                ))}
+              </NativeSelect>
+            </FormField>
+            <FormField label="Prioridade" htmlFor="vc-priority">
+              <NativeSelect
+                id="vc-priority"
+                className="w-full"
+                value={priority}
+                onChange={(e) => setPriority(e.target.value)}
+              >
+                {Object.entries(PRIORITY_LABEL).map(([k, l]) => (
+                  <option key={k} value={k}>
+                    {l}
+                  </option>
+                ))}
+              </NativeSelect>
             </FormField>
           </div>
 
@@ -493,6 +632,14 @@ export function VacancyFormModal({
               onChange={setCerts}
             />
           </div>
+          <TagListField
+            id="vc-know"
+            label="Conhecimentos específicos"
+            hint="Ferramentas, sistemas e metodologias."
+            options={SPECIFIC_KNOWLEDGE_OPTIONS}
+            value={specificKnowledge}
+            onChange={setSpecificKnowledge}
+          />
           <FormField
             label="Outros requisitos obrigatórios"
             htmlFor="vc-mand"
@@ -555,15 +702,106 @@ export function VacancyFormModal({
           </FormField>
 
           <Section title="4. Localização e condições de trabalho" />
-          <div className="grid gap-4 sm:grid-cols-4">
+          <div className="grid gap-4 sm:grid-cols-3">
             <ListField
-              id="vc-currency"
-              label="Moeda de pagamento"
-              value={currency}
-              onChange={setCurrency}
-              options={CURRENCY_OPTIONS}
+              id="vc-country"
+              label="País"
+              value={country}
+              onChange={setCountry}
+              options={COUNTRY_OPTIONS}
               custom
             />
+            <ListField
+              id="vc-province"
+              label="Província"
+              value={province}
+              onChange={setProvince}
+              options={PROVINCE_OPTIONS}
+              custom
+            />
+            <ListField
+              id="vc-municipality"
+              label="Município"
+              value={municipality}
+              onChange={setMunicipality}
+              options={MUNICIPALITY_OPTIONS}
+              custom
+            />
+          </div>
+          <div className="grid gap-4 sm:grid-cols-2">
+            <FormField label="Local de trabalho" htmlFor="vc-loc">
+              <Input
+                id="vc-loc"
+                value={location}
+                maxLength={200}
+                onChange={(e) => setLocation(e.target.value)}
+              />
+            </FormField>
+            <FormField label="Endereço" htmlFor="vc-addr">
+              <Input
+                id="vc-addr"
+                value={workAddress}
+                maxLength={300}
+                onChange={(e) => setWorkAddress(e.target.value)}
+              />
+            </FormField>
+            <FormField label="Modalidade" htmlFor="vc-mode">
+              <NativeSelect
+                id="vc-mode"
+                className="w-full"
+                value={workMode}
+                onChange={(e) => setWorkMode(e.target.value)}
+              >
+                <option value="">— Selecionar —</option>
+                {Object.entries(WORK_MODE_LABEL).map(([k, l]) => (
+                  <option key={k} value={k}>
+                    {l}
+                  </option>
+                ))}
+              </NativeSelect>
+            </FormField>
+            <ListField
+              id="vc-regime"
+              label="Regime de trabalho"
+              value={workRegime}
+              onChange={setWorkRegime}
+              options={WORK_REGIME_OPTIONS}
+            />
+            <ListField
+              id="vc-schedule"
+              label="Horário de trabalho"
+              value={workSchedule}
+              onChange={setWorkSchedule}
+              options={WORK_SCHEDULE_VACANCY_OPTIONS}
+              custom
+            />
+          </div>
+          <div className="grid gap-4 sm:grid-cols-3">
+            <ListField
+              id="vc-travel"
+              label="Disponibilidade para viagens"
+              value={travel}
+              onChange={setTravel}
+              options={AVAILABILITY_OPTIONS}
+            />
+            <ListField
+              id="vc-commute"
+              label="Disponibilidade para deslocações"
+              value={commute}
+              onChange={setCommute}
+              options={AVAILABILITY_OPTIONS}
+            />
+            <ListField
+              id="vc-relocation"
+              label="Mudança de residência"
+              value={relocation}
+              onChange={setRelocation}
+              options={AVAILABILITY_OPTIONS}
+            />
+          </div>
+
+          <Section title="5. Remuneração e benefícios" />
+          <div className="grid gap-4 sm:grid-cols-3">
             <FormField label="Salário mínimo" htmlFor="vc-smin">
               <MoneyInput
                 id="vc-smin"
@@ -578,14 +816,46 @@ export function VacancyFormModal({
                 onChange={setSalaryMax}
               />
             </FormField>
-            <label className="flex items-end gap-2 pb-2 font-body text-sm text-ink">
-              <input
-                type="checkbox"
-                checked={salaryVisible}
-                onChange={(e) => setSalaryVisible(e.target.checked)}
-              />
-              Mostrar faixa salarial aos candidatos
-            </label>
+            <ListField
+              id="vc-currency"
+              label="Moeda"
+              value={currency}
+              onChange={setCurrency}
+              options={CURRENCY_OPTIONS}
+              custom
+            />
+            <ListField
+              id="vc-period"
+              label="Periodicidade"
+              value={salaryPeriod}
+              onChange={setSalaryPeriod}
+              options={SALARY_PERIOD_OPTIONS}
+            />
+            <ListField
+              id="vc-comp"
+              label="Regime de remuneração"
+              value={compRegime}
+              onChange={setCompRegime}
+              options={COMPENSATION_REGIME_OPTIONS}
+            />
+            <div className="flex flex-col justify-end gap-2 pb-2 font-body text-sm text-ink">
+              <label className="flex items-center gap-2">
+                <input
+                  type="checkbox"
+                  checked={salaryNegotiable}
+                  onChange={(e) => setSalaryNegotiable(e.target.checked)}
+                />
+                Salário negociável
+              </label>
+              <label className="flex items-center gap-2">
+                <input
+                  type="checkbox"
+                  checked={salaryVisible}
+                  onChange={(e) => setSalaryVisible(e.target.checked)}
+                />
+                Mostrar faixa salarial aos candidatos
+              </label>
+            </div>
           </div>
           <div className="grid gap-4 sm:grid-cols-2">
             <TagListField
@@ -604,48 +874,8 @@ export function VacancyFormModal({
             />
           </div>
 
+          <Section title="6. Publicação" />
           <div className="grid gap-4 sm:grid-cols-3">
-            <FormField label="Localização" htmlFor="vc-loc">
-              <Input
-                id="vc-loc"
-                value={location}
-                maxLength={200}
-                onChange={(e) => setLocation(e.target.value)}
-              />
-            </FormField>
-            <FormField label="Regime" htmlFor="vc-mode">
-              <NativeSelect
-                id="vc-mode"
-                className="w-full"
-                value={workMode}
-                onChange={(e) => setWorkMode(e.target.value)}
-              >
-                <option value="">— Selecionar —</option>
-                {Object.entries(WORK_MODE_LABEL).map(([k, l]) => (
-                  <option key={k} value={k}>
-                    {l}
-                  </option>
-                ))}
-              </NativeSelect>
-            </FormField>
-            <FormField label="Tipo de contrato" htmlFor="vc-contract">
-              <NativeSelect
-                id="vc-contract"
-                className="w-full"
-                value={contractType}
-                onChange={(e) => setContractType(e.target.value)}
-              >
-                <option value="">— Selecionar —</option>
-                {Object.entries(CONTRACT_LABEL).map(([k, l]) => (
-                  <option key={k} value={k}>
-                    {l}
-                  </option>
-                ))}
-              </NativeSelect>
-            </FormField>
-          </div>
-
-          <div className="grid gap-4 sm:grid-cols-4">
             <FormField label="Abertura" htmlFor="vc-open">
               <Input
                 id="vc-open"
@@ -660,16 +890,6 @@ export function VacancyFormModal({
                 type="date"
                 value={closingDate}
                 onChange={(e) => setClosingDate(e.target.value)}
-              />
-            </FormField>
-            <FormField label="Nº de posições" htmlFor="vc-hc">
-              <Input
-                id="vc-hc"
-                type="number"
-                min={1}
-                max={500}
-                value={headcount}
-                onChange={(e) => setHeadcount(e.target.value)}
               />
             </FormField>
             <FormField label="Visibilidade" htmlFor="vc-vis">

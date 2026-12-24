@@ -180,6 +180,17 @@ function Body({
         />
       </dl>
 
+      {r.desiredSkills && r.desiredSkills.length > 0 && (
+        <div>
+          <h4 className="font-body text-xs font-semibold uppercase tracking-wide text-ink-muted">
+            Competências pretendidas
+          </h4>
+          <p className="mt-1 font-body text-sm text-ink">
+            {r.desiredSkills.join(' · ')}
+          </p>
+        </div>
+      )}
+
       {r.justification && (
         <div>
           <h4 className="font-body text-xs font-semibold uppercase tracking-wide text-ink-muted">

@@ -59,6 +59,19 @@ export interface PublicVacancyDetail extends PublicVacancyItem {
   preferredCertifications: string[] | null;
   subsidies: string[] | null;
   additionalBenefits: string[] | null;
+  specificKnowledge: string[] | null;
+  country: string | null;
+  province: string | null;
+  municipality: string | null;
+  workAddress: string | null;
+  workSchedule: string | null;
+  workRegime: string | null;
+  travelAvailability: boolean | null;
+  commuteAvailability: boolean | null;
+  relocationAvailability: boolean | null;
+  salaryPeriod: string | null;
+  salaryNegotiable: boolean;
+  compensationRegime: string | null;
   questions: { question: string; type: 'YES_NO' | 'NUMBER' | 'TEXT' }[];
 }
 
