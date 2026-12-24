@@ -1,10 +1,10 @@
 // components/recruitment/MoneyInput.tsx
-// Campo de valor em Kz que mostra sempre ",00" no fim: o utilizador escreve só os
-// algarismos (o cursor fica antes do ",00") e o valor guardado é só inteiro ("150000").
+// Campo de valor em Kz: enquanto se escreve mostra só os algarismos; o ",00" só aparece
+// quando o campo perde o foco. O valor guardado é só inteiro ("150000").
 
 'use client';
 
-import { useLayoutEffect, useRef } from 'react';
+import { useState } from 'react';
 import { Input } from '@/components/ui/Input';
 
 export interface MoneyInputProps {
@@ -23,30 +23,19 @@ export function toDigits(v: string | number | null | undefined): string {
 }
 
 export function MoneyInput({ id, value, onChange }: MoneyInputProps) {
-  const ref = useRef<HTMLInputElement>(null);
-  const display = value ? `${value}${SUFFIX}` : '';
-
-  // Mantém o cursor antes do ",00" depois de cada alteração.
-  useLayoutEffect(() => {
-    const el = ref.current;
-    if (el && document.activeElement === el && value) {
-      el.setSelectionRange(value.length, value.length);
-    }
-  }, [value]);
+  const [focused, setFocused] = useState(false);
+  const display = focused || !value ? value : `${value}${SUFFIX}`;
 
   return (
     <Input
-      ref={ref}
       id={id}
       type="text"
       inputMode="numeric"
       autoComplete="off"
       value={display}
       onChange={(e) => onChange(e.target.value.replace(/\D/g, ''))}
-      onFocus={(e) => {
-        const len = value.length;
-        requestAnimationFrame(() => e.target.setSelectionRange(len, len));
-      }}
+      onFocus={() => setFocused(true)}
+      onBlur={() => setFocused(false)}
     />
   );
 }
