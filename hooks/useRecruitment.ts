@@ -311,18 +311,80 @@ export interface CandidateInput {
   headline?: string;
   summary?: string;
   skills?: string[];
+  languages?: string[];
   tags?: string[];
   expectedSalary?: number;
   availability?: string;
   mobility?: string;
   source?: string;
   sourceDetail?: string;
+  photoUrl?: string;
+  country?: string;
+  linkedinUrl?: string;
+  portfolioUrl?: string;
+  currentCompany?: string;
+  professionalArea?: string;
+  experienceLevel?: string;
+  yearsOfExperience?: number;
+  academicLevel?: string;
+  academicBackground?: string;
+  initialRating?: number;
+  // Candidatura (opcional): só com vaga escolhida
+  vacancyId?: string;
+  stageId?: string;
+  recruiterId?: number;
+  priority?: string;
+  internalNote?: string;
+  cv?: string;
+  cvFileName?: string;
   consentObtained: boolean;
 }
 
+export interface CvPrefill {
+  fullName?: string;
+  email?: string;
+  phone?: string;
+  linkedinUrl?: string;
+  portfolioUrl?: string;
+  residence?: string;
+  headline?: string;
+  yearsOfExperience?: number;
+  academicLevel?: string;
+  skills: string[];
+  languages: string[];
+}
+
+export function useParseCv() {
+  return useApiMutation<CvPrefill, { cv: string }>((body) =>
+    apiClient.post<CvPrefill>(`${BASE}/candidates/parse-cv`, body),
+  );
+}
+
+export interface CandidateDuplicateCheck {
+  duplicate: { id: string; fullName: string; field: 'email' | 'phone' } | null;
+}
+
+export function checkCandidateDuplicate(email: string, phone: string) {
+  return apiClient.get<CandidateDuplicateCheck>(
+    `${BASE}/candidates/check-duplicate`,
+    { params: { email: email || undefined, phone: phone || undefined } },
+  );
+}
+
+export function addCandidateDocument(
+  candidateId: string,
+  body: { type: string; fileName: string; fileUrl: string; mimeType?: string },
+) {
+  return apiClient.post(`${BASE}/candidates/${candidateId}/documents`, body);
+}
+
 export function useCreateCandidate() {
-  return useApiMutation<CandidateDetail, CandidateInput>(
-    (body) => apiClient.post<CandidateDetail>(`${BASE}/candidates`, body),
+  return useApiMutation<CandidateDetail & { applicationId?: string }, CandidateInput>(
+    (body) =>
+      apiClient.post<CandidateDetail & { applicationId?: string }>(
+        `${BASE}/candidates`,
+        body,
+      ),
     { invalidateKeys: INVALIDATE },
   );
 }
