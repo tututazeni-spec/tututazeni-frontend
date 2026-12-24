@@ -33,6 +33,7 @@ import { NativeSelect } from '@/components/ui/NativeSelect';
 import { Textarea } from '@/components/ui/Textarea';
 import { useDepartmentOptions } from '@/components/onboarding/planData';
 import { EmployeePicker } from './EmployeePicker';
+import { MoneyInput } from './MoneyInput';
 import { TagListField } from './TagListField';
 import {
   BEHAVIORAL_SKILL_OPTIONS,
@@ -668,12 +669,10 @@ export function CandidateFormModal({ onClose }: CandidateFormModalProps) {
               </FormField>
               <div className="grid gap-4 sm:grid-cols-3">
                 <FormField label="Pretensão salarial (Kz)" htmlFor="cd-sal">
-                  <Input
+                  <MoneyInput
                     id="cd-sal"
-                    type="number"
-                    min={0}
                     value={expectedSalary}
-                    onChange={(e) => setExpectedSalary(e.target.value)}
+                    onChange={setExpectedSalary}
                   />
                 </FormField>
                 <FormField label="Disponibilidade" htmlFor="cd-avail">
