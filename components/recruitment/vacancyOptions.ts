@@ -297,16 +297,6 @@ export const PROVINCE_OPTIONS = opts([
   'Zaire',
 ]);
 
-export const MUNICIPALITY_OPTIONS = opts([
-  'Belas',
-  'Cacuaco',
-  'Cazenga',
-  'Luanda',
-  'Quilamba Quiaxi',
-  'Talatona',
-  'Viana',
-]);
-
 export const WORK_SCHEDULE_VACANCY_OPTIONS = opts([
   'Segunda a sexta, 08:00–17:00',
   'Segunda a sexta, 08:00–16:00',

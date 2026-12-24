@@ -31,7 +31,6 @@ import {
   EDUCATION_FIELD_OPTIONS,
   EDUCATION_LEVEL_OPTIONS,
   LANGUAGE_OPTIONS,
-  MUNICIPALITY_OPTIONS,
   PROFESSIONAL_AREA_OPTIONS,
   PROFESSIONAL_CATEGORY_OPTIONS,
   PROVINCE_OPTIONS,
@@ -719,14 +718,14 @@ export function VacancyFormModal({
               options={PROVINCE_OPTIONS}
               custom
             />
-            <ListField
-              id="vc-municipality"
-              label="Município"
-              value={municipality}
-              onChange={setMunicipality}
-              options={MUNICIPALITY_OPTIONS}
-              custom
-            />
+            <FormField label="Município" htmlFor="vc-municipality">
+              <Input
+                id="vc-municipality"
+                value={municipality}
+                maxLength={100}
+                onChange={(e) => setMunicipality(e.target.value)}
+              />
+            </FormField>
           </div>
           <div className="grid gap-4 sm:grid-cols-2">
             <FormField label="Local de trabalho" htmlFor="vc-loc">
