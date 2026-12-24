@@ -513,7 +513,13 @@ export interface OvertimeKpis {
   approvedMinutes: number;
   estimatedCost: number | null;
   pendingRequests: number;
-  topEmployees: Array<{ userId: number; fullName: string; minutes: number }>;
+  topEmployees: Array<{
+    userId: number;
+    fullName: string;
+    minutes: number;
+    /** Só vem preenchido no 1.º lugar. */
+    avatarUrl?: string | null;
+  }>;
   topDepartments: Array<{ name: string; minutes: number }>;
 }
 
@@ -798,7 +804,7 @@ export interface ReportsOverview {
   latenessByWeekday: Array<{ weekday: number; label: string; count: number }>;
   overtimeByMonth: Array<{ month: string; hours: number }>;
   timeBankEvolution: Array<{ month: string; balanceHours: number }>;
-  ranking: Array<{ name: string; presenceRate: number }>;
+  ranking: Array<{ name: string; presenceRate: number; expected: number }>;
   absenceReasons: Array<{ reason: string; count: number }>;
   heatmap: {
     weekdays: string[];

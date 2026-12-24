@@ -31,7 +31,13 @@ import { QueryBoundary } from '@/components/ui/QueryBoundary';
 import { StatusBadge } from '@/components/ui/StatusBadge';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { EmployeePicker } from '@/components/recruitment/EmployeePicker';
-import { DepartmentSelect, SimpleTable, TD, TaModal } from './shared';
+import {
+  DepartmentSelect,
+  GlassShell,
+  SimpleTable,
+  TD,
+  TaModal,
+} from './shared';
 import { TA_ADMIN_ROLES, TA_MANAGER_ROLES, TA_READ_ROLES } from './constants';
 import {
   SHIFT_KIND_LABEL,
@@ -87,27 +93,6 @@ export function ShiftsTab() {
 }
 
 // ─── Cartão de vidro (desenho escala.jpeg) ───────────────────────────────────
-
-/** Fundo: fotografia de escritório desfocada + painel de vidro por cima. */
-function GlassShell({ children }: { children: ReactNode }) {
-  return (
-    <section className="relative isolate overflow-hidden rounded-[28px] border border-white/60 bg-gradient-to-br from-[#8FA9CF] via-[#C3D3EA] to-[#7F9CC8] p-3 shadow-[0_12px_32px_rgba(15,31,61,0.25)] sm:p-5">
-      <div aria-hidden className="pointer-events-none absolute inset-0 -z-10">
-        <Image
-          src="/images/login-bg.jpg"
-          alt=""
-          fill
-          sizes="(min-width: 1024px) 900px, 100vw"
-          className="scale-110 object-cover blur-[14px]"
-        />
-        <span className="absolute inset-0 bg-gradient-to-br from-[#5F82B8]/55 via-[#9DB5DA]/45 to-[#4F74AE]/55" />
-      </div>
-      <div className="space-y-4 rounded-[24px] border border-white/60 bg-white/25 p-4 shadow-[inset_0_1px_0_rgba(255,255,255,0.8),inset_0_0_30px_rgba(255,255,255,0.25),0_8px_30px_rgba(15,31,61,0.18)] backdrop-blur-xl backdrop-saturate-150 sm:p-5">
-        {children}
-      </div>
-    </section>
-  );
-}
 
 /** Secção com o mesmo cabeçalho do cartão da grelha; o conteúdo fica num painel claro legível. */
 function GlassSection({
@@ -242,7 +227,8 @@ function GridView() {
           onChange={setSpan}
         />
         <DepartmentSelect
-          variant="underline"
+          variant="dark"
+          className="rounded-pill border-[1.5px] border-brand bg-brand font-semibold hover:bg-brand focus-visible:bg-brand"
           value={departmentId}
           onChange={setDepartmentId}
         />
@@ -994,34 +980,63 @@ function Rotations() {
                   className="rounded-card border border-border p-3 font-body text-sm"
                 >
                   <div className="flex flex-wrap items-center gap-2">
-                    <strong className="text-ink">{r.name}</strong>
-                    <span className="text-xs text-ink-muted">
-                      ciclo de {r.cycleLength} dias
-                    </span>
+                    <strong className="font-display text-base text-[#0F1F3D]">
+                      {r.name}
+                    </strong>
                     {canWrite && (
                       <div className="ml-auto flex gap-2">
                         <Button
                           size="xs"
                           intent="secondary"
+                          className="rounded-pill border-[1.5px] border-brand px-3.5 font-semibold text-brand"
                           onClick={() => setAdding(r)}
                         >
                           Adicionar colaborador
                         </Button>
-                        <Button size="xs" onClick={() => setGenerating(r)}>
+                        <Button
+                          size="xs"
+                          className="rounded-pill border-[1.5px] border-brand bg-brand px-3.5 font-semibold text-white"
+                          onClick={() => setGenerating(r)}
+                        >
                           <Wand2 size={12} aria-hidden /> Gerar turnos
                         </Button>
                       </div>
                     )}
                   </div>
-                  <p className="mt-1 text-xs text-ink-muted">
-                    {r.pattern.map((p) => tplName(p)).join(' → ')}
-                  </p>
+                  <dl className="mt-2">
+                    {[
+                      {
+                        label: 'Duração do ciclo',
+                        value: `${r.cycleLength} dias`,
+                      },
+                      {
+                        label: 'Colaboradores',
+                        value: String(r.members.length),
+                      },
+                    ].map((k) => (
+                      <div
+                        key={k.label}
+                        className="flex items-baseline justify-between border-b border-[#0F1F3D]/15 py-2"
+                      >
+                        <dt className="text-ink-muted">{k.label}</dt>
+                        <dd className="text-base font-semibold tabular-nums text-[#0F1F3D]">
+                          {k.value}
+                        </dd>
+                      </div>
+                    ))}
+                    <div className="flex items-baseline justify-between gap-4 border-b border-[#0F1F3D]/15 py-2">
+                      <dt className="shrink-0 text-ink-muted">Sequência</dt>
+                      <dd className="text-right font-semibold text-[#0F1F3D]">
+                        {r.pattern.map((p) => tplName(p)).join(' → ')}
+                      </dd>
+                    </div>
+                  </dl>
                   {r.members.length > 0 && (
-                    <ul className="mt-2 flex flex-wrap gap-2">
+                    <ul className="mt-3 flex flex-wrap gap-2">
                       {r.members.map((m) => (
                         <li
                           key={m.id}
-                          className="flex items-center gap-1 rounded-pill bg-surface-sunken px-2.5 py-1 text-xs text-ink"
+                          className="flex items-center gap-1 py-1 text-xs font-semibold text-[#0F1F3D]"
                         >
                           {m.fullName} · desde{' '}
                           {shortDate(m.startDate.slice(0, 10))}
@@ -1029,7 +1044,7 @@ function Rotations() {
                             <button
                               type="button"
                               aria-label={`Retirar ${m.fullName}`}
-                              className="text-ink-muted hover:text-danger-ink"
+                              className="text-[#0F1F3D]/60 hover:text-danger-ink"
                               onClick={() => removeMember.mutate(m.id)}
                             >
                               ×

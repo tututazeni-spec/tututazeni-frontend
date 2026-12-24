@@ -210,7 +210,7 @@ export default function LeavePage() {
 
         {tab === 'absences' && <AbsencesTab />}
 
-        {tab === 'calendar' && <AbsenceCalendarTab leaveTypes={leaveTypes} />}
+        {tab === 'calendar' && <AbsenceCalendarTab />}
 
         {/* Os separadores abaixo não são montados para quem não tem o
             perfil exigido no backend — não só escondidos da tab bar. */}

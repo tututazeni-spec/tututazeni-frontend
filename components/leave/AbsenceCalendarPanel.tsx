@@ -21,7 +21,11 @@ import { PeriodPills } from '@/components/ui/Pills';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { cn } from '@/lib/cn';
 import { formatDate } from '@/lib/format';
-import { MONTH_NAMES, WEEKDAY_SHORT } from './constants';
+import {
+  CALENDAR_CATEGORY_LIST,
+  MONTH_NAMES,
+  WEEKDAY_SHORT,
+} from './constants';
 import {
   entriesOn,
   monthMatrix,
@@ -64,8 +68,11 @@ function Chip({
   const hours = entry.partial && entry.startTime && entry.endTime;
   return (
     <div
-      className="break-words rounded-control px-1.5 py-1 text-micro font-semibold leading-tight text-brand"
-      style={{ background: tint(color, 14), borderLeft: `3px solid ${color}` }}
+      className={cn(
+        'break-words px-1.5 py-1 text-micro font-semibold leading-tight text-brand',
+        compact ? 'flex flex-1 items-center' : 'rounded-control',
+      )}
+      style={{ background: tint(color, compact ? 38 : 28) }}
       title={`${entry.userName} — ${entry.typeName}${hours ? ` (${entry.startTime}–${entry.endTime})` : ''}`}
     >
       {compact ? entry.userName : `${entry.userName} · ${entry.typeName}`}
@@ -169,18 +176,29 @@ function MonthGrid({ data, anchor, onPickDay }: GridProps) {
               title={flags.holiday}
               className={cn(
                 CELL,
-                'min-h-24 space-y-1 p-2 text-left transition-shadow hover:shadow-md',
+                'flex min-h-24 flex-col overflow-hidden text-left transition-shadow hover:shadow-md',
                 flags.low && 'ring-1 ring-danger',
+                isToday && list.length > 0 && 'ring-2 ring-brand',
               )}
-              style={isToday ? { background: tint(BLUE, 14) } : undefined}
+              style={
+                isToday && list.length === 0
+                  ? { background: tint(BLUE, 14) }
+                  : undefined
+              }
             >
-              <DayHeader day={day} flags={flags} />
-              {flags.holiday && <HolidayName name={flags.holiday} />}
-              {list.slice(0, 3).map((e) => (
-                <Chip key={e.id} entry={e} compact />
-              ))}
+              <div className="space-y-1 p-2">
+                <DayHeader day={day} flags={flags} />
+                {flags.holiday && <HolidayName name={flags.holiday} />}
+              </div>
+              {list.length > 0 && (
+                <div className="flex flex-1 flex-col">
+                  {list.slice(0, 3).map((e) => (
+                    <Chip key={e.id} entry={e} compact />
+                  ))}
+                </div>
+              )}
               {list.length > 3 && (
-                <p className="text-micro font-semibold text-brand-muted">
+                <p className="px-2 py-1 text-micro font-semibold text-brand-muted">
                   +{list.length - 3} mais
                 </p>
               )}
@@ -347,14 +365,9 @@ export function AbsenceCalendarPanel({
   onViewChange,
   onDateChange,
 }: AbsenceCalendarPanelProps) {
-  // Legenda: os tipos presentes no período, com a cor de cada um; sem dados,
-  // o rótulo genérico "Ausência" a azul. O feriado é sempre a verde.
-  const types = new Map<string, string>();
-  data?.entries.forEach((e) => types.set(e.typeName, e.color ?? BLUE));
+  // Legenda fixa: as 9 categorias do calendário (+ feriado, sempre a verde).
   const legend: Array<{ name: string; color: string }> = [
-    ...(types.size > 0
-      ? [...types.entries()].map(([name, color]) => ({ name, color }))
-      : [{ name: 'Ausência', color: BLUE }]),
+    ...CALENDAR_CATEGORY_LIST.map((c) => ({ name: c.label, color: c.color })),
     { name: 'Feriado', color: GREEN },
   ];
   // Clicar num dia abre a lista de quem está de férias ou ausente nessa data.

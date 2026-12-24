@@ -5,30 +5,32 @@
 'use client';
 
 import { useState } from 'react';
-import {
-  CheckCircle2,
-  FileClock,
-  Plus,
-  Send,
-  Sparkles,
-  Wand2,
-} from 'lucide-react';
+import { motion, useReducedMotion } from 'framer-motion';
+import { CalendarDays, FileClock, Plus, Send, User } from 'lucide-react';
 import { useTa, useTaMutation } from '@/hooks/useTimeAttendance';
 import { useHasRole } from '@/hooks/useCurrentRole';
 import { useToast } from '@/providers/ToastProvider';
 import { Button } from '@/components/ui/Button';
 import { Checkbox } from '@/components/ui/Checkbox';
-import { Badge } from '@/components/ui/Badge';
 import { Input } from '@/components/ui/Input';
 import { NativeSelect } from '@/components/ui/NativeSelect';
 import { FormField } from '@/components/ui/FormField';
 import { KpiCard } from '@/components/ui/KpiCard';
-import { PeriodPills } from '@/components/ui/Pills';
+import { HoursStat } from '@/components/ui/HoursStat';
+import { DonutStatCard } from '@/components/ui/charts/DonutStatCard';
+import { PeriodPills, actionPillClass } from '@/components/ui/Pills';
+import { cn } from '@/lib/cn';
 import { QueryBoundary } from '@/components/ui/QueryBoundary';
 import { EmptyState } from '@/components/ui/EmptyState';
+import {
+  usePositionOptions,
+  useRoleOptions,
+} from '@/components/users/createUserData';
+import { roleLabel } from '@/lib/roles';
 import { EmployeePicker } from '@/components/recruitment/EmployeePicker';
 import {
   DepartmentSelect,
+  HeroSection,
   KpiGrid,
   Section,
   SimpleTable,
@@ -61,14 +63,30 @@ import type {
 type View = 'ROSTERS' | 'RULES' | 'OPEN' | 'AVAILABILITY';
 
 const STATE_STYLE: Record<CoverageState, { cls: string; label: string }> = {
-  GREEN: { cls: 'bg-success-subtle text-success-ink', label: 'Coberto' },
+  GREEN: {
+    cls: 'bg-success text-white',
+    label: 'Coberto',
+  },
   YELLOW: {
-    cls: 'bg-warning-subtle text-warning-ink',
+    cls: 'bg-warning text-white',
     label: 'Abaixo do ideal',
   },
-  RED: { cls: 'bg-danger-subtle text-danger-ink', label: 'Descoberto' },
-  OVER: { cls: 'bg-info-subtle text-info-ink', label: 'Acima do máximo' },
+  RED: {
+    cls: 'bg-danger text-white',
+    label: 'Descoberto',
+  },
+  OVER: {
+    cls: 'bg-info text-white',
+    label: 'Acima do máximo',
+  },
 };
+
+/** Legenda da regra de cores da cobertura (verde / amarelo / vermelho). */
+const COVERAGE_LEGEND = [
+  { dot: 'bg-green-500', label: 'Verde: coberto' },
+  { dot: 'bg-amber-400', label: 'Amarelo: abaixo do ideal' },
+  { dot: 'bg-red-500', label: 'Vermelho: descoberto' },
+] as const;
 
 export function RostersTab() {
   const isReader = useHasRole(TA_READ_ROLES);
@@ -106,70 +124,111 @@ function RosterList() {
   const [openId, setOpenId] = useState<string | null>(null);
   const [creating, setCreating] = useState(false);
   const list = useTa<RosterListItem[]>('/rosters');
+  const still = !!useReducedMotion();
   if (openId) return <RosterView id={openId} onBack={() => setOpenId(null)} />;
   return (
-    <Section
-      title="Escalas de trabalho"
-      hint="Planeamento por período: quantas pessoas, em que posto e a que horas."
-      actions={
-        canWrite && (
-          <Button size="sm" onClick={() => setCreating(true)}>
+    <section className="relative overflow-hidden rounded-[20px] border border-brand-line bg-white shadow-[0_6px_20px_rgba(15,31,61,0.12)]">
+      <header className="relative flex items-center gap-4 px-5 pb-3 pt-4 sm:px-6">
+        <PanelIcon still={still} />
+        <span aria-hidden className="h-12 w-px shrink-0 bg-[#0a2260]/40" />
+        <div className="min-w-0">
+          <h2 className="font-display text-lg font-bold leading-tight text-[#0a2260]">
+            Escalas de trabalho
+          </h2>
+          <p className="mt-0.5 font-body text-xs text-[#0a2260]/85 sm:text-sm">
+            Planeamento por período: quantas pessoas, em que posto e a que
+            horas.
+          </p>
+        </div>
+        {canWrite && (
+          <Button
+            size="sm"
+            className="ml-auto shrink-0"
+            onClick={() => setCreating(true)}
+          >
             <Plus size={14} aria-hidden /> Nova escala
           </Button>
-        )
-      }
-    >
-      <QueryBoundary
-        query={list}
-        errorTitle="Não foi possível carregar as escalas"
-      >
-        {(rows) =>
-          rows.length === 0 ? (
-            <EmptyState
-              title="Ainda não há escalas"
-              description="Crie uma escala e defina primeiro as regras de cobertura."
-            />
-          ) : (
-            <ul className="grid gap-3 md:grid-cols-2">
-              {rows.map((r) => (
-                <li key={r.id}>
-                  <button
-                    type="button"
-                    onClick={() => setOpenId(r.id)}
-                    className="w-full rounded-card border border-border p-3 text-left font-body text-sm transition-shadow hover:shadow-md"
-                  >
-                    <div className="flex flex-wrap items-center gap-2">
-                      <strong className="text-ink">{r.name}</strong>
-                      <Badge
-                        intent={
-                          r.status === 'PUBLISHED' ? 'success' : 'warning'
-                        }
-                      >
-                        {r.status === 'PUBLISHED' ? 'Publicada' : 'Rascunho'}
-                      </Badge>
-                      <span className="text-xs text-ink-muted">
-                        v{r.version}
+        )}
+      </header>
+      <div className="relative border-t border-brand-line/60 px-5 pb-3 pt-2 sm:px-6">
+        <QueryBoundary
+          query={list}
+          errorTitle="Não foi possível carregar as escalas"
+        >
+          {(rows) =>
+            rows.length === 0 ? (
+              <EmptyState
+                title="Ainda não há escalas"
+                description="Crie uma escala e defina primeiro as regras de cobertura."
+              />
+            ) : (
+              <ul className="grid gap-3 md:grid-cols-2">
+                {rows.map((r) => (
+                  <li key={r.id}>
+                    <button
+                      type="button"
+                      onClick={() => setOpenId(r.id)}
+                      className="relative block w-full overflow-hidden rounded-[20px] bg-gradient-to-br from-[#04163f] via-[#0a2260] to-[#0e3180] px-5 py-4 text-left font-body text-sm text-white shadow-md transition-shadow hover:shadow-[0_10px_24px_rgba(21,47,89,0.3)]"
+                    >
+                      <span
+                        aria-hidden
+                        className="pointer-events-none absolute -right-8 -top-10 h-28 w-28 rounded-full border-[6px] border-emerald-400/60 bg-gradient-to-br from-emerald-500/30 to-transparent blur-[1px]"
+                      />
+                      <span className="relative block">
+                        <span className="flex flex-wrap items-center gap-2">
+                          <strong className="font-display text-xl font-extrabold leading-tight">
+                            {r.name}
+                          </strong>
+                          <span className="rounded-pill bg-blue-700 px-3 py-0.5 text-xs font-semibold text-white">
+                            {r.status === 'PUBLISHED'
+                              ? 'Publicada'
+                              : 'Rascunho'}
+                          </span>
+                          <span className="text-xs text-white/80">
+                            v{r.version}
+                          </span>
+                        </span>
+                        <span className="mt-1.5 block text-xs text-white/90">
+                          {shortDate(r.startDate.slice(0, 10))} →{' '}
+                          {shortDate(r.endDate.slice(0, 10))} · {r.slotCount}{' '}
+                          postos-turno
+                        </span>
                       </span>
-                    </div>
-                    <p className="mt-1 text-xs text-ink-muted">
-                      {shortDate(r.startDate.slice(0, 10))} →{' '}
-                      {shortDate(r.endDate.slice(0, 10))} · {r.slotCount}{' '}
-                      postos-turno
-                    </p>
-                  </button>
-                </li>
-              ))}
-            </ul>
-          )
-        }
-      </QueryBoundary>
-      {creating && (
-        <CreateRosterModal
-          onClose={() => setCreating(false)}
-          onCreated={setOpenId}
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            )
+          }
+        </QueryBoundary>
+        {creating && (
+          <CreateRosterModal
+            onClose={() => setCreating(false)}
+            onCreated={setOpenId}
+          />
+        )}
+      </div>
+    </section>
+  );
+}
+
+/** Ícone do cabeçalho: halo a pulsar (parado se o utilizador reduz o movimento). */
+function PanelIcon({ still }: { still: boolean }) {
+  return (
+    <span className="relative flex h-16 w-16 shrink-0 items-center justify-center">
+      {!still && (
+        <motion.span
+          aria-hidden
+          className="absolute inset-0 rounded-full bg-[#2f63c7]/30"
+          animate={{ scale: [1, 1.25], opacity: [0.7, 0] }}
+          transition={{ duration: 2, repeat: Infinity, ease: 'easeOut' }}
         />
       )}
-    </Section>
+      <span className="absolute inset-0 rounded-full bg-[#DCE8FA] ring-4 ring-[#EEF3FC]" />
+      <span className="relative flex h-11 w-11 items-center justify-center rounded-full bg-gradient-to-br from-[#04163f] to-[#0e3180] text-white">
+        <CalendarDays size={24} aria-hidden />
+      </span>
+    </span>
   );
 }
 
@@ -371,9 +430,9 @@ function RosterView({ id, onBack }: { id: string; onBack: () => void }) {
       >
         {(d) => (
           <>
-            <Section
+            <HeroSection
               title={d.roster.name}
-              hint={`${shortDate(d.roster.startDate.slice(0, 10))} → ${shortDate(d.roster.endDate.slice(0, 10))} · versão ${d.roster.version}`}
+              description={`${shortDate(d.roster.startDate.slice(0, 10))} → ${shortDate(d.roster.endDate.slice(0, 10))} · versão ${d.roster.version}`}
               actions={
                 canWrite && (
                   <>
@@ -381,16 +440,15 @@ function RosterView({ id, onBack }: { id: string; onBack: () => void }) {
                       <>
                         <Button
                           size="sm"
-                          intent="secondary"
+                          intent="onDarkGhost"
                           onClick={createFromRules}
                           loading={addSlots.isPending}
                         >
-                          <Wand2 size={14} aria-hidden /> Criar postos das
-                          regras
+                          Criar postos das regras
                         </Button>
                         <Button
                           size="sm"
-                          intent="secondary"
+                          intent="onDarkGhost"
                           loading={suggest.isPending}
                           onClick={() =>
                             suggest.mutate(
@@ -399,10 +457,11 @@ function RosterView({ id, onBack }: { id: string; onBack: () => void }) {
                             )
                           }
                         >
-                          <Sparkles size={14} aria-hidden /> Sugerir escala
+                          Sugerir escala
                         </Button>
                         <Button
                           size="sm"
+                          intent="onDark"
                           loading={publish.isPending}
                           onClick={() =>
                             publish.mutate(
@@ -425,7 +484,7 @@ function RosterView({ id, onBack }: { id: string; onBack: () => void }) {
                     ) : (
                       <Button
                         size="sm"
-                        intent="secondary"
+                        intent="onDark"
                         loading={revise.isPending}
                         onClick={() =>
                           revise.mutate(undefined, {
@@ -459,11 +518,9 @@ function RosterView({ id, onBack }: { id: string; onBack: () => void }) {
               >
                 {(k) => (
                   <KpiGrid>
-                    <KpiCard
+                    <DonutStatCard
                       label="Taxa de cobertura"
-                      value={`${k.coverageRate}%`}
-                      icon={CheckCircle2}
-                      intent="success"
+                      value={k.coverageRate}
                     />
                     <KpiCard
                       label="Turnos descobertos"
@@ -471,22 +528,18 @@ function RosterView({ id, onBack }: { id: string; onBack: () => void }) {
                       icon={FileClock}
                       intent="danger"
                     />
-                    <KpiCard
+                    <HoursStat
                       label="Horas extra por falta de cobertura"
                       value={fmtHours(k.overtimeMinutes)}
-                      icon={Sparkles}
-                      intent="warning"
                     />
-                    <KpiCard
+                    <DonutStatCard
                       label="Equidade entre colaboradores"
-                      value={`${k.equityIndex}%`}
-                      icon={CheckCircle2}
-                      intent="info"
+                      value={k.equityIndex}
                     />
                   </KpiGrid>
                 )}
               </QueryBoundary>
-            </Section>
+            </HeroSection>
 
             {d.violations.length > 0 && (
               <p className="rounded-control bg-danger-subtle px-3 py-2 font-body text-sm text-danger-ink">
@@ -501,49 +554,89 @@ function RosterView({ id, onBack }: { id: string; onBack: () => void }) {
               </p>
             )}
 
-            <Section
-              title="Cobertura"
-              hint="Verde: coberto · Amarelo: abaixo do ideal · Vermelho: descoberto."
-            >
-              {d.coverage.length === 0 ? (
-                <EmptyState
-                  variant="inline"
-                  title="Sem regras de cobertura aplicáveis"
-                  description="Defina as regras na vista «Regras de cobertura»."
-                />
-              ) : (
-                <ul className="grid gap-1.5 sm:grid-cols-2 lg:grid-cols-4">
-                  {d.coverage.slice(0, 120).map((c) => (
-                    <li
-                      key={`${c.ruleId}-${c.date}`}
-                      className={`rounded px-2 py-1.5 font-body text-xs ${STATE_STYLE[c.state].cls}`}
-                      title={STATE_STYLE[c.state].label}
-                    >
-                      <strong>{shortDate(c.date)}</strong> · {c.postName}{' '}
-                      {c.startTime}–{c.endTime}
-                      <div>
-                        {c.assigned}/{c.required}
-                        {c.ideal ? ` (ideal ${c.ideal})` : ''}
-                        {c.open > 0 ? ` · ${c.open} em aberto` : ''}
-                      </div>
+            <section className="relative overflow-hidden rounded-panel bg-gradient-to-br from-[#04163f] via-[#0a2260] to-[#0e3180] p-4 text-white shadow-md sm:p-6">
+              <div
+                aria-hidden
+                className="pointer-events-none absolute -bottom-16 -right-10 h-48 w-72 rounded-full border-[8px] border-emerald-400/60"
+              />
+              <header className="relative mb-4 flex flex-wrap items-center gap-x-6 gap-y-3">
+                <h2 className="border-r border-white/30 pr-6 font-display text-3xl font-extrabold leading-tight">
+                  Cobertura
+                </h2>
+                <ul
+                  className="space-y-1 font-body text-sm text-white/90"
+                  aria-label="Legenda"
+                >
+                  {COVERAGE_LEGEND.map((l) => (
+                    <li key={l.label} className="flex items-center gap-2">
+                      <span
+                        aria-hidden
+                        className={`h-2.5 w-2.5 rounded-full ${l.dot}`}
+                      />
+                      {l.label}
                     </li>
                   ))}
                 </ul>
-              )}
-            </Section>
+              </header>
+              <div className="relative rounded-panel bg-white/95 p-3 text-ink shadow-sm">
+                {d.coverage.length === 0 ? (
+                  <EmptyState
+                    variant="inline"
+                    title="Sem regras de cobertura aplicáveis"
+                    description="Defina as regras na vista «Regras de cobertura»."
+                  />
+                ) : (
+                  <ul className="grid gap-x-4 gap-y-2 md:grid-cols-2">
+                    {d.coverage.slice(0, 120).map((c) => (
+                      <li
+                        key={`${c.ruleId}-${c.date}`}
+                        className="flex items-center gap-3 rounded-control bg-white px-2 py-1.5 shadow-sm"
+                        title={STATE_STYLE[c.state].label}
+                      >
+                        <span className="rounded-control bg-brand px-2.5 py-1.5 font-display text-sm font-bold tabular-nums text-white">
+                          {shortDate(c.date)}
+                        </span>
+                        <div className="min-w-0 font-body text-xs leading-tight">
+                          <div className="truncate font-semibold text-ink">
+                            {c.postName} {c.startTime}–{c.endTime}
+                          </div>
+                          <div className="text-ink-muted">
+                            {c.assigned}/{c.required}
+                            {c.ideal ? ` (ideal ${c.ideal})` : ''}
+                            {c.open > 0 ? ` - ${c.open} em aberto` : ''}
+                          </div>
+                        </div>
+                        <span
+                          className={`ml-auto shrink-0 rounded-pill px-2 py-0.5 font-body text-[11px] font-semibold ${STATE_STYLE[c.state].cls}`}
+                        >
+                          {STATE_STYLE[c.state].label}
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+            </section>
 
-            <Section
-              title="Postos e turnos"
-              hint={
-                draft && canWrite
-                  ? 'Arraste um colaborador para um posto, ou clique no posto para escolher.'
-                  : 'Escala publicada: use «Rever» para alterar.'
-              }
-            >
-              <div className="grid gap-4 lg:grid-cols-[200px_minmax(0,1fr)]">
+            <section className="relative overflow-hidden rounded-panel bg-gradient-to-br from-[#04163f] via-[#0a2260] to-[#0e3180] p-4 text-white shadow-md sm:p-6">
+              <div
+                aria-hidden
+                className="pointer-events-none absolute -bottom-16 -right-10 h-48 w-72 rounded-full border-[8px] border-emerald-400/60"
+              />
+              <header className="relative mb-4 flex flex-wrap items-center gap-x-6 gap-y-2">
+                <h2 className="border-r border-white/30 pr-6 font-display text-3xl font-extrabold leading-tight">
+                  Postos e turnos
+                </h2>
+                <p className="max-w-md font-body text-sm text-white/90">
+                  {draft && canWrite
+                    ? 'Arraste um colaborador para um posto, ou clique no posto para escolher.'
+                    : 'Escala publicada: use «Rever» para alterar.'}
+                </p>
+              </header>
+              <div className="relative grid gap-4 rounded-panel bg-white/95 p-3 text-ink shadow-sm lg:grid-cols-[260px_minmax(0,1fr)]">
                 {canWrite && draft && (
                   <ul
-                    className="max-h-[420px] space-y-1 overflow-y-auto"
+                    className="max-h-[70vh] overflow-y-auto rounded-control"
                     aria-label="Colaboradores"
                   >
                     {(people.data?.rows ?? []).map((u) => (
@@ -553,9 +646,15 @@ function RosterView({ id, onBack }: { id: string; onBack: () => void }) {
                         onDragStart={(e) =>
                           e.dataTransfer.setData('text/plain', String(u.userId))
                         }
-                        className="cursor-grab rounded-pill border border-border-strong bg-surface px-3 py-1 font-body text-xs text-ink active:cursor-grabbing"
+                        className="flex cursor-grab items-center gap-3 px-3 py-1.5 font-body text-sm text-brand odd:bg-[#eef2fb] even:bg-white active:cursor-grabbing"
                       >
-                        {u.fullName}
+                        <User
+                          size={18}
+                          fill="currentColor"
+                          aria-hidden
+                          className="shrink-0 text-brand"
+                        />
+                        <span className="truncate">{u.fullName}</span>
                       </li>
                     ))}
                   </ul>
@@ -585,7 +684,6 @@ function RosterView({ id, onBack }: { id: string; onBack: () => void }) {
                             );
                             if (uid) onDrop(s, uid);
                           }}
-                          className={s.userId ? '' : 'bg-warning-subtle/40'}
                         >
                           <td className={TD}>
                             {WEEKDAY_SHORT[weekdayOfYmd(s.date)]}{' '}
@@ -596,24 +694,36 @@ function RosterView({ id, onBack }: { id: string; onBack: () => void }) {
                             {s.startTime}–{s.endTime}
                           </td>
                           <td className={TD}>
-                            {draft && canWrite ? (
-                              <button
-                                type="button"
-                                className="text-left underline-offset-2 hover:underline"
-                                onClick={() => setSlot(s)}
-                              >
-                                {s.fullName ?? (
-                                  <span className="text-warning-ink">
-                                    Vaga em aberto — atribuir
-                                  </span>
-                                )}
-                              </button>
+                            {s.fullName ? (
+                              draft && canWrite ? (
+                                <button
+                                  type="button"
+                                  className="text-left underline-offset-2 hover:underline"
+                                  onClick={() => setSlot(s)}
+                                >
+                                  {s.fullName}
+                                </button>
+                              ) : (
+                                s.fullName
+                              )
                             ) : (
-                              (s.fullName ?? (
-                                <span className="text-warning-ink">
+                              <div className="flex items-center justify-between gap-3">
+                                <span className="rounded-pill bg-warning px-2.5 py-0.5 font-body text-xs font-semibold text-white">
                                   Vaga em aberto
                                 </span>
-                              ))
+                                {draft && canWrite && (
+                                  <button
+                                    type="button"
+                                    className={cn(
+                                      actionPillClass,
+                                      'px-3 py-0.5 text-xs',
+                                    )}
+                                    onClick={() => setSlot(s)}
+                                  >
+                                    Atribuir
+                                  </button>
+                                )}
+                              </div>
                             )}
                           </td>
                         </tr>
@@ -622,7 +732,7 @@ function RosterView({ id, onBack }: { id: string; onBack: () => void }) {
                   )}
                 </div>
               </div>
-            </Section>
+            </section>
           </>
         )}
       </QueryBoundary>
@@ -774,12 +884,16 @@ function Rules() {
   const [creating, setCreating] = useState(false);
   const off = useTaMutation<string>('delete', (id) => `/rosters/rules/${id}`);
   return (
-    <Section
+    <HeroSection
       title="Regras de cobertura"
-      hint="Por departamento, posto, dia e faixa horária: mínimo, ideal e máximo de pessoas."
+      description="Por departamento, posto, dia e faixa horária: mínimo, ideal e máximo de pessoas."
       actions={
         canWrite && (
-          <Button size="sm" onClick={() => setCreating(true)}>
+          <Button
+            intent="onDark"
+            className="rounded-pill"
+            onClick={() => setCreating(true)}
+          >
             <Plus size={14} aria-hidden /> Nova regra
           </Button>
         )
@@ -845,12 +959,14 @@ function Rules() {
         }
       </QueryBoundary>
       {creating && <RuleModal onClose={() => setCreating(false)} />}
-    </Section>
+    </HeroSection>
   );
 }
 
 function RuleModal({ onClose }: { onClose: () => void }) {
   const notify = useToast();
+  const positions = usePositionOptions();
+  const roles = useRoleOptions();
   const [post, setPost] = useState('');
   const [departmentId, setDepartmentId] = useState<number | undefined>();
   const [weekdays, setWeekdays] = useState<number[]>([1, 2, 3, 4, 5]);
@@ -890,11 +1006,31 @@ function RuleModal({ onClose }: { onClose: () => void }) {
       }
     >
       <FormField label="Posto / função" htmlFor="ta-rl-post">
-        <Input
+        <NativeSelect
           id="ta-rl-post"
           value={post}
           onChange={(e) => setPost(e.target.value)}
-        />
+        >
+          <option value="">Seleccione um cargo ou função…</option>
+          {positions.options.length > 0 && (
+            <optgroup label="Cargos">
+              {positions.options.map((o) => (
+                <option key={`p-${o.value}`} value={o.label}>
+                  {o.label}
+                </option>
+              ))}
+            </optgroup>
+          )}
+          {roles.options.length > 0 && (
+            <optgroup label="Funções">
+              {roles.options.map((o) => (
+                <option key={`r-${o.value}`} value={roleLabel(o.label)}>
+                  {roleLabel(o.label)}
+                </option>
+              ))}
+            </optgroup>
+          )}
+        </NativeSelect>
       </FormField>
       <FormField label="Departamento" htmlFor="ta-rl-dep">
         <DepartmentSelect
@@ -987,9 +1123,9 @@ function OpenSlots() {
     (id) => `/rosters/slots/${id}/claim`,
   );
   return (
-    <Section
+    <HeroSection
       title="Vagas de turno em aberto"
-      hint="Pode aceitar as vagas para as quais é elegível (descanso mínimo, ausências e disponibilidade)."
+      description="Pode aceitar as vagas para as quais é elegível (descanso mínimo, ausências e disponibilidade)."
     >
       <QueryBoundary
         query={slots}
@@ -1040,7 +1176,7 @@ function OpenSlots() {
           )
         }
       </QueryBoundary>
-    </Section>
+    </HeroSection>
   );
 }
 
@@ -1056,9 +1192,9 @@ function MyAvailability() {
   const kindOf = (d: string) =>
     list.data?.find((a) => a.date.slice(0, 10) === d)?.kind ?? 'AVAILABLE';
   return (
-    <Section
+    <HeroSection
       title="A minha disponibilidade"
-      hint="Marque os dias em que não pode ou prefere trabalhar. A sugestão de escalas respeita-os."
+      description="Marque os dias em que não pode ou prefere trabalhar. A sugestão de escalas respeita-os."
     >
       <QueryBoundary
         query={list}
@@ -1100,6 +1236,6 @@ function MyAvailability() {
           </ul>
         )}
       </QueryBoundary>
-    </Section>
+    </HeroSection>
   );
 }

@@ -7,11 +7,9 @@
 
 import { useState } from 'react';
 import {
-  CalendarClock,
   CalendarDays,
   Clock,
   CreditCard,
-  Hourglass,
   Inbox,
   Plus,
   ScanSearch,
@@ -31,17 +29,19 @@ import { Textarea } from '@/components/ui/Textarea';
 import { NativeSelect } from '@/components/ui/NativeSelect';
 import { FormField } from '@/components/ui/FormField';
 import { KpiCard } from '@/components/ui/KpiCard';
+import { HoursStat } from '@/components/ui/HoursStat';
 import { WalletStat } from '@/components/roi-impact/WalletStat';
 import { PeriodPills } from '@/components/ui/Pills';
 import { Pagination } from '@/components/ui/Pagination';
 import { QueryBoundary } from '@/components/ui/QueryBoundary';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { EmployeePicker } from '@/components/recruitment/EmployeePicker';
-import { KpiGrid, Section, TaModal } from './shared';
+import { KpiGrid, TaModal } from './shared';
+import { TopBanner } from './TopBanner';
 import { TA_ADMIN_ROLES, TA_MANAGER_ROLES, TA_READ_ROLES } from './constants';
 import {
   DAY_TYPE_LABEL,
-  OVERTIME_STATUS_BADGE,
+  OVERTIME_STATUS_SOLID,
   fmtHours,
   monthRange,
   shortDate,
@@ -100,11 +100,9 @@ function OvertimeKpisPanel() {
       {(k) => (
         <>
           <KpiGrid>
-            <KpiCard
+            <HoursStat
               label="Horas extra no mês"
               value={fmtHours(k.approvedMinutes)}
-              icon={Hourglass}
-              intent="primary"
               sub="aprovadas"
             />
             <div className="flex items-center justify-center">
@@ -138,31 +136,24 @@ function OvertimeKpisPanel() {
             />
           </KpiGrid>
           {(k.topEmployees.length > 0 || k.topDepartments.length > 0) && (
-            <div className="mt-3 grid gap-3 md:grid-cols-2">
-              <Section title="Top colaboradores">
-                <ol className="space-y-1 font-body text-sm">
-                  {k.topEmployees.slice(0, 5).map((e) => (
-                    <li key={e.userId} className="flex justify-between">
-                      <span className="text-ink">{e.fullName}</span>
-                      <span className="tabular-nums text-ink-muted">
-                        {fmtHours(e.minutes)}
-                      </span>
-                    </li>
-                  ))}
-                </ol>
-              </Section>
-              <Section title="Top departamentos">
-                <ol className="space-y-1 font-body text-sm">
-                  {k.topDepartments.map((d) => (
-                    <li key={d.name} className="flex justify-between">
-                      <span className="text-ink">{d.name}</span>
-                      <span className="tabular-nums text-ink-muted">
-                        {fmtHours(d.minutes)}
-                      </span>
-                    </li>
-                  ))}
-                </ol>
-              </Section>
+            <div className="mt-3 grid items-start gap-3 md:grid-cols-2">
+              <TopBanner
+                variant="worker"
+                items={k.topEmployees.map((e) => ({
+                  key: String(e.userId),
+                  name: e.fullName,
+                  minutes: e.minutes,
+                  photoUrl: e.avatarUrl,
+                }))}
+              />
+              <TopBanner
+                variant="department"
+                items={k.topDepartments.map((d) => ({
+                  key: d.name,
+                  name: d.name,
+                  minutes: d.minutes,
+                }))}
+              />
             </div>
           )}
         </>
@@ -200,30 +191,27 @@ function RequestsList({ view }: { view: View }) {
   );
 
   return (
-    <section className="overflow-hidden rounded-[20px] border border-brand-line bg-white shadow-[0_6px_20px_rgba(15,31,61,0.12)]">
-      <header className="flex flex-wrap items-center justify-between gap-3 bg-gradient-to-br from-[#04163f] via-[#0a2260] to-[#0e3180] px-5 py-4 text-white">
-        <div className="flex min-w-0 items-center gap-3">
-          <CalendarClock size={34} strokeWidth={1.5} aria-hidden />
-          <div className="min-w-0">
-            <h2 className="font-display text-lg font-bold leading-tight">
-              {view === 'INBOX'
-                ? 'Pedidos por decidir'
-                : view === 'ALL'
-                  ? 'Todos os pedidos'
-                  : 'Os meus pedidos de horas extra'}
-            </h2>
-            <p className="font-body text-xs text-white/80 sm:text-sm">
-              Previstas (pedido prévio) ou detectadas no apuramento (ficam
-              pendentes de aprovação).
-            </p>
-          </div>
+    <section>
+      <header className="flex flex-wrap items-center justify-between gap-3 pb-3">
+        <div className="min-w-0">
+          <h2 className="font-display text-lg font-bold leading-tight text-[#0a2260]">
+            {view === 'INBOX'
+              ? 'Pedidos por decidir'
+              : view === 'ALL'
+                ? 'Todos os pedidos'
+                : 'Os meus pedidos de horas extra'}
+          </h2>
+          <p className="mt-0.5 font-body text-xs text-[#0a2260]/85 sm:text-sm">
+            Previstas (pedido prévio) ou detectadas no apuramento (ficam
+            pendentes de aprovação).
+          </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
           {isAdmin && (
             <button
               type="button"
               disabled={detect.isPending}
-              className="inline-flex items-center gap-2 rounded-control border border-white/60 px-4 py-2 font-body text-sm font-semibold text-white transition hover:bg-white/10 disabled:opacity-60"
+              className="inline-flex items-center gap-2 rounded-control border border-[#0a2260]/40 px-4 py-2 font-body text-sm font-semibold text-[#0a2260] transition hover:bg-[#0a2260]/5 disabled:opacity-60"
               onClick={() => {
                 const m = monthRange(todayYmd());
                 detect.mutate(
@@ -244,14 +232,14 @@ function RequestsList({ view }: { view: View }) {
           )}
           <button
             type="button"
-            className="inline-flex items-center gap-2 rounded-control bg-[#12946B] px-4 py-2 font-body text-sm font-semibold text-white shadow-sm transition hover:brightness-110"
+            className="inline-flex items-center gap-2 rounded-control bg-[#0a2260] px-4 py-2 font-body text-sm font-semibold text-white shadow-sm transition hover:bg-[#0e3180]"
             onClick={() => setCreating(true)}
           >
             <Plus size={16} aria-hidden /> Novo pedido
           </button>
         </div>
       </header>
-      <div className="p-3 sm:p-4">
+      <div>
         <QueryBoundary
           query={list}
           errorTitle="Não foi possível carregar os pedidos"
@@ -261,97 +249,134 @@ function RequestsList({ view }: { view: View }) {
               <EmptyState variant="inline" title="Sem pedidos" />
             ) : (
               <>
-                <ul className="space-y-2">
+                <ul className="space-y-4">
                   {l.data.map((r) => (
                     <li
                       key={r.id}
-                      className="rounded-card border border-l-[3px] border-border border-l-[#2f63c7] bg-gradient-to-br from-white to-[#EEF3FC] p-3 font-body text-sm shadow-sm"
+                      className="relative overflow-hidden rounded-[20px] border border-brand-line bg-white font-body text-sm shadow-[0_6px_20px_rgba(15,31,61,0.12)]"
                     >
-                      <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-                        <strong className="font-display text-base text-[#0F1F3D]">
-                          {r.userName}
-                        </strong>
-                        <span className="text-ink-muted">
-                          {shortDate(r.date)}
-                          {r.startTime && ` · ${r.startTime}–${r.endTime}`}
-                        </span>
-                        <strong className="tabular-nums text-[#0F1F3D]">
+                      <div
+                        aria-hidden
+                        className="pointer-events-none absolute -bottom-10 -right-10 h-20 w-72 rounded-[100%] bg-gradient-to-r from-transparent to-[#2f63c7]/25"
+                      />
+                      <div className="relative flex flex-wrap items-center gap-x-5 gap-y-3 px-5 py-4 sm:px-6">
+                        <span
+                          aria-hidden
+                          className="h-[70px] w-[70px] shrink-0 bg-no-repeat"
+                          style={{
+                            backgroundImage: "url('/images/pedidos.jpeg')",
+                            backgroundSize: '844px 88px',
+                            backgroundPosition: '-32px -9px',
+                          }}
+                        />
+                        <span
+                          aria-hidden
+                          className="hidden h-12 w-px shrink-0 bg-[#0a2260]/40 sm:block"
+                        />
+                        <div className="min-w-0 flex-1 basis-64">
+                          <h3 className="font-display text-lg font-bold leading-tight text-[#0a2260]">
+                            {r.userName}
+                          </h3>
+                          <p className="mt-0.5 text-xs text-[#0a2260]/85 sm:text-sm">
+                            {shortDate(r.date)}
+                            {r.startTime && ` · ${r.startTime}–${r.endTime}`}
+                          </p>
+                          <div className="mt-1.5 flex flex-wrap items-center gap-2">
+                            <Badge
+                              dot={false}
+                              className="bg-[#0a2260] text-white"
+                            >
+                              <CalendarDays size={13} aria-hidden />
+                              {DAY_TYPE_LABEL[r.dayType]}
+                            </Badge>
+                            <Badge
+                              dot={false}
+                              className="bg-[#0a2260] text-white"
+                            >
+                              <CreditCard size={13} aria-hidden />
+                              {TARGET_LABEL[r.target]}
+                            </Badge>
+                            <span
+                              className={cn(
+                                'inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-semibold',
+                                OVERTIME_STATUS_SOLID[r.status].cls,
+                              )}
+                            >
+                              <Clock size={13} aria-hidden />
+                              {OVERTIME_STATUS_SOLID[r.status].label}
+                            </span>
+                            {r.origin === 'DETECTED' && (
+                              <Badge intent="warning" dot={false}>
+                                Detectada
+                              </Badge>
+                            )}
+                            {r.hrRequired && (
+                              <Badge intent="danger" dot={false}>
+                                Precisa do RH
+                              </Badge>
+                            )}
+                          </div>
+                        </div>
+                        <span
+                          aria-hidden
+                          className="hidden h-12 w-px shrink-0 bg-[#0a2260]/40 lg:block"
+                        />
+                        <div className="min-w-0 basis-48">
+                          {r.departmentName && (
+                            <p className="text-xs font-medium uppercase text-[#0a2260]">
+                              {r.departmentName}
+                            </p>
+                          )}
+                          <p className="mt-0.5 font-bold text-[#0a2260]">
+                            {r.reason}
+                            {r.project ? ` · Projecto: ${r.project}` : ''}
+                          </p>
+                          {r.decisionNote && (
+                            <p className="mt-1 text-xs italic text-ink-muted">
+                              Decisão: {r.decisionNote}
+                            </p>
+                          )}
+                        </div>
+                        <div className="flex flex-wrap items-center gap-2">
+                          {['PENDING', 'PENDING_HR'].includes(r.status) &&
+                            (view === 'INBOX' || view === 'ALL') && (
+                              <button
+                                type="button"
+                                className="cursor-pointer rounded-full bg-[#0a2260] px-5 py-2 font-body text-xs font-semibold text-white transition hover:bg-[#0e3180]"
+                                onClick={() => setDeciding(r)}
+                              >
+                                Decidir
+                              </button>
+                            )}
+                          {['PENDING', 'RETURNED'].includes(r.status) &&
+                            view === 'MINE' && (
+                              <>
+                                <button
+                                  type="button"
+                                  className="cursor-pointer rounded-full border-[1.5px] border-[#0a2260] bg-white px-5 py-2 font-body text-xs font-semibold text-[#0a2260] transition hover:bg-[#0a2260] hover:text-white"
+                                  onClick={() => setEditing(r)}
+                                >
+                                  {r.status === 'RETURNED'
+                                    ? 'Corrigir e reenviar'
+                                    : 'Editar'}
+                                </button>
+                                <button
+                                  type="button"
+                                  className="cursor-pointer rounded-full bg-[#E6EDF8] px-5 py-2 font-body text-xs font-semibold text-[#0a2260] transition hover:bg-[#0a2260] hover:text-white"
+                                  onClick={() => cancel.mutate(r.id)}
+                                >
+                                  Cancelar
+                                </button>
+                              </>
+                            )}
+                        </div>
+                        <span
+                          aria-hidden
+                          className="hidden h-12 w-px shrink-0 bg-[#0a2260] sm:block"
+                        />
+                        <strong className="font-display text-2xl font-extrabold tabular-nums text-[#0a2260]">
                           {fmtHours(r.minutes)}
                         </strong>
-                        <span className={PILL_BLUE}>
-                          <CalendarDays size={13} aria-hidden />
-                          {DAY_TYPE_LABEL[r.dayType]}
-                        </span>
-                        <span className={PILL_BLUE}>
-                          <CreditCard size={13} aria-hidden />
-                          {TARGET_LABEL[r.target]}
-                        </span>
-                        <span
-                          className={cn(
-                            'inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-semibold',
-                            OVERTIME_STATUS_BADGE[r.status].cls,
-                          )}
-                        >
-                          <Clock size={13} aria-hidden />
-                          {OVERTIME_STATUS_BADGE[r.status].label}
-                        </span>
-                        {r.origin === 'DETECTED' && (
-                          <Badge intent="warning" dot={false}>
-                            Detectada
-                          </Badge>
-                        )}
-                        {r.hrRequired && (
-                          <Badge intent="danger" dot={false}>
-                            Precisa do RH
-                          </Badge>
-                        )}
-                      </div>
-                      {r.departmentName && (
-                        <p className="mt-0.5 text-xs font-medium uppercase text-ink-muted">
-                          {r.departmentName}
-                        </p>
-                      )}
-                      <p className="mt-1 text-ink-muted">
-                        {r.reason}
-                        {r.project ? ` · Projecto: ${r.project}` : ''}
-                      </p>
-                      {r.decisionNote && (
-                        <p className="mt-1 text-xs italic text-ink-muted">
-                          Decisão: {r.decisionNote}
-                        </p>
-                      )}
-                      <div className="mt-2 flex flex-wrap gap-2">
-                        {['PENDING', 'PENDING_HR'].includes(r.status) &&
-                          (view === 'INBOX' || view === 'ALL') && (
-                            <button
-                              type="button"
-                              className="rounded-control bg-[#0a2260] px-4 py-1.5 font-body text-xs font-semibold text-white transition hover:bg-[#0e3180]"
-                              onClick={() => setDeciding(r)}
-                            >
-                              Decidir
-                            </button>
-                          )}
-                        {['PENDING', 'RETURNED'].includes(r.status) &&
-                          view === 'MINE' && (
-                            <>
-                              <Button
-                                size="xs"
-                                intent="secondary"
-                                onClick={() => setEditing(r)}
-                              >
-                                {r.status === 'RETURNED'
-                                  ? 'Corrigir e reenviar'
-                                  : 'Editar'}
-                              </Button>
-                              <Button
-                                size="xs"
-                                intent="ghost"
-                                onClick={() => cancel.mutate(r.id)}
-                              >
-                                Cancelar
-                              </Button>
-                            </>
-                          )}
                       </div>
                     </li>
                   ))}
@@ -377,9 +402,6 @@ function RequestsList({ view }: { view: View }) {
     </section>
   );
 }
-
-const PILL_BLUE =
-  'inline-flex items-center gap-1 rounded-full bg-[#DCE8FA] px-2.5 py-1 text-xs font-semibold text-[#0F1F3D]';
 
 function RequestModal({
   existing,
@@ -615,13 +637,6 @@ function DecisionModal({
 
 /** Relógio animado: halo a pulsar e ponteiros a rodar (parado se o utilizador reduz o movimento). */
 function AnimatedClock({ still }: { still: boolean }) {
-  const spin = (duration: number) =>
-    still
-      ? undefined
-      : {
-          rotate: 360,
-          transition: { duration, repeat: Infinity, ease: 'linear' as const },
-        };
   return (
     <span className="relative flex h-16 w-16 shrink-0 items-center justify-center">
       {!still && (
@@ -645,22 +660,30 @@ function AnimatedClock({ still }: { still: boolean }) {
           aria-hidden
         >
           <circle cx="12" cy="12" r="9" />
-          <motion.line
-            x1="12"
-            y1="12"
-            x2="12"
-            y2="6.5"
-            style={{ originX: '12px', originY: '12px' }}
-            animate={spin(60)}
-          />
-          <motion.line
-            x1="12"
-            y1="12"
-            x2="15.5"
-            y2="12"
-            style={{ originX: '12px', originY: '12px' }}
-            animate={spin(8)}
-          />
+          <line x1="12" y1="12" x2="12" y2="6.5">
+            {!still && (
+              <animateTransform
+                attributeName="transform"
+                type="rotate"
+                from="0 12 12"
+                to="360 12 12"
+                dur="60s"
+                repeatCount="indefinite"
+              />
+            )}
+          </line>
+          <line x1="12" y1="12" x2="15.5" y2="12">
+            {!still && (
+              <animateTransform
+                attributeName="transform"
+                type="rotate"
+                from="0 12 12"
+                to="360 12 12"
+                dur="8s"
+                repeatCount="indefinite"
+              />
+            )}
+          </line>
         </svg>
       </span>
     </span>
@@ -672,18 +695,10 @@ function UsagePanel() {
   const still = !!useReducedMotion();
   return (
     <section className="relative overflow-hidden rounded-[20px] border border-brand-line bg-white shadow-[0_6px_20px_rgba(15,31,61,0.12)]">
-      <div
-        aria-hidden
-        className="pointer-events-none absolute -right-6 -top-10 hidden h-28 w-56 sm:block"
-      >
-        <div className="absolute right-16 top-0 h-full w-14 -skew-x-[35deg] bg-gradient-to-b from-[#2f63c7] to-[#0a2260]" />
-        <div className="absolute right-6 top-0 h-full w-14 -skew-x-[35deg] bg-gradient-to-b from-[#0e3180] to-[#12946B]" />
-        <div className="absolute right-[-10px] top-0 h-full w-14 -skew-x-[35deg] bg-[#12946B]" />
-      </div>
       <header className="relative flex items-center gap-4 px-5 pb-3 pt-4 sm:px-6">
         <AnimatedClock still={still} />
         <span aria-hidden className="h-12 w-px shrink-0 bg-[#0a2260]/40" />
-        <div className="min-w-0 sm:max-w-[70%]">
+        <div className="min-w-0">
           <h2 className="font-display text-lg font-bold leading-tight text-[#0a2260]">
             Os meus limites de horas extra
           </h2>
@@ -750,7 +765,14 @@ function UsagePanel() {
                                 ? 'bg-warning'
                                 : 'bg-[#0a2260]',
                           )}
-                          style={{ width: `${Math.max(pct, 2)}%` }}
+                          initial={{ width: '0%' }}
+                          whileInView={{ width: `${Math.max(pct, 2)}%` }}
+                          viewport={{ once: false, amount: 0.6 }}
+                          transition={{
+                            duration: 1,
+                            delay: idx * 0.12,
+                            ease: 'easeOut',
+                          }}
                         />
                       </div>
                     )}

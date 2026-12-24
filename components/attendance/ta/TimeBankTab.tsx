@@ -4,16 +4,9 @@
 
 'use client';
 
-import { useState } from 'react';
-import {
-  CalendarClock,
-  CalendarX2,
-  Plus,
-  Scale,
-  SlidersHorizontal,
-  TrendingDown,
-  Wallet,
-} from 'lucide-react';
+import { useState, type ReactNode } from 'react';
+import Image from 'next/image';
+import { Plus, Scale, SlidersHorizontal, TrendingDown } from 'lucide-react';
 import { useTa, useTaMutation } from '@/hooks/useTimeAttendance';
 import { useHasRole } from '@/hooks/useCurrentRole';
 import { useCurrentUser } from '@/hooks/useCurrentUser';
@@ -24,20 +17,14 @@ import { Input } from '@/components/ui/Input';
 import { Textarea } from '@/components/ui/Textarea';
 import { FormField } from '@/components/ui/FormField';
 import { KpiCard } from '@/components/ui/KpiCard';
-import { PeriodPills } from '@/components/ui/Pills';
+import { HoursStat } from '@/components/ui/HoursStat';
+import { PeriodPills, actionPillClass } from '@/components/ui/Pills';
 import { Pagination } from '@/components/ui/Pagination';
 import { QueryBoundary } from '@/components/ui/QueryBoundary';
 import { StatusBadge } from '@/components/ui/StatusBadge';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { EmployeePicker } from '@/components/recruitment/EmployeePicker';
-import {
-  KpiGrid,
-  Section,
-  SimpleTable,
-  TD,
-  TaModal,
-  balanceClass,
-} from './shared';
+import { KpiGrid, SimpleTable, TD, TaModal, balanceClass } from './shared';
 import { TA_ADMIN_ROLES, TA_MANAGER_ROLES, TA_READ_ROLES } from './constants';
 import {
   REQUEST_STATUS_BADGE,
@@ -104,6 +91,62 @@ export function TimeBankTab() {
   );
 }
 
+interface HeroSectionProps {
+  title: string;
+  description?: string;
+  /** Conteúdo extra no cabeçalho (filtros, botões). */
+  extra?: ReactNode;
+  children: ReactNode;
+}
+
+/** Card com cabeçalho azul-marinho (igual ao dos Modelos de horário). */
+function HeroSection({
+  title,
+  description,
+  extra,
+  children,
+}: HeroSectionProps) {
+  return (
+    <section className="overflow-hidden rounded-panel border border-border bg-surface shadow-md">
+      <div className="relative overflow-hidden bg-gradient-to-br from-[#04163f] via-[#0a2260] to-[#0e3180] px-5 pb-10 pt-4 text-white sm:px-8 sm:pb-12 sm:pt-5">
+        <div
+          aria-hidden
+          className="pointer-events-none absolute -right-10 -top-12 h-52 w-52 rounded-full border-[8px] border-emerald-400/60 bg-gradient-to-br from-emerald-500/30 to-transparent blur-[1px]"
+        />
+        <Image
+          src="/images/calendario.jpeg"
+          alt=""
+          aria-hidden
+          width={768}
+          height={512}
+          className="pointer-events-none absolute inset-y-0 right-0 hidden h-full w-2/5 object-cover sm:block lg:w-1/3"
+          style={{
+            maskImage: 'linear-gradient(to right, transparent, #000 35%)',
+            WebkitMaskImage: 'linear-gradient(to right, transparent, #000 35%)',
+          }}
+        />
+        <div className="relative min-w-0 max-w-lg">
+          <h2 className="font-display text-2xl font-extrabold leading-tight sm:text-3xl">
+            {title}
+          </h2>
+          {description && (
+            <p className="mt-2 font-body text-sm leading-snug text-white/90">
+              {description}
+            </p>
+          )}
+          {extra}
+        </div>
+      </div>
+      <div
+        className="relative -mt-6 bg-surface p-4 sm:p-5"
+        style={{ borderTopLeftRadius: 20, borderTopRightRadius: 20 }}
+      >
+        {children}
+      </div>
+    </section>
+  );
+}
+
 function TeamKpis() {
   const kpis = useTa<TimeBankKpis>('/time-bank/kpis');
   return (
@@ -113,11 +156,9 @@ function TeamKpis() {
     >
       {(k) => (
         <KpiGrid>
-          <KpiCard
+          <HoursStat
             label="Saldo total da empresa"
             value={fmtHours(k.totalMinutes)}
-            icon={Wallet}
-            intent="primary"
           />
           <KpiCard
             label="Saldos acima do máximo"
@@ -131,11 +172,9 @@ function TeamKpis() {
             icon={TrendingDown}
             intent="danger"
           />
-          <KpiCard
+          <HoursStat
             label="Horas a expirar"
             value={fmtHours(k.expiringSoonMinutes)}
-            icon={CalendarX2}
-            intent="info"
             sub={`próximos ${k.expiringWindowDays} dias`}
           />
         </KpiGrid>
@@ -190,23 +229,17 @@ function MyBalance() {
             />
           ) : (
             <KpiGrid>
-              <KpiCard
+              <HoursStat
                 label="Saldo actual"
                 value={fmtMin(s.balanceMinutes)}
-                icon={Wallet}
-                intent={s.balanceMinutes < 0 ? 'danger' : 'success'}
               />
-              <KpiCard
+              <HoursStat
                 label="Limite máximo"
                 value={fmtHours(s.maxBalanceMinutes)}
-                icon={Scale}
-                intent="info"
               />
-              <KpiCard
+              <HoursStat
                 label="A expirar"
                 value={fmtHours(s.expiringMinutes)}
-                icon={CalendarClock}
-                intent="warning"
                 sub={
                   s.expiringBefore
                     ? `até ${shortDate(s.expiringBefore)}`
@@ -223,17 +256,19 @@ function MyBalance() {
           )
         }
       </QueryBoundary>
-      <Section
+      <HeroSection
         title="Extracto de movimentos"
-        hint="O livro é imutável: nada se edita nem se apaga; os ajustes entram como novos movimentos."
-        actions={
-          <Input
-            aria-label="Desde"
-            type="date"
-            value={from}
-            max={todayYmd()}
-            onChange={(e) => setFrom(e.target.value)}
-          />
+        description="O livro é imutável: nada se edita nem se apaga; os ajustes entram como novos movimentos."
+        extra={
+          <div className="mt-3 w-44 rounded-md bg-surface text-ink">
+            <Input
+              aria-label="Desde"
+              type="date"
+              value={from}
+              max={todayYmd()}
+              onChange={(e) => setFrom(e.target.value)}
+            />
+          </div>
         }
       >
         <QueryBoundary
@@ -298,7 +333,7 @@ function MyBalance() {
             )
           }
         </QueryBoundary>
-      </Section>
+      </HeroSection>
     </div>
   );
 }
@@ -323,11 +358,15 @@ function Compensations() {
     (id) => `/time-bank/compensations/${id}/cancel`,
   );
   return (
-    <Section
+    <HeroSection
       title="Pedidos de compensação"
-      hint="Folga ou saída antecipada paga com o saldo. Aprovar debita o banco e aparece no calendário."
-      actions={
-        <Button size="sm" onClick={() => setCreating(true)}>
+      description="Folga ou saída antecipada paga com o saldo. Aprovar debita o banco e aparece no calendário."
+      extra={
+        <Button
+          intent="onDark"
+          className="mt-3 rounded-pill"
+          onClick={() => setCreating(true)}
+        >
           <Plus size={14} aria-hidden /> Pedir compensação
         </Button>
       }
@@ -422,7 +461,7 @@ function Compensations() {
         }
       </QueryBoundary>
       {creating && <CompensationModal onClose={() => setCreating(false)} />}
-    </Section>
+    </HeroSection>
   );
 }
 
@@ -523,11 +562,11 @@ function TeamBalances({ canAdjust }: { canAdjust: boolean }) {
     '/time-bank/year-transition',
   );
   return (
-    <Section
+    <HeroSection
       title="Saldos por colaborador"
-      actions={
+      extra={
         canAdjust && (
-          <>
+          <div className="mt-3 flex flex-wrap gap-2">
             <Button
               size="sm"
               intent="secondary"
@@ -551,7 +590,7 @@ function TeamBalances({ canAdjust }: { canAdjust: boolean }) {
             >
               Expirar horas vencidas
             </Button>
-          </>
+          </div>
         )
       }
     >
@@ -590,42 +629,44 @@ function TeamBalances({ canAdjust }: { canAdjust: boolean }) {
         }
       </QueryBoundary>
       {canAdjust && (
-        <div className="mt-4 flex flex-wrap items-end gap-2 border-t border-border pt-3">
-          <FormField
-            label="Transição de ano"
-            htmlFor="ta-tb-year"
-            hint="Expira o excesso sobre o máximo (perda ou pagamento, conforme a política)."
-          >
-            <Input
-              id="ta-tb-year"
-              type="number"
-              value={year}
-              onChange={(e) => setYear(Number(e.target.value))}
-            />
-          </FormField>
-          <Button
-            size="sm"
-            intent="secondary"
-            loading={transition.isPending}
-            onClick={() =>
-              transition.mutate(
-                { year },
-                {
-                  onSuccess: (r) =>
-                    notify({
-                      title: `Transição de ${year}: ${r.adjustedUsers} colaboradores ajustados`,
-                      intent: 'success',
-                    }),
-                },
-              )
-            }
-          >
-            Fechar ano
-          </Button>
+        <div className="mt-4 border-t border-border pt-3">
+          <div className="flex items-end gap-2">
+            <FormField label="Transição de ano" htmlFor="ta-tb-year">
+              <Input
+                id="ta-tb-year"
+                type="number"
+                value={year}
+                onChange={(e) => setYear(Number(e.target.value))}
+              />
+            </FormField>
+            <button
+              type="button"
+              className={actionPillClass}
+              disabled={transition.isPending}
+              onClick={() =>
+                transition.mutate(
+                  { year },
+                  {
+                    onSuccess: (r) =>
+                      notify({
+                        title: `Transição de ${year}: ${r.adjustedUsers} colaboradores ajustados`,
+                        intent: 'success',
+                      }),
+                  },
+                )
+              }
+            >
+              {transition.isPending ? 'A fechar…' : 'Fechar ano'}
+            </button>
+          </div>
+          <p className="mt-1 text-xs text-muted-foreground">
+            Expira o excesso sobre o máximo (perda ou pagamento, conforme a
+            política).
+          </p>
         </div>
       )}
       {adjusting && <AdjustModal onClose={() => setAdjusting(false)} />}
-    </Section>
+    </HeroSection>
   );
 }
 

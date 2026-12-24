@@ -10,6 +10,7 @@ import { ToastProvider } from '../providers/ToastProvider';
 import { GlobalErrorHandlers } from '../components/GlobalErrorHandlers';
 import SplashScreen from '../components/SplashScreen';
 import { parseTheme, THEME_COOKIE } from '../lib/theme';
+import { LOCALE_COOKIE, parseLocale } from '../lib/locale';
 
 // Fontes self-hosted (subset latin) em vez de next/font/google. O fetch a
 // fonts.googleapis.com/gstatic acontecia em tempo de compilação e, numa rede
@@ -67,10 +68,12 @@ export default async function RootLayout({
   // Força renderização dinâmica: o nonce da CSP é por pedido (middleware.ts) e
   // uma página pré-renderizada em build ficaria com scripts sem nonce → bloqueados.
   await headers();
-  const theme = parseTheme((await cookies()).get(THEME_COOKIE)?.value);
+  const cookieStore = await cookies();
+  const theme = parseTheme(cookieStore.get(THEME_COOKIE)?.value);
+  const locale = parseLocale(cookieStore.get(LOCALE_COOKIE)?.value);
   return (
     <html
-      lang="pt"
+      lang={locale}
       data-theme={theme}
       className={`${inter.variable} ${plexMono.variable}`}
     >
