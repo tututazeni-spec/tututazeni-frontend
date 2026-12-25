@@ -1,14 +1,15 @@
 // components/recruitment/InterviewsTab.tsx
-// Aba 2.7 — Entrevistas: lista, calendário semanal e «minhas entrevistas».
+// Aba 2.7 — Entrevistas: lista, calendário mensal e «minhas entrevistas».
 
 'use client';
 
-import { useMemo, useState } from 'react';
-import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { useState } from 'react';
+import { parseKey, todayKey } from '@/components/leave/calendarUtils';
 import { useInterviews } from '@/hooks/useRecruitment';
 import { formatDateTime } from '@/lib/format';
 import { resolveBadge } from '@/lib/statusBadge';
-import { Button, IconButton } from '@/components/ui/Button';
+import { AlertCard } from '@/components/ui/AlertCard';
+import { Button } from '@/components/ui/Button';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { Pagination } from '@/components/ui/Pagination';
 import { PeriodPills } from '@/components/ui/Pills';
@@ -22,95 +23,44 @@ import {
   TableRow,
 } from '@/components/ui/Table';
 import { InterviewDetailModal } from './InterviewDetailModal';
+import { InterviewsMonthCalendar } from './InterviewsMonthCalendar';
 import { ScheduleInterviewModal } from './ScheduleInterviewModal';
 import { INTERVIEW_STATUS, INTERVIEW_TYPE_LABEL } from './constants';
-import type { Interview } from './types';
 
-type View = 'week' | 'list' | 'mine';
+type View = 'month' | 'list' | 'mine';
 const VIEWS: { value: View; label: string }[] = [
-  { value: 'week', label: 'Semana' },
+  { value: 'month', label: 'Mês' },
   { value: 'list', label: 'Lista' },
   { value: 'mine', label: 'Minhas entrevistas' },
 ];
 const PAGE_SIZE = 10;
-const DAY_NAMES = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
-
-/** Segunda-feira (00:00) da semana de `d`. */
-function startOfWeek(d: Date): Date {
-  const x = new Date(d);
-  x.setHours(0, 0, 0, 0);
-  const diff = (x.getDay() + 6) % 7;
-  x.setDate(x.getDate() - diff);
-  return x;
-}
 
 export interface InterviewsTabProps {
   canSchedule: boolean;
 }
 
 export function InterviewsTab({ canSchedule }: InterviewsTabProps) {
-  const [view, setView] = useState<View>(canSchedule ? 'week' : 'mine');
-  const [weekStart, setWeekStart] = useState(() => startOfWeek(new Date()));
+  const [view, setView] = useState<View>(canSchedule ? 'month' : 'mine');
+  const [monthDate, setMonthDate] = useState(todayKey);
   const [page, setPage] = useState(1);
   const [detailId, setDetailId] = useState<string | null>(null);
   const [scheduling, setScheduling] = useState(false);
 
-  const weekEnd = useMemo(() => {
-    const e = new Date(weekStart);
-    e.setDate(e.getDate() + 7);
-    return e;
-  }, [weekStart]);
+  // Limites do mês no fuso do browser, para as horas caírem no dia certo.
+  const anchor = parseKey(monthDate);
+  const year = anchor.getUTCFullYear();
+  const month = anchor.getUTCMonth();
+  const isMonth = view === 'month';
 
   const query = useInterviews({
-    page: view === 'week' ? 1 : page,
-    limit: view === 'week' ? 100 : PAGE_SIZE,
-    from: view === 'week' ? weekStart.toISOString() : undefined,
-    to: view === 'week' ? weekEnd.toISOString() : undefined,
+    page: isMonth ? 1 : page,
+    limit: isMonth ? 100 : PAGE_SIZE,
+    from: isMonth ? new Date(year, month, 1).toISOString() : undefined,
+    to: isMonth
+      ? new Date(year, month + 1, 0, 23, 59, 59, 999).toISOString()
+      : undefined,
     mine: view === 'mine' ? true : undefined,
   });
-
-  const days = useMemo(
-    () =>
-      Array.from({ length: 7 }, (_, i) => {
-        const d = new Date(weekStart);
-        d.setDate(d.getDate() + i);
-        return d;
-      }),
-    [weekStart],
-  );
-
-  const shiftWeek = (delta: number) =>
-    setWeekStart((w) => {
-      const n = new Date(w);
-      n.setDate(n.getDate() + delta * 7);
-      return n;
-    });
-
-  const renderItem = (i: Interview) => {
-    const st = resolveBadge(INTERVIEW_STATUS, i.status);
-    return (
-      <button
-        key={i.id}
-        type="button"
-        onClick={() => setDetailId(i.id)}
-        className="w-full rounded-control border border-border bg-surface p-2 text-left font-body text-xs shadow-sm hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
-      >
-        <div className="font-semibold text-ink">
-          {new Date(i.scheduledAt).toLocaleTimeString('pt-PT', {
-            hour: '2-digit',
-            minute: '2-digit',
-          })}{' '}
-          {i.candidate.fullName}
-        </div>
-        <div className="text-ink-muted">{INTERVIEW_TYPE_LABEL[i.type]}</div>
-        <span
-          className={`mt-1 inline-block rounded-pill px-2 py-0.5 text-[11px] font-semibold ${st.cls}`}
-        >
-          {st.label}
-        </span>
-      </button>
-    );
-  };
 
   return (
     <div className="space-y-5">
@@ -138,65 +88,21 @@ export function InterviewsTab({ canSchedule }: InterviewsTabProps) {
         errorTitle="Não foi possível carregar as entrevistas"
       >
         {({ data, meta }) =>
-          view === 'week' ? (
-            <div>
-              <div className="mb-3 flex items-center justify-center gap-3">
-                <IconButton
-                  icon={ChevronLeft}
-                  label="Semana anterior"
-                  intent="ghost"
-                  size="compact"
-                  type="button"
-                  onClick={() => shiftWeek(-1)}
+          view === 'month' ? (
+            <div className="space-y-3">
+              {meta.total > data.length && (
+                <AlertCard
+                  variant="warning"
+                  title="Calendário incompleto"
+                  message={`Só são mostradas ${data.length} das ${meta.total} entrevistas deste mês. Consulte as restantes na vista Lista.`}
                 />
-                <span className="font-body text-sm font-semibold text-ink">
-                  {days[0].toLocaleDateString('pt-PT', {
-                    day: '2-digit',
-                    month: 'short',
-                  })}{' '}
-                  –{' '}
-                  {days[6].toLocaleDateString('pt-PT', {
-                    day: '2-digit',
-                    month: 'short',
-                    year: 'numeric',
-                  })}
-                </span>
-                <IconButton
-                  icon={ChevronRight}
-                  label="Semana seguinte"
-                  intent="ghost"
-                  size="compact"
-                  type="button"
-                  onClick={() => shiftWeek(1)}
-                />
-              </div>
-              <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-7">
-                {days.map((d) => {
-                  const items = data.filter(
-                    (i) =>
-                      new Date(i.scheduledAt).toDateString() ===
-                      d.toDateString(),
-                  );
-                  return (
-                    <section
-                      key={d.toISOString()}
-                      aria-label={d.toLocaleDateString('pt-PT')}
-                      className="rounded-card border border-border bg-surface-sunken p-2"
-                    >
-                      <h3 className="mb-2 px-1 font-body text-xs font-bold uppercase text-ink-muted">
-                        {DAY_NAMES[d.getDay()]} {d.getDate()}
-                      </h3>
-                      <div className="space-y-2">
-                        {items.length === 0 ? (
-                          <p className="px-1 text-xs text-ink-muted">—</p>
-                        ) : (
-                          items.map(renderItem)
-                        )}
-                      </div>
-                    </section>
-                  );
-                })}
-              </div>
+              )}
+              <InterviewsMonthCalendar
+                interviews={data}
+                date={monthDate}
+                onDateChange={setMonthDate}
+                onSelect={setDetailId}
+              />
             </div>
           ) : data.length === 0 ? (
             <EmptyState
