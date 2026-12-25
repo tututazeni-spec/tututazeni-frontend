@@ -393,7 +393,7 @@ export function ApplicationsTab() {
                         return (
                           <TableRow
                             key={a.id}
-                            className="cursor-pointer"
+                            className="cursor-pointer hover:bg-transparent"
                             tabIndex={0}
                             onClick={() => setDetailId(a.id)}
                             onKeyDown={(e) => {
