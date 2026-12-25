@@ -303,6 +303,15 @@ export const APPLICATION_FILTERS: {
   { value: 'TALENT_POOL', label: 'Banco de talentos' },
 ];
 
+/** Finalidades de consentimento gravadas pelo backend como código; texto livre passa igual. */
+const CONSENT_PURPOSE_LABEL: Record<string, string> = {
+  RECRUITMENT_PROCESS: 'Processo de recrutamento',
+  REFERENCE_CHECK: 'Verificação de referências',
+};
+
+export const consentPurposeLabel = (purpose: string): string =>
+  CONSENT_PURPOSE_LABEL[purpose] ?? purpose;
+
 export const SOURCE_LABEL: Record<CandidateSource, string> = {
   PORTAL: 'Portal de carreiras',
   REFERRAL: 'Indicação',

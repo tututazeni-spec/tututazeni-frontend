@@ -26,11 +26,18 @@ import { downloadFromApi } from '@/lib/download';
 import { formatDate, formatMoney } from '@/lib/format';
 import { resolveBadge } from '@/lib/statusBadge';
 import { Button } from '@/components/ui/Button';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from '@/components/ui/DropdownMenu';
 import { Modal, ModalContent } from '@/components/ui/Modal';
 import { QueryBoundary } from '@/components/ui/QueryBoundary';
 import { Textarea } from '@/components/ui/Textarea';
 import {
   APPLICATION_STATUS,
+  consentPurposeLabel,
   RECRUITMENT_ADMIN_ROLES,
   SOURCE_LABEL,
 } from './constants';
@@ -38,6 +45,7 @@ import {
   CANDIDATE_DOC_TYPES,
   EXPERIENCE_LEVEL_LABEL,
 } from './candidateOptions';
+import { downloadCandidatePdf } from './candidateExport';
 import type { CandidateDetail } from './types';
 
 export interface CandidateDetailModalProps {
@@ -367,7 +375,7 @@ function Body({ c, onClose }: { c: CandidateDetail; onClose: () => void }) {
             {c.consents.map((k) => (
               <li key={k.id} className={ROW}>
                 <div className="min-w-0 flex-1 font-body text-sm text-white">
-                  {k.purpose}
+                  {consentPurposeLabel(k.purpose)}
                   <span className="ml-2 text-xs text-white/70">
                     desde {formatDate(k.grantedAt)}
                     {k.retentionUntil
@@ -545,19 +553,38 @@ function Body({ c, onClose }: { c: CandidateDetail; onClose: () => void }) {
                   Confirmar anonimização
                 </button>
               )}
-              <button
-                type="button"
-                onClick={() =>
-                  void downloadFromApi(
-                    `/recruitment/candidates/${c.id}/export`,
-                    { filename: `candidato-${c.id}.json` },
-                  ).catch((e: Error) => setError(e.message))
-                }
-                className="inline-flex flex-1 items-center justify-center gap-2 rounded-full bg-white px-4 py-2.5 text-sm font-semibold text-[#0F1F3D] transition-colors hover:bg-white/90"
-              >
-                <Download size={14} strokeWidth={1.75} aria-hidden /> Exportar
-                dados
-              </button>
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <button
+                    type="button"
+                    className="inline-flex flex-1 items-center justify-center gap-2 rounded-full bg-white px-4 py-2.5 text-sm font-semibold text-[#0F1F3D] transition-colors hover:bg-white/90"
+                  >
+                    <Download size={14} strokeWidth={1.75} aria-hidden />{' '}
+                    Exportar dados
+                  </button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end">
+                  <DropdownMenuItem
+                    onSelect={() =>
+                      void downloadCandidatePdf(c.id).catch((e: Error) =>
+                        setError(e.message),
+                      )
+                    }
+                  >
+                    Exportar PDF
+                  </DropdownMenuItem>
+                  <DropdownMenuItem
+                    onSelect={() =>
+                      void downloadFromApi(
+                        `/recruitment/candidates/${c.id}/export`,
+                        { filename: `candidato-${c.id}.json` },
+                      ).catch((e: Error) => setError(e.message))
+                    }
+                  >
+                    Exportar JSON
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
             </>
           )}
         </div>

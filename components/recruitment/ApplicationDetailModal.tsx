@@ -29,6 +29,7 @@ import { ReferencesSection } from './ReferencesSection';
 import { OfferFormModal } from './OfferFormModal';
 import { ScheduleInterviewModal } from './ScheduleInterviewModal';
 import { ScreeningSection } from './ScreeningSection';
+import { Section } from './VacancyFormModal';
 import { APPLICATION_STATUS, RECRUITMENT_ADMIN_ROLES } from './constants';
 import type { ApplicationDetail } from './types';
 
@@ -37,7 +38,7 @@ export interface ApplicationDetailModalProps {
   onClose: () => void;
 }
 
-function Body({ a }: { a: ApplicationDetail }) {
+function Body({ a, onClose }: { a: ApplicationDetail; onClose: () => void }) {
   const notify = useToast();
   const role = useCurrentRole();
   const isAdmin = !!role && RECRUITMENT_ADMIN_ROLES.includes(role);
@@ -73,8 +74,30 @@ function Body({ a }: { a: ApplicationDetail }) {
     });
   };
 
+  // Fora do processo (banco de talentos, reprovada, desistência): pode voltar a uma etapa.
+  const closed = ['REJECTED', 'WITHDRAWN', 'TALENT_POOL'].includes(a.status);
+
+  // O backend só move candidaturas em curso: se estiver fora, reativa primeiro.
+  const moveToStage = async () => {
+    setError('');
+    try {
+      if (closed) await act.mutateAsync({ action: 'reactivate' });
+      if (stageId !== a.stageId) {
+        await act.mutateAsync({ action: 'move', stageId });
+      }
+      notify({ title: 'Candidatura movida', intent: 'success' });
+      setStageId('');
+    } catch (e) {
+      setError(
+        e instanceof Error && e.message
+          ? e.message
+          : 'Não foi possível concluir a ação.',
+      );
+    }
+  };
+
   return (
-    <div className="mt-4 space-y-5">
+    <div className="mt-5 space-y-4">
       {offering && (
         <OfferFormModal
           applicationId={a.id}
@@ -87,63 +110,49 @@ function Body({ a }: { a: ApplicationDetail }) {
           onClose={() => setScheduling(false)}
         />
       )}
-      <div className="flex flex-wrap items-center gap-2">
-        <span
-          className={`rounded-pill px-2.5 py-0.5 text-xs font-semibold ${st.cls}`}
-        >
-          {st.label}
-        </span>
-        {a.stage && (
-          <span className="rounded-pill bg-ink-faint px-2.5 py-0.5 text-xs font-semibold text-white">
-            {a.stage.name}
-          </span>
-        )}
-        {a.stalled && (
-          <span className="inline-flex items-center gap-1 rounded-pill bg-warning px-2.5 py-0.5 text-xs font-semibold text-white">
-            <AlertTriangle size={12} aria-hidden /> Parada além do SLA
-          </span>
-        )}
-        {a.knockoutPassed === false && (
-          <span className="rounded-pill bg-danger px-2.5 py-0.5 text-xs font-semibold text-white">
-            Falhou pergunta eliminatória
-          </span>
-        )}
+
+      <Section title="1. Identificação" />
+      <div className="grid gap-4 sm:grid-cols-2">
+        <FormField label="Candidato" htmlFor="ap-name">
+          <Input id="ap-name" readOnly disabled value={a.candidate.fullName} />
+        </FormField>
+        <FormField label="E-mail" htmlFor="ap-email">
+          <Input id="ap-email" readOnly disabled value={a.candidate.email} />
+        </FormField>
+        <FormField label="Estado" htmlFor="ap-status">
+          <Input id="ap-status" readOnly disabled value={st.label} />
+        </FormField>
+        <FormField label="Etapa atual" htmlFor="ap-current">
+          <Input
+            id="ap-current"
+            readOnly
+            disabled
+            value={a.stage?.name ?? '—'}
+          />
+        </FormField>
+        <FormField label="Candidatou-se em" htmlFor="ap-applied">
+          <Input
+            id="ap-applied"
+            readOnly
+            disabled
+            value={formatDate(a.appliedAt)}
+          />
+        </FormField>
       </div>
-
-      <dl className="grid gap-4 sm:grid-cols-3">
-        <div>
-          <dt className="font-body text-xs font-semibold uppercase tracking-wide text-ink-muted">
-            Candidato
-          </dt>
-          <dd className="mt-0.5 font-body text-sm text-ink">
-            {a.candidate.fullName}
-          </dd>
+      {(a.stalled || a.knockoutPassed === false) && (
+        <div className="flex flex-wrap items-center gap-2">
+          {a.stalled && (
+            <span className="inline-flex items-center gap-1 rounded-pill bg-warning px-2.5 py-0.5 text-xs font-semibold text-white">
+              <AlertTriangle size={12} aria-hidden /> Parada além do SLA
+            </span>
+          )}
+          {a.knockoutPassed === false && (
+            <span className="rounded-pill bg-danger px-2.5 py-0.5 text-xs font-semibold text-white">
+              Falhou pergunta eliminatória
+            </span>
+          )}
         </div>
-        <div>
-          <dt className="font-body text-xs font-semibold uppercase tracking-wide text-ink-muted">
-            E-mail
-          </dt>
-          <dd className="mt-0.5 break-words font-body text-sm text-ink">
-            {a.candidate.email}
-          </dd>
-        </div>
-        <div>
-          <dt className="font-body text-xs font-semibold uppercase tracking-wide text-ink-muted">
-            Candidatou-se em
-          </dt>
-          <dd className="mt-0.5 font-body text-sm text-ink">
-            {formatDate(a.appliedAt)}
-          </dd>
-        </div>
-      </dl>
-
-      <ScreeningSection
-        applicationId={a.id}
-        screening={a.screening}
-        hasVacancy={Boolean(a.vacancyId)}
-        canManage={isAdmin}
-      />
-
+      )}
       {a.rejectionReason && (
         <p className="font-body text-sm text-ink-muted">
           Motivo da reprovação: {a.rejectionReason}
@@ -151,32 +160,33 @@ function Body({ a }: { a: ApplicationDetail }) {
         </p>
       )}
 
-      <div>
-        <h4 className="font-body text-xs font-semibold uppercase tracking-wide text-ink-muted">
-          Histórico
-        </h4>
-        <ol className="mt-2 space-y-1.5">
-          {a.history.map((h) => (
-            <li key={h.id} className="font-body text-sm text-ink">
-              <span className="text-xs text-ink-muted">
-                {formatDate(h.createdAt)} ·{' '}
-              </span>
-              {h.toStageId
-                ? `→ ${stageName(h.toStageId)}`
-                : (h.reason ?? 'Atualização')}
-              {h.toStageId && h.reason ? ` (${h.reason})` : ''}
-            </li>
-          ))}
-        </ol>
-      </div>
-
+      <Section title="2. Avaliação" />
+      <ScreeningSection
+        applicationId={a.id}
+        screening={a.screening}
+        hasVacancy={Boolean(a.vacancyId)}
+        canManage={isAdmin}
+      />
       <ApplicationTestsSection applicationId={a.id} canManage={isAdmin} />
       {isAdmin && <ReferencesSection applicationId={a.id} />}
 
+      <Section title="3. Histórico" />
+      <ol className="mt-2 space-y-1.5">
+        {a.history.map((h) => (
+          <li key={h.id} className="font-body text-sm text-ink">
+            <span className="text-xs text-ink-muted">
+              {formatDate(h.createdAt)} ·{' '}
+            </span>
+            {h.toStageId
+              ? `→ ${stageName(h.toStageId)}`
+              : (h.reason ?? 'Atualização')}
+            {h.toStageId && h.reason ? ` (${h.reason})` : ''}
+          </li>
+        ))}
+      </ol>
+
+      <Section title="4. Notas" />
       <div>
-        <h4 className="font-body text-xs font-semibold uppercase tracking-wide text-ink-muted">
-          Notas
-        </h4>
         {a.notes.length === 0 ? (
           <p className="mt-1 font-body text-sm text-ink-muted">Sem notas.</p>
         ) : (
@@ -239,84 +249,76 @@ function Body({ a }: { a: ApplicationDetail }) {
         </div>
       </div>
 
-      {error && (
-        <div
-          role="alert"
-          className="flex items-center gap-2 rounded-card bg-danger-subtle p-3 text-sm text-danger-ink"
-        >
-          <AlertCircle size={16} strokeWidth={1.75} />
-          {error}
-        </div>
-      )}
-
-      {isAdmin && (
-        <div className="space-y-4 border-t border-border pt-4">
-          {a.status === 'ACTIVE' && (
-            <div className="grid gap-4 sm:grid-cols-2">
-              <FormField label="Mover para etapa" htmlFor="ap-stage">
-                <div className="flex gap-2">
-                  <NativeSelect
-                    id="ap-stage"
-                    className="min-w-0 flex-1"
-                    value={stageId}
-                    onChange={(e) => setStageId(e.target.value)}
-                  >
-                    <option value="">— Escolher —</option>
-                    {stages
-                      .filter((s) => s.id !== a.stageId && s.kind !== 'HIRED')
-                      .map((s) => (
-                        <option key={s.id} value={s.id}>
-                          {s.name}
-                        </option>
-                      ))}
-                  </NativeSelect>
-                  <Button
-                    intent="secondary"
-                    type="button"
-                    disabled={act.isPending || !stageId}
-                    onClick={() =>
-                      run(
-                        { action: 'move', stageId },
-                        'Candidatura movida',
-                        () => setStageId(''),
-                      )
+      {isAdmin && (a.status === 'ACTIVE' || closed) && (
+        <>
+          <Section
+            title="5. Decisão"
+            hint={
+              closed
+                ? 'Ao mover para uma etapa, a candidatura volta a ficar em curso.'
+                : undefined
+            }
+          />
+          <div className="grid gap-4 sm:grid-cols-2">
+            <FormField label="Mover para etapa" htmlFor="ap-stage">
+              <div className="flex gap-2">
+                <NativeSelect
+                  id="ap-stage"
+                  className="min-w-0 flex-1"
+                  value={stageId}
+                  onChange={(e) => setStageId(e.target.value)}
+                >
+                  <option value="">— Escolher —</option>
+                  {stages
+                    .filter(
+                      (s) =>
+                        s.kind !== 'HIRED' && (closed || s.id !== a.stageId),
+                    )
+                    .map((s) => (
+                      <option key={s.id} value={s.id}>
+                        {s.name}
+                      </option>
+                    ))}
+                </NativeSelect>
+                <Button
+                  intent="secondary"
+                  type="button"
+                  disabled={act.isPending || !stageId}
+                  onClick={() => void moveToStage()}
+                >
+                  Mover
+                </Button>
+              </div>
+            </FormField>
+            <FormField label="Pontuação (0–100)" htmlFor="ap-score">
+              <div className="flex gap-2">
+                <Input
+                  id="ap-score"
+                  type="number"
+                  min={0}
+                  max={100}
+                  value={score}
+                  onChange={(e) => setScore(e.target.value)}
+                />
+                <Button
+                  intent="secondary"
+                  type="button"
+                  disabled={act.isPending || score.trim() === ''}
+                  onClick={() => {
+                    const n = Number(score);
+                    if (!Number.isInteger(n) || n < 0 || n > 100) {
+                      return setError(
+                        'A pontuação deve ser um inteiro entre 0 e 100.',
+                      );
                     }
-                  >
-                    Mover
-                  </Button>
-                </div>
-              </FormField>
-              <FormField label="Pontuação (0–100)" htmlFor="ap-score">
-                <div className="flex gap-2">
-                  <Input
-                    id="ap-score"
-                    type="number"
-                    min={0}
-                    max={100}
-                    value={score}
-                    onChange={(e) => setScore(e.target.value)}
-                  />
-                  <Button
-                    intent="secondary"
-                    type="button"
-                    disabled={act.isPending || score.trim() === ''}
-                    onClick={() => {
-                      const n = Number(score);
-                      if (!Number.isInteger(n) || n < 0 || n > 100) {
-                        return setError(
-                          'A pontuação deve ser um inteiro entre 0 e 100.',
-                        );
-                      }
-                      run({ action: 'score', score: n }, 'Pontuação guardada');
-                    }}
-                  >
-                    Guardar
-                  </Button>
-                </div>
-              </FormField>
-            </div>
-          )}
-
+                    run({ action: 'score', score: n }, 'Pontuação guardada');
+                  }}
+                >
+                  Guardar
+                </Button>
+              </div>
+            </FormField>
+          </div>
           {rejecting && (
             <div className="space-y-2">
               <label
@@ -343,18 +345,29 @@ function Body({ a }: { a: ApplicationDetail }) {
               </label>
             </div>
           )}
+        </>
+      )}
 
-          <div className="flex flex-wrap justify-end gap-2">
+      {error && (
+        <div
+          role="alert"
+          className="flex items-center gap-2 rounded-card bg-danger-subtle p-3 text-sm text-danger-ink"
+        >
+          <AlertCircle size={16} strokeWidth={1.75} />
+          {error}
+        </div>
+      )}
+
+      <div className="flex flex-wrap justify-end gap-2 pt-2">
+        <Button size="sm" intent="ghost" type="button" onClick={onClose}>
+          Fechar
+        </Button>
+        {isAdmin && (
+          <>
             {a.status === 'ACTIVE' && (
               <>
                 <Button
-                  intent="secondary"
-                  type="button"
-                  onClick={() => setScheduling(true)}
-                >
-                  Agendar entrevista
-                </Button>
-                <Button
+                  size="sm"
                   intent="secondary"
                   type="button"
                   onClick={() => setOffering(true)}
@@ -362,6 +375,7 @@ function Body({ a }: { a: ApplicationDetail }) {
                   Criar proposta
                 </Button>
                 <Button
+                  size="sm"
                   intent="ghost"
                   type="button"
                   disabled={act.isPending}
@@ -375,6 +389,7 @@ function Body({ a }: { a: ApplicationDetail }) {
                   Banco de talentos
                 </Button>
                 <Button
+                  size="sm"
                   intent="ghost"
                   type="button"
                   disabled={act.isPending}
@@ -386,6 +401,7 @@ function Body({ a }: { a: ApplicationDetail }) {
                 </Button>
                 {!rejecting ? (
                   <Button
+                    size="sm"
                     intent="ghostDanger"
                     type="button"
                     onClick={() => setRejecting(true)}
@@ -394,6 +410,7 @@ function Body({ a }: { a: ApplicationDetail }) {
                   </Button>
                 ) : (
                   <Button
+                    size="sm"
                     intent="danger"
                     type="button"
                     disabled={act.isPending}
@@ -414,12 +431,20 @@ function Body({ a }: { a: ApplicationDetail }) {
                     Confirmar reprovação
                   </Button>
                 )}
+                <Button
+                  size="sm"
+                  type="button"
+                  onClick={() => setScheduling(true)}
+                >
+                  Agendar entrevista
+                </Button>
               </>
             )}
             {(a.status === 'REJECTED' ||
               a.status === 'WITHDRAWN' ||
               a.status === 'TALENT_POOL') && (
               <Button
+                size="sm"
                 type="button"
                 disabled={act.isPending}
                 onClick={() =>
@@ -429,9 +454,9 @@ function Body({ a }: { a: ApplicationDetail }) {
                 Reativar
               </Button>
             )}
-          </div>
-        </div>
-      )}
+          </>
+        )}
+      </div>
     </div>
   );
 }
@@ -450,13 +475,13 @@ export function ApplicationDetailModal({
             ? `${query.data.vacancy.code} · ${query.data.vacancy.title}`
             : undefined
         }
-        className="max-h-[90vh] max-w-2xl overflow-y-auto"
+        className="max-h-[90vh] max-w-3xl overflow-y-auto"
       >
         <QueryBoundary
           query={query}
           errorTitle="Não foi possível carregar a candidatura"
         >
-          {(a) => <Body a={a} />}
+          {(a) => <Body a={a} onClose={onClose} />}
         </QueryBoundary>
       </ModalContent>
     </Modal>

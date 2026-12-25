@@ -20,6 +20,7 @@ import { ListField } from '@/components/users/createUser/fields';
 import { COUNTRY_OPTIONS } from '@/components/users/createUserOptions';
 import { EmployeePicker } from './EmployeePicker';
 import { MoneyInput, toDigits } from './MoneyInput';
+import { ListOrManualField } from './ListOrManualField';
 import { TagListField } from './TagListField';
 import {
   ADDITIONAL_BENEFIT_OPTIONS,
@@ -37,6 +38,10 @@ import {
   SALARY_PERIOD_OPTIONS,
   SPECIFIC_KNOWLEDGE_OPTIONS,
   SUBSIDY_OPTIONS,
+  BENEFITS_OPTIONS,
+  CAREER_PROGRESSION_OPTIONS,
+  COMPANY_OFFER_OPTIONS,
+  TEAM_INFO_OPTIONS,
   TECHNICAL_SKILL_OPTIONS,
   WORK_REGIME_OPTIONS,
   WORK_SCHEDULE_VACANCY_OPTIONS,
@@ -79,7 +84,7 @@ const yesNo = (v: string): boolean | undefined =>
 const fromBool = (v: boolean | null | undefined): string =>
   v === true ? 'YES' : v === false ? 'NO' : '';
 
-function Section({ title, hint }: { title: string; hint?: string }) {
+export function Section({ title, hint }: { title: string; hint?: string }) {
   return (
     <div className="border-b border-border-strong pb-1 pt-3">
       <h3 className="font-display text-sm font-bold text-ink">{title}</h3>
@@ -511,49 +516,34 @@ export function VacancyFormModal({
               onChange={(e) => setChallenges(e.target.value)}
             />
           </FormField>
-          <FormField label="Equipa com a qual irá trabalhar" htmlFor="vc-team">
-            <Textarea
-              id="vc-team"
-              rows={3}
-              className="w-full"
-              maxLength={5000}
-              value={teamInfo}
-              onChange={(e) => setTeamInfo(e.target.value)}
-            />
-          </FormField>
-          <FormField label="Benefícios oferecidos" htmlFor="vc-ben">
-            <Textarea
-              id="vc-ben"
-              rows={2}
-              className="w-full"
-              maxLength={5000}
-              value={benefits}
-              onChange={(e) => setBenefits(e.target.value)}
-            />
-          </FormField>
-          <FormField label="O que a empresa oferece" htmlFor="vc-offer">
-            <Textarea
-              id="vc-offer"
-              rows={3}
-              className="w-full"
-              maxLength={5000}
-              value={companyOffer}
-              onChange={(e) => setCompanyOffer(e.target.value)}
-            />
-          </FormField>
-          <FormField
+          <ListOrManualField
+            id="vc-team"
+            label="Equipa com a qual irá trabalhar"
+            options={TEAM_INFO_OPTIONS}
+            value={teamInfo}
+            onChange={setTeamInfo}
+          />
+          <ListOrManualField
+            id="vc-ben"
+            label="Benefícios oferecidos"
+            options={BENEFITS_OPTIONS}
+            value={benefits}
+            onChange={setBenefits}
+          />
+          <ListOrManualField
+            id="vc-offer"
+            label="O que a empresa oferece"
+            options={COMPANY_OFFER_OPTIONS}
+            value={companyOffer}
+            onChange={setCompanyOffer}
+          />
+          <ListOrManualField
+            id="vc-prog"
             label="Possibilidade de progressão na carreira"
-            htmlFor="vc-prog"
-          >
-            <Textarea
-              id="vc-prog"
-              rows={2}
-              className="w-full"
-              maxLength={5000}
-              value={progression}
-              onChange={(e) => setProgression(e.target.value)}
-            />
-          </FormField>
+            options={CAREER_PROGRESSION_OPTIONS}
+            value={progression}
+            onChange={setProgression}
+          />
 
           <Section
             title="3. Requisitos"

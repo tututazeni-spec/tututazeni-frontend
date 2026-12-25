@@ -360,3 +360,56 @@ export const REQUISITION_COST_CENTER_OPTIONS = opts([
   'Tecnologias de informação',
   'Direção-geral',
 ]);
+
+export const TEAM_INFO_OPTIONS = opts([
+  'Equipa pequena (até 5 pessoas)',
+  'Equipa média (6 a 15 pessoas)',
+  'Equipa grande (mais de 15 pessoas)',
+  'Reporta diretamente ao diretor da área',
+  'Reporta ao responsável do departamento',
+  'Equipa multidisciplinar',
+  'Equipa distribuída por várias províncias',
+  'Trabalho em coordenação com outros departamentos',
+  'Acompanhamento direto de um mentor',
+  'Ambiente colaborativo e orientado a resultados',
+]);
+
+export const BENEFITS_OPTIONS = opts([
+  'Seguro de saúde',
+  'Subsídio de alimentação',
+  'Subsídio de transporte',
+  'Subsídio de alojamento',
+  'Subsídio de renda',
+  'Viatura de serviço',
+  'Telemóvel e plano de dados',
+  'Bónus de desempenho',
+  'Décimo terceiro e décimo quarto mês',
+  'Seguro de vida',
+  'Formação paga pela empresa',
+  'Dias de férias adicionais',
+]);
+
+export const COMPANY_OFFER_OPTIONS = opts([
+  'Estabilidade e contrato sem termo',
+  'Formação e desenvolvimento contínuos',
+  'Ambiente de trabalho dinâmico e inclusivo',
+  'Horário flexível',
+  'Trabalho remoto ou híbrido',
+  'Equilíbrio entre vida pessoal e profissional',
+  'Projetos desafiantes e de impacto',
+  'Acompanhamento e mentoria',
+  'Reconhecimento e recompensa pelo mérito',
+  'Oportunidade de trabalhar numa empresa de referência',
+]);
+
+export const CAREER_PROGRESSION_OPTIONS = opts([
+  'Plano de carreira estruturado',
+  'Progressão para chefia de equipa',
+  'Progressão para gestão de departamento',
+  'Mobilidade interna entre áreas',
+  'Revisão salarial anual',
+  'Promoção por desempenho',
+  'Programa de desenvolvimento de liderança',
+  'Certificações e formação especializada',
+  'Sem progressão prevista de momento',
+]);

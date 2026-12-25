@@ -4,15 +4,15 @@
 'use client';
 
 import { useState } from 'react';
-import { Users } from 'lucide-react';
+import { Filter, Users } from 'lucide-react';
 import { useCandidates } from '@/hooks/useRecruitment';
 import { useDebounce } from '@/hooks/useDebounce';
 import { Button } from '@/components/ui/Button';
 import { EmptyState } from '@/components/ui/EmptyState';
-import { NativeSelect } from '@/components/ui/NativeSelect';
 import { Pagination } from '@/components/ui/Pagination';
 import { QueryBoundary } from '@/components/ui/QueryBoundary';
 import { SearchInput } from '@/components/ui/SearchInput';
+import { Select } from '@/components/ui/Select';
 import {
   Table,
   TableBody,
@@ -26,6 +26,12 @@ import { CandidateFormModal } from './CandidateFormModal';
 import { SOURCE_LABEL } from './constants';
 
 const PAGE_SIZE = 10;
+
+// O Radix Select não aceita valor vazio: 'ALL' representa "sem filtro".
+const SOURCE_ITEMS = [
+  { value: 'ALL', label: 'Todas as origens' },
+  ...Object.entries(SOURCE_LABEL).map(([value, label]) => ({ value, label })),
+];
 
 export interface CandidatesTabProps {
   canCreate: boolean;
@@ -76,23 +82,17 @@ export function CandidatesTab({ canCreate }: CandidatesTabProps) {
               setPage(1);
             }}
           />
-          <NativeSelect
+          <Select
             variant="underline"
-            aria-label="Filtrar por origem"
-            density="sm"
-            value={source}
-            onChange={(e) => {
-              setSource(e.target.value);
+            icon={Filter}
+            className="w-64 max-w-full shrink-0"
+            items={SOURCE_ITEMS}
+            value={source || 'ALL'}
+            onValueChange={(v) => {
+              setSource(v === 'ALL' ? '' : v);
               setPage(1);
             }}
-          >
-            <option value="">Todas as origens</option>
-            {Object.entries(SOURCE_LABEL).map(([k, l]) => (
-              <option key={k} value={k}>
-                {l}
-              </option>
-            ))}
-          </NativeSelect>
+          />
         </div>
         {canCreate && (
           <Button size="sm" onClick={() => setCreating(true)}>

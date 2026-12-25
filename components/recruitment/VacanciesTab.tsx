@@ -155,7 +155,7 @@ export function VacanciesTab({
                     return (
                       <TableRow
                         key={v.id}
-                        className="cursor-pointer"
+                        className="cursor-pointer hover:bg-transparent"
                         tabIndex={0}
                         onClick={() => setDetailId(v.id)}
                         onKeyDown={(e) => {

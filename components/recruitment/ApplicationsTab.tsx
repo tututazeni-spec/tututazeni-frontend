@@ -8,6 +8,7 @@
 import { useState } from 'react';
 import {
   AlertTriangle,
+  Briefcase,
   Clock,
   UserCheck,
   UserPlus,
@@ -28,11 +29,11 @@ import { resolveBadge } from '@/lib/statusBadge';
 import { cn } from '@/lib/cn';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { KpiCard } from '@/components/ui/KpiCard';
-import { NativeSelect } from '@/components/ui/NativeSelect';
 import { Pagination } from '@/components/ui/Pagination';
 import { PeriodPills } from '@/components/ui/Pills';
 import { QueryBoundary } from '@/components/ui/QueryBoundary';
 import { SearchInput } from '@/components/ui/SearchInput';
+import { Select } from '@/components/ui/Select';
 import {
   Table,
   TableBody,
@@ -94,94 +95,141 @@ function Board({
 
   return (
     <div
-      className="flex gap-4 overflow-x-auto pb-3"
+      className="flex items-start gap-3 overflow-x-auto pb-3"
       role="list"
       aria-label="Etapas do processo"
     >
-      {board.stages.map((s) => (
-        <section
-          key={s.id}
-          role="listitem"
-          aria-label={s.name}
-          onDragOver={(e) => {
-            if (!canMove || !dragId) return;
-            e.preventDefault();
-            setOverStage(s.id);
-          }}
-          onDragLeave={() => setOverStage((cur) => (cur === s.id ? null : cur))}
-          onDrop={(e) => {
-            e.preventDefault();
-            if (canMove) drop(s.id);
-          }}
-          className={cn(
-            'w-64 shrink-0 rounded-card border border-border bg-surface-sunken p-2 transition-colors',
-            overStage === s.id && 'border-brand bg-brand-soft',
-          )}
-        >
-          <header className="flex items-center justify-between px-1 pb-2">
-            <h3 className="font-body text-sm font-bold text-ink">{s.name}</h3>
-            <span className="rounded-pill bg-surface px-2 py-0.5 text-xs font-semibold text-ink-muted">
-              {s.applications.length}
-            </span>
-          </header>
-          <ul className="space-y-2">
-            {s.applications.map((a) => (
-              <li key={a.id}>
-                <button
-                  type="button"
-                  draggable={canMove}
-                  onDragStart={() => setDragId(a.id)}
-                  onDragEnd={() => {
-                    setDragId(null);
-                    setOverStage(null);
-                  }}
-                  onClick={() => onOpen(a.id)}
-                  className={cn(
-                    'w-full rounded-card border border-border bg-surface p-3 text-left shadow-sm transition-shadow hover:shadow-md',
-                    'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent',
-                    canMove && 'cursor-grab active:cursor-grabbing',
-                    dragId === a.id && 'opacity-50',
-                  )}
-                >
-                  <div className="font-body text-sm font-semibold text-ink">
-                    {a.candidate.fullName}
-                  </div>
-                  {a.candidate.headline && (
-                    <div className="truncate text-xs text-ink-muted">
-                      {a.candidate.headline}
-                    </div>
-                  )}
-                  <div className="mt-2 flex flex-wrap items-center gap-1.5">
-                    {a.score !== null && (
-                      <span className="rounded-pill bg-info px-2 py-0.5 text-xs font-semibold text-white">
-                        {Math.round(Number(a.score))} pts
-                      </span>
-                    )}
-                    {a.stalled && (
-                      <span
-                        title="Parada além do SLA"
-                        className="inline-flex items-center gap-1 rounded-pill bg-warning px-2 py-0.5 text-xs font-semibold text-white"
-                      >
-                        <AlertTriangle size={11} aria-hidden /> SLA
-                      </span>
-                    )}
-                    {a.knockoutPassed === false && (
-                      <span className="rounded-pill bg-danger px-2 py-0.5 text-xs font-semibold text-white">
-                        Eliminatória
-                      </span>
-                    )}
-                  </div>
-                </button>
-              </li>
-            ))}
-            {s.applications.length === 0 && (
-              <li className="px-1 py-3 text-center font-body text-xs text-ink-muted">
-                Sem candidaturas
-              </li>
+      {board.stages.map((s, i) => {
+        // Vazia: cartão escuro (bisel à direita). Com candidaturas: cartão claro (bisel à esquerda).
+        const empty = s.applications.length === 0;
+        // Um cartão claro a seguir a um escuro encaixa no bisel dele.
+        const nested =
+          !empty && i > 0 && board.stages[i - 1].applications.length === 0;
+        return (
+          <section
+            key={s.id}
+            role="listitem"
+            aria-label={s.name}
+            onDragOver={(e) => {
+              if (!canMove || !dragId) return;
+              e.preventDefault();
+              setOverStage(s.id);
+            }}
+            onDragLeave={() =>
+              setOverStage((cur) => (cur === s.id ? null : cur))
+            }
+            onDrop={(e) => {
+              e.preventDefault();
+              if (canMove) drop(s.id);
+            }}
+            className={cn(
+              'relative flex min-h-60 w-72 shrink-0 flex-col overflow-hidden rounded-panel shadow-md transition-[filter]',
+              empty
+                ? 'bg-[#04205c] text-white [clip-path:polygon(0_0,100%_0,calc(100%_-_48px)_100%,0_100%)]'
+                : 'bg-[#eef0f4] text-[#0F1F3D] [clip-path:polygon(48px_0,100%_0,100%_100%,0_100%,0_240px)]',
+              nested && '-ml-12',
+              overStage === s.id && 'brightness-90 saturate-150',
             )}
-          </ul>
-        </section>
-      ))}
+          >
+            <span
+              aria-hidden
+              className={cn(
+                'pointer-events-none absolute inset-0 bg-cover bg-no-repeat',
+                empty
+                  ? "bg-[linear-gradient(100deg,rgba(4,32,92,0.96)_30%,rgba(4,32,92,0.6)_62%,rgba(4,32,92,0.15)),url('/images/kanban-entrevista.jpg')] bg-center"
+                  : "h-40 bg-[linear-gradient(100deg,rgba(238,240,244,0.96)_30%,rgba(238,240,244,0.6)_60%,rgba(238,240,244,0.05)),url('/images/kanban-entrevista.jpg')] bg-[position:center_30%]",
+              )}
+            />
+            {/* risca diagonal do bisel: azul no escuro, verde no claro */}
+            <span
+              aria-hidden
+              className={cn(
+                'pointer-events-none absolute z-10',
+                empty
+                  ? 'inset-y-0 right-0 w-14 bg-[#1565e0] [clip-path:polygon(calc(100%_-_10px)_0,100%_0,8px_100%,0_100%,0_calc(100%_-_2px))]'
+                  : 'left-0 top-24 h-36 w-9 bg-[#93d873] [clip-path:polygon(29px_0,100%_0,10px_100%,0_100%)]',
+              )}
+            />
+            <header
+              className={cn(
+                'relative pt-6',
+                empty ? 'pl-6 pr-10' : 'min-h-40 pl-14 pr-4',
+              )}
+            >
+              <h3 className="font-body text-lg font-bold leading-tight">
+                {s.name}
+              </h3>
+              <span
+                className={cn(
+                  'mt-3 block font-display text-7xl font-bold leading-none',
+                  empty && 'pl-10',
+                )}
+              >
+                {s.applications.length}
+              </span>
+            </header>
+            {empty ? (
+              <p className="sr-only">Sem candidaturas</p>
+            ) : (
+              <ul className="relative ml-9 flex-1 divide-y divide-[#0F1F3D]/10 rounded-tl-panel bg-white/90 py-1 shadow-[0_-4px_14px_rgba(15,31,61,0.08)] backdrop-blur">
+                {s.applications.map((a) => (
+                  <li key={a.id}>
+                    <button
+                      type="button"
+                      draggable={canMove}
+                      onDragStart={() => setDragId(a.id)}
+                      onDragEnd={() => {
+                        setDragId(null);
+                        setOverStage(null);
+                      }}
+                      onClick={() => onOpen(a.id)}
+                      className={cn(
+                        'w-full px-5 py-4 text-left transition-colors hover:bg-white',
+                        'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent',
+                        canMove && 'cursor-grab active:cursor-grabbing',
+                        dragId === a.id && 'opacity-50',
+                      )}
+                    >
+                      <div className="font-body text-base font-bold text-[#0F1F3D]">
+                        {a.candidate.fullName}
+                      </div>
+                      {a.candidate.headline && (
+                        <div className="truncate font-body text-sm text-[#3b4a6b]">
+                          {a.candidate.headline}
+                        </div>
+                      )}
+                      {(a.score !== null ||
+                        a.stalled ||
+                        a.knockoutPassed === false) && (
+                        <div className="mt-2 flex flex-wrap items-center gap-1.5">
+                          {a.score !== null && (
+                            <span className="rounded-pill bg-info px-2 py-0.5 text-xs font-semibold text-white">
+                              {Math.round(Number(a.score))} pts
+                            </span>
+                          )}
+                          {a.stalled && (
+                            <span
+                              title="Parada além do SLA"
+                              className="inline-flex items-center gap-1 rounded-pill bg-warning px-2 py-0.5 text-xs font-semibold text-white"
+                            >
+                              <AlertTriangle size={11} aria-hidden /> SLA
+                            </span>
+                          )}
+                          {a.knockoutPassed === false && (
+                            <span className="rounded-pill bg-danger px-2 py-0.5 text-xs font-semibold text-white">
+                              Eliminatória
+                            </span>
+                          )}
+                        </div>
+                      )}
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
+        );
+      })}
     </div>
   );
 }
@@ -252,25 +300,27 @@ export function ApplicationsTab() {
           onChange={setView}
         />
         <div className="flex flex-wrap items-center gap-3">
-          <NativeSelect
+          {/* O Radix Select não aceita valor vazio: 'ALL' = sem vaga escolhida. */}
+          <Select
             variant="underline"
-            aria-label="Vaga"
-            density="sm"
-            value={vacancyId}
-            onChange={(e) => {
-              setVacancyId(e.target.value);
+            icon={Briefcase}
+            className="w-80 max-w-full shrink-0"
+            items={[
+              {
+                value: 'ALL',
+                label: view === 'board' ? 'Escolha uma vaga' : 'Todas as vagas',
+              },
+              ...(vacancies.data?.data ?? []).map((v) => ({
+                value: v.id,
+                label: `${v.code} · ${v.title}`,
+              })),
+            ]}
+            value={vacancyId || 'ALL'}
+            onValueChange={(v) => {
+              setVacancyId(v === 'ALL' ? '' : v);
               setPage(1);
             }}
-          >
-            <option value="">
-              {view === 'board' ? 'Escolha uma vaga' : 'Todas as vagas'}
-            </option>
-            {(vacancies.data?.data ?? []).map((v) => (
-              <option key={v.id} value={v.id}>
-                {v.code} · {v.title}
-              </option>
-            ))}
-          </NativeSelect>
+          />
           {view === 'list' && (
             <SearchInput
               variant="underline"
