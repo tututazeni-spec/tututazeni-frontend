@@ -1010,7 +1010,7 @@ export function CandidateFormModal({ onClose }: CandidateFormModalProps) {
                 <span>
                   Confirmo que o candidato foi informado e deu consentimento
                   expresso para o tratamento dos seus dados pessoais neste
-                  processo de recrutamento (Lei n.º 22/11).
+                  processo de recrutamento.
                 </span>
               </label>
             </>

@@ -131,7 +131,7 @@ export function CandidatesTab({ canCreate }: CandidatesTabProps) {
                   {data.map((c) => (
                     <TableRow
                       key={c.id}
-                      className="cursor-pointer"
+                      className="cursor-pointer hover:bg-transparent"
                       tabIndex={0}
                       onClick={() => setDetailId(c.id)}
                       onKeyDown={(e) => {

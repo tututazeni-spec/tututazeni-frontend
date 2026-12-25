@@ -273,6 +273,21 @@ export interface CandidateDetail {
   currency: string;
   availability: string | null;
   mobility: string | null;
+  photoUrl: string | null;
+  country: string | null;
+  linkedinUrl: string | null;
+  portfolioUrl: string | null;
+  currentCompany: string | null;
+  professionalArea: string | null;
+  experienceLevel: string | null;
+  yearsOfExperience: number | null;
+  academicLevel: string | null;
+  academicBackground: string | null;
+  /** Colunas JSON: listas preenchidas no registo ou extraídas do CV. */
+  languages: unknown;
+  experience: unknown;
+  education: unknown;
+  initialRating: number | null;
   source: CandidateSource;
   sourceDetail: string | null;
   anonymizedAt: string | null;
