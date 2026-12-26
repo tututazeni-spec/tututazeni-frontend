@@ -39,6 +39,12 @@ import {
 import { LevelMultiField } from './LevelMultiField';
 import { useCompetencyOptions } from './modelFormData';
 import type { ProficiencyLevelWithCompetency } from './types';
+import {
+  ModalSteps,
+  StepFooter,
+  StepPanel,
+  useStepper,
+} from '@/components/ui/Stepper';
 
 export interface LevelFormModalProps {
   /** Presente → edição desse nível. Ausente → criação. */
@@ -77,6 +83,12 @@ interface LevelFormModalFormValues {
   status: string;
   submitError: string;
 }
+
+const LEVEL_FORM_MODAL_STEPS = [
+  'Nível',
+  'Comportamentos',
+  'Avaliação',
+] as const;
 
 export function LevelFormModal({
   level,
@@ -183,6 +195,7 @@ export function LevelFormModal({
     save.mutate(body);
   };
 
+  const stepper = useStepper(LEVEL_FORM_MODAL_STEPS);
   return (
     <Modal open onOpenChange={(open) => !open && onClose()}>
       <ModalContent
@@ -198,6 +211,7 @@ export function LevelFormModal({
         }
         className="max-w-lg max-h-[90vh] overflow-y-auto"
       >
+        <ModalSteps stepper={stepper} />
         <div className="mt-5 space-y-4">
           {submitError && (
             <div className="flex items-center gap-2 rounded-card bg-danger-subtle p-3 text-sm text-danger-ink">
@@ -206,169 +220,178 @@ export function LevelFormModal({
             </div>
           )}
 
-          {!editing && (
-            <FormField label="Competência *" htmlFor="lf-competency">
-              <Select
-                items={competencyOptions}
-                value={selectedCompetencyId || undefined}
-                onValueChange={(v) => setField('selectedCompetencyId', v)}
-                placeholder={
-                  loadingCompetencies ? 'A carregar…' : 'Selecionar competência'
-                }
-                disabled={loadingCompetencies}
-                className="w-full"
-              />
-            </FormField>
-          )}
+          <StepPanel stepper={stepper} index={0}>
+            {!editing && (
+              <FormField label="Competência *" htmlFor="lf-competency">
+                <Select
+                  items={competencyOptions}
+                  value={selectedCompetencyId || undefined}
+                  onValueChange={(v) => setField('selectedCompetencyId', v)}
+                  placeholder={
+                    loadingCompetencies
+                      ? 'A carregar…'
+                      : 'Selecionar competência'
+                  }
+                  disabled={loadingCompetencies}
+                  className="w-full"
+                />
+              </FormField>
+            )}
 
-          <div className="grid grid-cols-2 gap-4">
-            <FormField label="Nível (escala 1-5) *" htmlFor="lf-value">
-              <Select
-                items={VALUE_ITEMS}
-                value={value || undefined}
-                onValueChange={(v) => setField('value', v)}
-                placeholder="Nível"
-                className="w-full"
-              />
-            </FormField>
-            <FormField label="Código" htmlFor="lf-code">
-              <Input
-                id="lf-code"
-                value={code}
-                onChange={(e) => setField('code', e.target.value)}
-                placeholder="Ex.: NIV-3"
-                maxLength={60}
-                className="w-full"
-              />
-            </FormField>
-          </div>
-
-          <div className="flex items-end gap-3">
-            <div className="flex-1">
-              <FormField label="Nome *" htmlFor="lf-name">
-                <Combobox
-                  items={LEVEL_NAME_OPTIONS}
-                  value={name || undefined}
-                  onValueChange={(v) => setField('name', v)}
-                  placeholder="Selecionar ou escrever"
-                  searchPlaceholder="Escreva para filtrar ou indicar outro…"
-                  allowCustom
+            <div className="grid grid-cols-2 gap-4">
+              <FormField label="Nível (escala 1-5) *" htmlFor="lf-value">
+                <Select
+                  items={VALUE_ITEMS}
+                  value={value || undefined}
+                  onValueChange={(v) => setField('value', v)}
+                  placeholder="Nível"
+                  className="w-full"
+                />
+              </FormField>
+              <FormField label="Código" htmlFor="lf-code">
+                <Input
+                  id="lf-code"
+                  value={code}
+                  onChange={(e) => setField('code', e.target.value)}
+                  placeholder="Ex.: NIV-3"
+                  maxLength={60}
+                  className="w-full"
                 />
               </FormField>
             </div>
-            <Button
-              intent="ghost"
-              size="sm"
-              onClick={applyPreset}
-              disabled={!value}
+
+            <div className="flex items-end gap-3">
+              <div className="flex-1">
+                <FormField label="Nome *" htmlFor="lf-name">
+                  <Combobox
+                    items={LEVEL_NAME_OPTIONS}
+                    value={name || undefined}
+                    onValueChange={(v) => setField('name', v)}
+                    placeholder="Selecionar ou escrever"
+                    searchPlaceholder="Escreva para filtrar ou indicar outro…"
+                    allowCustom
+                  />
+                </FormField>
+              </div>
+              <Button
+                intent="ghost"
+                size="sm"
+                onClick={applyPreset}
+                disabled={!value}
+              >
+                Usar escala proposta
+              </Button>
+            </div>
+
+            <FormField label="Descrição" htmlFor="lf-description">
+              <Textarea
+                id="lf-description"
+                value={description}
+                onChange={(e) => setField('description', e.target.value)}
+                rows={2}
+                placeholder="Âncoras comportamentais deste nível."
+                className="w-full"
+              />
+            </FormField>
+
+            <div className="grid grid-cols-2 gap-4">
+              <FormField label="Pontuação mínima" htmlFor="lf-min">
+                <Input
+                  id="lf-min"
+                  type="number"
+                  value={minScore}
+                  onChange={(e) => setField('minScore', e.target.value)}
+                  className="w-full"
+                />
+              </FormField>
+              <FormField label="Pontuação máxima" htmlFor="lf-max">
+                <Input
+                  id="lf-max"
+                  type="number"
+                  value={maxScore}
+                  onChange={(e) => setField('maxScore', e.target.value)}
+                  className="w-full"
+                />
+              </FormField>
+            </div>
+          </StepPanel>
+          <StepPanel stepper={stepper} index={1}>
+            <FormField label="Comportamentos esperados" htmlFor="lf-behaviors">
+              <LevelMultiField
+                id="lf-behaviors"
+                options={LEVEL_BEHAVIORS_OPTIONS}
+                value={expectedBehaviors}
+                onChange={(v) => setField('expectedBehaviors', v)}
+              />
+            </FormField>
+
+            <FormField
+              label="Conhecimentos demonstrados"
+              htmlFor="lf-knowledge"
             >
-              Usar escala proposta
-            </Button>
-          </div>
-
-          <FormField label="Descrição" htmlFor="lf-description">
-            <Textarea
-              id="lf-description"
-              value={description}
-              onChange={(e) => setField('description', e.target.value)}
-              rows={2}
-              placeholder="Âncoras comportamentais deste nível."
-              className="w-full"
-            />
-          </FormField>
-
-          <div className="grid grid-cols-2 gap-4">
-            <FormField label="Pontuação mínima" htmlFor="lf-min">
-              <Input
-                id="lf-min"
-                type="number"
-                value={minScore}
-                onChange={(e) => setField('minScore', e.target.value)}
-                className="w-full"
-              />
-            </FormField>
-            <FormField label="Pontuação máxima" htmlFor="lf-max">
-              <Input
-                id="lf-max"
-                type="number"
-                value={maxScore}
-                onChange={(e) => setField('maxScore', e.target.value)}
-                className="w-full"
-              />
-            </FormField>
-          </div>
-
-          <FormField label="Comportamentos esperados" htmlFor="lf-behaviors">
-            <LevelMultiField
-              id="lf-behaviors"
-              options={LEVEL_BEHAVIORS_OPTIONS}
-              value={expectedBehaviors}
-              onChange={(v) => setField('expectedBehaviors', v)}
-            />
-          </FormField>
-
-          <FormField label="Conhecimentos demonstrados" htmlFor="lf-knowledge">
-            <LevelMultiField
-              id="lf-knowledge"
-              options={LEVEL_DEMONSTRATED_OPTIONS}
-              value={knowledgeDemonstrated}
-              onChange={(v) => setField('knowledgeDemonstrated', v)}
-            />
-          </FormField>
-
-          <div className="grid grid-cols-2 gap-4">
-            <FormField label="Autonomia" htmlFor="lf-autonomy">
               <LevelMultiField
-                id="lf-autonomy"
-                options={LEVEL_AUTONOMY_OPTIONS}
-                value={autonomy}
-                onChange={(v) => setField('autonomy', v)}
+                id="lf-knowledge"
+                options={LEVEL_DEMONSTRATED_OPTIONS}
+                value={knowledgeDemonstrated}
+                onChange={(v) => setField('knowledgeDemonstrated', v)}
               />
             </FormField>
-            <FormField label="Complexidade das tarefas" htmlFor="lf-complexity">
+
+            <div className="grid grid-cols-2 gap-4">
+              <FormField label="Autonomia" htmlFor="lf-autonomy">
+                <LevelMultiField
+                  id="lf-autonomy"
+                  options={LEVEL_AUTONOMY_OPTIONS}
+                  value={autonomy}
+                  onChange={(v) => setField('autonomy', v)}
+                />
+              </FormField>
+              <FormField
+                label="Complexidade das tarefas"
+                htmlFor="lf-complexity"
+              >
+                <LevelMultiField
+                  id="lf-complexity"
+                  options={LEVEL_COMPLEXITY_OPTIONS}
+                  value={taskComplexity}
+                  onChange={(v) => setField('taskComplexity', v)}
+                />
+              </FormField>
+            </div>
+          </StepPanel>
+          <StepPanel stepper={stepper} index={2}>
+            <FormField label="Evidências observáveis" htmlFor="lf-evidence">
               <LevelMultiField
-                id="lf-complexity"
-                options={LEVEL_COMPLEXITY_OPTIONS}
-                value={taskComplexity}
-                onChange={(v) => setField('taskComplexity', v)}
+                id="lf-evidence"
+                options={LEVEL_EVIDENCE_OPTIONS}
+                value={observableEvidence}
+                onChange={(v) => setField('observableEvidence', v)}
               />
             </FormField>
-          </div>
 
-          <FormField label="Evidências observáveis" htmlFor="lf-evidence">
-            <LevelMultiField
-              id="lf-evidence"
-              options={LEVEL_EVIDENCE_OPTIONS}
-              value={observableEvidence}
-              onChange={(v) => setField('observableEvidence', v)}
-            />
-          </FormField>
-
-          <FormField label="Critérios de avaliação" htmlFor="lf-criteria">
-            <LevelMultiField
-              id="lf-criteria"
-              options={LEVEL_CRITERIA_OPTIONS}
-              value={evaluationCriteria}
-              onChange={(v) => setField('evaluationCriteria', v)}
-            />
-          </FormField>
-
-          {editing && (
-            <FormField label="Estado" htmlFor="lf-status">
-              <Select
-                items={STATUS_ITEMS}
-                value={status}
-                onValueChange={(v) => setField('status', v)}
-                className="w-full"
+            <FormField label="Critérios de avaliação" htmlFor="lf-criteria">
+              <LevelMultiField
+                id="lf-criteria"
+                options={LEVEL_CRITERIA_OPTIONS}
+                value={evaluationCriteria}
+                onChange={(v) => setField('evaluationCriteria', v)}
               />
             </FormField>
-          )}
+
+            {editing && (
+              <FormField label="Estado" htmlFor="lf-status">
+                <Select
+                  items={STATUS_ITEMS}
+                  value={status}
+                  onValueChange={(v) => setField('status', v)}
+                  className="w-full"
+                />
+              </FormField>
+            )}
+          </StepPanel>
         </div>
 
-        <div className="mt-6 flex justify-end gap-3">
-          <Button intent="ghost" onClick={onClose} disabled={loading}>
-            Cancelar
-          </Button>
+        <StepFooter stepper={stepper} onCancel={onClose}>
           <Button
             onClick={handleSubmit}
             disabled={!canSubmit}
@@ -376,7 +399,7 @@ export function LevelFormModal({
           >
             {editing ? 'Guardar' : 'Criar'}
           </Button>
-        </div>
+        </StepFooter>
       </ModalContent>
     </Modal>
   );

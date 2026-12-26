@@ -23,6 +23,12 @@ import { Combobox } from '@/components/ui/Combobox';
 import { DEV_ACTION_TYPE_CFG, PLAN_GOAL_OPTIONS } from './constants';
 import { useCompetencyOptions, type DirectoryUser } from './modelFormData';
 import { UserFilterSearch } from './UserFilterSearch';
+import {
+  ModalSteps,
+  StepFooter,
+  StepPanel,
+  useStepper,
+} from '@/components/ui/Stepper';
 
 export interface DevelopmentPlanFormModalProps {
   onClose: () => void;
@@ -70,6 +76,12 @@ interface FormValues {
   actionDueDate: string;
   submitError: string;
 }
+
+const DEVELOPMENT_PLAN_FORM_MODAL_STEPS = [
+  'Plano',
+  'Competência',
+  'Primeira ação',
+] as const;
 
 export function DevelopmentPlanFormModal({
   onClose,
@@ -180,6 +192,11 @@ export function DevelopmentPlanFormModal({
     save.mutate(undefined);
   };
 
+  const validateStep = (s: number): string => {
+    if (s === 0 && !name.trim()) return 'Indique o nome do plano.';
+    return '';
+  };
+  const stepper = useStepper(DEVELOPMENT_PLAN_FORM_MODAL_STEPS, validateStep);
   return (
     <Modal open onOpenChange={(open) => !open && onClose()}>
       <ModalContent
@@ -187,6 +204,7 @@ export function DevelopmentPlanFormModal({
         description="Cria o plano, atribui-o a um colaborador e define a primeira acção para evoluir a competência."
         className="max-h-[90vh] max-w-xl overflow-y-auto"
       >
+        <ModalSteps stepper={stepper} />
         <div className="mt-5 space-y-4">
           {submitError && (
             <div className="flex items-center gap-2 rounded-card bg-danger-subtle p-3 text-sm text-danger-ink">
@@ -195,151 +213,154 @@ export function DevelopmentPlanFormModal({
             </div>
           )}
 
-          <FormField label="Atribuir a (colaborador) *" htmlFor="dp-user">
-            <UserFilterSearch
-              selected={user}
-              onChange={(u) => setField('user', u)}
-              className="w-full"
-            />
-          </FormField>
-
-          <FormField label="Nome do plano *" htmlFor="dp-name">
-            <Input
-              id="dp-name"
-              value={name}
-              onChange={(e) => setField('name', e.target.value)}
-              placeholder="Ex.: Evolução em Liderança 2026"
-              maxLength={200}
-              className="w-full"
-            />
-          </FormField>
-
-          <FormField label="Objectivo *" htmlFor="dp-goal">
-            <Combobox
-              items={PLAN_GOAL_OPTIONS}
-              value={goal || undefined}
-              onValueChange={(v) => setField('goal', v)}
-              placeholder="Selecionar ou escrever o objectivo"
-              searchPlaceholder="Escreva para filtrar ou indicar outro…"
-              allowCustom
-            />
-          </FormField>
-
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-            <FormField label="Prioridade" htmlFor="dp-priority">
-              <Select
-                items={PRIORITY_ITEMS}
-                value={priority}
-                onValueChange={(v) => setField('priority', v)}
+          <StepPanel stepper={stepper} index={0}>
+            <FormField label="Atribuir a (colaborador) *" htmlFor="dp-user">
+              <UserFilterSearch
+                selected={user}
+                onChange={(u) => setField('user', u)}
                 className="w-full"
               />
             </FormField>
-            <FormField label="Início" htmlFor="dp-start">
+
+            <FormField label="Nome do plano *" htmlFor="dp-name">
               <Input
-                id="dp-start"
-                type="date"
-                value={startDate}
-                onChange={(e) => setField('startDate', e.target.value)}
+                id="dp-name"
+                value={name}
+                onChange={(e) => setField('name', e.target.value)}
+                placeholder="Ex.: Evolução em Liderança 2026"
+                maxLength={200}
                 className="w-full"
               />
             </FormField>
-            <FormField label="Fim" htmlFor="dp-end">
-              <Input
-                id="dp-end"
-                type="date"
-                value={endDate}
-                onChange={(e) => setField('endDate', e.target.value)}
-                className="w-full"
-              />
-            </FormField>
-          </div>
-          {datesInvalid && (
-            <p className="text-sm text-danger-ink">
-              A data de fim não pode ser anterior à de início.
-            </p>
-          )}
 
-          <FormField label="Competência a evoluir *" htmlFor="dp-competency">
-            <Select
-              items={competencyOptions}
-              value={competencyId || undefined}
-              onValueChange={(v) => setField('competencyId', v)}
-              placeholder={
-                loadingCompetencies ? 'A carregar…' : 'Selecionar competência'
-              }
-              disabled={loadingCompetencies}
-              className="w-full"
-            />
-          </FormField>
-
-          <div className="grid grid-cols-2 gap-4">
-            <FormField label="Nível actual" htmlFor="dp-current">
-              <Select
-                items={LEVEL_ITEMS}
-                value={currentLevel || undefined}
-                onValueChange={(v) => setField('currentLevel', v)}
-                placeholder="Nível"
-                className="w-full"
+            <FormField label="Objectivo *" htmlFor="dp-goal">
+              <Combobox
+                items={PLAN_GOAL_OPTIONS}
+                value={goal || undefined}
+                onValueChange={(v) => setField('goal', v)}
+                placeholder="Selecionar ou escrever o objectivo"
+                searchPlaceholder="Escreva para filtrar ou indicar outro…"
+                allowCustom
               />
             </FormField>
-            <FormField label="Nível objectivo" htmlFor="dp-target">
-              <Select
-                items={LEVEL_ITEMS}
-                value={targetLevel || undefined}
-                onValueChange={(v) => setField('targetLevel', v)}
-                placeholder="Nível"
-                className="w-full"
-              />
-            </FormField>
-          </div>
-          {levelsInvalid && (
-            <p className="text-sm text-danger-ink">
-              O nível objectivo tem de ser superior ao nível actual.
-            </p>
-          )}
 
-          <div className="rounded-card border border-border p-4">
-            <p className="mb-3 font-body text-sm font-semibold text-ink">
-              Primeira acção de desenvolvimento
-            </p>
-            <div className="space-y-4">
-              <FormField label="Título da acção *" htmlFor="dp-action-title">
-                <Input
-                  id="dp-action-title"
-                  value={actionTitle}
-                  onChange={(e) => setField('actionTitle', e.target.value)}
-                  placeholder="Ex.: Curso de comunicação eficaz"
-                  maxLength={200}
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+              <FormField label="Prioridade" htmlFor="dp-priority">
+                <Select
+                  items={PRIORITY_ITEMS}
+                  value={priority}
+                  onValueChange={(v) => setField('priority', v)}
                   className="w-full"
                 />
               </FormField>
-              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                <FormField label="Tipo de acção" htmlFor="dp-action-type">
-                  <Select
-                    items={ACTION_TYPE_ITEMS}
-                    value={actionType}
-                    onValueChange={(v) => setField('actionType', v)}
-                    className="w-full"
-                  />
-                </FormField>
-                <FormField label="Conclusão prevista" htmlFor="dp-action-due">
+              <FormField label="Início" htmlFor="dp-start">
+                <Input
+                  id="dp-start"
+                  type="date"
+                  value={startDate}
+                  onChange={(e) => setField('startDate', e.target.value)}
+                  className="w-full"
+                />
+              </FormField>
+              <FormField label="Fim" htmlFor="dp-end">
+                <Input
+                  id="dp-end"
+                  type="date"
+                  value={endDate}
+                  onChange={(e) => setField('endDate', e.target.value)}
+                  className="w-full"
+                />
+              </FormField>
+            </div>
+            {datesInvalid && (
+              <p className="text-sm text-danger-ink">
+                A data de fim não pode ser anterior à de início.
+              </p>
+            )}
+          </StepPanel>
+          <StepPanel stepper={stepper} index={1}>
+            <FormField label="Competência a evoluir *" htmlFor="dp-competency">
+              <Select
+                items={competencyOptions}
+                value={competencyId || undefined}
+                onValueChange={(v) => setField('competencyId', v)}
+                placeholder={
+                  loadingCompetencies ? 'A carregar…' : 'Selecionar competência'
+                }
+                disabled={loadingCompetencies}
+                className="w-full"
+              />
+            </FormField>
+
+            <div className="grid grid-cols-2 gap-4">
+              <FormField label="Nível actual" htmlFor="dp-current">
+                <Select
+                  items={LEVEL_ITEMS}
+                  value={currentLevel || undefined}
+                  onValueChange={(v) => setField('currentLevel', v)}
+                  placeholder="Nível"
+                  className="w-full"
+                />
+              </FormField>
+              <FormField label="Nível objectivo" htmlFor="dp-target">
+                <Select
+                  items={LEVEL_ITEMS}
+                  value={targetLevel || undefined}
+                  onValueChange={(v) => setField('targetLevel', v)}
+                  placeholder="Nível"
+                  className="w-full"
+                />
+              </FormField>
+            </div>
+            {levelsInvalid && (
+              <p className="text-sm text-danger-ink">
+                O nível objectivo tem de ser superior ao nível actual.
+              </p>
+            )}
+          </StepPanel>
+          <StepPanel stepper={stepper} index={2}>
+            <div className="rounded-card border border-border p-4">
+              <p className="mb-3 font-body text-sm font-semibold text-ink">
+                Primeira acção de desenvolvimento
+              </p>
+              <div className="space-y-4">
+                <FormField label="Título da acção *" htmlFor="dp-action-title">
                   <Input
-                    id="dp-action-due"
-                    type="date"
-                    value={actionDueDate}
-                    onChange={(e) => setField('actionDueDate', e.target.value)}
+                    id="dp-action-title"
+                    value={actionTitle}
+                    onChange={(e) => setField('actionTitle', e.target.value)}
+                    placeholder="Ex.: Curso de comunicação eficaz"
+                    maxLength={200}
                     className="w-full"
                   />
                 </FormField>
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                  <FormField label="Tipo de acção" htmlFor="dp-action-type">
+                    <Select
+                      items={ACTION_TYPE_ITEMS}
+                      value={actionType}
+                      onValueChange={(v) => setField('actionType', v)}
+                      className="w-full"
+                    />
+                  </FormField>
+                  <FormField label="Conclusão prevista" htmlFor="dp-action-due">
+                    <Input
+                      id="dp-action-due"
+                      type="date"
+                      value={actionDueDate}
+                      onChange={(e) =>
+                        setField('actionDueDate', e.target.value)
+                      }
+                      className="w-full"
+                    />
+                  </FormField>
+                </div>
               </div>
             </div>
-          </div>
+          </StepPanel>
         </div>
 
-        <div className="mt-6 flex justify-end gap-3">
-          <Button intent="ghost" onClick={onClose} disabled={loading}>
-            Cancelar
-          </Button>
+        <StepFooter stepper={stepper} onCancel={onClose}>
           <Button
             onClick={handleSubmit}
             disabled={!canSubmit}
@@ -347,7 +368,7 @@ export function DevelopmentPlanFormModal({
           >
             Criar e atribuir
           </Button>
-        </div>
+        </StepFooter>
       </ModalContent>
     </Modal>
   );
