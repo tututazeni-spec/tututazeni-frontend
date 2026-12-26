@@ -35,6 +35,12 @@ import {
 } from './enrollData';
 import { Checkbox } from '@/components/ui/Checkbox';
 import { EmptyState } from '@/components/ui/EmptyState';
+import {
+  ModalSteps,
+  StepFooter,
+  StepPanel,
+  useStepper,
+} from '@/components/ui/Stepper';
 
 export interface EnrollUserModalProps {
   onClose: () => void;
@@ -50,6 +56,11 @@ interface BulkResult {
   total: number;
   details?: { errors: Array<{ userId: number; error: string }> };
 }
+
+const ENROLL_USER_MODAL_STEPS = [
+  'Curso e colaboradores',
+  'Departamentos e prazo',
+] as const;
 
 export function EnrollUserModal({
   onClose,
@@ -191,6 +202,7 @@ export function EnrollUserModal({
     });
   };
 
+  const stepper = useStepper(ENROLL_USER_MODAL_STEPS);
   return (
     <Modal open onOpenChange={(open) => !open && onClose()}>
       <ModalContent
@@ -198,6 +210,7 @@ export function EnrollUserModal({
         description="Inscreve um colaborador, ou departamentos inteiros, num curso. Ele passa a ver o curso em “As minhas matrículas”."
         className="max-w-lg max-h-[90vh] overflow-y-auto"
       >
+        <ModalSteps stepper={stepper} />
         <div className="mt-5 space-y-4">
           {submitError && (
             <div className="flex items-center gap-2 rounded-card bg-danger-subtle p-3 text-sm text-danger-ink">
@@ -206,174 +219,171 @@ export function EnrollUserModal({
             </div>
           )}
 
-          <FormField label="Curso *" htmlFor="eu-course">
-            <Combobox
-              items={courseOptions}
-              value={courseId || undefined}
-              onValueChange={setCourseId}
-              placeholder="Selecionar curso"
-              searchPlaceholder="Escreva para filtrar cursos…"
-              emptyText="Nenhum curso encontrado"
-              disabled={!!initialCourseId}
-            />
-          </FormField>
+          <StepPanel stepper={stepper} index={0}>
+            <FormField label="Curso *" htmlFor="eu-course">
+              <Combobox
+                items={courseOptions}
+                value={courseId || undefined}
+                onValueChange={setCourseId}
+                placeholder="Selecionar curso"
+                searchPlaceholder="Escreva para filtrar cursos…"
+                emptyText="Nenhum curso encontrado"
+                disabled={!!initialCourseId}
+              />
+            </FormField>
 
-          <FormField
-            label={deptIds.length > 0 ? 'Colaborador' : 'Colaborador *'}
-            htmlFor="eu-user"
-          >
-            {selectedUser ? (
-              <div className="flex items-center gap-2 rounded-control border-[1.5px] border-border-strong bg-surface px-2 py-1.5">
-                <Avatar
-                  name={selectedUser.fullName}
-                  url={selectedUser.avatarUrl ?? undefined}
-                  size="sm"
-                />
-                <div className="min-w-0 flex-1">
-                  <div className="truncate text-sm text-ink">
-                    {selectedUser.fullName}
+            <FormField
+              label={deptIds.length > 0 ? 'Colaborador' : 'Colaborador *'}
+              htmlFor="eu-user"
+            >
+              {selectedUser ? (
+                <div className="flex items-center gap-2 rounded-control border-[1.5px] border-border-strong bg-surface px-2 py-1.5">
+                  <Avatar
+                    name={selectedUser.fullName}
+                    url={selectedUser.avatarUrl ?? undefined}
+                    size="sm"
+                  />
+                  <div className="min-w-0 flex-1">
+                    <div className="truncate text-sm text-ink">
+                      {selectedUser.fullName}
+                    </div>
+                    {selectedUser.email && (
+                      <div className="truncate text-xs text-ink-faint">
+                        {selectedUser.email}
+                      </div>
+                    )}
                   </div>
-                  {selectedUser.email && (
-                    <div className="truncate text-xs text-ink-faint">
-                      {selectedUser.email}
+                  <IconButton
+                    icon={X}
+                    label="Remover colaborador"
+                    intent="ghost"
+                    size="compact"
+                    type="button"
+                    onClick={() => setSelectedUser(null)}
+                  />
+                </div>
+              ) : (
+                <div className="relative">
+                  <Input
+                    variant="underline"
+                    id="eu-user"
+                    value={userSearch}
+                    onChange={(e) => setUserSearch(e.target.value)}
+                    className="w-full"
+                    placeholder="Pesquisar por nome ou email…"
+                    autoComplete="off"
+                  />
+                  {userSearch.trim().length > 0 && (
+                    <div className="absolute z-10 mt-1 max-h-56 w-full overflow-y-auto rounded-card border border-border bg-surface shadow-elevated">
+                      {usersLoading && (
+                        <div className="px-3 py-2 text-sm text-ink-muted">
+                          A pesquisar…
+                        </div>
+                      )}
+                      {!usersLoading && users.length === 0 && (
+                        <EmptyState
+                          variant="inline"
+                          title="Nenhum colaborador encontrado"
+                        />
+                      )}
+                      {users.map((u) => (
+                        <button
+                          key={u.id}
+                          type="button"
+                          onClick={() => {
+                            setSelectedUser(u);
+                            setUserSearch('');
+                          }}
+                          className="flex w-full items-center gap-2 px-3 py-2 text-left hover:bg-primary-subtle"
+                        >
+                          <Avatar
+                            name={u.fullName}
+                            url={u.avatarUrl ?? undefined}
+                            size="sm"
+                          />
+                          <div className="min-w-0">
+                            <div className="truncate text-sm text-ink">
+                              {u.fullName}
+                            </div>
+                            <div className="truncate text-xs text-ink-faint">
+                              {u.department?.name ?? u.email ?? '—'}
+                            </div>
+                          </div>
+                        </button>
+                      ))}
                     </div>
                   )}
                 </div>
-                <IconButton
-                  icon={X}
-                  label="Remover colaborador"
-                  intent="ghost"
-                  size="compact"
-                  type="button"
-                  onClick={() => setSelectedUser(null)}
-                />
-              </div>
-            ) : (
-              <div className="relative">
-                <Input
-                  id="eu-user"
-                  value={userSearch}
-                  onChange={(e) => setUserSearch(e.target.value)}
-                  className="w-full"
-                  placeholder="Pesquisar por nome ou email…"
-                  autoComplete="off"
-                />
-                {userSearch.trim().length > 0 && (
-                  <div className="absolute z-10 mt-1 max-h-56 w-full overflow-y-auto rounded-card border border-border bg-surface shadow-elevated">
-                    {usersLoading && (
-                      <div className="px-3 py-2 text-sm text-ink-muted">
-                        A pesquisar…
-                      </div>
-                    )}
-                    {!usersLoading && users.length === 0 && (
-                      <EmptyState
-                        variant="inline"
-                        title="Nenhum colaborador encontrado"
+              )}
+            </FormField>
+          </StepPanel>
+          <StepPanel stepper={stepper} index={1}>
+            <FormField label="Departamentos" htmlFor="eu-depts">
+              <div
+                id="eu-depts"
+                className="max-h-40 overflow-y-auto rounded-control border-[1.5px] border-border-strong bg-surface"
+              >
+                {deptOptions.length === 0 ? (
+                  <EmptyState
+                    variant="inline"
+                    title="Nenhum departamento encontrado"
+                  />
+                ) : (
+                  deptOptions.map((d) => (
+                    <label
+                      key={d.value}
+                      className={`flex items-center gap-2 border-b border-border px-3 py-2 text-sm last:border-0 ${
+                        d.userCount === 0
+                          ? 'cursor-not-allowed text-ink-faint'
+                          : 'cursor-pointer text-ink hover:bg-surface-sunken'
+                      }`}
+                    >
+                      <Checkbox
+                        checked={deptIds.includes(d.value)}
+                        onChange={() => toggleDept(d.value)}
+                        disabled={d.userCount === 0}
                       />
-                    )}
-                    {users.map((u) => (
-                      <button
-                        key={u.id}
-                        type="button"
-                        onClick={() => {
-                          setSelectedUser(u);
-                          setUserSearch('');
-                        }}
-                        className="flex w-full items-center gap-2 px-3 py-2 text-left hover:bg-primary-subtle"
-                      >
-                        <Avatar
-                          name={u.fullName}
-                          url={u.avatarUrl ?? undefined}
-                          size="sm"
-                        />
-                        <div className="min-w-0">
-                          <div className="truncate text-sm text-ink">
-                            {u.fullName}
-                          </div>
-                          <div className="truncate text-xs text-ink-faint">
-                            {u.department?.name ?? u.email ?? '—'}
-                          </div>
-                        </div>
-                      </button>
-                    ))}
-                  </div>
+                      <span className="flex-1">{d.label}</span>
+                      {d.userCount !== undefined && (
+                        <span className="text-xs text-ink-faint">
+                          {d.userCount === 0
+                            ? 'sem colaboradores'
+                            : `${d.userCount} colaborador${d.userCount === 1 ? '' : 'es'}`}
+                        </span>
+                      )}
+                    </label>
+                  ))
                 )}
               </div>
-            )}
-          </FormField>
-
-          <FormField label="Departamentos" htmlFor="eu-depts">
-            <div
-              id="eu-depts"
-              className="max-h-40 overflow-y-auto rounded-control border-[1.5px] border-border-strong bg-surface"
-            >
-              {deptOptions.length === 0 ? (
-                <EmptyState
-                  variant="inline"
-                  title="Nenhum departamento encontrado"
-                />
-              ) : (
-                deptOptions.map((d) => (
-                  <label
-                    key={d.value}
-                    className={`flex items-center gap-2 border-b border-border px-3 py-2 text-sm last:border-0 ${
-                      d.userCount === 0
-                        ? 'cursor-not-allowed text-ink-faint'
-                        : 'cursor-pointer text-ink hover:bg-surface-sunken'
-                    }`}
-                  >
-                    <Checkbox
-                      checked={deptIds.includes(d.value)}
-                      onChange={() => toggleDept(d.value)}
-                      disabled={d.userCount === 0}
-                    />
-                    <span className="flex-1">{d.label}</span>
-                    {d.userCount !== undefined && (
-                      <span className="text-xs text-ink-faint">
-                        {d.userCount === 0
-                          ? 'sem colaboradores'
-                          : `${d.userCount} colaborador${d.userCount === 1 ? '' : 'es'}`}
-                      </span>
-                    )}
-                  </label>
-                ))
-              )}
-            </div>
-            <p className="mt-1 text-xs text-ink-faint">
-              {deptIds.length > 0
-                ? `${deptIds.length} departamento${deptIds.length === 1 ? '' : 's'} seleccionado${deptIds.length === 1 ? '' : 's'}: todos os colaboradores activos serão matriculados.`
-                : 'Opcional. Pode escolher mais de um departamento.'}
-            </p>
-          </FormField>
-
-          <div className="grid grid-cols-2 gap-3">
-            <FormField label="Prazo (opcional)" htmlFor="eu-deadline">
-              <Input
-                id="eu-deadline"
-                type="date"
-                value={deadline}
-                onChange={(e) => setDeadline(e.target.value)}
-                className="w-full"
-              />
+              <p className="mt-1 text-xs text-ink-faint">
+                {deptIds.length > 0
+                  ? `${deptIds.length} departamento${deptIds.length === 1 ? '' : 's'} seleccionado${deptIds.length === 1 ? '' : 's'}: todos os colaboradores activos serão matriculados.`
+                  : 'Opcional. Pode escolher mais de um departamento.'}
+              </p>
             </FormField>
-            <label className="flex items-end gap-2 pb-2.5 text-sm text-ink-muted">
-              <Checkbox
-                checked={mandatory}
-                onChange={(e) => setMandatory(e.target.checked)}
-              />
-              Matrícula obrigatória
-            </label>
-          </div>
+
+            <div className="grid grid-cols-2 gap-3">
+              <FormField label="Prazo (opcional)" htmlFor="eu-deadline">
+                <Input
+                  id="eu-deadline"
+                  type="date"
+                  value={deadline}
+                  onChange={(e) => setDeadline(e.target.value)}
+                  className="w-full"
+                />
+              </FormField>
+              <label className="flex items-end gap-2 pb-2.5 text-sm text-ink-muted">
+                <Checkbox
+                  checked={mandatory}
+                  onChange={(e) => setMandatory(e.target.checked)}
+                />
+                Matrícula obrigatória
+              </label>
+            </div>
+          </StepPanel>
         </div>
 
-        <div className="mt-6 flex gap-3 border-t border-border pt-4">
-          <Button
-            intent="secondary"
-            className="flex-1 justify-center"
-            onClick={onClose}
-          >
-            Cancelar
-          </Button>
+        <StepFooter stepper={stepper} onCancel={onClose}>
           <Button
             className="flex-1 justify-center"
             onClick={handleSubmit}
@@ -382,7 +392,7 @@ export function EnrollUserModal({
           >
             {loading ? 'A matricular…' : 'Matricular'}
           </Button>
-        </div>
+        </StepFooter>
       </ModalContent>
     </Modal>
   );

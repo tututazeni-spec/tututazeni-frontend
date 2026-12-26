@@ -18,6 +18,12 @@ import { Combobox } from '@/components/ui/Combobox';
 import { FormField } from '@/components/ui/FormField';
 import { Input } from '@/components/ui/Input';
 import { Modal, ModalContent } from '@/components/ui/Modal';
+import {
+  ModalSteps,
+  StepFooter,
+  StepPanel,
+  useStepper,
+} from '@/components/ui/Stepper';
 import { Select } from '@/components/ui/Select';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { VirtualList } from '@/components/ui/VirtualList';
@@ -49,6 +55,8 @@ interface BulkResult {
     errors: Array<{ userId: number; error: string }>;
   };
 }
+
+const BULK_STEPS = ['Curso e colaboradores', 'Prazo'] as const;
 
 export function BulkEnrollModal({
   onClose,
@@ -107,6 +115,12 @@ export function BulkEnrollModal({
   const canSubmit =
     Boolean(courseId) && selected.size > 0 && !loading && !result;
 
+  const stepper = useStepper(BULK_STEPS, (step) =>
+    step === 0 && (!courseId || selected.size === 0)
+      ? 'Escolha o curso e pelo menos um colaborador.'
+      : '',
+  );
+
   const handleSubmit = () => {
     if (!canSubmit) return;
     setSubmitError('');
@@ -147,6 +161,7 @@ export function BulkEnrollModal({
           </div>
         ) : (
           <>
+            <ModalSteps stepper={stepper} />
             <div className="mt-5 space-y-4">
               {submitError && (
                 <div className="flex items-center gap-2 rounded-card bg-danger-subtle p-3 text-sm text-danger-ink">
@@ -155,154 +170,151 @@ export function BulkEnrollModal({
                 </div>
               )}
 
-              <FormField label="Curso *" htmlFor="be-course">
-                <Combobox
-                  items={courseOptions}
-                  value={courseId || undefined}
-                  onValueChange={setCourseId}
-                  placeholder="Selecionar curso"
-                  searchPlaceholder="Escreva para filtrar cursos…"
-                  emptyText="Nenhum curso encontrado"
-                  disabled={!!initialCourseId}
-                />
-              </FormField>
-
-              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                <FormField label="Departamento" htmlFor="be-dept">
-                  <Select
-                    items={[
-                      { value: ALL_DEPTS, label: 'Todos os departamentos' },
-                      ...deptOptions,
-                    ]}
-                    value={deptFilter}
-                    onValueChange={setDeptFilter}
-                    placeholder="Todos os departamentos"
-                    className="w-full"
+              <StepPanel stepper={stepper} index={0}>
+                <FormField label="Curso *" htmlFor="be-course">
+                  <Combobox
+                    items={courseOptions}
+                    value={courseId || undefined}
+                    onValueChange={setCourseId}
+                    placeholder="Selecionar curso"
+                    searchPlaceholder="Escreva para filtrar cursos…"
+                    emptyText="Nenhum curso encontrado"
+                    disabled={!!initialCourseId}
                   />
                 </FormField>
-                <FormField label="Pesquisar" htmlFor="be-search">
-                  <Input
-                    id="be-search"
-                    value={userSearch}
-                    onChange={(e) => setUserSearch(e.target.value)}
-                    className="w-full"
-                    placeholder="Nome ou email…"
-                    autoComplete="off"
-                  />
-                </FormField>
-              </div>
 
-              {selected.size > 0 && (
-                <div className="rounded-card border border-border bg-info-subtle px-3 py-2">
-                  <div className="mb-1 flex items-center justify-between">
-                    <span className="text-xs font-medium text-info-ink">
-                      {selected.size} seleccionado
-                      {selected.size === 1 ? '' : 's'}
-                    </span>
-                    <button
-                      type="button"
-                      onClick={() => setSelected(new Map())}
-                      className="text-xs text-info-ink hover:underline"
-                    >
-                      Limpar
-                    </button>
-                  </div>
-                  <div className="flex max-h-20 flex-wrap gap-1 overflow-y-auto">
-                    {[...selected.values()].map((u) => (
-                      <span
-                        key={u.id}
-                        className="inline-flex items-center gap-1 rounded-full bg-surface px-2 py-0.5 text-xs text-ink"
-                      >
-                        {u.fullName}
-                        <IconButton
-                          icon={X}
-                          label={`Remover ${u.fullName}`}
-                          intent="ghost"
-                          size="xs"
-                          type="button"
-                          onClick={() => toggle(u)}
-                        />
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                  <FormField label="Departamento" htmlFor="be-dept">
+                    <Select
+                      items={[
+                        { value: ALL_DEPTS, label: 'Todos os departamentos' },
+                        ...deptOptions,
+                      ]}
+                      value={deptFilter}
+                      variant="underline"
+                      onValueChange={setDeptFilter}
+                      placeholder="Todos os departamentos"
+                      className="w-full"
+                    />
+                  </FormField>
+                  <FormField label="Pesquisar" htmlFor="be-search">
+                    <Input
+                      id="be-search"
+                      variant="underline"
+                      value={userSearch}
+                      onChange={(e) => setUserSearch(e.target.value)}
+                      className="w-full"
+                      placeholder="Nome ou email…"
+                      autoComplete="off"
+                    />
+                  </FormField>
+                </div>
+
+                {selected.size > 0 && (
+                  <div className="rounded-card border border-border bg-info-subtle px-3 py-2">
+                    <div className="mb-1 flex items-center justify-between">
+                      <span className="text-xs font-medium text-info-ink">
+                        {selected.size} seleccionado
+                        {selected.size === 1 ? '' : 's'}
                       </span>
-                    ))}
-                  </div>
-                </div>
-              )}
-
-              {usersLoading ? (
-                <div className="max-h-64 overflow-y-auto rounded-card border border-border p-3">
-                  <Skeleton
-                    rows={4}
-                    wrapperClassName="space-y-2"
-                    itemClassName="h-10 rounded-card bg-surface-sunken"
-                  />
-                </div>
-              ) : users.length === 0 ? (
-                <div className="max-h-64 overflow-y-auto rounded-card border border-border">
-                  <EmptyState
-                    variant="inline"
-                    title="Nenhum colaborador encontrado"
-                  />
-                </div>
-              ) : (
-                <VirtualList
-                  items={users}
-                  getKey={(u) => u.id}
-                  estimateSize={57}
-                  className="max-h-64 rounded-card border border-border"
-                  renderItem={(u) => (
-                    <label className="flex cursor-pointer items-center gap-3 border-b border-border px-3 py-2 hover:bg-surface-sunken">
-                      <Checkbox
-                        checked={selected.has(u.id)}
-                        onChange={() => toggle(u)}
-                      />
-                      <Avatar
-                        name={u.fullName}
-                        url={u.avatarUrl ?? undefined}
-                        size="sm"
-                      />
-                      <div className="min-w-0 flex-1">
-                        <div className="truncate text-sm text-ink">
+                      <button
+                        type="button"
+                        onClick={() => setSelected(new Map())}
+                        className="text-xs text-info-ink hover:underline"
+                      >
+                        Limpar
+                      </button>
+                    </div>
+                    <div className="flex max-h-20 flex-wrap gap-1 overflow-y-auto">
+                      {[...selected.values()].map((u) => (
+                        <span
+                          key={u.id}
+                          className="inline-flex items-center gap-1 rounded-full bg-surface px-2 py-0.5 text-xs text-ink"
+                        >
                           {u.fullName}
-                        </div>
-                        <div className="truncate text-xs text-ink-faint">
-                          {u.department?.name ?? u.email ?? '—'}
-                        </div>
-                      </div>
-                    </label>
-                  )}
-                />
-              )}
+                          <IconButton
+                            icon={X}
+                            label={`Remover ${u.fullName}`}
+                            intent="ghost"
+                            size="xs"
+                            type="button"
+                            onClick={() => toggle(u)}
+                          />
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+                )}
 
-              <div className="grid grid-cols-2 gap-3">
-                <FormField label="Prazo (opcional)" htmlFor="be-deadline">
-                  <Input
-                    id="be-deadline"
-                    type="date"
-                    value={deadline}
-                    onChange={(e) => setDeadline(e.target.value)}
-                    className="w-full"
+                {usersLoading ? (
+                  <div className="max-h-64 overflow-y-auto rounded-card border border-border p-3">
+                    <Skeleton
+                      rows={4}
+                      wrapperClassName="space-y-2"
+                      itemClassName="h-10 rounded-card bg-surface-sunken"
+                    />
+                  </div>
+                ) : users.length === 0 ? (
+                  <div className="max-h-64 overflow-y-auto rounded-card border border-border">
+                    <EmptyState
+                      variant="inline"
+                      title="Nenhum colaborador encontrado"
+                    />
+                  </div>
+                ) : (
+                  <VirtualList
+                    items={users}
+                    getKey={(u) => u.id}
+                    estimateSize={57}
+                    className="max-h-64 rounded-card border border-border"
+                    renderItem={(u) => (
+                      <label className="flex cursor-pointer items-center gap-3 border-b border-border px-3 py-2 hover:bg-surface-sunken">
+                        <Checkbox
+                          checked={selected.has(u.id)}
+                          onChange={() => toggle(u)}
+                        />
+                        <Avatar
+                          name={u.fullName}
+                          url={u.avatarUrl ?? undefined}
+                          size="sm"
+                        />
+                        <div className="min-w-0 flex-1">
+                          <div className="truncate text-sm text-ink">
+                            {u.fullName}
+                          </div>
+                          <div className="truncate text-xs text-ink-faint">
+                            {u.department?.name ?? u.email ?? '—'}
+                          </div>
+                        </div>
+                      </label>
+                    )}
                   />
-                </FormField>
-                <label className="flex items-end gap-2 pb-2.5 text-sm text-ink-muted">
-                  <Checkbox
-                    checked={mandatory}
-                    onChange={(e) => setMandatory(e.target.checked)}
-                  />
-                  Matrícula obrigatória
-                </label>
-              </div>
+                )}
+              </StepPanel>
+              <StepPanel stepper={stepper} index={1}>
+                <div className="grid grid-cols-2 gap-3">
+                  <FormField label="Prazo (opcional)" htmlFor="be-deadline">
+                    <Input
+                      id="be-deadline"
+                      type="date"
+                      value={deadline}
+                      onChange={(e) => setDeadline(e.target.value)}
+                      className="w-full"
+                    />
+                  </FormField>
+                  <label className="flex items-end gap-2 pb-2.5 text-sm text-ink-muted">
+                    <Checkbox
+                      checked={mandatory}
+                      onChange={(e) => setMandatory(e.target.checked)}
+                    />
+                    Matrícula obrigatória
+                  </label>
+                </div>
+              </StepPanel>
             </div>
 
-            <div className="mt-6 flex gap-3 border-t border-border pt-4">
+            <StepFooter stepper={stepper} onCancel={onClose}>
               <Button
-                intent="secondary"
-                className="flex-1 justify-center"
-                onClick={onClose}
-              >
-                Cancelar
-              </Button>
-              <Button
-                className="flex-1 justify-center"
                 onClick={handleSubmit}
                 disabled={!canSubmit}
                 loading={loading}
@@ -311,7 +323,7 @@ export function BulkEnrollModal({
                   ? 'A matricular…'
                   : `Matricular ${selected.size || ''}`.trim()}
               </Button>
-            </div>
+            </StepFooter>
           </>
         )}
       </ModalContent>

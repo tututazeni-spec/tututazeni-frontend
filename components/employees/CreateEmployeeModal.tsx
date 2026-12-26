@@ -25,6 +25,12 @@ import {
   SENIORITY_LABELS,
   WORKMODE_LABELS,
 } from './constants';
+import {
+  ModalSteps,
+  StepFooter,
+  StepPanel,
+  useStepper,
+} from '@/components/ui/Stepper';
 
 export interface CreateEmployeeModalProps {
   onClose: () => void;
@@ -43,6 +49,11 @@ const CONTRACT_ITEMS = Object.entries(CONTRACT_LABELS).map(([k, v]) => ({
   value: k,
   label: v,
 }));
+
+const CREATE_EMPLOYEE_MODAL_STEPS = [
+  'Dados pessoais',
+  'Função e contrato',
+] as const;
 
 export function CreateEmployeeModal({
   onClose,
@@ -92,6 +103,7 @@ export function CreateEmployeeModal({
     createEmployee.mutate(undefined);
   });
 
+  const stepper = useStepper(CREATE_EMPLOYEE_MODAL_STEPS);
   return (
     <Modal open onOpenChange={(open) => !open && onClose()}>
       <ModalContent
@@ -99,6 +111,7 @@ export function CreateEmployeeModal({
         description="Preencha os dados básicos"
         className="max-w-lg max-h-[90vh] overflow-y-auto"
       >
+        <ModalSteps stepper={stepper} />
         <div className="mt-5 space-y-4">
           {error && (
             <div className="flex items-center gap-2 p-3 bg-danger-subtle text-danger-ink rounded-card text-sm">
@@ -107,96 +120,94 @@ export function CreateEmployeeModal({
             </div>
           )}
 
-          <div className="grid grid-cols-1 gap-4">
-            <FormField label="Nome completo *" htmlFor="ce-name">
-              <Input
-                id="ce-name"
-                value={form.name}
-                onChange={(e) => setField('name', e.target.value)}
-                className="w-full"
-                placeholder="Ex: Ana Ferreira"
-              />
-            </FormField>
-
-            <FormField label="E-mail corporativo *" htmlFor="ce-email">
-              <Input
-                id="ce-email"
-                type="email"
-                value={form.email}
-                onChange={(e) => setField('email', e.target.value)}
-                className="w-full"
-                placeholder="ana@empresa.com"
-              />
-            </FormField>
-
-            <div className="grid grid-cols-2 gap-3">
-              <FormField label="Cargo *" htmlFor="ce-role">
+          <StepPanel stepper={stepper} index={0}>
+            <div className="grid grid-cols-1 gap-4">
+              <FormField label="Nome completo *" htmlFor="ce-name">
                 <Input
-                  id="ce-role"
-                  value={form.role}
-                  onChange={(e) => setField('role', e.target.value)}
+                  id="ce-name"
+                  value={form.name}
+                  onChange={(e) => setField('name', e.target.value)}
                   className="w-full"
-                  placeholder="Ex: Desenvolvedor"
+                  placeholder="Ex: Ana Ferreira"
                 />
               </FormField>
-              <FormField label="Departamento" htmlFor="ce-department">
+
+              <FormField label="E-mail corporativo *" htmlFor="ce-email">
                 <Input
-                  id="ce-department"
-                  value={form.department}
-                  onChange={(e) => setField('department', e.target.value)}
+                  id="ce-email"
+                  type="email"
+                  value={form.email}
+                  onChange={(e) => setField('email', e.target.value)}
                   className="w-full"
-                  placeholder="Ex: Tecnologia"
+                  placeholder="ana@empresa.com"
                 />
               </FormField>
             </div>
+          </StepPanel>
+          <StepPanel stepper={stepper} index={1}>
+            <div className="grid grid-cols-1 gap-4">
+              <div className="grid grid-cols-2 gap-3">
+                <FormField label="Cargo *" htmlFor="ce-role">
+                  <Input
+                    id="ce-role"
+                    value={form.role}
+                    onChange={(e) => setField('role', e.target.value)}
+                    className="w-full"
+                    placeholder="Ex: Desenvolvedor"
+                  />
+                </FormField>
+                <FormField label="Departamento" htmlFor="ce-department">
+                  <Input
+                    id="ce-department"
+                    value={form.department}
+                    onChange={(e) => setField('department', e.target.value)}
+                    className="w-full"
+                    placeholder="Ex: Tecnologia"
+                  />
+                </FormField>
+              </div>
 
-            <FormField label="Data de admissão *" htmlFor="ce-joinedAt">
-              <Input
-                id="ce-joinedAt"
-                type="date"
-                value={form.joinedAt}
-                onChange={(e) => setField('joinedAt', e.target.value)}
-                className="w-full"
-              />
-            </FormField>
+              <FormField label="Data de admissão *" htmlFor="ce-joinedAt">
+                <Input
+                  id="ce-joinedAt"
+                  type="date"
+                  value={form.joinedAt}
+                  onChange={(e) => setField('joinedAt', e.target.value)}
+                  className="w-full"
+                />
+              </FormField>
 
-            <div className="grid grid-cols-3 gap-3">
-              <FormField label="Senioridade" htmlFor="ce-seniority">
-                <Select
-                  items={SENIORITY_ITEMS}
-                  value={form.seniority || undefined}
-                  onValueChange={(v) => setField('seniority', v)}
-                  className="w-full"
-                />
-              </FormField>
-              <FormField label="Modalidade" htmlFor="ce-workMode">
-                <Select
-                  items={WORKMODE_ITEMS}
-                  value={form.workMode || undefined}
-                  onValueChange={(v) => setField('workMode', v)}
-                  className="w-full"
-                />
-              </FormField>
-              <FormField label="Contrato" htmlFor="ce-contractType">
-                <Select
-                  items={CONTRACT_ITEMS}
-                  value={form.contractType || undefined}
-                  onValueChange={(v) => setField('contractType', v)}
-                  className="w-full"
-                />
-              </FormField>
+              <div className="grid grid-cols-3 gap-3">
+                <FormField label="Senioridade" htmlFor="ce-seniority">
+                  <Select
+                    items={SENIORITY_ITEMS}
+                    value={form.seniority || undefined}
+                    onValueChange={(v) => setField('seniority', v)}
+                    className="w-full"
+                  />
+                </FormField>
+                <FormField label="Modalidade" htmlFor="ce-workMode">
+                  <Select
+                    items={WORKMODE_ITEMS}
+                    value={form.workMode || undefined}
+                    onValueChange={(v) => setField('workMode', v)}
+                    className="w-full"
+                  />
+                </FormField>
+                <FormField label="Contrato" htmlFor="ce-contractType">
+                  <Select
+                    items={CONTRACT_ITEMS}
+                    value={form.contractType || undefined}
+                    onValueChange={(v) => setField('contractType', v)}
+                    className="w-full"
+                  />
+                </FormField>
+              </div>
             </div>
-          </div>
+          </StepPanel>
         </div>
 
-        <div className="mt-6 flex gap-3 border-t border-border pt-4">
-          <Button
-            intent="secondary"
-            className="flex-1 justify-center"
-            onClick={onClose}
-          >
-            Cancelar
-          </Button>
+        <StepFooter stepper={stepper} onCancel={onClose}>
           <Button
             className="flex-1 justify-center"
             onClick={handleSubmit}
@@ -204,7 +215,7 @@ export function CreateEmployeeModal({
           >
             {loading ? 'Criando...' : 'Criar Colaborador'}
           </Button>
-        </div>
+        </StepFooter>
       </ModalContent>
     </Modal>
   );
