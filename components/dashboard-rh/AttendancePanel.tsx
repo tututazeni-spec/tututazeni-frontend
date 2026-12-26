@@ -25,6 +25,9 @@ import { STALE_TIME } from '@/lib/queryClient';
 import { Skeleton } from '@/components/ui/Skeleton';
 import type { AttendanceData } from './types';
 
+// Pendentes: laranja enquanto há pedidos por decidir, verde quando não há.
+const pendingTone = (count?: number) => (count ? 'orange' : 'green');
+
 export function AttendancePanel() {
   const { data, isLoading: loading } = useApiQuery<AttendanceData>(
     queryKeys.dashboardRh.attendance(),
@@ -44,10 +47,6 @@ export function AttendancePanel() {
 
   return (
     <div className="space-y-5">
-      <p className="font-body text-xs text-ink-faint">
-        Situação de hoje ({data?.date ?? '–'})
-      </p>
-
       <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
         <SpeedometerStatCard
           label="Taxa de Presença"
@@ -84,21 +83,21 @@ export function AttendancePanel() {
           icon={CalendarClock}
           label="Férias/Baixas Pendentes"
           value={k.pendingLeaves ?? 0}
-          tone="blue"
+          tone={pendingTone(k.pendingLeaves)}
         />
         <NavyStatCard
           href="/attendance"
           icon={FileCheck}
           label="Justificações Pendentes"
           value={k.pendingJustifications ?? 0}
-          tone="blue"
+          tone={pendingTone(k.pendingJustifications)}
         />
         <NavyStatCard
           href="/attendance"
           icon={Hourglass}
           label="Horas-Extra Pendentes"
           value={k.pendingOvertime ?? 0}
-          tone="blue"
+          tone={pendingTone(k.pendingOvertime)}
         />
       </div>
     </div>

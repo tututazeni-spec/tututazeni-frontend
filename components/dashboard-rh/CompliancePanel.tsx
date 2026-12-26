@@ -8,7 +8,6 @@
 import { useApiQuery } from '@/hooks/useApiQuery';
 import { queryKeys } from '@/lib/queryKeys';
 import { STALE_TIME } from '@/lib/queryClient';
-import { Badge } from '@/components/ui/Badge';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { NavyStatCard, type NavyStatTone } from '@/components/ui/NavyStatCard';
 import {
@@ -84,8 +83,8 @@ export function CompliancePanel() {
       </div>
 
       {(data?.recentCerts ?? []).length > 0 && (
-        <div className="rounded-card border border-border bg-surface p-5">
-          <h4 className="mb-3 font-body font-semibold text-ink-muted">
+        <div className="overflow-hidden rounded-card border border-border bg-surface p-5">
+          <h4 className="-mx-5 -mt-5 mb-3 bg-brand-dark px-5 py-3 font-body font-semibold text-white">
             Certificados Recentes (90 dias)
           </h4>
           <div className="space-y-2">
@@ -102,9 +101,9 @@ export function CompliancePanel() {
                     {c.title ?? 'Certificado'} · {c.user?.department?.name}
                   </p>
                 </div>
-                <Badge intent="info" dot={false}>
+                <span className="shrink-0 font-body text-xs text-ink">
                   {formatDateNumeric(c.issuedAt)}
-                </Badge>
+                </span>
               </div>
             ))}
           </div>

@@ -19,6 +19,9 @@ import {
 } from '@/components/ui/charts/SpeedometerStatCard';
 import type { TrainingData } from './types';
 
+// Uma cor por posição; só distingue as linhas (o número está sempre em texto).
+const COURSE_COLORS = ['#2B6CC4', '#2f9e63', '#e67e22', '#7c3aed', '#0891b2'];
+
 export function TrainingPanel() {
   const { data, isLoading: loading } = useApiQuery<TrainingData>(
     queryKeys.dashboardRh.training(),
@@ -95,7 +98,8 @@ export function TrainingPanel() {
                     )}
                     <div className="mt-1 h-2 w-full overflow-hidden rounded-full bg-border">
                       <BarFill
-                        className="h-full rounded-full bg-brand"
+                        className="h-full rounded-full"
+                        color={COURSE_COLORS[i % COURSE_COLORS.length]}
                         percent={(c.count / max) * 100}
                       />
                     </div>

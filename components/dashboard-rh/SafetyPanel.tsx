@@ -17,11 +17,12 @@ import type { HsSemaphore } from '@/components/health-safety/types';
 import { resolveBadge } from '@/lib/statusBadge';
 import { useIndicatorDashboard } from '@/hooks/useHealthSafety';
 
+// Mesmas cores do separador Indicadores do módulo: sem meta conta como verde.
 const TONE: Record<HsSemaphore, NavyStatTone> = {
   GREEN: 'green',
   AMBER: 'orange',
   RED: 'red',
-  NONE: 'blue',
+  NONE: 'green',
 };
 
 const day = (d: Date) => d.toISOString().slice(0, 10);
@@ -78,7 +79,7 @@ export function SafetyPanel() {
           icon={Eye}
           label="Quase-acidentes reportados"
           value={p.nearMisses}
-          tone="blue"
+          tone="orange"
         />
       </div>
       <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
