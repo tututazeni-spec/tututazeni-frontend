@@ -58,6 +58,7 @@ import {
   optStr,
 } from './shared';
 import type { Risk, RiskLevel, RiskStatus } from './types';
+import { StepPanel, useStepper } from '@/components/ui/Stepper';
 
 const PAGE_SIZE = 10;
 
@@ -597,6 +598,8 @@ function levelOf(score: number): RiskLevel {
   return 'LOW';
 }
 
+const RISK_FORM_STEPS = ['Avaliação', 'Descrição e mitigação'] as const;
+
 function RiskForm({ risk: r, onClose }: { risk?: Risk; onClose: () => void }) {
   const notify = useToast();
   const [title, setTitle] = useState(r?.title ?? '');
@@ -652,8 +655,14 @@ function RiskForm({ risk: r, onClose }: { risk?: Risk; onClose: () => void }) {
   };
 
   const scale = [1, 2, 3, 4, 5];
+  const validateStep = (s: number): string => {
+    if (s === 0 && !title.trim()) return 'Indique o título do risco.';
+    return '';
+  };
+  const stepper = useStepper(RISK_FORM_STEPS, validateStep);
   return (
     <FormModal
+      stepper={stepper}
       title={r ? 'Editar risco' : 'Registar risco'}
       description="O nível calcula-se por probabilidade × impacto."
       onClose={onClose}
@@ -661,111 +670,117 @@ function RiskForm({ risk: r, onClose }: { risk?: Risk; onClose: () => void }) {
       pending={save.isPending}
       error={error}
     >
-      <FormField label="Título *" htmlFor="rk-title">
-        <Input
-          id="rk-title"
-          value={title}
-          maxLength={200}
-          onChange={(e) => setTitle(e.target.value)}
-        />
-      </FormField>
-      <div className="grid gap-4 sm:grid-cols-4">
-        <FormField label="Categoria" htmlFor="rk-cat">
-          <NativeSelect
-            id="rk-cat"
-            className="w-full"
-            value={category}
-            onChange={(e) => setCategory(e.target.value)}
-          >
-            {Object.entries(RISK_CATEGORY).map(([v, l]) => (
-              <option key={v} value={v}>
-                {l}
-              </option>
-            ))}
-          </NativeSelect>
-        </FormField>
-        <FormField label="Probabilidade (1-5)" htmlFor="rk-p">
-          <NativeSelect
-            id="rk-p"
-            className="w-full"
-            value={probability}
-            onChange={(e) => setProbability(e.target.value)}
-          >
-            {scale.map((n) => (
-              <option key={n} value={n}>
-                {n}
-              </option>
-            ))}
-          </NativeSelect>
-        </FormField>
-        <FormField label="Impacto (1-5)" htmlFor="rk-i">
-          <NativeSelect
-            id="rk-i"
-            className="w-full"
-            value={impact}
-            onChange={(e) => setImpact(e.target.value)}
-          >
-            {scale.map((n) => (
-              <option key={n} value={n}>
-                {n}
-              </option>
-            ))}
-          </NativeSelect>
-        </FormField>
-        <div className="flex flex-col gap-1.5">
-          <span className="font-body text-xs font-medium text-ink">Nível</span>
-          <span className="pt-2">
-            <StatusPill map={RISK_LEVEL} value={level} />
-            <span className="ml-2 font-body text-xs text-ink-muted">
-              {score}
-            </span>
-          </span>
-        </div>
-      </div>
-      <div className="grid gap-4 sm:grid-cols-2">
-        <FormField
-          label={strict ? 'Responsável *' : 'Responsável'}
-          htmlFor="rk-owner"
-        >
-          <EmployeePicker
-            id="rk-owner"
-            value={ownerId}
-            initialLabel={r?.ownerName ?? undefined}
-            onChange={setOwnerId}
-          />
-        </FormField>
-        <FormField
-          label={strict ? 'Revisão até *' : 'Revisão até'}
-          htmlFor="rk-review"
-        >
+      <StepPanel stepper={stepper} index={0}>
+        <FormField label="Título *" htmlFor="rk-title">
           <Input
-            id="rk-review"
-            type="date"
-            value={reviewDueAt}
-            onChange={(e) => setReviewDueAt(e.target.value)}
+            id="rk-title"
+            value={title}
+            maxLength={200}
+            onChange={(e) => setTitle(e.target.value)}
           />
         </FormField>
-      </div>
-      <FormField label="Descrição" htmlFor="rk-desc">
-        <Textarea
-          id="rk-desc"
-          rows={3}
-          maxLength={5000}
-          className="w-full"
-          value={description}
-          onChange={(e) => setDescription(e.target.value)}
-        />
-      </FormField>
-      <FormField label="Plano de mitigação" htmlFor="rk-plan">
-        <Textarea
-          id="rk-plan"
-          rows={3}
-          maxLength={5000}
-          className="w-full"
-          value={plan}
-          onChange={(e) => setPlan(e.target.value)}
-        />
-      </FormField>
+        <div className="grid gap-4 sm:grid-cols-4">
+          <FormField label="Categoria" htmlFor="rk-cat">
+            <NativeSelect
+              id="rk-cat"
+              className="w-full"
+              value={category}
+              onChange={(e) => setCategory(e.target.value)}
+            >
+              {Object.entries(RISK_CATEGORY).map(([v, l]) => (
+                <option key={v} value={v}>
+                  {l}
+                </option>
+              ))}
+            </NativeSelect>
+          </FormField>
+          <FormField label="Probabilidade (1-5)" htmlFor="rk-p">
+            <NativeSelect
+              id="rk-p"
+              className="w-full"
+              value={probability}
+              onChange={(e) => setProbability(e.target.value)}
+            >
+              {scale.map((n) => (
+                <option key={n} value={n}>
+                  {n}
+                </option>
+              ))}
+            </NativeSelect>
+          </FormField>
+          <FormField label="Impacto (1-5)" htmlFor="rk-i">
+            <NativeSelect
+              id="rk-i"
+              className="w-full"
+              value={impact}
+              onChange={(e) => setImpact(e.target.value)}
+            >
+              {scale.map((n) => (
+                <option key={n} value={n}>
+                  {n}
+                </option>
+              ))}
+            </NativeSelect>
+          </FormField>
+          <div className="flex flex-col gap-1.5">
+            <span className="font-body text-xs font-medium text-ink">
+              Nível
+            </span>
+            <span className="pt-2">
+              <StatusPill map={RISK_LEVEL} value={level} />
+              <span className="ml-2 font-body text-xs text-ink-muted">
+                {score}
+              </span>
+            </span>
+          </div>
+        </div>
+        <div className="grid gap-4 sm:grid-cols-2">
+          <FormField
+            label={strict ? 'Responsável *' : 'Responsável'}
+            htmlFor="rk-owner"
+          >
+            <EmployeePicker
+              id="rk-owner"
+              value={ownerId}
+              initialLabel={r?.ownerName ?? undefined}
+              onChange={setOwnerId}
+            />
+          </FormField>
+          <FormField
+            label={strict ? 'Revisão até *' : 'Revisão até'}
+            htmlFor="rk-review"
+          >
+            <Input
+              id="rk-review"
+              type="date"
+              value={reviewDueAt}
+              onChange={(e) => setReviewDueAt(e.target.value)}
+            />
+          </FormField>
+        </div>
+      </StepPanel>
+      <StepPanel stepper={stepper} index={1}>
+        <FormField label="Descrição" htmlFor="rk-desc">
+          <Textarea
+            id="rk-desc"
+            rows={3}
+            maxLength={5000}
+            className="w-full"
+            value={description}
+            onChange={(e) => setDescription(e.target.value)}
+          />
+        </FormField>
+        <FormField label="Plano de mitigação" htmlFor="rk-plan">
+          <Textarea
+            id="rk-plan"
+            rows={3}
+            maxLength={5000}
+            className="w-full"
+            value={plan}
+            onChange={(e) => setPlan(e.target.value)}
+          />
+        </FormField>
+      </StepPanel>
     </FormModal>
   );
 }

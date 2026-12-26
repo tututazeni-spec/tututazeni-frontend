@@ -9,11 +9,7 @@ import { AlertCircle } from 'lucide-react';
 import { resolveBadge, type StatusBadgeMap } from '@/lib/statusBadge';
 import { Button } from '@/components/ui/Button';
 import { Modal, ModalContent } from '@/components/ui/Modal';
-import {
-  ModalSteps,
-  StepFooter,
-  type Stepper,
-} from '@/components/ui/Stepper';
+import { ModalSteps, StepFooter, type Stepper } from '@/components/ui/Stepper';
 
 /** Pílula de estado a partir de um mapa label+cor (com fallback seguro). */
 export function StatusPill<S extends string>({

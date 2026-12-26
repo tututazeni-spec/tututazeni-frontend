@@ -37,6 +37,7 @@ import {
 } from '@/components/ui/Table';
 import { FormModal } from './shared';
 import type { ConsentPurpose, ConsentRecordRow } from './types';
+import { StepPanel, useStepper } from '@/components/ui/Stepper';
 
 const SECTIONS = [
   { value: 'purposes', label: 'Finalidades' },
@@ -156,6 +157,8 @@ function Purposes({ canManage }: { canManage: boolean }) {
   );
 }
 
+const PURPOSE_FORM_STEPS = ['Finalidade', 'Consentimento'] as const;
+
 function PurposeForm({
   purpose: p,
   onClose,
@@ -203,8 +206,17 @@ function PurposeForm({
     );
   };
 
+  const validateStep = (s: number): string => {
+    if (s === 0 && !title.trim()) return 'Indique o título.';
+    if (s === 0 && !p && !/^[A-Z][A-Z0-9_]{2,59}$/.test(code)) {
+      return 'O código usa maiúsculas, números e «_» (mínimo 3 caracteres).';
+    }
+    return '';
+  };
+  const stepper = useStepper(PURPOSE_FORM_STEPS, validateStep);
   return (
     <FormModal
+      stepper={stepper}
       title={p ? 'Editar finalidade' : 'Nova finalidade de consentimento'}
       description="O texto fica guardado em cada consentimento como prova do que o colaborador leu."
       onClose={onClose}
@@ -212,54 +224,59 @@ function PurposeForm({
       pending={save.isPending}
       error={error}
     >
-      {!p && (
-        <FormField
-          label="Código *"
-          htmlFor="cp-code"
-          hint="Estável e em maiúsculas, ex.: FOTO_PERFIL."
-        >
+      <StepPanel stepper={stepper} index={0}>
+        {!p && (
+          <FormField
+            label="Código *"
+            htmlFor="cp-code"
+            hint="Estável e em maiúsculas, ex.: FOTO_PERFIL."
+          >
+            <Input
+              id="cp-code"
+              value={code}
+              maxLength={60}
+              onChange={(e) => setCode(e.target.value.toUpperCase())}
+            />
+          </FormField>
+        )}
+        <FormField label="Título *" htmlFor="cp-title">
           <Input
-            id="cp-code"
-            value={code}
-            maxLength={60}
-            onChange={(e) => setCode(e.target.value.toUpperCase())}
+            id="cp-title"
+            value={title}
+            maxLength={200}
+            onChange={(e) => setTitle(e.target.value)}
           />
         </FormField>
-      )}
-      <FormField label="Título *" htmlFor="cp-title">
-        <Input
-          id="cp-title"
-          value={title}
-          maxLength={200}
-          onChange={(e) => setTitle(e.target.value)}
-        />
-      </FormField>
-      <FormField label="Texto do consentimento *" htmlFor="cp-desc">
-        <Textarea
-          id="cp-desc"
-          rows={6}
-          maxLength={5000}
-          className="w-full"
-          value={description}
-          onChange={(e) => setDescription(e.target.value)}
-        />
-      </FormField>
-      <label className="flex items-center gap-2 font-body text-sm text-ink">
-        <Checkbox
-          checked={required}
-          onChange={(e) => setRequired(e.target.checked)}
-        />
-        Necessário para usar a funcionalidade (não para o contrato de trabalho)
-      </label>
-      {p && (
+      </StepPanel>
+      <StepPanel stepper={stepper} index={1}>
+        <FormField label="Texto do consentimento *" htmlFor="cp-desc">
+          <Textarea
+            id="cp-desc"
+            rows={6}
+            maxLength={5000}
+            className="w-full"
+            value={description}
+            onChange={(e) => setDescription(e.target.value)}
+          />
+        </FormField>
         <label className="flex items-center gap-2 font-body text-sm text-ink">
           <Checkbox
-            checked={active}
-            onChange={(e) => setActive(e.target.checked)}
+            checked={required}
+            onChange={(e) => setRequired(e.target.checked)}
           />
-          Finalidade ativa
+          Necessário para usar a funcionalidade (não para o contrato de
+          trabalho)
         </label>
-      )}
+        {p && (
+          <label className="flex items-center gap-2 font-body text-sm text-ink">
+            <Checkbox
+              checked={active}
+              onChange={(e) => setActive(e.target.checked)}
+            />
+            Finalidade ativa
+          </label>
+        )}
+      </StepPanel>
     </FormModal>
   );
 }

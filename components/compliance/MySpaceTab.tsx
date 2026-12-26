@@ -29,6 +29,7 @@ import { Textarea } from '@/components/ui/Textarea';
 import { POLICY_CATEGORY, REPORT_TYPE } from './constants';
 import { FormModal, PlainText, SectionTitle } from './shared';
 import type { MyConsent, MyPolicy } from './types';
+import { StepPanel, useStepper } from '@/components/ui/Stepper';
 
 export function MySpaceTab() {
   const [reporting, setReporting] = useState(false);
@@ -316,6 +317,8 @@ function ConsentRow({ c }: { c: MyConsent }) {
 
 // ─── Reporte de incidente ─────────────────────────────────────────────────
 
+const REPORT_MODAL_STEPS = ['Classificação', 'Descrição'] as const;
+
 function ReportModal({ onClose }: { onClose: () => void }) {
   const notify = useToast();
   const report = useReportIncident();
@@ -354,8 +357,14 @@ function ReportModal({ onClose }: { onClose: () => void }) {
     );
   };
 
+  const validateStep = (s: number): string => {
+    if (s === 0 && !title.trim()) return 'Indique um título.';
+    return '';
+  };
+  const stepper = useStepper(REPORT_MODAL_STEPS, validateStep);
   return (
     <FormModal
+      stepper={stepper}
       title="Reportar um incidente"
       description="A equipa de conformidade recebe o seu reporte e trata-o com confidencialidade."
       onClose={onClose}
@@ -364,66 +373,71 @@ function ReportModal({ onClose }: { onClose: () => void }) {
       error={error}
       submitLabel="Enviar reporte"
     >
-      <FormField label="Título *" htmlFor="rp-title">
-        <Input
-          id="rp-title"
-          value={title}
-          maxLength={200}
-          onChange={(e) => setTitle(e.target.value)}
-        />
-      </FormField>
-      <div className="grid gap-4 sm:grid-cols-2">
-        <FormField label="Tipo *" htmlFor="rp-type">
-          <NativeSelect
-            id="rp-type"
-            className="w-full"
-            value={type}
-            onChange={(e) => setType(e.target.value)}
-          >
-            {Object.entries(REPORT_TYPE).map(([v, l]) => (
-              <option key={v} value={v}>
-                {l}
-              </option>
-            ))}
-          </NativeSelect>
+      <StepPanel stepper={stepper} index={0}>
+        <FormField label="Título *" htmlFor="rp-title">
+          <Input
+            id="rp-title"
+            value={title}
+            maxLength={200}
+            onChange={(e) => setTitle(e.target.value)}
+          />
         </FormField>
-        <FormField label="Gravidade (a sua perceção)" htmlFor="rp-sev">
-          <NativeSelect
-            id="rp-sev"
+        <div className="grid gap-4 sm:grid-cols-2">
+          <FormField label="Tipo *" htmlFor="rp-type">
+            <NativeSelect
+              id="rp-type"
+              className="w-full"
+              value={type}
+              onChange={(e) => setType(e.target.value)}
+            >
+              {Object.entries(REPORT_TYPE).map(([v, l]) => (
+                <option key={v} value={v}>
+                  {l}
+                </option>
+              ))}
+            </NativeSelect>
+          </FormField>
+          <FormField label="Gravidade (a sua perceção)" htmlFor="rp-sev">
+            <NativeSelect
+              id="rp-sev"
+              className="w-full"
+              value={severity}
+              onChange={(e) => setSeverity(e.target.value)}
+            >
+              <option value="LOW">Baixa</option>
+              <option value="MEDIUM">Média</option>
+              <option value="HIGH">Alta</option>
+            </NativeSelect>
+          </FormField>
+        </div>
+      </StepPanel>
+      <StepPanel stepper={stepper} index={1}>
+        <FormField label="O que aconteceu *" htmlFor="rp-desc">
+          <Textarea
+            id="rp-desc"
+            rows={6}
+            maxLength={5000}
             className="w-full"
-            value={severity}
-            onChange={(e) => setSeverity(e.target.value)}
-          >
-            <option value="LOW">Baixa</option>
-            <option value="MEDIUM">Média</option>
-            <option value="HIGH">Alta</option>
-          </NativeSelect>
+            value={description}
+            onChange={(e) => setDescription(e.target.value)}
+          />
         </FormField>
-      </div>
-      <FormField label="O que aconteceu *" htmlFor="rp-desc">
-        <Textarea
-          id="rp-desc"
-          rows={6}
-          maxLength={5000}
-          className="w-full"
-          value={description}
-          onChange={(e) => setDescription(e.target.value)}
-        />
-      </FormField>
-      <label className="flex items-start gap-2 font-body text-sm text-ink">
-        <Checkbox
-          className="mt-0.5"
-          checked={anonymous}
-          onChange={(e) => setAnonymous(e.target.checked)}
-        />
-        <span>
-          Reportar de forma anónima
-          <span className="block text-xs text-ink-muted">
-            Não guardamos o seu nome, o seu utilizador nem o seu IP neste
-            reporte. Sem identificação, não poderemos pedir-lhe mais informação.
+        <label className="flex items-start gap-2 font-body text-sm text-ink">
+          <Checkbox
+            className="mt-0.5"
+            checked={anonymous}
+            onChange={(e) => setAnonymous(e.target.checked)}
+          />
+          <span>
+            Reportar de forma anónima
+            <span className="block text-xs text-ink-muted">
+              Não guardamos o seu nome, o seu utilizador nem o seu IP neste
+              reporte. Sem identificação, não poderemos pedir-lhe mais
+              informação.
+            </span>
           </span>
-        </span>
-      </label>
+        </label>
+      </StepPanel>
     </FormModal>
   );
 }

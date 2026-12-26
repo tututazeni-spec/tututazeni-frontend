@@ -15,6 +15,7 @@ import { EmployeePicker } from '@/components/recruitment/EmployeePicker';
 import { FREQUENCY_LABEL, OBLIGATION_CATEGORY } from './constants';
 import { FormModal, dayToIso, optStr } from './shared';
 import type { Obligation } from './types';
+import { StepPanel, useStepper } from '@/components/ui/Stepper';
 
 export interface ObligationFormModalProps {
   obligation?: Obligation;
@@ -27,6 +28,11 @@ export interface ObligationFormModalProps {
   >;
   onClose: () => void;
 }
+
+const OBLIGATION_FORM_MODAL_STEPS = [
+  'Obrigação',
+  'Responsável e descrição',
+] as const;
 
 export function ObligationFormModal({
   obligation: o,
@@ -83,8 +89,17 @@ export function ObligationFormModal({
     );
   };
 
+  const validateStep = (s: number): string => {
+    if (s === 0 && !title.trim()) return 'Indique o título da obrigação.';
+    if (s === 0 && frequency !== 'ONCE' && !dueDate) {
+      return 'Uma obrigação periódica precisa de um prazo.';
+    }
+    return '';
+  };
+  const stepper = useStepper(OBLIGATION_FORM_MODAL_STEPS, validateStep);
   return (
     <FormModal
+      stepper={stepper}
       title={o ? 'Editar obrigação' : 'Nova obrigação'}
       description="Registe o que a lei ou um regulamento exige, o prazo e quem responde por isso."
       onClose={onClose}
@@ -92,82 +107,86 @@ export function ObligationFormModal({
       pending={save.isPending}
       error={error}
     >
-      <FormField label="Título *" htmlFor="ob-title">
-        <Input
-          id="ob-title"
-          value={title}
-          maxLength={200}
-          onChange={(e) => setTitle(e.target.value)}
-        />
-      </FormField>
-      <div className="grid gap-4 sm:grid-cols-3">
-        <FormField label="Categoria" htmlFor="ob-cat">
-          <NativeSelect
-            id="ob-cat"
-            className="w-full"
-            value={category}
-            onChange={(e) => setCategory(e.target.value)}
-          >
-            {Object.entries(OBLIGATION_CATEGORY).map(([v, l]) => (
-              <option key={v} value={v}>
-                {l}
-              </option>
-            ))}
-          </NativeSelect>
-        </FormField>
-        <FormField label="Periodicidade" htmlFor="ob-freq">
-          <NativeSelect
-            id="ob-freq"
-            className="w-full"
-            value={frequency}
-            onChange={(e) => setFrequency(e.target.value)}
-          >
-            {Object.entries(FREQUENCY_LABEL).map(([v, l]) => (
-              <option key={v} value={v}>
-                {l}
-              </option>
-            ))}
-          </NativeSelect>
-        </FormField>
-        <FormField label="Prazo" htmlFor="ob-due">
+      <StepPanel stepper={stepper} index={0}>
+        <FormField label="Título *" htmlFor="ob-title">
           <Input
-            id="ob-due"
-            type="date"
-            value={dueDate}
-            onChange={(e) => setDueDate(e.target.value)}
+            id="ob-title"
+            value={title}
+            maxLength={200}
+            onChange={(e) => setTitle(e.target.value)}
           />
         </FormField>
-      </div>
-      <FormField
-        label="Fonte legal"
-        htmlFor="ob-src"
-        hint="Lei e artigo de origem, ex.: Lei Geral do Trabalho, art. 98.º."
-      >
-        <Input
-          id="ob-src"
-          value={legalSource}
-          maxLength={300}
-          onChange={(e) => setLegalSource(e.target.value)}
-        />
-      </FormField>
-      <FormField label="Responsável" htmlFor="ob-owner">
-        <EmployeePicker
-          id="ob-owner"
-          value={ownerId}
-          initialLabel={o?.ownerName ?? undefined}
-          onChange={setOwnerId}
-        />
-      </FormField>
-      <FormField label="Descrição" htmlFor="ob-desc">
-        <Textarea
-          id="ob-desc"
-          rows={4}
-          maxLength={5000}
-          className="w-full"
-          value={description}
-          onChange={(e) => setDescription(e.target.value)}
-        />
-      </FormField>
+        <div className="grid gap-4 sm:grid-cols-3">
+          <FormField label="Categoria" htmlFor="ob-cat">
+            <NativeSelect
+              id="ob-cat"
+              className="w-full"
+              value={category}
+              onChange={(e) => setCategory(e.target.value)}
+            >
+              {Object.entries(OBLIGATION_CATEGORY).map(([v, l]) => (
+                <option key={v} value={v}>
+                  {l}
+                </option>
+              ))}
+            </NativeSelect>
+          </FormField>
+          <FormField label="Periodicidade" htmlFor="ob-freq">
+            <NativeSelect
+              id="ob-freq"
+              className="w-full"
+              value={frequency}
+              onChange={(e) => setFrequency(e.target.value)}
+            >
+              {Object.entries(FREQUENCY_LABEL).map(([v, l]) => (
+                <option key={v} value={v}>
+                  {l}
+                </option>
+              ))}
+            </NativeSelect>
+          </FormField>
+          <FormField label="Prazo" htmlFor="ob-due">
+            <Input
+              id="ob-due"
+              type="date"
+              value={dueDate}
+              onChange={(e) => setDueDate(e.target.value)}
+            />
+          </FormField>
+        </div>
+      </StepPanel>
+      <StepPanel stepper={stepper} index={1}>
+        <FormField
+          label="Fonte legal"
+          htmlFor="ob-src"
+          hint="Lei e artigo de origem, ex.: Lei Geral do Trabalho, art. 98.º."
+        >
+          <Input
+            id="ob-src"
+            value={legalSource}
+            maxLength={300}
+            onChange={(e) => setLegalSource(e.target.value)}
+          />
+        </FormField>
+        <FormField label="Responsável" htmlFor="ob-owner">
+          <EmployeePicker
+            id="ob-owner"
+            value={ownerId}
+            initialLabel={o?.ownerName ?? undefined}
+            onChange={setOwnerId}
+          />
+        </FormField>
+        <FormField label="Descrição" htmlFor="ob-desc">
+          <Textarea
+            id="ob-desc"
+            rows={4}
+            maxLength={5000}
+            className="w-full"
+            value={description}
+            onChange={(e) => setDescription(e.target.value)}
+          />
+        </FormField>
+      </StepPanel>
     </FormModal>
   );
 }
