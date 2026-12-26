@@ -15,6 +15,12 @@ import { Modal, ModalContent } from '@/components/ui/Modal';
 import { Select } from '@/components/ui/Select';
 import { Textarea } from '@/components/ui/Textarea';
 import { useToast } from '@/providers/ToastProvider';
+import {
+  ModalSteps,
+  StepFooter,
+  StepPanel,
+  useStepper,
+} from '@/components/ui/Stepper';
 
 const METHOD_ITEMS = [
   { value: 'PERCENT', label: 'Percentagem do salário bruto' },
@@ -24,6 +30,8 @@ const METHOD_ITEMS = [
 export interface NewDeductionModalProps {
   onClose: () => void;
 }
+
+const NEW_DEDUCTION_MODAL_STEPS = ['Dedução', 'Cálculo'] as const;
 
 export function NewDeductionModal({ onClose }: NewDeductionModalProps) {
   const notify = useToast();
@@ -69,71 +77,78 @@ export function NewDeductionModal({ onClose }: NewDeductionModalProps) {
     });
   };
 
+  const validateStep = (s: number): string => {
+    if (s === 0 && !name.trim()) return 'Indique o nome da dedução.';
+    return '';
+  };
+  const stepper = useStepper(NEW_DEDUCTION_MODAL_STEPS, validateStep);
   return (
     <Modal open onOpenChange={(open) => !open && onClose()}>
       <ModalContent title="Nova dedução ou imposto" className="max-w-lg">
+        <ModalSteps stepper={stepper} />
         <div className="mt-5 space-y-4">
-          <FormField label="Nome *" htmlFor="ded-name">
-            <Input
-              id="ded-name"
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              placeholder="Ex.: Seguro de vida"
-              className="w-full"
-            />
-          </FormField>
-          <FormField label="Descrição" htmlFor="ded-desc">
-            <Textarea
-              id="ded-desc"
-              value={description}
-              onChange={(e) => setDescription(e.target.value)}
-              rows={2}
-              className="w-full"
-            />
-          </FormField>
-          <FormField label="Tipo de cálculo *" htmlFor="ded-method">
-            <Select
-              items={METHOD_ITEMS}
-              value={method}
-              onValueChange={(v) => setMethod(v as 'PERCENT' | 'FIXED')}
-              className="w-full"
-            />
-          </FormField>
-          <FormField
-            label={method === 'PERCENT' ? 'Taxa (%) *' : 'Montante (AOA) *'}
-            htmlFor="ded-value"
-          >
-            <Input
-              id="ded-value"
-              type="number"
-              min={0}
-              max={method === 'PERCENT' ? 100 : undefined}
-              step="any"
-              value={value}
-              onChange={(e) => setValue(e.target.value)}
-              className="w-full"
-            />
-          </FormField>
-          <label className="flex cursor-pointer items-center gap-2">
-            <Checkbox
-              checked={mandatory}
-              onChange={(e) => setMandatory(e.target.checked)}
-            />
-            <span className="font-body text-sm text-ink">Obrigatória</span>
-          </label>
-          <p className="font-body text-xs text-ink-muted">
-            Fica em rascunho até ser publicada.
-          </p>
+          <StepPanel stepper={stepper} index={0}>
+            <FormField label="Nome *" htmlFor="ded-name">
+              <Input
+                id="ded-name"
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                placeholder="Ex.: Seguro de vida"
+                className="w-full"
+              />
+            </FormField>
+            <FormField label="Descrição" htmlFor="ded-desc">
+              <Textarea
+                id="ded-desc"
+                value={description}
+                onChange={(e) => setDescription(e.target.value)}
+                rows={2}
+                className="w-full"
+              />
+            </FormField>
+          </StepPanel>
+          <StepPanel stepper={stepper} index={1}>
+            <FormField label="Tipo de cálculo *" htmlFor="ded-method">
+              <Select
+                items={METHOD_ITEMS}
+                value={method}
+                onValueChange={(v) => setMethod(v as 'PERCENT' | 'FIXED')}
+                className="w-full"
+              />
+            </FormField>
+            <FormField
+              label={method === 'PERCENT' ? 'Taxa (%) *' : 'Montante (AOA) *'}
+              htmlFor="ded-value"
+            >
+              <Input
+                id="ded-value"
+                type="number"
+                min={0}
+                max={method === 'PERCENT' ? 100 : undefined}
+                step="any"
+                value={value}
+                onChange={(e) => setValue(e.target.value)}
+                className="w-full"
+              />
+            </FormField>
+            <label className="flex cursor-pointer items-center gap-2">
+              <Checkbox
+                checked={mandatory}
+                onChange={(e) => setMandatory(e.target.checked)}
+              />
+              <span className="font-body text-sm text-ink">Obrigatória</span>
+            </label>
+            <p className="font-body text-xs text-ink-muted">
+              Fica em rascunho até ser publicada.
+            </p>
+          </StepPanel>
         </div>
 
-        <div className="mt-6 flex justify-end gap-3">
-          <Button intent="ghost" onClick={onClose} disabled={create.isPending}>
-            Cancelar
-          </Button>
+        <StepFooter stepper={stepper} onCancel={onClose}>
           <Button onClick={submit} disabled={!valid} loading={create.isPending}>
             Guardar rascunho
           </Button>
-        </div>
+        </StepFooter>
       </ModalContent>
     </Modal>
   );

@@ -29,6 +29,12 @@ import type {
   ComponentType,
 } from './types';
 import { Checkbox } from '@/components/ui/Checkbox';
+import {
+  ModalSteps,
+  StepFooter,
+  StepPanel,
+  useStepper,
+} from '@/components/ui/Stepper';
 
 export interface ComponentFormModalProps {
   component?: SalaryComponent | null;
@@ -62,6 +68,8 @@ interface ComponentFormModalFormValues {
   submitError: string;
   condError: string;
 }
+
+const COMPONENT_FORM_MODAL_STEPS = ['Identificação', 'Cálculo'] as const;
 
 export function ComponentFormModal({
   component,
@@ -185,6 +193,11 @@ export function ComponentFormModal({
     save.mutate(body);
   };
 
+  const validateStep = (s: number): string => {
+    if (s === 0 && !name.trim()) return 'Indique o nome do componente.';
+    return '';
+  };
+  const stepper = useStepper(COMPONENT_FORM_MODAL_STEPS, validateStep);
   return (
     <Modal open onOpenChange={(open) => !open && onClose()}>
       <ModalContent
@@ -196,6 +209,7 @@ export function ComponentFormModal({
         }
         className="max-w-lg max-h-[90vh] overflow-y-auto"
       >
+        <ModalSteps stepper={stepper} />
         <div className="mt-5 space-y-4">
           {submitError && (
             <div className="flex items-center gap-2 rounded-card bg-danger-subtle p-3 text-sm text-danger-ink">
@@ -204,153 +218,155 @@ export function ComponentFormModal({
             </div>
           )}
 
-          {!editing && (
-            <FormField
-              label="Código *"
-              htmlFor="cf-code"
-              hint="Identificador único, imutável (ex.: BASE, TRANSPORT)."
-            >
-              <Input
-                id="cf-code"
-                value={code}
-                onChange={(e) => setField('code', e.target.value.toUpperCase())}
-                placeholder="BASE"
-                className="w-full font-body"
-              />
-            </FormField>
-          )}
-
-          <FormField label="Nome *" htmlFor="cf-name">
-            <Input
-              id="cf-name"
-              value={name}
-              onChange={(e) => setField('name', e.target.value)}
-              className="w-full"
-            />
-          </FormField>
-
-          <FormField label="Descrição" htmlFor="cf-description">
-            <Textarea
-              id="cf-description"
-              value={description}
-              onChange={(e) => setField('description', e.target.value)}
-              rows={2}
-              className="w-full"
-            />
-          </FormField>
-
-          <div className="grid grid-cols-2 gap-3">
-            <FormField label="Tipo *" htmlFor="cf-type">
-              <Select
-                items={TYPE_ITEMS}
-                value={type || undefined}
-                onValueChange={(v) => setField('type', v)}
-                placeholder="Selecionar"
-                className="w-full"
-              />
-            </FormField>
-            <FormField label="Tipo de cálculo *" htmlFor="cf-calc">
-              <Select
-                items={CALC_ITEMS}
-                value={calcType || undefined}
-                onValueChange={(v) => {
-                  setField('calcType', v);
-                  setField('condError', '');
-                }}
-                placeholder="Selecionar"
-                className="w-full"
-              />
-            </FormField>
-          </div>
-
-          {condLabel && (
-            <FormField
-              label={condLabel}
-              htmlFor="cf-cond"
-              hint={
-                calcType === 'PERCENT'
-                  ? 'Fracção: 0.10 = 10% (mesma convenção do motor de cálculo).'
-                  : calcType === 'FORMULA'
-                    ? 'Expressão avaliada pelo motor de cálculo.'
-                    : undefined
-              }
-            >
-              {calcType === 'FORMULA' ? (
+          <StepPanel stepper={stepper} index={0}>
+            {!editing && (
+              <FormField
+                label="Código *"
+                htmlFor="cf-code"
+                hint="Identificador único, imutável (ex.: BASE, TRANSPORT)."
+              >
                 <Input
-                  id="cf-cond"
-                  value={formula}
-                  onChange={(e) => setField('formula', e.target.value)}
+                  id="cf-code"
+                  value={code}
+                  onChange={(e) =>
+                    setField('code', e.target.value.toUpperCase())
+                  }
+                  placeholder="BASE"
                   className="w-full font-body"
                 />
-              ) : (
+              </FormField>
+            )}
+
+            <FormField label="Nome *" htmlFor="cf-name">
+              <Input
+                id="cf-name"
+                value={name}
+                onChange={(e) => setField('name', e.target.value)}
+                className="w-full"
+              />
+            </FormField>
+
+            <FormField label="Descrição" htmlFor="cf-description">
+              <Textarea
+                id="cf-description"
+                value={description}
+                onChange={(e) => setField('description', e.target.value)}
+                rows={2}
+                className="w-full"
+              />
+            </FormField>
+          </StepPanel>
+          <StepPanel stepper={stepper} index={1}>
+            <div className="grid grid-cols-2 gap-3">
+              <FormField label="Tipo *" htmlFor="cf-type">
+                <Select
+                  items={TYPE_ITEMS}
+                  value={type || undefined}
+                  onValueChange={(v) => setField('type', v)}
+                  placeholder="Selecionar"
+                  className="w-full"
+                />
+              </FormField>
+              <FormField label="Tipo de cálculo *" htmlFor="cf-calc">
+                <Select
+                  items={CALC_ITEMS}
+                  value={calcType || undefined}
+                  onValueChange={(v) => {
+                    setField('calcType', v);
+                    setField('condError', '');
+                  }}
+                  placeholder="Selecionar"
+                  className="w-full"
+                />
+              </FormField>
+            </div>
+
+            {condLabel && (
+              <FormField
+                label={condLabel}
+                htmlFor="cf-cond"
+                hint={
+                  calcType === 'PERCENT'
+                    ? 'Fracção: 0.10 = 10% (mesma convenção do motor de cálculo).'
+                    : calcType === 'FORMULA'
+                      ? 'Expressão avaliada pelo motor de cálculo.'
+                      : undefined
+                }
+              >
+                {calcType === 'FORMULA' ? (
+                  <Input
+                    id="cf-cond"
+                    value={formula}
+                    onChange={(e) => setField('formula', e.target.value)}
+                    className="w-full font-body"
+                  />
+                ) : (
+                  <Input
+                    id="cf-cond"
+                    type="number"
+                    step="any"
+                    value={calcType === 'FIXED' ? fixedValue : rate}
+                    onChange={(e) =>
+                      calcType === 'FIXED'
+                        ? setField('fixedValue', e.target.value)
+                        : setField('rate', e.target.value)
+                    }
+                    className="w-full"
+                  />
+                )}
+              </FormField>
+            )}
+            {calcType === 'TABLE' && (
+              <p className="font-body text-xs text-ink-faint">
+                Os escalões são geridos na configuração do país.
+              </p>
+            )}
+            {condError && (
+              <div className="flex items-center gap-2 rounded-card bg-danger-subtle p-3 text-sm text-danger-ink">
+                <AlertCircle size={16} strokeWidth={1.75} />
+                {condError}
+              </div>
+            )}
+
+            <div className="grid grid-cols-2 gap-3">
+              <label className="flex items-center gap-2 text-sm text-ink-muted">
+                <Checkbox
+                  checked={isTaxable}
+                  onChange={(e) => setField('isTaxable', e.target.checked)}
+                />
+                Tributável
+              </label>
+              <label className="flex items-center gap-2 text-sm text-ink-muted">
+                <Checkbox
+                  checked={isMandatory}
+                  onChange={(e) => setField('isMandatory', e.target.checked)}
+                />
+                Obrigatório
+              </label>
+              <FormField label="Ordem" htmlFor="cf-order">
                 <Input
-                  id="cf-cond"
+                  id="cf-order"
                   type="number"
-                  step="any"
-                  value={calcType === 'FIXED' ? fixedValue : rate}
+                  value={order}
+                  onChange={(e) => setField('order', e.target.value)}
+                  className="w-full"
+                />
+              </FormField>
+              <FormField label="País" htmlFor="cf-country">
+                <Input
+                  id="cf-country"
+                  value={countryCode}
                   onChange={(e) =>
-                    calcType === 'FIXED'
-                      ? setField('fixedValue', e.target.value)
-                      : setField('rate', e.target.value)
+                    setField('countryCode', e.target.value.toUpperCase())
                   }
                   className="w-full"
                 />
-              )}
-            </FormField>
-          )}
-          {calcType === 'TABLE' && (
-            <p className="font-body text-xs text-ink-faint">
-              Os escalões são geridos na configuração do país.
-            </p>
-          )}
-          {condError && (
-            <div className="flex items-center gap-2 rounded-card bg-danger-subtle p-3 text-sm text-danger-ink">
-              <AlertCircle size={16} strokeWidth={1.75} />
-              {condError}
+              </FormField>
             </div>
-          )}
-
-          <div className="grid grid-cols-2 gap-3">
-            <label className="flex items-center gap-2 text-sm text-ink-muted">
-              <Checkbox
-                checked={isTaxable}
-                onChange={(e) => setField('isTaxable', e.target.checked)}
-              />
-              Tributável
-            </label>
-            <label className="flex items-center gap-2 text-sm text-ink-muted">
-              <Checkbox
-                checked={isMandatory}
-                onChange={(e) => setField('isMandatory', e.target.checked)}
-              />
-              Obrigatório
-            </label>
-            <FormField label="Ordem" htmlFor="cf-order">
-              <Input
-                id="cf-order"
-                type="number"
-                value={order}
-                onChange={(e) => setField('order', e.target.value)}
-                className="w-full"
-              />
-            </FormField>
-            <FormField label="País" htmlFor="cf-country">
-              <Input
-                id="cf-country"
-                value={countryCode}
-                onChange={(e) =>
-                  setField('countryCode', e.target.value.toUpperCase())
-                }
-                className="w-full"
-              />
-            </FormField>
-          </div>
+          </StepPanel>
         </div>
 
-        <div className="mt-6 flex justify-end gap-3">
-          <Button intent="ghost" onClick={onClose} disabled={loading}>
-            Cancelar
-          </Button>
+        <StepFooter stepper={stepper} onCancel={onClose}>
           <Button
             onClick={handleSubmit}
             disabled={!baseValid}
@@ -358,7 +374,7 @@ export function ComponentFormModal({
           >
             {editing ? 'Guardar' : 'Criar'}
           </Button>
-        </div>
+        </StepFooter>
       </ModalContent>
     </Modal>
   );
