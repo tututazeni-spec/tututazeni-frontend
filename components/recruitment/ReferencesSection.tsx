@@ -95,6 +95,7 @@ function CheckRow({ c }: { c: ReferenceCheck }) {
           {c.kind === 'PROFESSIONAL_REFERENCE' && (
             <>
               <Input
+                variant="underline"
                 aria-label="E-mail do referente"
                 type="email"
                 className="w-56"
@@ -119,6 +120,7 @@ function CheckRow({ c }: { c: ReferenceCheck }) {
             </>
           )}
           <NativeSelect
+            variant="underline"
             aria-label="Parecer"
             density="sm"
             value={verdict}
@@ -208,6 +210,7 @@ export function ReferencesSection({
 
       <div className="mt-3 flex flex-wrap items-end gap-2">
         <NativeSelect
+          variant="underline"
           aria-label="Tipo de verificação"
           density="sm"
           value={kind}
@@ -222,6 +225,7 @@ export function ReferencesSection({
         {kind === 'PROFESSIONAL_REFERENCE' && (
           <>
             <Input
+              variant="underline"
               aria-label="Nome do referente"
               className="w-44"
               placeholder="Nome do referente"
@@ -229,6 +233,7 @@ export function ReferencesSection({
               onChange={(e) => setName(e.target.value)}
             />
             <Input
+              variant="underline"
               aria-label="Empresa"
               className="w-40"
               placeholder="Empresa"

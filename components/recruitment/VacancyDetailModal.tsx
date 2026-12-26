@@ -5,7 +5,6 @@
 'use client';
 
 import { useState } from 'react';
-import type { CSSProperties } from 'react';
 import { AlertCircle, Copy, Trash2 } from 'lucide-react';
 import {
   useAddChannel,
@@ -22,8 +21,18 @@ import { resolveBadge } from '@/lib/statusBadge';
 import { Button, IconButton } from '@/components/ui/Button';
 import { FormField } from '@/components/ui/FormField';
 import { Input } from '@/components/ui/Input';
-import { modelBackground } from '@/components/competencies/ModelBanner';
 import { Modal, ModalContent } from '@/components/ui/Modal';
+import {
+  CARD,
+  FICHA_CLASS,
+  Field,
+  Group,
+  LABEL,
+  Panel,
+  Stat,
+  TextBlock,
+  fichaStyle,
+} from './ficha';
 import { StageConfig } from './StageConfig';
 import { NativeSelect } from '@/components/ui/NativeSelect';
 import { QueryBoundary } from '@/components/ui/QueryBoundary';
@@ -57,99 +66,6 @@ export interface VacancyDetailModalProps {
   id: string;
   onClose: () => void;
   onEdit: (v: Vacancy) => void;
-}
-
-// Mesmo desenho da ficha do detalhe do modelo de competências (ModelBanner).
-const NAVY = '#0F1F3D';
-const LABEL =
-  'font-body text-[11px] font-semibold uppercase tracking-wide text-[#0F1F3D]/60';
-
-function Field({ label, value }: { label: string; value: React.ReactNode }) {
-  return (
-    <div className="min-w-0">
-      <dt className={LABEL}>{label}</dt>
-      <dd className="mt-1 whitespace-pre-wrap break-words font-body text-sm text-[#374151]">
-        {value || '—'}
-      </dd>
-    </div>
-  );
-}
-
-function Stat({
-  label,
-  value,
-  small = false,
-}: {
-  label: string;
-  value: React.ReactNode;
-  small?: boolean;
-}) {
-  return (
-    <div className="rounded-card border border-[#0F1F3D]/10 bg-white/70 px-4 py-3">
-      <dt className={LABEL}>{label}</dt>
-      <dd
-        className={`mt-1 break-words font-display font-extrabold leading-tight ${
-          small ? 'text-base' : 'text-2xl'
-        }`}
-        style={{ color: NAVY }}
-      >
-        {value}
-      </dd>
-    </div>
-  );
-}
-
-function Panel({ children }: { children: React.ReactNode }) {
-  return (
-    <dl className="grid gap-x-6 gap-y-4 rounded-card border border-[#0F1F3D]/10 bg-white/60 p-4 sm:grid-cols-2 lg:grid-cols-3">
-      {children}
-    </dl>
-  );
-}
-
-const CARD =
-  'space-y-3 rounded-card border border-[#0F1F3D]/10 bg-white/60 p-4';
-
-function Group({
-  title,
-  children,
-}: {
-  title: string;
-  children: React.ReactNode;
-}) {
-  return (
-    <section className="space-y-3">
-      <h3 className="flex items-center gap-2 font-display text-base font-extrabold text-[#0F1F3D]">
-        <span aria-hidden className="h-4 w-1 rounded-full bg-[#0F1F3D]" />
-        {title}
-      </h3>
-      {children}
-    </section>
-  );
-}
-
-function TextBlock({ title, text }: { title: string; text: string | null }) {
-  if (!text) return null;
-  const lines = text
-    .split('\n')
-    .map((l) => l.trim())
-    .filter(Boolean);
-  return (
-    <div className={CARD}>
-      <h4 className={LABEL}>{title}</h4>
-      {lines.length > 1 ? (
-        <ul className="mt-1 list-disc space-y-0.5 pl-5 font-body text-sm text-[#374151]">
-          {lines.map((l) => (
-            <li key={l}>{l}</li>
-          ))}
-        </ul>
-      ) : (
-        <p className="mt-1 whitespace-pre-wrap font-body text-sm text-[#374151]">
-          {text}
-        </p>
-      )}
-    </div>
-  );
 }
 
 function Chips({
@@ -671,16 +587,8 @@ export function VacancyDetailModal({
         title={query.data ? `${query.data.code} · ${query.data.title}` : 'Vaga'}
         hideHeading
         navyClose
-        className="max-h-[90vh] max-w-4xl overflow-y-auto p-0 [&>button[aria-label=Fechar]]:z-20 [&>button[aria-label=Fechar]]:rounded-full [&>button[aria-label=Fechar]]:bg-[#0F1F3D] [&>button[aria-label=Fechar]]:p-1.5 [&>button[aria-label=Fechar]]:shadow-md"
-        style={
-          {
-            background: modelBackground(),
-            '--color-brand-ink': NAVY,
-            '--color-brand': NAVY,
-            '--color-brand-hover': NAVY,
-            '--color-brand-active': NAVY,
-          } as CSSProperties
-        }
+        className={FICHA_CLASS}
+        style={fichaStyle()}
       >
         <QueryBoundary
           query={query}

@@ -106,6 +106,7 @@ export function ApplicationTestsSection({
                       falta corrigir respostas abertas
                     </span>
                     <Input
+                      variant="underline"
                       aria-label="Pontos das respostas abertas"
                       type="number"
                       min={0}
@@ -157,6 +158,7 @@ export function ApplicationTestsSection({
         <div className="mt-3 space-y-2">
           <div className="flex flex-wrap items-center gap-2">
             <NativeSelect
+              variant="underline"
               aria-label="Teste a enviar"
               density="sm"
               value={assessmentId}

@@ -162,6 +162,7 @@ export function ScreeningSection({
               {overriding && (
                 <div className="grid gap-2 sm:grid-cols-[7rem_1fr_auto]">
                   <Input
+                    variant="underline"
                     aria-label="Nova pontuação"
                     type="number"
                     min={0}
