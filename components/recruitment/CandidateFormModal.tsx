@@ -202,7 +202,10 @@ export function CandidateFormModal({ onClose }: CandidateFormModalProps) {
       return setError('O CV não pode exceder 3 MB.');
     }
     setError('');
-    setCv({ name: file.name.slice(0, 200), dataUrl: await readFileAsDataUrl(file) });
+    setCv({
+      name: file.name.slice(0, 200),
+      dataUrl: await readFileAsDataUrl(file),
+    });
   };
 
   const pickDoc = async (e: ChangeEvent<HTMLInputElement>) => {
@@ -241,25 +244,32 @@ export function CandidateFormModal({ onClose }: CandidateFormModalProps) {
               .sort((x, y) => y.code.length - x.code.length)
               .find((d) => r.phone?.startsWith(d.code));
             if (hit) setDial(hit.code);
-            setPhoneNumber(hit ? r.phone.slice(hit.code.length).trim() : r.phone);
+            setPhoneNumber(
+              hit ? r.phone.slice(hit.code.length).trim() : r.phone,
+            );
           }
           if (r.linkedinUrl && !linkedinUrl) setLinkedinUrl(r.linkedinUrl);
           if (r.portfolioUrl && !portfolioUrl) setPortfolioUrl(r.portfolioUrl);
           if (r.headline && !headline) setHeadline(r.headline);
           if (r.yearsOfExperience !== undefined && !years)
             setYears(String(r.yearsOfExperience));
-          if (r.academicLevel && !academicLevel) setAcademicLevel(r.academicLevel);
+          if (r.academicLevel && !academicLevel)
+            setAcademicLevel(r.academicLevel);
           if (r.skills.length) setSkills((s) => (s.length ? s : r.skills));
-          if (r.languages.length) setLanguages((l) => (l.length ? l : r.languages));
+          if (r.languages.length)
+            setLanguages((l) => (l.length ? l : r.languages));
           setError('');
           notify({
             title: 'Dados sugeridos a partir do CV',
-            description: 'Reveja e corrija os campos nas etapas anteriores antes de guardar.',
+            description:
+              'Reveja e corrija os campos nas etapas anteriores antes de guardar.',
             intent: 'success',
           });
         },
         onError: (e) =>
-          setError(e.message || 'Não foi possível ler o CV. Preencha manualmente.'),
+          setError(
+            e.message || 'Não foi possível ler o CV. Preencha manualmente.',
+          ),
       },
     );
   };
@@ -267,7 +277,8 @@ export function CandidateFormModal({ onClose }: CandidateFormModalProps) {
   const validateStep = (s: number): string => {
     if (s === 0) {
       if (!fullName.trim()) return 'Indique o nome do candidato.';
-      if (!/^\S+@\S+\.\S+$/.test(email.trim())) return 'Indique um e-mail válido.';
+      if (!/^\S+@\S+\.\S+$/.test(email.trim()))
+        return 'Indique um e-mail válido.';
       if (digits(phoneNumber).length < 7) return 'Indique um telefone válido.';
       for (const [v, label] of [
         [linkedinUrl, 'LinkedIn'],
@@ -335,7 +346,8 @@ export function CandidateFormModal({ onClose }: CandidateFormModalProps) {
       skills: skills.length ? skills : undefined,
       languages: languages.length ? languages : undefined,
       summary: str(summary),
-      expectedSalary: expectedSalary.trim() === '' ? undefined : Number(expectedSalary),
+      expectedSalary:
+        expectedSalary.trim() === '' ? undefined : Number(expectedSalary),
       availability: str(availability),
       mobility: str(mobility),
       source: choice?.source ?? 'MANUAL',
@@ -432,7 +444,11 @@ export function CandidateFormModal({ onClose }: CandidateFormModalProps) {
           {step === 0 && (
             <>
               <div className="flex items-center gap-4">
-                <Avatar name={fullName || 'Candidato'} url={photo || undefined} size="lg" />
+                <Avatar
+                  name={fullName || 'Candidato'}
+                  url={photo || undefined}
+                  size="lg"
+                />
                 <div className="flex gap-2">
                   <Button
                     intent="ghost"
@@ -442,7 +458,11 @@ export function CandidateFormModal({ onClose }: CandidateFormModalProps) {
                     {photo ? 'Mudar fotografia' : 'Adicionar fotografia'}
                   </Button>
                   {photo && (
-                    <Button intent="ghost" type="button" onClick={() => setPhoto('')}>
+                    <Button
+                      intent="ghost"
+                      type="button"
+                      onClick={() => setPhoto('')}
+                    >
                       Remover
                     </Button>
                   )}
@@ -458,6 +478,7 @@ export function CandidateFormModal({ onClose }: CandidateFormModalProps) {
               <div className="grid gap-4 sm:grid-cols-2">
                 <FormField label="Nome completo *" htmlFor="cd-name">
                   <Input
+                    variant="underline"
                     id="cd-name"
                     value={fullName}
                     maxLength={200}
@@ -467,6 +488,7 @@ export function CandidateFormModal({ onClose }: CandidateFormModalProps) {
                 </FormField>
                 <FormField label="E-mail *" htmlFor="cd-email">
                   <Input
+                    variant="underline"
                     id="cd-email"
                     type="email"
                     value={email}
@@ -479,6 +501,7 @@ export function CandidateFormModal({ onClose }: CandidateFormModalProps) {
                 <FormField label="Telefone *" htmlFor="cd-phone">
                   <div className="flex gap-2">
                     <NativeSelect
+                      variant="underline"
                       aria-label="Indicativo"
                       className="w-48 shrink-0"
                       value={dial}
@@ -491,6 +514,7 @@ export function CandidateFormModal({ onClose }: CandidateFormModalProps) {
                       ))}
                     </NativeSelect>
                     <Input
+                      variant="underline"
                       id="cd-phone"
                       type="tel"
                       value={phoneNumber}
@@ -503,6 +527,7 @@ export function CandidateFormModal({ onClose }: CandidateFormModalProps) {
                 </FormField>
                 <FormField label="País" htmlFor="cd-country">
                   <Combobox
+                    variant="underline"
                     items={COUNTRY_OPTIONS}
                     value={country}
                     onValueChange={setCountry}
@@ -511,6 +536,7 @@ export function CandidateFormModal({ onClose }: CandidateFormModalProps) {
                 </FormField>
                 <FormField label="Cidade / localização" htmlFor="cd-res">
                   <Input
+                    variant="underline"
                     id="cd-res"
                     value={residence}
                     maxLength={200}
@@ -519,6 +545,7 @@ export function CandidateFormModal({ onClose }: CandidateFormModalProps) {
                 </FormField>
                 <FormField label="Nacionalidade" htmlFor="cd-nat">
                   <Combobox
+                    variant="underline"
                     items={COUNTRY_OPTIONS}
                     value={nationality}
                     onValueChange={setNationality}
@@ -528,6 +555,7 @@ export function CandidateFormModal({ onClose }: CandidateFormModalProps) {
                 </FormField>
                 <FormField label="LinkedIn" htmlFor="cd-linkedin">
                   <Input
+                    variant="underline"
                     id="cd-linkedin"
                     type="url"
                     value={linkedinUrl}
@@ -538,6 +566,7 @@ export function CandidateFormModal({ onClose }: CandidateFormModalProps) {
                 </FormField>
                 <FormField label="Portefólio / website" htmlFor="cd-portfolio">
                   <Input
+                    variant="underline"
                     id="cd-portfolio"
                     type="url"
                     value={portfolioUrl}
@@ -552,6 +581,7 @@ export function CandidateFormModal({ onClose }: CandidateFormModalProps) {
                   hint="Guardado cifrado; só o RH o vê."
                 >
                   <Input
+                    variant="underline"
                     id="cd-doc"
                     value={documentNumber}
                     maxLength={50}
@@ -568,6 +598,7 @@ export function CandidateFormModal({ onClose }: CandidateFormModalProps) {
               <div className="grid gap-4 sm:grid-cols-2">
                 <FormField label="Cargo atual" htmlFor="cd-head">
                   <Input
+                    variant="underline"
                     id="cd-head"
                     value={headline}
                     maxLength={200}
@@ -576,6 +607,7 @@ export function CandidateFormModal({ onClose }: CandidateFormModalProps) {
                 </FormField>
                 <FormField label="Empresa atual" htmlFor="cd-company">
                   <Input
+                    variant="underline"
                     id="cd-company"
                     value={currentCompany}
                     maxLength={200}
@@ -584,6 +616,7 @@ export function CandidateFormModal({ onClose }: CandidateFormModalProps) {
                 </FormField>
                 <FormField label="Área profissional" htmlFor="cd-area">
                   <Combobox
+                    variant="underline"
                     items={PROFESSIONAL_AREA_OPTIONS}
                     value={professionalArea}
                     onValueChange={setProfessionalArea}
@@ -593,6 +626,7 @@ export function CandidateFormModal({ onClose }: CandidateFormModalProps) {
                 </FormField>
                 <FormField label="Nível de experiência" htmlFor="cd-exp">
                   <NativeSelect
+                    variant="underline"
                     id="cd-exp"
                     className="w-full"
                     value={experienceLevel}
@@ -608,6 +642,7 @@ export function CandidateFormModal({ onClose }: CandidateFormModalProps) {
                 </FormField>
                 <FormField label="Anos de experiência" htmlFor="cd-years">
                   <Input
+                    variant="underline"
                     id="cd-years"
                     type="number"
                     min={0}
@@ -618,6 +653,7 @@ export function CandidateFormModal({ onClose }: CandidateFormModalProps) {
                 </FormField>
                 <FormField label="Nível académico" htmlFor="cd-acad">
                   <Combobox
+                    variant="underline"
                     items={EDUCATION_LEVEL_OPTIONS}
                     value={academicLevel}
                     onValueChange={setAcademicLevel}
@@ -628,6 +664,7 @@ export function CandidateFormModal({ onClose }: CandidateFormModalProps) {
               </div>
               <FormField label="Formação académica" htmlFor="cd-bg">
                 <Combobox
+                  variant="underline"
                   items={EDUCATION_FIELD_OPTIONS}
                   value={academicBackground}
                   onValueChange={setAcademicBackground}
@@ -636,6 +673,7 @@ export function CandidateFormModal({ onClose }: CandidateFormModalProps) {
                 />
               </FormField>
               <TagListField
+                variant="underline"
                 id="cd-skills"
                 label="Competências principais"
                 hint="Escolha da lista ou escreva outra."
@@ -645,6 +683,7 @@ export function CandidateFormModal({ onClose }: CandidateFormModalProps) {
                 placeholder="Escolher ou escrever…"
               />
               <TagListField
+                variant="underline"
                 id="cd-langs"
                 label="Idiomas"
                 options={LANGUAGE_OPTIONS}
@@ -653,6 +692,7 @@ export function CandidateFormModal({ onClose }: CandidateFormModalProps) {
               />
               <FormField label="Resumo" htmlFor="cd-sum">
                 <Textarea
+                  variant="underline"
                   id="cd-sum"
                   rows={3}
                   className="w-full"
@@ -664,6 +704,7 @@ export function CandidateFormModal({ onClose }: CandidateFormModalProps) {
               <div className="grid gap-4 sm:grid-cols-3">
                 <FormField label="Pretensão salarial (Kz)" htmlFor="cd-sal">
                   <MoneyInput
+                    variant="underline"
                     id="cd-sal"
                     value={expectedSalary}
                     onChange={setExpectedSalary}
@@ -671,6 +712,7 @@ export function CandidateFormModal({ onClose }: CandidateFormModalProps) {
                 </FormField>
                 <FormField label="Disponibilidade" htmlFor="cd-avail">
                   <Combobox
+                    variant="underline"
                     items={AVAILABILITY_OPTIONS}
                     value={availability}
                     onValueChange={setAvailability}
@@ -680,6 +722,7 @@ export function CandidateFormModal({ onClose }: CandidateFormModalProps) {
                 </FormField>
                 <FormField label="Mobilidade" htmlFor="cd-mob">
                   <Combobox
+                    variant="underline"
                     items={MOBILITY_OPTIONS}
                     value={mobility}
                     onValueChange={setMobility}
@@ -700,6 +743,7 @@ export function CandidateFormModal({ onClose }: CandidateFormModalProps) {
               <div className="grid gap-4 sm:grid-cols-2">
                 <FormField label="Vaga" htmlFor="cd-vac">
                   <NativeSelect
+                    variant="underline"
                     id="cd-vac"
                     className="w-full"
                     value={vacancyId}
@@ -716,13 +760,26 @@ export function CandidateFormModal({ onClose }: CandidateFormModalProps) {
                     ))}
                   </NativeSelect>
                 </FormField>
-                <FormField label="Departamento" htmlFor="cd-dept" hint="Definido pela vaga.">
-                  <Input id="cd-dept" value={vacancyId ? departmentName : '—'} readOnly />
+                <FormField
+                  label="Departamento"
+                  htmlFor="cd-dept"
+                  hint="Definido pela vaga."
+                >
+                  <Input
+                    variant="underline"
+                    id="cd-dept"
+                    value={vacancyId ? departmentName : '—'}
+                    readOnly
+                  />
                 </FormField>
                 {vacancyId && (
                   <>
-                    <FormField label="Recrutador responsável *" htmlFor="cd-rec">
+                    <FormField
+                      label="Recrutador responsável *"
+                      htmlFor="cd-rec"
+                    >
                       <EmployeePicker
+                        variant="underline"
                         id="cd-rec"
                         value={recruiterId}
                         onChange={setRecruiterId}
@@ -734,6 +791,7 @@ export function CandidateFormModal({ onClose }: CandidateFormModalProps) {
                       hint="Etapas configuradas para esta vaga."
                     >
                       <NativeSelect
+                        variant="underline"
                         id="cd-stage"
                         className="w-full"
                         value={stageId}
@@ -749,6 +807,7 @@ export function CandidateFormModal({ onClose }: CandidateFormModalProps) {
                     </FormField>
                     <FormField label="Prioridade" htmlFor="cd-prio">
                       <NativeSelect
+                        variant="underline"
                         id="cd-prio"
                         className="w-full"
                         value={priority}
@@ -762,8 +821,13 @@ export function CandidateFormModal({ onClose }: CandidateFormModalProps) {
                         ))}
                       </NativeSelect>
                     </FormField>
-                    <FormField label="Data da candidatura" htmlFor="cd-date" hint="Automática.">
+                    <FormField
+                      label="Data da candidatura"
+                      htmlFor="cd-date"
+                      hint="Automática."
+                    >
                       <Input
+                        variant="underline"
                         id="cd-date"
                         value={new Date().toLocaleDateString('pt-PT')}
                         readOnly
@@ -773,6 +837,7 @@ export function CandidateFormModal({ onClose }: CandidateFormModalProps) {
                 )}
                 <FormField label="Origem da candidatura *" htmlFor="cd-source">
                   <NativeSelect
+                    variant="underline"
                     id="cd-source"
                     className="w-full"
                     value={sourceKey}
@@ -791,6 +856,7 @@ export function CandidateFormModal({ onClose }: CandidateFormModalProps) {
                   hint="Ex.: nome de quem indicou."
                 >
                   <Input
+                    variant="underline"
                     id="cd-srcd"
                     value={sourceDetail}
                     maxLength={200}
@@ -811,7 +877,11 @@ export function CandidateFormModal({ onClose }: CandidateFormModalProps) {
                 }}
                 className="rounded-card border-2 border-dashed border-border bg-surface-sunken p-6 text-center"
               >
-                <Upload className="mx-auto text-ink-muted" size={24} strokeWidth={1.75} />
+                <Upload
+                  className="mx-auto text-ink-muted"
+                  size={24}
+                  strokeWidth={1.75}
+                />
                 <p className="mt-2 font-body text-sm text-ink">
                   Arraste o currículo para aqui
                 </p>
@@ -851,17 +921,23 @@ export function CandidateFormModal({ onClose }: CandidateFormModalProps) {
                       onClick={fillFromCv}
                     >
                       <Sparkles size={14} strokeWidth={1.75} />
-                      {parseCv.isPending ? 'A ler…' : 'Preencher a partir do CV'}
+                      {parseCv.isPending
+                        ? 'A ler…'
+                        : 'Preencher a partir do CV'}
                     </Button>
-                    <Button type="button" intent="ghost" onClick={() => setCv(null)}>
+                    <Button
+                      type="button"
+                      intent="ghost"
+                      onClick={() => setCv(null)}
+                    >
                       Remover
                     </Button>
                   </span>
                 </div>
               )}
               <p className="font-body text-xs text-ink-muted">
-                O preenchimento a partir do CV é uma sugestão: só completa campos
-                vazios e deve ser revisto antes de guardar.
+                O preenchimento a partir do CV é uma sugestão: só completa
+                campos vazios e deve ser revisto antes de guardar.
               </p>
 
               <div className="space-y-2">
@@ -871,6 +947,7 @@ export function CandidateFormModal({ onClose }: CandidateFormModalProps) {
                 <div className="flex flex-wrap items-end gap-2">
                   <FormField label="Tipo" htmlFor="cd-doctype">
                     <NativeSelect
+                      variant="underline"
                       id="cd-doctype"
                       value={docType}
                       onChange={(e) => setDocType(e.target.value)}
@@ -888,6 +965,7 @@ export function CandidateFormModal({ onClose }: CandidateFormModalProps) {
                     hint="Opcional: escreva um nome; sem nome usa o do ficheiro."
                   >
                     <Input
+                      variant="underline"
                       id="cd-docname"
                       value={docName}
                       maxLength={200}
@@ -916,13 +994,18 @@ export function CandidateFormModal({ onClose }: CandidateFormModalProps) {
                     className="flex items-center justify-between rounded-card border border-border p-2 font-body text-sm"
                   >
                     <span className="truncate">
-                      {CANDIDATE_DOC_TYPES.find((t) => t.value === d.type)?.label} —{' '}
-                      {d.fileName}
+                      {
+                        CANDIDATE_DOC_TYPES.find((t) => t.value === d.type)
+                          ?.label
+                      }{' '}
+                      — {d.fileName}
                     </span>
                     <button
                       type="button"
                       aria-label={`Remover ${d.fileName}`}
-                      onClick={() => setDocs((l) => l.filter((x) => x.id !== d.id))}
+                      onClick={() =>
+                        setDocs((l) => l.filter((x) => x.id !== d.id))
+                      }
                       className="text-ink-muted hover:text-danger-ink"
                     >
                       <Trash2 size={14} strokeWidth={1.75} />
@@ -945,6 +1028,7 @@ export function CandidateFormModal({ onClose }: CandidateFormModalProps) {
                 }
               >
                 <Textarea
+                  variant="underline"
                   id="cd-note"
                   rows={4}
                   className="w-full"
@@ -955,6 +1039,7 @@ export function CandidateFormModal({ onClose }: CandidateFormModalProps) {
                 />
               </FormField>
               <TagListField
+                variant="underline"
                 id="cd-tags"
                 label="Etiquetas"
                 options={[]}
