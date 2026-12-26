@@ -3,9 +3,8 @@
 // KPIs de resumo, distribuição por departamento e lista top.
 // Extraído de app/(platform)/reports/page.tsx.
 //
-// O ProgressBar da fundação é mono-cor (usa sempre bg-accent) — a barra
-// "Por Departamento" perde a cor índigo original, sem substituto de
-// sentido necessário (era só decorativa, não comunicava estado).
+// As cores das barras "Por Departamento" são decorativas (distinguem linhas,
+// não comunicam estado).
 
 'use client';
 
@@ -20,6 +19,7 @@ import {
   UserX,
 } from 'lucide-react';
 import { Card, CardBody } from '@/components/ui/Card';
+import { Lift } from '@/components/ui/Lift';
 import { NavyStatCard } from '@/components/ui/NavyStatCard';
 import type { NavyStatTone } from '@/components/ui/NavyStatCard';
 import { ProgressBar } from '@/components/ui/ProgressBar';
@@ -29,6 +29,17 @@ import {
   TURNOVER_MAX,
 } from '@/components/ui/charts/SpeedometerStatCard';
 import type { ReportData } from './types';
+
+const DEPARTMENT_COLORS = [
+  '#2F7BF5',
+  '#16A34A',
+  '#F0A00A',
+  '#E01E6A',
+  '#0E9E92',
+  '#F96C0E',
+  '#A41C9E',
+  '#DC1A24',
+];
 
 interface ReportOutputProps {
   data: ReportData;
@@ -184,7 +195,7 @@ export function ReportOutput({ data }: ReportOutputProps) {
                   ),
                 );
                 return (
-                  <div key={i}>
+                  <Lift key={i} i={i} draggable={false}>
                     <div className="mb-0.5 flex justify-between text-xs">
                       <span className="truncate font-body text-ink-muted">
                         {d.department ?? d.name}
@@ -197,8 +208,14 @@ export function ReportOutput({ data }: ReportOutputProps) {
                           : val}
                       </span>
                     </div>
-                    <ProgressBar value={max > 0 ? (val / max) * 100 : 0} />
-                  </div>
+                    <ProgressBar
+                      value={max > 0 ? (val / max) * 100 : 0}
+                      color={DEPARTMENT_COLORS[i % DEPARTMENT_COLORS.length]}
+                      delay={i * 0.1}
+                      className="h-2.5"
+                      replay
+                    />
+                  </Lift>
                 );
               })}
             </div>
