@@ -25,6 +25,12 @@ import { Select } from '@/components/ui/Select';
 import { Textarea } from '@/components/ui/Textarea';
 import { CAT_CONFIG, REPORT_TEMPLATES } from './constants';
 import { defaultRange } from './utils';
+import {
+  ModalSteps,
+  StepFooter,
+  StepPanel,
+  useStepper,
+} from '@/components/ui/Stepper';
 
 export interface SaveReportModalProps {
   onClose: () => void;
@@ -35,6 +41,8 @@ const TEMPLATE_ITEMS = REPORT_TEMPLATES.map((t) => ({
   value: t.reportKey,
   label: `${t.name} · ${CAT_CONFIG[t.category]?.label ?? t.category}`,
 }));
+
+const SAVE_REPORT_MODAL_STEPS = ['Relatório', 'Período'] as const;
 
 export function SaveReportModal({ onClose, onSuccess }: SaveReportModalProps) {
   const range = defaultRange(1);
@@ -87,6 +95,7 @@ export function SaveReportModal({ onClose, onSuccess }: SaveReportModalProps) {
     saveReport.mutate(undefined);
   });
 
+  const stepper = useStepper(SAVE_REPORT_MODAL_STEPS);
   return (
     <Modal open onOpenChange={(open) => !open && onClose()}>
       <ModalContent
@@ -94,6 +103,7 @@ export function SaveReportModal({ onClose, onSuccess }: SaveReportModalProps) {
         description="Guarda um relatório personalizado com um template base e um intervalo de datas."
         className="max-w-lg max-h-[90vh] overflow-y-auto"
       >
+        <ModalSteps stepper={stepper} />
         <div className="mt-5 space-y-4">
           {error && (
             <div className="flex items-center gap-2 rounded-card bg-danger-subtle p-3 text-sm text-danger-ink">
@@ -102,69 +112,67 @@ export function SaveReportModal({ onClose, onSuccess }: SaveReportModalProps) {
             </div>
           )}
 
-          <div className="grid grid-cols-1 gap-4">
-            <FormField label="Nome *" htmlFor="sr-name">
-              <Input
-                id="sr-name"
-                value={form.name}
-                onChange={(e) => setField('name', e.target.value)}
-                className="w-full"
-                placeholder="Ex: Número de colaboradores Tecnologia — Q1"
-              />
-            </FormField>
-
-            <FormField label="Descrição" htmlFor="sr-description">
-              <Textarea
-                id="sr-description"
-                value={form.description}
-                onChange={(e) => setField('description', e.target.value)}
-                className="w-full"
-                rows={2}
-                placeholder="Para que serve este relatório"
-              />
-            </FormField>
-
-            <FormField label="Template base *" htmlFor="sr-reportKey">
-              <Select
-                items={TEMPLATE_ITEMS}
-                value={form.reportKey || undefined}
-                onValueChange={(v) => setField('reportKey', v)}
-                className="w-full"
-                placeholder="Selecionar template"
-              />
-            </FormField>
-
-            <div className="grid grid-cols-2 gap-3">
-              <FormField label="De" htmlFor="sr-from">
+          <StepPanel stepper={stepper} index={0}>
+            <div className="grid grid-cols-1 gap-4">
+              <FormField label="Nome *" htmlFor="sr-name">
                 <Input
-                  id="sr-from"
-                  type="date"
-                  value={form.from}
-                  onChange={(e) => setField('from', e.target.value)}
+                  id="sr-name"
+                  value={form.name}
+                  onChange={(e) => setField('name', e.target.value)}
                   className="w-full"
-                />
-              </FormField>
-              <FormField label="Até" htmlFor="sr-to">
-                <Input
-                  id="sr-to"
-                  type="date"
-                  value={form.to}
-                  onChange={(e) => setField('to', e.target.value)}
-                  className="w-full"
+                  placeholder="Ex: Número de colaboradores Tecnologia — Q1"
                 />
               </FormField>
             </div>
-          </div>
+          </StepPanel>
+          <StepPanel stepper={stepper} index={1}>
+            <div className="grid grid-cols-1 gap-4">
+              <FormField label="Descrição" htmlFor="sr-description">
+                <Textarea
+                  id="sr-description"
+                  value={form.description}
+                  onChange={(e) => setField('description', e.target.value)}
+                  className="w-full"
+                  rows={2}
+                  placeholder="Para que serve este relatório"
+                />
+              </FormField>
+
+              <FormField label="Template base *" htmlFor="sr-reportKey">
+                <Select
+                  items={TEMPLATE_ITEMS}
+                  value={form.reportKey || undefined}
+                  onValueChange={(v) => setField('reportKey', v)}
+                  className="w-full"
+                  placeholder="Selecionar template"
+                />
+              </FormField>
+
+              <div className="grid grid-cols-2 gap-3">
+                <FormField label="De" htmlFor="sr-from">
+                  <Input
+                    id="sr-from"
+                    type="date"
+                    value={form.from}
+                    onChange={(e) => setField('from', e.target.value)}
+                    className="w-full"
+                  />
+                </FormField>
+                <FormField label="Até" htmlFor="sr-to">
+                  <Input
+                    id="sr-to"
+                    type="date"
+                    value={form.to}
+                    onChange={(e) => setField('to', e.target.value)}
+                    className="w-full"
+                  />
+                </FormField>
+              </div>
+            </div>
+          </StepPanel>
         </div>
 
-        <div className="mt-6 flex gap-3 border-t border-border pt-4">
-          <Button
-            intent="secondary"
-            className="flex-1 justify-center"
-            onClick={onClose}
-          >
-            Cancelar
-          </Button>
+        <StepFooter stepper={stepper} onCancel={onClose}>
           <Button
             className="flex-1 justify-center"
             onClick={handleSubmit}
@@ -172,7 +180,7 @@ export function SaveReportModal({ onClose, onSuccess }: SaveReportModalProps) {
           >
             {loading ? 'A guardar...' : 'Guardar Relatório'}
           </Button>
-        </div>
+        </StepFooter>
       </ModalContent>
     </Modal>
   );
