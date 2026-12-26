@@ -28,6 +28,12 @@ import type {
 import { Checkbox } from '@/components/ui/Checkbox';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { EmptyState } from '@/components/ui/EmptyState';
+import {
+  ModalSteps,
+  StepFooter,
+  StepPanel,
+  useStepper,
+} from '@/components/ui/Stepper';
 
 const TEMPLATE_TYPES: { value: CertificateTemplateType; label: string }[] = [
   { value: 'COURSE', label: 'Curso' },
@@ -81,6 +87,8 @@ const EMPTY_DRAFT: TemplateDraft = {
   isActive: true,
   validityDays: '',
 };
+
+const TAB_CERTIFICADOS_STEPS = ['Template', 'Conteúdo', 'Signatário'] as const;
 
 export function TabCertificados() {
   const toast = useToast();
@@ -161,6 +169,7 @@ export function TabCertificados() {
     },
   );
 
+  const stepper = useStepper(TAB_CERTIFICADOS_STEPS);
   if (isLoading || !form) return <Skeleton rows={4} />;
   if (error)
     return (
@@ -188,9 +197,11 @@ export function TabCertificados() {
 
   function openCreate() {
     setEditing(null);
+    stepper.reset();
     setDraft({ ...EMPTY_DRAFT });
   }
   function openEdit(t: CertificateTemplate) {
+    stepper.reset();
     setEditing(t);
     setDraft({
       name: t.name,
@@ -513,169 +524,184 @@ export function TabCertificados() {
             title={editing ? 'Editar template' : 'Novo template'}
             className="max-w-2xl max-h-[90vh] overflow-y-auto"
           >
-            <form onSubmit={submitDraft} className="mt-4 space-y-4">
-              <div className="grid grid-cols-2 gap-4">
-                <FormField label="Nome *" htmlFor="tpl-name">
-                  <Input
-                    id="tpl-name"
-                    className="w-full"
-                    required
-                    value={draft.name}
-                    onChange={(e) =>
-                      setDraft((d) => (d ? { ...d, name: e.target.value } : d))
-                    }
-                  />
-                </FormField>
-                <FormField label="Tipo *" htmlFor="tpl-type">
-                  <Select
-                    className="w-full"
-                    items={TEMPLATE_TYPES}
-                    value={draft.type}
-                    onValueChange={(v) =>
-                      setDraft((d) =>
-                        d ? { ...d, type: v as CertificateTemplateType } : d,
-                      )
-                    }
-                  />
-                </FormField>
-              </div>
-              <FormField label="Descrição" htmlFor="tpl-description">
-                <Input
-                  id="tpl-description"
-                  className="w-full"
-                  value={draft.description}
-                  onChange={(e) =>
-                    setDraft((d) =>
-                      d ? { ...d, description: e.target.value } : d,
-                    )
-                  }
-                />
-              </FormField>
-              <FormField
-                label="HTML *"
-                htmlFor="tpl-html"
-                hint="Markup do certificado (placeholders resolvidos na emissão)"
-              >
-                <Textarea
-                  id="tpl-html"
-                  className="w-full font-mono text-xs"
-                  rows={8}
-                  required
-                  value={draft.html}
-                  onChange={(e) =>
-                    setDraft((d) => (d ? { ...d, html: e.target.value } : d))
-                  }
-                />
-              </FormField>
-              <FormField label="CSS" htmlFor="tpl-css">
-                <Textarea
-                  id="tpl-css"
-                  className="w-full font-mono text-xs"
-                  rows={4}
-                  value={draft.cssStyle}
-                  onChange={(e) =>
-                    setDraft((d) =>
-                      d ? { ...d, cssStyle: e.target.value } : d,
-                    )
-                  }
-                />
-              </FormField>
-              <div className="grid grid-cols-2 gap-4">
-                <FormField
-                  label="Nome do signatário"
-                  htmlFor="tpl-signatoryName"
-                >
-                  <Input
-                    id="tpl-signatoryName"
-                    className="w-full"
-                    value={draft.signatoryName}
-                    onChange={(e) =>
-                      setDraft((d) =>
-                        d ? { ...d, signatoryName: e.target.value } : d,
-                      )
-                    }
-                  />
-                </FormField>
-                <FormField
-                  label="Cargo do signatário"
-                  htmlFor="tpl-signatoryTitle"
-                >
-                  <Input
-                    id="tpl-signatoryTitle"
-                    className="w-full"
-                    value={draft.signatoryTitle}
-                    onChange={(e) =>
-                      setDraft((d) =>
-                        d ? { ...d, signatoryTitle: e.target.value } : d,
-                      )
-                    }
-                  />
-                </FormField>
-                <FormField
-                  label="Validade (dias)"
-                  htmlFor="tpl-validityDays"
-                  hint="Vazio = sem validade"
-                >
-                  <Input
-                    id="tpl-validityDays"
-                    type="number"
-                    min={1}
-                    max={3650}
-                    className="w-full"
-                    value={draft.validityDays}
-                    onChange={(e) =>
-                      setDraft((d) =>
-                        d ? { ...d, validityDays: e.target.value } : d,
-                      )
-                    }
-                  />
-                </FormField>
-                <div className="flex items-end gap-4">
-                  <label
-                    htmlFor="tpl-isActive"
-                    className="flex items-center gap-2 text-sm text-ink"
-                  >
-                    <Checkbox
-                      id="tpl-isActive"
-
-                      checked={draft.isActive}
+            <ModalSteps stepper={stepper} />
+            <form
+              onSubmit={(e) => {
+                if (!stepper.isLast) {
+                  e.preventDefault();
+                  stepper.next();
+                  return;
+                }
+                void submitDraft(e);
+              }}
+              className="mt-4 space-y-4"
+            >
+              <StepPanel stepper={stepper} index={0}>
+                <div className="grid grid-cols-2 gap-4">
+                  <FormField label="Nome *" htmlFor="tpl-name">
+                    <Input
+                      id="tpl-name"
+                      className="w-full"
+                      required
+                      value={draft.name}
                       onChange={(e) =>
                         setDraft((d) =>
-                          d ? { ...d, isActive: e.target.checked } : d,
+                          d ? { ...d, name: e.target.value } : d,
                         )
                       }
                     />
-                    Activo
-                  </label>
-                  <label
-                    htmlFor="tpl-isDefault"
-                    className="flex items-center gap-2 text-sm text-ink"
-                  >
-                    <Checkbox
-                      id="tpl-isDefault"
-
-                      checked={draft.isDefault}
-                      onChange={(e) =>
+                  </FormField>
+                  <FormField label="Tipo *" htmlFor="tpl-type">
+                    <Select
+                      className="w-full"
+                      items={TEMPLATE_TYPES}
+                      value={draft.type}
+                      onValueChange={(v) =>
                         setDraft((d) =>
-                          d ? { ...d, isDefault: e.target.checked } : d,
+                          d ? { ...d, type: v as CertificateTemplateType } : d,
                         )
                       }
                     />
-                    Predefinido do tipo
-                  </label>
+                  </FormField>
                 </div>
-              </div>
-              <div className="flex justify-end gap-2">
-                <Button
-                  type="button"
-                  intent="ghost"
-                  onClick={() => {
-                    setDraft(null);
-                    setEditing(null);
-                  }}
+                <FormField label="Descrição" htmlFor="tpl-description">
+                  <Input
+                    id="tpl-description"
+                    className="w-full"
+                    value={draft.description}
+                    onChange={(e) =>
+                      setDraft((d) =>
+                        d ? { ...d, description: e.target.value } : d,
+                      )
+                    }
+                  />
+                </FormField>
+              </StepPanel>
+              <StepPanel stepper={stepper} index={1}>
+                <FormField
+                  label="HTML *"
+                  htmlFor="tpl-html"
+                  hint="Markup do certificado (placeholders resolvidos na emissão)"
                 >
-                  Cancelar
-                </Button>
+                  <Textarea
+                    id="tpl-html"
+                    className="w-full font-mono text-xs"
+                    rows={8}
+                    required
+                    value={draft.html}
+                    onChange={(e) =>
+                      setDraft((d) => (d ? { ...d, html: e.target.value } : d))
+                    }
+                  />
+                </FormField>
+                <FormField label="CSS" htmlFor="tpl-css">
+                  <Textarea
+                    id="tpl-css"
+                    className="w-full font-mono text-xs"
+                    rows={4}
+                    value={draft.cssStyle}
+                    onChange={(e) =>
+                      setDraft((d) =>
+                        d ? { ...d, cssStyle: e.target.value } : d,
+                      )
+                    }
+                  />
+                </FormField>
+              </StepPanel>
+              <StepPanel stepper={stepper} index={2}>
+                <div className="grid grid-cols-2 gap-4">
+                  <FormField
+                    label="Nome do signatário"
+                    htmlFor="tpl-signatoryName"
+                  >
+                    <Input
+                      id="tpl-signatoryName"
+                      className="w-full"
+                      value={draft.signatoryName}
+                      onChange={(e) =>
+                        setDraft((d) =>
+                          d ? { ...d, signatoryName: e.target.value } : d,
+                        )
+                      }
+                    />
+                  </FormField>
+                  <FormField
+                    label="Cargo do signatário"
+                    htmlFor="tpl-signatoryTitle"
+                  >
+                    <Input
+                      id="tpl-signatoryTitle"
+                      className="w-full"
+                      value={draft.signatoryTitle}
+                      onChange={(e) =>
+                        setDraft((d) =>
+                          d ? { ...d, signatoryTitle: e.target.value } : d,
+                        )
+                      }
+                    />
+                  </FormField>
+                  <FormField
+                    label="Validade (dias)"
+                    htmlFor="tpl-validityDays"
+                    hint="Vazio = sem validade"
+                  >
+                    <Input
+                      id="tpl-validityDays"
+                      type="number"
+                      min={1}
+                      max={3650}
+                      className="w-full"
+                      value={draft.validityDays}
+                      onChange={(e) =>
+                        setDraft((d) =>
+                          d ? { ...d, validityDays: e.target.value } : d,
+                        )
+                      }
+                    />
+                  </FormField>
+                  <div className="flex items-end gap-4">
+                    <label
+                      htmlFor="tpl-isActive"
+                      className="flex items-center gap-2 text-sm text-ink"
+                    >
+                      <Checkbox
+                        id="tpl-isActive"
+
+                        checked={draft.isActive}
+                        onChange={(e) =>
+                          setDraft((d) =>
+                            d ? { ...d, isActive: e.target.checked } : d,
+                          )
+                        }
+                      />
+                      Activo
+                    </label>
+                    <label
+                      htmlFor="tpl-isDefault"
+                      className="flex items-center gap-2 text-sm text-ink"
+                    >
+                      <Checkbox
+                        id="tpl-isDefault"
+
+                        checked={draft.isDefault}
+                        onChange={(e) =>
+                          setDraft((d) =>
+                            d ? { ...d, isDefault: e.target.checked } : d,
+                          )
+                        }
+                      />
+                      Predefinido do tipo
+                    </label>
+                  </div>
+                </div>
+              </StepPanel>
+              <StepFooter
+                stepper={stepper}
+                onCancel={() => {
+                  setDraft(null);
+                  setEditing(null);
+                }}
+              >
                 <Button
                   type="submit"
                   disabled={
@@ -688,7 +714,7 @@ export function TabCertificados() {
                       ? 'Guardar alterações'
                       : 'Criar template'}
                 </Button>
-              </div>
+              </StepFooter>
             </form>
           </ModalContent>
         </Modal>
