@@ -99,7 +99,7 @@ export function OffersTab({ canManage }: OffersTabProps) {
                     return (
                       <TableRow
                         key={o.id}
-                        className="cursor-pointer"
+                        className="cursor-pointer hover:bg-transparent"
                         tabIndex={0}
                         onClick={() => setDetailId(o.id)}
                         onKeyDown={(e) => {

@@ -32,6 +32,7 @@ import {
   Stat,
   TextBlock,
   fichaStyle,
+  Chips,
 } from './ficha';
 import { StageConfig } from './StageConfig';
 import { NativeSelect } from '@/components/ui/NativeSelect';
@@ -66,50 +67,6 @@ export interface VacancyDetailModalProps {
   id: string;
   onClose: () => void;
   onEdit: (v: Vacancy) => void;
-}
-
-function Chips({
-  title,
-  items,
-  solid = false,
-  plain = false,
-}: {
-  title: string;
-  items: string[] | null;
-  solid?: boolean;
-  plain?: boolean;
-}) {
-  if (!items || items.length === 0) return null;
-  if (plain)
-    return (
-      <div>
-        <h4 className={LABEL}>{title}</h4>
-        <ul className="mt-1 space-y-0.5 font-body text-sm text-[#374151]">
-          {items.map((i) => (
-            <li key={i}>{i}</li>
-          ))}
-        </ul>
-      </div>
-    );
-  return (
-    <div>
-      <h4 className={LABEL}>{title}</h4>
-      <ul className="mt-1.5 flex flex-wrap gap-1.5">
-        {items.map((i) => (
-          <li
-            key={i}
-            className={`rounded-pill px-3 py-0.5 font-body text-xs font-medium ${
-              solid
-                ? 'bg-[#0F1F3D] text-white'
-                : 'border border-[#0F1F3D]/40 text-[#0F1F3D]'
-            }`}
-          >
-            {i}
-          </li>
-        ))}
-      </ul>
-    </div>
-  );
 }
 
 function Body({
