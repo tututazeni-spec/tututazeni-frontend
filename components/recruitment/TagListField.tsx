@@ -16,6 +16,8 @@ export interface TagListFieldProps {
   value: string[];
   onChange: (next: string[]) => void;
   placeholder?: string;
+  /** `underline` = Filtros Underline. */
+  variant?: 'box' | 'underline';
 }
 
 export function TagListField({
@@ -26,6 +28,7 @@ export function TagListField({
   value,
   onChange,
   placeholder = 'Escolher ou escrever…',
+  variant,
 }: TagListFieldProps) {
   const add = (raw: string) => {
     const v = raw.trim();
@@ -39,6 +42,7 @@ export function TagListField({
     <FormField label={label} htmlFor={id} hint={hint}>
       <div className="space-y-2">
         <Combobox
+          variant={variant}
           items={available}
           value={undefined}
           onValueChange={add}

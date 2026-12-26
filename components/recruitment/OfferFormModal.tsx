@@ -6,20 +6,30 @@
 'use client';
 
 import { useState } from 'react';
-import { AlertCircle } from 'lucide-react';
+import { AlertCircle, X } from 'lucide-react';
 import {
   useApplications,
   useSaveOffer,
   type OfferInput,
 } from '@/hooks/useRecruitment';
 import { useToast } from '@/providers/ToastProvider';
-import { Button } from '@/components/ui/Button';
+import { Button, IconButton } from '@/components/ui/Button';
+import { Combobox } from '@/components/ui/Combobox';
+import { usePositionOptions } from '@/components/competencies/modelFormData';
 import { FormField } from '@/components/ui/FormField';
 import { Input } from '@/components/ui/Input';
 import { Modal, ModalContent } from '@/components/ui/Modal';
 import { NativeSelect } from '@/components/ui/NativeSelect';
 import { Textarea } from '@/components/ui/Textarea';
 import { CONTRACT_LABEL } from './constants';
+import { TagListField } from './TagListField';
+import {
+  CAREER_PROGRESSION_OPTIONS,
+  COMPANY_OFFER_OPTIONS,
+  CURRENCY_OPTIONS,
+  OFFER_BENEFIT_OPTIONS,
+  OFFER_SUBSIDY_OPTIONS,
+} from './vacancyOptions';
 import type { Offer } from './types';
 import {
   ModalSteps,
@@ -37,26 +47,16 @@ export interface OfferFormModalProps {
 
 const str = (v: string): string | undefined => v.trim() || undefined;
 
-/** «Subsídio de alimentação: 25000» por linha → lista. Devolve null se alguma linha for inválida. */
-function parseAllowances(
-  text: string,
-): { name: string; amount: number }[] | null | undefined {
-  const lines = text
-    .split('\n')
-    .map((l) => l.trim())
-    .filter(Boolean);
-  if (lines.length === 0) return undefined;
-  const out: { name: string; amount: number }[] = [];
-  for (const line of lines) {
-    const idx = line.lastIndexOf(':');
-    const amount = Number(line.slice(idx + 1).replace(/\s/g, ''));
-    if (idx < 1 || !Number.isFinite(amount) || amount < 0) return null;
-    out.push({ name: line.slice(0, idx).trim(), amount });
-  }
-  return out;
-}
+const MAX_ALLOWANCES = 20;
 
-const STEPS = ['Candidatura e valores', 'Benefícios e condições'] as const;
+const inList = (list: { value: string }[], v: string) =>
+  list.some((o) => o.value === v);
+
+const STEPS = [
+  'Candidatura e valores',
+  'Subsídios',
+  'Benefícios e condições',
+] as const;
 
 export function OfferFormModal({
   offer: o,
@@ -70,11 +70,34 @@ export function OfferFormModal({
     o?.applicationId ?? preset ?? '',
   );
   const [title, setTitle] = useState(o?.positionTitle ?? '');
+  // Cargos já registados na plataforma; o valor guardado é o nome.
+  const positions = usePositionOptions();
+  const positionItems = [...new Set(positions.options.map((p) => p.label))].map(
+    (name) => ({ value: name, label: name }),
+  );
+  const [currency, setCurrency] = useState(o?.currency ?? '');
   const [salary, setSalary] = useState(o ? String(Number(o.salary)) : '');
   const [allowances, setAllowances] = useState(
-    (o?.allowances ?? []).map((a) => `${a.name}: ${a.amount}`).join('\n'),
+    (o?.allowances ?? []).map((a) => ({
+      name: a.name,
+      amount: String(a.amount),
+    })),
   );
-  const [benefits, setBenefits] = useState((o?.benefits ?? []).join('\n'));
+  // A proposta guarda uma só lista de benefícios; os grupos separam-se pela origem.
+  const saved = o?.benefits ?? [];
+  const [companyOffer, setCompanyOffer] = useState(() =>
+    saved.filter((b) => inList(COMPANY_OFFER_OPTIONS, b)),
+  );
+  const [progression, setProgression] = useState(() =>
+    saved.filter((b) => inList(CAREER_PROGRESSION_OPTIONS, b)),
+  );
+  const [benefits, setBenefits] = useState(() =>
+    saved.filter(
+      (b) =>
+        !inList(COMPANY_OFFER_OPTIONS, b) &&
+        !inList(CAREER_PROGRESSION_OPTIONS, b),
+    ),
+  );
   const [contract, setContract] = useState<string>(o?.contractType ?? '');
   const [start, setStart] = useState(o?.startDate?.slice(0, 10) ?? '');
   const [until, setUntil] = useState(o?.validUntil?.slice(0, 10) ?? '');
@@ -85,13 +108,20 @@ export function OfferFormModal({
     if (s === 0) {
       if (!applicationId) return 'Escolha a candidatura.';
       if (!title.trim()) return 'Indique o cargo.';
+      if (!currency) return 'Escolha a moeda.';
       const sal = Number(salary);
       if (!Number.isFinite(sal) || sal < 0 || salary.trim() === '') {
         return 'Indique um salário válido.';
       }
     }
-    if (s === 1 && parseAllowances(allowances) === null) {
-      return 'Subsídios: use uma linha por subsídio no formato «Nome: valor».';
+    if (s === 1) {
+      const invalid = allowances.find(
+        (a) => a.amount.trim() === '' || !(Number(a.amount) >= 0),
+      );
+      if (invalid) return `Indique o valor de «${invalid.name}».`;
+      if (allowances.length > MAX_ALLOWANCES) {
+        return `Máximo de ${MAX_ALLOWANCES} subsídios.`;
+      }
     }
     return '';
   };
@@ -103,17 +133,18 @@ export function OfferFormModal({
     const problem = stepper.steps.map((_, s) => validateStep(s)).find(Boolean);
     if (problem) return setError(problem);
     const sal = Number(salary);
-    const al = parseAllowances(allowances) ?? undefined;
-    const ben = benefits
-      .split('\n')
-      .map((l) => l.trim())
-      .filter(Boolean);
+    const al = allowances.map((a) => ({
+      name: a.name,
+      amount: Number(a.amount),
+    }));
+    const ben = [...new Set([...benefits, ...companyOffer, ...progression])];
     const body: OfferInput = {
       applicationId,
       positionTitle: title.trim(),
       salary: sal,
-      allowances: al,
-      benefits: ben.length ? ben : undefined,
+      currency,
+      allowances: al.length || o ? al : undefined,
+      benefits: ben.length || o ? ben : undefined,
       contractType: str(contract),
       startDate: str(start),
       validUntil: str(until),
@@ -137,7 +168,7 @@ export function OfferFormModal({
       <ModalContent
         title={o ? 'Editar proposta' : 'Nova proposta de emprego'}
         description="Depois de guardar, submeta a proposta à aprovação interna."
-        className="max-h-[90vh] max-w-2xl overflow-y-auto"
+        className="max-h-[90vh] max-w-3xl overflow-y-auto"
       >
         <ModalSteps stepper={stepper} />
         <div className="mt-5 space-y-4">
@@ -153,6 +184,7 @@ export function OfferFormModal({
           <StepPanel stepper={stepper} index={0}>
             <FormField label="Candidatura *" htmlFor="of-app">
               <NativeSelect
+                variant="underline"
                 id="of-app"
                 className="w-full"
                 value={applicationId}
@@ -170,15 +202,42 @@ export function OfferFormModal({
             </FormField>
             <div className="grid gap-4 sm:grid-cols-2">
               <FormField label="Cargo *" htmlFor="of-title">
-                <Input
-                  id="of-title"
-                  value={title}
-                  maxLength={200}
-                  onChange={(e) => setTitle(e.target.value)}
+                <Combobox
+                  variant="underline"
+                  allowCustom
+                  items={positionItems}
+                  value={title || undefined}
+                  onValueChange={(v) => setTitle(v.slice(0, 200))}
+                  placeholder={
+                    positions.loading
+                      ? 'A carregar cargos…'
+                      : 'Escolher ou escrever o cargo…'
+                  }
+                  searchPlaceholder="Escreva para filtrar ou indicar outro…"
                 />
               </FormField>
-              <FormField label="Salário base mensal (Kz) *" htmlFor="of-sal">
+              <FormField label="Moeda *" htmlFor="of-currency">
+                <NativeSelect
+                  variant="underline"
+                  id="of-currency"
+                  className="w-full"
+                  value={currency}
+                  onChange={(e) => setCurrency(e.target.value)}
+                >
+                  <option value="">— Escolher —</option>
+                  {CURRENCY_OPTIONS.map((c) => (
+                    <option key={c.value} value={c.value}>
+                      {c.label}
+                    </option>
+                  ))}
+                </NativeSelect>
+              </FormField>
+              <FormField
+                label={`Salário base mensal${currency ? ` (${currency})` : ''} *`}
+                htmlFor="of-sal"
+              >
                 <Input
+                  variant="underline"
                   id="of-sal"
                   type="number"
                   min={0}
@@ -188,6 +247,7 @@ export function OfferFormModal({
               </FormField>
               <FormField label="Tipo de contrato" htmlFor="of-contract">
                 <NativeSelect
+                  variant="underline"
                   id="of-contract"
                   className="w-full"
                   value={contract}
@@ -203,6 +263,7 @@ export function OfferFormModal({
               </FormField>
               <FormField label="Data de início" htmlFor="of-start">
                 <Input
+                  variant="underline"
                   id="of-start"
                   type="date"
                   value={start}
@@ -215,6 +276,7 @@ export function OfferFormModal({
                 hint="Obrigatória para enviar."
               >
                 <Input
+                  variant="underline"
                   id="of-until"
                   type="date"
                   value={until}
@@ -224,38 +286,99 @@ export function OfferFormModal({
             </div>
           </StepPanel>
           <StepPanel stepper={stepper} index={1}>
-            <FormField
+            <TagListField
+              variant="underline"
+              id="of-allow"
               label="Subsídios"
-              htmlFor="of-allow"
-              hint="Uma linha por subsídio: «Alimentação: 25000»."
-            >
-              <Textarea
-                id="of-allow"
-                rows={3}
-                className="w-full"
-                value={allowances}
-                onChange={(e) => setAllowances(e.target.value)}
-              />
-            </FormField>
-            <FormField label="Benefícios" htmlFor="of-ben" hint="Um por linha.">
-              <Textarea
+              hint="Escolha da lista (ou escreva outro) e indique o valor de cada um."
+              options={OFFER_SUBSIDY_OPTIONS}
+              value={[]}
+              onChange={([name]) =>
+                setAllowances((l) =>
+                  l.some((a) => a.name === name)
+                    ? l
+                    : [...l, { name, amount: '' }],
+                )
+              }
+            />
+            {allowances.length > 0 && (
+              <ul className="grid gap-x-6 gap-y-2 sm:grid-cols-2">
+                {allowances.map((a) => (
+                  <li key={a.name} className="flex items-center gap-2">
+                    <span className="min-w-0 flex-1 font-body text-sm text-ink">
+                      {a.name}
+                    </span>
+                    <Input
+                      variant="underline"
+                      type="number"
+                      min={0}
+                      className="w-28"
+                      aria-label={`Valor de ${a.name}`}
+                      placeholder={currency || 'Valor'}
+                      value={a.amount}
+                      onChange={(e) =>
+                        setAllowances((l) =>
+                          l.map((x) =>
+                            x.name === a.name
+                              ? { ...x, amount: e.target.value }
+                              : x,
+                          ),
+                        )
+                      }
+                    />
+                    <IconButton
+                      icon={X}
+                      label={`Remover ${a.name}`}
+                      intent="ghost"
+                      size="compact"
+                      type="button"
+                      onClick={() =>
+                        setAllowances((l) => l.filter((x) => x.name !== a.name))
+                      }
+                    />
+                  </li>
+                ))}
+              </ul>
+            )}
+          </StepPanel>
+          <StepPanel stepper={stepper} index={2}>
+            <div className="grid items-start gap-4 sm:grid-cols-2">
+              <TagListField
+                variant="underline"
                 id="of-ben"
-                rows={3}
-                className="w-full"
+                label="Benefícios"
+                options={OFFER_BENEFIT_OPTIONS}
                 value={benefits}
-                onChange={(e) => setBenefits(e.target.value)}
+                onChange={setBenefits}
               />
-            </FormField>
-            <FormField label="Condições especiais" htmlFor="of-cond">
-              <Textarea
-                id="of-cond"
-                rows={2}
-                className="w-full"
-                maxLength={3000}
-                value={conditions}
-                onChange={(e) => setConditions(e.target.value)}
+              <TagListField
+                variant="underline"
+                id="of-offer"
+                label="O que a empresa oferece"
+                options={COMPANY_OFFER_OPTIONS}
+                value={companyOffer}
+                onChange={setCompanyOffer}
               />
-            </FormField>
+              <TagListField
+                variant="underline"
+                id="of-prog"
+                label="Progressão na carreira"
+                options={CAREER_PROGRESSION_OPTIONS}
+                value={progression}
+                onChange={setProgression}
+              />
+              <FormField label="Condições especiais" htmlFor="of-cond">
+                <Textarea
+                  variant="underline"
+                  id="of-cond"
+                  rows={2}
+                  className="w-full"
+                  maxLength={3000}
+                  value={conditions}
+                  onChange={(e) => setConditions(e.target.value)}
+                />
+              </FormField>
+            </div>
           </StepPanel>
           <StepFooter stepper={stepper} onCancel={onClose}>
             <Button type="button" disabled={save.isPending} onClick={submit}>

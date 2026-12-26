@@ -379,7 +379,10 @@ export function addCandidateDocument(
 }
 
 export function useCreateCandidate() {
-  return useApiMutation<CandidateDetail & { applicationId?: string }, CandidateInput>(
+  return useApiMutation<
+    CandidateDetail & { applicationId?: string },
+    CandidateInput
+  >(
     (body) =>
       apiClient.post<CandidateDetail & { applicationId?: string }>(
         `${BASE}/candidates`,
@@ -782,6 +785,7 @@ export interface OfferInput {
   positionTitle: string;
   departmentId?: number;
   salary: number;
+  currency?: string;
   allowances?: { name: string; amount: number }[];
   benefits?: string[];
   contractType?: string;

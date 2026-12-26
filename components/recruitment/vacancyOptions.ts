@@ -413,3 +413,17 @@ export const CAREER_PROGRESSION_OPTIONS = opts([
   'Certificações e formação especializada',
   'Sem progressão prevista de momento',
 ]);
+
+// Proposta de emprego: as listas da vaga, sem repetidos entre grupos.
+export const OFFER_SUBSIDY_OPTIONS = [
+  ...SUBSIDY_OPTIONS,
+  ...opts(['Subsídio de alojamento']),
+];
+
+export const OFFER_BENEFIT_OPTIONS = opts(
+  [
+    ...new Set(
+      [...BENEFITS_OPTIONS, ...ADDITIONAL_BENEFIT_OPTIONS].map((o) => o.value),
+    ),
+  ].filter((v) => !v.startsWith('Subsídio') && v !== 'Bónus de desempenho'),
+);
