@@ -54,7 +54,8 @@ export function ApprovalDecisionModal({
     },
   );
 
-  const missing = reject && !notes.trim() ? 'Indique a justificação da recusa.' : '';
+  const missing =
+    reject && !notes.trim() ? 'Indique a justificação da recusa.' : '';
 
   return (
     <Modal open onOpenChange={(open) => !open && onClose()}>

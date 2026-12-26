@@ -17,7 +17,9 @@ export function useEmployeeOptions(picker: string, enabled: boolean) {
   // /users/directory devolve Users (o `userId` que POST /leave espera) e está
   // aberto a qualquer perfil autenticado. /employees lista a tabela Employee
   // (IDs diferentes) e recusa GESTOR/DIRECTOR.
-  const q = useApiQuery<Array<{ id: number; fullName: string; role?: { name: string } | null }>>(
+  const q = useApiQuery<
+    Array<{ id: number; fullName: string; role?: { name: string } | null }>
+  >(
     queryKeys.employees.list({ picker, source: 'users-directory' }),
     '/users/directory',
     { staleTime: STALE_TIME.SEMI_STATIC, enabled },

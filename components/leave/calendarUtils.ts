@@ -35,7 +35,9 @@ export function shiftAnchor(
     case 'year':
       return keyOf(new Date(Date.UTC(d.getUTCFullYear() + dir, 0, 1)));
     default:
-      return keyOf(new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + dir, 1)));
+      return keyOf(
+        new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + dir, 1)),
+      );
   }
 }
 
@@ -58,7 +60,10 @@ export function periodLabel(view: CalendarView, anchor: string): string {
 }
 
 /** Semanas (Seg–Dom) de um mês; células fora do mês vêm a `null`. */
-export function monthMatrix(year: number, month: number): Array<Array<string | null>> {
+export function monthMatrix(
+  year: number,
+  month: number,
+): Array<Array<string | null>> {
   const first = new Date(Date.UTC(year, month, 1));
   const daysInMonth = new Date(Date.UTC(year, month + 1, 0)).getUTCDate();
   const cells: Array<string | null> = Array(weekdayIndex(first)).fill(null);
@@ -76,5 +81,8 @@ export function weekDays(anchor: string): string[] {
   return Array.from({ length: 7 }, (_, i) => keyOf(addDays(monday, i)));
 }
 
-export const entriesOn = (entries: CalendarEntry[], day: string): CalendarEntry[] =>
+export const entriesOn = (
+  entries: CalendarEntry[],
+  day: string,
+): CalendarEntry[] =>
   entries.filter((e) => e.startDate <= day && e.endDate >= day);

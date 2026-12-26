@@ -46,9 +46,7 @@ export function ApprovalReassignModal({
   );
 
   const items = candidates
-    .filter(
-      (c) => c.id !== row.approver.id && c.id !== row.request.user.id,
-    )
+    .filter((c) => c.id !== row.approver.id && c.id !== row.request.user.id)
     .map((c) => ({
       value: String(c.id),
       label: `${c.fullName}${c.role ? ` (${c.role.code})` : ''}`,
