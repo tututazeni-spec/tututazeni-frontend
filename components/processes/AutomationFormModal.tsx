@@ -30,6 +30,12 @@ import type {
 } from './automation-types';
 import type { ConditionDraft } from './workflow-model';
 import { Checkbox } from '@/components/ui/Checkbox';
+import {
+  ModalSteps,
+  StepFooter,
+  StepPanel,
+  useStepper,
+} from '@/components/ui/Stepper';
 
 export interface AutomationFormModalProps {
   catalog: AutomationCatalog;
@@ -61,6 +67,13 @@ interface AutomationFormModalFormValues {
   errorHandling: ErrorHandling;
   error: string;
 }
+
+const AUTOMATION_FORM_MODAL_STEPS = [
+  'Identificação',
+  'Gatilho e condições',
+  'Ação',
+  'Execução',
+] as const;
 
 export function AutomationFormModal({
   catalog,
@@ -207,6 +220,11 @@ export function AutomationFormModal({
     });
   };
 
+  const validateStep = (s: number): string => {
+    if (s === 0 && !name.trim()) return 'Indique o nome da regra.';
+    return '';
+  };
+  const stepper = useStepper(AUTOMATION_FORM_MODAL_STEPS, validateStep);
   return (
     <Modal open onOpenChange={(o) => !o && onClose()}>
       <ModalContent
@@ -218,6 +236,7 @@ export function AutomationFormModal({
         description="Quando acontece um evento e as condições se verificam, o sistema executa a acção."
         className="max-h-[90vh] max-w-2xl overflow-y-auto"
       >
+        <ModalSteps stepper={stepper} />
         <div className="mt-5 space-y-5">
           {error && (
             <div className="flex items-center gap-2 rounded-card bg-danger-subtle p-3 text-sm text-danger-ink">
@@ -226,258 +245,260 @@ export function AutomationFormModal({
             </div>
           )}
 
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            <FormField label="Nome *" htmlFor="af-name">
-              <Input
-                id="af-name"
-                value={name}
-                onChange={(e) => setField('name', e.target.value)}
-                maxLength={200}
-              />
-            </FormField>
-            <FormField
-              label="Código"
-              htmlFor="af-code"
-              hint="Gerado se vazio (AUT-PROC-NNN)."
-            >
-              <Input
-                id="af-code"
-                value={code}
-                onChange={(e) => setField('code', e.target.value)}
-                disabled={editing}
-              />
-            </FormField>
-          </div>
-          <FormField label="Descrição" htmlFor="af-desc">
-            <Textarea
-              id="af-desc"
-              rows={2}
-              value={description}
-              onChange={(e) => setField('description', e.target.value)}
-              className="w-full"
-            />
-          </FormField>
-
-          <section>
-            <h4 className="mb-2 font-body text-xs font-medium uppercase tracking-wide text-ink-label">
-              1. Quando
-            </h4>
-            <FormField label="Evento desencadeador *" htmlFor="af-trigger">
-              <Select
-                items={[
-                  ...catalog.events.map((e) => ({
-                    value: e.value,
-                    label: `${e.module} — ${e.label}`,
-                  })),
-                  { value: '__custom', label: 'Evento personalizado…' },
-                ]}
-                value={
-                  eventKnown || trigger === '__custom' ? trigger : '__custom'
-                }
-                onValueChange={(v) => setField('trigger', v)}
-                className="w-full"
-              />
-            </FormField>
-            {trigger === '__custom' && (
-              <div className="mt-2">
+          <StepPanel stepper={stepper} index={0}>
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <FormField label="Nome *" htmlFor="af-name">
                 <Input
-                  value={customTrigger}
-                  onChange={(e) => setField('customTrigger', e.target.value)}
-                  placeholder="modulo.evento (ex.: process.custom_event)"
+                  id="af-name"
+                  value={name}
+                  onChange={(e) => setField('name', e.target.value)}
+                  maxLength={200}
                 />
-              </div>
-            )}
-            {eventKnown && (
-              <p className="mt-1 font-body text-xs text-ink-faint">
-                {catalog.events.find((e) => e.value === trigger)?.description}
-              </p>
-            )}
-          </section>
-
-          <section>
-            <h4 className="mb-2 font-body text-xs font-medium uppercase tracking-wide text-ink-label">
-              2. Se
-            </h4>
-            <ConditionEditor
-              value={conditions}
-              onChange={(v) => setField('conditions', v)}
-              fields={catalog.fields}
-              emptyHint="Sem condições — corre sempre que o evento acontecer."
-            />
-          </section>
-
-          <section>
-            <h4 className="mb-2 font-body text-xs font-medium uppercase tracking-wide text-ink-label">
-              3. Então
-            </h4>
-            <FormField label="Acção *" htmlFor="af-action">
-              <Select
-                items={catalog.actions.map((a) => ({
-                  value: a.value,
-                  label: a.label,
-                }))}
-                value={action}
-                onValueChange={(v) => {
-                  setField('action', v);
-                  setField('params', {});
-                }}
+              </FormField>
+              <FormField
+                label="Código"
+                htmlFor="af-code"
+                hint="Gerado se vazio (AUT-PROC-NNN)."
+              >
+                <Input
+                  id="af-code"
+                  value={code}
+                  onChange={(e) => setField('code', e.target.value)}
+                  disabled={editing}
+                />
+              </FormField>
+            </div>
+            <FormField label="Descrição" htmlFor="af-desc">
+              <Textarea
+                id="af-desc"
+                rows={2}
+                value={description}
+                onChange={(e) => setField('description', e.target.value)}
                 className="w-full"
               />
             </FormField>
-            {act && (
-              <p className="mt-1 font-body text-xs text-ink-faint">
-                {act.description}
-              </p>
-            )}
-            <div className="mt-3 space-y-3">
-              {act?.params.map((p) => (
-                <FormField
-                  key={p.key}
-                  label={`${p.label}${p.required ? ' *' : ''}`}
-                  htmlFor={`af-p-${p.key}`}
-                >
-                  {p.type === 'select' ? (
-                    <Select
-                      items={p.options ?? []}
-                      value={params[p.key] ?? ''}
-                      onValueChange={(v) =>
-                        setField('params', (s) => ({ ...s, [p.key]: v }))
-                      }
-                      className="w-full"
-                    />
-                  ) : p.type === 'textarea' ? (
-                    <Textarea
-                      id={`af-p-${p.key}`}
-                      rows={3}
-                      value={params[p.key] ?? ''}
-                      onChange={(e) =>
-                        setField('params', (s) => ({
-                          ...s,
-                          [p.key]: e.target.value,
-                        }))
-                      }
-                      className="w-full"
-                    />
-                  ) : (
-                    <Input
-                      id={`af-p-${p.key}`}
-                      value={params[p.key] ?? ''}
-                      onChange={(e) =>
-                        setField('params', (s) => ({
-                          ...s,
-                          [p.key]: e.target.value,
-                        }))
-                      }
-                    />
-                  )}
-                </FormField>
-              ))}
-              {act?.needsRecipients && (
-                <div>
-                  <div className="mb-1 font-body text-xs font-medium text-ink-muted">
-                    Destinatários *
-                  </div>
-                  <RecipientPicker
-                    value={recipients}
-                    onChange={(v) => setField('recipients', v)}
+          </StepPanel>
+          <StepPanel stepper={stepper} index={1}>
+            <section>
+              <h4 className="mb-2 font-body text-xs font-medium uppercase tracking-wide text-ink-label">
+                1. Quando
+              </h4>
+              <FormField label="Evento desencadeador *" htmlFor="af-trigger">
+                <Select
+                  items={[
+                    ...catalog.events.map((e) => ({
+                      value: e.value,
+                      label: `${e.module} — ${e.label}`,
+                    })),
+                    { value: '__custom', label: 'Evento personalizado…' },
+                  ]}
+                  value={
+                    eventKnown || trigger === '__custom' ? trigger : '__custom'
+                  }
+                  onValueChange={(v) => setField('trigger', v)}
+                  className="w-full"
+                />
+              </FormField>
+              {trigger === '__custom' && (
+                <div className="mt-2">
+                  <Input
+                    value={customTrigger}
+                    onChange={(e) => setField('customTrigger', e.target.value)}
+                    placeholder="modulo.evento (ex.: process.custom_event)"
                   />
                 </div>
               )}
-            </div>
-          </section>
+              {eventKnown && (
+                <p className="mt-1 font-body text-xs text-ink-faint">
+                  {catalog.events.find((e) => e.value === trigger)?.description}
+                </p>
+              )}
+            </section>
 
-          <section>
-            <h4 className="mb-2 font-body text-xs font-medium uppercase tracking-wide text-ink-label">
-              4. Gestão da regra
-            </h4>
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-              <FormField
-                label="Prioridade"
-                htmlFor="af-prio"
-                hint="Menor corre primeiro."
-              >
-                <Input
-                  id="af-prio"
-                  value={priority}
-                  onChange={(e) =>
-                    setField('priority', e.target.value.replace(/\D/g, ''))
-                  }
-                />
-              </FormField>
-              <FormField label="Activa a partir de" htmlFor="af-from">
-                <Input
-                  id="af-from"
-                  type="date"
-                  value={activeFrom}
-                  onChange={(e) => setField('activeFrom', e.target.value)}
-                />
-              </FormField>
-              <FormField label="Expira em" htmlFor="af-until">
-                <Input
-                  id="af-until"
-                  type="date"
-                  value={activeUntil}
-                  onChange={(e) => setField('activeUntil', e.target.value)}
-                />
-              </FormField>
-              <FormField
-                label="Tentativas em caso de erro"
-                htmlFor="af-retries"
-              >
-                <Input
-                  id="af-retries"
-                  value={maxRetries}
-                  onChange={(e) =>
-                    setField('maxRetries', e.target.value.replace(/\D/g, ''))
-                  }
-                />
-              </FormField>
-              <FormField label="Política de repetição" htmlFor="af-policy">
+            <section>
+              <h4 className="mb-2 font-body text-xs font-medium uppercase tracking-wide text-ink-label">
+                2. Se
+              </h4>
+              <ConditionEditor
+                value={conditions}
+                onChange={(v) => setField('conditions', v)}
+                fields={catalog.fields}
+                emptyHint="Sem condições — corre sempre que o evento acontecer."
+              />
+            </section>
+          </StepPanel>
+          <StepPanel stepper={stepper} index={2}>
+            <section>
+              <h4 className="mb-2 font-body text-xs font-medium uppercase tracking-wide text-ink-label">
+                3. Então
+              </h4>
+              <FormField label="Acção *" htmlFor="af-action">
                 <Select
-                  items={catalog.retryPolicies}
-                  value={retryPolicy}
-                  onValueChange={(v) =>
-                    setField('retryPolicy', v as RetryPolicy)
-                  }
+                  items={catalog.actions.map((a) => ({
+                    value: a.value,
+                    label: a.label,
+                  }))}
+                  value={action}
+                  onValueChange={(v) => {
+                    setField('action', v);
+                    setField('params', {});
+                  }}
                   className="w-full"
                 />
               </FormField>
-              <FormField label="Intervalo (min)" htmlFor="af-delay">
-                <Input
-                  id="af-delay"
-                  value={retryDelay}
-                  onChange={(e) =>
-                    setField('retryDelay', e.target.value.replace(/\D/g, ''))
-                  }
-                />
-              </FormField>
-            </div>
-            <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
-              <FormField label="Tratamento de erros" htmlFor="af-err">
-                <Select
-                  items={catalog.errorHandling}
-                  value={errorHandling}
-                  onValueChange={(v) =>
-                    setField('errorHandling', v as ErrorHandling)
-                  }
-                  className="w-full"
-                />
-              </FormField>
-              <label className="flex items-center gap-2 self-end pb-2 font-body text-sm text-ink">
-                <Checkbox
-                  checked={active}
-                  onChange={(e) => setField('active', e.target.checked)}
-                />
-                Regra activa
-              </label>
-            </div>
-          </section>
+              {act && (
+                <p className="mt-1 font-body text-xs text-ink-faint">
+                  {act.description}
+                </p>
+              )}
+              <div className="mt-3 space-y-3">
+                {act?.params.map((p) => (
+                  <FormField
+                    key={p.key}
+                    label={`${p.label}${p.required ? ' *' : ''}`}
+                    htmlFor={`af-p-${p.key}`}
+                  >
+                    {p.type === 'select' ? (
+                      <Select
+                        items={p.options ?? []}
+                        value={params[p.key] ?? ''}
+                        onValueChange={(v) =>
+                          setField('params', (s) => ({ ...s, [p.key]: v }))
+                        }
+                        className="w-full"
+                      />
+                    ) : p.type === 'textarea' ? (
+                      <Textarea
+                        id={`af-p-${p.key}`}
+                        rows={3}
+                        value={params[p.key] ?? ''}
+                        onChange={(e) =>
+                          setField('params', (s) => ({
+                            ...s,
+                            [p.key]: e.target.value,
+                          }))
+                        }
+                        className="w-full"
+                      />
+                    ) : (
+                      <Input
+                        id={`af-p-${p.key}`}
+                        value={params[p.key] ?? ''}
+                        onChange={(e) =>
+                          setField('params', (s) => ({
+                            ...s,
+                            [p.key]: e.target.value,
+                          }))
+                        }
+                      />
+                    )}
+                  </FormField>
+                ))}
+                {act?.needsRecipients && (
+                  <div>
+                    <div className="mb-1 font-body text-xs font-medium text-ink-muted">
+                      Destinatários *
+                    </div>
+                    <RecipientPicker
+                      value={recipients}
+                      onChange={(v) => setField('recipients', v)}
+                    />
+                  </div>
+                )}
+              </div>
+            </section>
+          </StepPanel>
+          <StepPanel stepper={stepper} index={3}>
+            <section>
+              <h4 className="mb-2 font-body text-xs font-medium uppercase tracking-wide text-ink-label">
+                4. Gestão da regra
+              </h4>
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+                <FormField
+                  label="Prioridade"
+                  htmlFor="af-prio"
+                  hint="Menor corre primeiro."
+                >
+                  <Input
+                    id="af-prio"
+                    value={priority}
+                    onChange={(e) =>
+                      setField('priority', e.target.value.replace(/\D/g, ''))
+                    }
+                  />
+                </FormField>
+                <FormField label="Activa a partir de" htmlFor="af-from">
+                  <Input
+                    id="af-from"
+                    type="date"
+                    value={activeFrom}
+                    onChange={(e) => setField('activeFrom', e.target.value)}
+                  />
+                </FormField>
+                <FormField label="Expira em" htmlFor="af-until">
+                  <Input
+                    id="af-until"
+                    type="date"
+                    value={activeUntil}
+                    onChange={(e) => setField('activeUntil', e.target.value)}
+                  />
+                </FormField>
+                <FormField
+                  label="Tentativas em caso de erro"
+                  htmlFor="af-retries"
+                >
+                  <Input
+                    id="af-retries"
+                    value={maxRetries}
+                    onChange={(e) =>
+                      setField('maxRetries', e.target.value.replace(/\D/g, ''))
+                    }
+                  />
+                </FormField>
+                <FormField label="Política de repetição" htmlFor="af-policy">
+                  <Select
+                    items={catalog.retryPolicies}
+                    value={retryPolicy}
+                    onValueChange={(v) =>
+                      setField('retryPolicy', v as RetryPolicy)
+                    }
+                    className="w-full"
+                  />
+                </FormField>
+                <FormField label="Intervalo (min)" htmlFor="af-delay">
+                  <Input
+                    id="af-delay"
+                    value={retryDelay}
+                    onChange={(e) =>
+                      setField('retryDelay', e.target.value.replace(/\D/g, ''))
+                    }
+                  />
+                </FormField>
+              </div>
+              <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
+                <FormField label="Tratamento de erros" htmlFor="af-err">
+                  <Select
+                    items={catalog.errorHandling}
+                    value={errorHandling}
+                    onValueChange={(v) =>
+                      setField('errorHandling', v as ErrorHandling)
+                    }
+                    className="w-full"
+                  />
+                </FormField>
+                <label className="flex items-center gap-2 self-end pb-2 font-body text-sm text-ink">
+                  <Checkbox
+                    checked={active}
+                    onChange={(e) => setField('active', e.target.checked)}
+                  />
+                  Regra activa
+                </label>
+              </div>
+            </section>
+          </StepPanel>
         </div>
 
-        <div className="mt-6 flex justify-end gap-3">
-          <Button intent="ghost" onClick={onClose} disabled={save.isPending}>
-            Cancelar
-          </Button>
+        <StepFooter stepper={stepper} onCancel={onClose}>
           <Button
             onClick={submit}
             loading={save.isPending}
@@ -485,7 +506,7 @@ export function AutomationFormModal({
           >
             {editing ? 'Guardar' : 'Criar regra'}
           </Button>
-        </div>
+        </StepFooter>
       </ModalContent>
     </Modal>
   );

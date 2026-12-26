@@ -30,6 +30,12 @@ import { UserPicker } from './UserPicker';
 import { stepExtras } from './workflow-model';
 import type { Process, RiskLevel, StepType } from './types';
 import { Checkbox } from '@/components/ui/Checkbox';
+import {
+  ModalSteps,
+  StepFooter,
+  StepPanel,
+  useStepper,
+} from '@/components/ui/Stepper';
 
 export interface CreateProcessModalProps {
   /** Modelo a editar (só rascunhos). Omitido → criação. */
@@ -147,6 +153,13 @@ interface CreateProcessModalFormValues {
   steps: StepDraft[];
   submitError: string;
 }
+
+const CREATE_PROCESS_MODAL_STEPS = [
+  'Modelo',
+  'Detalhe',
+  'Governação',
+  'Etapas',
+] as const;
 
 export function CreateProcessModal({
   initial,
@@ -338,6 +351,7 @@ export function CreateProcessModal({
     });
   };
 
+  const stepper = useStepper(CREATE_PROCESS_MODAL_STEPS);
   return (
     <Modal open onOpenChange={(open) => !open && onClose()}>
       <ModalContent
@@ -347,6 +361,7 @@ export function CreateProcessModal({
         description="Fica como rascunho até ser submetido para revisão e publicado."
         className="max-h-[90vh] max-w-3xl overflow-y-auto"
       >
+        <ModalSteps stepper={stepper} />
         <div className="mt-5 space-y-4">
           {submitError && (
             <div className="flex items-center gap-2 rounded-card bg-danger-subtle p-3 text-sm text-danger-ink">
@@ -355,420 +370,422 @@ export function CreateProcessModal({
             </div>
           )}
 
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            <FormField label="Nome do modelo *" htmlFor="cp-title">
-              <Input
-                id="cp-title"
-                value={title}
-                onChange={(e) => setField('title', e.target.value)}
-                placeholder="Ex.: Admissão de Colaborador"
-                maxLength={150}
-              />
-            </FormField>
-            <FormField
-              label="Código do modelo *"
-              htmlFor="cp-code"
-              hint="Identificador único."
-            >
-              <Input
-                id="cp-code"
-                value={code}
-                onChange={(e) => setField('code', e.target.value)}
-                placeholder="Ex.: RH-ADM-001"
-                maxLength={40}
-              />
-            </FormField>
-          </div>
-
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            <FormField
-              label="Categoria / tipo"
-              htmlFor="cp-cat"
-              hint="Ex.: RH, Formação, Financeiro, Documental."
-            >
-              <Input
-                id="cp-cat"
-                value={category}
-                onChange={(e) => setField('category', e.target.value)}
-                maxLength={60}
-              />
-            </FormField>
-            <FormField label="Departamento proprietário" htmlFor="cp-dept">
-              <Select
-                items={deptItems}
-                value={departmentId}
-                onValueChange={(v) => setField('departmentId', v)}
-                className="w-full"
-              />
-            </FormField>
-          </div>
-
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            <FormField
-              label="Responsável pelo modelo"
-              htmlFor="cp-owner"
-              hint="Por defeito, quem o cria."
-            >
-              <UserPicker
-                value={ownerId}
-                onChange={(v) => setField('ownerId', v)}
-                placeholder="Seleccionar responsável"
-              />
-            </FormField>
-            <FormField label="Risco" htmlFor="cp-risk">
-              <Select
-                items={RISK_ITEMS}
-                value={riskLevel}
-                onValueChange={(v) => setField('riskLevel', v as RiskLevel)}
-                className="w-full"
-              />
-            </FormField>
-          </div>
-
-          <FormField label="Descrição" htmlFor="cp-description">
-            <Textarea
-              id="cp-description"
-              value={description}
-              onChange={(e) => setField('description', e.target.value)}
-              rows={2}
-              className="w-full"
-            />
-          </FormField>
-          <FormField label="Finalidade" htmlFor="cp-objective">
-            <Textarea
-              id="cp-objective"
-              value={objective}
-              onChange={(e) => setField('objective', e.target.value)}
-              rows={2}
-              className="w-full"
-            />
-          </FormField>
-
-          <FormField label="Módulos envolvidos" htmlFor="cp-modules">
-            <div className="flex flex-wrap gap-x-4 gap-y-1.5">
-              {SOURCE_MODULES.filter((m) => m !== 'Organization').map((m) => (
-                <label
-                  key={m}
-                  className="flex items-center gap-1.5 font-body text-sm text-ink"
-                >
-                  <Checkbox
-                    checked={modules.includes(m)}
-                    onChange={() => toggleModule(m)}
-                  />
-                  {moduleLabel(m)}
-                </label>
-              ))}
+          <StepPanel stepper={stepper} index={0}>
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <FormField label="Nome do modelo *" htmlFor="cp-title">
+                <Input
+                  id="cp-title"
+                  value={title}
+                  onChange={(e) => setField('title', e.target.value)}
+                  placeholder="Ex.: Admissão de Colaborador"
+                  maxLength={150}
+                />
+              </FormField>
+              <FormField
+                label="Código do modelo *"
+                htmlFor="cp-code"
+                hint="Identificador único."
+              >
+                <Input
+                  id="cp-code"
+                  value={code}
+                  onChange={(e) => setField('code', e.target.value)}
+                  placeholder="Ex.: RH-ADM-001"
+                  maxLength={40}
+                />
+              </FormField>
             </div>
-          </FormField>
 
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-            <FormField label="Prazo padrão (horas)" htmlFor="cp-sla">
-              <Input
-                id="cp-sla"
-                type="number"
-                min={0}
-                value={defaultSla}
-                onChange={(e) => setField('defaultSla', e.target.value)}
-              />
-            </FormField>
-            <FormField label="Entrada em vigor" htmlFor="cp-eff">
-              <Input
-                id="cp-eff"
-                type="date"
-                value={effectiveFrom}
-                onChange={(e) => setField('effectiveFrom', e.target.value)}
-              />
-            </FormField>
-            <FormField label="Próxima revisão" htmlFor="cp-rev">
-              <Input
-                id="cp-rev"
-                type="date"
-                value={nextReview}
-                onChange={(e) => setField('nextReview', e.target.value)}
-              />
-            </FormField>
-          </div>
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <FormField
+                label="Categoria / tipo"
+                htmlFor="cp-cat"
+                hint="Ex.: RH, Formação, Financeiro, Documental."
+              >
+                <Input
+                  id="cp-cat"
+                  value={category}
+                  onChange={(e) => setField('category', e.target.value)}
+                  maxLength={60}
+                />
+              </FormField>
+              <FormField label="Departamento proprietário" htmlFor="cp-dept">
+                <Select
+                  items={deptItems}
+                  value={departmentId}
+                  onValueChange={(v) => setField('departmentId', v)}
+                  className="w-full"
+                />
+              </FormField>
+            </div>
 
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            <FormField
-              label="Política de revisão"
-              htmlFor="cp-revpol"
-              hint="Ex.: revisão anual pelo RH."
-            >
-              <Input
-                id="cp-revpol"
-                value={reviewPolicy}
-                onChange={(e) => setField('reviewPolicy', e.target.value)}
-              />
-            </FormField>
-            <FormField label="Nível de confidencialidade" htmlFor="cp-conf">
-              <Select
-                items={CONFIDENTIALITY_ITEMS}
-                value={confidentiality}
-                onValueChange={(v) => setField('confidentiality', v)}
-                className="w-full"
-              />
-            </FormField>
-          </div>
-
-          <FormField
-            label="Regras de acesso"
-            htmlFor="cp-access"
-            hint="Funções que podem iniciar/ver o modelo, separadas por vírgula (vazio = todas). Ex.: GESTOR, RH."
-          >
-            <Input
-              id="cp-access"
-              value={accessRoles}
-              onChange={(e) => setField('accessRoles', e.target.value)}
-            />
-          </FormField>
-          <FormField
-            label="Documentos e formulários necessários"
-            htmlFor="cp-docs"
-            hint="Um por linha."
-          >
-            <Textarea
-              id="cp-docs"
-              value={requiredDocs}
-              onChange={(e) => setField('requiredDocs', e.target.value)}
-              rows={2}
-              className="w-full"
-            />
-          </FormField>
-          <FormField label="Regras de aprovação" htmlFor="cp-appr">
-            <Textarea
-              id="cp-appr"
-              value={approvalRules}
-              onChange={(e) => setField('approvalRules', e.target.value)}
-              rows={2}
-              className="w-full"
-            />
-          </FormField>
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            <FormField label="Condições para iniciar" htmlFor="cp-start">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <FormField
+                label="Responsável pelo modelo"
+                htmlFor="cp-owner"
+                hint="Por defeito, quem o cria."
+              >
+                <UserPicker
+                  value={ownerId}
+                  onChange={(v) => setField('ownerId', v)}
+                  placeholder="Seleccionar responsável"
+                />
+              </FormField>
+              <FormField label="Risco" htmlFor="cp-risk">
+                <Select
+                  items={RISK_ITEMS}
+                  value={riskLevel}
+                  onValueChange={(v) => setField('riskLevel', v as RiskLevel)}
+                  className="w-full"
+                />
+              </FormField>
+            </div>
+          </StepPanel>
+          <StepPanel stepper={stepper} index={1}>
+            <FormField label="Descrição" htmlFor="cp-description">
               <Textarea
-                id="cp-start"
-                value={startConditions}
-                onChange={(e) => setField('startConditions', e.target.value)}
+                id="cp-description"
+                value={description}
+                onChange={(e) => setField('description', e.target.value)}
                 rows={2}
                 className="w-full"
               />
             </FormField>
-            <FormField label="Condições para concluir" htmlFor="cp-end">
+            <FormField label="Finalidade" htmlFor="cp-objective">
               <Textarea
-                id="cp-end"
-                value={completionConditions}
-                onChange={(e) =>
-                  setField('completionConditions', e.target.value)
-                }
+                id="cp-objective"
+                value={objective}
+                onChange={(e) => setField('objective', e.target.value)}
                 rows={2}
                 className="w-full"
               />
             </FormField>
-          </div>
-          <FormField
-            label="Tags"
-            htmlFor="cp-tags"
-            hint="Separadas por vírgula."
-          >
-            <Input
-              id="cp-tags"
-              value={tags}
-              onChange={(e) => setField('tags', e.target.value)}
-            />
-          </FormField>
 
-          {/* Etapas */}
-          <div className="rounded-card border border-border bg-surface-sunken p-3">
-            <div className="mb-3 flex items-center justify-between">
-              <span className="font-body text-sm font-medium text-ink">
-                Etapas *
-              </span>
-              <Button intent="ghost" size="sm" onClick={addStep}>
-                <Plus size={14} strokeWidth={1.75} />
-                Adicionar etapa
-              </Button>
+            <FormField label="Módulos envolvidos" htmlFor="cp-modules">
+              <div className="flex flex-wrap gap-x-4 gap-y-1.5">
+                {SOURCE_MODULES.filter((m) => m !== 'Organization').map((m) => (
+                  <label
+                    key={m}
+                    className="flex items-center gap-1.5 font-body text-sm text-ink"
+                  >
+                    <Checkbox
+                      checked={modules.includes(m)}
+                      onChange={() => toggleModule(m)}
+                    />
+                    {moduleLabel(m)}
+                  </label>
+                ))}
+              </div>
+            </FormField>
+          </StepPanel>
+          <StepPanel stepper={stepper} index={2}>
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+              <FormField label="Prazo padrão (horas)" htmlFor="cp-sla">
+                <Input
+                  id="cp-sla"
+                  type="number"
+                  min={0}
+                  value={defaultSla}
+                  onChange={(e) => setField('defaultSla', e.target.value)}
+                />
+              </FormField>
+              <FormField label="Entrada em vigor" htmlFor="cp-eff">
+                <Input
+                  id="cp-eff"
+                  type="date"
+                  value={effectiveFrom}
+                  onChange={(e) => setField('effectiveFrom', e.target.value)}
+                />
+              </FormField>
+              <FormField label="Próxima revisão" htmlFor="cp-rev">
+                <Input
+                  id="cp-rev"
+                  type="date"
+                  value={nextReview}
+                  onChange={(e) => setField('nextReview', e.target.value)}
+                />
+              </FormField>
             </div>
 
-            <div className="space-y-3">
-              {steps.map((step, idx) => (
-                <div
-                  key={idx}
-                  className="rounded-card border border-border bg-surface p-3"
-                >
-                  <div className="mb-2 flex items-center justify-between">
-                    <span className="font-body text-xs font-medium text-ink-faint">
-                      Etapa {idx + 1}
-                    </span>
-                    <Button
-                      intent="ghost"
-                      size="sm"
-                      onClick={() => removeStep(idx)}
-                      disabled={steps.length === 1}
-                      aria-label={`Remover etapa ${idx + 1}`}
-                    >
-                      <Trash2 size={14} strokeWidth={1.75} />
-                    </Button>
-                  </div>
-
-                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                    <FormField label="Tipo" htmlFor={`cp-step-type-${idx}`}>
-                      <Select
-                        items={STEP_TYPE_ITEMS}
-                        value={step.type}
-                        onValueChange={(v) =>
-                          patchStep(idx, { type: v as StepType })
-                        }
-                        className="w-full"
-                      />
-                    </FormField>
-                    <FormField
-                      label="Título *"
-                      htmlFor={`cp-step-title-${idx}`}
-                    >
-                      <Input
-                        id={`cp-step-title-${idx}`}
-                        value={step.title}
-                        onChange={(e) =>
-                          patchStep(idx, { title: e.target.value })
-                        }
-                        placeholder="Ex.: Validar documentação"
-                        maxLength={150}
-                      />
-                    </FormField>
-                  </div>
-
-                  <div className="mt-3">
-                    <FormField
-                      label="Descrição / instruções"
-                      htmlFor={`cp-step-desc-${idx}`}
-                    >
-                      <Input
-                        id={`cp-step-desc-${idx}`}
-                        value={step.description}
-                        onChange={(e) =>
-                          patchStep(idx, { description: e.target.value })
-                        }
-                        maxLength={300}
-                      />
-                    </FormField>
-                  </div>
-
-                  <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-3">
-                    <FormField
-                      label="Responsável"
-                      htmlFor={`cp-step-resp-${idx}`}
-                    >
-                      <UserPicker
-                        value={step.responsibleId}
-                        onChange={(v) => patchStep(idx, { responsibleId: v })}
-                      />
-                    </FormField>
-                    <FormField
-                      label="Ou função"
-                      htmlFor={`cp-step-role-${idx}`}
-                      hint="Atribuição automática à pessoa com menos carga."
-                    >
-                      <Input
-                        id={`cp-step-role-${idx}`}
-                        value={step.responsibleRole}
-                        onChange={(e) =>
-                          patchStep(idx, { responsibleRole: e.target.value })
-                        }
-                        placeholder="Ex.: GESTOR"
-                        maxLength={40}
-                      />
-                    </FormField>
-                    <FormField label="Revisor" htmlFor={`cp-step-rev-${idx}`}>
-                      <UserPicker
-                        value={step.reviewerId}
-                        onChange={(v) => patchStep(idx, { reviewerId: v })}
-                      />
-                    </FormField>
-                  </div>
-
-                  <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
-                    <FormField
-                      label="Prazo da etapa (horas)"
-                      htmlFor={`cp-step-sla-${idx}`}
-                    >
-                      <Input
-                        id={`cp-step-sla-${idx}`}
-                        type="number"
-                        min={0}
-                        value={step.slaHours}
-                        onChange={(e) =>
-                          patchStep(idx, { slaHours: e.target.value })
-                        }
-                      />
-                    </FormField>
-                    <FormField
-                      label="Lista de verificação / subtarefas"
-                      htmlFor={`cp-step-chk-${idx}`}
-                      hint="Um item por linha."
-                    >
-                      <Textarea
-                        id={`cp-step-chk-${idx}`}
-                        rows={2}
-                        value={step.checklist}
-                        onChange={(e) =>
-                          patchStep(idx, { checklist: e.target.value })
-                        }
-                        className="w-full"
-                      />
-                    </FormField>
-                  </div>
-
-                  <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-2 font-body text-sm text-ink">
-                    <label className="flex items-center gap-1.5">
-                      <Checkbox
-                        checked={step.requiresUpload}
-                        onChange={(e) =>
-                          patchStep(idx, { requiresUpload: e.target.checked })
-                        }
-                      />
-                      Evidência obrigatória
-                    </label>
-                    <label className="flex items-center gap-1.5">
-                      <Checkbox
-                        checked={step.parallel}
-                        onChange={(e) =>
-                          patchStep(idx, { parallel: e.target.checked })
-                        }
-                      />
-                      Paralela (arranca logo com o processo)
-                    </label>
-                    {idx > 0 && (
-                      <div className="flex flex-wrap items-center gap-2">
-                        <span className="text-ink-muted">Depende de:</span>
-                        {steps.slice(0, idx).map((_, o) => (
-                          <label key={o} className="flex items-center gap-1">
-                            <Checkbox
-                              checked={step.dependsOnOrders.includes(o)}
-                              onChange={() => toggleDep(idx, o)}
-                            />
-                            {o + 1}
-                          </label>
-                        ))}
-                        {step.dependsOnOrders.length === 0 &&
-                          !step.parallel && (
-                            <span className="text-xs text-ink-faint">
-                              (sequencial: depende da etapa anterior)
-                            </span>
-                          )}
-                      </div>
-                    )}
-                  </div>
-                </div>
-              ))}
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <FormField
+                label="Política de revisão"
+                htmlFor="cp-revpol"
+                hint="Ex.: revisão anual pelo RH."
+              >
+                <Input
+                  id="cp-revpol"
+                  value={reviewPolicy}
+                  onChange={(e) => setField('reviewPolicy', e.target.value)}
+                />
+              </FormField>
+              <FormField label="Nível de confidencialidade" htmlFor="cp-conf">
+                <Select
+                  items={CONFIDENTIALITY_ITEMS}
+                  value={confidentiality}
+                  onValueChange={(v) => setField('confidentiality', v)}
+                  className="w-full"
+                />
+              </FormField>
             </div>
-          </div>
+
+            <FormField
+              label="Regras de acesso"
+              htmlFor="cp-access"
+              hint="Funções que podem iniciar/ver o modelo, separadas por vírgula (vazio = todas). Ex.: GESTOR, RH."
+            >
+              <Input
+                id="cp-access"
+                value={accessRoles}
+                onChange={(e) => setField('accessRoles', e.target.value)}
+              />
+            </FormField>
+            <FormField
+              label="Documentos e formulários necessários"
+              htmlFor="cp-docs"
+              hint="Um por linha."
+            >
+              <Textarea
+                id="cp-docs"
+                value={requiredDocs}
+                onChange={(e) => setField('requiredDocs', e.target.value)}
+                rows={2}
+                className="w-full"
+              />
+            </FormField>
+            <FormField label="Regras de aprovação" htmlFor="cp-appr">
+              <Textarea
+                id="cp-appr"
+                value={approvalRules}
+                onChange={(e) => setField('approvalRules', e.target.value)}
+                rows={2}
+                className="w-full"
+              />
+            </FormField>
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <FormField label="Condições para iniciar" htmlFor="cp-start">
+                <Textarea
+                  id="cp-start"
+                  value={startConditions}
+                  onChange={(e) => setField('startConditions', e.target.value)}
+                  rows={2}
+                  className="w-full"
+                />
+              </FormField>
+              <FormField label="Condições para concluir" htmlFor="cp-end">
+                <Textarea
+                  id="cp-end"
+                  value={completionConditions}
+                  onChange={(e) =>
+                    setField('completionConditions', e.target.value)
+                  }
+                  rows={2}
+                  className="w-full"
+                />
+              </FormField>
+            </div>
+            <FormField
+              label="Tags"
+              htmlFor="cp-tags"
+              hint="Separadas por vírgula."
+            >
+              <Input
+                id="cp-tags"
+                value={tags}
+                onChange={(e) => setField('tags', e.target.value)}
+              />
+            </FormField>
+          </StepPanel>
+          <StepPanel stepper={stepper} index={3}>
+            {/* Etapas */}
+            <div className="rounded-card border border-border bg-surface-sunken p-3">
+              <div className="mb-3 flex items-center justify-between">
+                <span className="font-body text-sm font-medium text-ink">
+                  Etapas *
+                </span>
+                <Button intent="ghost" size="sm" onClick={addStep}>
+                  <Plus size={14} strokeWidth={1.75} />
+                  Adicionar etapa
+                </Button>
+              </div>
+
+              <div className="space-y-3">
+                {steps.map((step, idx) => (
+                  <div
+                    key={idx}
+                    className="rounded-card border border-border bg-surface p-3"
+                  >
+                    <div className="mb-2 flex items-center justify-between">
+                      <span className="font-body text-xs font-medium text-ink-faint">
+                        Etapa {idx + 1}
+                      </span>
+                      <Button
+                        intent="ghost"
+                        size="sm"
+                        onClick={() => removeStep(idx)}
+                        disabled={steps.length === 1}
+                        aria-label={`Remover etapa ${idx + 1}`}
+                      >
+                        <Trash2 size={14} strokeWidth={1.75} />
+                      </Button>
+                    </div>
+
+                    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                      <FormField label="Tipo" htmlFor={`cp-step-type-${idx}`}>
+                        <Select
+                          items={STEP_TYPE_ITEMS}
+                          value={step.type}
+                          onValueChange={(v) =>
+                            patchStep(idx, { type: v as StepType })
+                          }
+                          className="w-full"
+                        />
+                      </FormField>
+                      <FormField
+                        label="Título *"
+                        htmlFor={`cp-step-title-${idx}`}
+                      >
+                        <Input
+                          id={`cp-step-title-${idx}`}
+                          value={step.title}
+                          onChange={(e) =>
+                            patchStep(idx, { title: e.target.value })
+                          }
+                          placeholder="Ex.: Validar documentação"
+                          maxLength={150}
+                        />
+                      </FormField>
+                    </div>
+
+                    <div className="mt-3">
+                      <FormField
+                        label="Descrição / instruções"
+                        htmlFor={`cp-step-desc-${idx}`}
+                      >
+                        <Input
+                          id={`cp-step-desc-${idx}`}
+                          value={step.description}
+                          onChange={(e) =>
+                            patchStep(idx, { description: e.target.value })
+                          }
+                          maxLength={300}
+                        />
+                      </FormField>
+                    </div>
+
+                    <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-3">
+                      <FormField
+                        label="Responsável"
+                        htmlFor={`cp-step-resp-${idx}`}
+                      >
+                        <UserPicker
+                          value={step.responsibleId}
+                          onChange={(v) => patchStep(idx, { responsibleId: v })}
+                        />
+                      </FormField>
+                      <FormField
+                        label="Ou função"
+                        htmlFor={`cp-step-role-${idx}`}
+                        hint="Atribuição automática à pessoa com menos carga."
+                      >
+                        <Input
+                          id={`cp-step-role-${idx}`}
+                          value={step.responsibleRole}
+                          onChange={(e) =>
+                            patchStep(idx, { responsibleRole: e.target.value })
+                          }
+                          placeholder="Ex.: GESTOR"
+                          maxLength={40}
+                        />
+                      </FormField>
+                      <FormField label="Revisor" htmlFor={`cp-step-rev-${idx}`}>
+                        <UserPicker
+                          value={step.reviewerId}
+                          onChange={(v) => patchStep(idx, { reviewerId: v })}
+                        />
+                      </FormField>
+                    </div>
+
+                    <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
+                      <FormField
+                        label="Prazo da etapa (horas)"
+                        htmlFor={`cp-step-sla-${idx}`}
+                      >
+                        <Input
+                          id={`cp-step-sla-${idx}`}
+                          type="number"
+                          min={0}
+                          value={step.slaHours}
+                          onChange={(e) =>
+                            patchStep(idx, { slaHours: e.target.value })
+                          }
+                        />
+                      </FormField>
+                      <FormField
+                        label="Lista de verificação / subtarefas"
+                        htmlFor={`cp-step-chk-${idx}`}
+                        hint="Um item por linha."
+                      >
+                        <Textarea
+                          id={`cp-step-chk-${idx}`}
+                          rows={2}
+                          value={step.checklist}
+                          onChange={(e) =>
+                            patchStep(idx, { checklist: e.target.value })
+                          }
+                          className="w-full"
+                        />
+                      </FormField>
+                    </div>
+
+                    <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-2 font-body text-sm text-ink">
+                      <label className="flex items-center gap-1.5">
+                        <Checkbox
+                          checked={step.requiresUpload}
+                          onChange={(e) =>
+                            patchStep(idx, { requiresUpload: e.target.checked })
+                          }
+                        />
+                        Evidência obrigatória
+                      </label>
+                      <label className="flex items-center gap-1.5">
+                        <Checkbox
+                          checked={step.parallel}
+                          onChange={(e) =>
+                            patchStep(idx, { parallel: e.target.checked })
+                          }
+                        />
+                        Paralela (arranca logo com o processo)
+                      </label>
+                      {idx > 0 && (
+                        <div className="flex flex-wrap items-center gap-2">
+                          <span className="text-ink-muted">Depende de:</span>
+                          {steps.slice(0, idx).map((_, o) => (
+                            <label key={o} className="flex items-center gap-1">
+                              <Checkbox
+                                checked={step.dependsOnOrders.includes(o)}
+                                onChange={() => toggleDep(idx, o)}
+                              />
+                              {o + 1}
+                            </label>
+                          ))}
+                          {step.dependsOnOrders.length === 0 &&
+                            !step.parallel && (
+                              <span className="text-xs text-ink-faint">
+                                (sequencial: depende da etapa anterior)
+                              </span>
+                            )}
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </StepPanel>
         </div>
 
-        <div className="mt-6 flex justify-end gap-3">
-          <Button intent="ghost" onClick={onClose} disabled={loading}>
-            Cancelar
-          </Button>
+        <StepFooter stepper={stepper} onCancel={onClose}>
           <Button
             onClick={handleSubmit}
             disabled={!canSubmit}
@@ -776,7 +793,7 @@ export function CreateProcessModal({
           >
             {editing ? 'Guardar rascunho' : 'Criar modelo'}
           </Button>
-        </div>
+        </StepFooter>
       </ModalContent>
     </Modal>
   );

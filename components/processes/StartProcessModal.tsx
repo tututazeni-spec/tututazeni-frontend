@@ -23,6 +23,12 @@ import { useToast } from '@/providers/ToastProvider';
 import { PRIORITY_MAP, moduleLabel } from './constants';
 import { UserPicker } from './UserPicker';
 import type { InstanceRow, PaginatedProcesses, ProcessPriority } from './types';
+import {
+  ModalSteps,
+  StepFooter,
+  StepPanel,
+  useStepper,
+} from '@/components/ui/Stepper';
 
 /** Dados específicos exigidos pelo modelo/módulo (GET /processes/:id/start-requirements). */
 interface StartRequirements {
@@ -72,6 +78,12 @@ interface StartProcessModalFormValues {
   dueAt: string;
   error: string;
 }
+
+const START_PROCESS_MODAL_STEPS = [
+  'Processo',
+  'Descrição e campos',
+  'Origem e prazo',
+] as const;
 
 export function StartProcessModal({
   templateId,
@@ -185,6 +197,11 @@ export function StartProcessModal({
     });
   };
 
+  const validateStep = (s: number): string => {
+    if (s === 0 && !name.trim()) return 'Indique o nome do processo.';
+    return '';
+  };
+  const stepper = useStepper(START_PROCESS_MODAL_STEPS, validateStep);
   return (
     <Modal open onOpenChange={(open) => !open && onClose()}>
       <ModalContent
@@ -192,6 +209,7 @@ export function StartProcessModal({
         description="Inicia um processo a partir de um modelo publicado."
         className="max-h-[90vh] max-w-xl overflow-y-auto"
       >
+        <ModalSteps stepper={stepper} />
         <div className="mt-5 space-y-4">
           {error && (
             <div className="flex items-center gap-2 rounded-card bg-danger-subtle p-3 text-sm text-danger-ink">
@@ -200,131 +218,135 @@ export function StartProcessModal({
             </div>
           )}
 
-          <FormField label="Nome do processo *" htmlFor="sp-name">
-            <Input
-              id="sp-name"
-              value={name}
-              onChange={(e) => setField('name', e.target.value)}
-              placeholder="Ex.: Integração de novo colaborador"
-              maxLength={200}
-            />
-          </FormField>
-
-          <FormField label="Modelo de processo *" htmlFor="sp-template">
-            <Select
-              items={templateItems}
-              value={template}
-              onValueChange={(v) => setField('template', v)}
-              placeholder="Seleccionar modelo"
-              className="w-full"
-              disabled={!!templateId}
-            />
-          </FormField>
-
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            <FormField label="Módulo de origem *" htmlFor="sp-module">
-              <Select
-                items={SOURCE_MODULES.map((m) => ({
-                  value: m,
-                  label: moduleLabel(m),
-                }))}
-                value={sourceModule}
-                onValueChange={(v) => setField('sourceModule', v)}
-                className="w-full"
+          <StepPanel stepper={stepper} index={0}>
+            <FormField label="Nome do processo *" htmlFor="sp-name">
+              <Input
+                id="sp-name"
+                value={name}
+                onChange={(e) => setField('name', e.target.value)}
+                placeholder="Ex.: Integração de novo colaborador"
+                maxLength={200}
               />
             </FormField>
-            <FormField label="Prioridade" htmlFor="sp-priority">
+
+            <FormField label="Modelo de processo *" htmlFor="sp-template">
               <Select
-                items={PRIORITY_ITEMS}
-                value={priority}
-                onValueChange={(v) =>
-                  setField('priority', v as ProcessPriority)
-                }
+                items={templateItems}
+                value={template}
+                onValueChange={(v) => setField('template', v)}
+                placeholder="Seleccionar modelo"
                 className="w-full"
+                disabled={!!templateId}
               />
             </FormField>
-          </div>
 
-          <FormField label="Descrição e finalidade" htmlFor="sp-desc">
-            <Textarea
-              id="sp-desc"
-              value={description}
-              onChange={(e) => setField('description', e.target.value)}
-              placeholder="Descreva o objectivo e o resultado esperado."
-              rows={2}
-              className="w-full"
-            />
-          </FormField>
-
-          {/* Campos específicos do modelo (§19) */}
-          <div className="rounded-card border border-border bg-surface-sunken p-3">
-            <p className="mb-3 font-body text-xs font-medium uppercase tracking-wide text-ink-label">
-              Dados do pedido{chosen ? ` — ${chosen.title}` : ''}
-            </p>
-            <div className="space-y-3">
-              {canPickCollaborator && (
-                <FormField
-                  label={collaboratorRequired ? 'Colaborador *' : 'Colaborador'}
-                  htmlFor="sp-target"
-                  hint="Por defeito, o próprio solicitante."
-                >
-                  <UserPicker
-                    value={targetUserId}
-                    onChange={(v) => setField('targetUserId', v)}
-                  />
-                </FormField>
-              )}
-              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                <FormField
-                  label="Entidade de origem"
-                  htmlFor="sp-etype"
-                  hint="Ex.: Curso, Pedido, Documento."
-                >
-                  <Input
-                    id="sp-etype"
-                    value={entityType}
-                    placeholder={req?.entityType ?? undefined}
-                    onChange={(e) => setField('entityType', e.target.value)}
-                    maxLength={60}
-                  />
-                </FormField>
-                <FormField
-                  label={
-                    entityRequired
-                      ? `Identificador de ${req?.entityType?.toLowerCase()} *`
-                      : 'Identificador'
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <FormField label="Módulo de origem *" htmlFor="sp-module">
+                <Select
+                  items={SOURCE_MODULES.map((m) => ({
+                    value: m,
+                    label: moduleLabel(m),
+                  }))}
+                  value={sourceModule}
+                  onValueChange={(v) => setField('sourceModule', v)}
+                  className="w-full"
+                />
+              </FormField>
+              <FormField label="Prioridade" htmlFor="sp-priority">
+                <Select
+                  items={PRIORITY_ITEMS}
+                  value={priority}
+                  onValueChange={(v) =>
+                    setField('priority', v as ProcessPriority)
                   }
-                  htmlFor="sp-eid"
-                  hint="Evita processos duplicados para o mesmo pedido."
-                >
-                  <Input
-                    id="sp-eid"
-                    value={entityId}
-                    onChange={(e) => setField('entityId', e.target.value)}
-                    maxLength={60}
-                  />
-                </FormField>
-              </div>
-              <FormField
-                label="Prazo final"
-                htmlFor="sp-due"
-                hint="Por defeito, o SLA do modelo."
-              >
-                <Input
-                  id="sp-due"
-                  type="date"
-                  value={dueAt}
-                  onChange={(e) => setField('dueAt', e.target.value)}
+                  className="w-full"
                 />
               </FormField>
             </div>
-          </div>
+          </StepPanel>
+          <StepPanel stepper={stepper} index={1}>
+            <FormField label="Descrição e finalidade" htmlFor="sp-desc">
+              <Textarea
+                id="sp-desc"
+                value={description}
+                onChange={(e) => setField('description', e.target.value)}
+                placeholder="Descreva o objectivo e o resultado esperado."
+                rows={2}
+                className="w-full"
+              />
+            </FormField>
+
+            {/* Campos específicos do modelo (§19) */}
+          </StepPanel>
+          <StepPanel stepper={stepper} index={2}>
+            <div className="rounded-card border border-border bg-surface-sunken p-3">
+              <p className="mb-3 font-body text-xs font-medium uppercase tracking-wide text-ink-label">
+                Dados do pedido{chosen ? ` — ${chosen.title}` : ''}
+              </p>
+              <div className="space-y-3">
+                {canPickCollaborator && (
+                  <FormField
+                    label={
+                      collaboratorRequired ? 'Colaborador *' : 'Colaborador'
+                    }
+                    htmlFor="sp-target"
+                    hint="Por defeito, o próprio solicitante."
+                  >
+                    <UserPicker
+                      value={targetUserId}
+                      onChange={(v) => setField('targetUserId', v)}
+                    />
+                  </FormField>
+                )}
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                  <FormField
+                    label="Entidade de origem"
+                    htmlFor="sp-etype"
+                    hint="Ex.: Curso, Pedido, Documento."
+                  >
+                    <Input
+                      id="sp-etype"
+                      value={entityType}
+                      placeholder={req?.entityType ?? undefined}
+                      onChange={(e) => setField('entityType', e.target.value)}
+                      maxLength={60}
+                    />
+                  </FormField>
+                  <FormField
+                    label={
+                      entityRequired
+                        ? `Identificador de ${req?.entityType?.toLowerCase()} *`
+                        : 'Identificador'
+                    }
+                    htmlFor="sp-eid"
+                    hint="Evita processos duplicados para o mesmo pedido."
+                  >
+                    <Input
+                      id="sp-eid"
+                      value={entityId}
+                      onChange={(e) => setField('entityId', e.target.value)}
+                      maxLength={60}
+                    />
+                  </FormField>
+                </div>
+                <FormField
+                  label="Prazo final"
+                  htmlFor="sp-due"
+                  hint="Por defeito, o SLA do modelo."
+                >
+                  <Input
+                    id="sp-due"
+                    type="date"
+                    value={dueAt}
+                    onChange={(e) => setField('dueAt', e.target.value)}
+                  />
+                </FormField>
+              </div>
+            </div>
+          </StepPanel>
         </div>
 
-        <div className="mt-6 flex justify-end gap-3">
-          <Button intent="ghost" onClick={onClose} disabled={create.isPending}>
-            Cancelar
-          </Button>
+        <StepFooter stepper={stepper} onCancel={onClose}>
           <Button
             onClick={submit}
             disabled={!canSubmit}
@@ -332,7 +354,7 @@ export function StartProcessModal({
           >
             Iniciar processo
           </Button>
-        </div>
+        </StepFooter>
       </ModalContent>
     </Modal>
   );
