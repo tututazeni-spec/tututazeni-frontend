@@ -17,7 +17,6 @@ import { queryKeys } from '@/lib/queryKeys';
 import { STALE_TIME } from '@/lib/queryClient';
 import { ADMIN_ROLES } from '@/lib/roles';
 import { AlertCard, type AlertCardVariant } from '@/components/ui/AlertCard';
-import { Avatar } from '@/components/ui/Avatar';
 import { Card, CardBody } from '@/components/ui/Card';
 import { NavyStatCard } from '@/components/ui/NavyStatCard';
 import {
@@ -28,6 +27,7 @@ import { ProgressBar } from '@/components/ui/ProgressBar';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { PeriodPills } from '@/components/ui/Pills';
 import { ErrorBoundary } from '@/components/ui/ErrorBoundary';
+import { TeamMemberCard } from './TeamMemberCard';
 import { TeamNineBox } from './TeamNineBox';
 import type { ManagerDashboard } from './types';
 import { EmptyState } from '@/components/ui/EmptyState';
@@ -134,22 +134,14 @@ export function ManagerView() {
       {tab === 'overview' && (
         <div className="space-y-2">
           {data.team.map((u) => (
-            <div
+            <TeamMemberCard
               key={u.id}
-              className="flex items-center gap-3 rounded-card border border-border bg-surface px-4 py-3"
-            >
-              <Avatar
-                name={u.fullName}
-                url={u.avatarUrl ?? undefined}
-                size="sm"
-              />
-              <div className="flex-1 min-w-0">
-                <div className="text-sm font-medium text-ink">{u.fullName}</div>
-                <div className="text-xs text-ink-faint">
-                  {u.position?.name} · {u.department?.name}
-                </div>
-              </div>
-            </div>
+              name={u.fullName}
+              subtitle={[u.position?.name, u.department?.name]
+                .filter(Boolean)
+                .join(' · ')}
+              photoUrl={u.avatarUrl}
+            />
           ))}
         </div>
       )}
