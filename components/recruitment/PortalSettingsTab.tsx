@@ -19,6 +19,7 @@ import { Input } from '@/components/ui/Input';
 import { QueryBoundary } from '@/components/ui/QueryBoundary';
 import { Textarea } from '@/components/ui/Textarea';
 import { APPROVAL_ROLE_LABEL } from './constants';
+import { PortalImageField } from './PortalImageField';
 import type { ApprovalRole, RecruitmentSettings } from './types';
 
 const ROLE_ORDER: ApprovalRole[] = ['MANAGER', 'HR', 'FINANCE', 'DIRECTION'];
@@ -105,13 +106,16 @@ function SettingsForm({ s }: { s: RecruitmentSettings }) {
         'Cada cadeia de aprovação precisa de pelo menos um passo.',
       );
     }
-    // Campos de texto/URL vazios são omitidos (o backend não aceita cadeias vazias nem URL vazio).
+    // Campos de texto vazios são omitidos (o backend não aceita cadeias vazias).
+    // Imagem removida envia null, para o backend a apagar.
+    const image = (v: string, saved: string | null) =>
+      v || (saved ? null : undefined);
     const opt = (v: string): string | undefined => v.trim() || undefined;
     const body: RecruitmentSettingsInput = {
       portalEnabled: enabled,
       portalSlug: opt(slug),
-      portalLogoUrl: opt(logo),
-      portalBannerUrl: opt(banner),
+      portalLogoUrl: image(logo, s.portalLogoUrl),
+      portalBannerUrl: image(banner, s.portalBannerUrl),
       portalPrimaryColor: color,
       portalAboutText: opt(about),
       portalSeoTitle: opt(seoTitle),
@@ -189,22 +193,28 @@ function SettingsForm({ s }: { s: RecruitmentSettings }) {
           </a>
         )}
         <div className="grid gap-4 sm:grid-cols-2">
-          <FormField label="Logótipo (URL)" htmlFor="ps-logo">
-            <Input
-              id="ps-logo"
-              value={logo}
-              maxLength={2000}
-              onChange={(e) => setLogo(e.target.value)}
-            />
-          </FormField>
-          <FormField label="Banner (URL)" htmlFor="ps-banner">
-            <Input
-              id="ps-banner"
-              value={banner}
-              maxLength={2000}
-              onChange={(e) => setBanner(e.target.value)}
-            />
-          </FormField>
+          <PortalImageField
+            id="ps-logo"
+            label="Logótipo"
+            hint="Recomendado: 400 × 400 px (quadrado)"
+            maxBytes={512 * 1024}
+            maxLabel="512 KB"
+            value={logo}
+            onChange={setLogo}
+            previewClassName="h-20 w-20 object-contain p-1"
+          />
+          <PortalImageField
+            id="ps-banner"
+            label="Banner"
+            hint="Recomendado: 1600 × 400 px (proporção 4:1)"
+            maxBytes={2 * 1024 * 1024}
+            maxLabel="2 MB"
+            value={banner}
+            onChange={setBanner}
+            previewClassName="aspect-[4/1] w-full object-cover"
+          />
+        </div>
+        <div className="grid gap-4 sm:grid-cols-2">
           <FormField label="Cor principal" htmlFor="ps-color">
             <div className="flex items-center gap-2">
               <input
