@@ -25,6 +25,7 @@ import { Button } from '@/components/ui/Button';
 import { FormField } from '@/components/ui/FormField';
 import { Input } from '@/components/ui/Input';
 import { Modal, ModalContent } from '@/components/ui/Modal';
+import { NumberedStepper } from '@/components/ui/NumberedStepper';
 import { Select } from '@/components/ui/Select';
 import { Textarea } from '@/components/ui/Textarea';
 import type { Purpose, Template } from './types';
@@ -168,20 +169,12 @@ export function NewDocRequestModal({
         title="Solicitar Declaração"
         className="max-h-[90vh] max-w-xl overflow-y-auto"
       >
-        <div className="mt-1.5 flex items-center gap-1.5">
-          {[1, 2, 3].map((s) => (
-            <div
-              key={s}
-              className={cn(
-                'h-1.5 w-8 rounded-full transition-colors',
-                step >= s ? 'bg-primary' : 'bg-surface-sunken',
-              )}
-            />
-          ))}
-          <span className="ml-1 font-body text-xs text-ink-faint">
-            Passo {step}/3
-          </span>
-        </div>
+        <NumberedStepper
+          ariaLabel="Etapas do pedido"
+          steps={['Tipo', 'Detalhes', 'Revisão']}
+          current={step - 1}
+          onSelect={(i) => i + 1 < step && setStep(i + 1)}
+        />
 
         <div className="mt-5 space-y-4">
           {error && (
