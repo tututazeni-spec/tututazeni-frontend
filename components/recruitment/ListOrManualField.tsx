@@ -17,6 +17,8 @@ export interface ListOrManualFieldProps {
   value: string;
   onChange: (next: string) => void;
   rows?: number;
+  /** `underline` = Filtros Underline. */
+  variant?: 'box' | 'underline';
 }
 
 const split = (v: string): string[] =>
@@ -32,6 +34,7 @@ export function ListOrManualField({
   value,
   onChange,
   rows = 3,
+  variant,
 }: ListOrManualFieldProps) {
   // Texto já existente que não vem da lista abre em modo manual para não se perder.
   const [manual, setManual] = useState(
@@ -78,6 +81,7 @@ export function ListOrManualField({
 
         {manual ? (
           <Textarea
+            variant={variant}
             id={id}
             rows={rows}
             className="w-full"
@@ -88,6 +92,7 @@ export function ListOrManualField({
         ) : (
           <>
             <Combobox
+              variant={variant}
               items={available}
               value={undefined}
               onValueChange={(v) => onChange([...picked, v].join('\n'))}

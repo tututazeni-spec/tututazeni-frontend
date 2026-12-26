@@ -360,6 +360,7 @@ export function VacancyFormModal({
               >
                 <Input
                   id="vc-code"
+                  variant="underline"
                   readOnly
                   disabled
                   value={v?.code ?? 'Gerado ao guardar'}
@@ -368,6 +369,7 @@ export function VacancyFormModal({
               <FormField label="Título *" htmlFor="vc-title">
                 <Input
                   id="vc-title"
+                  variant="underline"
                   value={title}
                   maxLength={200}
                   onChange={(e) => setTitle(e.target.value)}
@@ -375,6 +377,7 @@ export function VacancyFormModal({
               </FormField>
               <ListField
                 id="vc-area"
+                variant="underline"
                 label="Área profissional"
                 value={area}
                 onChange={setArea}
@@ -383,6 +386,7 @@ export function VacancyFormModal({
               />
               <ListField
                 id="vc-category"
+                variant="underline"
                 label="Categoria profissional"
                 value={category}
                 onChange={setCategory}
@@ -392,6 +396,7 @@ export function VacancyFormModal({
               <FormField label="Gestor responsável" htmlFor="vc-manager">
                 <EmployeePicker
                   id="vc-manager"
+                  variant="underline"
                   value={managerId}
                   onChange={setManagerId}
                 />
@@ -399,6 +404,7 @@ export function VacancyFormModal({
               <FormField label="Recrutador responsável" htmlFor="vc-recruiter">
                 <EmployeePicker
                   id="vc-recruiter"
+                  variant="underline"
                   value={recruiterId}
                   onChange={setRecruiterId}
                 />
@@ -406,6 +412,7 @@ export function VacancyFormModal({
               <FormField label="Departamento" htmlFor="vc-dept">
                 <NativeSelect
                   id="vc-dept"
+                  variant="underline"
                   className="w-full"
                   value={departmentId}
                   onChange={(e) => setDepartmentId(e.target.value)}
@@ -421,6 +428,7 @@ export function VacancyFormModal({
               <FormField label="Número de vagas" htmlFor="vc-hc">
                 <Input
                   id="vc-hc"
+                  variant="underline"
                   type="number"
                   min={1}
                   max={500}
@@ -431,6 +439,7 @@ export function VacancyFormModal({
               <FormField label="Tipo de contratação" htmlFor="vc-contract">
                 <NativeSelect
                   id="vc-contract"
+                  variant="underline"
                   className="w-full"
                   value={contractType}
                   onChange={(e) => setContractType(e.target.value)}
@@ -446,6 +455,7 @@ export function VacancyFormModal({
               <FormField label="Motivo da contratação" htmlFor="vc-reason">
                 <NativeSelect
                   id="vc-reason"
+                  variant="underline"
                   className="w-full"
                   value={hiringReason}
                   onChange={(e) => setHiringReason(e.target.value)}
@@ -461,6 +471,7 @@ export function VacancyFormModal({
               <FormField label="Prioridade" htmlFor="vc-priority">
                 <NativeSelect
                   id="vc-priority"
+                  variant="underline"
                   className="w-full"
                   value={priority}
                   onChange={(e) => setPriority(e.target.value)}
@@ -479,6 +490,7 @@ export function VacancyFormModal({
             <FormField label="Resumo da oportunidade" htmlFor="vc-summary">
               <Textarea
                 id="vc-summary"
+                variant="underline"
                 rows={2}
                 className="w-full"
                 maxLength={1000}
@@ -489,6 +501,7 @@ export function VacancyFormModal({
             <FormField label="Descrição completa da função" htmlFor="vc-desc">
               <Textarea
                 id="vc-desc"
+                variant="underline"
                 rows={4}
                 className="w-full"
                 maxLength={10000}
@@ -499,6 +512,7 @@ export function VacancyFormModal({
             <FormField label="Principais responsabilidades" htmlFor="vc-resp">
               <Textarea
                 id="vc-resp"
+                variant="underline"
                 rows={3}
                 className="w-full"
                 maxLength={10000}
@@ -509,6 +523,7 @@ export function VacancyFormModal({
             <FormField label="Atividades diárias" htmlFor="vc-daily">
               <Textarea
                 id="vc-daily"
+                variant="underline"
                 rows={3}
                 className="w-full"
                 maxLength={5000}
@@ -522,6 +537,7 @@ export function VacancyFormModal({
             >
               <Textarea
                 id="vc-results"
+                variant="underline"
                 rows={3}
                 className="w-full"
                 maxLength={5000}
@@ -535,6 +551,7 @@ export function VacancyFormModal({
             >
               <Textarea
                 id="vc-challenges"
+                variant="underline"
                 rows={3}
                 className="w-full"
                 maxLength={5000}
@@ -544,6 +561,7 @@ export function VacancyFormModal({
             </FormField>
             <ListOrManualField
               id="vc-team"
+              variant="underline"
               label="Equipa com a qual irá trabalhar"
               options={TEAM_INFO_OPTIONS}
               value={teamInfo}
@@ -551,6 +569,7 @@ export function VacancyFormModal({
             />
             <ListOrManualField
               id="vc-ben"
+              variant="underline"
               label="Benefícios oferecidos"
               options={BENEFITS_OPTIONS}
               value={benefits}
@@ -558,6 +577,7 @@ export function VacancyFormModal({
             />
             <ListOrManualField
               id="vc-offer"
+              variant="underline"
               label="O que a empresa oferece"
               options={COMPANY_OFFER_OPTIONS}
               value={companyOffer}
@@ -565,6 +585,7 @@ export function VacancyFormModal({
             />
             <ListOrManualField
               id="vc-prog"
+              variant="underline"
               label="Possibilidade de progressão na carreira"
               options={CAREER_PROGRESSION_OPTIONS}
               value={progression}
@@ -576,6 +597,7 @@ export function VacancyFormModal({
             <div className="grid gap-4 sm:grid-cols-2">
               <ListField
                 id="vc-edu"
+                variant="underline"
                 label="Escolaridade mínima"
                 value={education}
                 onChange={setEducation}
@@ -584,6 +606,7 @@ export function VacancyFormModal({
               />
               <ListField
                 id="vc-edufield"
+                variant="underline"
                 label="Área de formação"
                 value={educationField}
                 onChange={setEducationField}
@@ -593,6 +616,7 @@ export function VacancyFormModal({
               <FormField label="Experiência mínima (anos)" htmlFor="vc-minexp">
                 <Input
                   id="vc-minexp"
+                  variant="underline"
                   type="number"
                   min={0}
                   max={60}
@@ -606,6 +630,7 @@ export function VacancyFormModal({
               >
                 <Input
                   id="vc-desexp"
+                  variant="underline"
                   type="number"
                   min={0}
                   max={60}
@@ -621,6 +646,7 @@ export function VacancyFormModal({
             <div className="grid gap-4 sm:grid-cols-2">
               <TagListField
                 id="vc-tech"
+                variant="underline"
                 label="Competências técnicas"
                 options={TECHNICAL_SKILL_OPTIONS}
                 value={technical}
@@ -628,6 +654,7 @@ export function VacancyFormModal({
               />
               <TagListField
                 id="vc-beh"
+                variant="underline"
                 label="Competências comportamentais"
                 options={BEHAVIORAL_SKILL_OPTIONS}
                 value={behavioral}
@@ -635,6 +662,7 @@ export function VacancyFormModal({
               />
               <TagListField
                 id="vc-lang"
+                variant="underline"
                 label="Idiomas"
                 options={LANGUAGE_OPTIONS}
                 value={languages}
@@ -642,6 +670,7 @@ export function VacancyFormModal({
               />
               <TagListField
                 id="vc-cert"
+                variant="underline"
                 label="Certificações"
                 options={CERTIFICATION_OPTIONS}
                 value={certs}
@@ -650,6 +679,7 @@ export function VacancyFormModal({
             </div>
             <TagListField
               id="vc-know"
+              variant="underline"
               label="Conhecimentos específicos"
               hint="Ferramentas, sistemas e metodologias."
               options={SPECIFIC_KNOWLEDGE_OPTIONS}
@@ -663,6 +693,7 @@ export function VacancyFormModal({
             >
               <Textarea
                 id="vc-mand"
+                variant="underline"
                 rows={3}
                 className="w-full"
                 value={mandatory}
@@ -676,6 +707,7 @@ export function VacancyFormModal({
             <div className="grid gap-4 sm:grid-cols-2">
               <TagListField
                 id="vc-ptech"
+                variant="underline"
                 label="Competências técnicas"
                 options={TECHNICAL_SKILL_OPTIONS}
                 value={prefTechnical}
@@ -683,6 +715,7 @@ export function VacancyFormModal({
               />
               <TagListField
                 id="vc-pbeh"
+                variant="underline"
                 label="Competências comportamentais"
                 options={BEHAVIORAL_SKILL_OPTIONS}
                 value={prefBehavioral}
@@ -690,6 +723,7 @@ export function VacancyFormModal({
               />
               <TagListField
                 id="vc-plang"
+                variant="underline"
                 label="Idiomas"
                 options={LANGUAGE_OPTIONS}
                 value={prefLanguages}
@@ -697,6 +731,7 @@ export function VacancyFormModal({
               />
               <TagListField
                 id="vc-pcert"
+                variant="underline"
                 label="Certificações"
                 options={CERTIFICATION_OPTIONS}
                 value={prefCerts}
@@ -710,6 +745,7 @@ export function VacancyFormModal({
             >
               <Textarea
                 id="vc-des"
+                variant="underline"
                 rows={3}
                 className="w-full"
                 value={desirable}
@@ -722,6 +758,7 @@ export function VacancyFormModal({
             <div className="grid gap-4 sm:grid-cols-3">
               <ListField
                 id="vc-country"
+                variant="underline"
                 label="País"
                 value={country}
                 onChange={setCountry}
@@ -730,6 +767,7 @@ export function VacancyFormModal({
               />
               <ListField
                 id="vc-province"
+                variant="underline"
                 label="Província"
                 value={province}
                 onChange={setProvince}
@@ -739,6 +777,7 @@ export function VacancyFormModal({
               <FormField label="Município" htmlFor="vc-municipality">
                 <Input
                   id="vc-municipality"
+                  variant="underline"
                   value={municipality}
                   maxLength={100}
                   onChange={(e) => setMunicipality(e.target.value)}
@@ -749,6 +788,7 @@ export function VacancyFormModal({
               <FormField label="Local de trabalho" htmlFor="vc-loc">
                 <Input
                   id="vc-loc"
+                  variant="underline"
                   value={location}
                   maxLength={200}
                   onChange={(e) => setLocation(e.target.value)}
@@ -757,6 +797,7 @@ export function VacancyFormModal({
               <FormField label="Endereço" htmlFor="vc-addr">
                 <Input
                   id="vc-addr"
+                  variant="underline"
                   value={workAddress}
                   maxLength={300}
                   onChange={(e) => setWorkAddress(e.target.value)}
@@ -765,6 +806,7 @@ export function VacancyFormModal({
               <FormField label="Modalidade" htmlFor="vc-mode">
                 <NativeSelect
                   id="vc-mode"
+                  variant="underline"
                   className="w-full"
                   value={workMode}
                   onChange={(e) => setWorkMode(e.target.value)}
@@ -779,6 +821,7 @@ export function VacancyFormModal({
               </FormField>
               <ListField
                 id="vc-regime"
+                variant="underline"
                 label="Regime de trabalho"
                 value={workRegime}
                 onChange={setWorkRegime}
@@ -786,6 +829,7 @@ export function VacancyFormModal({
               />
               <ListField
                 id="vc-schedule"
+                variant="underline"
                 label="Horário de trabalho"
                 value={workSchedule}
                 onChange={setWorkSchedule}
@@ -796,6 +840,7 @@ export function VacancyFormModal({
             <div className="grid gap-4 sm:grid-cols-3">
               <ListField
                 id="vc-travel"
+                variant="underline"
                 label="Disponibilidade para viagens"
                 value={travel}
                 onChange={setTravel}
@@ -803,6 +848,7 @@ export function VacancyFormModal({
               />
               <ListField
                 id="vc-commute"
+                variant="underline"
                 label="Disponibilidade para deslocações"
                 value={commute}
                 onChange={setCommute}
@@ -810,6 +856,7 @@ export function VacancyFormModal({
               />
               <ListField
                 id="vc-relocation"
+                variant="underline"
                 label="Mudança de residência"
                 value={relocation}
                 onChange={setRelocation}
@@ -823,6 +870,7 @@ export function VacancyFormModal({
               <FormField label="Salário mínimo" htmlFor="vc-smin">
                 <MoneyInput
                   id="vc-smin"
+                  variant="underline"
                   value={salaryMin}
                   onChange={setSalaryMin}
                 />
@@ -830,12 +878,14 @@ export function VacancyFormModal({
               <FormField label="Salário máximo" htmlFor="vc-smax">
                 <MoneyInput
                   id="vc-smax"
+                  variant="underline"
                   value={salaryMax}
                   onChange={setSalaryMax}
                 />
               </FormField>
               <ListField
                 id="vc-currency"
+                variant="underline"
                 label="Moeda"
                 value={currency}
                 onChange={setCurrency}
@@ -844,6 +894,7 @@ export function VacancyFormModal({
               />
               <ListField
                 id="vc-period"
+                variant="underline"
                 label="Periodicidade"
                 value={salaryPeriod}
                 onChange={setSalaryPeriod}
@@ -851,6 +902,7 @@ export function VacancyFormModal({
               />
               <ListField
                 id="vc-comp"
+                variant="underline"
                 label="Regime de remuneração"
                 value={compRegime}
                 onChange={setCompRegime}
@@ -878,6 +930,7 @@ export function VacancyFormModal({
             <div className="grid gap-4 sm:grid-cols-2">
               <TagListField
                 id="vc-subs"
+                variant="underline"
                 label="Subsídios"
                 options={SUBSIDY_OPTIONS}
                 value={subsidies}
@@ -885,6 +938,7 @@ export function VacancyFormModal({
               />
               <TagListField
                 id="vc-xben"
+                variant="underline"
                 label="Benefícios adicionais"
                 options={ADDITIONAL_BENEFIT_OPTIONS}
                 value={extraBenefits}
@@ -898,6 +952,7 @@ export function VacancyFormModal({
               <FormField label="Abertura" htmlFor="vc-open">
                 <Input
                   id="vc-open"
+                  variant="underline"
                   type="date"
                   value={openingDate}
                   onChange={(e) => setOpeningDate(e.target.value)}
@@ -906,6 +961,7 @@ export function VacancyFormModal({
               <FormField label="Encerramento" htmlFor="vc-close">
                 <Input
                   id="vc-close"
+                  variant="underline"
                   type="date"
                   value={closingDate}
                   onChange={(e) => setClosingDate(e.target.value)}
@@ -914,6 +970,7 @@ export function VacancyFormModal({
               <FormField label="Visibilidade" htmlFor="vc-vis">
                 <NativeSelect
                   id="vc-vis"
+                  variant="underline"
                   className="w-full"
                   value={visibility}
                   onChange={(e) => setVisibility(e.target.value)}
