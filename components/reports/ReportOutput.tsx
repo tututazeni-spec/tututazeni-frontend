@@ -246,7 +246,7 @@ export function ReportOutput({ data }: ReportOutputProps) {
               {(
                 data.topPerformers ??
                 data.topCourses ??
-                (data.skills ?? []).slice(0, 8) ??
+                data.skills?.slice(0, 8) ??
                 data.topContent ??
                 []
               ).map((item, i) => {

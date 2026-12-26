@@ -50,12 +50,7 @@ function TemplateCardBody({ tpl, index, onRun }: TemplateCardProps) {
         <h4 className="m-0 line-clamp-2 font-body text-base font-bold leading-tight md:text-lg">
           {tpl.name}
         </h4>
-        <Icon
-          size={40}
-          strokeWidth={2}
-          className="mt-2 shrink-0"
-          aria-hidden
-        />
+        <Icon size={40} strokeWidth={2} className="mt-2 shrink-0" aria-hidden />
         <p className="mb-0 mt-2 line-clamp-2 font-body text-sm text-white/90">
           {tpl.description}
         </p>
