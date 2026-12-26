@@ -48,8 +48,11 @@ import {
   SubTabs,
 } from './HsParts';
 import type { HsWellbeingCategory, WellbeingSurvey } from './types';
+import { StepPanel, useStepper } from '@/components/ui/Stepper';
 
 type View = 'PROGRAMS' | 'SURVEYS' | 'SUPPORT' | 'IMPACT';
+
+const PROGRAM_FORM_STEPS = ['Programa', 'Descrição'] as const;
 
 function ProgramForm({ onClose }: { onClose: () => void }) {
   const notify = useToast();
@@ -63,8 +66,10 @@ function ProgramForm({ onClose }: { onClose: () => void }) {
   const [campaign, setCampaign] = useState(false);
   const [desc, setDesc] = useState('');
   const [error, setError] = useState('');
+  const stepper = useStepper(PROGRAM_FORM_STEPS);
   return (
     <FormModal
+      stepper={stepper}
       title="Novo programa de bem-estar"
       description="A participação dos colaboradores é sempre voluntária."
       onClose={onClose}
@@ -95,69 +100,75 @@ function ProgramForm({ onClose }: { onClose: () => void }) {
         );
       }}
     >
-      <div className="grid gap-4 sm:grid-cols-2">
-        <FormField label="Título" htmlFor="wp-title">
-          <Input
-            id="wp-title"
-            value={title}
-            onChange={(e) => setTitle(e.target.value)}
+      <StepPanel stepper={stepper} index={0}>
+        <div className="grid gap-4 sm:grid-cols-2">
+          <FormField label="Título" htmlFor="wp-title">
+            <Input
+              id="wp-title"
+              value={title}
+              onChange={(e) => setTitle(e.target.value)}
+            />
+          </FormField>
+          <FormField label="Categoria" htmlFor="wp-cat">
+            <NativeSelect
+              id="wp-cat"
+              className="w-full"
+              value={category}
+              onChange={(e) =>
+                setCategory(e.target.value as HsWellbeingCategory)
+              }
+            >
+              {Object.entries(WELLBEING_CATEGORY).map(([v, l]) => (
+                <option key={v} value={v}>
+                  {l}
+                </option>
+              ))}
+            </NativeSelect>
+          </FormField>
+          <FormField label="Início" htmlFor="wp-start">
+            <Input
+              id="wp-start"
+              type="datetime-local"
+              value={starts}
+              onChange={(e) => setStarts(e.target.value)}
+            />
+          </FormField>
+          <FormField label="Vagas" htmlFor="wp-cap">
+            <Input
+              id="wp-cap"
+              type="number"
+              min={1}
+              value={cap}
+              onChange={(e) => setCap(e.target.value)}
+            />
+          </FormField>
+          <FormField label="Orçamento" htmlFor="wp-budget">
+            <Input
+              id="wp-budget"
+              inputMode="decimal"
+              value={budget}
+              onChange={(e) => setBudget(e.target.value)}
+            />
+          </FormField>
+        </div>
+      </StepPanel>
+      <StepPanel stepper={stepper} index={1}>
+        <FormField label="Descrição" htmlFor="wp-desc">
+          <Textarea
+            id="wp-desc"
+            rows={3}
+            value={desc}
+            onChange={(e) => setDesc(e.target.value)}
           />
         </FormField>
-        <FormField label="Categoria" htmlFor="wp-cat">
-          <NativeSelect
-            id="wp-cat"
-            className="w-full"
-            value={category}
-            onChange={(e) => setCategory(e.target.value as HsWellbeingCategory)}
-          >
-            {Object.entries(WELLBEING_CATEGORY).map(([v, l]) => (
-              <option key={v} value={v}>
-                {l}
-              </option>
-            ))}
-          </NativeSelect>
-        </FormField>
-        <FormField label="Início" htmlFor="wp-start">
-          <Input
-            id="wp-start"
-            type="datetime-local"
-            value={starts}
-            onChange={(e) => setStarts(e.target.value)}
+        <label className="flex items-center gap-2 font-body text-sm text-ink">
+          <Checkbox
+            checked={campaign}
+            onChange={(e) => setCampaign(e.target.checked)}
           />
-        </FormField>
-        <FormField label="Vagas" htmlFor="wp-cap">
-          <Input
-            id="wp-cap"
-            type="number"
-            min={1}
-            value={cap}
-            onChange={(e) => setCap(e.target.value)}
-          />
-        </FormField>
-        <FormField label="Orçamento" htmlFor="wp-budget">
-          <Input
-            id="wp-budget"
-            inputMode="decimal"
-            value={budget}
-            onChange={(e) => setBudget(e.target.value)}
-          />
-        </FormField>
-      </div>
-      <FormField label="Descrição" htmlFor="wp-desc">
-        <Textarea
-          id="wp-desc"
-          rows={3}
-          value={desc}
-          onChange={(e) => setDesc(e.target.value)}
-        />
-      </FormField>
-      <label className="flex items-center gap-2 font-body text-sm text-ink">
-        <Checkbox
-          checked={campaign}
-          onChange={(e) => setCampaign(e.target.checked)}
-        />
-        É uma campanha de saúde (vacinação, rastreio, semana temática)
-      </label>
+          É uma campanha de saúde (vacinação, rastreio, semana temática)
+        </label>
+      </StepPanel>
     </FormModal>
   );
 }

@@ -52,8 +52,15 @@ import {
 import { PositionProfileView } from './PositionProfileView';
 import { EMPTY_RULE, RuleFields, type RuleValue } from './RuleFields';
 import type { HsControlHierarchy, HsRiskCategory, HsRiskLevel } from './types';
+import { StepPanel, useStepper } from '@/components/ui/Stepper';
 
 type View = 'LIST' | 'MAP' | 'PROFILE';
+
+const RISK_FORM_STEPS = [
+  'Identificação',
+  'Aplicabilidade',
+  'Perigo e categoria',
+] as const;
 
 function RiskForm({ onClose }: { onClose: () => void }) {
   const notify = useToast();
@@ -100,8 +107,15 @@ function RiskForm({ onClose }: { onClose: () => void }) {
     );
   };
   const scale = [1, 2, 3, 4, 5];
+  const validateStep = (s: number): string => {
+    if (s === 0 && !title.trim()) return 'Indique o título da avaliação.';
+    if (s === 2 && !desc.trim()) return 'Descreva o perigo identificado.';
+    return '';
+  };
+  const stepper = useStepper(RISK_FORM_STEPS, validateStep);
   return (
     <FormModal
+      stepper={stepper}
       title="Nova avaliação de risco"
       description="Probabilidade × severidade dão o nível de risco. Pode acrescentar mais perigos depois."
       onClose={onClose}
@@ -110,83 +124,89 @@ function RiskForm({ onClose }: { onClose: () => void }) {
       error={error}
       wide
     >
-      <div className="grid gap-4 sm:grid-cols-3">
-        <FormField label="Título" htmlFor="rk-title">
-          <Input
-            id="rk-title"
-            value={title}
-            onChange={(e) => setTitle(e.target.value)}
-          />
-        </FormField>
-        <FormField label="Atividade" htmlFor="rk-act">
-          <Input
-            id="rk-act"
-            value={activity}
-            onChange={(e) => setActivity(e.target.value)}
-          />
-        </FormField>
-        <FormField label="Local" htmlFor="rk-loc">
-          <Input
-            id="rk-loc"
-            value={location}
-            onChange={(e) => setLocation(e.target.value)}
-          />
-        </FormField>
-      </div>
-      <RuleFields
-        value={rule}
-        onChange={setRule}
-        withRisk={false}
-        hint="Cargos expostos a esta atividade — define o perfil de risco do cargo."
-      />
-      <FormField label="Perigo identificado" htmlFor="rk-desc">
-        <Textarea
-          id="rk-desc"
-          rows={3}
-          value={desc}
-          onChange={(e) => setDesc(e.target.value)}
+      <StepPanel stepper={stepper} index={0}>
+        <div className="grid gap-4 sm:grid-cols-3">
+          <FormField label="Título" htmlFor="rk-title">
+            <Input
+              id="rk-title"
+              value={title}
+              onChange={(e) => setTitle(e.target.value)}
+            />
+          </FormField>
+          <FormField label="Atividade" htmlFor="rk-act">
+            <Input
+              id="rk-act"
+              value={activity}
+              onChange={(e) => setActivity(e.target.value)}
+            />
+          </FormField>
+          <FormField label="Local" htmlFor="rk-loc">
+            <Input
+              id="rk-loc"
+              value={location}
+              onChange={(e) => setLocation(e.target.value)}
+            />
+          </FormField>
+        </div>
+      </StepPanel>
+      <StepPanel stepper={stepper} index={1}>
+        <RuleFields
+          value={rule}
+          onChange={setRule}
+          withRisk={false}
+          hint="Cargos expostos a esta atividade — define o perfil de risco do cargo."
         />
-      </FormField>
-      <div className="grid gap-4 sm:grid-cols-5">
-        <FormField label="Categoria" htmlFor="rk-cat">
-          <NativeSelect
-            id="rk-cat"
-            className="w-full"
-            value={category}
-            onChange={(e) => setCategory(e.target.value as HsRiskCategory)}
-          >
-            {Object.entries(RISK_CATEGORY).map(([v, l]) => (
-              <option key={v} value={v}>
-                {l}
-              </option>
-            ))}
-          </NativeSelect>
+      </StepPanel>
+      <StepPanel stepper={stepper} index={2}>
+        <FormField label="Perigo identificado" htmlFor="rk-desc">
+          <Textarea
+            id="rk-desc"
+            rows={3}
+            value={desc}
+            onChange={(e) => setDesc(e.target.value)}
+          />
         </FormField>
-        {(
-          [
-            ['Prob. inerente', prob, setProb, 'rk-p'],
-            ['Sev. inerente', sev, setSev, 'rk-s'],
-            ['Prob. residual', rProb, setRProb, 'rk-rp'],
-            ['Sev. residual', rSev, setRSev, 'rk-rs'],
-          ] as const
-        ).map(([label, value, set, id]) => (
-          <FormField key={id} label={label} htmlFor={id}>
+        <div className="grid gap-4 sm:grid-cols-5">
+          <FormField label="Categoria" htmlFor="rk-cat">
             <NativeSelect
-              id={id}
+              id="rk-cat"
               className="w-full"
-              value={value}
-              onChange={(e) => set(e.target.value)}
+              value={category}
+              onChange={(e) => setCategory(e.target.value as HsRiskCategory)}
             >
-              {id.startsWith('rk-r') && <option value="">—</option>}
-              {scale.map((n) => (
-                <option key={n} value={n}>
-                  {n}
+              {Object.entries(RISK_CATEGORY).map(([v, l]) => (
+                <option key={v} value={v}>
+                  {l}
                 </option>
               ))}
             </NativeSelect>
           </FormField>
-        ))}
-      </div>
+          {(
+            [
+              ['Prob. inerente', prob, setProb, 'rk-p'],
+              ['Sev. inerente', sev, setSev, 'rk-s'],
+              ['Prob. residual', rProb, setRProb, 'rk-rp'],
+              ['Sev. residual', rSev, setRSev, 'rk-rs'],
+            ] as const
+          ).map(([label, value, set, id]) => (
+            <FormField key={id} label={label} htmlFor={id}>
+              <NativeSelect
+                id={id}
+                className="w-full"
+                value={value}
+                onChange={(e) => set(e.target.value)}
+              >
+                {id.startsWith('rk-r') && <option value="">—</option>}
+                {scale.map((n) => (
+                  <option key={n} value={n}>
+                    {n}
+                  </option>
+                ))}
+              </NativeSelect>
+            </FormField>
+          ))}
+        </div>
+      </StepPanel>
     </FormModal>
   );
 }

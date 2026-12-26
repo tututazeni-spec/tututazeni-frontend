@@ -41,6 +41,7 @@ import {
   type DirectoryUser,
 } from './HsParts';
 import type { EmergencyDrill, HsBrigadeRole } from './types';
+import { StepPanel, useStepper } from '@/components/ui/Stepper';
 
 type Dlg = 'member' | 'point' | 'contact' | 'drill' | null;
 
@@ -263,6 +264,8 @@ function ContactForm({
   );
 }
 
+const DRILL_FORM_STEPS = ['Simulacro', 'Cenário'] as const;
+
 function DrillForm({
   planId,
   onClose,
@@ -278,8 +281,10 @@ function DrillForm({
   const [when, setWhen] = useState('');
   const [duration, setDuration] = useState('60');
   const [error, setError] = useState('');
+  const stepper = useStepper(DRILL_FORM_STEPS);
   return (
     <FormModal
+      stepper={stepper}
       title="Agendar simulacro"
       description="Cria um evento para registar as presenças; a brigada fica inscrita."
       onClose={onClose}
@@ -308,47 +313,51 @@ function DrillForm({
         );
       }}
     >
-      <FormField label="Título" htmlFor="dr-title">
-        <Input
-          id="dr-title"
-          value={title}
-          onChange={(e) => setTitle(e.target.value)}
-        />
-      </FormField>
-      <div className="grid gap-4 sm:grid-cols-3">
-        <FormField label="Data e hora" htmlFor="dr-when">
+      <StepPanel stepper={stepper} index={0}>
+        <FormField label="Título" htmlFor="dr-title">
           <Input
-            id="dr-when"
-            type="datetime-local"
-            value={when}
-            onChange={(e) => setWhen(e.target.value)}
+            id="dr-title"
+            value={title}
+            onChange={(e) => setTitle(e.target.value)}
           />
         </FormField>
-        <FormField label="Duração (min)" htmlFor="dr-dur">
-          <Input
-            id="dr-dur"
-            type="number"
-            min={5}
-            value={duration}
-            onChange={(e) => setDuration(e.target.value)}
+        <div className="grid gap-4 sm:grid-cols-3">
+          <FormField label="Data e hora" htmlFor="dr-when">
+            <Input
+              id="dr-when"
+              type="datetime-local"
+              value={when}
+              onChange={(e) => setWhen(e.target.value)}
+            />
+          </FormField>
+          <FormField label="Duração (min)" htmlFor="dr-dur">
+            <Input
+              id="dr-dur"
+              type="number"
+              min={5}
+              value={duration}
+              onChange={(e) => setDuration(e.target.value)}
+            />
+          </FormField>
+          <FormField label="Local" htmlFor="dr-loc">
+            <Input
+              id="dr-loc"
+              value={location}
+              onChange={(e) => setLocation(e.target.value)}
+            />
+          </FormField>
+        </div>
+      </StepPanel>
+      <StepPanel stepper={stepper} index={1}>
+        <FormField label="Cenário" htmlFor="dr-scn">
+          <Textarea
+            id="dr-scn"
+            rows={3}
+            value={scenario}
+            onChange={(e) => setScenario(e.target.value)}
           />
         </FormField>
-        <FormField label="Local" htmlFor="dr-loc">
-          <Input
-            id="dr-loc"
-            value={location}
-            onChange={(e) => setLocation(e.target.value)}
-          />
-        </FormField>
-      </div>
-      <FormField label="Cenário" htmlFor="dr-scn">
-        <Textarea
-          id="dr-scn"
-          rows={3}
-          value={scenario}
-          onChange={(e) => setScenario(e.target.value)}
-        />
-      </FormField>
+      </StepPanel>
     </FormModal>
   );
 }

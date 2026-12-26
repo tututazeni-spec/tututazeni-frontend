@@ -58,8 +58,11 @@ import {
 } from './HsParts';
 import { EMPTY_RULE, RuleFields, type RuleValue } from './RuleFields';
 import type { ExamRow, HsExamKind, HsFitness } from './types';
+import { StepPanel, useStepper } from '@/components/ui/Stepper';
 
 type View = 'SCHEDULED' | 'CALENDAR' | 'OVERDUE' | 'DONE' | 'DUE' | 'CATALOG';
+
+const SCHEDULE_FORM_STEPS = ['Colaborador e exame', 'Local'] as const;
 
 function ScheduleForm({
   preset,
@@ -97,8 +100,16 @@ function ScheduleForm({
       },
     );
   };
+  const validateStep = (s: number): string => {
+    if (s === 0 && !user) return 'Escolha o colaborador.';
+    if (s === 0 && !typeId) return 'Escolha o tipo de exame.';
+    if (s === 0 && !when) return 'Indique a data e hora.';
+    return '';
+  };
+  const stepper = useStepper(SCHEDULE_FORM_STEPS, validateStep);
   return (
     <FormModal
+      stepper={stepper}
       title="Agendar exame"
       description="O colaborador e a chefia são avisados sem revelar o motivo clínico."
       onClose={onClose}
@@ -107,49 +118,55 @@ function ScheduleForm({
       error={error}
       submitLabel="Agendar"
     >
-      <UserField
-        label="Colaborador"
-        htmlFor="ex-user"
-        value={user}
-        onChange={setUser}
-      />
-      <div className="grid gap-4 sm:grid-cols-2">
-        <FormField label="Tipo de exame" htmlFor="ex-type">
-          <NativeSelect
-            id="ex-type"
-            className="w-full"
-            value={typeId}
-            onChange={(e) => setTypeId(e.target.value)}
-          >
-            <option value="">Selecione…</option>
-            {(types.data ?? [])
-              .filter((t) => t.isActive)
-              .map((t) => (
-                <option key={t.id} value={t.id}>
-                  {t.name}
-                </option>
-              ))}
-          </NativeSelect>
-        </FormField>
-        <FormField label="Data e hora" htmlFor="ex-when">
+      <StepPanel stepper={stepper} index={0}>
+        <UserField
+          label="Colaborador"
+          htmlFor="ex-user"
+          value={user}
+          onChange={setUser}
+        />
+        <div className="grid gap-4 sm:grid-cols-2">
+          <FormField label="Tipo de exame" htmlFor="ex-type">
+            <NativeSelect
+              id="ex-type"
+              className="w-full"
+              value={typeId}
+              onChange={(e) => setTypeId(e.target.value)}
+            >
+              <option value="">Selecione…</option>
+              {(types.data ?? [])
+                .filter((t) => t.isActive)
+                .map((t) => (
+                  <option key={t.id} value={t.id}>
+                    {t.name}
+                  </option>
+                ))}
+            </NativeSelect>
+          </FormField>
+          <FormField label="Data e hora" htmlFor="ex-when">
+            <Input
+              id="ex-when"
+              type="datetime-local"
+              value={when}
+              onChange={(e) => setWhen(e.target.value)}
+            />
+          </FormField>
+        </div>
+      </StepPanel>
+      <StepPanel stepper={stepper} index={1}>
+        <FormField label="Local / prestador" htmlFor="ex-loc">
           <Input
-            id="ex-when"
-            type="datetime-local"
-            value={when}
-            onChange={(e) => setWhen(e.target.value)}
+            id="ex-loc"
+            value={location}
+            onChange={(e) => setLocation(e.target.value)}
           />
         </FormField>
-      </div>
-      <FormField label="Local / prestador" htmlFor="ex-loc">
-        <Input
-          id="ex-loc"
-          value={location}
-          onChange={(e) => setLocation(e.target.value)}
-        />
-      </FormField>
+      </StepPanel>
     </FormModal>
   );
 }
+
+const COMPLETE_FORM_STEPS = ['Aptidão', 'Dados clínicos'] as const;
 
 function CompleteForm({
   exam,
@@ -186,8 +203,10 @@ function CompleteForm({
       },
     );
   };
+  const stepper = useStepper(COMPLETE_FORM_STEPS);
   return (
     <FormModal
+      stepper={stepper}
       title="Registar resultado"
       description={`${exam.fullName} · ${exam.examName}`}
       onClose={onClose}
@@ -196,59 +215,66 @@ function CompleteForm({
       error={error}
       submitLabel="Registar"
     >
-      <div className="grid gap-4 sm:grid-cols-2">
-        <FormField label="Aptidão (visível a RH)" htmlFor="res-fit">
-          <NativeSelect
-            id="res-fit"
-            className="w-full"
-            value={fitness}
-            onChange={(e) => setFitness(e.target.value as HsFitness)}
+      <StepPanel stepper={stepper} index={0}>
+        <div className="grid gap-4 sm:grid-cols-2">
+          <FormField label="Aptidão (visível a RH)" htmlFor="res-fit">
+            <NativeSelect
+              id="res-fit"
+              className="w-full"
+              value={fitness}
+              onChange={(e) => setFitness(e.target.value as HsFitness)}
+            >
+              {Object.entries(FITNESS).map(([v, b]) => (
+                <option key={v} value={v}>
+                  {b.label}
+                </option>
+              ))}
+            </NativeSelect>
+          </FormField>
+          <FormField
+            label="Válido até"
+            htmlFor="res-until"
+            hint="Vazio: calcula pela periodicidade do tipo de exame."
           >
-            {Object.entries(FITNESS).map(([v, b]) => (
-              <option key={v} value={v}>
-                {b.label}
-              </option>
-            ))}
-          </NativeSelect>
-        </FormField>
+            <Input
+              id="res-until"
+              type="date"
+              value={until}
+              onChange={(e) => setUntil(e.target.value)}
+            />
+          </FormField>
+        </div>
         <FormField
-          label="Válido até"
-          htmlFor="res-until"
-          hint="Vazio: calcula pela periodicidade do tipo de exame."
+          label="Restrições funcionais (genéricas)"
+          htmlFor="res-restr"
         >
-          <Input
-            id="res-until"
-            type="date"
-            value={until}
-            onChange={(e) => setUntil(e.target.value)}
+          <Textarea
+            id="res-restr"
+            rows={2}
+            value={restr}
+            onChange={(e) => setRestr(e.target.value)}
           />
         </FormField>
-      </div>
-      <FormField label="Restrições funcionais (genéricas)" htmlFor="res-restr">
-        <Textarea
-          id="res-restr"
-          rows={2}
-          value={restr}
-          onChange={(e) => setRestr(e.target.value)}
+      </StepPanel>
+      <StepPanel stepper={stepper} index={1}>
+        <FormField
+          label="Resumo clínico (cifrado, só o médico lê)"
+          htmlFor="res-clin"
+        >
+          <Textarea
+            id="res-clin"
+            rows={4}
+            value={clinical}
+            onChange={(e) => setClinical(e.target.value)}
+          />
+        </FormField>
+        <FileAttach
+          label="Anexo clínico (restrito ao médico)"
+          purpose="HS_CLINICAL_ATTACHMENT"
+          value={files}
+          onChange={setFiles}
         />
-      </FormField>
-      <FormField
-        label="Resumo clínico (cifrado, só o médico lê)"
-        htmlFor="res-clin"
-      >
-        <Textarea
-          id="res-clin"
-          rows={4}
-          value={clinical}
-          onChange={(e) => setClinical(e.target.value)}
-        />
-      </FormField>
-      <FileAttach
-        label="Anexo clínico (restrito ao médico)"
-        purpose="HS_CLINICAL_ATTACHMENT"
-        value={files}
-        onChange={setFiles}
-      />
+      </StepPanel>
     </FormModal>
   );
 }
@@ -298,6 +324,8 @@ function RescheduleForm({
   );
 }
 
+const TYPE_FORM_STEPS = ['Tipo de exame', 'Aplicabilidade'] as const;
+
 function TypeForm({ onClose }: { onClose: () => void }) {
   const notify = useToast();
   const create = useCreateExamType();
@@ -307,8 +335,10 @@ function TypeForm({ onClose }: { onClose: () => void }) {
   const [months, setMonths] = useState('');
   const [rule, setRule] = useState<RuleValue>(EMPTY_RULE);
   const [error, setError] = useState('');
+  const stepper = useStepper(TYPE_FORM_STEPS);
   return (
     <FormModal
+      stepper={stepper}
       title="Novo tipo de exame"
       description="A periodicidade é configurável e deve ser validada com a legislação em vigor."
       onClose={onClose}
@@ -337,50 +367,54 @@ function TypeForm({ onClose }: { onClose: () => void }) {
         );
       }}
     >
-      <div className="grid gap-4 sm:grid-cols-2">
-        <FormField label="Código" htmlFor="et-code">
-          <Input
-            id="et-code"
-            value={code}
-            onChange={(e) => setCode(e.target.value.toUpperCase())}
-          />
-        </FormField>
-        <FormField label="Nome" htmlFor="et-name">
-          <Input
-            id="et-name"
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-          />
-        </FormField>
-        <FormField label="Tipo" htmlFor="et-kind">
-          <NativeSelect
-            id="et-kind"
-            className="w-full"
-            value={kind}
-            onChange={(e) => setKind(e.target.value as HsExamKind)}
-          >
-            {Object.entries(EXAM_KIND).map(([v, l]) => (
-              <option key={v} value={v}>
-                {l}
-              </option>
-            ))}
-          </NativeSelect>
-        </FormField>
-        <FormField label="Periodicidade (meses)" htmlFor="et-months">
-          <Input
-            id="et-months"
-            type="number"
-            min={1}
-            value={months}
-            onChange={(e) => setMonths(e.target.value)}
-          />
-        </FormField>
-      </div>
-      <RuleFields
-        value={rule}
-        onChange={setRule}
-        hint="Os cargos e riscos que obrigam a este exame (alimenta «Devidos»)."
-      />
+      <StepPanel stepper={stepper} index={0}>
+        <div className="grid gap-4 sm:grid-cols-2">
+          <FormField label="Código" htmlFor="et-code">
+            <Input
+              id="et-code"
+              value={code}
+              onChange={(e) => setCode(e.target.value.toUpperCase())}
+            />
+          </FormField>
+          <FormField label="Nome" htmlFor="et-name">
+            <Input
+              id="et-name"
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+            />
+          </FormField>
+          <FormField label="Tipo" htmlFor="et-kind">
+            <NativeSelect
+              id="et-kind"
+              className="w-full"
+              value={kind}
+              onChange={(e) => setKind(e.target.value as HsExamKind)}
+            >
+              {Object.entries(EXAM_KIND).map(([v, l]) => (
+                <option key={v} value={v}>
+                  {l}
+                </option>
+              ))}
+            </NativeSelect>
+          </FormField>
+          <FormField label="Periodicidade (meses)" htmlFor="et-months">
+            <Input
+              id="et-months"
+              type="number"
+              min={1}
+              value={months}
+              onChange={(e) => setMonths(e.target.value)}
+            />
+          </FormField>
+        </div>
+      </StepPanel>
+      <StepPanel stepper={stepper} index={1}>
+        <RuleFields
+          value={rule}
+          onChange={setRule}
+          hint="Os cargos e riscos que obrigam a este exame (alimenta «Devidos»)."
+        />
+      </StepPanel>
     </FormModal>
   );
 }

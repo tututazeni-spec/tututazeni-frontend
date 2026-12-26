@@ -46,8 +46,11 @@ import {
 import { TrainingBlockCheck } from './TrainingBlockCheck';
 import { EMPTY_RULE, RuleFields, type RuleValue } from './RuleFields';
 import type { HsTrainingStatus } from './types';
+import { StepPanel, useStepper } from '@/components/ui/Stepper';
 
 type View = 'MINE' | 'MATRIX' | 'REQUIREMENTS';
+
+const REQUIREMENT_FORM_STEPS = ['Requisito', 'Aplicabilidade'] as const;
 
 function RequirementForm({ onClose }: { onClose: () => void }) {
   const notify = useToast();
@@ -60,8 +63,10 @@ function RequirementForm({ onClose }: { onClose: () => void }) {
   const [blocks, setBlocks] = useState(false);
   const [rule, setRule] = useState<RuleValue>(EMPTY_RULE);
   const [error, setError] = useState('');
+  const stepper = useStepper(REQUIREMENT_FORM_STEPS);
   return (
     <FormModal
+      stepper={stepper}
       title="Novo requisito de formação"
       description="Ligue a um curso ou formação existente; a validade é configurável."
       onClose={onClose}
@@ -89,75 +94,81 @@ function RequirementForm({ onClose }: { onClose: () => void }) {
         );
       }}
     >
-      <FormField label="Nome" htmlFor="rq-name">
-        <Input
-          id="rq-name"
-          value={name}
-          onChange={(e) => setName(e.target.value)}
-        />
-      </FormField>
-      <div className="grid gap-4 sm:grid-cols-3">
-        <FormField label="Curso" htmlFor="rq-course">
-          <NativeSelect
-            id="rq-course"
-            className="w-full"
-            value={courseId}
-            disabled={sources.loading}
-            onChange={(e) => setCourseId(e.target.value)}
-          >
-            <option value="">
-              {sources.loading ? 'A carregar…' : 'Nenhum'}
-            </option>
-            {sources.courses.map((c) => (
-              <option key={c.id} value={c.id}>
-                {c.title}
-              </option>
-            ))}
-          </NativeSelect>
-        </FormField>
-        <FormField label="Formação" htmlFor="rq-training">
-          <NativeSelect
-            id="rq-training"
-            className="w-full"
-            value={trainingId}
-            disabled={sources.loading}
-            onChange={(e) => setTrainingId(e.target.value)}
-          >
-            <option value="">
-              {sources.loading ? 'A carregar…' : 'Nenhuma'}
-            </option>
-            {sources.trainings.map((t) => (
-              <option key={t.id} value={t.id}>
-                {t.title}
-              </option>
-            ))}
-          </NativeSelect>
-        </FormField>
-        <FormField label="Validade (meses)" htmlFor="rq-months">
+      <StepPanel stepper={stepper} index={0}>
+        <FormField label="Nome" htmlFor="rq-name">
           <Input
-            id="rq-months"
-            type="number"
-            min={1}
-            value={months}
-            onChange={(e) => setMonths(e.target.value)}
+            id="rq-name"
+            value={name}
+            onChange={(e) => setName(e.target.value)}
           />
         </FormField>
-      </div>
-      <RuleFields
-        value={rule}
-        onChange={setRule}
-        hint="Quem ocupa estes cargos ou está exposto a estes riscos tem de ter a formação."
-      />
-      <label className="flex items-center gap-2 font-body text-sm text-ink">
-        <Checkbox
-          checked={blocks}
-          onChange={(e) => setBlocks(e.target.checked)}
+        <div className="grid gap-4 sm:grid-cols-3">
+          <FormField label="Curso" htmlFor="rq-course">
+            <NativeSelect
+              id="rq-course"
+              className="w-full"
+              value={courseId}
+              disabled={sources.loading}
+              onChange={(e) => setCourseId(e.target.value)}
+            >
+              <option value="">
+                {sources.loading ? 'A carregar…' : 'Nenhum'}
+              </option>
+              {sources.courses.map((c) => (
+                <option key={c.id} value={c.id}>
+                  {c.title}
+                </option>
+              ))}
+            </NativeSelect>
+          </FormField>
+          <FormField label="Formação" htmlFor="rq-training">
+            <NativeSelect
+              id="rq-training"
+              className="w-full"
+              value={trainingId}
+              disabled={sources.loading}
+              onChange={(e) => setTrainingId(e.target.value)}
+            >
+              <option value="">
+                {sources.loading ? 'A carregar…' : 'Nenhuma'}
+              </option>
+              {sources.trainings.map((t) => (
+                <option key={t.id} value={t.id}>
+                  {t.title}
+                </option>
+              ))}
+            </NativeSelect>
+          </FormField>
+          <FormField label="Validade (meses)" htmlFor="rq-months">
+            <Input
+              id="rq-months"
+              type="number"
+              min={1}
+              value={months}
+              onChange={(e) => setMonths(e.target.value)}
+            />
+          </FormField>
+        </div>
+      </StepPanel>
+      <StepPanel stepper={stepper} index={1}>
+        <RuleFields
+          value={rule}
+          onChange={setRule}
+          hint="Quem ocupa estes cargos ou está exposto a estes riscos tem de ter a formação."
         />
-        Alertar/bloquear postos de risco sem esta formação válida
-      </label>
+        <label className="flex items-center gap-2 font-body text-sm text-ink">
+          <Checkbox
+            checked={blocks}
+            onChange={(e) => setBlocks(e.target.checked)}
+          />
+          Alertar/bloquear postos de risco sem esta formação válida
+        </label>
+      </StepPanel>
     </FormModal>
   );
 }
+
+const EXTERNAL_FORM_STEPS = ['Colaborador', 'Formação', 'Certificado'] as const;
 
 function ExternalForm({ onClose }: { onClose: () => void }) {
   const notify = useToast();
@@ -170,8 +181,10 @@ function ExternalForm({ onClose }: { onClose: () => void }) {
   const [until, setUntil] = useState('');
   const [files, setFiles] = useState<AttachedFile[]>([]);
   const [error, setError] = useState('');
+  const stepper = useStepper(EXTERNAL_FORM_STEPS);
   return (
     <FormModal
+      stepper={stepper}
       title="Registar formação externa"
       onClose={onClose}
       pending={add.isPending}
@@ -198,58 +211,64 @@ function ExternalForm({ onClose }: { onClose: () => void }) {
         );
       }}
     >
-      <UserField
-        label="Colaborador"
-        htmlFor="ext-user"
-        value={user}
-        onChange={setUser}
-      />
-      <div className="grid gap-4 sm:grid-cols-2">
-        <FormField label="Requisito" htmlFor="ext-req">
-          <NativeSelect
-            id="ext-req"
-            className="w-full"
-            value={reqId}
-            onChange={(e) => setReqId(e.target.value)}
-          >
-            <option value="">Selecione…</option>
-            {(reqs.data ?? []).map((r) => (
-              <option key={r.id} value={r.id}>
-                {r.name}
-              </option>
-            ))}
-          </NativeSelect>
-        </FormField>
-        <FormField label="Entidade formadora" htmlFor="ext-ent">
-          <Input
-            id="ext-ent"
-            value={entity}
-            onChange={(e) => setEntity(e.target.value)}
-          />
-        </FormField>
-        <FormField label="Concluída em" htmlFor="ext-done">
-          <Input
-            id="ext-done"
-            type="date"
-            value={done}
-            onChange={(e) => setDone(e.target.value)}
-          />
-        </FormField>
-        <FormField label="Válida até" htmlFor="ext-until">
-          <Input
-            id="ext-until"
-            type="date"
-            value={until}
-            onChange={(e) => setUntil(e.target.value)}
-          />
-        </FormField>
-      </div>
-      <FileAttach
-        label="Certificado (PDF ou imagem)"
-        purpose="HS_EVIDENCE"
-        value={files}
-        onChange={setFiles}
-      />
+      <StepPanel stepper={stepper} index={0}>
+        <UserField
+          label="Colaborador"
+          htmlFor="ext-user"
+          value={user}
+          onChange={setUser}
+        />
+      </StepPanel>
+      <StepPanel stepper={stepper} index={1}>
+        <div className="grid gap-4 sm:grid-cols-2">
+          <FormField label="Requisito" htmlFor="ext-req">
+            <NativeSelect
+              id="ext-req"
+              className="w-full"
+              value={reqId}
+              onChange={(e) => setReqId(e.target.value)}
+            >
+              <option value="">Selecione…</option>
+              {(reqs.data ?? []).map((r) => (
+                <option key={r.id} value={r.id}>
+                  {r.name}
+                </option>
+              ))}
+            </NativeSelect>
+          </FormField>
+          <FormField label="Entidade formadora" htmlFor="ext-ent">
+            <Input
+              id="ext-ent"
+              value={entity}
+              onChange={(e) => setEntity(e.target.value)}
+            />
+          </FormField>
+          <FormField label="Concluída em" htmlFor="ext-done">
+            <Input
+              id="ext-done"
+              type="date"
+              value={done}
+              onChange={(e) => setDone(e.target.value)}
+            />
+          </FormField>
+          <FormField label="Válida até" htmlFor="ext-until">
+            <Input
+              id="ext-until"
+              type="date"
+              value={until}
+              onChange={(e) => setUntil(e.target.value)}
+            />
+          </FormField>
+        </div>
+      </StepPanel>
+      <StepPanel stepper={stepper} index={2}>
+        <FileAttach
+          label="Certificado (PDF ou imagem)"
+          purpose="HS_EVIDENCE"
+          value={files}
+          onChange={setFiles}
+        />
+      </StepPanel>
     </FormModal>
   );
 }
