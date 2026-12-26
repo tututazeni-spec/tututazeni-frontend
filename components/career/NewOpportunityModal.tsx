@@ -23,6 +23,12 @@ import { DepartmentUserPicker } from '@/components/departments/DepartmentUserPic
 import { SinglePickField } from '@/components/trainings/SinglePickField';
 import type { DirectoryUser } from '@/components/users/types';
 import { useDepartmentOptions, usePositionOptions } from './careerFormData';
+import {
+  ModalSteps,
+  StepFooter,
+  StepPanel,
+  useStepper,
+} from '@/components/ui/Stepper';
 
 const VACANCY_TYPE_OPTIONS = [
   { value: 'PROMOTION', label: 'Promoção' },
@@ -68,6 +74,12 @@ export interface NewOpportunityModalProps {
   onClose: () => void;
   onSuccess: () => void;
 }
+
+const NEW_OPPORTUNITY_MODAL_STEPS = [
+  'Identificação',
+  'Enquadramento',
+  'Descrição e requisitos',
+] as const;
 
 export function NewOpportunityModal({
   onClose,
@@ -138,12 +150,14 @@ export function NewOpportunityModal({
   });
   const error = validationError || submitError;
 
+  const stepper = useStepper(NEW_OPPORTUNITY_MODAL_STEPS);
   return (
     <Modal open onOpenChange={(open) => !open && onClose()}>
       <ModalContent
         title="Nova Oportunidade"
         className="max-h-[90vh] max-w-lg overflow-y-auto"
       >
+        <ModalSteps stepper={stepper} />
         <div className="mt-4 space-y-4">
           {error && (
             <div className="flex items-center gap-2 rounded-card bg-danger-subtle p-3 text-sm text-danger-ink">
@@ -152,146 +166,150 @@ export function NewOpportunityModal({
             </div>
           )}
 
-          <FormField label="Título *" htmlFor="opp-title">
-            <Input
-              id="opp-title"
-              value={form.title}
-              onChange={(e) =>
-                setForm((f) => ({ ...f, title: e.target.value }))
-              }
-              className="w-full"
-            />
-          </FormField>
-
-          <div className="grid grid-cols-2 gap-3">
-            <FormField label="Código" htmlFor="opp-code">
+          <StepPanel stepper={stepper} index={0}>
+            <FormField label="Título *" htmlFor="opp-title">
               <Input
-                id="opp-code"
-                value={form.code}
+                id="opp-title"
+                value={form.title}
                 onChange={(e) =>
-                  setForm((f) => ({ ...f, code: e.target.value }))
+                  setForm((f) => ({ ...f, title: e.target.value }))
                 }
                 className="w-full"
               />
             </FormField>
-            <FormField label="Tipo *" htmlFor="opp-type">
-              <Select
-                items={VACANCY_TYPE_OPTIONS}
-                value={form.type}
-                onValueChange={(v) => setForm((f) => ({ ...f, type: v }))}
-                placeholder="Seleccionar…"
-                className="w-full"
-              />
-            </FormField>
-          </div>
 
-          <div className="grid grid-cols-2 gap-3">
-            <FormField label="Cargo" htmlFor="opp-position">
-              <Select
-                items={positionOptions}
-                value={form.positionId}
-                onValueChange={(v) => setForm((f) => ({ ...f, positionId: v }))}
-                placeholder="Seleccionar…"
-                className="w-full"
+            <div className="grid grid-cols-2 gap-3">
+              <FormField label="Código" htmlFor="opp-code">
+                <Input
+                  id="opp-code"
+                  value={form.code}
+                  onChange={(e) =>
+                    setForm((f) => ({ ...f, code: e.target.value }))
+                  }
+                  className="w-full"
+                />
+              </FormField>
+              <FormField label="Tipo *" htmlFor="opp-type">
+                <Select
+                  items={VACANCY_TYPE_OPTIONS}
+                  value={form.type}
+                  onValueChange={(v) => setForm((f) => ({ ...f, type: v }))}
+                  placeholder="Seleccionar…"
+                  className="w-full"
+                />
+              </FormField>
+            </div>
+          </StepPanel>
+          <StepPanel stepper={stepper} index={1}>
+            <div className="grid grid-cols-2 gap-3">
+              <FormField label="Cargo" htmlFor="opp-position">
+                <Select
+                  items={positionOptions}
+                  value={form.positionId}
+                  onValueChange={(v) =>
+                    setForm((f) => ({ ...f, positionId: v }))
+                  }
+                  placeholder="Seleccionar…"
+                  className="w-full"
+                />
+              </FormField>
+              <FormField label="Nível de carreira" htmlFor="opp-level">
+                <Select
+                  items={CAREER_LEVEL_OPTIONS}
+                  value={form.careerLevel}
+                  onValueChange={(v) =>
+                    setForm((f) => ({ ...f, careerLevel: v }))
+                  }
+                  placeholder="Seleccionar…"
+                  className="w-full"
+                />
+              </FormField>
+            </div>
+
+            <div className="grid grid-cols-2 gap-3">
+              <FormField label="Departamento" htmlFor="opp-department">
+                <Select
+                  items={departmentOptions}
+                  value={form.departmentId}
+                  onValueChange={(v) =>
+                    setForm((f) => ({ ...f, departmentId: v }))
+                  }
+                  placeholder="Seleccionar…"
+                  className="w-full"
+                />
+              </FormField>
+              <FormField label="Unidade" htmlFor="opp-unit">
+                <Select
+                  items={unitOptions}
+                  value={form.unitId}
+                  onValueChange={(v) => setForm((f) => ({ ...f, unitId: v }))}
+                  placeholder="Seleccionar…"
+                  className="w-full"
+                />
+              </FormField>
+            </div>
+
+            <FormField label="Localização" htmlFor="opp-location">
+              <SinglePickField
+                id="opp-location"
+                options={LOCATION_OPTIONS}
+                value={form.location}
+                onChange={(v) => setForm((f) => ({ ...f, location: v }))}
+                manualPlaceholder="Escrever outra localização"
               />
             </FormField>
-            <FormField label="Nível de carreira" htmlFor="opp-level">
-              <Select
-                items={CAREER_LEVEL_OPTIONS}
-                value={form.careerLevel}
-                onValueChange={(v) =>
-                  setForm((f) => ({ ...f, careerLevel: v }))
+
+            <DepartmentUserPicker
+              label="Gestor responsável"
+              htmlFor="opp-manager"
+              value={responsibleManager}
+              onChange={setResponsibleManager}
+            />
+          </StepPanel>
+          <StepPanel stepper={stepper} index={2}>
+            <FormField label="Descrição" htmlFor="opp-description">
+              <Textarea
+                id="opp-description"
+                value={form.description}
+                onChange={(e) =>
+                  setForm((f) => ({ ...f, description: e.target.value }))
                 }
-                placeholder="Seleccionar…"
-                className="w-full"
+                rows={3}
+                className="w-full resize-none"
               />
             </FormField>
-          </div>
 
-          <div className="grid grid-cols-2 gap-3">
-            <FormField label="Departamento" htmlFor="opp-department">
-              <Select
-                items={departmentOptions}
-                value={form.departmentId}
-                onValueChange={(v) =>
-                  setForm((f) => ({ ...f, departmentId: v }))
+            <FormField label="Formação exigida" htmlFor="opp-training">
+              <SinglePickField
+                id="opp-training"
+                options={REQUIRED_TRAINING_OPTIONS}
+                value={form.requiredTraining}
+                onChange={(v) =>
+                  setForm((f) => ({ ...f, requiredTraining: v }))
                 }
-                placeholder="Seleccionar…"
+                manualPlaceholder="Escrever outra formação exigida"
+              />
+            </FormField>
+
+            <FormField label="Prazo de candidatura" htmlFor="opp-closing">
+              <Input
+                id="opp-closing"
+                type="date"
+                value={form.closingDate}
+                onChange={(e) =>
+                  setForm((f) => ({ ...f, closingDate: e.target.value }))
+                }
                 className="w-full"
               />
             </FormField>
-            <FormField label="Unidade" htmlFor="opp-unit">
-              <Select
-                items={unitOptions}
-                value={form.unitId}
-                onValueChange={(v) => setForm((f) => ({ ...f, unitId: v }))}
-                placeholder="Seleccionar…"
-                className="w-full"
-              />
-            </FormField>
-          </div>
-
-          <FormField label="Localização" htmlFor="opp-location">
-            <SinglePickField
-              id="opp-location"
-              options={LOCATION_OPTIONS}
-              value={form.location}
-              onChange={(v) => setForm((f) => ({ ...f, location: v }))}
-              manualPlaceholder="Escrever outra localização"
-            />
-          </FormField>
-
-          <DepartmentUserPicker
-            label="Gestor responsável"
-            htmlFor="opp-manager"
-            value={responsibleManager}
-            onChange={setResponsibleManager}
-          />
-
-          <FormField label="Descrição" htmlFor="opp-description">
-            <Textarea
-              id="opp-description"
-              value={form.description}
-              onChange={(e) =>
-                setForm((f) => ({ ...f, description: e.target.value }))
-              }
-              rows={3}
-              className="w-full resize-none"
-            />
-          </FormField>
-
-          <FormField label="Formação exigida" htmlFor="opp-training">
-            <SinglePickField
-              id="opp-training"
-              options={REQUIRED_TRAINING_OPTIONS}
-              value={form.requiredTraining}
-              onChange={(v) => setForm((f) => ({ ...f, requiredTraining: v }))}
-              manualPlaceholder="Escrever outra formação exigida"
-            />
-          </FormField>
-
-          <FormField label="Prazo de candidatura" htmlFor="opp-closing">
-            <Input
-              id="opp-closing"
-              type="date"
-              value={form.closingDate}
-              onChange={(e) =>
-                setForm((f) => ({ ...f, closingDate: e.target.value }))
-              }
-              className="w-full"
-            />
-          </FormField>
+          </StepPanel>
         </div>
 
-        <div className="mt-6 flex gap-3 border-t border-border pt-4">
-          <Button intent="ghost" onClick={onClose}>
-            Cancelar
-          </Button>
-          <div className="flex-1" />
+        <StepFooter stepper={stepper} onCancel={onClose}>
           <Button onClick={handleSubmit} loading={create.isPending}>
             Criar Oportunidade
           </Button>
-        </div>
+        </StepFooter>
       </ModalContent>
     </Modal>
   );

@@ -22,12 +22,23 @@ import { DepartmentUserPicker } from '@/components/departments/DepartmentUserPic
 import type { DirectoryUser } from '@/components/users/types';
 import { READINESS_OPTIONS } from './constants';
 import { Checkbox } from '@/components/ui/Checkbox';
+import {
+  ModalSteps,
+  StepFooter,
+  StepPanel,
+  useStepper,
+} from '@/components/ui/Stepper';
 
 export interface AddSuccessorModalProps {
   criticalPositionId: number;
   onClose: () => void;
   onSuccess: () => void;
 }
+
+const ADD_SUCCESSOR_MODAL_STEPS = [
+  'Candidato',
+  'Disponibilidade e notas',
+] as const;
 
 export function AddSuccessorModal({
   criticalPositionId,
@@ -82,12 +93,18 @@ export function AddSuccessorModal({
     create.mutate(undefined);
   });
 
+  const validateStep = (s: number): string => {
+    if (s === 0 && !candidate) return 'Escolha o candidato.';
+    return '';
+  };
+  const stepper = useStepper(ADD_SUCCESSOR_MODAL_STEPS, validateStep);
   return (
     <Modal open onOpenChange={(open) => !open && onClose()}>
       <ModalContent
         title="Adicionar Sucessor"
         className="max-h-[90vh] max-w-lg overflow-y-auto"
       >
+        <ModalSteps stepper={stepper} />
         <div className="mt-4 space-y-4">
           {submitError && (
             <div className="flex items-center gap-2 rounded-card bg-danger-subtle p-3 text-sm text-danger-ink">
@@ -96,84 +113,83 @@ export function AddSuccessorModal({
             </div>
           )}
 
-          <DepartmentUserPicker
-            label="Candidato a sucessor *"
-            htmlFor="succ-candidate"
-            value={candidate}
-            onChange={setCandidate}
-          />
-
-          <FormField label="Nível de prontidão *" htmlFor="succ-readiness">
-            <Select
-              items={READINESS_OPTIONS}
-              value={form.readinessLevel}
-              onValueChange={(v) =>
-                setForm((f) => ({ ...f, readinessLevel: v }))
-              }
-              placeholder="Seleccionar…"
-              className="w-full"
+          <StepPanel stepper={stepper} index={0}>
+            <DepartmentUserPicker
+              label="Candidato a sucessor *"
+              htmlFor="succ-candidate"
+              value={candidate}
+              onChange={setCandidate}
             />
-          </FormField>
 
-          <FormField
-            label="Data prevista de prontidão"
-            htmlFor="succ-readiness-date"
-          >
-            <Input
-              id="succ-readiness-date"
-              type="date"
-              value={form.readinessByDate}
-              onChange={(e) =>
-                setForm((f) => ({ ...f, readinessByDate: e.target.value }))
-              }
-              className="w-full"
-            />
-          </FormField>
+            <FormField label="Nível de prontidão *" htmlFor="succ-readiness">
+              <Select
+                items={READINESS_OPTIONS}
+                value={form.readinessLevel}
+                onValueChange={(v) =>
+                  setForm((f) => ({ ...f, readinessLevel: v }))
+                }
+                placeholder="Seleccionar…"
+                className="w-full"
+              />
+            </FormField>
 
-          <p className="font-body text-xs text-ink-faint">
-            A prioridade (1º/2º/3º sucessor) e o score de compatibilidade são
-            calculados automaticamente a partir dos sucessores já existentes e
-            das competências do cargo.
-          </p>
+            <FormField
+              label="Data prevista de prontidão"
+              htmlFor="succ-readiness-date"
+            >
+              <Input
+                id="succ-readiness-date"
+                type="date"
+                value={form.readinessByDate}
+                onChange={(e) =>
+                  setForm((f) => ({ ...f, readinessByDate: e.target.value }))
+                }
+                className="w-full"
+              />
+            </FormField>
+          </StepPanel>
+          <StepPanel stepper={stepper} index={1}>
+            <p className="font-body text-xs text-ink-faint">
+              A prioridade (1º/2º/3º sucessor) e o score de compatibilidade são
+              calculados automaticamente a partir dos sucessores já existentes e
+              das competências do cargo.
+            </p>
 
-          <label className="flex items-center gap-2 text-sm text-ink-muted">
-            <Checkbox
-              checked={geographicMobility}
-              onChange={(e) => setGeographicMobility(e.target.checked)}
-            />
-            Disponível para mobilidade geográfica
-          </label>
+            <label className="flex items-center gap-2 text-sm text-ink-muted">
+              <Checkbox
+                checked={geographicMobility}
+                onChange={(e) => setGeographicMobility(e.target.checked)}
+              />
+              Disponível para mobilidade geográfica
+            </label>
 
-          <label className="flex items-center gap-2 text-sm text-ink-muted">
-            <Checkbox
-              checked={available}
-              onChange={(e) => setAvailable(e.target.checked)}
-            />
-            Disponível para assumir a posição
-          </label>
+            <label className="flex items-center gap-2 text-sm text-ink-muted">
+              <Checkbox
+                checked={available}
+                onChange={(e) => setAvailable(e.target.checked)}
+              />
+              Disponível para assumir a posição
+            </label>
 
-          <FormField label="Notas" htmlFor="succ-notes">
-            <Textarea
-              id="succ-notes"
-              value={form.notes}
-              onChange={(e) =>
-                setForm((f) => ({ ...f, notes: e.target.value }))
-              }
-              rows={2}
-              className="w-full resize-none"
-            />
-          </FormField>
+            <FormField label="Notas" htmlFor="succ-notes">
+              <Textarea
+                id="succ-notes"
+                value={form.notes}
+                onChange={(e) =>
+                  setForm((f) => ({ ...f, notes: e.target.value }))
+                }
+                rows={2}
+                className="w-full resize-none"
+              />
+            </FormField>
+          </StepPanel>
         </div>
 
-        <div className="mt-6 flex gap-3 border-t border-border pt-4">
-          <Button intent="ghost" onClick={onClose}>
-            Cancelar
-          </Button>
-          <div className="flex-1" />
+        <StepFooter stepper={stepper} onCancel={onClose}>
           <Button onClick={handleSubmit} loading={create.isPending}>
             Adicionar Sucessor
           </Button>
-        </div>
+        </StepFooter>
       </ModalContent>
     </Modal>
   );
