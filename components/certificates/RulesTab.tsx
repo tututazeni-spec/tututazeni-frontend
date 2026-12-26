@@ -40,6 +40,12 @@ import type {
   TemplateSummaryRow,
 } from './types';
 import { Checkbox } from '@/components/ui/Checkbox';
+import {
+  ModalSteps,
+  StepFooter,
+  StepPanel,
+  useStepper,
+} from '@/components/ui/Stepper';
 
 interface FormState {
   activityKind: 'COURSE' | 'EVENT';
@@ -166,6 +172,12 @@ function Check({ id, label, checked, onChange }: CheckProps) {
   );
 }
 
+const RULE_FORM_MODAL_STEPS = [
+  'Âmbito',
+  'Requisitos',
+  'Validade e modelo',
+] as const;
+
 function RuleFormModal({
   initial,
   onClose,
@@ -238,6 +250,7 @@ function RuleFormModal({
     if (!problem) save.mutate(undefined);
   }
 
+  const stepper = useStepper(RULE_FORM_MODAL_STEPS);
   return (
     <Modal open onOpenChange={(o) => !o && onClose()}>
       <ModalContent
@@ -245,6 +258,7 @@ function RuleFormModal({
         description="Define quando o certificado é emitido e que requisitos são verificados."
         navyHeader
       >
+        <ModalSteps stepper={stepper} />
         <div className="space-y-4">
           {error && (
             <AlertCard
@@ -255,141 +269,141 @@ function RuleFormModal({
             />
           )}
 
-          {initial ? (
-            <p className="text-sm text-ink">
-              {KIND_LABEL[initial.activityKind]}:{' '}
-              <strong>
-                {initial.activityTitle ?? `#${initial.activityId}`}
-              </strong>
-            </p>
-          ) : (
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-              <FormField label="Aplica-se a" htmlFor="rule-kind">
-                <Select
-                  items={KIND_ITEMS}
-                  value={form.activityKind}
-                  onValueChange={(v) =>
-                    set({
-                      activityKind: v as 'COURSE' | 'EVENT',
-                      activityId: '',
-                    })
-                  }
-                />
-              </FormField>
-              <FormField label="Atividade" htmlFor="rule-activity">
-                <Select
-                  items={activityItems}
-                  value={form.activityId}
-                  onValueChange={(v) => set({ activityId: v })}
-                  placeholder="Escolher…"
-                />
-              </FormField>
-            </div>
-          )}
+          <StepPanel stepper={stepper} index={0}>
+            {initial ? (
+              <p className="text-sm text-ink">
+                {KIND_LABEL[initial.activityKind]}:{' '}
+                <strong>
+                  {initial.activityTitle ?? `#${initial.activityId}`}
+                </strong>
+              </p>
+            ) : (
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                <FormField label="Aplica-se a" htmlFor="rule-kind">
+                  <Select
+                    items={KIND_ITEMS}
+                    value={form.activityKind}
+                    onValueChange={(v) =>
+                      set({
+                        activityKind: v as 'COURSE' | 'EVENT',
+                        activityId: '',
+                      })
+                    }
+                  />
+                </FormField>
+                <FormField label="Atividade" htmlFor="rule-activity">
+                  <Select
+                    items={activityItems}
+                    value={form.activityId}
+                    onValueChange={(v) => set({ activityId: v })}
+                    placeholder="Escolher…"
+                  />
+                </FormField>
+              </div>
+            )}
 
-          <FormField label="Modo de emissão" htmlFor="rule-mode">
-            <Select
-              items={MODE_ITEMS}
-              value={form.mode}
-              onValueChange={(v) => set({ mode: v as IssueMode })}
-            />
-          </FormField>
+            <FormField label="Modo de emissão" htmlFor="rule-mode">
+              <Select
+                items={MODE_ITEMS}
+                value={form.mode}
+                onValueChange={(v) => set({ mode: v as IssueMode })}
+              />
+            </FormField>
+          </StepPanel>
+          <StepPanel stepper={stepper} index={1}>
+            <fieldset className="space-y-2">
+              <legend className="mb-1 text-sm font-medium text-ink">
+                Critérios
+              </legend>
+              <Check
+                id="c-completion"
+                label="Conteúdo obrigatório concluído"
+                checked={form.requireFullCompletion}
+                onChange={(v) => set({ requireFullCompletion: v })}
+              />
+              <Check
+                id="c-practical"
+                label="Avaliação prática aprovada"
+                checked={form.requirePracticalPass}
+                onChange={(v) => set({ requirePracticalPass: v })}
+              />
+              <Check
+                id="c-instructor"
+                label="Aprovação do instrutor"
+                checked={form.requireInstructorApproval}
+                onChange={(v) => set({ requireInstructorApproval: v })}
+              />
+              <Check
+                id="c-manager"
+                label="Aprovação do gestor"
+                checked={form.requireManagerApproval}
+                onChange={(v) => set({ requireManagerApproval: v })}
+              />
+              <div className="grid grid-cols-1 gap-3 pt-1 sm:grid-cols-2">
+                <FormField label="Nota mínima (%)" htmlFor="c-score">
+                  <Input
+                    id="c-score"
+                    type="number"
+                    min={0}
+                    max={100}
+                    value={form.minScore}
+                    onChange={(e) => set({ minScore: e.target.value })}
+                  />
+                </FormField>
+                <FormField label="Presença mínima (%)" htmlFor="c-attendance">
+                  <Input
+                    id="c-attendance"
+                    type="number"
+                    min={0}
+                    max={100}
+                    value={form.minAttendancePct}
+                    onChange={(e) => set({ minAttendancePct: e.target.value })}
+                  />
+                </FormField>
+              </div>
+            </fieldset>
+          </StepPanel>
+          <StepPanel stepper={stepper} index={2}>
+            <FormField
+              label="Validade (dias)"
+              htmlFor="rule-validity"
+              hint="Deixe vazio para um certificado sem expiração."
+            >
+              <Input
+                id="rule-validity"
+                type="number"
+                min={1}
+                max={3650}
+                value={form.validityDays}
+                onChange={(e) => set({ validityDays: e.target.value })}
+              />
+            </FormField>
 
-          <fieldset className="space-y-2">
-            <legend className="mb-1 text-sm font-medium text-ink">
-              Critérios
-            </legend>
+            <FormField
+              label="Modelo de certificado"
+              htmlFor="rule-template"
+              hint="Sem escolha, usa o Corporativo clássico."
+            >
+              <Select
+                items={templateItems}
+                value={form.templateId}
+                onValueChange={(v) => set({ templateId: v })}
+                placeholder="Corporativo clássico (predefinido)"
+              />
+            </FormField>
+
             <Check
-              id="c-completion"
-              label="Conteúdo obrigatório concluído"
-              checked={form.requireFullCompletion}
-              onChange={(v) => set({ requireFullCompletion: v })}
+              id="rule-active"
+              label="Regra activa"
+              checked={form.active}
+              onChange={(v) => set({ active: v })}
             />
-            <Check
-              id="c-practical"
-              label="Avaliação prática aprovada"
-              checked={form.requirePracticalPass}
-              onChange={(v) => set({ requirePracticalPass: v })}
-            />
-            <Check
-              id="c-instructor"
-              label="Aprovação do instrutor"
-              checked={form.requireInstructorApproval}
-              onChange={(v) => set({ requireInstructorApproval: v })}
-            />
-            <Check
-              id="c-manager"
-              label="Aprovação do gestor"
-              checked={form.requireManagerApproval}
-              onChange={(v) => set({ requireManagerApproval: v })}
-            />
-            <div className="grid grid-cols-1 gap-3 pt-1 sm:grid-cols-2">
-              <FormField label="Nota mínima (%)" htmlFor="c-score">
-                <Input
-                  id="c-score"
-                  type="number"
-                  min={0}
-                  max={100}
-                  value={form.minScore}
-                  onChange={(e) => set({ minScore: e.target.value })}
-                />
-              </FormField>
-              <FormField label="Presença mínima (%)" htmlFor="c-attendance">
-                <Input
-                  id="c-attendance"
-                  type="number"
-                  min={0}
-                  max={100}
-                  value={form.minAttendancePct}
-                  onChange={(e) => set({ minAttendancePct: e.target.value })}
-                />
-              </FormField>
-            </div>
-          </fieldset>
-
-          <FormField
-            label="Validade (dias)"
-            htmlFor="rule-validity"
-            hint="Deixe vazio para um certificado sem expiração."
-          >
-            <Input
-              id="rule-validity"
-              type="number"
-              min={1}
-              max={3650}
-              value={form.validityDays}
-              onChange={(e) => set({ validityDays: e.target.value })}
-            />
-          </FormField>
-
-          <FormField
-            label="Modelo de certificado"
-            htmlFor="rule-template"
-            hint="Sem escolha, usa o Corporativo clássico."
-          >
-            <Select
-              items={templateItems}
-              value={form.templateId}
-              onValueChange={(v) => set({ templateId: v })}
-              placeholder="Corporativo clássico (predefinido)"
-            />
-          </FormField>
-
-          <Check
-            id="rule-active"
-            label="Regra activa"
-            checked={form.active}
-            onChange={(v) => set({ active: v })}
-          />
-
-          <div className="flex justify-end gap-2 pt-2">
-            <Button intent="ghost" onClick={onClose}>
-              Cancelar
-            </Button>
+          </StepPanel>
+          <StepFooter stepper={stepper} onCancel={onClose}>
             <Button onClick={submit} disabled={save.isPending}>
               {save.isPending ? 'A guardar…' : 'Guardar regra'}
             </Button>
-          </div>
+          </StepFooter>
         </div>
       </ModalContent>
     </Modal>
