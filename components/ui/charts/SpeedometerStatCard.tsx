@@ -42,6 +42,8 @@ export interface SpeedometerStatCardProps {
   bare?: boolean;
   /** substitui a cor do título (por omissão ink-faint) */
   labelClassName?: string;
+  /** `false` remove o efeito hover (elevação); omisso: com efeito */
+  hover?: boolean;
 }
 
 export function SpeedometerStatCard({
@@ -53,6 +55,7 @@ export function SpeedometerStatCard({
   caption,
   bare = true,
   labelClassName = 'text-ink-faint',
+  hover = true,
 }: SpeedometerStatCardProps) {
   const content = (
     <>
@@ -73,13 +76,12 @@ export function SpeedometerStatCard({
     </>
   );
   if (bare) {
-    return (
-      <Lift>
-        <div className="flex min-h-[155px] flex-col items-center justify-center gap-2 p-4">
-          {content}
-        </div>
-      </Lift>
+    const body = (
+      <div className="flex min-h-[155px] flex-col items-center justify-center gap-2 p-4">
+        {content}
+      </div>
     );
+    return hover ? <Lift>{body}</Lift> : body;
   }
   return (
     <Lift>

@@ -13,11 +13,17 @@ export interface BarFillProps extends Omit<
   percent: number;
   /** cor CSS arbitrária de preenchimento */
   color?: string;
+  /** segundos antes de começar a encher (para barras em cascata) */
+  delay?: number;
+  /** volta a encher sempre que reentra no ecrã (subir ou descer a página) */
+  replay?: boolean;
 }
 
 export function BarFill({
   percent,
   color,
+  delay = 0,
+  replay = false,
   style,
   children,
   ...rest
@@ -32,8 +38,8 @@ export function BarFill({
       style={color ? { backgroundColor: color, ...style } : style}
       initial={{ width: 0 }}
       whileInView={{ width: `${target}%` }}
-      viewport={{ once: true }}
-      transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1] }}
+      viewport={{ once: !replay }}
+      transition={{ duration: 0.9, delay, ease: [0.22, 1, 0.36, 1] }}
     >
       {children}
     </motion.div>

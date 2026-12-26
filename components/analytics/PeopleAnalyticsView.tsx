@@ -7,6 +7,7 @@
 
 import { BarFill } from '@/components/ui/BarFill';
 import { useState } from 'react';
+import { motion } from 'framer-motion';
 import { useApiQuery } from '@/hooks/useApiQuery';
 import { colorAt } from '@/lib/chartColors';
 import { queryKeys } from '@/lib/queryKeys';
@@ -48,9 +49,12 @@ function NavyBar({ value, color }: { value: number; color?: string }) {
 
 // Espelha o enum Gender em prisma/schema.prisma; 'N/D' é o fallback do
 // próprio backend (analytics.service.ts#getPeopleAnalytics) para género nulo.
-const GENDER_BG: Record<string, string> = {
-  MALE: 'bg-[#2563EB]',
-  FEMALE: 'bg-[#EC4899]',
+const GENDER_COLORS: Record<string, string> = {
+  MALE: '#2563EB',
+  FEMALE: '#EC4899',
+  NON_BINARY: '#7C3AED',
+  PREFER_NOT_TO_SAY: '#F28C28',
+  'N/D': '#64748b',
 };
 
 const GENDER_LABELS: Record<string, string> = {
@@ -61,11 +65,48 @@ const GENDER_LABELS: Record<string, string> = {
   'N/D': 'Não definido',
 };
 
+// Gráfico de colunas: uma cor por género, com o total por cima de cada uma.
+function GenderChart({ gender }: { gender: Record<string, number> }) {
+  const entries = Object.entries(gender);
+  const max = Math.max(1, ...entries.map(([, count]) => count));
+
+  if (entries.length === 0) {
+    return <EmptyState variant="inline" title="Sem dados de género" />;
+  }
+
+  return (
+    <div className="flex items-end justify-around gap-3 font-body">
+      {entries.map(([key, count], i) => (
+        <div key={key} className="flex min-w-0 flex-1 flex-col items-center">
+          <span className="mb-1 text-sm font-bold tabular-nums text-ink">
+            {count}
+          </span>
+          <div className="flex h-40 w-full items-end justify-center border-b border-border">
+            <motion.div
+              className="w-10 rounded-t-md"
+              style={{ backgroundColor: GENDER_COLORS[key] ?? colorAt(i) }}
+              initial={{ height: 0 }}
+              whileInView={{ height: `${(count / max) * 100}%` }}
+              viewport={{ once: false }}
+              transition={{ duration: 0.9, delay: i * 0.15, ease: 'easeOut' }}
+            />
+          </div>
+          <span className="mt-2 text-center text-xs font-medium text-ink">
+            {GENDER_LABELS[key] ?? key}
+          </span>
+        </div>
+      ))}
+    </div>
+  );
+}
+
 function Tile({ label, value }: { label: string; value: string | number }) {
   return (
     <div className="rounded-card bg-surface-sunken p-3">
       <div className="mb-1 font-body text-xs text-ink-faint">{label}</div>
-      <div className="font-data text-xl font-bold text-ink">{value}</div>
+      <div className="font-body text-xl font-bold tabular-nums text-ink">
+        {value}
+      </div>
     </div>
   );
 }
@@ -104,7 +145,7 @@ function DepartmentDetail({ departmentId }: { departmentId: number }) {
                 <div className="flex-1">
                   <NavyBar value={Math.round((c.avgLevel / 5) * 100)} />
                 </div>
-                <div className="w-16 flex-shrink-0 text-right text-xs font-data text-ink">
+                <div className="w-16 flex-shrink-0 text-right font-body text-xs tabular-nums text-ink">
                   {c.avgLevel}/5
                 </div>
               </div>
@@ -138,6 +179,7 @@ export function PeopleAnalyticsView() {
           label="Colaboradores activos"
           value={data.headcount.total}
           tone="blue"
+          hover={false}
         />
         <NavyStatCard
           href="/history?tab=movements"
@@ -145,6 +187,7 @@ export function PeopleAnalyticsView() {
           label="Admitidos (período)"
           value={data.headcount.hired}
           tone="green"
+          hover={false}
         />
         <NavyStatCard
           href="/history?tab=movements"
@@ -152,11 +195,14 @@ export function PeopleAnalyticsView() {
           label="Saídas (período)"
           value={data.headcount.terminated}
           tone="red"
+          hover={false}
         />
         <SpeedometerStatCard
           label="Taxa de rotatividade"
           value={data.headcount.turnoverRate}
           max={TURNOVER_MAX}
+          labelClassName="text-black"
+          hover={false}
           bands={TURNOVER_BANDS}
           display={`${Math.round(data.headcount.turnoverRate)}%`}
         />
@@ -168,30 +214,14 @@ export function PeopleAnalyticsView() {
       )}
 
       {/* Diversidade */}
-      <div className="overflow-hidden rounded-panel border border-border bg-surface shadow-resting">
-        <div className="h-1.5 w-full bg-brand" />
-        <div className="p-5">
-          <div className="mb-3 font-body text-sm font-semibold text-ink-muted">
-            Diversidade — género
-          </div>
-          <div className="flex flex-wrap gap-3">
-            {Object.entries(data.diversity.gender).map(([gender, count]) => (
-              <div
-                key={gender}
-                className={`rounded-panel p-4 ${GENDER_BG[gender] ? `${GENDER_BG[gender]} opacity-80` : 'bg-brand opacity-70'}`}
-              >
-                <Users size={18} strokeWidth={1.75} className="text-white" />
-                <p className="mt-2 font-display text-2xl font-bold text-white">
-                  {count}
-                </p>
-                <p className="mt-0.5 font-body text-xs font-medium text-white">
-                  {GENDER_LABELS[gender] ?? gender}
-                </p>
-              </div>
-            ))}
-          </div>
+      <Card className="overflow-hidden">
+        <div className="border-b border-border bg-brand-dark px-4 py-3 font-body text-xs font-medium uppercase tracking-wide text-white">
+          Diversidade — género
         </div>
-      </div>
+        <CardBody>
+          <GenderChart gender={data.diversity.gender} />
+        </CardBody>
+      </Card>
 
       {/* Departamentos */}
       <Card className="overflow-hidden">
@@ -203,7 +233,7 @@ export function PeopleAnalyticsView() {
             key={d.id}
             type="button"
             onClick={() => setOpenDeptId(d.id)}
-            className="flex w-full items-center gap-4 px-4 py-3 border-b border-border last:border-0 text-left hover:bg-surface-sunken/60 transition-colors duration-150"
+            className="flex w-full items-center gap-4 px-4 py-3 border-b border-border last:border-0 text-left"
           >
             <div className="text-sm font-medium text-ink w-48 truncate">
               {d.name}
@@ -216,7 +246,7 @@ export function PeopleAnalyticsView() {
                 color={colorAt(idx)}
               />
             </div>
-            <div className="text-sm font-data font-bold text-ink w-8 text-right">
+            <div className="font-body text-sm font-bold tabular-nums text-ink w-8 text-right">
               {d.count}
             </div>
           </button>
@@ -236,7 +266,7 @@ export function PeopleAnalyticsView() {
             <div className="text-sm font-medium text-ink flex-1 truncate">
               {p.name}
             </div>
-            <div className="text-sm font-data font-bold text-ink">
+            <div className="font-body text-sm font-bold tabular-nums text-ink">
               {p.count}
             </div>
           </div>

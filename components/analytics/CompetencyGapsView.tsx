@@ -35,13 +35,22 @@ export function CompetencyGapsView() {
       </div>
       <CardBody>
         <div className="space-y-3">
+          {data.length > 0 && (
+            <div className="flex items-center gap-3 border-b border-border pb-2 text-micro font-semibold uppercase tracking-wide text-ink-label">
+              <div className="w-64 flex-shrink-0">Competência</div>
+              <div className="flex-1">Nível actual</div>
+              <div className="w-28 flex-shrink-0">Actual → Desejado</div>
+              <div className="w-14 flex-shrink-0">Lacuna</div>
+              <div className="w-16 flex-shrink-0">Pessoas</div>
+            </div>
+          )}
           {data.map((g, idx) => (
             <div key={g.name} className="flex items-center gap-3">
-              <div className="w-40 flex-shrink-0">
-                <div className="truncate text-xs font-medium text-ink">
+              <div className="w-64 flex-shrink-0">
+                <div className="break-words text-xs font-medium text-ink">
                   {g.name}
                 </div>
-                <div className="truncate text-micro text-ink-faint">
+                <div className="break-words text-micro text-ink-faint">
                   {CATEGORY_CFG[g.category as CompetencyCategory]?.label ??
                     g.category}
                 </div>
@@ -61,14 +70,14 @@ export function CompetencyGapsView() {
                   />
                 </div>
               </div>
-              <div className="w-24 flex-shrink-0 text-right text-xs font-data text-ink">
+              <div className="w-28 flex-shrink-0 text-xs font-bold tabular-nums text-ink">
                 {g.avgCurrent} → {g.avgTarget}
               </div>
-              <div className="w-16 flex-shrink-0 text-right text-xs font-data font-bold text-ink">
-                Lacuna: {g.gap}
+              <div className="w-14 flex-shrink-0 text-xs font-bold tabular-nums text-ink">
+                {g.gap}
               </div>
-              <div className="w-20 flex-shrink-0 text-right text-xs text-ink-faint">
-                {g.count} pessoas
+              <div className="w-16 flex-shrink-0 text-xs tabular-nums text-ink">
+                {g.count}
               </div>
             </div>
           ))}

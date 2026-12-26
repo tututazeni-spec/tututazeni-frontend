@@ -17,6 +17,10 @@ export interface ProgressBarProps {
   /** cor CSS arbitrária — tem precedência sobre `intent` */
   color?: string;
   className?: string;
+  /** segundos antes de começar a encher */
+  delay?: number;
+  /** volta a encher sempre que reentra no ecrã */
+  replay?: boolean;
 }
 
 export function ProgressBar({
@@ -24,6 +28,8 @@ export function ProgressBar({
   intent = 'accent',
   color,
   className,
+  delay,
+  replay,
 }: ProgressBarProps) {
   const clamped = Math.min(100, Math.max(0, value));
   return (
@@ -37,6 +43,8 @@ export function ProgressBar({
       <BarFill
         percent={clamped}
         color={color}
+        delay={delay}
+        replay={replay}
         className={cn('h-full rounded-pill', !color && INTENT_FILL[intent])}
       />
     </div>
