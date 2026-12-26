@@ -40,6 +40,12 @@ import type {
   IncidentUpdate,
 } from './types';
 import { formatDateTimeShort } from '@/lib/format';
+import {
+  ModalSteps,
+  StepFooter,
+  StepPanel,
+  useStepper,
+} from '@/components/ui/Stepper';
 
 // ─── §18 Incidentes ────────────────────────────────────────
 
@@ -160,6 +166,8 @@ interface IncidentModalProps {
   onUpdate: (id: string, v: IncidentUpdate) => void;
 }
 
+const INCIDENT_MODAL_STEPS = ['Incidente', 'Impacto'] as const;
+
 function IncidentModal({
   incident,
   canEdit,
@@ -219,6 +227,7 @@ function IncidentModal({
     });
   };
 
+  const stepper = useStepper(INCIDENT_MODAL_STEPS);
   return (
     <Modal open onOpenChange={(open) => !open && onClose()}>
       <ModalContent
@@ -230,144 +239,153 @@ function IncidentModal({
         }
         className="max-h-[90vh] max-w-2xl overflow-y-auto"
       >
-        <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2">
-          <div className="sm:col-span-2">
-            <FormField label="Título *" htmlFor="inc-title">
-              <Input
-                id="inc-title"
-                value={f.title}
-                maxLength={200}
-                disabled={readOnly}
-                onChange={(e) => set('title', e.target.value)}
-              />
-            </FormField>
-          </div>
-          <FormField label="Tipo" htmlFor="inc-category">
-            <Select
-              items={CATEGORIES}
-              value={f.category}
-              disabled={readOnly}
-              onValueChange={(v) => set('category', v)}
-              className="w-full"
-            />
-          </FormField>
-          <FormField label="Componente" htmlFor="inc-component">
-            <Select
-              items={COMPONENTS}
-              value={f.component}
-              disabled={readOnly}
-              onValueChange={(v) => set('component', v)}
-              className="w-full"
-            />
-          </FormField>
-          <FormField label="Severidade" htmlFor="inc-severity">
-            <Select
-              items={SEVERITY_ITEMS}
-              value={f.severity}
-              disabled={readOnly}
-              onValueChange={(v) => set('severity', v as IncidentSeverity)}
-              className="w-full"
-            />
-          </FormField>
-          <FormField label="Data" htmlFor="inc-date">
-            <Input
-              id="inc-date"
-              type="datetime-local"
-              value={f.occurredAt}
-              disabled={readOnly || !!incident}
-              onChange={(e) => set('occurredAt', e.target.value)}
-            />
-          </FormField>
-          {incident && (
-            <FormField label="Estado" htmlFor="inc-status">
-              <Select
-                items={STATUS_ITEMS}
-                value={f.status}
-                disabled={readOnly}
-                onValueChange={(v) => set('status', v as IncidentStatus)}
-                className="w-full"
-              />
-            </FormField>
-          )}
-          <FormField label="Utilizadores afectados" htmlFor="inc-users">
-            <Input
-              id="inc-users"
-              type="number"
-              min={0}
-              value={f.affectedUsers}
-              disabled={readOnly}
-              onChange={(e) => set('affectedUsers', e.target.value)}
-            />
-          </FormField>
-          <div className="sm:col-span-2">
-            <FormField label="Impacto" htmlFor="inc-impact">
-              <Textarea
-                id="inc-impact"
-                rows={2}
-                value={f.impact}
-                maxLength={4000}
-                disabled={readOnly}
-                onChange={(e) => set('impact', e.target.value)}
-                className="w-full"
-              />
-            </FormField>
-          </div>
-          {incident && (
-            <>
+        <ModalSteps stepper={stepper} />
+        <div className="mt-5">
+          <StepPanel stepper={stepper} index={0}>
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div className="sm:col-span-2">
-                <FormField
-                  label={`Causa raiz${closing ? ' *' : ''}`}
-                  htmlFor="inc-root"
-                >
+                <FormField label="Título *" htmlFor="inc-title">
+                  <Input
+                    id="inc-title"
+                    value={f.title}
+                    maxLength={200}
+                    disabled={readOnly}
+                    onChange={(e) => set('title', e.target.value)}
+                  />
+                </FormField>
+              </div>
+              <FormField label="Tipo" htmlFor="inc-category">
+                <Select
+                  items={CATEGORIES}
+                  value={f.category}
+                  disabled={readOnly}
+                  onValueChange={(v) => set('category', v)}
+                  className="w-full"
+                />
+              </FormField>
+              <FormField label="Componente" htmlFor="inc-component">
+                <Select
+                  items={COMPONENTS}
+                  value={f.component}
+                  disabled={readOnly}
+                  onValueChange={(v) => set('component', v)}
+                  className="w-full"
+                />
+              </FormField>
+              <FormField label="Severidade" htmlFor="inc-severity">
+                <Select
+                  items={SEVERITY_ITEMS}
+                  value={f.severity}
+                  disabled={readOnly}
+                  onValueChange={(v) => set('severity', v as IncidentSeverity)}
+                  className="w-full"
+                />
+              </FormField>
+              <FormField label="Data" htmlFor="inc-date">
+                <Input
+                  id="inc-date"
+                  type="datetime-local"
+                  value={f.occurredAt}
+                  disabled={readOnly || !!incident}
+                  onChange={(e) => set('occurredAt', e.target.value)}
+                />
+              </FormField>
+            </div>
+          </StepPanel>
+          <StepPanel stepper={stepper} index={1}>
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              {incident && (
+                <FormField label="Estado" htmlFor="inc-status">
+                  <Select
+                    items={STATUS_ITEMS}
+                    value={f.status}
+                    disabled={readOnly}
+                    onValueChange={(v) => set('status', v as IncidentStatus)}
+                    className="w-full"
+                  />
+                </FormField>
+              )}
+              <FormField label="Utilizadores afectados" htmlFor="inc-users">
+                <Input
+                  id="inc-users"
+                  type="number"
+                  min={0}
+                  value={f.affectedUsers}
+                  disabled={readOnly}
+                  onChange={(e) => set('affectedUsers', e.target.value)}
+                />
+              </FormField>
+              <div className="sm:col-span-2">
+                <FormField label="Impacto" htmlFor="inc-impact">
                   <Textarea
-                    id="inc-root"
+                    id="inc-impact"
                     rows={2}
-                    value={f.rootCause}
+                    value={f.impact}
                     maxLength={4000}
                     disabled={readOnly}
-                    onChange={(e) => set('rootCause', e.target.value)}
+                    onChange={(e) => set('impact', e.target.value)}
                     className="w-full"
                   />
                 </FormField>
               </div>
-              <div className="sm:col-span-2">
-                <FormField
-                  label={`Medida aplicada${closing ? ' *' : ''}`}
-                  htmlFor="inc-action"
-                >
-                  <Textarea
-                    id="inc-action"
-                    rows={2}
-                    value={f.actionTaken}
-                    maxLength={4000}
-                    disabled={readOnly}
-                    onChange={(e) => set('actionTaken', e.target.value)}
-                    className="w-full"
-                  />
-                </FormField>
-              </div>
-              <div className="sm:col-span-2">
-                <FormField
-                  label={`Post-mortem${needsPostMortem ? ' *' : ''}`}
-                  htmlFor="inc-pm"
-                >
-                  <Textarea
-                    id="inc-pm"
-                    rows={4}
-                    value={f.postMortem}
-                    maxLength={20000}
-                    disabled={readOnly}
-                    onChange={(e) => set('postMortem', e.target.value)}
-                    className="w-full"
-                  />
-                </FormField>
-              </div>
-              <p className="font-body text-xs text-ink-faint sm:col-span-2">
-                Duração: {duration(incident.durationMinutes)}
-                {incident.ongoing ? ' (em curso)' : ''}
-              </p>
-            </>
-          )}
+              {incident && (
+                <>
+                  <div className="sm:col-span-2">
+                    <FormField
+                      label={`Causa raiz${closing ? ' *' : ''}`}
+                      htmlFor="inc-root"
+                    >
+                      <Textarea
+                        id="inc-root"
+                        rows={2}
+                        value={f.rootCause}
+                        maxLength={4000}
+                        disabled={readOnly}
+                        onChange={(e) => set('rootCause', e.target.value)}
+                        className="w-full"
+                      />
+                    </FormField>
+                  </div>
+                  <div className="sm:col-span-2">
+                    <FormField
+                      label={`Medida aplicada${closing ? ' *' : ''}`}
+                      htmlFor="inc-action"
+                    >
+                      <Textarea
+                        id="inc-action"
+                        rows={2}
+                        value={f.actionTaken}
+                        maxLength={4000}
+                        disabled={readOnly}
+                        onChange={(e) => set('actionTaken', e.target.value)}
+                        className="w-full"
+                      />
+                    </FormField>
+                  </div>
+                  <div className="sm:col-span-2">
+                    <FormField
+                      label={`Post-mortem${needsPostMortem ? ' *' : ''}`}
+                      htmlFor="inc-pm"
+                    >
+                      <Textarea
+                        id="inc-pm"
+                        rows={4}
+                        value={f.postMortem}
+                        maxLength={20000}
+                        disabled={readOnly}
+                        onChange={(e) => set('postMortem', e.target.value)}
+                        className="w-full"
+                      />
+                    </FormField>
+                  </div>
+                  <p className="font-body text-xs text-ink-faint sm:col-span-2">
+                    Duração: {duration(incident.durationMinutes)}
+                    {incident.ongoing ? ' (em curso)' : ''}
+                  </p>
+                </>
+              )}
+            </div>
+          </StepPanel>
         </div>
 
         {canEdit && problems.length > 0 && (
@@ -375,16 +393,17 @@ function IncidentModal({
             {problems[0]}
           </p>
         )}
-        <div className="mt-6 flex justify-end gap-3">
-          <Button intent="ghost" onClick={onClose}>
-            {canEdit ? 'Cancelar' : 'Fechar'}
-          </Button>
+        <StepFooter
+          stepper={stepper}
+          onCancel={onClose}
+          cancelLabel={canEdit ? 'Cancelar' : 'Fechar'}
+        >
           {canEdit && (
             <Button onClick={submit} disabled={problems.length > 0 || saving}>
               {saving ? 'A guardar…' : incident ? 'Guardar' : 'Registar'}
             </Button>
           )}
-        </div>
+        </StepFooter>
       </ModalContent>
     </Modal>
   );
