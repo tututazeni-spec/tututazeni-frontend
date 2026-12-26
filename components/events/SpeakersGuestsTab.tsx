@@ -55,6 +55,12 @@ import type {
   EventSpeakerStatus,
   EventSpeakerType,
 } from './types';
+import {
+  ModalSteps,
+  StepFooter,
+  StepPanel,
+  useStepper,
+} from '@/components/ui/Stepper';
 
 interface Paginated<T> {
   data: T[];
@@ -157,6 +163,12 @@ function ZoomedPhoto({ name, url }: { name: string; url: string }) {
   );
 }
 
+const SPEAKERS_GUESTS_TAB_STEPS = [
+  'Identificação',
+  'Sessão e honorários',
+  'Logística',
+] as const;
+
 export function SpeakersGuestsTab() {
   const canManage = useHasRole(MANAGE_ROLES);
   const notify = useToast();
@@ -246,10 +258,12 @@ export function SpeakersGuestsTab() {
   const invalidateKeys = [queryKeys.events.all];
 
   const openNew = () => {
+    stepper.reset();
     setForm(EMPTY_FORM);
     setEditing('new');
   };
   const openEdit = (s: EventSpeaker) => {
+    stepper.reset();
     setForm(toForm(s));
     setEditing(s);
   };
@@ -310,6 +324,11 @@ export function SpeakersGuestsTab() {
 
   const canSubmit = !!form.name && !!form.type;
 
+  const validateStep = (s: number): string => {
+    if (s === 0 && !form.name) return 'Indique o nome.';
+    return '';
+  };
+  const stepper = useStepper(SPEAKERS_GUESTS_TAB_STEPS, validateStep);
   if (!eventId) {
     return (
       <div className="space-y-4">
@@ -541,231 +560,237 @@ export function SpeakersGuestsTab() {
             }
             className="max-h-[90vh] max-w-2xl overflow-y-auto"
           >
+            <ModalSteps stepper={stepper} />
             <div className="mt-4 space-y-4">
-              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                <FormField label="Nome *" htmlFor="spk-name">
-                  <Input
-                    id="spk-name"
-                    value={form.name}
-                    onChange={(e) =>
-                      setForm((f) => ({ ...f, name: e.target.value }))
-                    }
-                    className="w-full"
-                  />
-                </FormField>
-                <FormField label="Tipo *" htmlFor="spk-type">
-                  <Select
-                    items={Object.entries(SPEAKER_TYPE_CFG).map(
-                      ([value, cfg]) => ({ value, label: cfg.label }),
-                    )}
-                    value={form.type}
-                    onValueChange={(v) =>
-                      setForm((f) => ({ ...f, type: v as EventSpeakerType }))
-                    }
-                    className="w-full"
-                  />
-                </FormField>
-              </div>
-              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                <FormField label="Organização" htmlFor="spk-org">
-                  <Input
-                    id="spk-org"
-                    value={form.organization}
-                    onChange={(e) =>
-                      setForm((f) => ({ ...f, organization: e.target.value }))
-                    }
-                    className="w-full"
-                  />
-                </FormField>
-                <FormField label="Cargo" htmlFor="spk-position">
-                  <Input
-                    id="spk-position"
-                    value={form.position}
-                    onChange={(e) =>
-                      setForm((f) => ({ ...f, position: e.target.value }))
-                    }
-                    className="w-full"
-                  />
-                </FormField>
-              </div>
-              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                <FormField label="Contacto" htmlFor="spk-contact">
-                  <Input
-                    id="spk-contact"
-                    value={form.contact}
-                    onChange={(e) =>
-                      setForm((f) => ({ ...f, contact: e.target.value }))
-                    }
-                    placeholder="Email ou telefone"
-                    className="w-full"
-                  />
-                </FormField>
-                <FormField label="Fotografia" htmlFor="spk-photo">
-                  <div className="space-y-2">
+              <StepPanel stepper={stepper} index={0}>
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                  <FormField label="Nome *" htmlFor="spk-name">
                     <Input
-                      id="spk-photo"
-                      value={
-                        form.photoUrl.startsWith('data:') ? '' : form.photoUrl
-                      }
-                      placeholder="URL da imagem"
+                      id="spk-name"
+                      value={form.name}
                       onChange={(e) =>
-                        setForm((f) => ({ ...f, photoUrl: e.target.value }))
+                        setForm((f) => ({ ...f, name: e.target.value }))
                       }
                       className="w-full"
                     />
-                    <div className="flex items-center gap-2">
-                      <input
-                        ref={photoInputRef}
-                        type="file"
-                        accept="image/png,image/jpeg,image/webp"
-                        hidden
-                        onChange={onPhotoFile}
-                      />
-                      <Button
-                        type="button"
-                        intent="secondary"
-                        size="sm"
-                        loading={photoProcessing}
-                        onClick={() => photoInputRef.current?.click()}
-                      >
-                        Carregar ficheiro
-                      </Button>
-                      {form.photoUrl && (
-                        <>
-                          <Avatar
-                            name={form.name || '?'}
-                            url={form.photoUrl}
-                            size="sm"
-                          />
-                          <Button
-                            type="button"
-                            intent="ghost"
-                            size="sm"
-                            onClick={() =>
-                              setForm((f) => ({ ...f, photoUrl: '' }))
-                            }
-                          >
-                            Remover
-                          </Button>
-                        </>
+                  </FormField>
+                  <FormField label="Tipo *" htmlFor="spk-type">
+                    <Select
+                      items={Object.entries(SPEAKER_TYPE_CFG).map(
+                        ([value, cfg]) => ({ value, label: cfg.label }),
                       )}
+                      value={form.type}
+                      onValueChange={(v) =>
+                        setForm((f) => ({ ...f, type: v as EventSpeakerType }))
+                      }
+                      className="w-full"
+                    />
+                  </FormField>
+                </div>
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                  <FormField label="Organização" htmlFor="spk-org">
+                    <Input
+                      id="spk-org"
+                      value={form.organization}
+                      onChange={(e) =>
+                        setForm((f) => ({ ...f, organization: e.target.value }))
+                      }
+                      className="w-full"
+                    />
+                  </FormField>
+                  <FormField label="Cargo" htmlFor="spk-position">
+                    <Input
+                      id="spk-position"
+                      value={form.position}
+                      onChange={(e) =>
+                        setForm((f) => ({ ...f, position: e.target.value }))
+                      }
+                      className="w-full"
+                    />
+                  </FormField>
+                </div>
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                  <FormField label="Contacto" htmlFor="spk-contact">
+                    <Input
+                      id="spk-contact"
+                      value={form.contact}
+                      onChange={(e) =>
+                        setForm((f) => ({ ...f, contact: e.target.value }))
+                      }
+                      placeholder="Email ou telefone"
+                      className="w-full"
+                    />
+                  </FormField>
+                  <FormField label="Fotografia" htmlFor="spk-photo">
+                    <div className="space-y-2">
+                      <Input
+                        id="spk-photo"
+                        value={
+                          form.photoUrl.startsWith('data:') ? '' : form.photoUrl
+                        }
+                        placeholder="URL da imagem"
+                        onChange={(e) =>
+                          setForm((f) => ({ ...f, photoUrl: e.target.value }))
+                        }
+                        className="w-full"
+                      />
+                      <div className="flex items-center gap-2">
+                        <input
+                          ref={photoInputRef}
+                          type="file"
+                          accept="image/png,image/jpeg,image/webp"
+                          hidden
+                          onChange={onPhotoFile}
+                        />
+                        <Button
+                          type="button"
+                          intent="secondary"
+                          size="sm"
+                          loading={photoProcessing}
+                          onClick={() => photoInputRef.current?.click()}
+                        >
+                          Carregar ficheiro
+                        </Button>
+                        {form.photoUrl && (
+                          <>
+                            <Avatar
+                              name={form.name || '?'}
+                              url={form.photoUrl}
+                              size="sm"
+                            />
+                            <Button
+                              type="button"
+                              intent="ghost"
+                              size="sm"
+                              onClick={() =>
+                                setForm((f) => ({ ...f, photoUrl: '' }))
+                              }
+                            >
+                              Remover
+                            </Button>
+                          </>
+                        )}
+                      </div>
                     </div>
-                  </div>
-                </FormField>
-              </div>
-              <FormField label="Biografia" htmlFor="spk-bio">
-                <Textarea
-                  id="spk-bio"
-                  value={form.bio}
-                  onChange={(e) =>
-                    setForm((f) => ({ ...f, bio: e.target.value }))
-                  }
-                  rows={2}
-                  className="w-full resize-none"
-                />
-              </FormField>
-              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                <FormField label="Tema" htmlFor="spk-topic">
-                  <Input
-                    id="spk-topic"
-                    value={form.topic}
+                  </FormField>
+                </div>
+                <FormField label="Biografia" htmlFor="spk-bio">
+                  <Textarea
+                    id="spk-bio"
+                    value={form.bio}
                     onChange={(e) =>
-                      setForm((f) => ({ ...f, topic: e.target.value }))
+                      setForm((f) => ({ ...f, bio: e.target.value }))
                     }
-                    className="w-full"
+                    rows={2}
+                    className="w-full resize-none"
                   />
                 </FormField>
-                <FormField label="Sessão" htmlFor="spk-session">
+              </StepPanel>
+              <StepPanel stepper={stepper} index={1}>
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                  <FormField label="Tema" htmlFor="spk-topic">
+                    <Input
+                      id="spk-topic"
+                      value={form.topic}
+                      onChange={(e) =>
+                        setForm((f) => ({ ...f, topic: e.target.value }))
+                      }
+                      className="w-full"
+                    />
+                  </FormField>
+                  <FormField label="Sessão" htmlFor="spk-session">
+                    <Select
+                      items={sessionOptions}
+                      value={form.sessionId}
+                      onValueChange={(v) =>
+                        setForm((f) => ({ ...f, sessionId: v }))
+                      }
+                      className="w-full"
+                    />
+                  </FormField>
+                </div>
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                  <FormField label="Horário" htmlFor="spk-schedule">
+                    <Input
+                      id="spk-schedule"
+                      value={form.schedule}
+                      onChange={(e) =>
+                        setForm((f) => ({ ...f, schedule: e.target.value }))
+                      }
+                      placeholder="Ex.: 09:00–09:30"
+                      className="w-full"
+                    />
+                  </FormField>
+                  <FormField label="Honorários" htmlFor="spk-fee">
+                    <Input
+                      id="spk-fee"
+                      type="number"
+                      min={0}
+                      step="0.01"
+                      value={form.fee}
+                      onChange={(e) =>
+                        setForm((f) => ({ ...f, fee: e.target.value }))
+                      }
+                      className="w-full"
+                    />
+                  </FormField>
+                </div>
+              </StepPanel>
+              <StepPanel stepper={stepper} index={2}>
+                <FormField label="Necessidades especiais" htmlFor="spk-needs">
+                  <Textarea
+                    id="spk-needs"
+                    value={form.specialNeeds}
+                    onChange={(e) =>
+                      setForm((f) => ({ ...f, specialNeeds: e.target.value }))
+                    }
+                    rows={2}
+                    className="w-full resize-none"
+                  />
+                </FormField>
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                  <FormField label="Transporte" htmlFor="spk-transport">
+                    <Input
+                      id="spk-transport"
+                      value={form.transport}
+                      onChange={(e) =>
+                        setForm((f) => ({ ...f, transport: e.target.value }))
+                      }
+                      className="w-full"
+                    />
+                  </FormField>
+                  <FormField label="Alojamento" htmlFor="spk-accommodation">
+                    <Input
+                      id="spk-accommodation"
+                      value={form.accommodation}
+                      onChange={(e) =>
+                        setForm((f) => ({
+                          ...f,
+                          accommodation: e.target.value,
+                        }))
+                      }
+                      className="w-full"
+                    />
+                  </FormField>
+                </div>
+                <FormField label="Estado" htmlFor="spk-status">
                   <Select
-                    items={sessionOptions}
-                    value={form.sessionId}
+                    items={Object.entries(SPEAKER_STATUS_CFG).map(
+                      ([value, cfg]) => ({ value, label: cfg.label }),
+                    )}
+                    value={form.status}
                     onValueChange={(v) =>
-                      setForm((f) => ({ ...f, sessionId: v }))
+                      setForm((f) => ({
+                        ...f,
+                        status: v as EventSpeakerStatus,
+                      }))
                     }
                     className="w-full"
                   />
                 </FormField>
-              </div>
-              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                <FormField label="Horário" htmlFor="spk-schedule">
-                  <Input
-                    id="spk-schedule"
-                    value={form.schedule}
-                    onChange={(e) =>
-                      setForm((f) => ({ ...f, schedule: e.target.value }))
-                    }
-                    placeholder="Ex.: 09:00–09:30"
-                    className="w-full"
-                  />
-                </FormField>
-                <FormField label="Honorários" htmlFor="spk-fee">
-                  <Input
-                    id="spk-fee"
-                    type="number"
-                    min={0}
-                    step="0.01"
-                    value={form.fee}
-                    onChange={(e) =>
-                      setForm((f) => ({ ...f, fee: e.target.value }))
-                    }
-                    className="w-full"
-                  />
-                </FormField>
-              </div>
-              <FormField label="Necessidades especiais" htmlFor="spk-needs">
-                <Textarea
-                  id="spk-needs"
-                  value={form.specialNeeds}
-                  onChange={(e) =>
-                    setForm((f) => ({ ...f, specialNeeds: e.target.value }))
-                  }
-                  rows={2}
-                  className="w-full resize-none"
-                />
-              </FormField>
-              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                <FormField label="Transporte" htmlFor="spk-transport">
-                  <Input
-                    id="spk-transport"
-                    value={form.transport}
-                    onChange={(e) =>
-                      setForm((f) => ({ ...f, transport: e.target.value }))
-                    }
-                    className="w-full"
-                  />
-                </FormField>
-                <FormField label="Alojamento" htmlFor="spk-accommodation">
-                  <Input
-                    id="spk-accommodation"
-                    value={form.accommodation}
-                    onChange={(e) =>
-                      setForm((f) => ({ ...f, accommodation: e.target.value }))
-                    }
-                    className="w-full"
-                  />
-                </FormField>
-              </div>
-              <FormField label="Estado" htmlFor="spk-status">
-                <Select
-                  items={Object.entries(SPEAKER_STATUS_CFG).map(
-                    ([value, cfg]) => ({ value, label: cfg.label }),
-                  )}
-                  value={form.status}
-                  onValueChange={(v) =>
-                    setForm((f) => ({ ...f, status: v as EventSpeakerStatus }))
-                  }
-                  className="w-full"
-                />
-              </FormField>
+              </StepPanel>
             </div>
-            <div className="mt-6 flex gap-3 border-t border-border pt-4">
-              <Button
-                intent="secondary"
-                className="flex-1 justify-center"
-                onClick={() => setEditing(null)}
-              >
-                Cancelar
-              </Button>
+            <StepFooter stepper={stepper} onCancel={() => setEditing(null)}>
               <Button
                 className="flex-1 justify-center"
                 disabled={!canSubmit}
@@ -774,7 +799,7 @@ export function SpeakersGuestsTab() {
               >
                 Guardar
               </Button>
-            </div>
+            </StepFooter>
           </ModalContent>
         </Modal>
       )}
