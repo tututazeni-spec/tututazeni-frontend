@@ -18,6 +18,13 @@ import { Input } from '@/components/ui/Input';
 import { Modal, ModalContent } from '@/components/ui/Modal';
 import { Select } from '@/components/ui/Select';
 import { Textarea } from '@/components/ui/Textarea';
+import {
+  ModalSteps,
+  StepFooter,
+  StepPanel,
+  useStepper,
+  type Stepper,
+} from '@/components/ui/Stepper';
 import { ACTION_CFG } from './constants';
 
 interface BaseModalProps {
@@ -193,6 +200,8 @@ interface ShellProps {
   error: string;
   onClose: () => void;
   onSubmit: () => void;
+  /** Formulário por etapas: os filhos são `StepPanel` deste stepper. */
+  stepper?: Stepper;
   children: React.ReactNode;
 }
 
@@ -203,27 +212,38 @@ function ModalShell({
   error,
   onClose,
   onSubmit,
+  stepper,
   children,
 }: ShellProps) {
+  const submitButton = (
+    <Button onClick={onSubmit} loading={loading}>
+      {submitLabel}
+    </Button>
+  );
   return (
     <Modal open onOpenChange={(open) => !open && onClose()}>
       <ModalContent
         title={title}
         className="max-h-[90vh] max-w-lg overflow-y-auto"
       >
+        {stepper && <ModalSteps stepper={stepper} />}
         <div className="mt-4 space-y-4">
           <ErrorBanner message={error} />
           {children}
         </div>
-        <div className="mt-6 flex gap-3 border-t border-border pt-4">
-          <Button intent="ghost" onClick={onClose}>
-            Cancelar
-          </Button>
-          <div className="flex-1" />
-          <Button onClick={onSubmit} loading={loading}>
-            {submitLabel}
-          </Button>
-        </div>
+        {stepper ? (
+          <StepFooter stepper={stepper} onCancel={onClose}>
+            {submitButton}
+          </StepFooter>
+        ) : (
+          <div className="mt-6 flex gap-3 border-t border-border pt-4">
+            <Button intent="ghost" onClick={onClose}>
+              Cancelar
+            </Button>
+            <div className="flex-1" />
+            {submitButton}
+          </div>
+        )}
       </ModalContent>
     </Modal>
   );
@@ -250,6 +270,8 @@ function useCreate(
 }
 
 // ── Acção ─────────────────────────────────────────────────────────────────────
+
+const ACTION_STEPS = ['Ação', 'Objetivo e descrição'] as const;
 
 export function AddActionModal({
   planId,
@@ -330,6 +352,10 @@ export function AddActionModal({
     create.mutate(undefined);
   };
 
+  const stepper = useStepper(ACTION_STEPS, (step) =>
+    step === 0 && !title.trim() ? 'Indique o título da acção' : '',
+  );
+
   return (
     <ModalShell
       title="Adicionar acção"
@@ -338,120 +364,130 @@ export function AddActionModal({
       error={error}
       onClose={onClose}
       onSubmit={submit}
+      stepper={stepper}
     >
-      <FormField label="Título *" htmlFor="pi-action-title">
-        <Input
-          id="pi-action-title"
-          value={title}
-          maxLength={200}
-          onChange={(e) => setTitle(e.target.value)}
-          className="w-full"
-        />
-      </FormField>
-      <FormField label="Meta associada" htmlFor="pi-action-goal">
-        <Select
-          items={[
-            { value: NO_GOAL, label: 'Sem meta' },
-            ...goals.map((g) => ({ value: String(g.id), label: g.title })),
-          ]}
-          value={goalId}
-          onValueChange={setGoalId}
-          className="w-full"
-        />
-      </FormField>
-      <FormField label="Tipo *" htmlFor="pi-action-type">
-        <Select
-          items={ACTION_TYPE_ITEMS}
-          value={type}
-          onValueChange={setType}
-          className="w-full"
-        />
-      </FormField>
-      {type === 'COURSE' && (
-        <FormField label="Curso (progresso automático)" htmlFor="pi-action-course">
+      <StepPanel stepper={stepper} index={0}>
+        <FormField label="Título *" htmlFor="pi-action-title">
+          <Input
+            id="pi-action-title"
+            value={title}
+            maxLength={200}
+            onChange={(e) => setTitle(e.target.value)}
+            className="w-full"
+          />
+        </FormField>
+        <FormField label="Meta associada" htmlFor="pi-action-goal">
           <Select
             items={[
-              { value: NO_GOAL, label: 'Sem curso associado' },
-              ...(courses.data?.data ?? []).map((c) => ({
-                value: String(c.id),
-                label: c.title,
-              })),
+              { value: NO_GOAL, label: 'Sem meta' },
+              ...goals.map((g) => ({ value: String(g.id), label: g.title })),
             ]}
-            value={courseId}
-            onValueChange={setCourseId}
+            value={goalId}
+            onValueChange={setGoalId}
             className="w-full"
           />
         </FormField>
-      )}
-      <div className="grid grid-cols-2 gap-3">
-        <FormField label="Prazo" htmlFor="pi-action-due">
-          <Input
-            id="pi-action-due"
-            type="date"
-            value={dueDate}
-            onChange={(e) => setDueDate(e.target.value)}
+        <FormField label="Tipo *" htmlFor="pi-action-type">
+          <Select
+            items={ACTION_TYPE_ITEMS}
+            value={type}
+            onValueChange={setType}
             className="w-full"
           />
         </FormField>
-        <FormField label="Carga horária (h)" htmlFor="pi-action-hours">
-          <Input
-            id="pi-action-hours"
-            type="number"
-            min={0}
-            value={hours}
-            onChange={(e) => setHours(e.target.value)}
-            className="w-full"
-          />
-        </FormField>
-      </div>
-      <PresetField
-        label="Objectivo"
-        id="pi-action-objective"
-        options={ACTION_OBJECTIVES}
-        choice={objChoice}
-        onChoiceChange={setObjChoice}
-        custom={objCustom}
-        onCustomChange={setObjCustom}
-      />
-      <PresetField
-        label="Indicador de sucesso"
-        id="pi-action-indicator"
-        options={ACTION_INDICATORS}
-        choice={indChoice}
-        onChoiceChange={setIndChoice}
-        custom={indCustom}
-        onCustomChange={setIndCustom}
-      />
-      <PresetField
-        label="Formação recomendada"
-        id="pi-action-training"
-        options={ACTION_TRAININGS}
-        choice={trnChoice}
-        onChoiceChange={setTrnChoice}
-        custom={trnCustom}
-        onCustomChange={setTrnCustom}
-      />
-      <FormField label="Descrição" htmlFor="pi-action-desc">
-        <Textarea
-          id="pi-action-desc"
-          value={description}
-          onChange={(e) => setDescription(e.target.value)}
-          rows={3}
-          className="w-full resize-none"
+        {type === 'COURSE' && (
+          <FormField
+            label="Curso (progresso automático)"
+            htmlFor="pi-action-course"
+          >
+            <Select
+              items={[
+                { value: NO_GOAL, label: 'Sem curso associado' },
+                ...(courses.data?.data ?? []).map((c) => ({
+                  value: String(c.id),
+                  label: c.title,
+                })),
+              ]}
+              value={courseId}
+              onValueChange={setCourseId}
+              className="w-full"
+            />
+          </FormField>
+        )}
+        <div className="grid grid-cols-2 gap-3">
+          <FormField label="Prazo" htmlFor="pi-action-due">
+            <Input
+              id="pi-action-due"
+              type="date"
+              value={dueDate}
+              onChange={(e) => setDueDate(e.target.value)}
+              className="w-full"
+            />
+          </FormField>
+          <FormField label="Carga horária (h)" htmlFor="pi-action-hours">
+            <Input
+              id="pi-action-hours"
+              type="number"
+              min={0}
+              value={hours}
+              onChange={(e) => setHours(e.target.value)}
+              className="w-full"
+            />
+          </FormField>
+        </div>
+      </StepPanel>
+      <StepPanel stepper={stepper} index={1}>
+        <PresetField
+          label="Objectivo"
+          id="pi-action-objective"
+          options={ACTION_OBJECTIVES}
+          choice={objChoice}
+          onChoiceChange={setObjChoice}
+          custom={objCustom}
+          onCustomChange={setObjCustom}
         />
-      </FormField>
-      <label className="flex items-center gap-2 text-sm text-ink-muted">
-        <Checkbox
-          checked={mandatory}
-          onChange={(e) => setMandatory(e.target.checked)}
+        <PresetField
+          label="Indicador de sucesso"
+          id="pi-action-indicator"
+          options={ACTION_INDICATORS}
+          choice={indChoice}
+          onChoiceChange={setIndChoice}
+          custom={indCustom}
+          onCustomChange={setIndCustom}
         />
-        Acção obrigatória
-      </label>
+        <PresetField
+          label="Formação recomendada"
+          id="pi-action-training"
+          options={ACTION_TRAININGS}
+          choice={trnChoice}
+          onChoiceChange={setTrnChoice}
+          custom={trnCustom}
+          onCustomChange={setTrnCustom}
+        />
+        <FormField label="Descrição" htmlFor="pi-action-desc">
+          <Textarea
+            id="pi-action-desc"
+            value={description}
+            onChange={(e) => setDescription(e.target.value)}
+            rows={3}
+            className="w-full resize-none"
+          />
+        </FormField>
+        <label className="flex items-center gap-2 text-sm text-ink-muted">
+          <Checkbox
+            checked={mandatory}
+            onChange={(e) => setMandatory(e.target.checked)}
+          />
+          Acção obrigatória
+        </label>
+      </StepPanel>
     </ModalShell>
   );
 }
 
 // ── Meta ──────────────────────────────────────────────────────────────────────
+
+const GOAL_STEPS = ['Meta e indicadores', 'Prazo e descrição'] as const;
 
 export function AddGoalModal({
   planId,
@@ -462,10 +498,14 @@ export function AddGoalModal({
   const [careerGoalId, setCareerGoalId] = useState(NO_GOAL);
   const careerPlan = useApiQuery<{
     goals?: { id: number; title: string }[];
-  } | null>(['development-plans', 'goal-modal', 'career-plan'], '/career/me/plan', {
-    staleTime: STALE_TIME.DYNAMIC,
-    enabled: showCareerGoals,
-  });
+  } | null>(
+    ['development-plans', 'goal-modal', 'career-plan'],
+    '/career/me/plan',
+    {
+      staleTime: STALE_TIME.DYNAMIC,
+      enabled: showCareerGoals,
+    },
+  );
   const [goalType, setGoalType] = useState(GOAL_TYPES[0]);
   const [customTitle, setCustomTitle] = useState('');
   const [description, setDescription] = useState('');
@@ -511,6 +551,10 @@ export function AddGoalModal({
     create.mutate(undefined);
   };
 
+  const stepper = useStepper(GOAL_STEPS, (step) =>
+    step === 0 && !title ? 'Indique o tipo de meta' : '',
+  );
+
   return (
     <ModalShell
       title="Adicionar meta"
@@ -519,115 +563,122 @@ export function AddGoalModal({
       error={error}
       onClose={onClose}
       onSubmit={submit}
+      stepper={stepper}
     >
-      <FormField label="Tipo de meta *" htmlFor="pi-goal-type">
-        <Select
-          items={GOAL_TYPE_ITEMS}
-          value={goalType}
-          onValueChange={setGoalType}
-          className="w-full"
-        />
-      </FormField>
-      {goalType === GOAL_TYPE_OTHER && (
-        <FormField label="Tipo de meta (manual) *" htmlFor="pi-goal-title">
-          <Input
-            id="pi-goal-title"
-            value={customTitle}
-            maxLength={200}
-            onChange={(e) => setCustomTitle(e.target.value)}
+      <StepPanel stepper={stepper} index={0}>
+        <FormField label="Tipo de meta *" htmlFor="pi-goal-type">
+          <Select
+            items={GOAL_TYPE_ITEMS}
+            value={goalType}
+            onValueChange={setGoalType}
             className="w-full"
           />
         </FormField>
-      )}
-      <FormField label="Indicadores de sucesso" htmlFor="pi-goal-indicator">
-        <div className="space-y-2">
-          <div className="max-h-48 space-y-1.5 overflow-y-auto rounded-card border border-border p-3">
-            {SUCCESS_INDICATORS.map((opt) => (
-              <label
-                key={opt}
-                className="flex items-center gap-2 text-sm text-ink-muted"
-              >
-                <Checkbox
-                  checked={indicators.includes(opt)}
-                  onChange={() => toggleIndicator(opt)}
-                />
-                {opt}
-              </label>
-            ))}
-            {indicators
-              .filter((i) => !SUCCESS_INDICATORS.includes(i))
-              .map((opt) => (
+        {goalType === GOAL_TYPE_OTHER && (
+          <FormField label="Tipo de meta (manual) *" htmlFor="pi-goal-title">
+            <Input
+              id="pi-goal-title"
+              value={customTitle}
+              maxLength={200}
+              onChange={(e) => setCustomTitle(e.target.value)}
+              className="w-full"
+            />
+          </FormField>
+        )}
+        <FormField label="Indicadores de sucesso" htmlFor="pi-goal-indicator">
+          <div className="space-y-2">
+            <div className="max-h-48 space-y-1.5 overflow-y-auto rounded-card border border-border p-3">
+              {SUCCESS_INDICATORS.map((opt) => (
                 <label
                   key={opt}
                   className="flex items-center gap-2 text-sm text-ink-muted"
                 >
-                  <Checkbox checked onChange={() => toggleIndicator(opt)} />
+                  <Checkbox
+                    checked={indicators.includes(opt)}
+                    onChange={() => toggleIndicator(opt)}
+                  />
                   {opt}
                 </label>
               ))}
+              {indicators
+                .filter((i) => !SUCCESS_INDICATORS.includes(i))
+                .map((opt) => (
+                  <label
+                    key={opt}
+                    className="flex items-center gap-2 text-sm text-ink-muted"
+                  >
+                    <Checkbox checked onChange={() => toggleIndicator(opt)} />
+                    {opt}
+                  </label>
+                ))}
+            </div>
+            <div className="flex gap-2">
+              <Input
+                id="pi-goal-indicator"
+                value={customIndicator}
+                placeholder="Escrever outro indicador"
+                onChange={(e) => setCustomIndicator(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter') {
+                    e.preventDefault();
+                    addCustomIndicator();
+                  }
+                }}
+                className="w-full"
+              />
+              <Button intent="ghost" onClick={addCustomIndicator}>
+                Adicionar
+              </Button>
+            </div>
           </div>
-          <div className="flex gap-2">
-            <Input
-              id="pi-goal-indicator"
-              value={customIndicator}
-              placeholder="Escrever outro indicador"
-              onChange={(e) => setCustomIndicator(e.target.value)}
-              onKeyDown={(e) => {
-                if (e.key === 'Enter') {
-                  e.preventDefault();
-                  addCustomIndicator();
-                }
-              }}
+        </FormField>
+      </StepPanel>
+      <StepPanel stepper={stepper} index={1}>
+        {showCareerGoals && (
+          <FormField
+            label="Meta de carreira (progresso automático)"
+            htmlFor="pi-goal-career"
+          >
+            <Select
+              items={[
+                { value: NO_GOAL, label: 'Sem meta de carreira' },
+                ...(careerPlan.data?.goals ?? []).map((g) => ({
+                  value: String(g.id),
+                  label: g.title,
+                })),
+              ]}
+              value={careerGoalId}
+              onValueChange={setCareerGoalId}
               className="w-full"
             />
-            <Button intent="ghost" onClick={addCustomIndicator}>
-              Adicionar
-            </Button>
-          </div>
-        </div>
-      </FormField>
-      {showCareerGoals && (
-        <FormField
-          label="Meta de carreira (progresso automático)"
-          htmlFor="pi-goal-career"
-        >
-          <Select
-            items={[
-              { value: NO_GOAL, label: 'Sem meta de carreira' },
-              ...(careerPlan.data?.goals ?? []).map((g) => ({
-                value: String(g.id),
-                label: g.title,
-              })),
-            ]}
-            value={careerGoalId}
-            onValueChange={setCareerGoalId}
+          </FormField>
+        )}
+        <FormField label="Prazo" htmlFor="pi-goal-due">
+          <Input
+            id="pi-goal-due"
+            type="date"
+            value={dueDate}
+            onChange={(e) => setDueDate(e.target.value)}
             className="w-full"
           />
         </FormField>
-      )}
-      <FormField label="Prazo" htmlFor="pi-goal-due">
-        <Input
-          id="pi-goal-due"
-          type="date"
-          value={dueDate}
-          onChange={(e) => setDueDate(e.target.value)}
-          className="w-full"
-        />
-      </FormField>
-      <FormField label="Descrição" htmlFor="pi-goal-desc">
-        <Textarea
-          id="pi-goal-desc"
-          value={description}
-          onChange={(e) => setDescription(e.target.value)}
-          rows={3}
-          className="w-full resize-none"
-        />
-      </FormField>
+        <FormField label="Descrição" htmlFor="pi-goal-desc">
+          <Textarea
+            id="pi-goal-desc"
+            value={description}
+            onChange={(e) => setDescription(e.target.value)}
+            rows={3}
+            className="w-full resize-none"
+          />
+        </FormField>
+      </StepPanel>
     </ModalShell>
   );
 }
 
 // ── Checkpoint ────────────────────────────────────────────────────────────────
+
+const CHECKPOINT_STEPS = ['Checkpoint', 'Data e descrição'] as const;
 
 export function AddCheckpointModal({
   planId,
@@ -670,6 +721,10 @@ export function AddCheckpointModal({
     create.mutate(undefined);
   };
 
+  const stepper = useStepper(CHECKPOINT_STEPS, (step) =>
+    step === 0 && !frequency ? 'Escolha a periodicidade do checkpoint' : '',
+  );
+
   return (
     <ModalShell
       title="Agendar checkpoint"
@@ -678,63 +733,68 @@ export function AddCheckpointModal({
       error={error}
       onClose={onClose}
       onSubmit={submit}
+      stepper={stepper}
     >
-      <FormField label="Meta associada" htmlFor="pi-cp-goal">
-        <Select
-          items={[
-            { value: NO_GOAL, label: 'Sem meta (checkpoint geral)' },
-            ...goals.map((g) => ({ value: String(g.id), label: g.title })),
-          ]}
-          value={goalId}
-          onValueChange={setGoalId}
-          className="w-full"
-        />
-      </FormField>
-      <FormField label="Periodicidade *" htmlFor="pi-cp-frequency">
-        <Select
-          items={CP_FREQUENCY_ITEMS}
-          value={frequency}
-          onValueChange={setFrequency}
-          placeholder="Escolher periodicidade"
-          className="w-full"
-        />
-      </FormField>
-      <FormField label="Modalidade" htmlFor="pi-cp-modality">
-        <Select
-          items={CP_MODALITY_ITEMS}
-          value={modality}
-          onValueChange={setModality}
-          placeholder="Escolher modalidade"
-          className="w-full"
-        />
-      </FormField>
-      <FormField label="Checkpoint" htmlFor="pi-cp-focus">
-        <Select
-          items={CP_FOCUS_ITEMS}
-          value={focus}
-          onValueChange={setFocus}
-          placeholder="Escolher checkpoint"
-          className="w-full"
-        />
-      </FormField>
-      <FormField label="Data *" htmlFor="pi-cp-date">
-        <Input
-          id="pi-cp-date"
-          type="date"
-          value={scheduledAt}
-          onChange={(e) => setScheduledAt(e.target.value)}
-          className="w-full"
-        />
-      </FormField>
-      <FormField label="Descrição" htmlFor="pi-cp-desc">
-        <Textarea
-          id="pi-cp-desc"
-          value={description}
-          onChange={(e) => setDescription(e.target.value)}
-          rows={3}
-          className="w-full resize-none"
-        />
-      </FormField>
+      <StepPanel stepper={stepper} index={0}>
+        <FormField label="Meta associada" htmlFor="pi-cp-goal">
+          <Select
+            items={[
+              { value: NO_GOAL, label: 'Sem meta (checkpoint geral)' },
+              ...goals.map((g) => ({ value: String(g.id), label: g.title })),
+            ]}
+            value={goalId}
+            onValueChange={setGoalId}
+            className="w-full"
+          />
+        </FormField>
+        <FormField label="Periodicidade *" htmlFor="pi-cp-frequency">
+          <Select
+            items={CP_FREQUENCY_ITEMS}
+            value={frequency}
+            onValueChange={setFrequency}
+            placeholder="Escolher periodicidade"
+            className="w-full"
+          />
+        </FormField>
+        <FormField label="Modalidade" htmlFor="pi-cp-modality">
+          <Select
+            items={CP_MODALITY_ITEMS}
+            value={modality}
+            onValueChange={setModality}
+            placeholder="Escolher modalidade"
+            className="w-full"
+          />
+        </FormField>
+        <FormField label="Checkpoint" htmlFor="pi-cp-focus">
+          <Select
+            items={CP_FOCUS_ITEMS}
+            value={focus}
+            onValueChange={setFocus}
+            placeholder="Escolher checkpoint"
+            className="w-full"
+          />
+        </FormField>
+      </StepPanel>
+      <StepPanel stepper={stepper} index={1}>
+        <FormField label="Data *" htmlFor="pi-cp-date">
+          <Input
+            id="pi-cp-date"
+            type="date"
+            value={scheduledAt}
+            onChange={(e) => setScheduledAt(e.target.value)}
+            className="w-full"
+          />
+        </FormField>
+        <FormField label="Descrição" htmlFor="pi-cp-desc">
+          <Textarea
+            id="pi-cp-desc"
+            value={description}
+            onChange={(e) => setDescription(e.target.value)}
+            rows={3}
+            className="w-full resize-none"
+          />
+        </FormField>
+      </StepPanel>
     </ModalShell>
   );
 }

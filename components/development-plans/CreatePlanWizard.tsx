@@ -25,7 +25,7 @@
 'use client';
 
 import { useRef, useState } from 'react';
-import { AlertCircle, Check } from 'lucide-react';
+import { AlertCircle } from 'lucide-react';
 import { useQueryClient } from '@tanstack/react-query';
 import { apiClient } from '@/lib/apiClient';
 import { queryKeys } from '@/lib/queryKeys';
@@ -42,6 +42,7 @@ import type {
   GoalDraft,
   WizardForm,
 } from './types';
+import { NumberedStepper } from '@/components/ui/NumberedStepper';
 
 type ListKey = 'competencyGaps' | 'goals' | 'actions' | 'checkpoints';
 
@@ -473,39 +474,12 @@ export function CreatePlanWizard({
         description={`Etapa ${step + 1} de ${WIZARD_STEPS.length} — ${current.label}`}
         className="max-h-[90vh] max-w-2xl overflow-y-auto"
       >
-        <ol className="mt-4 mb-1 flex flex-wrap gap-1">
-          {WIZARD_STEPS.map((s, i) => {
-            const reachable = i === 0 || Boolean(planId);
-            const isCurrent = i === step;
-            const done = i < step;
-            const cls = isCurrent
-              ? 'bg-primary text-canvas ring-2 ring-primary/40'
-              : done
-                ? 'bg-success text-canvas'
-                : 'bg-surface-sunken text-ink-faint';
-            return (
-              <li key={s.id}>
-                <button
-                  type="button"
-                  disabled={!reachable || busy}
-                  onClick={() => goToStep(i)}
-                  title={`${i + 1}. ${s.label}`}
-                  className={
-                    'flex h-6 w-6 items-center justify-center rounded-full font-body text-micro ' +
-                    'transition-colors disabled:cursor-not-allowed disabled:opacity-40 ' +
-                    cls
-                  }
-                >
-                  {done && !isCurrent ? (
-                    <Check size={12} strokeWidth={2.5} />
-                  ) : (
-                    i + 1
-                  )}
-                </button>
-              </li>
-            );
-          })}
-        </ol>
+        <NumberedStepper
+          ariaLabel="Etapas"
+          steps={WIZARD_STEPS.map((s) => s.label)}
+          current={step}
+          onSelect={goToStep}
+        />
         <p className="mb-5 font-body text-micro text-ink-faint">
           {planId
             ? 'Clique numa etapa já concluída para lá voltar.'
