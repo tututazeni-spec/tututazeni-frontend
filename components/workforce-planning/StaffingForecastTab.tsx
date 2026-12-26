@@ -82,6 +82,7 @@ import type {
   WfpPlan,
   WorkflowAction,
 } from './types';
+import { StepPanel, useStepper } from '@/components/ui/Stepper';
 
 export function StaffingForecastTab() {
   const toast = useToast();
@@ -580,6 +581,8 @@ export function StaffingForecastTab() {
   );
 }
 
+const NEW_PLAN_MODAL_STEPS = ['Plano', 'Objetivos'] as const;
+
 function NewPlanModal({
   onClose,
   onCreated,
@@ -625,8 +628,16 @@ function NewPlanModal({
     });
   };
 
+  const validateStep = (s: number): string => {
+    if (s === 0 && (!name.trim() || !fiscalYear)) {
+      return 'Indique o nome e o ano fiscal.';
+    }
+    return '';
+  };
+  const stepper = useStepper(NEW_PLAN_MODAL_STEPS, validateStep);
   return (
     <FormModal
+      stepper={stepper}
       title="Novo plano de efetivos"
       onClose={onClose}
       onSubmit={submit}
@@ -634,77 +645,81 @@ function NewPlanModal({
       error={error}
       submitLabel="Criar plano"
     >
-      <FormField label="Nome" htmlFor="wfp-plan-name">
-        <Input
-          id="wfp-plan-name"
-          value={name}
-          onChange={(e) => setName(e.target.value)}
-        />
-      </FormField>
-      <div className="grid gap-4 sm:grid-cols-2">
-        <FormField label="Ano fiscal" htmlFor="wfp-plan-year">
+      <StepPanel stepper={stepper} index={0}>
+        <FormField label="Nome" htmlFor="wfp-plan-name">
           <Input
-            id="wfp-plan-year"
-            type="number"
-            value={year}
-            onChange={(e) => setYear(e.target.value)}
+            id="wfp-plan-name"
+            value={name}
+            onChange={(e) => setName(e.target.value)}
           />
         </FormField>
-        <FormField label="Horizonte" htmlFor="wfp-plan-horizon">
-          <NativeSelect
-            id="wfp-plan-horizon"
-            className="w-full"
-            value={horizon}
-            onChange={(e) => setHorizon(e.target.value as WfpHorizon)}
-          >
-            {Object.entries(HORIZON).map(([k, v]) => (
-              <option key={k} value={k}>
-                {v}
-              </option>
-            ))}
-          </NativeSelect>
+        <div className="grid gap-4 sm:grid-cols-2">
+          <FormField label="Ano fiscal" htmlFor="wfp-plan-year">
+            <Input
+              id="wfp-plan-year"
+              type="number"
+              value={year}
+              onChange={(e) => setYear(e.target.value)}
+            />
+          </FormField>
+          <FormField label="Horizonte" htmlFor="wfp-plan-horizon">
+            <NativeSelect
+              id="wfp-plan-horizon"
+              className="w-full"
+              value={horizon}
+              onChange={(e) => setHorizon(e.target.value as WfpHorizon)}
+            >
+              {Object.entries(HORIZON).map(([k, v]) => (
+                <option key={k} value={k}>
+                  {v}
+                </option>
+              ))}
+            </NativeSelect>
+          </FormField>
+          <FormField label="Periodicidade" htmlFor="wfp-plan-periodicity">
+            <NativeSelect
+              id="wfp-plan-periodicity"
+              className="w-full"
+              value={periodicity}
+              onChange={(e) => setPeriodicity(e.target.value as WfpPeriodicity)}
+            >
+              {Object.entries(PERIODICITY).map(([k, v]) => (
+                <option key={k} value={k}>
+                  {v}
+                </option>
+              ))}
+            </NativeSelect>
+          </FormField>
+          <FormField label="Método de previsão" htmlFor="wfp-plan-method">
+            <NativeSelect
+              id="wfp-plan-method"
+              className="w-full"
+              value={method}
+              onChange={(e) => setMethod(e.target.value as WfpForecastMethod)}
+            >
+              {Object.entries(METHOD).map(([k, v]) => (
+                <option key={k} value={k}>
+                  {v}
+                </option>
+              ))}
+            </NativeSelect>
+          </FormField>
+        </div>
+      </StepPanel>
+      <StepPanel stepper={stepper} index={1}>
+        <FormField
+          label="Objetivos estratégicos (um por linha)"
+          htmlFor="wfp-plan-objectives"
+          hint="Alinhamento do plano com a estratégia da empresa."
+        >
+          <Textarea
+            id="wfp-plan-objectives"
+            rows={3}
+            value={objectives}
+            onChange={(e) => setObjectives(e.target.value)}
+          />
         </FormField>
-        <FormField label="Periodicidade" htmlFor="wfp-plan-periodicity">
-          <NativeSelect
-            id="wfp-plan-periodicity"
-            className="w-full"
-            value={periodicity}
-            onChange={(e) => setPeriodicity(e.target.value as WfpPeriodicity)}
-          >
-            {Object.entries(PERIODICITY).map(([k, v]) => (
-              <option key={k} value={k}>
-                {v}
-              </option>
-            ))}
-          </NativeSelect>
-        </FormField>
-        <FormField label="Método de previsão" htmlFor="wfp-plan-method">
-          <NativeSelect
-            id="wfp-plan-method"
-            className="w-full"
-            value={method}
-            onChange={(e) => setMethod(e.target.value as WfpForecastMethod)}
-          >
-            {Object.entries(METHOD).map(([k, v]) => (
-              <option key={k} value={k}>
-                {v}
-              </option>
-            ))}
-          </NativeSelect>
-        </FormField>
-      </div>
-      <FormField
-        label="Objetivos estratégicos (um por linha)"
-        htmlFor="wfp-plan-objectives"
-        hint="Alinhamento do plano com a estratégia da empresa."
-      >
-        <Textarea
-          id="wfp-plan-objectives"
-          rows={3}
-          value={objectives}
-          onChange={(e) => setObjectives(e.target.value)}
-        />
-      </FormField>
+      </StepPanel>
     </FormModal>
   );
 }

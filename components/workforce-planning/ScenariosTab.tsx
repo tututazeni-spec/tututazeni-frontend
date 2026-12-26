@@ -81,6 +81,7 @@ import {
 } from './shared';
 import { ReportActions } from './ReportActions';
 import type { ScenarioType } from './types';
+import { StepPanel, useStepper } from '@/components/ui/Stepper';
 
 const SENS_LABEL: Record<string, string> = {
   volumeGrowthPct: 'Crescimento do volume',
@@ -595,6 +596,12 @@ const PRESETS: Partial<Record<ScenarioType, Record<string, string>>> = {
   },
 };
 
+const NEW_SCENARIO_MODAL_STEPS = [
+  'Cenário',
+  'Pressupostos',
+  'Descrição',
+] as const;
+
 function NewScenarioModal({
   onClose,
   onCreated,
@@ -615,8 +622,10 @@ function NewScenarioModal({
   const [error, setError] = useState('');
   const sensitive = SENSITIVE.includes(type);
 
+  const stepper = useStepper(NEW_SCENARIO_MODAL_STEPS);
   return (
     <FormModal
+      stepper={stepper}
       title="Novo cenário"
       description={
         sensitive
@@ -660,78 +669,84 @@ function NewScenarioModal({
         );
       }}
     >
-      <div className="grid gap-4 sm:grid-cols-2">
-        <FormField label="Nome" htmlFor="wfp-sc-name">
-          <Input
-            id="wfp-sc-name"
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-          />
-        </FormField>
-        <FormField label="Tipo" htmlFor="wfp-sc-type">
-          <NativeSelect
-            id="wfp-sc-type"
-            className="w-full"
-            value={type}
-            onChange={(e) => {
-              const t = e.target.value as ScenarioType;
-              setType(t);
-              setValues(PRESETS[t] ?? {});
-            }}
-          >
-            {Object.entries(SCENARIO_TYPE).map(([k, v]) => (
-              <option key={k} value={k}>
-                {v}
-              </option>
-            ))}
-          </NativeSelect>
-        </FormField>
-        <FormField label="Mês de início (AAAA-MM)" htmlFor="wfp-sc-start">
-          <Input
-            id="wfp-sc-start"
-            value={start}
-            onChange={(e) => setStart(e.target.value)}
-          />
-        </FormField>
-        <FormField label="Horizonte (meses)" htmlFor="wfp-sc-months">
-          <Input
-            id="wfp-sc-months"
-            type="number"
-            min={1}
-            max={60}
-            value={months}
-            onChange={(e) => setMonths(e.target.value)}
-          />
-        </FormField>
-      </div>
-      <div className="grid gap-4 sm:grid-cols-2">
-        {SCENARIO_ASSUMPTIONS.map((a) => (
-          <FormField
-            key={a.key}
-            label={a.label}
-            htmlFor={`wfp-sc-${a.key}`}
-            hint={a.hint || undefined}
-          >
+      <StepPanel stepper={stepper} index={0}>
+        <div className="grid gap-4 sm:grid-cols-2">
+          <FormField label="Nome" htmlFor="wfp-sc-name">
             <Input
-              id={`wfp-sc-${a.key}`}
-              type="number"
-              step="0.1"
-              value={values[a.key] ?? ''}
-              onChange={(e) =>
-                setValues((p) => ({ ...p, [a.key]: e.target.value }))
-              }
+              id="wfp-sc-name"
+              value={name}
+              onChange={(e) => setName(e.target.value)}
             />
           </FormField>
-        ))}
-      </div>
-      <FormField label="Descrição" htmlFor="wfp-sc-desc">
-        <Textarea
-          id="wfp-sc-desc"
-          rows={2}
-          value={description}
-          onChange={(e) => setDescription(e.target.value)}
-        />
-      </FormField>
+          <FormField label="Tipo" htmlFor="wfp-sc-type">
+            <NativeSelect
+              id="wfp-sc-type"
+              className="w-full"
+              value={type}
+              onChange={(e) => {
+                const t = e.target.value as ScenarioType;
+                setType(t);
+                setValues(PRESETS[t] ?? {});
+              }}
+            >
+              {Object.entries(SCENARIO_TYPE).map(([k, v]) => (
+                <option key={k} value={k}>
+                  {v}
+                </option>
+              ))}
+            </NativeSelect>
+          </FormField>
+          <FormField label="Mês de início (AAAA-MM)" htmlFor="wfp-sc-start">
+            <Input
+              id="wfp-sc-start"
+              value={start}
+              onChange={(e) => setStart(e.target.value)}
+            />
+          </FormField>
+          <FormField label="Horizonte (meses)" htmlFor="wfp-sc-months">
+            <Input
+              id="wfp-sc-months"
+              type="number"
+              min={1}
+              max={60}
+              value={months}
+              onChange={(e) => setMonths(e.target.value)}
+            />
+          </FormField>
+        </div>
+      </StepPanel>
+      <StepPanel stepper={stepper} index={1}>
+        <div className="grid gap-4 sm:grid-cols-2">
+          {SCENARIO_ASSUMPTIONS.map((a) => (
+            <FormField
+              key={a.key}
+              label={a.label}
+              htmlFor={`wfp-sc-${a.key}`}
+              hint={a.hint || undefined}
+            >
+              <Input
+                id={`wfp-sc-${a.key}`}
+                type="number"
+                step="0.1"
+                value={values[a.key] ?? ''}
+                onChange={(e) =>
+                  setValues((p) => ({ ...p, [a.key]: e.target.value }))
+                }
+              />
+            </FormField>
+          ))}
+        </div>
+      </StepPanel>
+      <StepPanel stepper={stepper} index={2}>
+        <FormField label="Descrição" htmlFor="wfp-sc-desc">
+          <Textarea
+            id="wfp-sc-desc"
+            rows={2}
+            value={description}
+            onChange={(e) => setDescription(e.target.value)}
+          />
+        </FormField>
+      </StepPanel>
     </FormModal>
   );
 }
