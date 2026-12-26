@@ -31,6 +31,12 @@ import { fmtDate } from '../utils';
 import { RowCard, RowCardIconButton, RowPill } from './RowCard';
 import type { Session, Training } from '../types';
 import { Checkbox } from '@/components/ui/Checkbox';
+import {
+  ModalSteps,
+  StepFooter,
+  StepPanel,
+  useStepper,
+} from '@/components/ui/Stepper';
 
 const MODALITY_ITEMS = [
   { value: 'PRESENTIAL', label: 'Presencial' },
@@ -91,6 +97,8 @@ const EMPTY: SessionFormState = {
   notes: '',
 };
 
+const SESSIONS_TAB_STEPS = ['Sessão', 'Local e capacidade'] as const;
+
 export function SessionsTab({ training }: SessionsTabProps) {
   const confirm = useConfirm();
   const toast = useToast();
@@ -103,11 +111,13 @@ export function SessionsTab({ training }: SessionsTabProps) {
   const invalidateKeys = [queryKeys.trainings.detail(training.id)];
 
   const openNew = () => {
+    stepper.reset();
     setForm(EMPTY);
     setPlatform('');
     setEditing('new');
   };
   const openEdit = (s: Session) => {
+    stepper.reset();
     setForm({
       title: s.title ?? '',
       sessionDate: s.sessionDate.slice(0, 16),
@@ -180,6 +190,7 @@ export function SessionsTab({ training }: SessionsTabProps) {
 
   const sessions = training.sessions ?? [];
 
+  const stepper = useStepper(SESSIONS_TAB_STEPS);
   return (
     <div className="space-y-4">
       <div className="flex justify-end">
@@ -276,149 +287,150 @@ export function SessionsTab({ training }: SessionsTabProps) {
           <ModalContent
             title={editing === 'new' ? 'Nova sessão' : 'Editar sessão'}
           >
+            <ModalSteps stepper={stepper} />
             <div className="mt-4 space-y-4">
-              <FormField label="Título da sessão" htmlFor="st-title">
-                <Input
-                  id="st-title"
-                  value={form.title}
-                  onChange={(e) =>
-                    setForm((f) => ({ ...f, title: e.target.value }))
-                  }
-                  maxLength={200}
-                  className="w-full"
-                />
-              </FormField>
-              <FormField label="Data e hora" htmlFor="st-date">
-                <Input
-                  id="st-date"
-                  type="datetime-local"
-                  value={form.sessionDate}
-                  onChange={(e) =>
-                    setForm((f) => ({ ...f, sessionDate: e.target.value }))
-                  }
-                  className="w-full"
-                />
-              </FormField>
-              <div className="grid grid-cols-2 gap-3">
-                <FormField label="Duração (min)" htmlFor="st-duration">
+              <StepPanel stepper={stepper} index={0}>
+                <FormField label="Título da sessão" htmlFor="st-title">
                   <Input
-                    id="st-duration"
-                    type="number"
-                    min={15}
-                    value={form.durationMinutes}
+                    id="st-title"
+                    value={form.title}
                     onChange={(e) =>
-                      setForm((f) => ({
-                        ...f,
-                        durationMinutes: e.target.value,
-                      }))
+                      setForm((f) => ({ ...f, title: e.target.value }))
+                    }
+                    maxLength={200}
+                    className="w-full"
+                  />
+                </FormField>
+                <FormField label="Data e hora" htmlFor="st-date">
+                  <Input
+                    id="st-date"
+                    type="datetime-local"
+                    value={form.sessionDate}
+                    onChange={(e) =>
+                      setForm((f) => ({ ...f, sessionDate: e.target.value }))
                     }
                     className="w-full"
                   />
                 </FormField>
-                <FormField label="Modalidade" htmlFor="st-modality">
-                  <Select
-                    items={MODALITY_ITEMS}
-                    value={form.modality}
-                    onValueChange={(v) =>
-                      setForm((f) => ({ ...f, modality: v }))
-                    }
-                    className="w-full"
-                  />
-                </FormField>
-              </div>
-              <FormField label="Local/sala" htmlFor="st-location">
-                <Input
-                  id="st-location"
-                  value={form.location}
-                  onChange={(e) =>
-                    setForm((f) => ({ ...f, location: e.target.value }))
-                  }
-                  className="w-full"
-                />
-              </FormField>
-              {isRemote && (
-                <>
-                  <FormField
-                    label="Plataforma da reunião"
-                    htmlFor="st-platform"
-                  >
-                    <Select
-                      items={PLATFORM_ITEMS}
-                      value={platform || undefined}
-                      onValueChange={setPlatform}
-                      className="w-full"
-                      placeholder="Selecionar"
-                    />
-                  </FormField>
-                  <FormField
-                    label="Link da reunião (online/híbrida)"
-                    htmlFor="st-meetingUrl"
-                  >
+                <div className="grid grid-cols-2 gap-3">
+                  <FormField label="Duração (min)" htmlFor="st-duration">
                     <Input
-                      id="st-meetingUrl"
-                      placeholder={PLATFORM_HINT[platform]}
-                      value={form.meetingUrl}
-                      onChange={(e) =>
-                        setForm((f) => ({ ...f, meetingUrl: e.target.value }))
-                      }
-                      className="w-full"
-                    />
-                  </FormField>
-                </>
-              )}
-              <div className="grid grid-cols-2 gap-3">
-                <FormField label="Capacidade (0 = ilimitado)" htmlFor="st-max">
-                  <Input
-                    id="st-max"
-                    type="number"
-                    min={0}
-                    value={form.maxParticipants}
-                    onChange={(e) =>
-                      setForm((f) => ({
-                        ...f,
-                        maxParticipants: e.target.value,
-                      }))
-                    }
-                    className="w-full"
-                  />
-                </FormField>
-                <FormField label=" " htmlFor="st-waitlist">
-                  <label className="flex items-center gap-2 pt-2 text-sm text-ink">
-                    <Checkbox
-                      id="st-waitlist"
-
-                      checked={form.waitlistEnabled}
+                      id="st-duration"
+                      type="number"
+                      min={15}
+                      value={form.durationMinutes}
                       onChange={(e) =>
                         setForm((f) => ({
                           ...f,
-                          waitlistEnabled: e.target.checked,
+                          durationMinutes: e.target.value,
                         }))
                       }
+                      className="w-full"
                     />
-                    Lista de espera
-                  </label>
+                  </FormField>
+                  <FormField label="Modalidade" htmlFor="st-modality">
+                    <Select
+                      items={MODALITY_ITEMS}
+                      value={form.modality}
+                      onValueChange={(v) =>
+                        setForm((f) => ({ ...f, modality: v }))
+                      }
+                      className="w-full"
+                    />
+                  </FormField>
+                </div>
+              </StepPanel>
+              <StepPanel stepper={stepper} index={1}>
+                <FormField label="Local/sala" htmlFor="st-location">
+                  <Input
+                    id="st-location"
+                    value={form.location}
+                    onChange={(e) =>
+                      setForm((f) => ({ ...f, location: e.target.value }))
+                    }
+                    className="w-full"
+                  />
                 </FormField>
-              </div>
-              <FormField label="Notas" htmlFor="st-notes">
-                <Textarea
-                  id="st-notes"
-                  value={form.notes}
-                  onChange={(e) =>
-                    setForm((f) => ({ ...f, notes: e.target.value }))
-                  }
-                  rows={2}
-                  className="w-full resize-none"
-                />
-              </FormField>
+                {isRemote && (
+                  <>
+                    <FormField
+                      label="Plataforma da reunião"
+                      htmlFor="st-platform"
+                    >
+                      <Select
+                        items={PLATFORM_ITEMS}
+                        value={platform || undefined}
+                        onValueChange={setPlatform}
+                        className="w-full"
+                        placeholder="Selecionar"
+                      />
+                    </FormField>
+                    <FormField
+                      label="Link da reunião (online/híbrida)"
+                      htmlFor="st-meetingUrl"
+                    >
+                      <Input
+                        id="st-meetingUrl"
+                        placeholder={PLATFORM_HINT[platform]}
+                        value={form.meetingUrl}
+                        onChange={(e) =>
+                          setForm((f) => ({ ...f, meetingUrl: e.target.value }))
+                        }
+                        className="w-full"
+                      />
+                    </FormField>
+                  </>
+                )}
+                <div className="grid grid-cols-2 gap-3">
+                  <FormField
+                    label="Capacidade (0 = ilimitado)"
+                    htmlFor="st-max"
+                  >
+                    <Input
+                      id="st-max"
+                      type="number"
+                      min={0}
+                      value={form.maxParticipants}
+                      onChange={(e) =>
+                        setForm((f) => ({
+                          ...f,
+                          maxParticipants: e.target.value,
+                        }))
+                      }
+                      className="w-full"
+                    />
+                  </FormField>
+                  <FormField label=" " htmlFor="st-waitlist">
+                    <label className="flex items-center gap-2 pt-2 text-sm text-ink">
+                      <Checkbox
+                        id="st-waitlist"
+
+                        checked={form.waitlistEnabled}
+                        onChange={(e) =>
+                          setForm((f) => ({
+                            ...f,
+                            waitlistEnabled: e.target.checked,
+                          }))
+                        }
+                      />
+                      Lista de espera
+                    </label>
+                  </FormField>
+                </div>
+                <FormField label="Notas" htmlFor="st-notes">
+                  <Textarea
+                    id="st-notes"
+                    value={form.notes}
+                    onChange={(e) =>
+                      setForm((f) => ({ ...f, notes: e.target.value }))
+                    }
+                    rows={2}
+                    className="w-full resize-none"
+                  />
+                </FormField>
+              </StepPanel>
             </div>
-            <div className="mt-6 flex gap-3 border-t border-border pt-4">
-              <Button
-                intent="secondary"
-                className="flex-1 justify-center"
-                onClick={() => setEditing(null)}
-              >
-                Cancelar
-              </Button>
+            <StepFooter stepper={stepper} onCancel={() => setEditing(null)}>
               <Button
                 className="flex-1 justify-center"
                 onClick={() => save.mutate(undefined)}
@@ -427,7 +439,7 @@ export function SessionsTab({ training }: SessionsTabProps) {
               >
                 Guardar
               </Button>
-            </div>
+            </StepFooter>
           </ModalContent>
         </Modal>
       )}

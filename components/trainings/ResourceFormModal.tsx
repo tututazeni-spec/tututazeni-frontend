@@ -21,6 +21,12 @@ import { Select } from '@/components/ui/Select';
 import { Textarea } from '@/components/ui/Textarea';
 import { RESOURCE_KIND_LABEL } from './constants';
 import type { TrainingResourceItem } from './types';
+import {
+  ModalSteps,
+  StepFooter,
+  StepPanel,
+  useStepper,
+} from '@/components/ui/Stepper';
 
 export interface ResourceFormModalProps {
   resource: TrainingResourceItem | null;
@@ -93,6 +99,8 @@ function n(value: string): number | undefined {
   const parsed = Number(value);
   return Number.isFinite(parsed) ? parsed : undefined;
 }
+
+const RESOURCE_FORM_MODAL_STEPS = ['Recurso', 'Capacidade e gestão'] as const;
 
 export function ResourceFormModal({
   resource,
@@ -208,12 +216,16 @@ export function ResourceFormModal({
     mutation.mutate(undefined);
   });
 
+  const stepper = useStepper(RESOURCE_FORM_MODAL_STEPS, (s) =>
+    s === 0 && !form.name.trim() ? 'Indique o nome do recurso.' : '',
+  );
   return (
     <Modal open onOpenChange={(open) => !open && onClose()}>
       <ModalContent
         title={editing ? `Editar "${resource!.name}"` : 'Nova sala / recurso'}
         className="max-w-2xl max-h-[90vh] overflow-y-auto"
       >
+        <ModalSteps stepper={stepper} />
         <div className="mt-4 space-y-4">
           {error && (
             <div className="flex items-center gap-2 rounded-card bg-danger-subtle p-3 text-sm text-danger-ink">
@@ -222,152 +234,150 @@ export function ResourceFormModal({
             </div>
           )}
 
-          <div className="grid grid-cols-2 gap-3">
-            <FormField label="Tipo" htmlFor="rf-kind">
-              <Select
-                items={KIND_ITEMS}
-                value={form.kind}
-                onValueChange={(v) => setField('kind', v as typeof form.kind)}
-                className="w-full"
-              />
-            </FormField>
-            <FormField label="Nome *" htmlFor="rf-name">
-              <Input
-                id="rf-name"
-                value={form.name}
-                onChange={(e) => setField('name', e.target.value)}
-                className="w-full"
-              />
-            </FormField>
-          </div>
+          <StepPanel stepper={stepper} index={0}>
+            <div className="grid grid-cols-2 gap-3">
+              <FormField label="Tipo" htmlFor="rf-kind">
+                <Select
+                  items={KIND_ITEMS}
+                  value={form.kind}
+                  onValueChange={(v) => setField('kind', v as typeof form.kind)}
+                  className="w-full"
+                />
+              </FormField>
+              <FormField label="Nome *" htmlFor="rf-name">
+                <Input
+                  id="rf-name"
+                  value={form.name}
+                  onChange={(e) => setField('name', e.target.value)}
+                  className="w-full"
+                />
+              </FormField>
+            </div>
 
-          <div className="grid grid-cols-2 gap-3">
-            <FormField label="Código" htmlFor="rf-code">
-              <Input
-                id="rf-code"
-                value={form.code}
-                onChange={(e) => setField('code', e.target.value)}
-                className="w-full"
-              />
-            </FormField>
-            <FormField
-              label={isRoom ? 'Tipo de sala' : 'Categoria'}
-              htmlFor="rf-category"
-            >
+            <div className="grid grid-cols-2 gap-3">
+              <FormField label="Código" htmlFor="rf-code">
+                <Input
+                  id="rf-code"
+                  value={form.code}
+                  onChange={(e) => setField('code', e.target.value)}
+                  className="w-full"
+                />
+              </FormField>
+              <FormField
+                label={isRoom ? 'Tipo de sala' : 'Categoria'}
+                htmlFor="rf-category"
+              >
+                <Combobox
+                  items={categoryItems}
+                  value={form.category || undefined}
+                  onValueChange={(v) =>
+                    setField('category', v === NONE ? '' : v)
+                  }
+                  placeholder="Opcional"
+                  allowCustom
+                  className="w-full"
+                />
+              </FormField>
+            </div>
+
+            <FormField label="Localização / Unidade" htmlFor="rf-location">
               <Combobox
-                items={categoryItems}
-                value={form.category || undefined}
-                onValueChange={(v) => setField('category', v === NONE ? '' : v)}
+                items={locationItems}
+                value={form.location || undefined}
+                onValueChange={(v) => setField('location', v === NONE ? '' : v)}
                 placeholder="Opcional"
                 allowCustom
                 className="w-full"
               />
             </FormField>
-          </div>
-
-          <FormField label="Localização / Unidade" htmlFor="rf-location">
-            <Combobox
-              items={locationItems}
-              value={form.location || undefined}
-              onValueChange={(v) => setField('location', v === NONE ? '' : v)}
-              placeholder="Opcional"
-              allowCustom
-              className="w-full"
-            />
-          </FormField>
-
-          <div className="grid grid-cols-2 gap-3">
-            {isRoom ? (
-              <FormField label="Capacidade" htmlFor="rf-capacity">
+          </StepPanel>
+          <StepPanel stepper={stepper} index={1}>
+            <div className="grid grid-cols-2 gap-3">
+              {isRoom ? (
+                <FormField label="Capacidade" htmlFor="rf-capacity">
+                  <Input
+                    id="rf-capacity"
+                    type="number"
+                    min={0}
+                    value={form.capacity}
+                    onChange={(e) => setField('capacity', e.target.value)}
+                    className="w-full"
+                  />
+                </FormField>
+              ) : (
+                <FormField label="Quantidade" htmlFor="rf-quantity">
+                  <Input
+                    id="rf-quantity"
+                    type="number"
+                    min={0}
+                    value={form.quantity}
+                    onChange={(e) => setField('quantity', e.target.value)}
+                    className="w-full"
+                  />
+                </FormField>
+              )}
+              <FormField label="Custo (AOA)" htmlFor="rf-cost">
                 <Input
-                  id="rf-capacity"
+                  id="rf-cost"
                   type="number"
                   min={0}
-                  value={form.capacity}
-                  onChange={(e) => setField('capacity', e.target.value)}
+                  value={form.cost}
+                  onChange={(e) => setField('cost', e.target.value)}
                   className="w-full"
                 />
               </FormField>
-            ) : (
-              <FormField label="Quantidade" htmlFor="rf-quantity">
+            </div>
+
+            {isRoom && (
+              <FormField
+                label="Equipamentos disponíveis (separados por vírgula)"
+                htmlFor="rf-equipment"
+              >
                 <Input
-                  id="rf-quantity"
-                  type="number"
-                  min={0}
-                  value={form.quantity}
-                  onChange={(e) => setField('quantity', e.target.value)}
+                  id="rf-equipment"
+                  value={form.equipment}
+                  onChange={(e) => setField('equipment', e.target.value)}
                   className="w-full"
+                  placeholder="Ex: Projetor, Som, Wi-Fi"
                 />
               </FormField>
             )}
-            <FormField label="Custo (AOA)" htmlFor="rf-cost">
-              <Input
-                id="rf-cost"
-                type="number"
-                min={0}
-                value={form.cost}
-                onChange={(e) => setField('cost', e.target.value)}
-                className="w-full"
-              />
-            </FormField>
-          </div>
 
-          {isRoom && (
-            <FormField
-              label="Equipamentos disponíveis (separados por vírgula)"
-              htmlFor="rf-equipment"
-            >
-              <Input
-                id="rf-equipment"
-                value={form.equipment}
-                onChange={(e) => setField('equipment', e.target.value)}
-                className="w-full"
-                placeholder="Ex: Projetor, Som, Wi-Fi"
-              />
-            </FormField>
-          )}
+            <div className="grid grid-cols-2 gap-3">
+              <FormField label="Responsável" htmlFor="rf-responsible">
+                <Combobox
+                  items={userItems}
+                  value={form.responsibleId || undefined}
+                  onValueChange={(v) => setField('responsibleId', v)}
+                  placeholder="Selecionar"
+                  className="w-full"
+                />
+              </FormField>
+              <FormField label="Estado" htmlFor="rf-status">
+                <Select
+                  items={STATUS_ITEMS}
+                  value={form.status}
+                  onValueChange={(v) =>
+                    setField('status', v as typeof form.status)
+                  }
+                  className="w-full"
+                />
+              </FormField>
+            </div>
 
-          <div className="grid grid-cols-2 gap-3">
-            <FormField label="Responsável" htmlFor="rf-responsible">
-              <Combobox
-                items={userItems}
-                value={form.responsibleId || undefined}
-                onValueChange={(v) => setField('responsibleId', v)}
-                placeholder="Selecionar"
-                className="w-full"
+            <FormField label="Observações" htmlFor="rf-notes">
+              <Textarea
+                id="rf-notes"
+                value={form.notes}
+                onChange={(e) => setField('notes', e.target.value)}
+                rows={2}
+                className="w-full resize-none"
               />
             </FormField>
-            <FormField label="Estado" htmlFor="rf-status">
-              <Select
-                items={STATUS_ITEMS}
-                value={form.status}
-                onValueChange={(v) =>
-                  setField('status', v as typeof form.status)
-                }
-                className="w-full"
-              />
-            </FormField>
-          </div>
-
-          <FormField label="Observações" htmlFor="rf-notes">
-            <Textarea
-              id="rf-notes"
-              value={form.notes}
-              onChange={(e) => setField('notes', e.target.value)}
-              rows={2}
-              className="w-full resize-none"
-            />
-          </FormField>
+          </StepPanel>
         </div>
 
-        <div className="mt-6 flex gap-3 border-t border-border pt-4">
-          <Button
-            intent="secondary"
-            className="flex-1 justify-center"
-            onClick={onClose}
-          >
-            Cancelar
-          </Button>
+        <StepFooter stepper={stepper} onCancel={onClose}>
           <Button
             className="flex-1 justify-center"
             onClick={handleSubmit}
@@ -379,7 +389,7 @@ export function ResourceFormModal({
                 ? 'Guardar alterações'
                 : 'Criar'}
           </Button>
-        </div>
+        </StepFooter>
       </ModalContent>
     </Modal>
   );

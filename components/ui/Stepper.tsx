@@ -137,12 +137,15 @@ export function StepFooter({
   stepper,
   onCancel,
   cancelLabel = 'Cancelar',
+  submitAlways,
   children,
 }: {
   stepper: Stepper;
   onCancel: () => void;
   cancelLabel?: string;
-  /** Botão(ões) de conclusão, só visíveis na última etapa. */
+  /** Na edição: guardar sem ter de percorrer as etapas todas. */
+  submitAlways?: boolean;
+  /** Botão(ões) de conclusão, visíveis na última etapa. */
   children: ReactNode;
 }) {
   return (
@@ -163,12 +166,18 @@ export function StepFooter({
         )}
         {/* Chaves distintas: o React não pode reaproveitar o botão «Seguinte»
             como «submit», senão o mesmo clique guardava o formulário. */}
-        {stepper.isLast ? (
-          <Fragment key="final">{children}</Fragment>
-        ) : (
-          <Button key="next" type="button" onClick={stepper.next}>
+        {!stepper.isLast && (
+          <Button
+            key="next"
+            type="button"
+            intent={submitAlways ? 'secondary' : undefined}
+            onClick={stepper.next}
+          >
             Seguinte →
           </Button>
+        )}
+        {(stepper.isLast || submitAlways) && (
+          <Fragment key="final">{children}</Fragment>
         )}
       </div>
     </div>

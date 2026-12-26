@@ -23,7 +23,12 @@ import { FormField } from '@/components/ui/FormField';
 import { Input } from '@/components/ui/Input';
 import { Modal, ModalContent } from '@/components/ui/Modal';
 import { Select } from '@/components/ui/Select';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/Tabs';
+import {
+  ModalSteps,
+  StepFooter,
+  StepPanel,
+  useStepper,
+} from '@/components/ui/Stepper';
 import { Textarea } from '@/components/ui/Textarea';
 import { CourseImageField } from '../courses/CourseImageField';
 import type { Training, TrainingCompletionMode } from './types';
@@ -111,12 +116,12 @@ function n(value: string): number | undefined {
   return Number.isFinite(parsed) ? parsed : undefined;
 }
 
-const TAB_ORDER = [
-  'info',
-  'planning',
-  'participants',
-  'operation',
-  'costs',
+const FORM_STEPS = [
+  'Informações',
+  'Planeamento',
+  'Participantes',
+  'Operação',
+  'Custos',
 ] as const;
 
 export function TrainingFormModal({
@@ -272,10 +277,9 @@ export function TrainingFormModal({
       : [],
   );
   const [costsAttempted, setCostsAttempted] = useState(false);
-  const [tab, setTab] = useState<(typeof TAB_ORDER)[number]>('info');
-  const tabIndex = TAB_ORDER.indexOf(tab);
-  // Ao criar, o utilizador percorre os separadores por ordem; «Criar Formação» só no último.
-  const isLastTab = editing || tabIndex === TAB_ORDER.length - 1;
+  const stepper = useStepper(FORM_STEPS, (step) =>
+    step === 0 && !form.title.trim() ? 'Indique o nome da formação.' : '',
+  );
   const otherCostsTotal = otherCostItems.reduce(
     (sum, it) => sum + (Number(it.amount) || 0),
     0,
@@ -406,7 +410,7 @@ export function TrainingFormModal({
     setSubmitError('');
     setCostsAttempted(true);
     if (costsExceedBudget) {
-      setTab('costs');
+      stepper.goTo(FORM_STEPS.length - 1);
       return;
     }
     mutation.mutate(undefined);
@@ -438,6 +442,7 @@ export function TrainingFormModal({
         }
         className="max-w-3xl max-h-[90vh] overflow-y-auto"
       >
+        <ModalSteps stepper={stepper} />
         <div className="mt-4 space-y-4">
           {error && (
             <div className="flex items-center gap-2 rounded-card bg-danger-subtle p-3 text-sm text-danger-ink">
@@ -446,832 +451,791 @@ export function TrainingFormModal({
             </div>
           )}
 
-          <Tabs
-            value={tab}
-            onValueChange={(v) => setTab(v as (typeof TAB_ORDER)[number])}
-          >
-            <TabsList className="flex-wrap">
-              <TabsTrigger value="info">Informações</TabsTrigger>
-              <TabsTrigger value="planning">Planeamento</TabsTrigger>
-              <TabsTrigger value="participants">Participantes</TabsTrigger>
-              <TabsTrigger value="operation">Operação</TabsTrigger>
-              <TabsTrigger value="costs">Custos</TabsTrigger>
-            </TabsList>
+          {/* ── Informações ─────────────────────────────────────────── */}
+          <StepPanel stepper={stepper} index={0}>
+            <FormField label="Nome da formação *" htmlFor="tf-title">
+              <Input
+                id="tf-title"
+                value={form.title}
+                onChange={(e) => setField('title', e.target.value)}
+                className="w-full"
+                placeholder="Ex: Liderança e Gestão de Equipas"
+              />
+            </FormField>
 
-            {/* ── Informações ─────────────────────────────────────────── */}
-            <TabsContent value="info" className="space-y-4">
-              <FormField label="Nome da formação *" htmlFor="tf-title">
+            <div className="grid grid-cols-2 gap-3">
+              <FormField label="Código da formação" htmlFor="tf-code">
                 <Input
-                  id="tf-title"
-                  value={form.title}
-                  onChange={(e) => setField('title', e.target.value)}
+                  id="tf-code"
+                  value={form.code}
+                  onChange={(e) => setField('code', e.target.value)}
                   className="w-full"
-                  placeholder="Ex: Liderança e Gestão de Equipas"
+                  placeholder="Ex: FORM-2026-001"
                 />
               </FormField>
-
-              <div className="grid grid-cols-2 gap-3">
-                <FormField label="Código da formação" htmlFor="tf-code">
-                  <Input
-                    id="tf-code"
-                    value={form.code}
-                    onChange={(e) => setField('code', e.target.value)}
-                    className="w-full"
-                    placeholder="Ex: FORM-2026-001"
-                  />
-                </FormField>
-                <FormField label="Categoria" htmlFor="tf-category">
-                  <SinglePickField
-                    id="tf-category"
-                    options={TRAINING_CATEGORY_OPTIONS}
-                    value={form.category}
-                    onChange={(v) => setField('category', v)}
-                    manualPlaceholder="Escrever outra categoria"
-                  />
-                </FormField>
-              </div>
-
-              <FormField label="Descrição" htmlFor="tf-description">
-                <Textarea
-                  id="tf-description"
-                  value={form.description}
-                  onChange={(e) => setField('description', e.target.value)}
-                  rows={3}
-                  className="w-full resize-none"
-                />
-              </FormField>
-
-              <FormField label="Objetivo da formação" htmlFor="tf-objectives">
-                <MultiPickField
-                  id="tf-objectives"
-                  options={TRAINING_OBJECTIVE_OPTIONS}
-                  value={form.objectives}
-                  onChange={(v) => setField('objectives', v)}
-                  allowManual
-                  manualPlaceholder="Escrever outro objetivo"
-                />
-              </FormField>
-
-              <div className="grid grid-cols-2 gap-3">
-                <FormField label="Área temática" htmlFor="tf-thematicArea">
-                  <SinglePickField
-                    id="tf-thematicArea"
-                    options={TRAINING_THEMATIC_AREA_OPTIONS}
-                    value={form.thematicArea}
-                    onChange={(v) => setField('thematicArea', v)}
-                    manualPlaceholder="Escrever outra área temática"
-                  />
-                </FormField>
-                <FormField
-                  label="Etiquetas (separadas por vírgula)"
-                  htmlFor="tf-tags"
-                >
-                  <Input
-                    id="tf-tags"
-                    value={form.tags}
-                    onChange={(e) => setField('tags', e.target.value)}
-                    className="w-full"
-                  />
-                </FormField>
-              </div>
-
-              <FormField
-                label="Competências desenvolvidas"
-                htmlFor="tf-competencies"
-              >
-                <div className="max-h-36 space-y-1 overflow-y-auto rounded-control border border-border p-2">
-                  {competencyOptions.length === 0 && (
-                    <EmptyState
-                      variant="inline"
-                      title="Sem competências cadastradas"
-                    />
-                  )}
-                  {competencyOptions.map((c) => (
-                    <label
-                      key={c.id}
-                      className="flex items-center gap-2 text-xs text-ink-muted"
-                    >
-                      <Checkbox
-                        checked={competencyIds.includes(c.id)}
-                        onChange={() =>
-                          toggle(competencyIds, setCompetencyIds, c.id)
-                        }
-                      />
-                      {c.name}
-                    </label>
-                  ))}
-                </div>
-              </FormField>
-
-              <div className="grid grid-cols-2 gap-3">
-                <FormField
-                  label="Tipo de formação / Modalidade *"
-                  htmlFor="tf-type"
-                >
-                  <Select
-                    items={TYPE_ITEMS}
-                    value={form.type || undefined}
-                    onValueChange={(v) => setField('type', v)}
-                    className="w-full"
-                    placeholder="Selecionar"
-                  />
-                </FormField>
-                <FormField label="Nível *" htmlFor="tf-level">
-                  <Select
-                    items={LEVEL_ITEMS}
-                    value={form.level || undefined}
-                    onValueChange={(v) => setField('level', v)}
-                    className="w-full"
-                    placeholder="Selecionar"
-                  />
-                </FormField>
-              </div>
-
-              <FormField
-                label="Detalhes da modalidade (plataforma/link, sala virtual ou instruções de acesso)"
-                htmlFor="tf-modalityDetails"
-              >
+              <FormField label="Categoria" htmlFor="tf-category">
                 <SinglePickField
-                  id="tf-modalityDetails"
-                  options={TRAINING_MODALITY_DETAIL_OPTIONS}
-                  value={form.modalityDetails}
-                  onChange={(v) => setField('modalityDetails', v)}
-                  manualPlaceholder="Escrever link, sala virtual ou instruções de acesso"
+                  id="tf-category"
+                  options={TRAINING_CATEGORY_OPTIONS}
+                  value={form.category}
+                  onChange={(v) => setField('category', v)}
+                  manualPlaceholder="Escrever outra categoria"
                 />
               </FormField>
+            </div>
 
+            <FormField label="Descrição" htmlFor="tf-description">
+              <Textarea
+                id="tf-description"
+                value={form.description}
+                onChange={(e) => setField('description', e.target.value)}
+                rows={3}
+                className="w-full resize-none"
+              />
+            </FormField>
+
+            <FormField label="Objetivo da formação" htmlFor="tf-objectives">
+              <MultiPickField
+                id="tf-objectives"
+                options={TRAINING_OBJECTIVE_OPTIONS}
+                value={form.objectives}
+                onChange={(v) => setField('objectives', v)}
+                allowManual
+                manualPlaceholder="Escrever outro objetivo"
+              />
+            </FormField>
+
+            <div className="grid grid-cols-2 gap-3">
+              <FormField label="Área temática" htmlFor="tf-thematicArea">
+                <SinglePickField
+                  id="tf-thematicArea"
+                  options={TRAINING_THEMATIC_AREA_OPTIONS}
+                  value={form.thematicArea}
+                  onChange={(v) => setField('thematicArea', v)}
+                  manualPlaceholder="Escrever outra área temática"
+                />
+              </FormField>
               <FormField
-                label="Descrição específica desta turma"
-                htmlFor="tf-classDescription"
+                label="Etiquetas (separadas por vírgula)"
+                htmlFor="tf-tags"
               >
-                <Textarea
-                  id="tf-classDescription"
-                  value={form.classDescription}
-                  onChange={(e) => setField('classDescription', e.target.value)}
-                  rows={2}
-                  className="w-full resize-none"
-                />
-              </FormField>
-
-              <div className="grid grid-cols-2 gap-3">
-                <FormField
-                  label="Formador/Instrutor (colaborador)"
-                  htmlFor="tf-instructor"
-                >
-                  <Combobox
-                    items={userItems}
-                    value={form.instructorId || undefined}
-                    onValueChange={(v) => setField('instructorId', v)}
-                    placeholder="Selecionar instrutor"
-                    className="w-full"
-                  />
-                </FormField>
-                <FormField
-                  label="Formador externo (registo)"
-                  htmlFor="tf-externalInstructor"
-                >
-                  <Combobox
-                    items={externalTrainerItems}
-                    value={form.externalInstructorId || undefined}
-                    onValueChange={(v) => setField('externalInstructorId', v)}
-                    placeholder="Selecionar formador externo"
-                    className="w-full"
-                  />
-                </FormField>
-              </div>
-
-              <FormField label="Entidade formadora" htmlFor="tf-trainingEntity">
                 <Input
-                  id="tf-trainingEntity"
-                  value={form.trainingEntity}
-                  onChange={(e) => setField('trainingEntity', e.target.value)}
+                  id="tf-tags"
+                  value={form.tags}
+                  onChange={(e) => setField('tags', e.target.value)}
                   className="w-full"
                 />
               </FormField>
+            </div>
 
-              <div className="grid grid-cols-3 gap-3">
-                <FormField label="Responsável" htmlFor="tf-responsible">
-                  <Combobox
-                    items={userItems}
-                    value={form.responsibleId || undefined}
-                    onValueChange={(v) => setField('responsibleId', v)}
-                    placeholder="Selecionar responsável"
-                    className="w-full"
+            <FormField
+              label="Competências desenvolvidas"
+              htmlFor="tf-competencies"
+            >
+              <div className="max-h-36 space-y-1 overflow-y-auto rounded-control border border-border p-2">
+                {competencyOptions.length === 0 && (
+                  <EmptyState
+                    variant="inline"
+                    title="Sem competências cadastradas"
                   />
-                </FormField>
-                <FormField label="Curso associado" htmlFor="tf-course">
-                  <Combobox
-                    items={courseItems}
-                    value={form.courseId || undefined}
-                    onValueChange={(v) => setField('courseId', v)}
-                    placeholder="Selecionar curso"
-                    className="w-full"
-                  />
-                </FormField>
-                <FormField label="Prioridade" htmlFor="tf-priority">
-                  <Select
-                    items={PRIORITY_ITEMS}
-                    value={form.priority || undefined}
-                    onValueChange={(v) => setField('priority', v)}
-                    className="w-full"
-                    placeholder="Selecionar"
-                  />
-                </FormField>
+                )}
+                {competencyOptions.map((c) => (
+                  <label
+                    key={c.id}
+                    className="flex items-center gap-2 text-xs text-ink-muted"
+                  >
+                    <Checkbox
+                      checked={competencyIds.includes(c.id)}
+                      onChange={() =>
+                        toggle(competencyIds, setCompetencyIds, c.id)
+                      }
+                    />
+                    {c.name}
+                  </label>
+                ))}
               </div>
+            </FormField>
 
+            <div className="grid grid-cols-2 gap-3">
               <FormField
-                label="Instrutores adicionais"
-                htmlFor="tf-coInstructors"
+                label="Tipo de formação / Modalidade *"
+                htmlFor="tf-type"
               >
-                <div className="max-h-36 space-y-1 overflow-y-auto rounded-control border border-border p-2">
-                  {userItems.length === 0 && (
-                    <EmptyState variant="inline" title="Sem utilizadores" />
-                  )}
-                  {userItems.map((u) => (
-                    <label
-                      key={u.value}
-                      className="flex items-center gap-2 text-xs text-ink-muted"
-                    >
+                <Select
+                  items={TYPE_ITEMS}
+                  value={form.type || undefined}
+                  onValueChange={(v) => setField('type', v)}
+                  className="w-full"
+                  placeholder="Selecionar"
+                />
+              </FormField>
+              <FormField label="Nível *" htmlFor="tf-level">
+                <Select
+                  items={LEVEL_ITEMS}
+                  value={form.level || undefined}
+                  onValueChange={(v) => setField('level', v)}
+                  className="w-full"
+                  placeholder="Selecionar"
+                />
+              </FormField>
+            </div>
+
+            <FormField
+              label="Detalhes da modalidade (plataforma/link, sala virtual ou instruções de acesso)"
+              htmlFor="tf-modalityDetails"
+            >
+              <SinglePickField
+                id="tf-modalityDetails"
+                options={TRAINING_MODALITY_DETAIL_OPTIONS}
+                value={form.modalityDetails}
+                onChange={(v) => setField('modalityDetails', v)}
+                manualPlaceholder="Escrever link, sala virtual ou instruções de acesso"
+              />
+            </FormField>
+
+            <FormField
+              label="Descrição específica desta turma"
+              htmlFor="tf-classDescription"
+            >
+              <Textarea
+                id="tf-classDescription"
+                value={form.classDescription}
+                onChange={(e) => setField('classDescription', e.target.value)}
+                rows={2}
+                className="w-full resize-none"
+              />
+            </FormField>
+
+            <div className="grid grid-cols-2 gap-3">
+              <FormField
+                label="Formador/Instrutor (colaborador)"
+                htmlFor="tf-instructor"
+              >
+                <Combobox
+                  items={userItems}
+                  value={form.instructorId || undefined}
+                  onValueChange={(v) => setField('instructorId', v)}
+                  placeholder="Selecionar instrutor"
+                  className="w-full"
+                />
+              </FormField>
+              <FormField
+                label="Formador externo (registo)"
+                htmlFor="tf-externalInstructor"
+              >
+                <Combobox
+                  items={externalTrainerItems}
+                  value={form.externalInstructorId || undefined}
+                  onValueChange={(v) => setField('externalInstructorId', v)}
+                  placeholder="Selecionar formador externo"
+                  className="w-full"
+                />
+              </FormField>
+            </div>
+
+            <FormField label="Entidade formadora" htmlFor="tf-trainingEntity">
+              <Input
+                id="tf-trainingEntity"
+                value={form.trainingEntity}
+                onChange={(e) => setField('trainingEntity', e.target.value)}
+                className="w-full"
+              />
+            </FormField>
+
+            <div className="grid grid-cols-3 gap-3">
+              <FormField label="Responsável" htmlFor="tf-responsible">
+                <Combobox
+                  items={userItems}
+                  value={form.responsibleId || undefined}
+                  onValueChange={(v) => setField('responsibleId', v)}
+                  placeholder="Selecionar responsável"
+                  className="w-full"
+                />
+              </FormField>
+              <FormField label="Curso associado" htmlFor="tf-course">
+                <Combobox
+                  items={courseItems}
+                  value={form.courseId || undefined}
+                  onValueChange={(v) => setField('courseId', v)}
+                  placeholder="Selecionar curso"
+                  className="w-full"
+                />
+              </FormField>
+              <FormField label="Prioridade" htmlFor="tf-priority">
+                <Select
+                  items={PRIORITY_ITEMS}
+                  value={form.priority || undefined}
+                  onValueChange={(v) => setField('priority', v)}
+                  className="w-full"
+                  placeholder="Selecionar"
+                />
+              </FormField>
+            </div>
+
+            <FormField
+              label="Instrutores adicionais"
+              htmlFor="tf-coInstructors"
+            >
+              <div className="max-h-36 space-y-1 overflow-y-auto rounded-control border border-border p-2">
+                {userItems.length === 0 && (
+                  <EmptyState variant="inline" title="Sem utilizadores" />
+                )}
+                {userItems.map((u) => (
+                  <label
+                    key={u.value}
+                    className="flex items-center gap-2 text-xs text-ink-muted"
+                  >
+                    <Checkbox
+                      checked={coInstructorIds.includes(Number(u.value))}
+                      onChange={() =>
+                        toggle(
+                          coInstructorIds,
+                          setCoInstructorIds,
+                          Number(u.value),
+                        )
+                      }
+                    />
+                    {u.label}
+                  </label>
+                ))}
+              </div>
+            </FormField>
+
+            <div className="grid grid-cols-2 gap-3">
+              <FormField label="Idioma" htmlFor="tf-language">
+                <Input
+                  id="tf-language"
+                  value={form.language}
+                  onChange={(e) => setField('language', e.target.value)}
+                  className="w-full"
+                />
+              </FormField>
+              <FormField label="Carga horária (h)" htmlFor="tf-workloadHours">
+                <Input
+                  id="tf-workloadHours"
+                  type="number"
+                  min={0}
+                  value={form.workloadHours}
+                  onChange={(e) => setField('workloadHours', e.target.value)}
+                  className="w-full"
+                />
+              </FormField>
+            </div>
+
+            <FormField label="Cor da formação" htmlFor="tf-color">
+              <div className="flex flex-wrap gap-2">
+                {PALETTE.map((p, i) => (
+                  <button
+                    key={p[0]}
+                    type="button"
+                    aria-label={`Cor ${i + 1}`}
+                    aria-pressed={form.colorIndex === String(i)}
+                    onClick={() => setField('colorIndex', String(i))}
+                    className={`h-8 w-8 rounded-full border-2 ${form.colorIndex === String(i) ? 'border-ink ring-2 ring-accent' : 'border-transparent'}`}
+                    style={{ background: p[0] }}
+                  />
+                ))}
+              </div>
+            </FormField>
+
+            <FormField label="Imagem/capa" htmlFor="tf-thumbnail">
+              <CourseImageField
+                value={form.thumbnailUrl || null}
+                onChange={(v) => setField('thumbnailUrl', v ?? '')}
+              />
+            </FormField>
+          </StepPanel>
+
+          {/* ── Planeamento ──────────────────────────────────────────── */}
+          <StepPanel stepper={stepper} index={1}>
+            <div className="grid grid-cols-2 gap-3">
+              <FormField label="Data de início" htmlFor="tf-startDate">
+                <Input
+                  id="tf-startDate"
+                  type="date"
+                  value={form.startDate}
+                  onChange={(e) => {
+                    setField('startDate', e.target.value);
+                    syncDeadline(e.target.value, form.endDate);
+                  }}
+                  className="w-full"
+                />
+              </FormField>
+              <FormField label="Data de fim" htmlFor="tf-endDate">
+                <Input
+                  id="tf-endDate"
+                  type="date"
+                  value={form.endDate}
+                  onChange={(e) => {
+                    setField('endDate', e.target.value);
+                    syncDeadline(form.startDate, e.target.value);
+                  }}
+                  className="w-full"
+                />
+              </FormField>
+            </div>
+
+            <FormField label="Horário" htmlFor="tf-schedule">
+              <ScheduleField
+                value={schedule}
+                onChange={setSchedule}
+                legacy={legacySchedule}
+              />
+            </FormField>
+
+            <div className="grid grid-cols-2 gap-3">
+              <FormField label="Local/sala" htmlFor="tf-roomLocation">
+                <Input
+                  id="tf-roomLocation"
+                  value={form.roomLocation}
+                  onChange={(e) => setField('roomLocation', e.target.value)}
+                  className="w-full"
+                />
+              </FormField>
+              <FormField label="Capacidade" htmlFor="tf-capacity">
+                <Input
+                  id="tf-capacity"
+                  type="number"
+                  min={0}
+                  value={form.capacity}
+                  onChange={(e) => setField('capacity', e.target.value)}
+                  className="w-full"
+                />
+              </FormField>
+            </div>
+
+            <div className="grid grid-cols-2 gap-3">
+              <FormField
+                label="Nº de sessões planeadas"
+                htmlFor="tf-plannedSessionsCount"
+              >
+                <Input
+                  id="tf-plannedSessionsCount"
+                  type="number"
+                  min={0}
+                  value={form.plannedSessionsCount}
+                  onChange={(e) =>
+                    setField('plannedSessionsCount', e.target.value)
+                  }
+                  className="w-full"
+                />
+              </FormField>
+              <FormField
+                label="Prazo de conclusão (dias)"
+                htmlFor="tf-completionDeadlineDays"
+              >
+                <Input
+                  id="tf-completionDeadlineDays"
+                  type="number"
+                  min={1}
+                  value={form.completionDeadlineDays}
+                  onChange={(e) =>
+                    setField('completionDeadlineDays', e.target.value)
+                  }
+                  className="w-full"
+                />
+              </FormField>
+            </div>
+
+            <FormField label="Pré-requisitos" htmlFor="tf-prerequisites">
+              <MultiPickField
+                id="tf-prerequisites"
+                options={TRAINING_PREREQUISITE_OPTIONS}
+                value={form.prerequisites}
+                onChange={(v) => setField('prerequisites', v)}
+                allowManual
+                manualPlaceholder="Escrever outro pré-requisito"
+              />
+            </FormField>
+
+            <FormField label="Público-alvo" htmlFor="tf-targetAudience">
+              <MultiPickField
+                id="tf-targetAudience"
+                options={TRAINING_AUDIENCE_OPTIONS}
+                value={form.targetAudience}
+                onChange={(v) => setField('targetAudience', v)}
+                allowManual
+                manualPlaceholder="Escrever outro público-alvo"
+              />
+            </FormField>
+
+            <FormField
+              label="Orçamento previsto (AOA)"
+              htmlFor="tf-plannedBudget"
+            >
+              <Input
+                id="tf-plannedBudget"
+                type="number"
+                min={0}
+                value={form.plannedBudget}
+                onChange={(e) => setField('plannedBudget', e.target.value)}
+                className="w-full max-w-[220px]"
+              />
+            </FormField>
+
+            <div className="grid grid-cols-3 gap-3">
+              <FormField label="Unidades abrangidas" htmlFor="tf-units">
+                <div className="max-h-32 space-y-1 overflow-y-auto rounded-control border border-border p-2">
+                  {unitOptions.length > 0 && (
+                    <label className="mb-1 flex items-center gap-2 border-b border-border pb-1 text-xs font-medium text-ink">
                       <Checkbox
-                        checked={coInstructorIds.includes(Number(u.value))}
-                        onChange={() =>
-                          toggle(
-                            coInstructorIds,
-                            setCoInstructorIds,
-                            Number(u.value),
+                        checked={targetUnitIds.length === unitOptions.length}
+                        onChange={(e) =>
+                          setTargetUnitIds(
+                            e.target.checked
+                              ? unitOptions.map((o) => o.id)
+                              : [],
                           )
                         }
                       />
-                      {u.label}
+                      Todas as unidades
+                    </label>
+                  )}
+                  {unitOptions.length === 0 && (
+                    <EmptyState variant="inline" title="Sem unidades" />
+                  )}
+                  {unitOptions.map((u) => (
+                    <label
+                      key={u.id}
+                      className="flex items-center gap-2 text-xs text-ink-muted"
+                    >
+                      <Checkbox
+                        checked={targetUnitIds.includes(u.id)}
+                        onChange={() =>
+                          toggle(targetUnitIds, setTargetUnitIds, u.id)
+                        }
+                      />
+                      {u.name}
                     </label>
                   ))}
                 </div>
               </FormField>
-
-              <div className="grid grid-cols-2 gap-3">
-                <FormField label="Idioma" htmlFor="tf-language">
-                  <Input
-                    id="tf-language"
-                    value={form.language}
-                    onChange={(e) => setField('language', e.target.value)}
-                    className="w-full"
-                  />
-                </FormField>
-                <FormField label="Carga horária (h)" htmlFor="tf-workloadHours">
-                  <Input
-                    id="tf-workloadHours"
-                    type="number"
-                    min={0}
-                    value={form.workloadHours}
-                    onChange={(e) => setField('workloadHours', e.target.value)}
-                    className="w-full"
-                  />
-                </FormField>
-              </div>
-
-              <FormField label="Cor da formação" htmlFor="tf-color">
-                <div className="flex flex-wrap gap-2">
-                  {PALETTE.map((p, i) => (
-                    <button
-                      key={p[0]}
-                      type="button"
-                      aria-label={`Cor ${i + 1}`}
-                      aria-pressed={form.colorIndex === String(i)}
-                      onClick={() => setField('colorIndex', String(i))}
-                      className={`h-8 w-8 rounded-full border-2 ${form.colorIndex === String(i) ? 'border-ink ring-2 ring-accent' : 'border-transparent'}`}
-                      style={{ background: p[0] }}
-                    />
+              <FormField
+                label="Departamentos abrangidos"
+                htmlFor="tf-departments"
+              >
+                <div className="max-h-32 space-y-1 overflow-y-auto rounded-control border border-border p-2">
+                  {departmentOptions.length > 0 && (
+                    <label className="mb-1 flex items-center gap-2 border-b border-border pb-1 text-xs font-medium text-ink">
+                      <Checkbox
+                        checked={
+                          targetDeptIds.length === departmentOptions.length
+                        }
+                        onChange={(e) =>
+                          setTargetDeptIds(
+                            e.target.checked
+                              ? departmentOptions.map((o) => o.id)
+                              : [],
+                          )
+                        }
+                      />
+                      Todos os departamentos
+                    </label>
+                  )}
+                  {departmentOptions.length === 0 && (
+                    <EmptyState variant="inline" title="Sem departamentos" />
+                  )}
+                  {departmentOptions.map((d) => (
+                    <label
+                      key={d.id}
+                      className="flex items-center gap-2 text-xs text-ink-muted"
+                    >
+                      <Checkbox
+                        checked={targetDeptIds.includes(d.id)}
+                        onChange={() =>
+                          toggle(targetDeptIds, setTargetDeptIds, d.id)
+                        }
+                      />
+                      {d.name}
+                    </label>
                   ))}
                 </div>
               </FormField>
-
-              <FormField label="Imagem/capa" htmlFor="tf-thumbnail">
-                <CourseImageField
-                  value={form.thumbnailUrl || null}
-                  onChange={(v) => setField('thumbnailUrl', v ?? '')}
-                />
+              <FormField label="Cargos abrangidos" htmlFor="tf-positions">
+                <div className="max-h-32 space-y-1 overflow-y-auto rounded-control border border-border p-2">
+                  {positionOptions.length > 0 && (
+                    <label className="mb-1 flex items-center gap-2 border-b border-border pb-1 text-xs font-medium text-ink">
+                      <Checkbox
+                        checked={
+                          targetPositionIds.length === positionOptions.length
+                        }
+                        onChange={(e) =>
+                          setTargetPositionIds(
+                            e.target.checked
+                              ? positionOptions.map((o) => o.id)
+                              : [],
+                          )
+                        }
+                      />
+                      Todos os cargos
+                    </label>
+                  )}
+                  {positionOptions.length === 0 && (
+                    <EmptyState variant="inline" title="Sem cargos" />
+                  )}
+                  {positionOptions.map((p) => (
+                    <label
+                      key={p.id}
+                      className="flex items-center gap-2 text-xs text-ink-muted"
+                    >
+                      <Checkbox
+                        checked={targetPositionIds.includes(p.id)}
+                        onChange={() =>
+                          toggle(targetPositionIds, setTargetPositionIds, p.id)
+                        }
+                      />
+                      {p.name}
+                    </label>
+                  ))}
+                </div>
               </FormField>
-            </TabsContent>
+            </div>
+          </StepPanel>
 
-            {/* ── Planeamento ──────────────────────────────────────────── */}
-            <TabsContent value="planning" className="space-y-4">
-              <div className="grid grid-cols-2 gap-3">
-                <FormField label="Data de início" htmlFor="tf-startDate">
-                  <Input
-                    id="tf-startDate"
-                    type="date"
-                    value={form.startDate}
-                    onChange={(e) => {
-                      setField('startDate', e.target.value);
-                      syncDeadline(e.target.value, form.endDate);
-                    }}
-                    className="w-full"
-                  />
-                </FormField>
-                <FormField label="Data de fim" htmlFor="tf-endDate">
-                  <Input
-                    id="tf-endDate"
-                    type="date"
-                    value={form.endDate}
-                    onChange={(e) => {
-                      setField('endDate', e.target.value);
-                      syncDeadline(form.startDate, e.target.value);
-                    }}
-                    className="w-full"
-                  />
-                </FormField>
-              </div>
+          {/* ── Participantes ────────────────────────────────────────── */}
+          <StepPanel stepper={stepper} index={2}>
+            <label className="flex items-center gap-2 text-sm text-ink">
+              <Checkbox
+                checked={form.requiresApproval}
+                onChange={(e) => setField('requiresApproval', e.target.checked)}
+              />
+              Inscrições precisam de aprovação
+            </label>
+            <p className="text-xs text-ink-faint">
+              Se activado, cada inscrição fica pendente até seres
+              aprovada/rejeitada por quem gere a formação (separador
+              &quot;Participantes&quot; da Gestão).
+            </p>
 
-              <FormField label="Horário" htmlFor="tf-schedule">
-                <ScheduleField
-                  value={schedule}
-                  onChange={setSchedule}
-                  legacy={legacySchedule}
-                />
-              </FormField>
+            <label className="flex items-center gap-2 text-sm text-ink">
+              <Checkbox
+                checked={form.mandatory}
+                onChange={(e) => setField('mandatory', e.target.checked)}
+              />
+              Formação obrigatória
+            </label>
 
-              <div className="grid grid-cols-2 gap-3">
-                <FormField label="Local/sala" htmlFor="tf-roomLocation">
-                  <Input
-                    id="tf-roomLocation"
-                    value={form.roomLocation}
-                    onChange={(e) => setField('roomLocation', e.target.value)}
-                    className="w-full"
-                  />
-                </FormField>
-                <FormField label="Capacidade" htmlFor="tf-capacity">
-                  <Input
-                    id="tf-capacity"
-                    type="number"
-                    min={0}
-                    value={form.capacity}
-                    onChange={(e) => setField('capacity', e.target.value)}
-                    className="w-full"
-                  />
-                </FormField>
-              </div>
+            <label className="flex items-center gap-2 text-sm text-ink">
+              <Checkbox
+                checked={form.issueCertificate}
+                onChange={(e) => setField('issueCertificate', e.target.checked)}
+              />
+              Emitir certificado na conclusão
+            </label>
 
-              <div className="grid grid-cols-2 gap-3">
-                <FormField
-                  label="Nº de sessões planeadas"
-                  htmlFor="tf-plannedSessionsCount"
-                >
-                  <Input
-                    id="tf-plannedSessionsCount"
-                    type="number"
-                    min={0}
-                    value={form.plannedSessionsCount}
-                    onChange={(e) =>
-                      setField('plannedSessionsCount', e.target.value)
-                    }
-                    className="w-full"
-                  />
-                </FormField>
-                <FormField
-                  label="Prazo de conclusão (dias)"
-                  htmlFor="tf-completionDeadlineDays"
-                >
-                  <Input
-                    id="tf-completionDeadlineDays"
-                    type="number"
-                    min={1}
-                    value={form.completionDeadlineDays}
-                    onChange={(e) =>
-                      setField('completionDeadlineDays', e.target.value)
-                    }
-                    className="w-full"
-                  />
-                </FormField>
-              </div>
-
-              <FormField label="Pré-requisitos" htmlFor="tf-prerequisites">
-                <MultiPickField
-                  id="tf-prerequisites"
-                  options={TRAINING_PREREQUISITE_OPTIONS}
-                  value={form.prerequisites}
-                  onChange={(v) => setField('prerequisites', v)}
-                  allowManual
-                  manualPlaceholder="Escrever outro pré-requisito"
-                />
-              </FormField>
-
-              <FormField label="Público-alvo" htmlFor="tf-targetAudience">
-                <MultiPickField
-                  id="tf-targetAudience"
-                  options={TRAINING_AUDIENCE_OPTIONS}
-                  value={form.targetAudience}
-                  onChange={(v) => setField('targetAudience', v)}
-                  allowManual
-                  manualPlaceholder="Escrever outro público-alvo"
-                />
-              </FormField>
-
+            {form.issueCertificate && (
               <FormField
-                label="Orçamento previsto (AOA)"
-                htmlFor="tf-plannedBudget"
+                label="Nota mínima para certificado (0-100)"
+                htmlFor="tf-passingScore"
               >
                 <Input
-                  id="tf-plannedBudget"
+                  id="tf-passingScore"
                   type="number"
                   min={0}
-                  value={form.plannedBudget}
-                  onChange={(e) => setField('plannedBudget', e.target.value)}
-                  className="w-full max-w-[220px]"
+                  max={100}
+                  value={form.passingScore}
+                  onChange={(e) => setField('passingScore', e.target.value)}
+                  className="w-full max-w-[160px]"
                 />
               </FormField>
+            )}
 
-              <div className="grid grid-cols-3 gap-3">
-                <FormField label="Unidades abrangidas" htmlFor="tf-units">
-                  <div className="max-h-32 space-y-1 overflow-y-auto rounded-control border border-border p-2">
-                    {unitOptions.length > 0 && (
-                      <label className="mb-1 flex items-center gap-2 border-b border-border pb-1 text-xs font-medium text-ink">
-                        <Checkbox
-                          checked={targetUnitIds.length === unitOptions.length}
-                          onChange={(e) =>
-                            setTargetUnitIds(
-                              e.target.checked
-                                ? unitOptions.map((o) => o.id)
-                                : [],
-                            )
-                          }
-                        />
-                        Todas as unidades
-                      </label>
-                    )}
-                    {unitOptions.length === 0 && (
-                      <EmptyState variant="inline" title="Sem unidades" />
-                    )}
-                    {unitOptions.map((u) => (
-                      <label
-                        key={u.id}
-                        className="flex items-center gap-2 text-xs text-ink-muted"
-                      >
-                        <Checkbox
-                          checked={targetUnitIds.includes(u.id)}
-                          onChange={() =>
-                            toggle(targetUnitIds, setTargetUnitIds, u.id)
-                          }
-                        />
-                        {u.name}
-                      </label>
-                    ))}
-                  </div>
-                </FormField>
+            {form.issueCertificate && (
+              <>
                 <FormField
-                  label="Departamentos abrangidos"
-                  htmlFor="tf-departments"
+                  label="Como se decide a conclusão"
+                  htmlFor="tf-completionMode"
                 >
-                  <div className="max-h-32 space-y-1 overflow-y-auto rounded-control border border-border p-2">
-                    {departmentOptions.length > 0 && (
-                      <label className="mb-1 flex items-center gap-2 border-b border-border pb-1 text-xs font-medium text-ink">
-                        <Checkbox
-                          checked={
-                            targetDeptIds.length === departmentOptions.length
-                          }
-                          onChange={(e) =>
-                            setTargetDeptIds(
-                              e.target.checked
-                                ? departmentOptions.map((o) => o.id)
-                                : [],
-                            )
-                          }
-                        />
-                        Todos os departamentos
-                      </label>
-                    )}
-                    {departmentOptions.length === 0 && (
-                      <EmptyState variant="inline" title="Sem departamentos" />
-                    )}
-                    {departmentOptions.map((d) => (
-                      <label
-                        key={d.id}
-                        className="flex items-center gap-2 text-xs text-ink-muted"
-                      >
-                        <Checkbox
-                          checked={targetDeptIds.includes(d.id)}
-                          onChange={() =>
-                            toggle(targetDeptIds, setTargetDeptIds, d.id)
-                          }
-                        />
-                        {d.name}
-                      </label>
-                    ))}
-                  </div>
-                </FormField>
-                <FormField label="Cargos abrangidos" htmlFor="tf-positions">
-                  <div className="max-h-32 space-y-1 overflow-y-auto rounded-control border border-border p-2">
-                    {positionOptions.length > 0 && (
-                      <label className="mb-1 flex items-center gap-2 border-b border-border pb-1 text-xs font-medium text-ink">
-                        <Checkbox
-                          checked={
-                            targetPositionIds.length === positionOptions.length
-                          }
-                          onChange={(e) =>
-                            setTargetPositionIds(
-                              e.target.checked
-                                ? positionOptions.map((o) => o.id)
-                                : [],
-                            )
-                          }
-                        />
-                        Todos os cargos
-                      </label>
-                    )}
-                    {positionOptions.length === 0 && (
-                      <EmptyState variant="inline" title="Sem cargos" />
-                    )}
-                    {positionOptions.map((p) => (
-                      <label
-                        key={p.id}
-                        className="flex items-center gap-2 text-xs text-ink-muted"
-                      >
-                        <Checkbox
-                          checked={targetPositionIds.includes(p.id)}
-                          onChange={() =>
-                            toggle(
-                              targetPositionIds,
-                              setTargetPositionIds,
-                              p.id,
-                            )
-                          }
-                        />
-                        {p.name}
-                      </label>
-                    ))}
-                  </div>
-                </FormField>
-              </div>
-            </TabsContent>
-
-            {/* ── Participantes ────────────────────────────────────────── */}
-            <TabsContent value="participants" className="space-y-4">
-              <label className="flex items-center gap-2 text-sm text-ink">
-                <Checkbox
-                  checked={form.requiresApproval}
-                  onChange={(e) =>
-                    setField('requiresApproval', e.target.checked)
-                  }
-                />
-                Inscrições precisam de aprovação
-              </label>
-              <p className="text-xs text-ink-faint">
-                Se activado, cada inscrição fica pendente até seres
-                aprovada/rejeitada por quem gere a formação (separador
-                &quot;Participantes&quot; da Gestão).
-              </p>
-
-              <label className="flex items-center gap-2 text-sm text-ink">
-                <Checkbox
-                  checked={form.mandatory}
-                  onChange={(e) => setField('mandatory', e.target.checked)}
-                />
-                Formação obrigatória
-              </label>
-
-              <label className="flex items-center gap-2 text-sm text-ink">
-                <Checkbox
-                  checked={form.issueCertificate}
-                  onChange={(e) =>
-                    setField('issueCertificate', e.target.checked)
-                  }
-                />
-                Emitir certificado na conclusão
-              </label>
-
-              {form.issueCertificate && (
-                <FormField
-                  label="Nota mínima para certificado (0-100)"
-                  htmlFor="tf-passingScore"
-                >
-                  <Input
-                    id="tf-passingScore"
-                    type="number"
-                    min={0}
-                    max={100}
-                    value={form.passingScore}
-                    onChange={(e) => setField('passingScore', e.target.value)}
-                    className="w-full max-w-[160px]"
-                  />
-                </FormField>
-              )}
-
-              {form.issueCertificate && (
-                <>
-                  <FormField
-                    label="Como se decide a conclusão"
-                    htmlFor="tf-completionMode"
-                  >
-                    <Select
-                      items={COMPLETION_MODE_ITEMS}
-                      value={form.completionMode}
-                      onValueChange={(v) =>
-                        setField('completionMode', v as TrainingCompletionMode)
-                      }
-                      className="w-full"
-                    />
-                  </FormField>
-                  <p className="text-xs text-ink-faint">
-                    {COMPLETION_MODE_HINT[form.completionMode]}
-                  </p>
-                  {form.completionMode !== 'MANUAL' && (
-                    <FormField
-                      label="Presença mínima (%)"
-                      htmlFor="tf-minAttendancePercent"
-                    >
-                      <Input
-                        id="tf-minAttendancePercent"
-                        type="number"
-                        min={0}
-                        max={100}
-                        value={form.minAttendancePercent}
-                        onChange={(e) =>
-                          setField('minAttendancePercent', e.target.value)
-                        }
-                        className="w-full max-w-[160px]"
-                      />
-                    </FormField>
-                  )}
-                </>
-              )}
-            </TabsContent>
-
-            {/* ── Operação ─────────────────────────────────────────────── */}
-            <TabsContent value="operation" className="space-y-4">
-              <FormField
-                label="Recursos necessários"
-                htmlFor="tf-requiredResources"
-              >
-                <MultiPickField
-                  id="tf-requiredResources"
-                  options={TRAINING_RESOURCE_OPTIONS}
-                  value={form.requiredResources}
-                  onChange={(v) => setField('requiredResources', v)}
-                  allowManual
-                  manualPlaceholder="Escrever outro recurso"
-                />
-              </FormField>
-              <p className="text-xs text-ink-faint">
-                Documentos administrativos, comunicação/notificações e sessões
-                geram-se depois de criares a formação, na Gestão.
-              </p>
-            </TabsContent>
-
-            {/* ── Custos ───────────────────────────────────────────────── */}
-            <TabsContent value="costs" className="space-y-4">
-              <div className="grid grid-cols-2 gap-3">
-                <FormField
-                  label="Custo do formador (AOA)"
-                  htmlFor="tf-instructorCost"
-                >
-                  <Input
-                    id="tf-instructorCost"
-                    type="number"
-                    min={0}
-                    value={form.instructorCost}
-                    onChange={(e) => setField('instructorCost', e.target.value)}
+                  <Select
+                    items={COMPLETION_MODE_ITEMS}
+                    value={form.completionMode}
+                    onValueChange={(v) =>
+                      setField('completionMode', v as TrainingCompletionMode)
+                    }
                     className="w-full"
                   />
                 </FormField>
-                <FormField label="Material (AOA)" htmlFor="tf-materialCost">
-                  <Input
-                    id="tf-materialCost"
-                    type="number"
-                    min={0}
-                    value={form.materialCost}
-                    onChange={(e) => setField('materialCost', e.target.value)}
-                    className="w-full"
-                  />
-                </FormField>
-                <FormField label="Transporte (AOA)" htmlFor="tf-transportCost">
-                  <Input
-                    id="tf-transportCost"
-                    type="number"
-                    min={0}
-                    value={form.transportCost}
-                    onChange={(e) => setField('transportCost', e.target.value)}
-                    className="w-full"
-                  />
-                </FormField>
-                <FormField label="Alimentação (AOA)" htmlFor="tf-foodCost">
-                  <Input
-                    id="tf-foodCost"
-                    type="number"
-                    min={0}
-                    value={form.foodCost}
-                    onChange={(e) => setField('foodCost', e.target.value)}
-                    className="w-full"
-                  />
-                </FormField>
-                <FormField label="Alojamento (AOA)" htmlFor="tf-lodgingCost">
-                  <Input
-                    id="tf-lodgingCost"
-                    type="number"
-                    min={0}
-                    value={form.lodgingCost}
-                    onChange={(e) => setField('lodgingCost', e.target.value)}
-                    className="w-full"
-                  />
-                </FormField>
-              </div>
-              <div className="space-y-2">
-                <p className="font-body text-xs text-brand-muted">
-                  Outros custos (AOA)
+                <p className="text-xs text-ink-faint">
+                  {COMPLETION_MODE_HINT[form.completionMode]}
                 </p>
-                {otherCostItems.map((it, idx) => (
-                  <div key={idx} className="flex items-center gap-2">
+                {form.completionMode !== 'MANUAL' && (
+                  <FormField
+                    label="Presença mínima (%)"
+                    htmlFor="tf-minAttendancePercent"
+                  >
                     <Input
-                      aria-label="Descrição do custo"
-                      placeholder="Que custo é? Ex: Licenças, Certificação"
-                      value={it.name}
-                      onChange={(e) =>
-                        setOtherCostItems((l) =>
-                          l.map((x, k) =>
-                            k === idx ? { ...x, name: e.target.value } : x,
-                          ),
-                        )
-                      }
-                      className="min-w-0 flex-1"
-                    />
-                    <Input
-                      aria-label="Valor do custo (AOA)"
+                      id="tf-minAttendancePercent"
                       type="number"
                       min={0}
-                      placeholder="Valor"
-                      value={it.amount}
+                      max={100}
+                      value={form.minAttendancePercent}
                       onChange={(e) =>
-                        setOtherCostItems((l) =>
-                          l.map((x, k) =>
-                            k === idx ? { ...x, amount: e.target.value } : x,
-                          ),
-                        )
+                        setField('minAttendancePercent', e.target.value)
                       }
-                      className="w-40"
+                      className="w-full max-w-[160px]"
                     />
-                    <IconButton
-                      type="button"
-                      icon={Trash2}
-                      label="Remover custo"
-                      onClick={() =>
-                        setOtherCostItems((l) => l.filter((_, k) => k !== idx))
-                      }
-                    />
-                  </div>
-                ))}
-                <Button
-                  type="button"
-                  size="sm"
-                  intent="secondary"
-                  onClick={() =>
-                    setOtherCostItems((l) => [...l, { name: '', amount: '' }])
-                  }
-                >
-                  <Plus size={14} strokeWidth={1.75} /> Adicionar outro custo
-                </Button>
-              </div>
-              {costsAttempted && costsExceedBudget && (
-                <AlertCard
-                  variant="danger"
-                  title="Custos superiores ao orçamento previsto"
-                  message={`A soma dos custos (${costsTotal.toLocaleString('pt-PT')} AOA) excede o orçamento previsto (${budget.toLocaleString('pt-PT')} AOA). Reduza os custos ou aumente o orçamento em Planeamento.`}
+                  </FormField>
+                )}
+              </>
+            )}
+          </StepPanel>
+
+          {/* ── Operação ─────────────────────────────────────────────── */}
+          <StepPanel stepper={stepper} index={3}>
+            <FormField
+              label="Recursos necessários"
+              htmlFor="tf-requiredResources"
+            >
+              <MultiPickField
+                id="tf-requiredResources"
+                options={TRAINING_RESOURCE_OPTIONS}
+                value={form.requiredResources}
+                onChange={(v) => setField('requiredResources', v)}
+                allowManual
+                manualPlaceholder="Escrever outro recurso"
+              />
+            </FormField>
+            <p className="text-xs text-ink-faint">
+              Documentos administrativos, comunicação/notificações e sessões
+              geram-se depois de criares a formação, na Gestão.
+            </p>
+          </StepPanel>
+
+          {/* ── Custos ───────────────────────────────────────────────── */}
+          <StepPanel stepper={stepper} index={4}>
+            <div className="grid grid-cols-2 gap-3">
+              <FormField
+                label="Custo do formador (AOA)"
+                htmlFor="tf-instructorCost"
+              >
+                <Input
+                  id="tf-instructorCost"
+                  type="number"
+                  min={0}
+                  value={form.instructorCost}
+                  onChange={(e) => setField('instructorCost', e.target.value)}
+                  className="w-full"
                 />
-              )}
-              <p className="text-xs text-ink-faint">
-                O custo total é calculado automaticamente (soma dos valores
-                acima) e mostrado na Gestão, junto com o custo por participante.
+              </FormField>
+              <FormField label="Material (AOA)" htmlFor="tf-materialCost">
+                <Input
+                  id="tf-materialCost"
+                  type="number"
+                  min={0}
+                  value={form.materialCost}
+                  onChange={(e) => setField('materialCost', e.target.value)}
+                  className="w-full"
+                />
+              </FormField>
+              <FormField label="Transporte (AOA)" htmlFor="tf-transportCost">
+                <Input
+                  id="tf-transportCost"
+                  type="number"
+                  min={0}
+                  value={form.transportCost}
+                  onChange={(e) => setField('transportCost', e.target.value)}
+                  className="w-full"
+                />
+              </FormField>
+              <FormField label="Alimentação (AOA)" htmlFor="tf-foodCost">
+                <Input
+                  id="tf-foodCost"
+                  type="number"
+                  min={0}
+                  value={form.foodCost}
+                  onChange={(e) => setField('foodCost', e.target.value)}
+                  className="w-full"
+                />
+              </FormField>
+              <FormField label="Alojamento (AOA)" htmlFor="tf-lodgingCost">
+                <Input
+                  id="tf-lodgingCost"
+                  type="number"
+                  min={0}
+                  value={form.lodgingCost}
+                  onChange={(e) => setField('lodgingCost', e.target.value)}
+                  className="w-full"
+                />
+              </FormField>
+            </div>
+            <div className="space-y-2">
+              <p className="font-body text-xs text-brand-muted">
+                Outros custos (AOA)
               </p>
-            </TabsContent>
-          </Tabs>
+              {otherCostItems.map((it, idx) => (
+                <div key={idx} className="flex items-center gap-2">
+                  <Input
+                    aria-label="Descrição do custo"
+                    placeholder="Que custo é? Ex: Licenças, Certificação"
+                    value={it.name}
+                    onChange={(e) =>
+                      setOtherCostItems((l) =>
+                        l.map((x, k) =>
+                          k === idx ? { ...x, name: e.target.value } : x,
+                        ),
+                      )
+                    }
+                    className="min-w-0 flex-1"
+                  />
+                  <Input
+                    aria-label="Valor do custo (AOA)"
+                    type="number"
+                    min={0}
+                    placeholder="Valor"
+                    value={it.amount}
+                    onChange={(e) =>
+                      setOtherCostItems((l) =>
+                        l.map((x, k) =>
+                          k === idx ? { ...x, amount: e.target.value } : x,
+                        ),
+                      )
+                    }
+                    className="w-40"
+                  />
+                  <IconButton
+                    type="button"
+                    icon={Trash2}
+                    label="Remover custo"
+                    onClick={() =>
+                      setOtherCostItems((l) => l.filter((_, k) => k !== idx))
+                    }
+                  />
+                </div>
+              ))}
+              <Button
+                type="button"
+                size="sm"
+                intent="secondary"
+                onClick={() =>
+                  setOtherCostItems((l) => [...l, { name: '', amount: '' }])
+                }
+              >
+                <Plus size={14} strokeWidth={1.75} /> Adicionar outro custo
+              </Button>
+            </div>
+            {costsAttempted && costsExceedBudget && (
+              <AlertCard
+                variant="danger"
+                title="Custos superiores ao orçamento previsto"
+                message={`A soma dos custos (${costsTotal.toLocaleString('pt-PT')} AOA) excede o orçamento previsto (${budget.toLocaleString('pt-PT')} AOA). Reduza os custos ou aumente o orçamento em Planeamento.`}
+              />
+            )}
+            <p className="text-xs text-ink-faint">
+              O custo total é calculado automaticamente (soma dos valores acima)
+              e mostrado na Gestão, junto com o custo por participante.
+            </p>
+          </StepPanel>
         </div>
 
-        <div className="mt-6 flex gap-3 border-t border-border pt-4">
-          <Button
-            intent="secondary"
-            className="flex-1 justify-center"
-            onClick={onClose}
-          >
-            Cancelar
+        <StepFooter stepper={stepper} onCancel={onClose} submitAlways={editing}>
+          <Button onClick={handleSubmit} loading={loading}>
+            {loading
+              ? 'A guardar...'
+              : editing
+                ? 'Guardar alterações'
+                : 'Criar Formação'}
           </Button>
-          {isLastTab ? (
-            <Button
-              className="flex-1 justify-center"
-              onClick={handleSubmit}
-              loading={loading}
-            >
-              {loading
-                ? 'A guardar...'
-                : editing
-                  ? 'Guardar alterações'
-                  : 'Criar Formação'}
-            </Button>
-          ) : (
-            <Button
-              className="flex-1 justify-center"
-              onClick={() => setTab(TAB_ORDER[tabIndex + 1])}
-            >
-              Continuar
-            </Button>
-          )}
-        </div>
+        </StepFooter>
       </ModalContent>
     </Modal>
   );

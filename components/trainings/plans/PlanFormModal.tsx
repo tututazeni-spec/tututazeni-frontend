@@ -31,6 +31,12 @@ import {
 } from './planOptions';
 import { Checkbox } from '@/components/ui/Checkbox';
 import { EmptyState } from '@/components/ui/EmptyState';
+import {
+  ModalSteps,
+  StepFooter,
+  StepPanel,
+  useStepper,
+} from '@/components/ui/Stepper';
 
 export interface PlanFormModalProps {
   /** null = criar; um TrainingPlan existente = editar. */
@@ -92,6 +98,13 @@ function n(value: string): number | undefined {
   const parsed = Number(value);
   return Number.isFinite(parsed) ? parsed : undefined;
 }
+
+const PLAN_FORM_MODAL_STEPS = [
+  'Identificação',
+  'Conteúdo',
+  'Dimensionamento',
+  'Responsáveis e datas',
+] as const;
 
 export function PlanFormModal({
   plan,
@@ -220,6 +233,9 @@ export function PlanFormModal({
     setList(list.includes(id) ? list.filter((x) => x !== id) : [...list, id]);
   }
 
+  const stepper = useStepper(PLAN_FORM_MODAL_STEPS, (s) =>
+    s === 0 && !form.name.trim() ? 'Indique o nome do plano.' : '',
+  );
   return (
     <Modal open onOpenChange={(open) => !open && onClose()}>
       <ModalContent
@@ -231,6 +247,7 @@ export function PlanFormModal({
         }
         className="max-w-2xl max-h-[90vh] overflow-y-auto"
       >
+        <ModalSteps stepper={stepper} />
         <div className="mt-4 space-y-4">
           {error && (
             <div className="flex items-center gap-2 rounded-card bg-danger-subtle p-3 text-sm text-danger-ink">
@@ -239,272 +256,270 @@ export function PlanFormModal({
             </div>
           )}
 
-          <FormField label="Nome do plano *" htmlFor="pf-name">
-            <Input
-              id="pf-name"
-              value={form.name}
-              onChange={(e) => setField('name', e.target.value)}
-              className="w-full"
-              placeholder="Ex: Plano de Formação 2027"
-            />
-          </FormField>
-
-          <div className="grid grid-cols-3 gap-3">
-            <FormField label="Código" htmlFor="pf-code">
+          <StepPanel stepper={stepper} index={0}>
+            <FormField label="Nome do plano *" htmlFor="pf-name">
               <Input
-                id="pf-code"
-                value={form.code}
-                onChange={(e) => setField('code', e.target.value)}
+                id="pf-name"
+                value={form.name}
+                onChange={(e) => setField('name', e.target.value)}
                 className="w-full"
+                placeholder="Ex: Plano de Formação 2027"
               />
             </FormField>
-            <FormField label="Ano *" htmlFor="pf-year">
-              <Input
-                id="pf-year"
-                type="number"
-                value={form.year}
-                onChange={(e) => setField('year', e.target.value)}
-                className="w-full"
-              />
-            </FormField>
-            <FormField label="Período" htmlFor="pf-period">
-              <Select
-                items={PERIOD_ITEMS}
-                value={form.period || undefined}
-                onValueChange={(v) => {
-                  setField('period', v);
-                  const end = computeEndDate(form.startDate, v);
-                  if (end) setField('endDate', end);
-                }}
-                className="w-full"
-                placeholder="Selecionar"
-              />
-            </FormField>
-          </div>
 
-          <FormField label="Imagem do plano" htmlFor="pf-image">
-            <CourseImageField
-              value={imageUrl}
-              onChange={setImageUrl}
-              alt="Pré-visualização da imagem do plano"
-            />
-          </FormField>
-
-          <FormField label="Descrição" htmlFor="pf-description">
-            <Textarea
-              id="pf-description"
-              value={form.description}
-              onChange={(e) => setField('description', e.target.value)}
-              rows={2}
-              className="w-full resize-none"
-            />
-          </FormField>
-
-          <FormField label="Objetivos" htmlFor="pf-objectives">
-            <MultiPickField
-              id="pf-objectives"
-              options={PLAN_OBJECTIVE_OPTIONS}
-              value={form.objectives}
-              onChange={(v) => setField('objectives', v)}
-              allowManual
-              manualPlaceholder="Escrever outro objetivo"
-            />
-          </FormField>
-
-          <FormField
-            label="Necessidades de formação identificadas"
-            htmlFor="pf-identifiedNeeds"
-          >
-            <MultiPickField
-              id="pf-identifiedNeeds"
-              options={PLAN_NEED_OPTIONS}
-              value={form.identifiedNeeds}
-              onChange={(v) => setField('identifiedNeeds', v)}
-              allowManual
-              manualPlaceholder="Escrever outra necessidade"
-            />
-          </FormField>
-
-          <FormField
-            label="Prioridades estratégicas"
-            htmlFor="pf-strategicPriorities"
-          >
-            <MultiPickField
-              id="pf-strategicPriorities"
-              options={PLAN_PRIORITY_OPTIONS}
-              value={form.strategicPriorities}
-              onChange={(v) => setField('strategicPriorities', v)}
-              allowManual
-              manualPlaceholder="Escrever outra prioridade"
-            />
-          </FormField>
-
-          <FormField label="Público-alvo" htmlFor="pf-targetAudience">
-            <MultiPickField
-              id="pf-targetAudience"
-              options={PLAN_AUDIENCE_OPTIONS}
-              value={form.targetAudience}
-              onChange={(v) => setField('targetAudience', v)}
-              allowManual
-              manualPlaceholder="Escrever outro público-alvo"
-            />
-          </FormField>
-
-          <FormField
-            label="Competências a desenvolver"
-            htmlFor="pf-competencies"
-          >
-            <div className="max-h-36 space-y-1 overflow-y-auto rounded-control border border-border p-2">
-              {competencyOptions.length === 0 && (
-                <EmptyState
-                  variant="inline"
-                  title="Sem competências cadastradas"
+            <div className="grid grid-cols-3 gap-3">
+              <FormField label="Código" htmlFor="pf-code">
+                <Input
+                  id="pf-code"
+                  value={form.code}
+                  onChange={(e) => setField('code', e.target.value)}
+                  className="w-full"
                 />
-              )}
-              {competencyOptions.map((c) => (
-                <label
-                  key={c.id}
-                  className="flex items-center gap-2 text-xs text-ink-muted"
-                >
-                  <Checkbox
-                    checked={competencyIds.includes(c.id)}
-                    onChange={() =>
-                      toggle(competencyIds, setCompetencyIds, c.id)
-                    }
-                  />
-                  {c.name}
-                </label>
-              ))}
+              </FormField>
+              <FormField label="Ano *" htmlFor="pf-year">
+                <Input
+                  id="pf-year"
+                  type="number"
+                  value={form.year}
+                  onChange={(e) => setField('year', e.target.value)}
+                  className="w-full"
+                />
+              </FormField>
+              <FormField label="Período" htmlFor="pf-period">
+                <Select
+                  items={PERIOD_ITEMS}
+                  value={form.period || undefined}
+                  onValueChange={(v) => {
+                    setField('period', v);
+                    const end = computeEndDate(form.startDate, v);
+                    if (end) setField('endDate', end);
+                  }}
+                  className="w-full"
+                  placeholder="Selecionar"
+                />
+              </FormField>
             </div>
-          </FormField>
 
-          <div className="grid grid-cols-2 gap-3">
+            <FormField label="Imagem do plano" htmlFor="pf-image">
+              <CourseImageField
+                value={imageUrl}
+                onChange={setImageUrl}
+                alt="Pré-visualização da imagem do plano"
+              />
+            </FormField>
+          </StepPanel>
+          <StepPanel stepper={stepper} index={1}>
+            <FormField label="Descrição" htmlFor="pf-description">
+              <Textarea
+                id="pf-description"
+                value={form.description}
+                onChange={(e) => setField('description', e.target.value)}
+                rows={2}
+                className="w-full resize-none"
+              />
+            </FormField>
+
+            <FormField label="Objetivos" htmlFor="pf-objectives">
+              <MultiPickField
+                id="pf-objectives"
+                options={PLAN_OBJECTIVE_OPTIONS}
+                value={form.objectives}
+                onChange={(v) => setField('objectives', v)}
+                allowManual
+                manualPlaceholder="Escrever outro objetivo"
+              />
+            </FormField>
+
             <FormField
-              label="Número previsto de participantes"
-              htmlFor="pf-expectedParticipants"
+              label="Necessidades de formação identificadas"
+              htmlFor="pf-identifiedNeeds"
             >
-              <Input
-                id="pf-expectedParticipants"
-                type="number"
-                min={0}
-                value={form.expectedParticipants}
-                onChange={(e) =>
-                  setField('expectedParticipants', e.target.value)
-                }
-                className="w-full"
+              <MultiPickField
+                id="pf-identifiedNeeds"
+                options={PLAN_NEED_OPTIONS}
+                value={form.identifiedNeeds}
+                onChange={(v) => setField('identifiedNeeds', v)}
+                allowManual
+                manualPlaceholder="Escrever outra necessidade"
               />
             </FormField>
-            <FormField label="Horas previstas" htmlFor="pf-expectedHours">
-              <Input
-                id="pf-expectedHours"
-                type="number"
-                min={0}
-                value={form.expectedHours}
-                onChange={(e) => setField('expectedHours', e.target.value)}
-                className="w-full"
-              />
-            </FormField>
-          </div>
 
-          <div className="grid grid-cols-2 gap-3">
-            <FormField label="Modalidade prevista" htmlFor="pf-modality">
-              <Select
-                items={MODALITY_ITEMS}
-                value={form.modality || undefined}
-                onValueChange={(v) => setField('modality', v)}
-                className="w-full"
-                placeholder="Selecionar"
-              />
-            </FormField>
             <FormField
-              label="Orçamento previsto (AOA)"
-              htmlFor="pf-plannedBudget"
+              label="Prioridades estratégicas"
+              htmlFor="pf-strategicPriorities"
             >
-              <Input
-                id="pf-plannedBudget"
-                type="number"
-                min={0}
-                value={form.plannedBudget}
-                onChange={(e) => setField('plannedBudget', e.target.value)}
-                className="w-full"
+              <MultiPickField
+                id="pf-strategicPriorities"
+                options={PLAN_PRIORITY_OPTIONS}
+                value={form.strategicPriorities}
+                onChange={(v) => setField('strategicPriorities', v)}
+                allowManual
+                manualPlaceholder="Escrever outra prioridade"
               />
             </FormField>
-          </div>
 
-          <div className="grid grid-cols-3 gap-3">
-            <FormField label="Prioridade" htmlFor="pf-priority">
-              <Select
-                items={PRIORITY_ITEMS}
-                value={form.priority || undefined}
-                onValueChange={(v) => setField('priority', v)}
-                className="w-full"
-                placeholder="Selecionar"
+            <FormField label="Público-alvo" htmlFor="pf-targetAudience">
+              <MultiPickField
+                id="pf-targetAudience"
+                options={PLAN_AUDIENCE_OPTIONS}
+                value={form.targetAudience}
+                onChange={(v) => setField('targetAudience', v)}
+                allowManual
+                manualPlaceholder="Escrever outro público-alvo"
               />
             </FormField>
-            <FormField label="Responsável" htmlFor="pf-responsible">
-              <Combobox
-                items={userItems}
-                value={form.responsibleId || undefined}
-                onValueChange={(v) => setField('responsibleId', v)}
-                placeholder="Selecionar"
-                className="w-full"
-              />
-            </FormField>
-            <FormField label="Aprovador" htmlFor="pf-approver">
-              <Combobox
-                items={userItems}
-                value={form.approverId || undefined}
-                onValueChange={(v) => setField('approverId', v)}
-                placeholder="Selecionar"
-                className="w-full"
-              />
-            </FormField>
-          </div>
 
-          <div className="grid grid-cols-2 gap-3">
-            <FormField label="Data de início" htmlFor="pf-startDate">
-              <Input
-                id="pf-startDate"
-                type="date"
-                value={form.startDate}
-                onChange={(e) => {
-                  setField('startDate', e.target.value);
-                  const end = computeEndDate(e.target.value, form.period);
-                  if (end) setField('endDate', end);
-                }}
-                className="w-full"
-              />
+            <FormField
+              label="Competências a desenvolver"
+              htmlFor="pf-competencies"
+            >
+              <div className="max-h-36 space-y-1 overflow-y-auto rounded-control border border-border p-2">
+                {competencyOptions.length === 0 && (
+                  <EmptyState
+                    variant="inline"
+                    title="Sem competências cadastradas"
+                  />
+                )}
+                {competencyOptions.map((c) => (
+                  <label
+                    key={c.id}
+                    className="flex items-center gap-2 text-xs text-ink-muted"
+                  >
+                    <Checkbox
+                      checked={competencyIds.includes(c.id)}
+                      onChange={() =>
+                        toggle(competencyIds, setCompetencyIds, c.id)
+                      }
+                    />
+                    {c.name}
+                  </label>
+                ))}
+              </div>
             </FormField>
-            <FormField label="Data de fim" htmlFor="pf-endDate">
-              <Input
-                id="pf-endDate"
-                type="date"
-                value={form.endDate}
-                onChange={(e) => setField('endDate', e.target.value)}
-                className="w-full"
-              />
-            </FormField>
-          </div>
+          </StepPanel>
+          <StepPanel stepper={stepper} index={2}>
+            <div className="grid grid-cols-2 gap-3">
+              <FormField
+                label="Número previsto de participantes"
+                htmlFor="pf-expectedParticipants"
+              >
+                <Input
+                  id="pf-expectedParticipants"
+                  type="number"
+                  min={0}
+                  value={form.expectedParticipants}
+                  onChange={(e) =>
+                    setField('expectedParticipants', e.target.value)
+                  }
+                  className="w-full"
+                />
+              </FormField>
+              <FormField label="Horas previstas" htmlFor="pf-expectedHours">
+                <Input
+                  id="pf-expectedHours"
+                  type="number"
+                  min={0}
+                  value={form.expectedHours}
+                  onChange={(e) => setField('expectedHours', e.target.value)}
+                  className="w-full"
+                />
+              </FormField>
+            </div>
 
-          <FormField label="Observações" htmlFor="pf-notes">
-            <Textarea
-              id="pf-notes"
-              value={form.notes}
-              onChange={(e) => setField('notes', e.target.value)}
-              rows={2}
-              className="w-full resize-none"
-            />
-          </FormField>
+            <div className="grid grid-cols-2 gap-3">
+              <FormField label="Modalidade prevista" htmlFor="pf-modality">
+                <Select
+                  items={MODALITY_ITEMS}
+                  value={form.modality || undefined}
+                  onValueChange={(v) => setField('modality', v)}
+                  className="w-full"
+                  placeholder="Selecionar"
+                />
+              </FormField>
+              <FormField
+                label="Orçamento previsto (AOA)"
+                htmlFor="pf-plannedBudget"
+              >
+                <Input
+                  id="pf-plannedBudget"
+                  type="number"
+                  min={0}
+                  value={form.plannedBudget}
+                  onChange={(e) => setField('plannedBudget', e.target.value)}
+                  className="w-full"
+                />
+              </FormField>
+            </div>
+          </StepPanel>
+          <StepPanel stepper={stepper} index={3}>
+            <div className="grid grid-cols-3 gap-3">
+              <FormField label="Prioridade" htmlFor="pf-priority">
+                <Select
+                  items={PRIORITY_ITEMS}
+                  value={form.priority || undefined}
+                  onValueChange={(v) => setField('priority', v)}
+                  className="w-full"
+                  placeholder="Selecionar"
+                />
+              </FormField>
+              <FormField label="Responsável" htmlFor="pf-responsible">
+                <Combobox
+                  items={userItems}
+                  value={form.responsibleId || undefined}
+                  onValueChange={(v) => setField('responsibleId', v)}
+                  placeholder="Selecionar"
+                  className="w-full"
+                />
+              </FormField>
+              <FormField label="Aprovador" htmlFor="pf-approver">
+                <Combobox
+                  items={userItems}
+                  value={form.approverId || undefined}
+                  onValueChange={(v) => setField('approverId', v)}
+                  placeholder="Selecionar"
+                  className="w-full"
+                />
+              </FormField>
+            </div>
+
+            <div className="grid grid-cols-2 gap-3">
+              <FormField label="Data de início" htmlFor="pf-startDate">
+                <Input
+                  id="pf-startDate"
+                  type="date"
+                  value={form.startDate}
+                  onChange={(e) => {
+                    setField('startDate', e.target.value);
+                    const end = computeEndDate(e.target.value, form.period);
+                    if (end) setField('endDate', end);
+                  }}
+                  className="w-full"
+                />
+              </FormField>
+              <FormField label="Data de fim" htmlFor="pf-endDate">
+                <Input
+                  id="pf-endDate"
+                  type="date"
+                  value={form.endDate}
+                  onChange={(e) => setField('endDate', e.target.value)}
+                  className="w-full"
+                />
+              </FormField>
+            </div>
+
+            <FormField label="Observações" htmlFor="pf-notes">
+              <Textarea
+                id="pf-notes"
+                value={form.notes}
+                onChange={(e) => setField('notes', e.target.value)}
+                rows={2}
+                className="w-full resize-none"
+              />
+            </FormField>
+          </StepPanel>
         </div>
 
-        <div className="mt-6 flex gap-3 border-t border-border pt-4">
-          <Button
-            intent="secondary"
-            className="flex-1 justify-center"
-            onClick={onClose}
-          >
-            Cancelar
-          </Button>
+        <StepFooter stepper={stepper} onCancel={onClose}>
           <Button
             className="flex-1 justify-center"
             onClick={handleSubmit}
@@ -516,7 +531,7 @@ export function PlanFormModal({
                 ? 'Guardar alterações'
                 : 'Criar Plano'}
           </Button>
-        </div>
+        </StepFooter>
       </ModalContent>
     </Modal>
   );
