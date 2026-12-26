@@ -7,7 +7,7 @@
 'use client';
 
 import { useState } from 'react';
-import { AlertCircle, Check } from 'lucide-react';
+import { AlertCircle } from 'lucide-react';
 import { useApiMutation } from '@/hooks/useApiQuery';
 import { apiClient } from '@/lib/apiClient';
 import { queryKeys } from '@/lib/queryKeys';
@@ -19,6 +19,7 @@ import { WIZARD_STEPS } from '../constants';
 import { splitLines } from './ContentFields';
 import { NewLiveClassSteps } from './NewLiveClassSteps';
 import { EMPTY_WIZARD_FORM, type WizardForm } from './wizardTypes';
+import { NumberedStepper } from '@/components/ui/NumberedStepper';
 
 export interface CreateLiveClassWizardProps {
   onClose: () => void;
@@ -192,38 +193,12 @@ export function CreateLiveClassWizard({ onClose }: CreateLiveClassWizardProps) {
         description={`Etapa ${step + 1} de ${WIZARD_STEPS.length} — ${current.label}`}
         className="max-h-[90vh] max-w-2xl overflow-y-auto"
       >
-        <ol className="mt-4 mb-1 flex flex-wrap gap-1">
-          {WIZARD_STEPS.map((s, i) => {
-            const isCurrent = i === step;
-            const done = i < step;
-            const cls = isCurrent
-              ? 'bg-primary text-canvas ring-2 ring-primary/40'
-              : done
-                ? 'bg-success text-canvas'
-                : 'bg-surface-sunken text-ink-faint';
-            return (
-              <li key={s.id}>
-                <button
-                  type="button"
-                  disabled={i > step || createClass.isPending}
-                  onClick={() => goToStep(i)}
-                  title={`${i + 1}. ${s.label}`}
-                  className={
-                    'flex h-6 w-6 items-center justify-center rounded-full font-body text-micro ' +
-                    'transition-colors disabled:cursor-not-allowed disabled:opacity-40 ' +
-                    cls
-                  }
-                >
-                  {done && !isCurrent ? (
-                    <Check size={12} strokeWidth={2.5} />
-                  ) : (
-                    i + 1
-                  )}
-                </button>
-              </li>
-            );
-          })}
-        </ol>
+        <NumberedStepper
+          ariaLabel="Etapas"
+          steps={WIZARD_STEPS.map((s) => s.label)}
+          current={step}
+          onSelect={goToStep}
+        />
 
         {error && (
           <div className="mb-4 mt-3 flex items-center gap-2 rounded-card bg-danger-subtle p-3 font-body text-sm text-danger-ink">

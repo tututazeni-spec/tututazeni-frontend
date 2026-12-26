@@ -55,6 +55,12 @@ import type {
   MeetingProvider,
   PaginatedSessions,
 } from './types';
+import {
+  ModalSteps,
+  StepFooter,
+  StepPanel,
+  useStepper,
+} from '@/components/ui/Stepper';
 
 interface SessionFormState {
   liveClassId: string;
@@ -107,6 +113,12 @@ function useLiveClassOptions() {
   return { options, loading: query.isLoading };
 }
 
+const SESSIONS_VIEW_STEPS = [
+  'Sessão',
+  'Local e plataforma',
+  'Imagem e notas',
+] as const;
+
 export function SessionsView({ canManage }: { canManage: boolean }) {
   const toast = useToast();
   const confirm = useConfirm();
@@ -145,10 +157,12 @@ export function SessionsView({ canManage }: { canManage: boolean }) {
   const totalPages = data?.meta.totalPages ?? 1;
 
   const openNew = () => {
+    stepper.reset();
     setForm(EMPTY);
     setEditing('new');
   };
   const openEdit = (s: LiveClassSession) => {
+    stepper.reset();
     setForm({
       liveClassId: String(s.liveClassId),
       sessionDate: s.sessionDate.slice(0, 16),
@@ -240,6 +254,7 @@ export function SessionsView({ canManage }: { canManage: boolean }) {
     if (ok) remove.mutate(s);
   }
 
+  const stepper = useStepper(SESSIONS_VIEW_STEPS);
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
@@ -421,117 +436,120 @@ export function SessionsView({ canManage }: { canManage: boolean }) {
           <ModalContent
             title={editing === 'new' ? 'Nova sessão' : 'Editar sessão'}
           >
+            <ModalSteps stepper={stepper} />
             <div className="mt-4 space-y-4">
-              {editing === 'new' && (
-                <FormField label="Aula *" htmlFor="sv-liveclass">
-                  <Combobox
-                    items={liveClassOptions}
-                    value={form.liveClassId}
-                    onValueChange={(v) =>
-                      setForm((f) => ({ ...f, liveClassId: v }))
-                    }
-                    placeholder="Selecionar aula"
-                    searchPlaceholder="Escreva para filtrar…"
-                  />
-                </FormField>
-              )}
-              <FormField label="Data e hora *" htmlFor="sv-date">
-                <Input
-                  id="sv-date"
-                  type="datetime-local"
-                  value={form.sessionDate}
-                  onChange={(e) =>
-                    setForm((f) => ({ ...f, sessionDate: e.target.value }))
-                  }
-                  className="w-full"
-                />
-              </FormField>
-              <FormField label="Duração (min) *" htmlFor="sv-duration">
-                <Input
-                  id="sv-duration"
-                  type="number"
-                  min={15}
-                  value={form.durationMinutes}
-                  onChange={(e) =>
-                    setForm((f) => ({ ...f, durationMinutes: e.target.value }))
-                  }
-                  className="w-full"
-                />
-              </FormField>
-              <FormField label="Local/sala" htmlFor="sv-location">
-                <Input
-                  id="sv-location"
-                  value={form.location}
-                  onChange={(e) =>
-                    setForm((f) => ({ ...f, location: e.target.value }))
-                  }
-                  className="w-full"
-                />
-              </FormField>
-              <FormField label="Plataforma" htmlFor="sv-provider">
-                <Select
-                  items={SESSION_PROVIDER_ITEMS}
-                  value={form.meetingProvider || 'NONE'}
-                  onValueChange={(v) =>
-                    setForm((f) => ({
-                      ...f,
-                      meetingProvider:
-                        v === 'NONE' ? '' : (v as MeetingProvider),
-                    }))
-                  }
-                  className="w-full"
-                />
-              </FormField>
-              {form.meetingProvider !== 'JITSI' && (
-                <FormField
-                  label={
-                    form.meetingProvider === 'ZOOM'
-                      ? 'Link ou ID da reunião Zoom'
-                      : form.meetingProvider === 'TEAMS'
-                        ? 'Link da reunião Teams'
-                        : 'Link da reunião'
-                  }
-                  htmlFor="sv-meetingUrl"
-                >
+              <StepPanel stepper={stepper} index={0}>
+                {editing === 'new' && (
+                  <FormField label="Aula *" htmlFor="sv-liveclass">
+                    <Combobox
+                      items={liveClassOptions}
+                      value={form.liveClassId}
+                      onValueChange={(v) =>
+                        setForm((f) => ({ ...f, liveClassId: v }))
+                      }
+                      placeholder="Selecionar aula"
+                      searchPlaceholder="Escreva para filtrar…"
+                    />
+                  </FormField>
+                )}
+                <FormField label="Data e hora *" htmlFor="sv-date">
                   <Input
-                    id="sv-meetingUrl"
-                    value={form.meetingUrl}
+                    id="sv-date"
+                    type="datetime-local"
+                    value={form.sessionDate}
                     onChange={(e) =>
-                      setForm((f) => ({ ...f, meetingUrl: e.target.value }))
+                      setForm((f) => ({ ...f, sessionDate: e.target.value }))
                     }
                     className="w-full"
                   />
                 </FormField>
-              )}
-              <FormField label="Imagem da sessão" htmlFor="sv-thumbnail">
-                <CourseImageField
-                  value={form.thumbnailUrl || null}
-                  onChange={(v) =>
-                    setForm((f) => ({ ...f, thumbnailUrl: v ?? '' }))
-                  }
-                  alt="Pré-visualização da imagem da sessão"
-                />
-              </FormField>
-              <FormField label="Notas" htmlFor="sv-notes">
-                <Textarea
-                  id="sv-notes"
-                  value={form.notes}
-                  onChange={(e) =>
-                    setForm((f) => ({ ...f, notes: e.target.value }))
-                  }
-                  rows={2}
-                  className="w-full resize-none"
-                />
-              </FormField>
+                <FormField label="Duração (min) *" htmlFor="sv-duration">
+                  <Input
+                    id="sv-duration"
+                    type="number"
+                    min={15}
+                    value={form.durationMinutes}
+                    onChange={(e) =>
+                      setForm((f) => ({
+                        ...f,
+                        durationMinutes: e.target.value,
+                      }))
+                    }
+                    className="w-full"
+                  />
+                </FormField>
+              </StepPanel>
+              <StepPanel stepper={stepper} index={1}>
+                <FormField label="Local/sala" htmlFor="sv-location">
+                  <Input
+                    id="sv-location"
+                    value={form.location}
+                    onChange={(e) =>
+                      setForm((f) => ({ ...f, location: e.target.value }))
+                    }
+                    className="w-full"
+                  />
+                </FormField>
+                <FormField label="Plataforma" htmlFor="sv-provider">
+                  <Select
+                    items={SESSION_PROVIDER_ITEMS}
+                    value={form.meetingProvider || 'NONE'}
+                    onValueChange={(v) =>
+                      setForm((f) => ({
+                        ...f,
+                        meetingProvider:
+                          v === 'NONE' ? '' : (v as MeetingProvider),
+                      }))
+                    }
+                    className="w-full"
+                  />
+                </FormField>
+                {form.meetingProvider !== 'JITSI' && (
+                  <FormField
+                    label={
+                      form.meetingProvider === 'ZOOM'
+                        ? 'Link ou ID da reunião Zoom'
+                        : form.meetingProvider === 'TEAMS'
+                          ? 'Link da reunião Teams'
+                          : 'Link da reunião'
+                    }
+                    htmlFor="sv-meetingUrl"
+                  >
+                    <Input
+                      id="sv-meetingUrl"
+                      value={form.meetingUrl}
+                      onChange={(e) =>
+                        setForm((f) => ({ ...f, meetingUrl: e.target.value }))
+                      }
+                      className="w-full"
+                    />
+                  </FormField>
+                )}
+              </StepPanel>
+              <StepPanel stepper={stepper} index={2}>
+                <FormField label="Imagem da sessão" htmlFor="sv-thumbnail">
+                  <CourseImageField
+                    value={form.thumbnailUrl || null}
+                    onChange={(v) =>
+                      setForm((f) => ({ ...f, thumbnailUrl: v ?? '' }))
+                    }
+                    alt="Pré-visualização da imagem da sessão"
+                  />
+                </FormField>
+                <FormField label="Notas" htmlFor="sv-notes">
+                  <Textarea
+                    id="sv-notes"
+                    value={form.notes}
+                    onChange={(e) =>
+                      setForm((f) => ({ ...f, notes: e.target.value }))
+                    }
+                    rows={2}
+                    className="w-full resize-none"
+                  />
+                </FormField>
+              </StepPanel>
             </div>
-            <div className="mt-6 flex gap-3 border-t border-border pt-4">
-              <Button
-                intent="secondary"
-                className="flex-1 justify-center"
-                onClick={() => setEditing(null)}
-              >
-                Cancelar
-              </Button>
+            <StepFooter stepper={stepper} onCancel={() => setEditing(null)}>
               <Button
                 className="flex-1 justify-center"
                 onClick={() => save.mutate(undefined)}
@@ -542,7 +560,7 @@ export function SessionsView({ canManage }: { canManage: boolean }) {
               >
                 Guardar
               </Button>
-            </div>
+            </StepFooter>
           </ModalContent>
         </Modal>
       )}
