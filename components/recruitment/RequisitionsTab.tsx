@@ -28,7 +28,6 @@ import { RequisitionDetailModal } from './RequisitionDetailModal';
 import { RequisitionFormModal } from './RequisitionFormModal';
 import {
   APPROVAL_ROLE_LABEL,
-  PRIORITY_CLS,
   PRIORITY_LABEL,
   REQUISITION_FILTERS,
   REQUISITION_STATUS,
@@ -176,24 +175,12 @@ export function RequisitionsTab({
                         </TableCell>
                         <TableCell>{r.title}</TableCell>
                         <TableCell>{r.headcount}</TableCell>
-                        <TableCell>
-                          <span
-                            className={`rounded-pill px-2.5 py-0.5 text-xs font-semibold ${PRIORITY_CLS[r.priority]}`}
-                          >
-                            {PRIORITY_LABEL[r.priority]}
-                          </span>
-                        </TableCell>
+                        <TableCell>{PRIORITY_LABEL[r.priority]}</TableCell>
                         <TableCell>
                           {r.deadline ? formatDate(r.deadline) : '—'}
                         </TableCell>
                         <TableCell>
-                          {current ? (
-                            <span className="rounded-pill bg-info px-2.5 py-0.5 text-xs font-semibold text-white">
-                              {APPROVAL_ROLE_LABEL[current.role]}
-                            </span>
-                          ) : (
-                            '—'
-                          )}
+                          {current ? APPROVAL_ROLE_LABEL[current.role] : '—'}
                         </TableCell>
                         <TableCell>
                           <span

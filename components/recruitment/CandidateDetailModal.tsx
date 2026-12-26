@@ -5,7 +5,7 @@
 
 'use client';
 
-import { useState, type ReactNode } from 'react';
+import { useRef, useState, type ChangeEvent, type ReactNode } from 'react';
 import {
   AlertCircle,
   Contact,
@@ -24,6 +24,7 @@ import { useCurrentRole } from '@/hooks/useCurrentRole';
 import { useToast } from '@/providers/ToastProvider';
 import { downloadFromApi } from '@/lib/download';
 import { formatDate, formatMoney } from '@/lib/format';
+import { MAX_UPLOAD_BYTES, resizePortraitToDataUrl } from '@/lib/image';
 import { resolveBadge } from '@/lib/statusBadge';
 import { Button } from '@/components/ui/Button';
 import {
@@ -177,6 +178,36 @@ function Body({ c, onClose }: { c: CandidateDetail; onClose: () => void }) {
   const [error, setError] = useState('');
   const [reason, setReason] = useState('');
   const [confirming, setConfirming] = useState(false);
+  const photoInput = useRef<HTMLInputElement>(null);
+  const [processingPhoto, setProcessingPhoto] = useState(false);
+
+  const photoError = (title: string) => notify({ title, intent: 'danger' });
+
+  const changePhoto = async (e: ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = ''; // permite voltar a escolher o mesmo ficheiro
+    if (!file) return;
+    if (file.size > MAX_UPLOAD_BYTES) {
+      return photoError('A fotografia não pode exceder 8 MB.');
+    }
+    setProcessingPhoto(true);
+    try {
+      const photoUrl = await resizePortraitToDataUrl(file);
+      act.mutate(
+        { action: 'photo', photoUrl },
+        {
+          onSuccess: () =>
+            notify({ title: 'Fotografia atualizada', intent: 'success' }),
+          onError: (err) =>
+            photoError(err.message || 'Não foi possível guardar a fotografia.'),
+        },
+      );
+    } catch {
+      photoError('Não foi possível processar a fotografia.');
+    } finally {
+      setProcessingPhoto(false);
+    }
+  };
 
   const activeConsent = c.consents.some(
     (k) =>
@@ -230,6 +261,29 @@ function Body({ c, onClose }: { c: CandidateDetail; onClose: () => void }) {
               </div>
             )}
           </div>
+          {isAdmin && !c.anonymizedAt && (
+            <>
+              {/* eslint-disable-next-line react/forbid-elements */}
+              <input
+                ref={photoInput}
+                type="file"
+                accept="image/png,image/jpeg,image/webp"
+                aria-label="Fotografia do candidato"
+                hidden
+                onChange={changePhoto}
+              />
+              <Button
+                type="button"
+                size="sm"
+                intent="secondary"
+                className="absolute bottom-3 left-3 z-10"
+                loading={processingPhoto || act.isPending}
+                onClick={() => photoInput.current?.click()}
+              >
+                {c.photoUrl ? 'Mudar fotografia' : 'Adicionar fotografia'}
+              </Button>
+            </>
+          )}
         </div>
 
         <div className="relative flex min-w-0 flex-1 flex-col gap-3 py-6 pl-8 pr-14">

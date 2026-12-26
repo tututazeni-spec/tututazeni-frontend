@@ -399,9 +399,14 @@ export function useCandidateAction(id: string) {
     | { action: 'merge'; sourceId: string }
     | { action: 'revoke-consent'; consentId: string }
     | { action: 'renew-consent'; purpose: string }
+    | { action: 'photo'; photoUrl: string }
   >(
     (v) => {
       switch (v.action) {
+        case 'photo':
+          return apiClient.patch(`${BASE}/candidates/${id}`, {
+            photoUrl: v.photoUrl,
+          });
         case 'anonymize':
           return apiClient.post(`${BASE}/candidates/${id}/anonymize`, {
             reason: v.reason,

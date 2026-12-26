@@ -23,6 +23,7 @@ import {
 } from '@/hooks/useRecruitment';
 import { useDebounce } from '@/hooks/useDebounce';
 import { useHasRole } from '@/hooks/useCurrentRole';
+import { useConfirm } from '@/providers/ConfirmProvider';
 import { useToast } from '@/providers/ToastProvider';
 import { formatDate } from '@/lib/format';
 import { resolveBadge } from '@/lib/statusBadge';
@@ -68,11 +69,12 @@ function Board({
   onOpen: (id: string) => void;
 }) {
   const notify = useToast();
+  const confirm = useConfirm();
   const move = useMoveApplication();
   const [dragId, setDragId] = useState<string | null>(null);
   const [overStage, setOverStage] = useState<string | null>(null);
 
-  const drop = (stageId: string) => {
+  const drop = async (stageId: string) => {
     const id = dragId;
     setDragId(null);
     setOverStage(null);
@@ -81,6 +83,15 @@ function Board({
       s.applications.some((a) => a.id === id),
     );
     if (!from || from.id === stageId) return;
+    const to = board.stages.find((s) => s.id === stageId);
+    const card = from.applications.find((a) => a.id === id);
+    const yes = await confirm({
+      title: `Mover para a etapa "${to?.name}"?`,
+      message: card?.candidate.fullName,
+      confirmLabel: 'Sim',
+      cancelLabel: 'Não',
+    });
+    if (!yes) return;
     move.mutate(
       { id, stageId },
       {
@@ -120,7 +131,7 @@ function Board({
             }
             onDrop={(e) => {
               e.preventDefault();
-              if (canMove) drop(s.id);
+              if (canMove) void drop(s.id);
             }}
             className={cn(
               'relative flex min-h-60 w-72 shrink-0 flex-col overflow-hidden rounded-panel shadow-md transition-[filter]',

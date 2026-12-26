@@ -220,6 +220,7 @@ export interface CandidateListItem {
   fullName: string;
   email: string;
   phone: string | null;
+  photoUrl: string | null;
   headline: string | null;
   residence: string | null;
   skills: string[];

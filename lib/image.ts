@@ -70,6 +70,28 @@ export async function resizeImageToDataUrl(
   return out;
 }
 
+/** Do melhor para o pior: fica o primeiro que couber no limite do backend. */
+const PORTRAIT_ATTEMPTS = [
+  { maxSide: 1000, quality: 0.9 },
+  { maxSide: 1000, quality: 0.8 },
+  { maxSide: 800, quality: 0.8 },
+  { maxSide: 640, quality: 0.8 },
+  { maxSide: 512, quality: 0.75 },
+] as const;
+
+/**
+ * Fotografia mostrada em grande (ex.: perfil do candidato): mantém a proporção
+ * e a maior resolução que couber no limite de `MAX_AVATAR_DATA_URL_LEN`.
+ */
+export async function resizePortraitToDataUrl(file: File): Promise<string> {
+  const img = await loadImage(await readFileAsDataUrl(file));
+  for (const { maxSide, quality } of PORTRAIT_ATTEMPTS) {
+    const out = drawKeepAspect(img, maxSide, quality);
+    if (out.length <= MAX_AVATAR_DATA_URL_LEN) return out;
+  }
+  throw new Error('IMAGE_TOO_LARGE');
+}
+
 /**
  * Redimensiona mantendo a proporção (sem recorte): o lado maior fica com no
  * máximo `maxSide` px. Para fotos que são mostradas inteiras (ex.: oradores).
@@ -79,6 +101,14 @@ export async function resizeImageKeepAspect(
   maxSide = 1024,
 ): Promise<string> {
   const img = await loadImage(await readFileAsDataUrl(file));
+  return drawKeepAspect(img, maxSide, 0.85);
+}
+
+function drawKeepAspect(
+  img: HTMLImageElement,
+  maxSide: number,
+  quality: number,
+): string {
   const scale = Math.min(
     1,
     maxSide / Math.max(img.naturalWidth, img.naturalHeight),
@@ -89,5 +119,5 @@ export async function resizeImageKeepAspect(
   const ctx = canvas.getContext('2d');
   if (!ctx) throw new Error('Canvas 2D indisponível');
   ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-  return canvas.toDataURL('image/jpeg', 0.85);
+  return canvas.toDataURL('image/jpeg', quality);
 }

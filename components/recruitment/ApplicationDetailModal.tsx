@@ -27,6 +27,7 @@ import { Textarea } from '@/components/ui/Textarea';
 import { ApplicationTestsSection } from './ApplicationTestsSection';
 import { ReferencesSection } from './ReferencesSection';
 import { OfferFormModal } from './OfferFormModal';
+import { useConfirm } from '@/providers/ConfirmProvider';
 import { ScheduleInterviewModal } from './ScheduleInterviewModal';
 import { ScreeningSection } from './ScreeningSection';
 import {
@@ -81,6 +82,19 @@ function Body({ a, onClose }: { a: ApplicationDetail; onClose: () => void }) {
       onError: (e) =>
         setError(e.message || 'Não foi possível concluir a ação.'),
     });
+  };
+
+  // Pergunta "Sim ou Não" antes de mudar o rumo da candidatura.
+  const confirm = useConfirm();
+  const ask = async (title: string, onYes: () => void, destructive = false) => {
+    const yes = await confirm({
+      title,
+      message: a.candidate.fullName,
+      confirmLabel: 'Sim',
+      cancelLabel: 'Não',
+      destructive,
+    });
+    if (yes) onYes();
   };
 
   // Fora do processo (banco de talentos, reprovada, desistência): pode voltar a uma etapa.
@@ -414,9 +428,11 @@ function Body({ a, onClose }: { a: ApplicationDetail; onClose: () => void }) {
                     type="button"
                     disabled={act.isPending}
                     onClick={() =>
-                      run(
-                        { action: 'talent-pool' },
-                        'Movida para o banco de talentos',
+                      void ask('Mover para o banco de talentos?', () =>
+                        run(
+                          { action: 'talent-pool' },
+                          'Movida para o banco de talentos',
+                        ),
                       )
                     }
                   >
@@ -428,7 +444,12 @@ function Body({ a, onClose }: { a: ApplicationDetail; onClose: () => void }) {
                     type="button"
                     disabled={act.isPending}
                     onClick={() =>
-                      run({ action: 'withdraw' }, 'Desistência registada')
+                      void ask(
+                        'Registar a desistência?',
+                        () =>
+                          run({ action: 'withdraw' }, 'Desistência registada'),
+                        true,
+                      )
                     }
                   >
                     Desistiu
@@ -451,14 +472,19 @@ function Body({ a, onClose }: { a: ApplicationDetail; onClose: () => void }) {
                       onClick={() => {
                         if (!reason.trim())
                           return setError('Indique o motivo da reprovação.');
-                        run(
-                          {
-                            action: 'reject',
-                            reason: reason.trim(),
-                            notifyCandidate: notify_,
-                          },
-                          'Candidatura reprovada',
-                          () => setRejecting(false),
+                        void ask(
+                          'Reprovar a candidatura?',
+                          () =>
+                            run(
+                              {
+                                action: 'reject',
+                                reason: reason.trim(),
+                                notifyCandidate: notify_,
+                              },
+                              'Candidatura reprovada',
+                              () => setRejecting(false),
+                            ),
+                          true,
                         );
                       }}
                     >
@@ -468,7 +494,11 @@ function Body({ a, onClose }: { a: ApplicationDetail; onClose: () => void }) {
                   <Button
                     size="sm"
                     type="button"
-                    onClick={() => setScheduling(true)}
+                    onClick={() =>
+                      void ask('Agendar uma entrevista?', () =>
+                        setScheduling(true),
+                      )
+                    }
                   >
                     Agendar entrevista
                   </Button>

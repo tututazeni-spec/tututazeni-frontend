@@ -20,7 +20,7 @@ import {
 } from '@/hooks/useRecruitment';
 import { useToast } from '@/providers/ToastProvider';
 import { readFileAsDataUrl } from '@/lib/careersApi';
-import { resizeImageToDataUrl } from '@/lib/image';
+import { resizePortraitToDataUrl } from '@/lib/image';
 import { COUNTRY_OPTIONS } from '@/lib/countries';
 import { Avatar } from '@/components/ui/Avatar';
 import { AlertCard } from '@/components/ui/AlertCard';
@@ -186,7 +186,7 @@ export function CandidateFormModal({ onClose }: CandidateFormModalProps) {
       return setError('A fotografia deve ser uma imagem.');
     }
     try {
-      setPhoto(await resizeImageToDataUrl(file, 256));
+      setPhoto(await resizePortraitToDataUrl(file));
       setError('');
     } catch {
       setError('Não foi possível processar a fotografia.');

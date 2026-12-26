@@ -7,6 +7,7 @@ import { useState } from 'react';
 import { Filter, Users } from 'lucide-react';
 import { useCandidates } from '@/hooks/useRecruitment';
 import { useDebounce } from '@/hooks/useDebounce';
+import { Avatar } from '@/components/ui/Avatar';
 import { Button } from '@/components/ui/Button';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { Pagination } from '@/components/ui/Pagination';
@@ -139,12 +140,21 @@ export function CandidatesTab({ canCreate }: CandidatesTabProps) {
                       }}
                     >
                       <TableCell>
-                        <div className="font-semibold">{c.fullName}</div>
-                        {c.headline && (
-                          <div className="text-xs text-ink-muted">
-                            {c.headline}
+                        <div className="flex items-center gap-3">
+                          <Avatar
+                            name={c.fullName}
+                            url={c.photoUrl ?? undefined}
+                            className="shrink-0"
+                          />
+                          <div>
+                            <div className="font-semibold">{c.fullName}</div>
+                            {c.headline && (
+                              <div className="text-xs text-ink-muted">
+                                {c.headline}
+                              </div>
+                            )}
                           </div>
-                        )}
+                        </div>
                       </TableCell>
                       <TableCell>
                         <div>{c.email}</div>
@@ -155,17 +165,11 @@ export function CandidatesTab({ canCreate }: CandidatesTabProps) {
                         )}
                       </TableCell>
                       <TableCell>
-                        <div className="flex max-w-xs flex-wrap gap-1">
-                          {c.skills.slice(0, 4).map((s) => (
-                            <span
-                              key={s}
-                              className="rounded-pill bg-info px-2 py-0.5 text-xs font-semibold text-white"
-                            >
-                              {s}
-                            </span>
-                          ))}
+                        <div className="max-w-xs">
+                          {c.skills.slice(0, 4).join(', ') || '—'}
                           {c.skills.length > 4 && (
                             <span className="text-xs text-ink-muted">
+                              {' '}
                               +{c.skills.length - 4}
                             </span>
                           )}
