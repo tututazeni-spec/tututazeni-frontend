@@ -906,6 +906,14 @@ export function usePoolMembers(poolId: string, params: MemberListParams) {
   );
 }
 
+export function usePoolSkills(poolId: string) {
+  return useApiQuery<string[]>(
+    queryKeys.recruitment.poolSkills(poolId),
+    `${BASE}/talent-pool/${poolId}/skills`,
+    { enabled: Boolean(poolId), staleTime: STALE_TIME.DYNAMIC },
+  );
+}
+
 export function useRetention() {
   return useApiQuery<RetentionItem[]>(
     queryKeys.recruitment.retention(),

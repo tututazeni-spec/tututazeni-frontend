@@ -1607,6 +1607,8 @@ export const queryKeys = {
     pools: () => [...queryKeys.recruitment.all, 'pools'] as const,
     poolMembers: (poolId: string, params: Record<string, unknown>) =>
       [...queryKeys.recruitment.all, 'pool-members', poolId, params] as const,
+    poolSkills: (poolId: string) =>
+      [...queryKeys.recruitment.all, 'pool-skills', poolId] as const,
     retention: () => [...queryKeys.recruitment.all, 'retention'] as const,
     internalMobility: () =>
       [...queryKeys.recruitment.all, 'internal-mobility'] as const,

@@ -3,7 +3,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { animate, useInView, useReducedMotion } from 'framer-motion';
+import { animate, motion, useInView, useReducedMotion } from 'framer-motion';
 import { Card } from '@/components/ui/Card';
 import { Lift } from '@/components/ui/Lift';
 import { CountUp } from '@/components/ui/CountUp';
@@ -36,7 +36,8 @@ function useDrawProgress() {
 
 export interface DonutStatCardProps {
   label: string;
-  value: number;
+  /** `null` = sem dados: anel vazio e «—» ao centro (não é 0%). */
+  value: number | null;
   sub?: string;
   /** Sem moldura (omisso): só título e rosca; `bare={false}` repõe o Card. */
   bare?: boolean;
@@ -44,6 +45,8 @@ export interface DonutStatCardProps {
   color?: string;
   /** `false` desliga o arrastar do cartão (omisso: arrasta). */
   draggable?: boolean;
+  /** O anel entra a rodar e a crescer, visível mesmo sem dados. */
+  spin?: boolean;
 }
 
 // Rosca de progresso em Card próprio (fora do estilo NavyStatCard): azul escuro
@@ -56,9 +59,11 @@ export function DonutStatCard({
   color,
   bare = true,
   draggable,
+  spin,
 }: DonutStatCardProps) {
+  const reduce = useReducedMotion();
   const { ref, t } = useDrawProgress();
-  const pct = Math.min(100, Math.max(0, value));
+  const pct = Math.min(100, Math.max(0, value ?? 0));
   const parts = (
     color
       ? [
@@ -91,36 +96,49 @@ export function DonutStatCard({
         {label}
       </h3>
       <div ref={ref} className="relative" style={{ width: size, height: size }}>
-        <svg
-          width={size}
-          height={size}
-          viewBox={`0 0 ${size} ${size}`}
-          role="img"
-          aria-label={`${label}: ${Math.round(value)}%`}
-          className="-rotate-90"
+        <motion.div
+          initial={
+            spin && !reduce ? { rotate: -360, scale: 0.6, opacity: 0 } : false
+          }
+          whileInView={{ rotate: 0, scale: 1, opacity: 1 }}
+          viewport={{ once: false }}
+          transition={{ duration: 1.1, ease: [0.16, 1, 0.3, 1] }}
         >
-          {parts.map((p, i) => {
-            const len = (p.v / 100) * circ;
-            const drawn = len * t;
-            const el = (
-              <circle
-                key={i}
-                cx={size / 2}
-                cy={size / 2}
-                r={r}
-                fill="none"
-                stroke={p.color}
-                strokeWidth={stroke}
-                strokeDasharray={`${Math.max(0, drawn - gap * t)} ${circ}`}
-                strokeDashoffset={-offset * t}
-              />
-            );
-            offset += len;
-            return el;
-          })}
-        </svg>
+          <svg
+            width={size}
+            height={size}
+            viewBox={`0 0 ${size} ${size}`}
+            role="img"
+            aria-label={
+              value === null
+                ? `${label}: sem dados`
+                : `${label}: ${Math.round(value)}%`
+            }
+            className="-rotate-90"
+          >
+            {parts.map((p, i) => {
+              const len = (p.v / 100) * circ;
+              const drawn = len * t;
+              const el = (
+                <circle
+                  key={i}
+                  cx={size / 2}
+                  cy={size / 2}
+                  r={r}
+                  fill="none"
+                  stroke={p.color}
+                  strokeWidth={stroke}
+                  strokeDasharray={`${Math.max(0, drawn - gap * t)} ${circ}`}
+                  strokeDashoffset={-offset * t}
+                />
+              );
+              offset += len;
+              return el;
+            })}
+          </svg>
+        </motion.div>
         <span className="absolute inset-0 flex items-center justify-center font-display text-xl font-bold text-ink">
-          <CountUp value={`${Math.round(value)}%`} />
+          {value === null ? '—' : <CountUp value={`${Math.round(value)}%`} />}
         </span>
       </div>
       {sub && (

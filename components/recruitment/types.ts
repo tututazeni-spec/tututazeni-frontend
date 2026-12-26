@@ -703,6 +703,7 @@ export interface PoolMember {
     fullName: string;
     email: string;
     headline: string | null;
+    photoUrl: string | null;
     skills: string[];
     residence: string | null;
   };
@@ -730,7 +731,8 @@ export interface MyReferral {
   id: string;
   referralStatus: PoolMember['referralStatus'];
   addedAt: string;
-  candidate: { fullName: string };
+  retentionUntil: string | null;
+  candidate: { fullName: string; email: string | null; note: string | null };
 }
 
 // ─── Analytics ─────────────────────────────────────────────────────────────
