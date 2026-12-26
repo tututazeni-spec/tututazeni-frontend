@@ -610,7 +610,12 @@ export interface Offer {
   negotiations: OfferNegotiation[];
   application: {
     id: string;
-    candidate: { id: string; fullName: string; email: string };
+    candidate: {
+      id: string;
+      fullName: string;
+      email: string;
+      photoUrl: string | null;
+    };
     vacancy: { id: string; code: string; title: string } | null;
   };
   /** Só devolvido no envio. */

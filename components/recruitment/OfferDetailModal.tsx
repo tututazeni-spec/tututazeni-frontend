@@ -18,6 +18,7 @@ import { useToast } from '@/providers/ToastProvider';
 import { downloadFromApi } from '@/lib/download';
 import { formatDate, formatMoney } from '@/lib/format';
 import { resolveBadge } from '@/lib/statusBadge';
+import { Avatar } from '@/components/ui/Avatar';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
 import { Modal, ModalContent } from '@/components/ui/Modal';
@@ -138,9 +139,17 @@ function Body({
         <h2 className="mt-3 break-words font-display text-[28px] font-extrabold leading-tight text-[#0F1F3D] md:pr-10 md:text-[34px]">
           {o.positionTitle}
         </h2>
-        <p className="mt-2 font-body text-[15px] leading-relaxed text-[#374151]">
-          Proposta para {o.application.candidate.fullName}
-        </p>
+        <div className="mt-2 flex flex-wrap items-center gap-3">
+          <p className="font-body text-[15px] leading-relaxed text-[#374151]">
+            Proposta para {o.application.candidate.fullName}
+          </p>
+          <Avatar
+            name={o.application.candidate.fullName}
+            url={o.application.candidate.photoUrl ?? undefined}
+            size="lg"
+            className="h-16 w-16 shrink-0 text-lg"
+          />
+        </div>
         <dl className="mt-5 grid grid-cols-2 gap-3 md:grid-cols-4">
           <Stat
             label="Salário base"
