@@ -110,7 +110,7 @@ export function AssessmentsTab({ canManage }: AssessmentsTabProps) {
                   {data.map((a) => {
                     const st = resolveBadge(ASSESSMENT_STATUS, a.status);
                     return (
-                      <TableRow key={a.id}>
+                      <TableRow key={a.id} className="hover:bg-transparent">
                         <TableCell className="font-semibold">
                           {a.title}
                         </TableCell>

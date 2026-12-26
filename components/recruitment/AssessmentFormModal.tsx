@@ -26,6 +26,9 @@ import {
   StepPanel,
   useStepper,
 } from '@/components/ui/Stepper';
+import type { ExerciseType } from '@/components/ai-tutor/exerciseTypes';
+import { AiExercisePanel } from './AiExercisePanel';
+import { aiToDescription, aiToQuestions } from './aiQuestions';
 import { ASSESSMENT_TYPE_LABEL, QUESTION_TYPE_LABEL } from './constants';
 import type {
   AssessmentDetail,
@@ -40,6 +43,12 @@ export interface AssessmentFormModalProps {
 }
 
 const LETTERS = 'abcdefghij';
+const MAX_QUESTIONS = 100;
+const MAX_DESCRIPTION = 3000;
+
+/** A questão vazia com que um teste novo começa: a IA substitui-a. */
+const isBlank = (q: AssessmentQuestion) =>
+  !q.text.trim() && (q.options ?? []).every((o) => !o.text.trim());
 
 function newQuestion(n: number): AssessmentQuestion {
   return {
@@ -111,6 +120,7 @@ function QuestionEditor({
       <div className="grid gap-3 sm:grid-cols-[2fr_1fr]">
         <FormField label="Tipo" htmlFor={`qt-${q.id}`}>
           <NativeSelect
+            variant="underline"
             id={`qt-${q.id}`}
             className="w-full"
             value={q.type}
@@ -125,6 +135,7 @@ function QuestionEditor({
         </FormField>
         <FormField label="Pontos" htmlFor={`qp-${q.id}`}>
           <Input
+            variant="underline"
             id={`qp-${q.id}`}
             type="number"
             min={1}
@@ -136,6 +147,7 @@ function QuestionEditor({
       </div>
       <FormField label="Enunciado *" htmlFor={`qx-${q.id}`}>
         <Textarea
+          variant="underline"
           id={`qx-${q.id}`}
           rows={2}
           className="w-full"
@@ -161,6 +173,7 @@ function QuestionEditor({
                   onChange={() => toggleCorrect(o.id)}
                 />
                 <Input
+                  variant="underline"
                   aria-label={`Texto da opção ${o.id.toUpperCase()}`}
                   value={o.text}
                   maxLength={500}
@@ -217,6 +230,7 @@ function QuestionEditor({
       {q.type === 'TRUE_FALSE' && (
         <FormField label="Resposta certa" htmlFor={`qc-${q.id}`}>
           <NativeSelect
+            variant="underline"
             id={`qc-${q.id}`}
             className="w-full"
             value={q.correct?.[0] ?? 'true'}
@@ -235,6 +249,7 @@ function QuestionEditor({
           hint="Separadas por vírgula. Vazio = correção manual."
         >
           <Input
+            variant="underline"
             id={`qs-${q.id}`}
             value={(q.correct ?? []).join(', ')}
             onChange={(e) =>
@@ -314,6 +329,38 @@ function Form({
   };
   const stepper = useStepper(STEPS, validateStep);
 
+  const addFromAi = (format: ExerciseType, content: unknown) => {
+    setError('');
+    if (format === 'SUMMARY' || format === 'STUDY_PLAN') {
+      const text = aiToDescription(content);
+      if (!text) return setError('A IA não devolveu texto. Tente de novo.');
+      setDescription((d) =>
+        [d.trim(), text].filter(Boolean).join('\n\n').slice(0, MAX_DESCRIPTION),
+      );
+      notify({
+        title: 'Texto adicionado à descrição do teste (1.ª etapa)',
+        intent: 'success',
+      });
+      return;
+    }
+    let n = 0;
+    const made = aiToQuestions(
+      format,
+      content,
+      () => `ai${Date.now().toString(36)}${(n += 1)}`,
+    );
+    if (made.length === 0) {
+      return setError('A IA não devolveu perguntas válidas. Tente de novo.');
+    }
+    setQuestions((l) =>
+      [...l.filter((q) => !isBlank(q)), ...made].slice(0, MAX_QUESTIONS),
+    );
+    notify({
+      title: `${made.length} questão(ões) adicionada(s). Reveja antes de guardar.`,
+      intent: 'success',
+    });
+  };
+
   const submit = () => {
     setError('');
     const problem = stepper.steps.map((_, i) => validateStep(i)).find(Boolean);
@@ -359,6 +406,7 @@ function Form({
           <div className="grid gap-4 sm:grid-cols-2">
             <FormField label="Título *" htmlFor="as-title">
               <Input
+                variant="underline"
                 id="as-title"
                 value={title}
                 maxLength={200}
@@ -367,6 +415,7 @@ function Form({
             </FormField>
             <FormField label="Tipo" htmlFor="as-type">
               <NativeSelect
+                variant="underline"
                 id="as-type"
                 className="w-full"
                 value={type}
@@ -381,6 +430,7 @@ function Form({
             </FormField>
             <FormField label="Tempo limite (min)" htmlFor="as-time">
               <Input
+                variant="underline"
                 id="as-time"
                 type="number"
                 min={1}
@@ -391,6 +441,7 @@ function Form({
             </FormField>
             <FormField label="Nota mínima (0–100)" htmlFor="as-pass">
               <Input
+                variant="underline"
                 id="as-pass"
                 type="number"
                 min={0}
@@ -402,6 +453,7 @@ function Form({
           </div>
           <FormField label="Descrição / instruções" htmlFor="as-desc">
             <Textarea
+              variant="underline"
               id="as-desc"
               rows={2}
               className="w-full"
@@ -421,6 +473,7 @@ function Form({
         </StepPanel>
 
         <StepPanel stepper={stepper} index={1}>
+          <AiExercisePanel onGenerated={addFromAi} />
           <ol className="space-y-3">
             {questions.map((q, i) => (
               <QuestionEditor
@@ -438,7 +491,7 @@ function Form({
               />
             ))}
           </ol>
-          {questions.length < 100 && (
+          {questions.length < MAX_QUESTIONS && (
             <Button
               intent="secondary"
               size="sm"
