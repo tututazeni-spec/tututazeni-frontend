@@ -29,6 +29,12 @@ import { Modal, ModalContent } from '@/components/ui/Modal';
 import { Select } from '@/components/ui/Select';
 import { CycleDescriptionBuilder } from './CycleDescriptionBuilder';
 import { MODEL_LABEL, TYPE_LABEL } from './constants';
+import {
+  ModalSteps,
+  StepFooter,
+  StepPanel,
+  useStepper,
+} from '@/components/ui/Stepper';
 
 export interface CreateCycleModalProps {
   onClose: () => void;
@@ -57,6 +63,8 @@ const DEFAULT_WEIGHTS: Record<WeightType, string> = {
   SUBORDINATE: '20',
   CLIENT: '0',
 };
+
+const CREATE_CYCLE_MODAL_STEPS = ['Ciclo', 'Descrição e imagem'] as const;
 
 export function CreateCycleModal({
   onClose,
@@ -140,6 +148,11 @@ export function CreateCycleModal({
     createCycle.mutate(undefined);
   });
 
+  const validateStep = (s: number): string => {
+    if (s === 0 && !form.name.trim()) return 'Indique o nome do ciclo.';
+    return '';
+  };
+  const stepper = useStepper(CREATE_CYCLE_MODAL_STEPS, validateStep);
   return (
     <Modal open onOpenChange={(open) => !open && onClose()}>
       <ModalContent
@@ -147,6 +160,7 @@ export function CreateCycleModal({
         description="Cria um ciclo com o modelo e os pesos por tipo de avaliador desejados."
         className="max-w-lg max-h-[90vh] overflow-y-auto"
       >
+        <ModalSteps stepper={stepper} />
         <div className="mt-5 space-y-4">
           {error && (
             <div className="flex items-center gap-2 p-3 bg-danger-subtle text-danger-ink rounded-card text-sm">
@@ -155,109 +169,105 @@ export function CreateCycleModal({
             </div>
           )}
 
-          <FormField label="Nome *" htmlFor="cyc-name">
-            <Input
-              id="cyc-name"
-              value={form.name}
-              onChange={(e) => setField('name', e.target.value)}
-              className="w-full"
-              placeholder="Ex.: Avaliação de Desempenho 2026 — S1"
-            />
-          </FormField>
-
-          <FormField label="Modelo *" htmlFor="cyc-model">
-            <Select
-              items={MODEL_ITEMS}
-              value={form.model}
-              onValueChange={(v) => setField('model', v)}
-              className="w-full"
-            />
-          </FormField>
-
-          <div className="grid grid-cols-2 gap-3">
-            <FormField label="Início *" htmlFor="cyc-start">
+          <StepPanel stepper={stepper} index={0}>
+            <FormField label="Nome *" htmlFor="cyc-name">
               <Input
-                id="cyc-start"
-                type="date"
-                value={form.startDate}
-                onChange={(e) => setField('startDate', e.target.value)}
+                id="cyc-name"
+                value={form.name}
+                onChange={(e) => setField('name', e.target.value)}
+                className="w-full"
+                placeholder="Ex.: Avaliação de Desempenho 2026 — S1"
+              />
+            </FormField>
+
+            <FormField label="Modelo *" htmlFor="cyc-model">
+              <Select
+                items={MODEL_ITEMS}
+                value={form.model}
+                onValueChange={(v) => setField('model', v)}
                 className="w-full"
               />
             </FormField>
-            <FormField label="Fim *" htmlFor="cyc-end">
-              <Input
-                id="cyc-end"
-                type="date"
-                value={form.endDate}
-                onChange={(e) => setField('endDate', e.target.value)}
-                className="w-full"
+
+            <div className="grid grid-cols-2 gap-3">
+              <FormField label="Início *" htmlFor="cyc-start">
+                <Input
+                  id="cyc-start"
+                  type="date"
+                  value={form.startDate}
+                  onChange={(e) => setField('startDate', e.target.value)}
+                  className="w-full"
+                />
+              </FormField>
+              <FormField label="Fim *" htmlFor="cyc-end">
+                <Input
+                  id="cyc-end"
+                  type="date"
+                  value={form.endDate}
+                  onChange={(e) => setField('endDate', e.target.value)}
+                  className="w-full"
+                />
+              </FormField>
+            </div>
+          </StepPanel>
+          <StepPanel stepper={stepper} index={1}>
+            <FormField label="Descrição" htmlFor="cyc-description">
+              <CycleDescriptionBuilder
+                onChange={(v) => setField('description', v)}
               />
             </FormField>
-          </div>
 
-          <FormField label="Descrição" htmlFor="cyc-description">
-            <CycleDescriptionBuilder
-              onChange={(v) => setField('description', v)}
-            />
-          </FormField>
+            <FormField label="Imagem do ciclo" htmlFor="cyc-image">
+              <CourseImageField
+                value={form.imageUrl || null}
+                onChange={(v) => setField('imageUrl', v ?? '')}
+                alt="Pré-visualização da imagem do ciclo"
+              />
+            </FormField>
 
-          <FormField label="Imagem do ciclo" htmlFor="cyc-image">
-            <CourseImageField
-              value={form.imageUrl || null}
-              onChange={(v) => setField('imageUrl', v ?? '')}
-              alt="Pré-visualização da imagem do ciclo"
-            />
-          </FormField>
-
-          <div>
-            <div className="flex items-baseline justify-between">
-              <span className="font-body text-sm font-medium text-ink">
-                Pesos por tipo de avaliador
-              </span>
-              <span
-                className={
-                  weightTotal === 100
-                    ? 'font-body text-xs text-success-ink'
-                    : 'font-body text-xs text-danger-ink'
-                }
-              >
-                Total: {weightTotal} / 100
-              </span>
+            <div>
+              <div className="flex items-baseline justify-between">
+                <span className="font-body text-sm font-medium text-ink">
+                  Pesos por tipo de avaliador
+                </span>
+                <span
+                  className={
+                    weightTotal === 100
+                      ? 'font-body text-xs text-success-ink'
+                      : 'font-body text-xs text-danger-ink'
+                  }
+                >
+                  Total: {weightTotal} / 100
+                </span>
+              </div>
+              <div className="mt-2 space-y-2">
+                {WEIGHT_TYPES.map((type) => (
+                  <div key={type} className="flex items-center gap-3">
+                    <label
+                      htmlFor={`cyc-w-${type}`}
+                      className="flex-1 font-body text-sm text-ink-muted"
+                    >
+                      {TYPE_LABEL[type]}
+                    </label>
+                    <Input
+                      id={`cyc-w-${type}`}
+                      type="number"
+                      min={0}
+                      max={100}
+                      value={weights[type]}
+                      onChange={(e) =>
+                        setWeights((w) => ({ ...w, [type]: e.target.value }))
+                      }
+                      className="w-24"
+                    />
+                  </div>
+                ))}
+              </div>
             </div>
-            <div className="mt-2 space-y-2">
-              {WEIGHT_TYPES.map((type) => (
-                <div key={type} className="flex items-center gap-3">
-                  <label
-                    htmlFor={`cyc-w-${type}`}
-                    className="flex-1 font-body text-sm text-ink-muted"
-                  >
-                    {TYPE_LABEL[type]}
-                  </label>
-                  <Input
-                    id={`cyc-w-${type}`}
-                    type="number"
-                    min={0}
-                    max={100}
-                    value={weights[type]}
-                    onChange={(e) =>
-                      setWeights((w) => ({ ...w, [type]: e.target.value }))
-                    }
-                    className="w-24"
-                  />
-                </div>
-              ))}
-            </div>
-          </div>
+          </StepPanel>
         </div>
 
-        <div className="mt-6 flex gap-3 border-t border-border pt-4">
-          <Button
-            intent="secondary"
-            className="flex-1 justify-center"
-            onClick={onClose}
-          >
-            Cancelar
-          </Button>
+        <StepFooter stepper={stepper} onCancel={onClose}>
           <Button
             className="flex-1 justify-center"
             onClick={handleSubmit}
@@ -265,7 +275,7 @@ export function CreateCycleModal({
           >
             {loading ? 'A criar...' : 'Criar Ciclo'}
           </Button>
-        </div>
+        </StepFooter>
       </ModalContent>
     </Modal>
   );
