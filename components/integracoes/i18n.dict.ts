@@ -1164,4 +1164,6 @@ export const INT_DICT: Record<string, { en: string; fr: string }> = {
     en: '•••••• (leave empty to keep)',
     fr: '•••••• (laisser vide pour conserver)',
   },
+  Dispositivo: { en: 'Device', fr: 'Appareil' },
+  Ligação: { en: 'Connection', fr: 'Connexion' },
 };
