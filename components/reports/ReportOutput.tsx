@@ -13,7 +13,6 @@ import type { LucideIcon } from 'lucide-react';
 import {
   BarChart2,
   Brain,
-  TrendingDown,
   TrendingUp,
   UserCheck,
   UserPlus,
@@ -24,6 +23,11 @@ import { Card, CardBody } from '@/components/ui/Card';
 import { NavyStatCard } from '@/components/ui/NavyStatCard';
 import type { NavyStatTone } from '@/components/ui/NavyStatCard';
 import { ProgressBar } from '@/components/ui/ProgressBar';
+import {
+  SpeedometerStatCard,
+  TURNOVER_BANDS,
+  TURNOVER_MAX,
+} from '@/components/ui/charts/SpeedometerStatCard';
 import type { ReportData } from './types';
 
 interface ReportOutputProps {
@@ -96,7 +100,6 @@ const KEY_STYLE: Record<string, { icon: LucideIcon; tone: NavyStatTone }> = {
   inactive: { icon: UserX, tone: 'red' },
   newHires: { icon: UserPlus, tone: 'green' },
   newHiresTrend: { icon: TrendingUp, tone: 'orange' },
-  turnoverRate: { icon: TrendingDown, tone: 'red' },
 };
 
 const DEFAULT_KEY_STYLE: { icon: LucideIcon; tone: NavyStatTone } = {
@@ -138,6 +141,18 @@ export function ReportOutput({ data }: ReportOutputProps) {
               k.toLowerCase().includes('rate') ||
               k.toLowerCase().includes('pct') ||
               k.toLowerCase().includes('ratio');
+            if (k === 'turnoverRate') {
+              return (
+                <SpeedometerStatCard
+                  key={k}
+                  label={label}
+                  value={Number(v)}
+                  max={TURNOVER_MAX}
+                  bands={TURNOVER_BANDS}
+                  display={`${v}%`}
+                />
+              );
+            }
             const style = KEY_STYLE[k] ?? DEFAULT_KEY_STYLE;
             return (
               <NavyStatCard
