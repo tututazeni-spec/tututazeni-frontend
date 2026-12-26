@@ -91,8 +91,31 @@ export function MentoringSessionsModal({
             ? `${data.mentor.fullName} → ${data.mentee.fullName} · ${done}/${sessions.length} feitas`
             : undefined
         }
-        className="max-h-[90vh] max-w-lg overflow-y-auto"
+        // Mesmas cores do cartão da aba Mentoria.
+        className="max-h-[90vh] max-w-lg overflow-y-auto bg-gradient-to-r from-white via-[#f3f6fd] to-[#e6ebf5] [&_h2]:text-brand"
       >
+        {/* Ondas decorativas (fundo) */}
+        <svg
+          aria-hidden
+          className="pointer-events-none absolute inset-y-0 right-0 -z-10 h-full w-2/3 opacity-60"
+          viewBox="0 0 400 160"
+          preserveAspectRatio="none"
+          fill="none"
+        >
+          {[0, 1, 2, 3, 4].map((i) => (
+            <path
+              key={i}
+              d={`M0 ${150 - i * 6} C120 ${60 + i * 8}, 240 ${170 - i * 10}, 400 ${40 + i * 10}`}
+              stroke="#0F1F3D"
+              strokeOpacity={0.35 - i * 0.05}
+              strokeWidth="1"
+            />
+          ))}
+        </svg>
+        <span
+          aria-hidden
+          className="mt-3 block h-0.5 rounded-pill bg-gradient-to-r from-brand via-brand to-transparent"
+        />
         <div className="mt-5 space-y-2">
           {error && (
             <div className="flex items-center gap-2 rounded-card bg-danger-subtle p-3 text-sm text-danger-ink">
@@ -107,9 +130,9 @@ export function MentoringSessionsModal({
           {sessions.map((s, i) => (
             <div
               key={s.id}
-              className="flex items-center gap-3 rounded-card border border-border bg-surface px-3 py-2"
+              className="flex items-center gap-3 rounded-card border border-l-4 border-border border-l-brand bg-white/80 px-3 py-2 shadow-sm"
             >
-              <span className="w-20 text-sm font-semibold text-ink">
+              <span className="w-20 text-sm font-semibold text-brand">
                 Sessão {s.number ?? i + 1}
               </span>
               <StatusBadge value={s.status} map={SESSION_STATUS_CFG} />
