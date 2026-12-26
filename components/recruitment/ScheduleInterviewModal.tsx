@@ -145,6 +145,7 @@ export function ScheduleInterviewModal({
           <StepPanel stepper={stepper} index={0}>
             <FormField label="Candidatura *" htmlFor="si-app">
               <NativeSelect
+                variant="underline"
                 id="si-app"
                 className="w-full"
                 value={applicationId}
@@ -164,6 +165,7 @@ export function ScheduleInterviewModal({
             <div className="grid gap-4 sm:grid-cols-3">
               <FormField label="Tipo *" htmlFor="si-type">
                 <NativeSelect
+                  variant="underline"
                   id="si-type"
                   className="w-full"
                   value={type}
@@ -178,6 +180,7 @@ export function ScheduleInterviewModal({
               </FormField>
               <FormField label="Modalidade" htmlFor="si-mode">
                 <NativeSelect
+                  variant="underline"
                   id="si-mode"
                   className="w-full"
                   value={mode}
@@ -192,6 +195,7 @@ export function ScheduleInterviewModal({
               </FormField>
               <FormField label="Duração (min)" htmlFor="si-dur">
                 <Input
+                  variant="underline"
                   id="si-dur"
                   type="number"
                   min={10}
@@ -207,6 +211,7 @@ export function ScheduleInterviewModal({
             <div className="grid gap-4 sm:grid-cols-2">
               <FormField label="Data e hora *" htmlFor="si-when">
                 <Input
+                  variant="underline"
                   id="si-when"
                   type="datetime-local"
                   value={when}
@@ -215,6 +220,7 @@ export function ScheduleInterviewModal({
               </FormField>
               <FormField label="Prazo da ficha de avaliação" htmlFor="si-due">
                 <Input
+                  variant="underline"
                   id="si-due"
                   type="datetime-local"
                   value={due}
@@ -223,6 +229,7 @@ export function ScheduleInterviewModal({
               </FormField>
               <FormField label="Local" htmlFor="si-loc">
                 <Input
+                  variant="underline"
                   id="si-loc"
                   value={location}
                   maxLength={300}
@@ -231,6 +238,7 @@ export function ScheduleInterviewModal({
               </FormField>
               <FormField label="Ligação (Zoom/Teams)" htmlFor="si-link">
                 <Input
+                  variant="underline"
                   id="si-link"
                   type="url"
                   placeholder="https://"
@@ -284,6 +292,7 @@ export function ScheduleInterviewModal({
 
             <FormField label="Notas" htmlFor="si-notes">
               <Textarea
+                variant="underline"
                 id="si-notes"
                 rows={2}
                 className="w-full"
@@ -313,6 +322,7 @@ export function ScheduleInterviewModal({
 function EmployeePickerAdd({ onPick }: { onPick: (u: Picked) => void }) {
   return (
     <EmployeePicker
+      variant="underline"
       id="si-people"
       value={undefined}
       onChange={() => undefined}

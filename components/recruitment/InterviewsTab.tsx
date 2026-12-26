@@ -131,7 +131,7 @@ export function InterviewsTab({ canSchedule }: InterviewsTabProps) {
                     return (
                       <TableRow
                         key={i.id}
-                        className="cursor-pointer"
+                        className="cursor-pointer hover:bg-transparent"
                         tabIndex={0}
                         onClick={() => setDetailId(i.id)}
                         onKeyDown={(e) => {

@@ -441,7 +441,12 @@ export interface Interview {
   scorecards: InterviewScorecard[];
   scorecardsSubmitted: number;
   criteria: { name: string; weight: number }[];
-  candidate: { id: string; fullName: string; email: string };
+  candidate: {
+    id: string;
+    fullName: string;
+    email: string;
+    photoUrl: string | null;
+  };
   vacancy: { id: string; code: string; title: string } | null;
 }
 

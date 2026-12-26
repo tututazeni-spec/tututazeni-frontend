@@ -16,6 +16,7 @@ import {
   todayKey,
 } from '@/components/leave/calendarUtils';
 import { WEEKDAY_SHORT } from '@/components/leave/constants';
+import { Avatar } from '@/components/ui/Avatar';
 import { Button, IconButton } from '@/components/ui/Button';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { Modal, ModalContent } from '@/components/ui/Modal';
@@ -166,16 +167,25 @@ export function InterviewsMonthCalendar({
                   aria-label={`${formatDate(day)}: ${list.length} entrevista(s)`}
                   className={cn(
                     CELL,
-                    'flex min-h-24 flex-col overflow-hidden text-left transition-shadow hover:shadow-md',
+                    'relative flex min-h-24 flex-col overflow-hidden text-left transition-shadow hover:shadow-md',
                     isToday && list.length > 0 && 'ring-2 ring-brand',
                   )}
                   style={
-                    isToday && list.length === 0
-                      ? { background: tint(STATUS_COLOR.SCHEDULED, 14) }
-                      : undefined
+                    // Com entrevistas, a cor do estado cobre o quadrado todo
+                    // (o fundo serve a faixa do «+N mais»).
+                    list.length > 0
+                      ? {
+                          background: tint(
+                            STATUS_COLOR[list.slice(0, 3).at(-1)!.status],
+                            38,
+                          ),
+                        }
+                      : isToday
+                        ? { background: tint(STATUS_COLOR.SCHEDULED, 14) }
+                        : undefined
                   }
                 >
-                  <span className="p-2 text-sm font-bold text-brand">
+                  <span className="absolute left-0 top-0 p-2 text-sm font-bold text-brand">
                     {Number(day.slice(8))}
                   </span>
                   {list.length > 0 && (
@@ -183,7 +193,7 @@ export function InterviewsMonthCalendar({
                       {list.slice(0, 3).map((i) => (
                         <span
                           key={i.id}
-                          className="flex flex-1 items-center break-words px-1.5 py-1 text-micro font-semibold leading-tight text-brand"
+                          className="flex flex-1 items-center break-words px-1.5 py-1 text-micro font-semibold leading-tight text-brand first:pt-8"
                           style={{
                             background: tint(STATUS_COLOR[i.status], 38),
                           }}
@@ -246,6 +256,12 @@ export function InterviewsMonthCalendar({
                           borderLeft: `4px solid ${STATUS_COLOR[i.status]}`,
                         }}
                       >
+                        <Avatar
+                          name={i.candidate.fullName}
+                          url={i.candidate.photoUrl ?? undefined}
+                          size="lg"
+                          className="shrink-0"
+                        />
                         <span className="min-w-0 flex-1">
                           <span className="block truncate font-semibold text-brand">
                             {i.candidate.fullName}
