@@ -206,6 +206,7 @@ export function RequisitionFormModal({
                 <FormField label="Departamento solicitante" htmlFor="rq-dept">
                   <NativeSelect
                     id="rq-dept"
+                    variant="underline"
                     className="w-full"
                     value={departmentId}
                     onChange={(e) => setDepartmentId(e.target.value)}
@@ -220,6 +221,7 @@ export function RequisitionFormModal({
                 </FormField>
                 <ListField
                   id="rq-cc"
+                  variant="underline"
                   label="Centro de custos"
                   value={costCenter}
                   onChange={setCostCenter}
@@ -237,6 +239,7 @@ export function RequisitionFormModal({
                 <FormField label="Motivo da contratação *" htmlFor="rq-reason">
                   <NativeSelect
                     id="rq-reason"
+                    variant="underline"
                     className="w-full"
                     value={reason}
                     onChange={(e) => setReason(e.target.value)}
@@ -281,6 +284,7 @@ export function RequisitionFormModal({
                 <FormField label="Tipo de contratação" htmlFor="rq-contract">
                   <NativeSelect
                     id="rq-contract"
+                    variant="underline"
                     className="w-full"
                     value={contractType}
                     onChange={(e) => setContractType(e.target.value)}
@@ -296,6 +300,7 @@ export function RequisitionFormModal({
                 <FormField label="Modalidade" htmlFor="rq-mode">
                   <NativeSelect
                     id="rq-mode"
+                    variant="underline"
                     className="w-full"
                     value={workMode}
                     onChange={(e) => setWorkMode(e.target.value)}
@@ -355,6 +360,7 @@ export function RequisitionFormModal({
                 <FormField label="Prioridade" htmlFor="rq-priority">
                   <NativeSelect
                     id="rq-priority"
+                    variant="underline"
                     className="w-full"
                     value={priority}
                     onChange={(e) => setPriority(e.target.value)}
@@ -374,6 +380,7 @@ export function RequisitionFormModal({
             <>
               <TagListField
                 id="rq-skills"
+                variant="underline"
                 label="Competências pretendidas"
                 hint="Perfil profissional desejado; a vaga herda esta lista."
                 options={DESIRED_SKILL_OPTIONS}

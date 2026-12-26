@@ -110,6 +110,8 @@ interface ListFieldProps {
   onChange: (v: string) => void;
   options: ComboboxOption[];
   custom?: boolean;
+  /** `underline` = Filtros Underline. */
+  variant?: 'box' | 'underline';
 }
 
 /** Lista de escolha pesquisável que também aceita um valor escrito à mão
@@ -121,10 +123,12 @@ export function ListField({
   onChange,
   options,
   custom = false,
+  variant,
 }: ListFieldProps) {
   return (
     <FormField label={label} htmlFor={id}>
       <Combobox
+        variant={variant}
         items={options}
         value={value || undefined}
         onValueChange={onChange}
