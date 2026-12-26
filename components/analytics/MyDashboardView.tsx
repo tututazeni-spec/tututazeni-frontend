@@ -239,7 +239,7 @@ export function MyDashboardView() {
                       </div>
                     </div>
                     <div
-                      className={`text-xs font-data flex-shrink-0 ${behind ? 'text-ink' : 'text-success'}`}
+                      className={`flex-shrink-0 font-body text-xs tabular-nums ${behind ? 'text-ink' : 'text-success'}`}
                     >
                       {c.currentLevel}/5
                     </div>
@@ -274,7 +274,7 @@ export function MyDashboardView() {
                     />
                   </div>
                   <div className="text-right flex-shrink-0">
-                    <div className="text-xs font-data font-bold text-info">
+                    <div className="font-body text-xs font-bold tabular-nums text-info">
                       {p.actionsDone}/{p.actionsTotal}
                     </div>
                     {p.overdueActions > 0 && (
