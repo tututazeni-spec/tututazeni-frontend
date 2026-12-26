@@ -36,6 +36,7 @@ import type {
 } from './types';
 
 import { t } from './i18n';
+import { StepPanel, useStepper } from '@/components/ui/Stepper';
 const ENTITIES: CustomFieldEntity[] = [
   'USER',
   'COURSE',
@@ -110,8 +111,14 @@ function FieldModal({
     if (field) update.mutate({ id: field.id, body: shared }, done);
     else create.mutate({ entity: f.entity, key: f.key, ...shared }, done);
   };
+  const validateStep = (s: number): string => {
+    if (s === 0 && !f.label.trim()) return t('Indique o rótulo do campo.');
+    return '';
+  };
+  const stepper = useStepper([t('Campo'), t('Tipo e opções')], validateStep);
   return (
     <FormModal
+      stepper={stepper}
       title={
         field
           ? t('Campo — {key}', { key: field.key })
@@ -122,124 +129,134 @@ function FieldModal({
       pending={create.isPending || update.isPending}
       error={error}
     >
-      <FormGrid>
-        <FormField label={t('Entidade')} htmlFor="cf-ent">
-          <NativeSelect
-            id="cf-ent"
-            className="w-full"
-            value={f.entity}
-            disabled={!!field}
-            onChange={(e) =>
-              setF((p) => ({
-                ...p,
-                entity: e.target.value as CustomFieldEntity,
-              }))
-            }
-          >
-            {ENTITIES.map((e) => (
-              <option key={e} value={e}>
-                {ENTITY_LABEL[e]}
-              </option>
-            ))}
-          </NativeSelect>
-        </FormField>
-        <FormField label={t('Rótulo')} htmlFor="cf-label">
-          <Input
-            id="cf-label"
-            value={f.label}
-            onChange={(e) =>
-              setF((p) => ({
-                ...p,
-                label: e.target.value,
-                key: field || touchedKey ? p.key : slug(e.target.value),
-              }))
-            }
-          />
-        </FormField>
-        <FormField
-          label={t('Identificador técnico')}
-          htmlFor="cf-key"
-          hint={
-            field
-              ? t('Não pode ser alterado')
-              : t('Ex.: numero_cartao_refeicao')
-          }
-        >
-          <Input
-            id="cf-key"
-            value={f.key}
-            disabled={!!field}
-            onChange={(e) => {
-              setTouchedKey(true);
-              setF((p) => ({ ...p, key: e.target.value }));
-            }}
-          />
-        </FormField>
-        <FormField
-          label={t('Tipo')}
-          htmlFor="cf-type"
-          hint={
-            field ? t('Só muda se não houver valores guardados') : undefined
-          }
-        >
-          <NativeSelect
-            id="cf-type"
-            className="w-full"
-            value={f.type}
-            onChange={(e) =>
-              setF((p) => ({ ...p, type: e.target.value as CustomFieldType }))
-            }
-          >
-            {TYPES.map((ft) => (
-              <option key={ft} value={ft}>
-                {FIELD_TYPE_LABEL[ft]}
-              </option>
-            ))}
-          </NativeSelect>
-        </FormField>
-        {f.type === 'LIST' && (
-          <FormField
-            label={t('Opções')}
-            htmlFor="cf-opt"
-            hint={t('Separadas por vírgula')}
-          >
+      <StepPanel stepper={stepper} index={0}>
+        <FormGrid>
+          <FormField label={t('Entidade')} htmlFor="cf-ent">
+            <NativeSelect
+              id="cf-ent"
+              className="w-full"
+              value={f.entity}
+              disabled={!!field}
+              onChange={(e) =>
+                setF((p) => ({
+                  ...p,
+                  entity: e.target.value as CustomFieldEntity,
+                }))
+              }
+            >
+              {ENTITIES.map((e) => (
+                <option key={e} value={e}>
+                  {ENTITY_LABEL[e]}
+                </option>
+              ))}
+            </NativeSelect>
+          </FormField>
+          <FormField label={t('Rótulo')} htmlFor="cf-label">
             <Input
-              id="cf-opt"
-              value={f.options}
-              onChange={(e) => setF((p) => ({ ...p, options: e.target.value }))}
+              id="cf-label"
+              value={f.label}
+              onChange={(e) =>
+                setF((p) => ({
+                  ...p,
+                  label: e.target.value,
+                  key: field || touchedKey ? p.key : slug(e.target.value),
+                }))
+              }
             />
           </FormField>
-        )}
-        <FormField label={t('Ordem')} htmlFor="cf-pos">
-          <Input
-            id="cf-pos"
-            type="number"
-            min={0}
-            value={f.position}
-            onChange={(e) => setF((p) => ({ ...p, position: e.target.value }))}
-          />
-        </FormField>
-      </FormGrid>
-      <div className="flex flex-wrap gap-6">
-        <label className="flex items-center gap-2 font-body text-sm">
-          <Checkbox
-            checked={f.required}
-            onChange={(e) =>
-              setF((p) => ({ ...p, required: e.target.checked }))
+          <FormField
+            label={t('Identificador técnico')}
+            htmlFor="cf-key"
+            hint={
+              field
+                ? t('Não pode ser alterado')
+                : t('Ex.: numero_cartao_refeicao')
             }
-          />{' '}
-          {t('Obrigatório')}
-        </label>
-        <label className="flex items-center gap-2 font-body text-sm">
-          <Checkbox
-            checked={f.sensitive}
-            onChange={(e) =>
-              setF((p) => ({ ...p, sensitive: e.target.checked }))
+          >
+            <Input
+              id="cf-key"
+              value={f.key}
+              disabled={!!field}
+              onChange={(e) => {
+                setTouchedKey(true);
+                setF((p) => ({ ...p, key: e.target.value }));
+              }}
+            />
+          </FormField>
+        </FormGrid>
+      </StepPanel>
+      <StepPanel stepper={stepper} index={1}>
+        <FormGrid>
+          <FormField
+            label={t('Tipo')}
+            htmlFor="cf-type"
+            hint={
+              field ? t('Só muda se não houver valores guardados') : undefined
             }
-          />{' '}
-          Dado sensível (só visível a quem gere)
-        </label>
-      </div>
+          >
+            <NativeSelect
+              id="cf-type"
+              className="w-full"
+              value={f.type}
+              onChange={(e) =>
+                setF((p) => ({ ...p, type: e.target.value as CustomFieldType }))
+              }
+            >
+              {TYPES.map((ft) => (
+                <option key={ft} value={ft}>
+                  {FIELD_TYPE_LABEL[ft]}
+                </option>
+              ))}
+            </NativeSelect>
+          </FormField>
+          {f.type === 'LIST' && (
+            <FormField
+              label={t('Opções')}
+              htmlFor="cf-opt"
+              hint={t('Separadas por vírgula')}
+            >
+              <Input
+                id="cf-opt"
+                value={f.options}
+                onChange={(e) =>
+                  setF((p) => ({ ...p, options: e.target.value }))
+                }
+              />
+            </FormField>
+          )}
+          <FormField label={t('Ordem')} htmlFor="cf-pos">
+            <Input
+              id="cf-pos"
+              type="number"
+              min={0}
+              value={f.position}
+              onChange={(e) =>
+                setF((p) => ({ ...p, position: e.target.value }))
+              }
+            />
+          </FormField>
+        </FormGrid>
+        <div className="flex flex-wrap gap-6">
+          <label className="flex items-center gap-2 font-body text-sm">
+            <Checkbox
+              checked={f.required}
+              onChange={(e) =>
+                setF((p) => ({ ...p, required: e.target.checked }))
+              }
+            />{' '}
+            {t('Obrigatório')}
+          </label>
+          <label className="flex items-center gap-2 font-body text-sm">
+            <Checkbox
+              checked={f.sensitive}
+              onChange={(e) =>
+                setF((p) => ({ ...p, sensitive: e.target.checked }))
+              }
+            />{' '}
+            Dado sensível (só visível a quem gere)
+          </label>
+        </div>
+      </StepPanel>
     </FormModal>
   );
 }

@@ -35,6 +35,7 @@ import { errMsg, FormGrid, FormModal, SectionTitle } from './shared';
 import type { AccountStatus, Company, CompanyPatch } from './types';
 
 import { t } from './i18n';
+import { StepPanel, useStepper } from '@/components/ui/Stepper';
 const STATUS_INTENT: Record<AccountStatus, 'success' | 'warning' | 'danger'> = {
   ACTIVE: 'success',
   SUSPENDED: 'warning',
@@ -95,8 +96,17 @@ function EditCompanyModal({
     );
   };
 
+  const validateStep = (s: number): string => {
+    if (s === 0 && !f.tenantName.trim()) return t('Indique o nome da empresa.');
+    return '';
+  };
+  const stepper = useStepper(
+    [t('Identificação'), t('Localização'), t('Contactos')],
+    validateStep,
+  );
   return (
     <FormModal
+      stepper={stepper}
       title={t('Empresa — {code}', { code: company.tenantCode })}
       onClose={onClose}
       onSubmit={submit}
@@ -104,115 +114,125 @@ function EditCompanyModal({
       error={error}
       wide
     >
-      <FormGrid>
-        <FormField label={t('Nome')} htmlFor="c-name">
-          <Input
-            id="c-name"
-            value={f.tenantName}
-            onChange={(e) => set('tenantName', e.target.value)}
-          />
-        </FormField>
-        <FormField
-          label={t('NIF')}
-          htmlFor="c-nif"
-          hint={t('8 a 20 letras ou números')}
-        >
-          <Input
-            id="c-nif"
-            value={f.nif ?? ''}
-            onChange={(e) => set('nif', e.target.value)}
-          />
-        </FormField>
-        <FormField label={t('Setor')} htmlFor="c-sector">
-          <Input
-            id="c-sector"
-            value={f.sector ?? ''}
-            onChange={(e) => set('sector', e.target.value)}
-          />
-        </FormField>
-        <FormField label={t('País da sede')} htmlFor="c-country">
-          <Input
-            id="c-country"
-            value={f.country ?? ''}
-            onChange={(e) => set('country', e.target.value)}
-          />
-        </FormField>
-        <FormField label={t('Fuso horário')} htmlFor="c-tz">
-          <Input
-            id="c-tz"
-            value={f.defaultTimezone ?? ''}
-            onChange={(e) => set('defaultTimezone', e.target.value)}
-          />
-        </FormField>
-        <FormField
-          label={t('Moeda base')}
-          htmlFor="c-cur"
-          hint={t('Só muda se ainda não houver recibos emitidos')}
-        >
-          <Input
-            id="c-cur"
-            value={f.defaultCurrency ?? ''}
-            onChange={(e) =>
-              set('defaultCurrency', e.target.value.toUpperCase())
-            }
-          />
-        </FormField>
-        <FormField label={t('Idioma padrão')} htmlFor="c-lang">
-          <NativeSelect
-            id="c-lang"
-            className="w-full"
-            value={f.defaultLanguage ?? 'pt'}
-            onChange={(e) => set('defaultLanguage', e.target.value)}
+      <StepPanel stepper={stepper} index={0}>
+        <FormGrid>
+          <FormField label={t('Nome')} htmlFor="c-name">
+            <Input
+              id="c-name"
+              value={f.tenantName}
+              onChange={(e) => set('tenantName', e.target.value)}
+            />
+          </FormField>
+          <FormField
+            label={t('NIF')}
+            htmlFor="c-nif"
+            hint={t('8 a 20 letras ou números')}
           >
-            <option value="pt">{t('Português')}</option>
-            <option value="en">{t('English')}</option>
-            <option value="fr">{t('Français')}</option>
-          </NativeSelect>
-        </FormField>
-        <FormField label={t('E-mail de contacto')} htmlFor="c-mail">
-          <Input
-            id="c-mail"
-            type="email"
-            value={f.contactEmail ?? ''}
-            onChange={(e) => set('contactEmail', e.target.value)}
+            <Input
+              id="c-nif"
+              value={f.nif ?? ''}
+              onChange={(e) => set('nif', e.target.value)}
+            />
+          </FormField>
+          <FormField label={t('Setor')} htmlFor="c-sector">
+            <Input
+              id="c-sector"
+              value={f.sector ?? ''}
+              onChange={(e) => set('sector', e.target.value)}
+            />
+          </FormField>
+        </FormGrid>
+      </StepPanel>
+      <StepPanel stepper={stepper} index={1}>
+        <FormGrid>
+          <FormField label={t('País da sede')} htmlFor="c-country">
+            <Input
+              id="c-country"
+              value={f.country ?? ''}
+              onChange={(e) => set('country', e.target.value)}
+            />
+          </FormField>
+          <FormField label={t('Fuso horário')} htmlFor="c-tz">
+            <Input
+              id="c-tz"
+              value={f.defaultTimezone ?? ''}
+              onChange={(e) => set('defaultTimezone', e.target.value)}
+            />
+          </FormField>
+          <FormField
+            label={t('Moeda base')}
+            htmlFor="c-cur"
+            hint={t('Só muda se ainda não houver recibos emitidos')}
+          >
+            <Input
+              id="c-cur"
+              value={f.defaultCurrency ?? ''}
+              onChange={(e) =>
+                set('defaultCurrency', e.target.value.toUpperCase())
+              }
+            />
+          </FormField>
+          <FormField label={t('Idioma padrão')} htmlFor="c-lang">
+            <NativeSelect
+              id="c-lang"
+              className="w-full"
+              value={f.defaultLanguage ?? 'pt'}
+              onChange={(e) => set('defaultLanguage', e.target.value)}
+            >
+              <option value="pt">{t('Português')}</option>
+              <option value="en">{t('English')}</option>
+              <option value="fr">{t('Français')}</option>
+            </NativeSelect>
+          </FormField>
+        </FormGrid>
+      </StepPanel>
+      <StepPanel stepper={stepper} index={2}>
+        <FormGrid>
+          <FormField label={t('E-mail de contacto')} htmlFor="c-mail">
+            <Input
+              id="c-mail"
+              type="email"
+              value={f.contactEmail ?? ''}
+              onChange={(e) => set('contactEmail', e.target.value)}
+            />
+          </FormField>
+          <FormField label={t('Telefone')} htmlFor="c-phone">
+            <Input
+              id="c-phone"
+              value={f.phone ?? ''}
+              onChange={(e) => set('phone', e.target.value)}
+            />
+          </FormField>
+          <FormField label={t('Sítio web')} htmlFor="c-web">
+            <Input
+              id="c-web"
+              value={f.website ?? ''}
+              onChange={(e) => set('website', e.target.value)}
+            />
+          </FormField>
+        </FormGrid>
+        <FormField label={t('Morada')} htmlFor="c-addr">
+          <Textarea
+            id="c-addr"
+            rows={2}
+            value={f.address ?? ''}
+            onChange={(e) => set('address', e.target.value)}
           />
         </FormField>
-        <FormField label={t('Telefone')} htmlFor="c-phone">
-          <Input
-            id="c-phone"
-            value={f.phone ?? ''}
-            onChange={(e) => set('phone', e.target.value)}
-          />
-        </FormField>
-        <FormField label={t('Sítio web')} htmlFor="c-web">
-          <Input
-            id="c-web"
-            value={f.website ?? ''}
-            onChange={(e) => set('website', e.target.value)}
-          />
-        </FormField>
-      </FormGrid>
-      <FormField label={t('Morada')} htmlFor="c-addr">
-        <Textarea
-          id="c-addr"
-          rows={2}
-          value={f.address ?? ''}
-          onChange={(e) => set('address', e.target.value)}
-        />
-      </FormField>
-      {superAdmin && (
-        <FormField
-          label={t('Identificador da empresa-mãe')}
-          htmlFor="c-parent"
-          hint={t('Para grupos de empresas; vazio = independente')}
-        >
-          <Input
-            id="c-parent"
-            value={f.parentTenantId ?? ''}
-            onChange={(e) => set('parentTenantId', e.target.value)}
-          />
-        </FormField>
-      )}
+        {superAdmin && (
+          <FormField
+            label={t('Identificador da empresa-mãe')}
+            htmlFor="c-parent"
+            hint={t('Para grupos de empresas; vazio = independente')}
+          >
+            <Input
+              id="c-parent"
+              value={f.parentTenantId ?? ''}
+              onChange={(e) => set('parentTenantId', e.target.value)}
+            />
+          </FormField>
+        )}
+      </StepPanel>
     </FormModal>
   );
 }
@@ -245,63 +265,81 @@ function CreateCompanyModal({ onClose }: { onClose: () => void }) {
       onError: (e) => setError(errMsg(e)),
     });
   };
+  const validateStep = (s: number): string => {
+    if (s === 0 && !/^[A-Z0-9_]{3,40}$/.test(f.tenantCode)) {
+      return t('O código usa só maiúsculas, números e _ (3 a 40).');
+    }
+    if (s === 0 && !f.tenantName.trim()) return t('Indique o nome da empresa.');
+    return '';
+  };
+  const stepper = useStepper(
+    [t('Identificação'), t('Contactos')],
+    validateStep,
+  );
   return (
     <FormModal
+      stepper={stepper}
       title={t('Nova empresa')}
       onClose={onClose}
       onSubmit={submit}
       pending={create.isPending}
       error={error}
     >
-      <FormGrid>
-        <FormField
-          label={t('Código')}
-          htmlFor="n-code"
-          hint={t('Ex.: EMPRESA_XYZ')}
-        >
-          <Input
-            id="n-code"
-            value={f.tenantCode}
-            onChange={(e) => set('tenantCode', e.target.value.toUpperCase())}
-          />
-        </FormField>
-        <FormField label={t('Nome')} htmlFor="n-name">
-          <Input
-            id="n-name"
-            value={f.tenantName}
-            onChange={(e) => set('tenantName', e.target.value)}
-          />
-        </FormField>
-        <FormField label={t('NIF')} htmlFor="n-nif">
-          <Input
-            id="n-nif"
-            value={f.nif}
-            onChange={(e) => set('nif', e.target.value)}
-          />
-        </FormField>
-        <FormField label={t('Setor')} htmlFor="n-sec">
-          <Input
-            id="n-sec"
-            value={f.sector}
-            onChange={(e) => set('sector', e.target.value)}
-          />
-        </FormField>
-        <FormField label={t('País da sede')} htmlFor="n-cty">
-          <Input
-            id="n-cty"
-            value={f.country}
-            onChange={(e) => set('country', e.target.value)}
-          />
-        </FormField>
-        <FormField label={t('E-mail de contacto')} htmlFor="n-mail">
-          <Input
-            id="n-mail"
-            type="email"
-            value={f.contactEmail}
-            onChange={(e) => set('contactEmail', e.target.value)}
-          />
-        </FormField>
-      </FormGrid>
+      <StepPanel stepper={stepper} index={0}>
+        <FormGrid>
+          <FormField
+            label={t('Código')}
+            htmlFor="n-code"
+            hint={t('Ex.: EMPRESA_XYZ')}
+          >
+            <Input
+              id="n-code"
+              value={f.tenantCode}
+              onChange={(e) => set('tenantCode', e.target.value.toUpperCase())}
+            />
+          </FormField>
+          <FormField label={t('Nome')} htmlFor="n-name">
+            <Input
+              id="n-name"
+              value={f.tenantName}
+              onChange={(e) => set('tenantName', e.target.value)}
+            />
+          </FormField>
+          <FormField label={t('NIF')} htmlFor="n-nif">
+            <Input
+              id="n-nif"
+              value={f.nif}
+              onChange={(e) => set('nif', e.target.value)}
+            />
+          </FormField>
+          <FormField label={t('Setor')} htmlFor="n-sec">
+            <Input
+              id="n-sec"
+              value={f.sector}
+              onChange={(e) => set('sector', e.target.value)}
+            />
+          </FormField>
+        </FormGrid>
+      </StepPanel>
+      <StepPanel stepper={stepper} index={1}>
+        <FormGrid>
+          <FormField label={t('País da sede')} htmlFor="n-cty">
+            <Input
+              id="n-cty"
+              value={f.country}
+              onChange={(e) => set('country', e.target.value)}
+            />
+          </FormField>
+          <FormField label={t('E-mail de contacto')} htmlFor="n-mail">
+            <Input
+              id="n-mail"
+              type="email"
+              value={f.contactEmail}
+              onChange={(e) => set('contactEmail', e.target.value)}
+            />
+          </FormField>
+        </FormGrid>
+      </StepPanel>
     </FormModal>
   );
 }

@@ -38,6 +38,7 @@ import { LocationSelect } from './LocationSelect';
 import type { Facility, FacilityType } from './types';
 
 import { t } from './i18n';
+import { StepPanel, useStepper } from '@/components/ui/Stepper';
 function FacilityModal({
   facility,
   onClose,
@@ -87,8 +88,14 @@ function FacilityModal({
     if (facility) update.mutate({ id: facility.id, body }, done);
     else create.mutate(body, done);
   };
+  const validateStep = (s: number): string => {
+    if (s === 0 && !f.name.trim()) return t('Indique o nome da instalação.');
+    return '';
+  };
+  const stepper = useStepper([t('Instalação'), t('Localização')], validateStep);
   return (
     <FormModal
+      stepper={stepper}
       title={facility ? t('Editar instalação') : t('Nova instalação')}
       onClose={onClose}
       onSubmit={submit}
@@ -96,69 +103,75 @@ function FacilityModal({
       error={error}
       wide
     >
-      <FormGrid>
-        <FormField label={t('Nome')} htmlFor="f-name">
-          <Input
-            id="f-name"
-            value={f.name}
-            onChange={(e) => set('name', e.target.value)}
-          />
-        </FormField>
-        <FormField label={t('Tipo')} htmlFor="f-type">
-          <NativeSelect
-            id="f-type"
-            className="w-full"
-            value={f.type}
-            onChange={(e) => set('type', e.target.value)}
-          >
-            {Object.entries(FACILITY_TYPE_LABEL).map(([v, l]) => (
-              <option key={v} value={v}>
-                {l}
-              </option>
-            ))}
-          </NativeSelect>
-        </FormField>
-        <FormField label={t('Capacidade (pessoas)')} htmlFor="f-cap">
-          <Input
-            id="f-cap"
-            type="number"
-            min={0}
-            value={f.capacity}
-            onChange={(e) => set('capacity', e.target.value)}
-          />
-        </FormField>
-        <FormField label={t('Morada')} htmlFor="f-addr">
-          <Input
-            id="f-addr"
-            value={f.address}
-            onChange={(e) => set('address', e.target.value)}
-          />
-        </FormField>
-        <FormField label={t('Latitude')} htmlFor="f-lat">
-          <Input
-            id="f-lat"
-            value={f.latitude}
-            onChange={(e) => set('latitude', e.target.value)}
-          />
-        </FormField>
-        <FormField label={t('Longitude')} htmlFor="f-lng">
-          <Input
-            id="f-lng"
-            value={f.longitude}
-            onChange={(e) => set('longitude', e.target.value)}
-          />
-        </FormField>
-      </FormGrid>
-      <LocationSelect idPrefix="f" cityId={cityId} onChange={setCityId} />
-      {facility?.cityName && !cityId && (
-        <p className="font-body text-xs text-ink-muted">
-          {t('Localização atual:')}{' '}
-          {[facility.cityName, facility.provinceName, facility.countryName]
-            .filter(Boolean)
-            .join(', ')}
-          . Escolha acima para a alterar.
-        </p>
-      )}
+      <StepPanel stepper={stepper} index={0}>
+        <FormGrid>
+          <FormField label={t('Nome')} htmlFor="f-name">
+            <Input
+              id="f-name"
+              value={f.name}
+              onChange={(e) => set('name', e.target.value)}
+            />
+          </FormField>
+          <FormField label={t('Tipo')} htmlFor="f-type">
+            <NativeSelect
+              id="f-type"
+              className="w-full"
+              value={f.type}
+              onChange={(e) => set('type', e.target.value)}
+            >
+              {Object.entries(FACILITY_TYPE_LABEL).map(([v, l]) => (
+                <option key={v} value={v}>
+                  {l}
+                </option>
+              ))}
+            </NativeSelect>
+          </FormField>
+          <FormField label={t('Capacidade (pessoas)')} htmlFor="f-cap">
+            <Input
+              id="f-cap"
+              type="number"
+              min={0}
+              value={f.capacity}
+              onChange={(e) => set('capacity', e.target.value)}
+            />
+          </FormField>
+        </FormGrid>
+      </StepPanel>
+      <StepPanel stepper={stepper} index={1}>
+        <FormGrid>
+          <FormField label={t('Morada')} htmlFor="f-addr">
+            <Input
+              id="f-addr"
+              value={f.address}
+              onChange={(e) => set('address', e.target.value)}
+            />
+          </FormField>
+          <FormField label={t('Latitude')} htmlFor="f-lat">
+            <Input
+              id="f-lat"
+              value={f.latitude}
+              onChange={(e) => set('latitude', e.target.value)}
+            />
+          </FormField>
+          <FormField label={t('Longitude')} htmlFor="f-lng">
+            <Input
+              id="f-lng"
+              value={f.longitude}
+              onChange={(e) => set('longitude', e.target.value)}
+            />
+          </FormField>
+        </FormGrid>
+        <LocationSelect idPrefix="f" cityId={cityId} onChange={setCityId} />
+        {facility?.cityName && !cityId && (
+          <p className="font-body text-xs text-ink-muted">
+            {t('Localização atual:')}{' '}
+            {[facility.cityName, facility.provinceName, facility.countryName]
+              .filter(Boolean)
+              .join(', ')}
+            . Escolha acima para a alterar.
+          </p>
+        )}
+      </StepPanel>
     </FormModal>
   );
 }
