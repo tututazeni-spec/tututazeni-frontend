@@ -19,6 +19,12 @@ import { Button } from '@/components/ui/Button';
 import { FormField } from '@/components/ui/FormField';
 import { Input } from '@/components/ui/Input';
 import { Modal, ModalContent } from '@/components/ui/Modal';
+import {
+  ModalSteps,
+  StepFooter,
+  StepPanel,
+  useStepper,
+} from '@/components/ui/Stepper';
 import { Select } from '@/components/ui/Select';
 import { Textarea } from '@/components/ui/Textarea';
 import { fmt$, INITIATIVE_TYPE_LABELS, SCENARIO_CASE_LABELS } from './utils';
@@ -58,6 +64,8 @@ interface NewScenarioModalFormValues {
     projections: ScenarioProjections | null;
   } | null;
 }
+
+const SCENARIO_STEPS = ['Cenário', 'Benefício e premissas'] as const;
 
 export function NewScenarioModal({ onClose }: NewScenarioModalProps) {
   const notify = useToast();
@@ -164,6 +172,8 @@ export function NewScenarioModal({ onClose }: NewScenarioModalProps) {
     estimatedCost &&
     (benefitSource === 'manual' ? true : !!basedOnAnalysisId);
 
+  const stepper = useStepper(SCENARIO_STEPS);
+
   return (
     <Modal open onOpenChange={(open) => !open && onClose()}>
       <ModalContent
@@ -180,170 +190,181 @@ export function NewScenarioModal({ onClose }: NewScenarioModalProps) {
 
         {!preview ? (
           <div className="space-y-4">
-            <FormField label="Nome do cenário *" htmlFor="sc-name">
-              <Input
-                id="sc-name"
-                placeholder="ex.: Formação presencial para 40 gestores de loja"
-                value={name}
-                onChange={(e) => setField('name', e.target.value)}
-                className="w-full"
-              />
-            </FormField>
-
-            <div className="grid grid-cols-2 gap-3">
-              <FormField label="Tipo de iniciativa proposta" htmlFor="sc-type">
-                <Select
-                  items={INITIATIVE_TYPE_ITEMS}
-                  value={initiativeType}
-                  onValueChange={(v) =>
-                    setField('initiativeType', v as RoiInitiativeType)
-                  }
-                  className="w-full"
-                />
-              </FormField>
-              <FormField label="Departamento (público-alvo)" htmlFor="sc-dept">
-                <Select
-                  items={departments.map((d) => ({
-                    value: String(d.id),
-                    label: d.name,
-                  }))}
-                  value={departmentId}
-                  onValueChange={(v) => setField('departmentId', v)}
-                  placeholder="Selecionar…"
-                  className="w-full"
-                />
-              </FormField>
-            </div>
-
-            <div className="grid grid-cols-2 gap-3">
-              <FormField
-                label="Nº de colaboradores (público-alvo)"
-                htmlFor="sc-audience"
-              >
+            <ModalSteps stepper={stepper} />
+            <StepPanel stepper={stepper} index={0}>
+              <FormField label="Nome do cenário *" htmlFor="sc-name">
                 <Input
-                  id="sc-audience"
-                  type="number"
-                  min={0}
-                  value={targetAudienceCount}
-                  onChange={(e) =>
-                    setField('targetAudienceCount', e.target.value)
-                  }
+                  id="sc-name"
+                  placeholder="ex.: Formação presencial para 40 gestores de loja"
+                  value={name}
+                  onChange={(e) => setField('name', e.target.value)}
                   className="w-full"
                 />
               </FormField>
-              <FormField label="Custo estimado (AOA) *" htmlFor="sc-cost">
-                <Input
-                  id="sc-cost"
-                  type="number"
-                  min={0}
-                  value={estimatedCost}
-                  onChange={(e) => setField('estimatedCost', e.target.value)}
-                  className="w-full"
-                />
-              </FormField>
-            </div>
 
-            <FormField label="Descrição" htmlFor="sc-description">
-              <Textarea
-                id="sc-description"
-                rows={2}
-                value={description}
-                onChange={(e) => setField('description', e.target.value)}
-                className="w-full"
-              />
-            </FormField>
-
-            <div className="rounded-card border border-border p-3">
-              <p className="mb-2 font-body text-xs font-semibold uppercase tracking-wide text-ink-muted">
-                Benefício esperado
-              </p>
-              <div className="mb-3 flex gap-2">
-                <button
-                  type="button"
-                  onClick={() => setField('benefitSource', 'manual')}
-                  className={
-                    'rounded-control border px-3 py-1.5 text-xs font-medium transition-colors ' +
-                    (benefitSource === 'manual'
-                      ? 'border-primary bg-accent-subtle text-ink'
-                      : 'border-border text-ink-faint')
-                  }
-                >
-                  Premissa manual
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setField('benefitSource', 'analysis')}
-                  className={
-                    'rounded-control border px-3 py-1.5 text-xs font-medium transition-colors ' +
-                    (benefitSource === 'analysis'
-                      ? 'border-primary bg-accent-subtle text-ink'
-                      : 'border-border text-ink-faint')
-                  }
-                >
-                  Basear em análise semelhante
-                </button>
-              </div>
-
-              {benefitSource === 'manual' ? (
+              <div className="grid grid-cols-2 gap-3">
                 <FormField
-                  label="Benefício esperado (AOA, em 12 meses)"
-                  htmlFor="sc-benefit"
-                >
-                  <Input
-                    id="sc-benefit"
-                    type="number"
-                    min={0}
-                    value={expectedBenefit}
-                    onChange={(e) =>
-                      setField('expectedBenefit', e.target.value)
-                    }
-                    className="w-full"
-                  />
-                </FormField>
-              ) : (
-                <FormField
-                  label="Análise de ROI semelhante (já medida) *"
-                  htmlFor="sc-analysis"
+                  label="Tipo de iniciativa proposta"
+                  htmlFor="sc-type"
                 >
                   <Select
-                    items={measuredAnalyses.map((a) => ({
-                      value: String(a.id),
-                      label: `${a.name} — BCR ${
-                        a.totalCost > 0
-                          ? (a.realizedBenefit! / a.totalCost).toFixed(2)
-                          : '—'
-                      }`,
-                    }))}
-                    value={basedOnAnalysisId}
-                    onValueChange={(v) => setField('basedOnAnalysisId', v)}
-                    placeholder={
-                      measuredAnalyses.length === 0
-                        ? 'Sem análises já calculadas disponíveis'
-                        : 'Selecionar…'
+                    items={INITIATIVE_TYPE_ITEMS}
+                    value={initiativeType}
+                    onValueChange={(v) =>
+                      setField('initiativeType', v as RoiInitiativeType)
                     }
                     className="w-full"
                   />
                 </FormField>
-              )}
-              <p className="mt-2 font-body text-micro text-ink-faint">
-                O benefício projectado é escalado pelo rácio benefício/custo
-                (BCR) da análise escolhida sobre o custo estimado deste cenário.
-              </p>
-            </div>
+                <FormField
+                  label="Departamento (público-alvo)"
+                  htmlFor="sc-dept"
+                >
+                  <Select
+                    items={departments.map((d) => ({
+                      value: String(d.id),
+                      label: d.name,
+                    }))}
+                    value={departmentId}
+                    onValueChange={(v) => setField('departmentId', v)}
+                    placeholder="Selecionar…"
+                    className="w-full"
+                  />
+                </FormField>
+              </div>
 
-            <FormField
-              label="Premissas assumidas"
-              htmlFor="sc-assumptions"
-              hint="Campo opcional. Escreve as hipóteses em que este cenário se baseia, por exemplo: taxa de adesão esperada, número de participantes, duração da iniciativa ou variação de custos. Servem para quem ler o cenário perceber de onde vêm os valores."
-            >
-              <Textarea
-                id="sc-assumptions"
-                rows={2}
-                value={assumptions}
-                onChange={(e) => setField('assumptions', e.target.value)}
-                className="w-full"
-              />
-            </FormField>
+              <div className="grid grid-cols-2 gap-3">
+                <FormField
+                  label="Nº de colaboradores (público-alvo)"
+                  htmlFor="sc-audience"
+                >
+                  <Input
+                    id="sc-audience"
+                    type="number"
+                    min={0}
+                    value={targetAudienceCount}
+                    onChange={(e) =>
+                      setField('targetAudienceCount', e.target.value)
+                    }
+                    className="w-full"
+                  />
+                </FormField>
+                <FormField label="Custo estimado (AOA) *" htmlFor="sc-cost">
+                  <Input
+                    id="sc-cost"
+                    type="number"
+                    min={0}
+                    value={estimatedCost}
+                    onChange={(e) => setField('estimatedCost', e.target.value)}
+                    className="w-full"
+                  />
+                </FormField>
+              </div>
+            </StepPanel>
+            <StepPanel stepper={stepper} index={1}>
+              <FormField label="Descrição" htmlFor="sc-description">
+                <Textarea
+                  id="sc-description"
+                  rows={2}
+                  value={description}
+                  onChange={(e) => setField('description', e.target.value)}
+                  className="w-full"
+                />
+              </FormField>
+
+              <div className="rounded-card border border-border p-3">
+                <p className="mb-2 font-body text-xs font-semibold uppercase tracking-wide text-ink-muted">
+                  Benefício esperado
+                </p>
+                <div className="mb-3 flex gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setField('benefitSource', 'manual')}
+                    className={
+                      'rounded-control border px-3 py-1.5 text-xs font-medium transition-colors ' +
+                      (benefitSource === 'manual'
+                        ? 'border-primary bg-accent-subtle text-ink'
+                        : 'border-border text-ink-faint')
+                    }
+                  >
+                    Premissa manual
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setField('benefitSource', 'analysis')}
+                    className={
+                      'rounded-control border px-3 py-1.5 text-xs font-medium transition-colors ' +
+                      (benefitSource === 'analysis'
+                        ? 'border-primary bg-accent-subtle text-ink'
+                        : 'border-border text-ink-faint')
+                    }
+                  >
+                    Basear em análise semelhante
+                  </button>
+                </div>
+
+                {benefitSource === 'manual' ? (
+                  <FormField
+                    label="Benefício esperado (AOA, em 12 meses)"
+                    htmlFor="sc-benefit"
+                  >
+                    <Input
+                      id="sc-benefit"
+                      type="number"
+                      min={0}
+                      value={expectedBenefit}
+                      onChange={(e) =>
+                        setField('expectedBenefit', e.target.value)
+                      }
+                      className="w-full"
+                    />
+                  </FormField>
+                ) : (
+                  <FormField
+                    label="Análise de ROI semelhante (já medida) *"
+                    htmlFor="sc-analysis"
+                  >
+                    <Select
+                      items={measuredAnalyses.map((a) => ({
+                        value: String(a.id),
+                        label: `${a.name} — BCR ${
+                          a.totalCost > 0
+                            ? (a.realizedBenefit! / a.totalCost).toFixed(2)
+                            : '—'
+                        }`,
+                      }))}
+                      value={basedOnAnalysisId}
+                      onValueChange={(v) => setField('basedOnAnalysisId', v)}
+                      placeholder={
+                        measuredAnalyses.length === 0
+                          ? 'Sem análises já calculadas disponíveis'
+                          : 'Selecionar…'
+                      }
+                      className="w-full"
+                    />
+                  </FormField>
+                )}
+                <p className="mt-2 font-body text-micro text-ink-faint">
+                  O benefício projectado é escalado pelo rácio benefício/custo
+                  (BCR) da análise escolhida sobre o custo estimado deste
+                  cenário.
+                </p>
+              </div>
+
+              <FormField
+                label="Premissas assumidas"
+                htmlFor="sc-assumptions"
+                hint="Campo opcional. Escreve as hipóteses em que este cenário se baseia, por exemplo: taxa de adesão esperada, número de participantes, duração da iniciativa ou variação de custos. Servem para quem ler o cenário perceber de onde vêm os valores."
+              >
+                <Textarea
+                  id="sc-assumptions"
+                  rows={2}
+                  value={assumptions}
+                  onChange={(e) => setField('assumptions', e.target.value)}
+                  className="w-full"
+                />
+              </FormField>
+            </StepPanel>
           </div>
         ) : (
           <div className="space-y-4">
@@ -428,26 +449,23 @@ export function NewScenarioModal({ onClose }: NewScenarioModalProps) {
           </div>
         )}
 
-        <div className="mt-6 flex gap-3 border-t border-border pt-4">
-          <Button
-            intent="secondary"
-            className="justify-center"
-            onClick={onClose}
-            disabled={create.isPending}
-          >
-            {preview ? 'Fechar' : 'Cancelar'}
-          </Button>
-          {!preview && (
+        {preview ? (
+          <div className="mt-6 flex justify-end border-t border-border pt-4">
+            <Button intent="secondary" onClick={onClose}>
+              Fechar
+            </Button>
+          </div>
+        ) : (
+          <StepFooter stepper={stepper} onCancel={onClose}>
             <Button
-              className="flex-1 justify-center"
               onClick={() => create.mutate(undefined)}
               loading={create.isPending}
               disabled={!canSubmit}
             >
               Criar cenário
             </Button>
-          )}
-        </div>
+          </StepFooter>
+        )}
       </ModalContent>
     </Modal>
   );

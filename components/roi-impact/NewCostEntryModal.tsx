@@ -35,6 +35,12 @@ import type {
   LaborCostEstimateData,
   RoiInitiativeType,
 } from './types';
+import {
+  ModalSteps,
+  StepFooter,
+  StepPanel,
+  useStepper,
+} from '@/components/ui/Stepper';
 
 const INITIATIVE_TYPE_ITEMS = Object.entries(INITIATIVE_TYPE_LABELS).map(
   ([value, label]) => ({
@@ -81,6 +87,8 @@ interface NewCostEntryModalFormValues {
   estimateUser: DirectoryUser | null;
   estimateHours: string;
 }
+
+const NEW_COST_ENTRY_MODAL_STEPS = ['Iniciativa', 'Custo', 'Fonte'] as const;
 
 export function NewCostEntryModal({ onClose }: NewCostEntryModalProps) {
   const notify = useToast();
@@ -180,6 +188,7 @@ export function NewCostEntryModal({ onClose }: NewCostEntryModalProps) {
     Number(estimateHours) > 0;
   const canSave = amount !== '' && Number(amount) >= 0;
 
+  const stepper = useStepper(NEW_COST_ENTRY_MODAL_STEPS);
   return (
     <Modal open onOpenChange={(open) => !open && onClose()}>
       <ModalContent
@@ -194,148 +203,147 @@ export function NewCostEntryModal({ onClose }: NewCostEntryModalProps) {
           </div>
         )}
 
+        <ModalSteps stepper={stepper} />
         <div className="space-y-4">
-          <div className="grid grid-cols-2 gap-3 [&>*]:min-w-0">
-            <FormField label="Tipo de iniciativa" htmlFor="ce-init-type">
+          <StepPanel stepper={stepper} index={0}>
+            <div className="grid grid-cols-2 gap-3 [&>*]:min-w-0">
+              <FormField label="Tipo de iniciativa" htmlFor="ce-init-type">
+                <Select
+                  items={INITIATIVE_TYPE_ITEMS}
+                  value={initiativeType}
+                  onValueChange={(v) => {
+                    setField('initiativeType', v as RoiInitiativeType);
+                    setField('initiativeId', '');
+                  }}
+                  className="w-full"
+                />
+              </FormField>
+              <FormField label="Iniciativa" htmlFor="ce-init">
+                <Select
+                  items={(initiativeOptions ?? []).map((o) => ({
+                    value: String(o.id),
+                    label: o.label,
+                  }))}
+                  value={initiativeId}
+                  onValueChange={(v) => setField('initiativeId', v)}
+                  placeholder="Selecionar…"
+                  className="w-full"
+                />
+              </FormField>
+            </div>
+
+            <FormField label="Subcategoria de custo *" htmlFor="ce-subcategory">
               <Select
-                items={INITIATIVE_TYPE_ITEMS}
-                value={initiativeType}
+                items={SUBCATEGORY_ITEMS}
+                value={subCategory}
+                onValueChange={(v) =>
+                  setField('subCategory', v as CostSubCategory)
+                }
+                className="w-full"
+              />
+            </FormField>
+
+            {subCategory === 'HORAS_TRABALHO_PERDIDAS' && (
+              <div className="space-y-3 rounded-card border border-dashed border-border p-3">
+                <p className="flex items-center gap-1.5 font-body text-xs font-medium text-ink">
+                  <Calculator size={14} strokeWidth={1.75} />
+                  Estimar a partir do salário/hora (Folha Salarial)
+                </p>
+                <div className="grid grid-cols-2 gap-3 [&>*]:min-w-0">
+                  <DepartmentUserPicker
+                    label="Colaborador"
+                    htmlFor="ce-estimate-user"
+                    value={estimateUser}
+                    onChange={(v) => setField('estimateUser', v)}
+                  />
+                  <FormField
+                    label="Horas em formação"
+                    htmlFor="ce-estimate-hours"
+                  >
+                    <Input
+                      id="ce-estimate-hours"
+                      type="number"
+                      min={0}
+                      value={estimateHours}
+                      onChange={(e) =>
+                        setField('estimateHours', e.target.value)
+                      }
+                      className="w-full"
+                    />
+                  </FormField>
+                </div>
+                <Button
+                  size="sm"
+                  intent="secondary"
+                  disabled={!canEstimate}
+                  loading={estimate.isPending}
+                  onClick={() => estimate.mutate(undefined)}
+                >
+                  Estimar custo
+                </Button>
+              </div>
+            )}
+          </StepPanel>
+          <StepPanel stepper={stepper} index={1}>
+            <FormField label="Descrição" htmlFor="ce-description">
+              <Input
+                id="ce-description"
+                value={description}
+                onChange={(e) => setField('description', e.target.value)}
+                className="w-full"
+              />
+            </FormField>
+
+            <div className="grid grid-cols-2 gap-3 [&>*]:min-w-0">
+              <FormField label="Valor (AOA) *" htmlFor="ce-amount">
+                <Input
+                  id="ce-amount"
+                  type="number"
+                  min={0}
+                  value={amount}
+                  onChange={(e) => setField('amount', e.target.value)}
+                  className="w-full"
+                />
+              </FormField>
+              <FormField label="Data" htmlFor="ce-incurred-at">
+                <Input
+                  id="ce-incurred-at"
+                  type="date"
+                  value={incurredAt}
+                  onChange={(e) => setField('incurredAt', e.target.value)}
+                  className="w-full"
+                />
+              </FormField>
+            </div>
+          </StepPanel>
+          <StepPanel stepper={stepper} index={2}>
+            <FormField label="Fonte" htmlFor="ce-source">
+              <Select
+                items={SOURCE_ITEMS}
+                value={sourceMode}
                 onValueChange={(v) => {
-                  setField('initiativeType', v as RoiInitiativeType);
-                  setField('initiativeId', '');
+                  setField('sourceMode', v);
+                  setField(
+                    'source',
+                    v === SOURCE_BLANK || v === SOURCE_MANUAL ? '' : v,
+                  );
                 }}
                 className="w-full"
               />
             </FormField>
-            <FormField label="Iniciativa" htmlFor="ce-init">
-              <Select
-                items={(initiativeOptions ?? []).map((o) => ({
-                  value: String(o.id),
-                  label: o.label,
-                }))}
-                value={initiativeId}
-                onValueChange={(v) => setField('initiativeId', v)}
-                placeholder="Selecionar…"
-                className="w-full"
-              />
-            </FormField>
-          </div>
-
-          <FormField label="Subcategoria de custo *" htmlFor="ce-subcategory">
-            <Select
-              items={SUBCATEGORY_ITEMS}
-              value={subCategory}
-              onValueChange={(v) =>
-                setField('subCategory', v as CostSubCategory)
-              }
-              className="w-full"
-            />
-          </FormField>
-
-          {subCategory === 'HORAS_TRABALHO_PERDIDAS' && (
-            <div className="space-y-3 rounded-card border border-dashed border-border p-3">
-              <p className="flex items-center gap-1.5 font-body text-xs font-medium text-ink">
-                <Calculator size={14} strokeWidth={1.75} />
-                Estimar a partir do salário/hora (Folha Salarial)
-              </p>
-              <div className="grid grid-cols-2 gap-3 [&>*]:min-w-0">
-                <DepartmentUserPicker
-                  label="Colaborador"
-                  htmlFor="ce-estimate-user"
-                  value={estimateUser}
-                  onChange={(v) => setField('estimateUser', v)}
-                />
-                <FormField
-                  label="Horas em formação"
-                  htmlFor="ce-estimate-hours"
-                >
-                  <Input
-                    id="ce-estimate-hours"
-                    type="number"
-                    min={0}
-                    value={estimateHours}
-                    onChange={(e) => setField('estimateHours', e.target.value)}
-                    className="w-full"
-                  />
-                </FormField>
-              </div>
-              <Button
-                size="sm"
-                intent="secondary"
-                disabled={!canEstimate}
-                loading={estimate.isPending}
-                onClick={() => estimate.mutate(undefined)}
-              >
-                Estimar custo
-              </Button>
-            </div>
-          )}
-
-          <FormField label="Descrição" htmlFor="ce-description">
-            <Input
-              id="ce-description"
-              value={description}
-              onChange={(e) => setField('description', e.target.value)}
-              className="w-full"
-            />
-          </FormField>
-
-          <div className="grid grid-cols-2 gap-3 [&>*]:min-w-0">
-            <FormField label="Valor (AOA) *" htmlFor="ce-amount">
+            {sourceMode === SOURCE_MANUAL && (
               <Input
-                id="ce-amount"
-                type="number"
-                min={0}
-                value={amount}
-                onChange={(e) => setField('amount', e.target.value)}
+                id="ce-source"
+                placeholder="Escrever a fonte…"
+                value={source}
+                onChange={(e) => setField('source', e.target.value)}
                 className="w-full"
               />
-            </FormField>
-            <FormField label="Data" htmlFor="ce-incurred-at">
-              <Input
-                id="ce-incurred-at"
-                type="date"
-                value={incurredAt}
-                onChange={(e) => setField('incurredAt', e.target.value)}
-                className="w-full"
-              />
-            </FormField>
-          </div>
-
-          <FormField label="Fonte" htmlFor="ce-source">
-            <Select
-              items={SOURCE_ITEMS}
-              value={sourceMode}
-              onValueChange={(v) => {
-                setField('sourceMode', v);
-                setField(
-                  'source',
-                  v === SOURCE_BLANK || v === SOURCE_MANUAL ? '' : v,
-                );
-              }}
-              className="w-full"
-            />
-          </FormField>
-          {sourceMode === SOURCE_MANUAL && (
-            <Input
-              id="ce-source"
-              placeholder="Escrever a fonte…"
-              value={source}
-              onChange={(e) => setField('source', e.target.value)}
-              className="w-full"
-            />
-          )}
+            )}
+          </StepPanel>
         </div>
 
-        <div className="mt-6 flex gap-3 border-t border-border pt-4">
-          <Button
-            intent="secondary"
-            className="justify-center"
-            onClick={onClose}
-            disabled={create.isPending}
-          >
-            Cancelar
-          </Button>
+        <StepFooter stepper={stepper} onCancel={onClose}>
           <Button
             className="flex-1 justify-center"
             onClick={() => create.mutate(undefined)}
@@ -344,7 +352,7 @@ export function NewCostEntryModal({ onClose }: NewCostEntryModalProps) {
           >
             Guardar linha de custo
           </Button>
-        </div>
+        </StepFooter>
       </ModalContent>
     </Modal>
   );

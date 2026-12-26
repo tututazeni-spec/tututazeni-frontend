@@ -15,7 +15,6 @@ import { useWizardFlow } from '@/hooks/useWizardFlow';
 import {
   AlertCircle,
   BarChart3,
-  Check,
   Clock,
   Info,
   Lightbulb,
@@ -55,6 +54,7 @@ import type {
   RoiEvaluationModelRow,
 } from './types';
 import { Checkbox } from '@/components/ui/Checkbox';
+import { NumberedStepper } from '@/components/ui/NumberedStepper';
 
 const STEPS = [
   { id: 'identification', label: 'Identificação' },
@@ -435,36 +435,12 @@ export function NewRoiAnalysisWizard({ onClose }: NewRoiAnalysisWizardProps) {
         description={`Etapa ${step + 1} de ${STEPS.length} — ${current.label}`}
         className="max-h-[90vh] max-w-2xl overflow-y-auto overflow-x-hidden"
       >
-        <ol className="mt-4 mb-4 flex flex-wrap gap-1">
-          {STEPS.map((s, i) => {
-            const isCurrent = i === step;
-            const done = i < step;
-            return (
-              <li key={s.id}>
-                <button
-                  type="button"
-                  disabled={busy}
-                  onClick={() => i < step && goTo(i)}
-                  title={`${i + 1}. ${s.label}`}
-                  className={
-                    'flex h-6 w-6 items-center justify-center rounded-full font-body text-micro transition-colors disabled:cursor-not-allowed ' +
-                    (isCurrent
-                      ? 'bg-primary text-primary-fg ring-2 ring-primary/40'
-                      : done
-                        ? 'bg-success text-canvas'
-                        : 'bg-surface-sunken text-ink-faint')
-                  }
-                >
-                  {done && !isCurrent ? (
-                    <Check size={12} strokeWidth={2.5} />
-                  ) : (
-                    i + 1
-                  )}
-                </button>
-              </li>
-            );
-          })}
-        </ol>
+        <NumberedStepper
+          ariaLabel="Etapas"
+          steps={STEPS.map((s) => s.label)}
+          current={step}
+          onSelect={(i) => !busy && i < step && goTo(i)}
+        />
 
         {error && (
           <div className="mb-4 flex items-center gap-2 rounded-card bg-danger-subtle p-3 text-sm text-danger-ink">

@@ -27,6 +27,12 @@ import type {
   BenchmarkType,
   KpiDefinitionListData,
 } from './types';
+import {
+  ModalSteps,
+  StepFooter,
+  StepPanel,
+  useStepper,
+} from '@/components/ui/Stepper';
 
 const MANUAL = '__manual__';
 
@@ -107,6 +113,8 @@ export interface BenchmarkModalProps {
   onClose: () => void;
 }
 
+const BENCHMARK_MODAL_STEPS = ['Benchmark', 'Aplicação'] as const;
+
 export function BenchmarkModal({ benchmark, onClose }: BenchmarkModalProps) {
   const notify = useToast();
   const [error, setError] = useState('');
@@ -179,6 +187,11 @@ export function BenchmarkModal({ benchmark, onClose }: BenchmarkModalProps) {
     referenceYear.trim().length > 0 &&
     value.trim().length > 0;
 
+  const validateStep = (s: number): string => {
+    if (s === 0 && !name.trim()) return 'Indique o nome do benchmark.';
+    return '';
+  };
+  const stepper = useStepper(BENCHMARK_MODAL_STEPS, validateStep);
   return (
     <Modal open onOpenChange={(open) => !open && onClose()}>
       <ModalContent
@@ -193,99 +206,98 @@ export function BenchmarkModal({ benchmark, onClose }: BenchmarkModalProps) {
           </div>
         )}
 
+        <ModalSteps stepper={stepper} />
         <div className="space-y-4">
-          <div className="grid grid-cols-2 gap-3">
-            <FormField label="Nome do benchmark *" htmlFor="bm-name">
-              <Input
-                id="bm-name"
-                placeholder="ex.: ROI médio do setor de formação — Angola"
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-                className="w-full"
-              />
-            </FormField>
-            <FormField label="Tipo *" htmlFor="bm-type">
-              <Select
-                items={TYPE_ITEMS}
-                value={type}
-                onValueChange={(v) => setType(v as BenchmarkType)}
-                className="w-full"
-              />
-            </FormField>
-          </div>
+          <StepPanel stepper={stepper} index={0}>
+            <div className="grid grid-cols-2 gap-3">
+              <FormField label="Nome do benchmark *" htmlFor="bm-name">
+                <Input
+                  id="bm-name"
+                  placeholder="ex.: ROI médio do setor de formação — Angola"
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
+                  className="w-full"
+                />
+              </FormField>
+              <FormField label="Tipo *" htmlFor="bm-type">
+                <Select
+                  items={TYPE_ITEMS}
+                  value={type}
+                  onValueChange={(v) => setType(v as BenchmarkType)}
+                  className="w-full"
+                />
+              </FormField>
+            </div>
 
-          <FormField label="Fonte *" htmlFor="bm-source">
-            <Input
-              id="bm-source"
-              placeholder="ex.: Associação Angolana de RH, benchmark interno do RH…"
-              value={source}
-              onChange={(e) => setSource(e.target.value)}
-              className="w-full"
-            />
-          </FormField>
+            <FormField label="Fonte *" htmlFor="bm-source">
+              <Input
+                id="bm-source"
+                placeholder="ex.: Associação Angolana de RH, benchmark interno do RH…"
+                value={source}
+                onChange={(e) => setSource(e.target.value)}
+                className="w-full"
+              />
+            </FormField>
 
-          <div className="grid grid-cols-3 gap-3">
-            <FormField label="Ano de referência *" htmlFor="bm-year">
-              <Input
-                id="bm-year"
-                type="number"
-                value={referenceYear}
-                onChange={(e) => setReferenceYear(e.target.value)}
-                className="w-full"
-              />
-            </FormField>
-            <FormField label="Valor *" htmlFor="bm-value">
-              <Input
-                id="bm-value"
-                type="number"
-                value={value}
-                onChange={(e) => setValue(e.target.value)}
-                className="w-full"
-              />
-            </FormField>
-            <FormField label="Unidade de medida *" htmlFor="bm-unit">
+            <div className="grid grid-cols-3 gap-3">
+              <FormField label="Ano de referência *" htmlFor="bm-year">
+                <Input
+                  id="bm-year"
+                  type="number"
+                  value={referenceYear}
+                  onChange={(e) => setReferenceYear(e.target.value)}
+                  className="w-full"
+                />
+              </FormField>
+              <FormField label="Valor *" htmlFor="bm-value">
+                <Input
+                  id="bm-value"
+                  type="number"
+                  value={value}
+                  onChange={(e) => setValue(e.target.value)}
+                  className="w-full"
+                />
+              </FormField>
+              <FormField label="Unidade de medida *" htmlFor="bm-unit">
+                <ListOrManual
+                  id="bm-unit"
+                  value={unit}
+                  onChange={setUnit}
+                  options={UNIT_OPTIONS}
+                  placeholder="Selecionar unidade"
+                  manualPlaceholder="ex.: pontos percentuais"
+                />
+              </FormField>
+            </div>
+          </StepPanel>
+          <StepPanel stepper={stepper} index={1}>
+            <FormField
+              label="Aplicável a (KPI/indicador)"
+              htmlFor="bm-indicator"
+            >
               <ListOrManual
-                id="bm-unit"
-                value={unit}
-                onChange={setUnit}
-                options={UNIT_OPTIONS}
-                placeholder="Selecionar unidade"
-                manualPlaceholder="ex.: pontos percentuais"
+                id="bm-indicator"
+                value={indicatorName}
+                onChange={setIndicatorName}
+                options={indicatorOptions}
+                placeholder="Selecionar KPI/indicador"
+                manualPlaceholder="Escreve o nome do indicador"
               />
             </FormField>
-          </div>
 
-          <FormField label="Aplicável a (KPI/indicador)" htmlFor="bm-indicator">
-            <ListOrManual
-              id="bm-indicator"
-              value={indicatorName}
-              onChange={setIndicatorName}
-              options={indicatorOptions}
-              placeholder="Selecionar KPI/indicador"
-              manualPlaceholder="Escreve o nome do indicador"
-            />
-          </FormField>
-
-          <FormField label="Observações" htmlFor="bm-observations">
-            <Textarea
-              id="bm-observations"
-              rows={2}
-              value={observations}
-              onChange={(e) => setObservations(e.target.value)}
-              className="w-full"
-            />
-          </FormField>
+            <FormField label="Observações" htmlFor="bm-observations">
+              <Textarea
+                id="bm-observations"
+                rows={2}
+                value={observations}
+                onChange={(e) => setObservations(e.target.value)}
+                className="w-full"
+              />
+            </FormField>
+          </StepPanel>
         </div>
 
-        <div className="mt-6 flex gap-3 border-t border-border pt-4">
-          <Button
-            intent="secondary"
-            className="justify-center"
-            onClick={onClose}
-            disabled={save.isPending}
-          >
-            Cancelar
-          </Button>
+        <StepFooter stepper={stepper} onCancel={onClose}>
           <Button
             className="flex-1 justify-center"
             onClick={() => save.mutate(undefined)}
@@ -294,7 +306,7 @@ export function BenchmarkModal({ benchmark, onClose }: BenchmarkModalProps) {
           >
             {benchmark ? 'Guardar alterações' : 'Registar benchmark'}
           </Button>
-        </div>
+        </StepFooter>
       </ModalContent>
     </Modal>
   );

@@ -25,6 +25,12 @@ import type {
   RoiInitiativeType,
 } from './types';
 import { Checkbox } from '@/components/ui/Checkbox';
+import {
+  ModalSteps,
+  StepFooter,
+  StepPanel,
+  useStepper,
+} from '@/components/ui/Stepper';
 
 const DEFAULT_LEVELS: (RoiEvaluationLevel & {
   included: boolean;
@@ -96,6 +102,12 @@ export interface RoiEvaluationModelModalProps {
   model?: RoiEvaluationModelRow;
   onClose: () => void;
 }
+
+const ROI_EVALUATION_MODEL_MODAL_STEPS = [
+  'Modelo',
+  'Métricas',
+  'Critérios',
+] as const;
 
 export function RoiEvaluationModelModal({
   model,
@@ -178,6 +190,7 @@ export function RoiEvaluationModelModal({
 
   const canSave = name.trim().length > 0 && levels.some((l) => l.included);
 
+  const stepper = useStepper(ROI_EVALUATION_MODEL_MODAL_STEPS);
   return (
     <Modal open onOpenChange={(open) => !open && onClose()}>
       <ModalContent
@@ -194,162 +207,163 @@ export function RoiEvaluationModelModal({
           </div>
         )}
 
+        <ModalSteps stepper={stepper} />
         <div className="space-y-4">
-          <FormField label="Nome do modelo *" htmlFor="rem-name">
-            <Input
-              id="rem-name"
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              className="w-full"
-            />
-          </FormField>
-          <FormField label="Descrição" htmlFor="rem-description">
-            <Textarea
-              id="rem-description"
-              rows={2}
-              value={description}
-              onChange={(e) => setDescription(e.target.value)}
-              className="w-full"
-            />
-          </FormField>
-
-          <div>
-            <p className="mb-2 font-body text-sm font-medium text-ink">
-              Níveis incluídos
-            </p>
-            <div className="overflow-hidden rounded-card border border-border">
-              <table className="w-full text-sm">
-                <thead className="bg-brand-dark text-xs text-white">
-                  <tr>
-                    <th className="px-3 py-2 text-left">Incluído</th>
-                    <th className="px-3 py-2 text-left">Nível</th>
-                    <th className="px-3 py-2 text-left">Nome</th>
-                    <th className="px-3 py-2 text-left">Mede</th>
-                    <th className="px-3 py-2 text-left">Obrigatório</th>
-                    <th className="px-3 py-2 text-left">Peso (%)</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-border">
-                  {levels.map((l) => (
-                    <tr
-                      key={l.level}
-                      className={l.included ? '' : 'opacity-50'}
-                    >
-                      <td className="px-3 py-2">
-                        <Checkbox
-                          checked={l.included}
-                          onChange={(e) =>
-                            updateLevel(l.level, 'included', e.target.checked)
-                          }
-                        />
-                      </td>
-                      <td className="px-3 py-2 text-ink-faint">{l.level}</td>
-                      <td className="px-3 py-2">
-                        <Input
-                          value={l.name}
-                          disabled={!l.included}
-                          onChange={(e) =>
-                            updateLevel(l.level, 'name', e.target.value)
-                          }
-                          className="w-full"
-                        />
-                      </td>
-                      <td className="px-3 py-2 text-xs text-ink-faint">
-                        {l.measures}
-                      </td>
-                      <td className="px-3 py-2">
-                        <Checkbox
-                          checked={l.mandatory}
-                          disabled={!l.included}
-                          onChange={(e) =>
-                            updateLevel(l.level, 'mandatory', e.target.checked)
-                          }
-                        />
-                      </td>
-                      <td className="px-3 py-2">
-                        <Input
-                          type="number"
-                          min={0}
-                          max={100}
-                          disabled={!l.included}
-                          value={l.weight}
-                          onChange={(e) =>
-                            updateLevel(
-                              l.level,
-                              'weight',
-                              Number(e.target.value),
-                            )
-                          }
-                          className="w-20"
-                        />
-                      </td>
+          <StepPanel stepper={stepper} index={0}>
+            <FormField label="Nome do modelo *" htmlFor="rem-name">
+              <Input
+                id="rem-name"
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                className="w-full"
+              />
+            </FormField>
+            <FormField label="Descrição" htmlFor="rem-description">
+              <Textarea
+                id="rem-description"
+                rows={2}
+                value={description}
+                onChange={(e) => setDescription(e.target.value)}
+                className="w-full"
+              />
+            </FormField>
+          </StepPanel>
+          <StepPanel stepper={stepper} index={1}>
+            <div>
+              <p className="mb-2 font-body text-sm font-medium text-ink">
+                Níveis incluídos
+              </p>
+              <div className="overflow-hidden rounded-card border border-border">
+                <table className="w-full text-sm">
+                  <thead className="bg-brand-dark text-xs text-white">
+                    <tr>
+                      <th className="px-3 py-2 text-left">Incluído</th>
+                      <th className="px-3 py-2 text-left">Nível</th>
+                      <th className="px-3 py-2 text-left">Nome</th>
+                      <th className="px-3 py-2 text-left">Mede</th>
+                      <th className="px-3 py-2 text-left">Obrigatório</th>
+                      <th className="px-3 py-2 text-left">Peso (%)</th>
                     </tr>
-                  ))}
-                </tbody>
-              </table>
+                  </thead>
+                  <tbody className="divide-y divide-border">
+                    {levels.map((l) => (
+                      <tr
+                        key={l.level}
+                        className={l.included ? '' : 'opacity-50'}
+                      >
+                        <td className="px-3 py-2">
+                          <Checkbox
+                            checked={l.included}
+                            onChange={(e) =>
+                              updateLevel(l.level, 'included', e.target.checked)
+                            }
+                          />
+                        </td>
+                        <td className="px-3 py-2 text-ink-faint">{l.level}</td>
+                        <td className="px-3 py-2">
+                          <Input
+                            value={l.name}
+                            disabled={!l.included}
+                            onChange={(e) =>
+                              updateLevel(l.level, 'name', e.target.value)
+                            }
+                            className="w-full"
+                          />
+                        </td>
+                        <td className="px-3 py-2 text-xs text-ink-faint">
+                          {l.measures}
+                        </td>
+                        <td className="px-3 py-2">
+                          <Checkbox
+                            checked={l.mandatory}
+                            disabled={!l.included}
+                            onChange={(e) =>
+                              updateLevel(
+                                l.level,
+                                'mandatory',
+                                e.target.checked,
+                              )
+                            }
+                          />
+                        </td>
+                        <td className="px-3 py-2">
+                          <Input
+                            type="number"
+                            min={0}
+                            max={100}
+                            disabled={!l.included}
+                            value={l.weight}
+                            onChange={(e) =>
+                              updateLevel(
+                                l.level,
+                                'weight',
+                                Number(e.target.value),
+                              )
+                            }
+                            className="w-20"
+                          />
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+              <p className="mt-2 text-xs text-ink-faint">
+                Regra recomendada: exigir medição até ao Nível 3 para todas as
+                formações; Nível 4/5 só para iniciativas acima de um limiar de
+                custo/criticidade.
+              </p>
             </div>
-            <p className="mt-2 text-xs text-ink-faint">
-              Regra recomendada: exigir medição até ao Nível 3 para todas as
-              formações; Nível 4/5 só para iniciativas acima de um limiar de
-              custo/criticidade.
-            </p>
-          </div>
 
-          <div>
-            <p className="mb-2 font-body text-sm font-medium text-ink">
-              Aplicável a
-            </p>
-            <div className="flex flex-wrap gap-3">
-              {INITIATIVE_TYPE_OPTIONS.map(([value, label]) => (
-                <label
-                  key={value}
-                  className="flex items-center gap-1.5 text-sm text-ink"
-                >
-                  <Checkbox
-                    checked={initiativeTypes.includes(value)}
-                    onChange={() => toggleInitiativeType(value)}
-                  />
-                  {label}
-                </label>
-              ))}
+            <div>
+              <p className="mb-2 font-body text-sm font-medium text-ink">
+                Aplicável a
+              </p>
+              <div className="flex flex-wrap gap-3">
+                {INITIATIVE_TYPE_OPTIONS.map(([value, label]) => (
+                  <label
+                    key={value}
+                    className="flex items-center gap-1.5 text-sm text-ink"
+                  >
+                    <Checkbox
+                      checked={initiativeTypes.includes(value)}
+                      onChange={() => toggleInitiativeType(value)}
+                    />
+                    {label}
+                  </label>
+                ))}
+              </div>
             </div>
-          </div>
-
-          <div className="grid grid-cols-2 gap-3">
-            <FormField
-              label="Criticidade (separada por vírgulas)"
-              htmlFor="rem-criticality"
-            >
-              <Input
-                id="rem-criticality"
-                placeholder="ex.: estratégica, alta visibilidade"
-                value={criticality}
-                onChange={(e) => setCriticality(e.target.value)}
-                className="w-full"
-              />
-            </FormField>
-            <FormField label="Custo mínimo" htmlFor="rem-min-cost">
-              <Input
-                id="rem-min-cost"
-                type="number"
-                min={0}
-                value={minCost}
-                onChange={(e) => setMinCost(e.target.value)}
-                className="w-full"
-              />
-            </FormField>
-          </div>
+          </StepPanel>
+          <StepPanel stepper={stepper} index={2}>
+            <div className="grid grid-cols-2 gap-3">
+              <FormField
+                label="Criticidade (separada por vírgulas)"
+                htmlFor="rem-criticality"
+              >
+                <Input
+                  id="rem-criticality"
+                  placeholder="ex.: estratégica, alta visibilidade"
+                  value={criticality}
+                  onChange={(e) => setCriticality(e.target.value)}
+                  className="w-full"
+                />
+              </FormField>
+              <FormField label="Custo mínimo" htmlFor="rem-min-cost">
+                <Input
+                  id="rem-min-cost"
+                  type="number"
+                  min={0}
+                  value={minCost}
+                  onChange={(e) => setMinCost(e.target.value)}
+                  className="w-full"
+                />
+              </FormField>
+            </div>
+          </StepPanel>
         </div>
 
-        <div className="mt-6 flex gap-3 border-t border-border pt-4">
-          <Button
-            intent="secondary"
-            className="justify-center"
-            onClick={onClose}
-            disabled={save.isPending}
-          >
-            Cancelar
-          </Button>
+        <StepFooter stepper={stepper} onCancel={onClose}>
           <Button
             className="flex-1 justify-center"
             onClick={() => save.mutate(undefined)}
@@ -358,7 +372,7 @@ export function RoiEvaluationModelModal({
           >
             {model ? 'Guardar alterações' : 'Criar modelo'}
           </Button>
-        </div>
+        </StepFooter>
       </ModalContent>
     </Modal>
   );
