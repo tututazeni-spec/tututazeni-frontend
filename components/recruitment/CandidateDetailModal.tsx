@@ -561,6 +561,7 @@ function Body({ c, onClose }: { c: CandidateDetail; onClose: () => void }) {
               Motivo da anonimização (irreversível)
             </label>
             <Textarea
+              variant="underline"
               id="cd-anon"
               rows={2}
               className="w-full text-ink"

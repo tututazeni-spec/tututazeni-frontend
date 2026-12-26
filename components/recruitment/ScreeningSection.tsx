@@ -172,6 +172,7 @@ export function ScreeningSection({
                     onChange={(e) => setScore(e.target.value)}
                   />
                   <Textarea
+                    variant="underline"
                     aria-label="Motivo da correção"
                     rows={1}
                     maxLength={1000}

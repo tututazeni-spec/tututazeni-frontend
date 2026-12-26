@@ -363,6 +363,7 @@ function Body({
               Comentário
             </label>
             <Textarea
+              variant="underline"
               id="rq-comment"
               rows={3}
               className="w-full"

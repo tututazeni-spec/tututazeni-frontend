@@ -246,6 +246,7 @@ function Body({ i, onClose }: { i: Interview; onClose: () => void }) {
               </FormField>
               <FormField label="Comentários" htmlFor="sc-com">
                 <Textarea
+                  variant="underline"
                   id="sc-com"
                   rows={3}
                   className="w-full"

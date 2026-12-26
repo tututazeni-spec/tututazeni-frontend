@@ -426,6 +426,7 @@ function Body({
             <div className="grid gap-3 rounded-card border border-[#0F1F3D]/10 bg-white/40 p-4 sm:grid-cols-[1fr_1.5fr_1fr_auto] sm:items-end">
               <FormField label="Tipo" htmlFor="ch-type">
                 <NativeSelect
+                  variant="underline"
                   id="ch-type"
                   className="w-full"
                   value={chType}
@@ -440,6 +441,7 @@ function Body({
               </FormField>
               <FormField label="Nome" htmlFor="ch-name">
                 <Input
+                  variant="underline"
                   id="ch-name"
                   value={chName}
                   maxLength={120}
@@ -448,6 +450,7 @@ function Body({
               </FormField>
               <FormField label="Custo (Kz)" htmlFor="ch-cost">
                 <Input
+                  variant="underline"
                   id="ch-cost"
                   type="number"
                   min={0}

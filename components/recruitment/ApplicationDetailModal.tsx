@@ -256,6 +256,7 @@ function Body({ a, onClose }: { a: ApplicationDetail; onClose: () => void }) {
             )}
             <div className="mt-3 space-y-2">
               <Textarea
+                variant="underline"
                 aria-label="Nova nota"
                 rows={2}
                 className="w-full"
@@ -380,6 +381,7 @@ function Body({ a, onClose }: { a: ApplicationDetail; onClose: () => void }) {
               Motivo da reprovação *
             </label>
             <Textarea
+              variant="underline"
               id="ap-reason"
               rows={2}
               className="w-full"
