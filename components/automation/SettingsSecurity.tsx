@@ -46,6 +46,12 @@ import type {
   PendingPublication,
 } from './types';
 import { formatDateTimeNumeric } from '@/lib/format';
+import {
+  ModalSteps,
+  StepFooter,
+  StepPanel,
+  useStepper,
+} from '@/components/ui/Stepper';
 
 const fmt = (iso?: string | null) => (iso ? formatDateTimeNumeric(iso) : '–');
 
@@ -554,6 +560,8 @@ function ConnectionsSection() {
   );
 }
 
+const CONNECTION_MODAL_STEPS = ['Ligação', 'Credenciais'] as const;
+
 function ConnectionModal({ onClose }: { onClose: () => void }) {
   const notify = useToast();
   const [name, setName] = useState('');
@@ -588,6 +596,7 @@ function ConnectionModal({ onClose }: { onClose: () => void }) {
     },
   );
 
+  const stepper = useStepper(CONNECTION_MODAL_STEPS);
   return (
     <Modal open onOpenChange={(o) => !o && onClose()}>
       <ModalContent
@@ -595,6 +604,7 @@ function ConnectionModal({ onClose }: { onClose: () => void }) {
         description="O segredo é cifrado em repouso e não pode ser consultado depois."
         className="max-h-[90vh] max-w-xl overflow-y-auto"
       >
+        <ModalSteps stepper={stepper} />
         <div className="mt-4 flex flex-col gap-4">
           {error && (
             <div
@@ -605,77 +615,78 @@ function ConnectionModal({ onClose }: { onClose: () => void }) {
               {error}
             </div>
           )}
-          <FormField label="Nome *" htmlFor="cn-name">
-            <Input
-              id="cn-name"
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-            />
-          </FormField>
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            <FormField label="Tipo" htmlFor="cn-type">
-              <Select
-                items={CONNECTION_TYPES}
-                value={type}
-                onValueChange={(v) => setType(v as ConnectionType)}
-                className="w-full"
-              />
-            </FormField>
-            <FormField label="Autenticação" htmlFor="cn-auth">
-              <Select
-                items={AUTH_TYPES}
-                value={authType}
-                onValueChange={(v) => setAuthType(v as ConnectionAuth)}
-                className="w-full"
-              />
-            </FormField>
-          </div>
-          <FormField
-            label="Endereço base"
-            htmlFor="cn-url"
-            hint="Tem de começar por http:// ou https://"
-          >
-            <Input
-              id="cn-url"
-              value={baseUrl}
-              onChange={(e) => setBaseUrl(e.target.value)}
-            />
-          </FormField>
-          {authType === 'BASIC' && (
-            <FormField label="Utilizador *" htmlFor="cn-user">
+          <StepPanel stepper={stepper} index={0}>
+            <FormField label="Nome *" htmlFor="cn-name">
               <Input
-                id="cn-user"
-                value={username}
-                onChange={(e) => setUsername(e.target.value)}
+                id="cn-name"
+                value={name}
+                onChange={(e) => setName(e.target.value)}
               />
             </FormField>
-          )}
-          {authType === 'API_KEY_HEADER' && (
-            <FormField label="Nome do cabeçalho *" htmlFor="cn-header">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <FormField label="Tipo" htmlFor="cn-type">
+                <Select
+                  items={CONNECTION_TYPES}
+                  value={type}
+                  onValueChange={(v) => setType(v as ConnectionType)}
+                  className="w-full"
+                />
+              </FormField>
+              <FormField label="Autenticação" htmlFor="cn-auth">
+                <Select
+                  items={AUTH_TYPES}
+                  value={authType}
+                  onValueChange={(v) => setAuthType(v as ConnectionAuth)}
+                  className="w-full"
+                />
+              </FormField>
+            </div>
+            <FormField
+              label="Endereço base"
+              htmlFor="cn-url"
+              hint="Tem de começar por http:// ou https://"
+            >
               <Input
-                id="cn-header"
-                value={headerName}
-                onChange={(e) => setHeaderName(e.target.value)}
-                placeholder="X-API-Key"
+                id="cn-url"
+                value={baseUrl}
+                onChange={(e) => setBaseUrl(e.target.value)}
               />
             </FormField>
-          )}
-          {authType !== 'NONE' && (
-            <FormField label="Segredo *" htmlFor="cn-secret">
-              <Input
-                id="cn-secret"
-                type="password"
-                autoComplete="new-password"
-                value={secret}
-                onChange={(e) => setSecret(e.target.value)}
-              />
-            </FormField>
-          )}
+          </StepPanel>
+          <StepPanel stepper={stepper} index={1}>
+            {authType === 'BASIC' && (
+              <FormField label="Utilizador *" htmlFor="cn-user">
+                <Input
+                  id="cn-user"
+                  value={username}
+                  onChange={(e) => setUsername(e.target.value)}
+                />
+              </FormField>
+            )}
+            {authType === 'API_KEY_HEADER' && (
+              <FormField label="Nome do cabeçalho *" htmlFor="cn-header">
+                <Input
+                  id="cn-header"
+                  value={headerName}
+                  onChange={(e) => setHeaderName(e.target.value)}
+                  placeholder="X-API-Key"
+                />
+              </FormField>
+            )}
+            {authType !== 'NONE' && (
+              <FormField label="Segredo *" htmlFor="cn-secret">
+                <Input
+                  id="cn-secret"
+                  type="password"
+                  autoComplete="new-password"
+                  value={secret}
+                  onChange={(e) => setSecret(e.target.value)}
+                />
+              </FormField>
+            )}
+          </StepPanel>
         </div>
-        <div className="mt-6 flex justify-end gap-3">
-          <Button intent="ghost" onClick={onClose} disabled={save.isPending}>
-            Cancelar
-          </Button>
+        <StepFooter stepper={stepper} onCancel={onClose}>
           <Button
             disabled={!name.trim()}
             loading={save.isPending}
@@ -686,7 +697,7 @@ function ConnectionModal({ onClose }: { onClose: () => void }) {
           >
             Criar ligação
           </Button>
-        </div>
+        </StepFooter>
       </ModalContent>
     </Modal>
   );
