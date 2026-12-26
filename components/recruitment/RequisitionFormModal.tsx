@@ -180,6 +180,7 @@ export function RequisitionFormModal({
               <FormField label="Título da posição *" htmlFor="rq-title">
                 <Input
                   id="rq-title"
+                  variant="underline"
                   value={title}
                   maxLength={200}
                   onChange={(e) => setTitle(e.target.value)}
@@ -194,6 +195,7 @@ export function RequisitionFormModal({
                 >
                   <Input
                     id="rq-requester"
+                    variant="underline"
                     readOnly
                     disabled
                     value={
@@ -231,6 +233,7 @@ export function RequisitionFormModal({
                 <FormField label="Localização" htmlFor="rq-loc">
                   <Input
                     id="rq-loc"
+                    variant="underline"
                     value={location}
                     maxLength={200}
                     onChange={(e) => setLocation(e.target.value)}
@@ -260,6 +263,7 @@ export function RequisitionFormModal({
                 >
                   <EmployeePicker
                     id="rq-replaced"
+                    variant="underline"
                     value={replacedId}
                     onChange={setReplacedId}
                   />
@@ -274,6 +278,7 @@ export function RequisitionFormModal({
                 <FormField label="Número de colaboradores" htmlFor="rq-hc">
                   <Input
                     id="rq-hc"
+                    variant="underline"
                     type="number"
                     min={1}
                     max={500}
@@ -322,6 +327,7 @@ export function RequisitionFormModal({
                 >
                   <MoneyInput
                     id="rq-smin"
+                    variant="underline"
                     value={salaryMin}
                     onChange={setSalaryMin}
                   />
@@ -332,6 +338,7 @@ export function RequisitionFormModal({
                 >
                   <MoneyInput
                     id="rq-smax"
+                    variant="underline"
                     value={salaryMax}
                     onChange={setSalaryMax}
                   />
@@ -339,6 +346,7 @@ export function RequisitionFormModal({
                 <FormField label="Orçamento estimado (Kz)" htmlFor="rq-budget">
                   <MoneyInput
                     id="rq-budget"
+                    variant="underline"
                     value={budget}
                     onChange={setBudget}
                   />
@@ -352,6 +360,7 @@ export function RequisitionFormModal({
                 >
                   <Input
                     id="rq-deadline"
+                    variant="underline"
                     type="date"
                     value={deadline}
                     onChange={(e) => setDeadline(e.target.value)}
@@ -395,6 +404,7 @@ export function RequisitionFormModal({
               >
                 <Textarea
                   id="rq-just"
+                  variant="underline"
                   rows={4}
                   maxLength={5000}
                   className="w-full"

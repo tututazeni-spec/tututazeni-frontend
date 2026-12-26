@@ -12,6 +12,8 @@ export interface MoneyInputProps {
   /** Só algarismos, ex.: "150000". Vazio = sem valor. */
   value: string;
   onChange: (digits: string) => void;
+  /** `underline` = Filtros Underline. */
+  variant?: 'capsule' | 'underline';
 }
 
 const SUFFIX = ',00';
@@ -22,13 +24,14 @@ export function toDigits(v: string | number | null | undefined): string {
   return String(v).split('.')[0].replace(/\D/g, '');
 }
 
-export function MoneyInput({ id, value, onChange }: MoneyInputProps) {
+export function MoneyInput({ id, value, onChange, variant }: MoneyInputProps) {
   const [focused, setFocused] = useState(false);
   const display = focused || !value ? value : `${value}${SUFFIX}`;
 
   return (
     <Input
       id={id}
+      variant={variant}
       type="text"
       inputMode="numeric"
       autoComplete="off"
