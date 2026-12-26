@@ -431,6 +431,7 @@ export function CohortDetailModal({
                     <div className="relative mb-3">
                       <SearchInput
                         variant="underline"
+                        variant="underline"
                         value={addSearch}
                         onChange={(e) => setAddSearch(e.target.value)}
                         placeholder="Pesquisar colaborador para adicionar…"
