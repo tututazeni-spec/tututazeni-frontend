@@ -629,7 +629,7 @@ function NewPlanModal({
   };
 
   const validateStep = (s: number): string => {
-    if (s === 0 && (!name.trim() || !fiscalYear)) {
+    if (s === 0 && (!name.trim() || !optNum(year))) {
       return 'Indique o nome e o ano fiscal.';
     }
     return '';

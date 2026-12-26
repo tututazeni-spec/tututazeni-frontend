@@ -309,8 +309,8 @@ function NewRequirementModal({ onClose }: { onClose: () => void }) {
   };
 
   const validateStep = (s: number): string => {
-    if (s === 0 && (!comp || !horizon)) {
-      return 'Escolha a competência e a data.';
+    if (s === 0 && !optNum(competencyId)) {
+      return 'Escolha a competência.';
     }
     return '';
   };

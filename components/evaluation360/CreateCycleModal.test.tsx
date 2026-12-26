@@ -1,5 +1,15 @@
 import { describe, expect, test, vi, beforeEach } from 'vitest';
-import { render, screen, fireEvent, waitFor } from '@testing-library/react';
+import {
+  render,
+  screen,
+  fireEvent,
+  waitFor,
+  configure,
+} from '@testing-library/react';
+import { goToLastStep } from '@/components/ui/stepperTestUtils';
+
+// Os painéis das outras etapas ficam escondidos mas montados.
+configure({ defaultHidden: true });
 
 const post = vi.fn().mockResolvedValue({ id: '1' });
 vi.mock('@/lib/apiClient', () => ({
@@ -77,6 +87,7 @@ describe('CreateCycleModal (evaluation360)', () => {
   test('cria o ciclo, adiciona participantes por departamento e distribui — 3 chamadas em sequência', async () => {
     render(<CreateCycleModal onClose={vi.fn()} onSuccess={vi.fn()} />);
     fillValid();
+    goToLastStep();
     fireEvent.click(screen.getByRole('button', { name: 'Criar e Distribuir' }));
 
     await waitFor(() => expect(post).toHaveBeenCalledTimes(3));
@@ -121,6 +132,7 @@ describe('CreateCycleModal (evaluation360)', () => {
     fireEvent.change(screen.getByLabelText('Fim *'), {
       target: { value: '2026-06-30' },
     });
+    goToLastStep();
     fireEvent.click(screen.getByRole('button', { name: 'Criar e Distribuir' }));
     expect(post).not.toHaveBeenCalled();
     expect(screen.getByText(/pelo menos um departamento/)).toBeInTheDocument();
@@ -132,6 +144,7 @@ describe('CreateCycleModal (evaluation360)', () => {
     fireEvent.change(screen.getByLabelText('Autoavaliação'), {
       target: { value: '50' },
     });
+    goToLastStep();
     fireEvent.click(screen.getByRole('button', { name: 'Criar e Distribuir' }));
     expect(post).not.toHaveBeenCalled();
     expect(screen.getByText(/somar 100/)).toBeInTheDocument();
@@ -146,7 +159,11 @@ describe('CreateCycleModal (evaluation360)', () => {
       target: { value: '2026-06-30' },
     });
     fireEvent.click(screen.getByLabelText('Operações'));
-    fireEvent.click(screen.getByRole('button', { name: 'Criar e Distribuir' }));
+    goToLastStep();
+    expect(screen.getByText('Indique o nome do ciclo.')).toBeInTheDocument();
+    expect(
+      screen.queryByRole('button', { name: 'Criar e Distribuir' }),
+    ).not.toBeInTheDocument();
     expect(post).not.toHaveBeenCalled();
   });
 
@@ -162,6 +179,7 @@ describe('CreateCycleModal (evaluation360)', () => {
       target: { value: '2026-01-01' },
     });
     fireEvent.click(screen.getByLabelText('Operações'));
+    goToLastStep();
     fireEvent.click(screen.getByRole('button', { name: 'Criar e Distribuir' }));
     expect(post).not.toHaveBeenCalled();
   });
@@ -172,6 +190,7 @@ describe('CreateCycleModal (evaluation360)', () => {
     fireEvent.click(
       screen.getByLabelText('Escolher competências específicas do catálogo'),
     );
+    goToLastStep();
     fireEvent.click(screen.getByRole('button', { name: 'Criar e Distribuir' }));
     expect(post).not.toHaveBeenCalled();
     expect(

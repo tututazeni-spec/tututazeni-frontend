@@ -1,5 +1,15 @@
 import { describe, expect, test, vi, beforeEach } from 'vitest';
-import { render, screen, fireEvent, waitFor } from '@testing-library/react';
+import {
+  render,
+  screen,
+  fireEvent,
+  waitFor,
+  configure,
+} from '@testing-library/react';
+import { goToLastStep } from '@/components/ui/stepperTestUtils';
+
+// Os painéis das outras etapas ficam escondidos mas montados.
+configure({ defaultHidden: true });
 
 const post = vi.fn().mockResolvedValue({ id: 99 });
 const put = vi.fn().mockResolvedValue({ id: 5 });
@@ -84,6 +94,7 @@ describe('CompensationFormModal', () => {
     fireEvent.change(screen.getByLabelText(/Salário base/i), {
       target: { value: '130000' },
     });
+    goToLastStep();
     fireEvent.click(screen.getByRole('button', { name: /Criar/ }));
     await waitFor(() => expect(post).toHaveBeenCalledTimes(1));
     expect(post).toHaveBeenCalledWith(
@@ -99,6 +110,7 @@ describe('CompensationFormModal', () => {
     render(
       <CompensationFormModal mode="create" userId={7} onClose={vi.fn()} />,
     );
+    goToLastStep();
     fireEvent.click(screen.getByRole('button', { name: /Criar/ }));
     expect(post).not.toHaveBeenCalled();
   });
@@ -116,6 +128,7 @@ describe('CompensationFormModal', () => {
     fireEvent.change(screen.getByLabelText(/Salário base/i), {
       target: { value: '125000' },
     });
+    goToLastStep();
     fireEvent.click(screen.getByRole('button', { name: /Guardar/ }));
     await waitFor(() => expect(put).toHaveBeenCalledTimes(1));
     const [url, body] = put.mock.calls[0];
@@ -158,6 +171,7 @@ describe('CompensationFormModal', () => {
     fireEvent.change(screen.getByLabelText(/Salário base/i), {
       target: { value: '140000' },
     });
+    goToLastStep();
     fireEvent.click(screen.getByRole('button', { name: /Criar/ }));
     await waitFor(() => expect(post).toHaveBeenCalledTimes(1));
     expect(post).toHaveBeenCalledWith(
@@ -182,6 +196,7 @@ describe('CompensationFormModal', () => {
     fireEvent.change(screen.getByLabelText(/Salário base/i), {
       target: { value: '90000' },
     });
+    goToLastStep();
     fireEvent.click(screen.getByRole('button', { name: /Criar/ }));
     await waitFor(() =>
       expect(post).toHaveBeenCalledWith(

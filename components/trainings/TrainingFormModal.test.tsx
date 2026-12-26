@@ -1,5 +1,15 @@
 import { describe, expect, test, vi, beforeEach } from 'vitest';
-import { render, screen, fireEvent, waitFor } from '@testing-library/react';
+import {
+  render,
+  screen,
+  fireEvent,
+  waitFor,
+  configure,
+} from '@testing-library/react';
+import { goToLastStep } from '@/components/ui/stepperTestUtils';
+
+// Os painéis das outras etapas ficam escondidos mas montados.
+configure({ defaultHidden: true });
 
 const post = vi.fn().mockResolvedValue({ id: 1 });
 const put = vi.fn().mockResolvedValue({});
@@ -103,6 +113,7 @@ function submitCreate() {
     if (!next) break;
     fireEvent.click(next);
   }
+  goToLastStep();
   fireEvent.click(screen.getByRole('button', { name: 'Criar Formação' }));
 }
 
@@ -148,7 +159,8 @@ describe('TrainingFormModal — criação', () => {
         onSuccess={vi.fn()}
       />,
     );
-    submitCreate();
+    goToLastStep();
+    expect(screen.getByText('Indique o nome da formação.')).toBeInTheDocument();
     expect(post).not.toHaveBeenCalled();
   });
 

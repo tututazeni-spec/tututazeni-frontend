@@ -1,5 +1,9 @@
 import { describe, expect, test, vi, beforeEach } from 'vitest';
-import { render, screen, fireEvent } from '@testing-library/react';
+import { render, screen, fireEvent, configure } from '@testing-library/react';
+import { goToLastStep } from '@/components/ui/stepperTestUtils';
+
+// Os painéis das outras etapas ficam escondidos mas montados.
+configure({ defaultHidden: true });
 import { QuizEditorModal } from './QuizEditorModal';
 
 let queryData: unknown = null;
@@ -50,6 +54,7 @@ describe('QuizEditorModal', () => {
       target: { value: 'O que é feedback construtivo?' },
     });
 
+    goToLastStep();
     fireEvent.click(screen.getByRole('button', { name: /guardar quiz/i }));
 
     await vi.waitFor(() => expect(post).toHaveBeenCalled());
@@ -99,6 +104,7 @@ describe('QuizEditorModal', () => {
     expect(
       await screen.findByDisplayValue('Quiz existente'),
     ).toBeInTheDocument();
+    goToLastStep();
     fireEvent.click(screen.getByRole('button', { name: /guardar quiz/i }));
 
     await vi.waitFor(() => expect(put).toHaveBeenCalled());

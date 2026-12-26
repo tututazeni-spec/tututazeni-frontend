@@ -1,5 +1,15 @@
 import { describe, expect, test, vi, beforeEach } from 'vitest';
-import { render, screen, fireEvent, waitFor } from '@testing-library/react';
+import {
+  render,
+  screen,
+  fireEvent,
+  waitFor,
+  configure,
+} from '@testing-library/react';
+import { goToLastStep } from '@/components/ui/stepperTestUtils';
+
+// Os painéis das outras etapas ficam escondidos mas montados.
+configure({ defaultHidden: true });
 
 const post = vi.fn().mockResolvedValue({ id: 1 });
 const get = vi.fn();
@@ -122,6 +132,7 @@ describe('EnrollUserModal', () => {
   test('payload mínimo — só userId + courseId', async () => {
     render(<EnrollUserModal onClose={vi.fn()} />);
     pickCourseAndUser();
+    goToLastStep();
     fireEvent.click(screen.getByRole('button', { name: 'Matricular' }));
 
     await waitFor(() => expect(post).toHaveBeenCalledTimes(1));
@@ -138,6 +149,7 @@ describe('EnrollUserModal', () => {
       target: { value: '2026-12-31' },
     });
     fireEvent.click(screen.getByLabelText('Matrícula obrigatória'));
+    goToLastStep();
     fireEvent.click(screen.getByRole('button', { name: 'Matricular' }));
 
     await waitFor(() => expect(post).toHaveBeenCalledTimes(1));
@@ -151,6 +163,7 @@ describe('EnrollUserModal', () => {
 
   test('sem curso/colaborador — não submete', () => {
     render(<EnrollUserModal onClose={vi.fn()} />);
+    goToLastStep();
     fireEvent.click(screen.getByRole('button', { name: 'Matricular' }));
     expect(post).not.toHaveBeenCalled();
   });
@@ -159,6 +172,7 @@ describe('EnrollUserModal', () => {
     post.mockRejectedValueOnce(new ApiError(409, 'conflito'));
     render(<EnrollUserModal onClose={vi.fn()} />);
     pickCourseAndUser();
+    goToLastStep();
     fireEvent.click(screen.getByRole('button', { name: 'Matricular' }));
 
     await waitFor(() =>
@@ -182,6 +196,7 @@ describe('EnrollUserModal', () => {
     pickCourseAndUser();
     fireEvent.click(screen.getByLabelText(/TI/));
     fireEvent.click(screen.getByLabelText(/RH/));
+    goToLastStep();
     fireEvent.click(screen.getByRole('button', { name: 'Matricular' }));
 
     await waitFor(() => expect(post).toHaveBeenCalledTimes(1));
@@ -197,6 +212,7 @@ describe('EnrollUserModal', () => {
     render(<EnrollUserModal onClose={vi.fn()} />);
     fireEvent.click(screen.getByRole('button', { name: 'stub-pick-course' }));
     fireEvent.click(screen.getByLabelText(/TI/));
+    goToLastStep();
     fireEvent.click(screen.getByRole('button', { name: 'Matricular' }));
 
     await waitFor(() => expect(post).toHaveBeenCalledTimes(1));
@@ -216,6 +232,7 @@ describe('EnrollUserModal', () => {
     render(<EnrollUserModal onClose={vi.fn()} />);
     fireEvent.click(screen.getByRole('button', { name: 'stub-pick-course' }));
     fireEvent.click(screen.getByLabelText(/TI/));
+    goToLastStep();
     fireEvent.click(screen.getByRole('button', { name: 'Matricular' }));
 
     await waitFor(() =>

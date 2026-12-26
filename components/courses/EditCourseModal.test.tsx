@@ -1,5 +1,15 @@
 import { describe, expect, test, vi, beforeEach } from 'vitest';
-import { render, screen, fireEvent, waitFor } from '@testing-library/react';
+import {
+  render,
+  screen,
+  fireEvent,
+  waitFor,
+  configure,
+} from '@testing-library/react';
+import { goToLastStep } from '@/components/ui/stepperTestUtils';
+
+// Os painéis das outras etapas ficam escondidos mas montados.
+configure({ defaultHidden: true });
 
 const put = vi.fn().mockResolvedValue({ id: 7 });
 vi.mock('@/lib/apiClient', () => ({
@@ -104,6 +114,7 @@ describe('EditCourseModal', () => {
     render(
       <EditCourseModal courseId={7} onClose={vi.fn()} onSuccess={vi.fn()} />,
     );
+    goToLastStep();
     fireEvent.click(screen.getByRole('button', { name: 'Guardar' }));
 
     await waitFor(() => expect(put).toHaveBeenCalledTimes(1));
@@ -128,6 +139,7 @@ describe('EditCourseModal', () => {
       <EditCourseModal courseId={7} onClose={vi.fn()} onSuccess={vi.fn()} />,
     );
     fireEvent.click(screen.getByRole('button', { name: 'stub-clear-image' }));
+    goToLastStep();
     fireEvent.click(screen.getByRole('button', { name: 'Guardar' }));
 
     await waitFor(() => expect(put).toHaveBeenCalledTimes(1));
@@ -139,6 +151,7 @@ describe('EditCourseModal', () => {
       <EditCourseModal courseId={7} onClose={vi.fn()} onSuccess={vi.fn()} />,
     );
     fireEvent.click(screen.getByRole('button', { name: 'stub-set-image' }));
+    goToLastStep();
     fireEvent.click(screen.getByRole('button', { name: 'Guardar' }));
 
     await waitFor(() => expect(put).toHaveBeenCalledTimes(1));

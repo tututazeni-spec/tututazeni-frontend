@@ -24,14 +24,14 @@ import { ADMIN_ROLES } from '@/lib/roles';
 const NINE_BOX_ROLES: readonly string[] = ADMIN_ROLES;
 const BASE = '/evaluation360/analytics/nine-box';
 
-export type NineBoxFilters = {
+export interface NineBoxFilters {
   cycleId?: number;
   year?: number;
   semester?: number;
   from?: string;
   to?: string;
   departmentId?: number;
-};
+}
 
 export function useNineBoxMatrix(
   filters: NineBoxFilters,
@@ -48,7 +48,7 @@ export function useNineBoxMatrix(
     queryKeys.evaluation360.nineBoxMatrix(filters),
     `${BASE}/matrix`,
     {
-      params: filters,
+      params: { ...filters },
       enabled: canSeeNineBox,
       staleTime: STALE_TIME.DYNAMIC,
     },
@@ -124,7 +124,7 @@ export function useSaveNineBoxSnapshot() {
       apiClient.post<{ saved: number; unchanged: number }>(
         `${BASE}/recalculate`,
         undefined,
-        { params: filters },
+        { params: { ...filters } },
       ),
     {
       invalidateKeys: NINE_BOX_KEYS,

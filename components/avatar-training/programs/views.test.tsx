@@ -2,7 +2,10 @@
 // apiClient e sem toasts.
 
 import { describe, expect, it, vi } from 'vitest';
-import { fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, configure } from '@testing-library/react';
+
+// Os painéis das outras etapas ficam escondidos mas montados.
+configure({ defaultHidden: true });
 import { CheckList } from './CheckList';
 import { ProgramFormView } from './ProgramFormView';
 import { ProgramSheetView } from './ProgramSheetView';
@@ -12,6 +15,8 @@ import type { ProgramFormController } from '@/hooks/useProgramForm';
 import type { ProgramSheetController } from '@/hooks/useProgramSheet';
 import type { ProgramsListController } from '@/hooks/useProgramsList';
 import type { AvatarProgram, AvatarProgramDetail } from '../types';
+
+import { goToLastStep } from '@/components/ui/stepperTestUtils';
 
 const as = <T,>(v: unknown) => v as T;
 const btn = (name: string | RegExp) => screen.getByRole('button', { name });
@@ -188,6 +193,7 @@ describe('ProgramFormView', () => {
     const onClose = vi.fn();
     render(<ProgramFormView ctl={ctl} onClose={onClose} />);
     expect(screen.getByText('Nova formação com avatar')).toBeTruthy();
+    goToLastStep();
     fireEvent.click(btn('Criar'));
     expect(ctl.save).toHaveBeenCalledTimes(1);
     fireEvent.click(btn('Cancelar'));
@@ -207,6 +213,7 @@ describe('ProgramFormView', () => {
     expect(
       screen.getByText('Editar uma formação em revisão devolve-a a rascunho.'),
     ).toBeTruthy();
+    goToLastStep();
     expect(btn('Guardar')).toBeTruthy();
   });
 
@@ -214,6 +221,7 @@ describe('ProgramFormView', () => {
     render(
       <ProgramFormView ctl={makeForm({ canSave: false })} onClose={vi.fn()} />,
     );
+    goToLastStep();
     expect((btn('Criar') as HTMLButtonElement).disabled).toBe(true);
   });
 

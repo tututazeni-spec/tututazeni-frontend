@@ -60,6 +60,7 @@ type WizardAction =
     }
   | { type: 'NEXT_STEP' }
   | { type: 'PREV_STEP' }
+  | { type: 'GO_STEP'; step: 1 | 2 | 3 }
   | { type: 'PREVIEW_START' }
   | { type: 'PREVIEW_SUCCESS'; preview: DocPreview }
   | { type: 'PREVIEW_ERROR' }
@@ -92,6 +93,8 @@ function wizardReducer(state: WizardState, action: WizardAction): WizardState {
       return { ...state, step: Math.min(3, state.step + 1) as 1 | 2 | 3 };
     case 'PREV_STEP':
       return { ...state, step: Math.max(1, state.step - 1) as 1 | 2 | 3 };
+    case 'GO_STEP':
+      return { ...state, step: action.step };
     case 'PREVIEW_START':
       return { ...state, previewLoading: true };
     case 'PREVIEW_SUCCESS':
@@ -173,7 +176,10 @@ export function NewDocRequestModal({
           ariaLabel="Etapas do pedido"
           steps={['Tipo', 'Detalhes', 'Revisão']}
           current={step - 1}
-          onSelect={(i) => i + 1 < step && setStep(i + 1)}
+          onSelect={(i) =>
+            i + 1 < step &&
+            dispatch({ type: 'GO_STEP', step: (i + 1) as 1 | 2 | 3 })
+          }
         />
 
         <div className="mt-5 space-y-4">

@@ -5,7 +5,12 @@ import {
   screen,
   waitFor,
   within,
+  configure,
 } from '@testing-library/react';
+import { goToLastStep } from '@/components/ui/stepperTestUtils';
+
+// Os painéis das outras etapas ficam escondidos mas montados.
+configure({ defaultHidden: true });
 import { RulesTab } from './RulesTab';
 import type { CertificateRuleView, TemplateSummaryRow } from './types';
 
@@ -145,6 +150,7 @@ describe('RulesTab — modelo de certificado', () => {
     fireEvent.click(
       within(dialog).getByRole('button', { name: 'Académico tradicional' }),
     );
+    goToLastStep();
     fireEvent.click(
       within(dialog).getByRole('button', { name: 'Guardar regra' }),
     );
@@ -161,6 +167,7 @@ describe('RulesTab — modelo de certificado', () => {
     fireEvent.click(
       within(dialog).getByRole('button', { name: 'Segurança no Trabalho' }),
     );
+    goToLastStep();
     fireEvent.click(
       within(dialog).getByRole('button', { name: 'Guardar regra' }),
     );
@@ -173,6 +180,7 @@ describe('RulesTab — modelo de certificado', () => {
     render(<RulesTab canEdit />);
     fireEvent.click(screen.getByRole('button', { name: /Editar/ }));
     const dialog = await screen.findByRole('dialog');
+    goToLastStep();
     fireEvent.click(
       within(dialog).getByRole('button', { name: 'Guardar regra' }),
     );
@@ -188,6 +196,7 @@ describe('RulesTab — modelo de certificado', () => {
     fireEvent.click(
       within(dialog).getByRole('button', { name: 'Corporativo clássico' }),
     );
+    goToLastStep();
     fireEvent.click(
       within(dialog).getByRole('button', { name: 'Guardar regra' }),
     );
@@ -203,6 +212,7 @@ describe('RulesTab — modelo de certificado', () => {
     fireEvent.click(
       within(dialog).getByRole('button', { name: 'Segurança no Trabalho' }),
     );
+    goToLastStep();
     fireEvent.click(
       within(dialog).getByRole('button', { name: 'Guardar regra' }),
     );

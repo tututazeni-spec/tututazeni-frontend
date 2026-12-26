@@ -1,5 +1,15 @@
 import { describe, expect, test, vi, beforeEach } from 'vitest';
-import { render, screen, fireEvent, waitFor } from '@testing-library/react';
+import {
+  render,
+  screen,
+  fireEvent,
+  waitFor,
+  configure,
+} from '@testing-library/react';
+import { goToLastStep } from '@/components/ui/stepperTestUtils';
+
+// Os painéis das outras etapas ficam escondidos mas montados.
+configure({ defaultHidden: true });
 
 const RESULT = {
   success: 2,
@@ -95,6 +105,7 @@ describe('BulkEnrollModal', () => {
     fireEvent.click(screen.getByRole('button', { name: 'stub-pick-course' }));
     fireEvent.click(screen.getAllByRole('checkbox')[0]); // Ana Silva
 
+    goToLastStep();
     fireEvent.click(screen.getByRole('button', { name: /Matricular/ }));
 
     await waitFor(() => expect(post).toHaveBeenCalledTimes(1));
@@ -118,6 +129,7 @@ describe('BulkEnrollModal', () => {
     });
     fireEvent.click(screen.getByLabelText('Matrícula obrigatória'));
 
+    goToLastStep();
     fireEvent.click(screen.getByRole('button', { name: /Matricular/ }));
 
     await waitFor(() => expect(post).toHaveBeenCalledTimes(1));
@@ -132,7 +144,13 @@ describe('BulkEnrollModal', () => {
   test('sem selecção — não submete', () => {
     render(<BulkEnrollModal onClose={vi.fn()} />);
     fireEvent.click(screen.getByRole('button', { name: 'stub-pick-course' }));
-    fireEvent.click(screen.getByRole('button', { name: /Matricular/ }));
+    goToLastStep();
+    expect(
+      screen.getByText('Escolha o curso e pelo menos um colaborador.'),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByRole('button', { name: /Matricular/ }),
+    ).not.toBeInTheDocument();
     expect(post).not.toHaveBeenCalled();
   });
 });

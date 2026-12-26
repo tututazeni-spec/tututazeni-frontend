@@ -1,5 +1,15 @@
 import { describe, expect, test, vi, beforeEach } from 'vitest';
-import { render, screen, fireEvent, waitFor } from '@testing-library/react';
+import {
+  render,
+  screen,
+  fireEvent,
+  waitFor,
+  configure,
+} from '@testing-library/react';
+import { goToLastStep } from '@/components/ui/stepperTestUtils';
+
+// Os painéis das outras etapas ficam escondidos mas montados.
+configure({ defaultHidden: true });
 
 const post = vi.fn().mockResolvedValue({ id: 1 });
 
@@ -110,6 +120,7 @@ describe('CreateEventModal', () => {
   test('payload mínimo — título trim, datas ISO, capacidade default numérica', async () => {
     render(<CreateEventModal onClose={vi.fn()} />);
     fillRequired();
+    goToLastStep();
     fireEvent.click(screen.getByRole('button', { name: 'Criar evento' }));
 
     await waitFor(() => expect(post).toHaveBeenCalledTimes(1));
@@ -142,6 +153,7 @@ describe('CreateEventModal', () => {
     fireEvent.change(screen.getByLabelText('Descrição'), {
       target: { value: '  Agenda cheia  ' },
     });
+    goToLastStep();
     fireEvent.click(screen.getByRole('button', { name: 'Criar evento' }));
 
     await waitFor(() => expect(post).toHaveBeenCalledTimes(1));
@@ -161,9 +173,12 @@ describe('CreateEventModal', () => {
 
   test('sem obrigatórios — botão desactivado, não submete', () => {
     render(<CreateEventModal onClose={vi.fn()} />);
-    fireEvent.click(screen.getByRole('button', { name: 'Criar evento' }));
+    goToLastStep();
+    expect(screen.getByText('Indique o nome do evento.')).toBeInTheDocument();
+    expect(
+      screen.queryByRole('button', { name: 'Criar evento' }),
+    ).not.toBeInTheDocument();
     expect(post).not.toHaveBeenCalled();
-    expect(screen.getByRole('button', { name: 'Criar evento' })).toBeDisabled();
   });
 
   test('fim antes do início — botão desactivado', () => {
@@ -177,13 +192,21 @@ describe('CreateEventModal', () => {
     fireEvent.change(screen.getByLabelText('Fim *'), {
       target: { value: '2026-12-31T09:00' },
     });
-    expect(screen.getByRole('button', { name: 'Criar evento' })).toBeDisabled();
+    goToLastStep();
+    expect(
+      screen.getByText('Confirme as datas de início e de fim.'),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByRole('button', { name: 'Criar evento' }),
+    ).not.toBeInTheDocument();
+    expect(post).not.toHaveBeenCalled();
   });
 
   test('erro da API — mostra mensagem', async () => {
     post.mockRejectedValueOnce(new Error('Boom'));
     render(<CreateEventModal onClose={vi.fn()} />);
     fillRequired();
+    goToLastStep();
     fireEvent.click(screen.getByRole('button', { name: 'Criar evento' }));
 
     await waitFor(() => expect(screen.getByText('Boom')).toBeInTheDocument());

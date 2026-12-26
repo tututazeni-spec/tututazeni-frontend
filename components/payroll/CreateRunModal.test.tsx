@@ -1,6 +1,16 @@
 // components/payroll/CreateRunModal.test.tsx
 import { describe, expect, test, vi, beforeEach } from 'vitest';
-import { render, screen, fireEvent, waitFor } from '@testing-library/react';
+import {
+  render,
+  screen,
+  fireEvent,
+  waitFor,
+  configure,
+} from '@testing-library/react';
+import { goToLastStep } from '@/components/ui/stepperTestUtils';
+
+// Os painéis das outras etapas ficam escondidos mas montados.
+configure({ defaultHidden: true });
 
 const post = vi.fn().mockResolvedValue({ id: 42, period: '2026-09' });
 const notify = vi.fn();
@@ -73,6 +83,7 @@ beforeEach(() => {
 describe('CreateRunModal', () => {
   test('period defaults to the current month (AAAA-MM)', async () => {
     render(<CreateRunModal onClose={vi.fn()} onCreated={vi.fn()} />);
+    goToLastStep();
     fireEvent.click(screen.getByRole('button', { name: 'Criar' }));
     await waitFor(() => expect(post).toHaveBeenCalledTimes(1));
     expect(post.mock.calls[0][1].period).toBe(
@@ -105,6 +116,7 @@ describe('CreateRunModal', () => {
     fireEvent.change(screen.getByLabelText(/Notas/i), {
       target: { value: 'Folha de Setembro' },
     });
+    goToLastStep();
     fireEvent.click(screen.getByRole('button', { name: 'Criar' }));
     await waitFor(() => expect(post).toHaveBeenCalledTimes(1));
     expect(post).toHaveBeenCalledWith(
@@ -125,6 +137,7 @@ describe('CreateRunModal', () => {
       target: { value: '2026-09' },
     });
     fireEvent.click(screen.getByLabelText('Financeiro'));
+    goToLastStep();
     fireEvent.click(screen.getByRole('button', { name: 'Criar' }));
     await waitFor(() => expect(post).toHaveBeenCalledTimes(1));
     expect(post.mock.calls[0][1]).toMatchObject({ departmentIds: [7] });
@@ -135,6 +148,7 @@ describe('CreateRunModal', () => {
     fireEvent.change(screen.getByLabelText(/Período/i), {
       target: { value: '2026-09' },
     });
+    goToLastStep();
     fireEvent.click(screen.getByRole('button', { name: 'Criar' }));
     await waitFor(() => expect(post).toHaveBeenCalledTimes(1));
     expect(post.mock.calls[0][1].departmentIds).toBeUndefined();
@@ -149,6 +163,7 @@ describe('CreateRunModal', () => {
       target: { value: '2026-09-30' },
     });
     fireEvent.click(screen.getByLabelText('Calcular IRT'));
+    goToLastStep();
     fireEvent.click(screen.getByRole('button', { name: 'Criar' }));
     await waitFor(() => expect(post).toHaveBeenCalledTimes(1));
     const [, body] = post.mock.calls[0];
@@ -164,6 +179,7 @@ describe('CreateRunModal', () => {
     fireEvent.change(screen.getByLabelText(/Período/i), {
       target: { value: '2026-09' },
     });
+    goToLastStep();
     fireEvent.click(screen.getByRole('button', { name: 'Criar' }));
     await waitFor(() => expect(post).toHaveBeenCalledTimes(1));
     expect(post.mock.calls[0][1].options).toBeUndefined();
@@ -193,6 +209,7 @@ describe('CreateRunModal', () => {
 
     // payGroup stays 'Sem grupo' and notes stay blank (initial state, unchanged)
 
+    goToLastStep();
     fireEvent.click(screen.getByRole('button', { name: 'Criar' }));
     await waitFor(() => expect(post).toHaveBeenCalledTimes(1));
 
