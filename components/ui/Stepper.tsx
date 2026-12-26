@@ -30,9 +30,8 @@ export interface Stepper {
 
 /** Valida os atributos nativos (required, min, type…) dos campos da etapa. */
 function nativeFieldsValid(index: number): boolean {
-  const panels = document.querySelectorAll(
-    `[role="dialog"] [data-step-panel="${index}"]`,
-  );
+  // O último no DOM é o do modal que está por cima.
+  const panels = document.querySelectorAll(`[data-step-panel="${index}"]`);
   const panel = panels[panels.length - 1];
   if (!panel) return true;
   const fields = panel.querySelectorAll<

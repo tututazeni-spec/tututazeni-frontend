@@ -20,6 +20,12 @@ import { Select } from '@/components/ui/Select';
 import { FormField } from '@/components/ui/FormField';
 import { Skeleton } from './../courses/shared';
 import { Checkbox } from '@/components/ui/Checkbox';
+import {
+  ModalSteps,
+  StepFooter,
+  StepPanel,
+  useStepper,
+} from '@/components/ui/Stepper';
 
 type QuestionType = 'MULTIPLE_CHOICE' | 'TRUE_FALSE' | 'OPEN';
 
@@ -123,6 +129,8 @@ interface QuizEditorModalFormValues {
   questions: QuestionRow[];
 }
 
+const QUIZ_STEPS = ['Definições', 'Perguntas'] as const;
+
 export function QuizEditorModal({
   lessonId,
   lessonTitle,
@@ -219,6 +227,7 @@ export function QuizEditorModal({
   );
 
   const canSave = title.trim() && questions.some((q) => q.question.trim());
+  const stepper = useStepper(QUIZ_STEPS);
 
   function updateQuestion(idx: number, patch: Partial<QuestionRow>) {
     setField('questions', (rows) =>
@@ -273,235 +282,248 @@ export function QuizEditorModal({
             <Skeleton rows={4} />
           ) : (
             <>
-              <div className="grid grid-cols-2 gap-3">
-                <FormField label="Título" htmlFor="quiz-title">
-                  <Input
-                    id="quiz-title"
-                    value={title}
-                    onChange={(e) => setField('title', e.target.value)}
-                  />
-                </FormField>
-                <FormField label="Nota mínima (%)" htmlFor="quiz-passing-score">
-                  <Input
-                    id="quiz-passing-score"
-                    type="number"
-                    min={0}
-                    max={100}
-                    value={passingScore}
-                    onChange={(e) =>
-                      setField('passingScore', Number(e.target.value))
-                    }
-                  />
-                </FormField>
-                <FormField
-                  label="Nº de tentativas (0 = ilimitadas)"
-                  htmlFor="quiz-max-attempts"
-                >
-                  <Input
-                    id="quiz-max-attempts"
-                    type="number"
-                    min={0}
-                    value={maxAttempts}
-                    onChange={(e) =>
-                      setField('maxAttempts', Number(e.target.value))
-                    }
-                  />
-                </FormField>
-                <FormField
-                  label="Tempo limite (minutos)"
-                  htmlFor="quiz-time-limit"
-                >
-                  <Input
-                    id="quiz-time-limit"
-                    type="number"
-                    min={0}
-                    value={timeLimitMinutes}
-                    onChange={(e) =>
-                      setField('timeLimitMinutes', e.target.value)
-                    }
-                    placeholder="Sem limite"
-                  />
-                </FormField>
-              </div>
+              <ModalSteps stepper={stepper} />
+              <StepPanel stepper={stepper} index={0}>
+                <div className="grid grid-cols-2 gap-3">
+                  <FormField label="Título" htmlFor="quiz-title">
+                    <Input
+                      id="quiz-title"
+                      value={title}
+                      onChange={(e) => setField('title', e.target.value)}
+                    />
+                  </FormField>
+                  <FormField
+                    label="Nota mínima (%)"
+                    htmlFor="quiz-passing-score"
+                  >
+                    <Input
+                      id="quiz-passing-score"
+                      type="number"
+                      min={0}
+                      max={100}
+                      value={passingScore}
+                      onChange={(e) =>
+                        setField('passingScore', Number(e.target.value))
+                      }
+                    />
+                  </FormField>
+                  <FormField
+                    label="Nº de tentativas (0 = ilimitadas)"
+                    htmlFor="quiz-max-attempts"
+                  >
+                    <Input
+                      id="quiz-max-attempts"
+                      type="number"
+                      min={0}
+                      value={maxAttempts}
+                      onChange={(e) =>
+                        setField('maxAttempts', Number(e.target.value))
+                      }
+                    />
+                  </FormField>
+                  <FormField
+                    label="Tempo limite (minutos)"
+                    htmlFor="quiz-time-limit"
+                  >
+                    <Input
+                      id="quiz-time-limit"
+                      type="number"
+                      min={0}
+                      value={timeLimitMinutes}
+                      onChange={(e) =>
+                        setField('timeLimitMinutes', e.target.value)
+                      }
+                      placeholder="Sem limite"
+                    />
+                  </FormField>
+                </div>
 
-              <div className="flex flex-wrap gap-4 text-xs text-ink-muted">
-                <label className="flex items-center gap-1.5">
-                  <Checkbox
-                    checked={shuffleQuestions}
-                    onChange={(e) =>
-                      setField('shuffleQuestions', e.target.checked)
-                    }
-                  />
-                  Embaralhar perguntas
-                </label>
-                <label className="flex items-center gap-1.5">
-                  <Checkbox
-                    checked={shuffleAnswers}
-                    onChange={(e) =>
-                      setField('shuffleAnswers', e.target.checked)
-                    }
-                  />
-                  Embaralhar respostas
-                </label>
-                <label className="flex items-center gap-1.5">
-                  <Checkbox
-                    checked={showCorrectAnswers}
-                    onChange={(e) =>
-                      setField('showCorrectAnswers', e.target.checked)
-                    }
-                  />
-                  Mostrar respostas correctas
-                </label>
-                <label className="flex items-center gap-1.5">
-                  <Checkbox
-                    checked={autoFeedback}
-                    onChange={(e) => setField('autoFeedback', e.target.checked)}
-                  />
-                  Feedback automático
-                </label>
-              </div>
+                <div className="flex flex-wrap gap-4 text-xs text-ink-muted">
+                  <label className="flex items-center gap-1.5">
+                    <Checkbox
+                      checked={shuffleQuestions}
+                      onChange={(e) =>
+                        setField('shuffleQuestions', e.target.checked)
+                      }
+                    />
+                    Embaralhar perguntas
+                  </label>
+                  <label className="flex items-center gap-1.5">
+                    <Checkbox
+                      checked={shuffleAnswers}
+                      onChange={(e) =>
+                        setField('shuffleAnswers', e.target.checked)
+                      }
+                    />
+                    Embaralhar respostas
+                  </label>
+                  <label className="flex items-center gap-1.5">
+                    <Checkbox
+                      checked={showCorrectAnswers}
+                      onChange={(e) =>
+                        setField('showCorrectAnswers', e.target.checked)
+                      }
+                    />
+                    Mostrar respostas correctas
+                  </label>
+                  <label className="flex items-center gap-1.5">
+                    <Checkbox
+                      checked={autoFeedback}
+                      onChange={(e) =>
+                        setField('autoFeedback', e.target.checked)
+                      }
+                    />
+                    Feedback automático
+                  </label>
+                </div>
+              </StepPanel>
+              <StepPanel stepper={stepper} index={1}>
+                <div className="border-t border-border pt-4">
+                  <h3 className="m-0 mb-3 text-sm font-bold text-ink">
+                    Perguntas
+                  </h3>
+                  <div className="flex flex-col gap-4">
+                    {questions.map((q, qIdx) => (
+                      <div
+                        key={qIdx}
+                        className="rounded-control border border-border p-3"
+                      >
+                        <div className="flex items-start gap-2 mb-2">
+                          <Textarea
+                            value={q.question}
+                            onChange={(e) =>
+                              updateQuestion(qIdx, { question: e.target.value })
+                            }
+                            placeholder="Enunciado da pergunta"
+                            rows={2}
+                            className="flex-1 resize-none"
+                          />
+                          <IconButton
+                            icon={Trash2}
+                            label="Remover pergunta"
+                            intent="ghostDanger"
+                            size="compact"
+                            className="mt-1"
+                            type="button"
+                            onClick={() =>
+                              setField('questions', (rows) =>
+                                rows.filter((_, i) => i !== qIdx),
+                              )
+                            }
+                          />
+                        </div>
+                        <div className="flex flex-wrap items-center gap-2 mb-2">
+                          <Select
+                            items={QUESTION_TYPE_ITEMS}
+                            value={q.type}
+                            onValueChange={(v) =>
+                              updateQuestion(
+                                qIdx,
+                                emptyQuestion(v as QuestionType),
+                              )
+                            }
+                            className="w-full sm:w-64"
+                          />
+                          <Input
+                            type="number"
+                            min={1}
+                            value={q.points}
+                            onChange={(e) =>
+                              updateQuestion(qIdx, {
+                                points: Number(e.target.value),
+                              })
+                            }
+                            className="w-20"
+                            aria-label="Pontos"
+                          />
+                          <span className="text-xs text-ink-faint">pontos</span>
+                        </div>
 
-              <div className="border-t border-border pt-4">
-                <h3 className="m-0 mb-3 text-sm font-bold text-ink">
-                  Perguntas
-                </h3>
-                <div className="flex flex-col gap-4">
-                  {questions.map((q, qIdx) => (
-                    <div
-                      key={qIdx}
-                      className="rounded-control border border-border p-3"
-                    >
-                      <div className="flex items-start gap-2 mb-2">
-                        <Textarea
-                          value={q.question}
-                          onChange={(e) =>
-                            updateQuestion(qIdx, { question: e.target.value })
-                          }
-                          placeholder="Enunciado da pergunta"
-                          rows={2}
-                          className="flex-1 resize-none"
-                        />
-                        <IconButton
-                          icon={Trash2}
-                          label="Remover pergunta"
-                          intent="ghostDanger"
-                          size="compact"
-                          className="mt-1"
-                          type="button"
-                          onClick={() =>
-                            setField('questions', (rows) =>
-                              rows.filter((_, i) => i !== qIdx),
-                            )
-                          }
-                        />
-                      </div>
-                      <div className="flex flex-wrap items-center gap-2 mb-2">
-                        <Select
-                          items={QUESTION_TYPE_ITEMS}
-                          value={q.type}
-                          onValueChange={(v) =>
-                            updateQuestion(
-                              qIdx,
-                              emptyQuestion(v as QuestionType),
-                            )
-                          }
-                          className="w-full sm:w-64"
-                        />
-                        <Input
-                          type="number"
-                          min={1}
-                          value={q.points}
-                          onChange={(e) =>
-                            updateQuestion(qIdx, {
-                              points: Number(e.target.value),
-                            })
-                          }
-                          className="w-20"
-                          aria-label="Pontos"
-                        />
-                        <span className="text-xs text-ink-faint">pontos</span>
-                      </div>
-
-                      {q.type !== 'OPEN' && (
-                        <div className="flex flex-col gap-1.5 pl-2">
-                          {q.options.map((o, oIdx) => (
-                            <div key={oIdx} className="flex items-center gap-2">
-                              <input
-                                type="radio"
-                                name={`correct-${qIdx}`}
-                                checked={o.isCorrect}
-                                onChange={() =>
-                                  updateOption(qIdx, oIdx, { isCorrect: true })
-                                }
-                              />
-                              <Input
-                                value={o.text}
-                                onChange={(e) =>
-                                  updateOption(qIdx, oIdx, {
-                                    text: e.target.value,
+                        {q.type !== 'OPEN' && (
+                          <div className="flex flex-col gap-1.5 pl-2">
+                            {q.options.map((o, oIdx) => (
+                              <div
+                                key={oIdx}
+                                className="flex items-center gap-2"
+                              >
+                                <input
+                                  type="radio"
+                                  name={`correct-${qIdx}`}
+                                  checked={o.isCorrect}
+                                  onChange={() =>
+                                    updateOption(qIdx, oIdx, {
+                                      isCorrect: true,
+                                    })
+                                  }
+                                />
+                                <Input
+                                  value={o.text}
+                                  onChange={(e) =>
+                                    updateOption(qIdx, oIdx, {
+                                      text: e.target.value,
+                                    })
+                                  }
+                                  disabled={q.type === 'TRUE_FALSE'}
+                                  className="flex-1"
+                                  placeholder="Opção"
+                                />
+                                {q.type === 'MULTIPLE_CHOICE' &&
+                                  q.options.length > 2 && (
+                                    <IconButton
+                                      icon={X}
+                                      label="Remover opção"
+                                      intent="ghostDanger"
+                                      size="xs"
+                                      type="button"
+                                      onClick={() =>
+                                        updateQuestion(qIdx, {
+                                          options: q.options.filter(
+                                            (_, i) => i !== oIdx,
+                                          ),
+                                        })
+                                      }
+                                    />
+                                  )}
+                              </div>
+                            ))}
+                            {q.type === 'MULTIPLE_CHOICE' && (
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  updateQuestion(qIdx, {
+                                    options: [
+                                      ...q.options,
+                                      { text: '', isCorrect: false },
+                                    ],
                                   })
                                 }
-                                disabled={q.type === 'TRUE_FALSE'}
-                                className="flex-1"
-                                placeholder="Opção"
-                              />
-                              {q.type === 'MULTIPLE_CHOICE' &&
-                                q.options.length > 2 && (
-                                  <IconButton
-                                    icon={X}
-                                    label="Remover opção"
-                                    intent="ghostDanger"
-                                    size="xs"
-                                    type="button"
-                                    onClick={() =>
-                                      updateQuestion(qIdx, {
-                                        options: q.options.filter(
-                                          (_, i) => i !== oIdx,
-                                        ),
-                                      })
-                                    }
-                                  />
-                                )}
-                            </div>
-                          ))}
-                          {q.type === 'MULTIPLE_CHOICE' && (
-                            <button
-                              type="button"
-                              onClick={() =>
-                                updateQuestion(qIdx, {
-                                  options: [
-                                    ...q.options,
-                                    { text: '', isCorrect: false },
-                                  ],
-                                })
-                              }
-                              className="self-start text-xs text-accent hover:text-accent-hover mt-1"
-                            >
-                              + Adicionar opção
-                            </button>
-                          )}
-                        </div>
-                      )}
-                    </div>
-                  ))}
+                                className="self-start text-xs text-accent hover:text-accent-hover mt-1"
+                              >
+                                + Adicionar opção
+                              </button>
+                            )}
+                          </div>
+                        )}
+                      </div>
+                    ))}
+                  </div>
+                  <Button
+                    type="button"
+                    intent="secondary"
+                    size="sm"
+                    className="mt-3"
+                    onClick={() =>
+                      setField('questions', (rows) => [
+                        ...rows,
+                        emptyQuestion(),
+                      ])
+                    }
+                  >
+                    <Plus size={14} strokeWidth={1.75} /> Adicionar pergunta
+                  </Button>
                 </div>
-                <Button
-                  type="button"
-                  intent="secondary"
-                  size="sm"
-                  className="mt-3"
-                  onClick={() =>
-                    setField('questions', (rows) => [...rows, emptyQuestion()])
-                  }
-                >
-                  <Plus size={14} strokeWidth={1.75} /> Adicionar pergunta
-                </Button>
-              </div>
-
-              <div className="flex justify-end gap-2 border-t border-border pt-4">
-                <Button type="button" intent="secondary" onClick={onClose}>
-                  Cancelar
-                </Button>
+              </StepPanel>
+              <StepFooter stepper={stepper} onCancel={onClose}>
                 <Button
                   type="button"
                   disabled={!canSave || save.isPending}
@@ -509,7 +531,7 @@ export function QuizEditorModal({
                 >
                   {save.isPending ? 'A guardar…' : 'Guardar quiz'}
                 </Button>
-              </div>
+              </StepFooter>
             </>
           )}
         </CardBody>

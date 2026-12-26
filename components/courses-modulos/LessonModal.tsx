@@ -41,6 +41,12 @@ import {
 } from './ObjectivesPicker';
 import { Checkbox } from '@/components/ui/Checkbox';
 import { EmptyState } from '@/components/ui/EmptyState';
+import {
+  ModalSteps,
+  StepFooter,
+  StepPanel,
+  useStepper,
+} from '@/components/ui/Stepper';
 
 interface LessonModalProps {
   moduleId: number;
@@ -79,6 +85,8 @@ const ACTIVITY_TYPE_ITEMS: { value: LessonActivityType; label: string }[] = [
   { value: 'DOWNLOAD', label: 'Ficheiro para download' },
   { value: 'EXTERNAL_LINK', label: 'Link externo' },
 ];
+
+const LESSON_MODAL_STEPS = ['Identificação', 'Conteúdo', 'Regras'] as const;
 
 export function LessonModal({
   moduleId,
@@ -273,6 +281,7 @@ export function LessonModal({
     saveLesson.mutate(undefined);
   }
 
+  const stepper = useStepper(LESSON_MODAL_STEPS);
   return (
     // Sem onClick no fundo: um clique fora não pode fechar o modal e perder o
     // que já foi preenchido. Só fecha por ×, Cancelar ou ao guardar.
@@ -300,349 +309,361 @@ export function LessonModal({
             </button>
           </div>
 
-          <form onSubmit={submit} className="flex flex-col gap-4">
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-              <FormField label="Título *" htmlFor="lesson-title">
-                <Input
-                  id="lesson-title"
-                  value={form.title}
-                  onChange={(e) => set('title', e.target.value)}
-                  required
-                />
-              </FormField>
-              <FormField label="Código" htmlFor="lesson-code">
-                <Input
-                  id="lesson-code"
-                  value={form.code}
-                  onChange={(e) => set('code', e.target.value)}
-                  placeholder="Ex: L-01"
-                />
-              </FormField>
-            </div>
-
-            <FormField label="Descrição" htmlFor="lesson-description">
-              <Textarea
-                id="lesson-description"
-                value={form.description}
-                onChange={(e) => set('description', e.target.value)}
-                rows={2}
-              />
-            </FormField>
-
-            <FormField
-              label="Objectivos de aprendizagem"
-              htmlFor="lesson-objectives"
-            >
-              <ObjectivesPicker
-                value={objectives}
-                onChange={setObjectives}
-                suggestions={SUGGESTED_LESSON_OBJECTIVES}
-                extraSuggestions={otherLessons.flatMap(
-                  (l) => l.learningObjectives ?? [],
-                )}
-              />
-            </FormField>
-
-            <div>
-              <label className="text-xs font-bold uppercase tracking-wide text-ink-muted mb-2 block">
-                Tipo de Conteúdo *
-              </label>
-              <div className="flex flex-wrap gap-2">
-                {Object.entries(CONTENT_TYPE).map(([k, v]) => {
-                  const VIcon = v.icon;
-                  return (
-                    <button
-                      key={k}
-                      type="button"
-                      onClick={() => set('contentType', k)}
-                      style={
-                        form.contentType === k
-                          ? { borderColor: v.color, backgroundColor: v.bg }
-                          : undefined
-                      }
-                      className={cn(
-                        'w-[72px] py-2 rounded-control flex flex-col items-center gap-1 cursor-pointer transition-all border-2',
-                        form.contentType !== k && 'border-border bg-surface',
-                      )}
-                    >
-                      <span style={{ color: v.color }}>
-                        <VIcon size={18} strokeWidth={1.75} />
-                      </span>
-                      <span
-                        className={cn(
-                          'text-xs font-bold text-center leading-tight',
-                          form.contentType !== k && 'text-ink-faint',
-                        )}
-                        style={
-                          form.contentType === k
-                            ? { color: v.color }
-                            : undefined
-                        }
-                      >
-                        {v.label}
-                      </span>
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-
-            {isRichText && (
-              <FormField
-                label={
-                  form.contentType === 'TEXT'
-                    ? 'Conteúdo'
-                    : 'Texto da lição (opcional)'
-                }
-                htmlFor="lesson-text"
-              >
-                <RichTextEditor
-                  id="lesson-text"
-                  value={form.textContent}
-                  onChange={(html) => set('textContent', html)}
-                />
-              </FormField>
-            )}
-
-            {isUrlType && (
-              <FormField
-                label={
-                  form.contentType === 'VIDEO'
-                    ? 'URL do Vídeo'
-                    : 'URL do conteúdo'
-                }
-                htmlFor="lesson-url"
-              >
-                <Input
-                  id="lesson-url"
-                  value={form.contentUrl}
-                  onChange={(e) => set('contentUrl', e.target.value)}
-                  placeholder="https://..."
-                />
-              </FormField>
-            )}
-
-            {form.contentType === 'VIDEO' && (
-              <FormField label="Legendas (URL)" htmlFor="lesson-captions">
-                <Input
-                  id="lesson-captions"
-                  value={form.captionsUrl}
-                  onChange={(e) => set('captionsUrl', e.target.value)}
-                  placeholder="https://... (.vtt/.srt)"
-                />
-              </FormField>
-            )}
-
-            {(form.contentType === 'VIDEO' || form.contentType === 'AUDIO') && (
-              <FormField label="Transcrição" htmlFor="lesson-transcript">
-                <Textarea
-                  id="lesson-transcript"
-                  value={form.transcript}
-                  onChange={(e) => set('transcript', e.target.value)}
-                  rows={3}
-                />
-              </FormField>
-            )}
-
-            {form.contentType === 'LIVE' && (
+          <ModalSteps stepper={stepper} />
+          <form
+            onSubmit={(e) => {
+              if (!stepper.isLast) {
+                e.preventDefault();
+                stepper.next();
+                return;
+              }
+              void submit(e);
+            }}
+            className="flex flex-col gap-4"
+          >
+            <StepPanel stepper={stepper} index={0}>
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                <FormField label="Data/hora" htmlFor="lesson-live-date">
+                <FormField label="Título *" htmlFor="lesson-title">
                   <Input
-                    id="lesson-live-date"
-                    type="datetime-local"
-                    value={form.liveDate}
-                    onChange={(e) => set('liveDate', e.target.value)}
+                    id="lesson-title"
+                    value={form.title}
+                    onChange={(e) => set('title', e.target.value)}
+                    required
                   />
                 </FormField>
-                <FormField label="Link da sessão" htmlFor="lesson-live-url">
+                <FormField label="Código" htmlFor="lesson-code">
                   <Input
-                    id="lesson-live-url"
-                    value={form.liveSessionUrl}
-                    onChange={(e) => set('liveSessionUrl', e.target.value)}
+                    id="lesson-code"
+                    value={form.code}
+                    onChange={(e) => set('code', e.target.value)}
+                    placeholder="Ex: L-01"
+                  />
+                </FormField>
+              </div>
+
+              <FormField label="Descrição" htmlFor="lesson-description">
+                <Textarea
+                  id="lesson-description"
+                  value={form.description}
+                  onChange={(e) => set('description', e.target.value)}
+                  rows={2}
+                />
+              </FormField>
+
+              <FormField
+                label="Objectivos de aprendizagem"
+                htmlFor="lesson-objectives"
+              >
+                <ObjectivesPicker
+                  value={objectives}
+                  onChange={setObjectives}
+                  suggestions={SUGGESTED_LESSON_OBJECTIVES}
+                  extraSuggestions={otherLessons.flatMap(
+                    (l) => l.learningObjectives ?? [],
+                  )}
+                />
+              </FormField>
+            </StepPanel>
+            <StepPanel stepper={stepper} index={1}>
+              <div>
+                <label className="text-xs font-bold uppercase tracking-wide text-ink-muted mb-2 block">
+                  Tipo de Conteúdo *
+                </label>
+                <div className="flex flex-wrap gap-2">
+                  {Object.entries(CONTENT_TYPE).map(([k, v]) => {
+                    const VIcon = v.icon;
+                    return (
+                      <button
+                        key={k}
+                        type="button"
+                        onClick={() => set('contentType', k)}
+                        style={
+                          form.contentType === k
+                            ? { borderColor: v.color, backgroundColor: v.bg }
+                            : undefined
+                        }
+                        className={cn(
+                          'w-[72px] py-2 rounded-control flex flex-col items-center gap-1 cursor-pointer transition-all border-2',
+                          form.contentType !== k && 'border-border bg-surface',
+                        )}
+                      >
+                        <span style={{ color: v.color }}>
+                          <VIcon size={18} strokeWidth={1.75} />
+                        </span>
+                        <span
+                          className={cn(
+                            'text-xs font-bold text-center leading-tight',
+                            form.contentType !== k && 'text-ink-faint',
+                          )}
+                          style={
+                            form.contentType === k
+                              ? { color: v.color }
+                              : undefined
+                          }
+                        >
+                          {v.label}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {isRichText && (
+                <FormField
+                  label={
+                    form.contentType === 'TEXT'
+                      ? 'Conteúdo'
+                      : 'Texto da lição (opcional)'
+                  }
+                  htmlFor="lesson-text"
+                >
+                  <RichTextEditor
+                    id="lesson-text"
+                    value={form.textContent}
+                    onChange={(html) => set('textContent', html)}
+                  />
+                </FormField>
+              )}
+
+              {isUrlType && (
+                <FormField
+                  label={
+                    form.contentType === 'VIDEO'
+                      ? 'URL do Vídeo'
+                      : 'URL do conteúdo'
+                  }
+                  htmlFor="lesson-url"
+                >
+                  <Input
+                    id="lesson-url"
+                    value={form.contentUrl}
+                    onChange={(e) => set('contentUrl', e.target.value)}
                     placeholder="https://..."
                   />
                 </FormField>
-                <FormField label="Instrutor" htmlFor="lesson-live-instructor">
-                  <Select
-                    items={instructorItems}
-                    value={form.liveInstructorId || undefined}
-                    onValueChange={(v) => set('liveInstructorId', v)}
-                    className="w-full"
-                    placeholder="Não definido"
+              )}
+
+              {form.contentType === 'VIDEO' && (
+                <FormField label="Legendas (URL)" htmlFor="lesson-captions">
+                  <Input
+                    id="lesson-captions"
+                    value={form.captionsUrl}
+                    onChange={(e) => set('captionsUrl', e.target.value)}
+                    placeholder="https://... (.vtt/.srt)"
+                  />
+                </FormField>
+              )}
+
+              {(form.contentType === 'VIDEO' ||
+                form.contentType === 'AUDIO') && (
+                <FormField label="Transcrição" htmlFor="lesson-transcript">
+                  <Textarea
+                    id="lesson-transcript"
+                    value={form.transcript}
+                    onChange={(e) => set('transcript', e.target.value)}
+                    rows={3}
+                  />
+                </FormField>
+              )}
+
+              {form.contentType === 'LIVE' && (
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                  <FormField label="Data/hora" htmlFor="lesson-live-date">
+                    <Input
+                      id="lesson-live-date"
+                      type="datetime-local"
+                      value={form.liveDate}
+                      onChange={(e) => set('liveDate', e.target.value)}
+                    />
+                  </FormField>
+                  <FormField label="Link da sessão" htmlFor="lesson-live-url">
+                    <Input
+                      id="lesson-live-url"
+                      value={form.liveSessionUrl}
+                      onChange={(e) => set('liveSessionUrl', e.target.value)}
+                      placeholder="https://..."
+                    />
+                  </FormField>
+                  <FormField label="Instrutor" htmlFor="lesson-live-instructor">
+                    <Select
+                      items={instructorItems}
+                      value={form.liveInstructorId || undefined}
+                      onValueChange={(v) => set('liveInstructorId', v)}
+                      className="w-full"
+                      placeholder="Não definido"
+                    />
+                  </FormField>
+                </div>
+              )}
+
+              {(isFileType || form.contentType === 'TEXT') && (
+                <FormField
+                  label={
+                    form.contentType === 'SLIDE'
+                      ? 'Ficheiro PPTX'
+                      : form.contentType === 'TEXT'
+                        ? 'PDF complementar (opcional)'
+                        : 'Ficheiro PDF'
+                  }
+                  htmlFor="lesson-file"
+                >
+                  <input
+                    id="lesson-file"
+                    type="file"
+                    accept={
+                      form.contentType === 'SLIDE'
+                        ? '.ppt,.pptx,application/vnd.openxmlformats-officedocument.presentationml.presentation,application/vnd.ms-powerpoint'
+                        : 'application/pdf'
+                    }
+                    onChange={handleFilePick}
+                    className="block w-full text-sm text-ink-muted file:mr-3 file:rounded-control file:border-0 file:bg-primary-subtle file:px-3 file:py-1.5 file:text-sm file:font-semibold file:text-primary"
+                  />
+                  {fileBusy && (
+                    <p className="text-xs text-ink-faint mt-1">A processar…</p>
+                  )}
+                  {fileError && (
+                    <p className="text-xs text-danger mt-1">{fileError}</p>
+                  )}
+                  {!fileBusy && !fileError && form.contentUrl && (
+                    <p className="text-xs text-success mt-1 break-all">
+                      {fileName ??
+                        (form.contentUrl.startsWith('data:')
+                          ? 'Ficheiro já carregado — escolhe outro para substituir'
+                          : form.contentUrl)}
+                    </p>
+                  )}
+                  {!fileBusy && !fileError && keepsExistingFile && (
+                    <p className="text-xs text-success mt-1">
+                      Ficheiro já carregado — escolhe outro para substituir
+                    </p>
+                  )}
+                  {form.contentType === 'TEXT' &&
+                    (form.contentUrl || keepsExistingFile) && (
+                      <button
+                        type="button"
+                        className="mt-1 text-xs text-danger underline"
+                        onClick={() => {
+                          set('contentUrl', '');
+                          setFileName(null);
+                          setFileRemoved(true);
+                        }}
+                      >
+                        Remover PDF
+                      </button>
+                    )}
+                </FormField>
+              )}
+            </StepPanel>
+            <StepPanel stepper={stepper} index={2}>
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                <FormField label="Sequência" htmlFor="lesson-seq">
+                  <Input
+                    id="lesson-seq"
+                    type="number"
+                    min={1}
+                    value={form.seq}
+                    onChange={(e) => set('seq', +e.target.value)}
+                  />
+                </FormField>
+                <FormField label="Duração (min)" htmlFor="lesson-duration">
+                  <Input
+                    id="lesson-duration"
+                    type="number"
+                    min={0}
+                    value={form.durationMinutes}
+                    onChange={(e) => set('durationMinutes', e.target.value)}
                   />
                 </FormField>
               </div>
-            )}
 
-            {(isFileType || form.contentType === 'TEXT') && (
-              <FormField
-                label={
-                  form.contentType === 'SLIDE'
-                    ? 'Ficheiro PPTX'
-                    : form.contentType === 'TEXT'
-                      ? 'PDF complementar (opcional)'
-                      : 'Ficheiro PDF'
-                }
-                htmlFor="lesson-file"
-              >
-                <input
-                  id="lesson-file"
-                  type="file"
-                  accept={
-                    form.contentType === 'SLIDE'
-                      ? '.ppt,.pptx,application/vnd.openxmlformats-officedocument.presentationml.presentation,application/vnd.ms-powerpoint'
-                      : 'application/pdf'
-                  }
-                  onChange={handleFilePick}
-                  className="block w-full text-sm text-ink-muted file:mr-3 file:rounded-control file:border-0 file:bg-primary-subtle file:px-3 file:py-1.5 file:text-sm file:font-semibold file:text-primary"
-                />
-                {fileBusy && (
-                  <p className="text-xs text-ink-faint mt-1">A processar…</p>
-                )}
-                {fileError && (
-                  <p className="text-xs text-danger mt-1">{fileError}</p>
-                )}
-                {!fileBusy && !fileError && form.contentUrl && (
-                  <p className="text-xs text-success mt-1 break-all">
-                    {fileName ??
-                      (form.contentUrl.startsWith('data:')
-                        ? 'Ficheiro já carregado — escolhe outro para substituir'
-                        : form.contentUrl)}
-                  </p>
-                )}
-                {!fileBusy && !fileError && keepsExistingFile && (
-                  <p className="text-xs text-success mt-1">
-                    Ficheiro já carregado — escolhe outro para substituir
-                  </p>
-                )}
-                {form.contentType === 'TEXT' &&
-                  (form.contentUrl || keepsExistingFile) && (
-                    <button
-                      type="button"
-                      className="mt-1 text-xs text-danger underline"
-                      onClick={() => {
-                        set('contentUrl', '');
-                        setFileName(null);
-                        setFileRemoved(true);
-                      }}
-                    >
-                      Remover PDF
-                    </button>
-                  )}
-              </FormField>
-            )}
-
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-              <FormField label="Sequência" htmlFor="lesson-seq">
-                <Input
-                  id="lesson-seq"
-                  type="number"
-                  min={1}
-                  value={form.seq}
-                  onChange={(e) => set('seq', +e.target.value)}
-                />
-              </FormField>
-              <FormField label="Duração (min)" htmlFor="lesson-duration">
-                <Input
-                  id="lesson-duration"
-                  type="number"
-                  min={0}
-                  value={form.durationMinutes}
-                  onChange={(e) => set('durationMinutes', e.target.value)}
-                />
-              </FormField>
-            </div>
-
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-              <FormField label="Estado" htmlFor="lesson-status">
-                <Select
-                  items={[
-                    { value: 'DRAFT', label: 'Rascunho' },
-                    { value: 'PUBLISHED', label: 'Publicado' },
-                  ]}
-                  value={form.status}
-                  onValueChange={(v) => set('status', v)}
-                  className="w-full"
-                />
-              </FormField>
-              <FormField
-                label="Tempo mínimo de visualização (s)"
-                htmlFor="lesson-min-watch"
-              >
-                <Input
-                  id="lesson-min-watch"
-                  type="number"
-                  min={0}
-                  value={form.minWatchSeconds}
-                  onChange={(e) => set('minWatchSeconds', e.target.value)}
-                />
-              </FormField>
-            </div>
-
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-              <FormField
-                label="Disponível a partir de"
-                htmlFor="lesson-available-from"
-              >
-                <Input
-                  id="lesson-available-from"
-                  type="date"
-                  value={form.availableFrom}
-                  onChange={(e) => set('availableFrom', e.target.value)}
-                />
-              </FormField>
-              <FormField
-                label="Data de encerramento"
-                htmlFor="lesson-available-until"
-              >
-                <Input
-                  id="lesson-available-until"
-                  type="date"
-                  value={form.availableUntil}
-                  onChange={(e) => set('availableUntil', e.target.value)}
-                />
-              </FormField>
-            </div>
-
-            {prerequisiteItems.length > 0 && (
-              <FormField label="Aula pré-requisito" htmlFor="lesson-required">
-                <Select
-                  items={prerequisiteItems}
-                  value={form.requiredLessonId || undefined}
-                  onValueChange={(v) => set('requiredLessonId', v)}
-                  className="w-full"
-                  placeholder="Nenhuma"
-                />
-              </FormField>
-            )}
-
-            <div className="flex flex-wrap gap-x-4 gap-y-2">
-              {[
-                ['mandatory', 'Obrigatória'],
-                ['allowSkip', 'Permitir avançar antes de concluir'],
-                ['autoComplete', 'Marcar automaticamente como concluída'],
-                ['requiresActivity', 'Exigir actividade'],
-                ['requiresAssessment', 'Exigir avaliação'],
-                ['allowDownload', 'Permitir download'],
-              ].map(([key, label]) => (
-                <label
-                  key={key}
-                  className="flex items-center gap-2 text-xs text-ink-muted"
-                >
-                  <Checkbox
-                    checked={Boolean(form[key as keyof typeof form])}
-                    onChange={(e) => set(key, e.target.checked)}
-                    size="sm"
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                <FormField label="Estado" htmlFor="lesson-status">
+                  <Select
+                    items={[
+                      { value: 'DRAFT', label: 'Rascunho' },
+                      { value: 'PUBLISHED', label: 'Publicado' },
+                    ]}
+                    value={form.status}
+                    onValueChange={(v) => set('status', v)}
+                    className="w-full"
                   />
-                  {label}
-                </label>
-              ))}
-            </div>
+                </FormField>
+                <FormField
+                  label="Tempo mínimo de visualização (s)"
+                  htmlFor="lesson-min-watch"
+                >
+                  <Input
+                    id="lesson-min-watch"
+                    type="number"
+                    min={0}
+                    value={form.minWatchSeconds}
+                    onChange={(e) => set('minWatchSeconds', e.target.value)}
+                  />
+                </FormField>
+              </div>
 
-            <div className="flex gap-2 justify-end pt-2 border-t border-border">
-              <Button type="button" onClick={onClose} intent="ghost">
-                Cancelar
-              </Button>
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                <FormField
+                  label="Disponível a partir de"
+                  htmlFor="lesson-available-from"
+                >
+                  <Input
+                    id="lesson-available-from"
+                    type="date"
+                    value={form.availableFrom}
+                    onChange={(e) => set('availableFrom', e.target.value)}
+                  />
+                </FormField>
+                <FormField
+                  label="Data de encerramento"
+                  htmlFor="lesson-available-until"
+                >
+                  <Input
+                    id="lesson-available-until"
+                    type="date"
+                    value={form.availableUntil}
+                    onChange={(e) => set('availableUntil', e.target.value)}
+                  />
+                </FormField>
+              </div>
+
+              {prerequisiteItems.length > 0 && (
+                <FormField label="Aula pré-requisito" htmlFor="lesson-required">
+                  <Select
+                    items={prerequisiteItems}
+                    value={form.requiredLessonId || undefined}
+                    onValueChange={(v) => set('requiredLessonId', v)}
+                    className="w-full"
+                    placeholder="Nenhuma"
+                  />
+                </FormField>
+              )}
+
+              <div className="flex flex-wrap gap-x-4 gap-y-2">
+                {[
+                  ['mandatory', 'Obrigatória'],
+                  ['allowSkip', 'Permitir avançar antes de concluir'],
+                  ['autoComplete', 'Marcar automaticamente como concluída'],
+                  ['requiresActivity', 'Exigir actividade'],
+                  ['requiresAssessment', 'Exigir avaliação'],
+                  ['allowDownload', 'Permitir download'],
+                ].map(([key, label]) => (
+                  <label
+                    key={key}
+                    className="flex items-center gap-2 text-xs text-ink-muted"
+                  >
+                    <Checkbox
+                      checked={Boolean(form[key as keyof typeof form])}
+                      onChange={(e) => set(key, e.target.checked)}
+                      size="sm"
+                    />
+                    {label}
+                  </label>
+                ))}
+              </div>
+            </StepPanel>
+            <StepFooter stepper={stepper} onCancel={onClose}>
               <Button
                 type="submit"
                 disabled={saving || fileBusy || fileMissing}
@@ -651,7 +672,7 @@ export function LessonModal({
               >
                 {saving ? 'A guardar...' : editing ? 'Guardar' : 'Criar'}
               </Button>
-            </div>
+            </StepFooter>
           </form>
 
           {editing && (
