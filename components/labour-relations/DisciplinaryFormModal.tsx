@@ -18,6 +18,7 @@ import {
 import { useToast } from '@/providers/ToastProvider';
 import { SEVERITY } from './constants';
 import type { LrDisciplinaryOrigin, LrSeverity } from './types';
+import { StepPanel, useStepper } from '@/components/ui/Stepper';
 
 type FormOrigin = Extract<LrDisciplinaryOrigin, 'MANAGER' | 'HR'>;
 
@@ -25,6 +26,12 @@ const ORIGINS: { value: FormOrigin; label: string }[] = [
   { value: 'HR', label: 'Recursos Humanos' },
   { value: 'MANAGER', label: 'Gestor' },
 ];
+
+const DISCIPLINARY_FORM_MODAL_STEPS = [
+  'Colaborador',
+  'Infração',
+  'Factos',
+] as const;
 
 export function DisciplinaryFormModal({
   onClose,
@@ -79,8 +86,17 @@ export function DisciplinaryFormModal({
     );
   };
 
+  const validateStep = (s: number): string => {
+    if (s === 0 && !employee) return 'Escolha o colaborador visado.';
+    if (s === 2 && facts.trim().length < 10) {
+      return 'Descreva os factos (mínimo 10 caracteres).';
+    }
+    return '';
+  };
+  const stepper = useStepper(DISCIPLINARY_FORM_MODAL_STEPS, validateStep);
   return (
     <FormModal
+      stepper={stepper}
       title="Abrir processo disciplinar"
       description="Regista o pedido de abertura. A decisão de abrir ou arquivar é tomada na análise preliminar, por Administração/RH."
       onClose={onClose}
@@ -90,81 +106,87 @@ export function DisciplinaryFormModal({
       submitLabel="Registar pedido"
       wide
     >
-      <DepartmentUserPicker
-        label="Colaborador visado"
-        htmlFor="dis-employee"
-        value={employee}
-        onChange={setEmployee}
-      />
-      <div className="grid gap-4 sm:grid-cols-2">
-        <FormField label="Origem do pedido" htmlFor="dis-origin">
-          <NativeSelect
-            id="dis-origin"
-            className="w-full"
-            value={origin}
-            onChange={(e) => setOrigin(e.target.value as FormOrigin)}
+      <StepPanel stepper={stepper} index={0}>
+        <DepartmentUserPicker
+          label="Colaborador visado"
+          htmlFor="dis-employee"
+          value={employee}
+          onChange={setEmployee}
+        />
+      </StepPanel>
+      <StepPanel stepper={stepper} index={1}>
+        <div className="grid gap-4 sm:grid-cols-2">
+          <FormField label="Origem do pedido" htmlFor="dis-origin">
+            <NativeSelect
+              id="dis-origin"
+              className="w-full"
+              value={origin}
+              onChange={(e) => setOrigin(e.target.value as FormOrigin)}
+            >
+              {ORIGINS.map((o) => (
+                <option key={o.value} value={o.value}>
+                  {o.label}
+                </option>
+              ))}
+            </NativeSelect>
+          </FormField>
+          <FormField
+            label="Data em que a empresa teve conhecimento"
+            htmlFor="dis-knowledge"
+            hint="Conta para o prazo de prescrição. Se vazio, assume-se hoje."
           >
-            {ORIGINS.map((o) => (
-              <option key={o.value} value={o.value}>
-                {o.label}
-              </option>
-            ))}
-          </NativeSelect>
-        </FormField>
+            <Input
+              id="dis-knowledge"
+              type="date"
+              value={knowledge}
+              onChange={(e) => setKnowledge(e.target.value)}
+            />
+          </FormField>
+          <FormField label="Tipo de infração" htmlFor="dis-infraction">
+            <NativeSelect
+              id="dis-infraction"
+              className="w-full"
+              value={infractionTypeId}
+              onChange={(e) => pickInfraction(e.target.value)}
+            >
+              <option value="">A definir na análise</option>
+              {options.map((i) => (
+                <option key={i.id} value={i.id}>
+                  {i.name}
+                </option>
+              ))}
+            </NativeSelect>
+          </FormField>
+          <FormField label="Gravidade" htmlFor="dis-severity">
+            <NativeSelect
+              id="dis-severity"
+              className="w-full"
+              value={severity}
+              onChange={(e) => setSeverity(e.target.value as LrSeverity)}
+            >
+              {Object.entries(SEVERITY).map(([v, l]) => (
+                <option key={v} value={v}>
+                  {l}
+                </option>
+              ))}
+            </NativeSelect>
+          </FormField>
+        </div>
+      </StepPanel>
+      <StepPanel stepper={stepper} index={2}>
         <FormField
-          label="Data em que a empresa teve conhecimento"
-          htmlFor="dis-knowledge"
-          hint="Conta para o prazo de prescrição. Se vazio, assume-se hoje."
+          label="Descrição factual"
+          htmlFor="dis-facts"
+          hint="O que aconteceu, quando e onde. Sem opiniões nem juízos de valor."
         >
-          <Input
-            id="dis-knowledge"
-            type="date"
-            value={knowledge}
-            onChange={(e) => setKnowledge(e.target.value)}
+          <Textarea
+            id="dis-facts"
+            rows={5}
+            value={facts}
+            onChange={(e) => setFacts(e.target.value)}
           />
         </FormField>
-        <FormField label="Tipo de infração" htmlFor="dis-infraction">
-          <NativeSelect
-            id="dis-infraction"
-            className="w-full"
-            value={infractionTypeId}
-            onChange={(e) => pickInfraction(e.target.value)}
-          >
-            <option value="">A definir na análise</option>
-            {options.map((i) => (
-              <option key={i.id} value={i.id}>
-                {i.name}
-              </option>
-            ))}
-          </NativeSelect>
-        </FormField>
-        <FormField label="Gravidade" htmlFor="dis-severity">
-          <NativeSelect
-            id="dis-severity"
-            className="w-full"
-            value={severity}
-            onChange={(e) => setSeverity(e.target.value as LrSeverity)}
-          >
-            {Object.entries(SEVERITY).map(([v, l]) => (
-              <option key={v} value={v}>
-                {l}
-              </option>
-            ))}
-          </NativeSelect>
-        </FormField>
-      </div>
-      <FormField
-        label="Descrição factual"
-        htmlFor="dis-facts"
-        hint="O que aconteceu, quando e onde. Sem opiniões nem juízos de valor."
-      >
-        <Textarea
-          id="dis-facts"
-          rows={5}
-          value={facts}
-          onChange={(e) => setFacts(e.target.value)}
-        />
-      </FormField>
+      </StepPanel>
     </FormModal>
   );
 }

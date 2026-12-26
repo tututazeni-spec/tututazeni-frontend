@@ -19,11 +19,18 @@ import {
 import { useToast } from '@/providers/ToastProvider';
 import { PARTICIPANT_KIND, SEVERITY } from './constants';
 import type { LrParticipantKind, LrSeverity } from './types';
+import { StepPanel, useStepper } from '@/components/ui/Stepper';
 
 interface Picked {
   user: DirectoryUser;
   kind: LrParticipantKind;
 }
+
+const OCCURRENCE_FORM_MODAL_STEPS = [
+  'Ocorrência',
+  'Descrição',
+  'Pessoas envolvidas',
+] as const;
 
 export function OccurrenceFormModal({ onClose }: { onClose: () => void }) {
   const notify = useToast();
@@ -73,8 +80,18 @@ export function OccurrenceFormModal({ onClose }: { onClose: () => void }) {
     );
   };
 
+  const validateStep = (s: number): string => {
+    if (s === 0 && !typeId) return 'Escolha o tipo de ocorrência.';
+    if (s === 0 && !when) return 'Indique a data e hora dos factos.';
+    if (s === 1 && description.trim().length < 10) {
+      return 'Descreva os factos (mínimo 10 caracteres).';
+    }
+    return '';
+  };
+  const stepper = useStepper(OCCURRENCE_FORM_MODAL_STEPS, validateStep);
   return (
     <FormModal
+      stepper={stepper}
       title="Registar ocorrência"
       description="Registe só os factos, em linguagem objetiva. A triagem é feita por Administração/RH."
       onClose={onClose}
@@ -84,107 +101,112 @@ export function OccurrenceFormModal({ onClose }: { onClose: () => void }) {
       submitLabel="Registar"
       wide
     >
-      <div className="grid gap-4 sm:grid-cols-2">
-        <FormField label="Tipo" htmlFor="occ-type">
-          <NativeSelect
-            id="occ-type"
-            className="w-full"
-            value={typeId}
-            onChange={(e) => setTypeId(e.target.value)}
-          >
-            <option value="">Selecione…</option>
-            {(types.data ?? []).map((t) => (
-              <option key={t.id} value={t.id}>
-                {t.name}
-              </option>
-            ))}
-          </NativeSelect>
-        </FormField>
-        <FormField label="Gravidade" htmlFor="occ-sev">
-          <NativeSelect
-            id="occ-sev"
-            className="w-full"
-            value={severity}
-            onChange={(e) => setSeverity(e.target.value as LrSeverity)}
-          >
-            {Object.entries(SEVERITY).map(([v, l]) => (
-              <option key={v} value={v}>
-                {l}
-              </option>
-            ))}
-          </NativeSelect>
-        </FormField>
-        <FormField label="Data e hora dos factos" htmlFor="occ-when">
-          <Input
-            id="occ-when"
-            type="datetime-local"
-            value={when}
-            onChange={(e) => setWhen(e.target.value)}
-          />
-        </FormField>
-        <FormField label="Local" htmlFor="occ-loc">
-          <Input
-            id="occ-loc"
-            value={location}
-            onChange={(e) => setLocation(e.target.value)}
-          />
-        </FormField>
-      </div>
-      <FormField
-        label="Descrição factual"
-        htmlFor="occ-desc"
-        hint="O que aconteceu, quando e onde. Sem opiniões nem juízos de valor."
-      >
-        <Textarea
-          id="occ-desc"
-          rows={5}
-          value={description}
-          onChange={(e) => setDescription(e.target.value)}
-        />
-      </FormField>
-
-      <div className="grid gap-4 sm:grid-cols-[160px_1fr] sm:items-end">
-        <FormField label="Papel" htmlFor="occ-kind">
-          <NativeSelect
-            id="occ-kind"
-            className="w-full"
-            value={kind}
-            onChange={(e) => setKind(e.target.value as LrParticipantKind)}
-          >
-            {Object.entries(PARTICIPANT_KIND).map(([v, l]) => (
-              <option key={v} value={v}>
-                {l}
-              </option>
-            ))}
-          </NativeSelect>
-        </FormField>
-        <DepartmentUserPicker
-          label="Pessoas envolvidas e testemunhas"
-          htmlFor="occ-person"
-          value={candidate}
-          onChange={addPerson}
-        />
-      </div>
-      {people.length > 0 && (
-        <div className="flex flex-wrap gap-2">
-          {people.map((p) => (
-            <span
-              key={`${p.kind}-${p.user.id}`}
-              className="inline-flex items-center gap-1 rounded-pill bg-surface-sunken px-2.5 py-0.5 font-body text-xs text-ink"
+      <StepPanel stepper={stepper} index={0}>
+        <div className="grid gap-4 sm:grid-cols-2">
+          <FormField label="Tipo" htmlFor="occ-type">
+            <NativeSelect
+              id="occ-type"
+              className="w-full"
+              value={typeId}
+              onChange={(e) => setTypeId(e.target.value)}
             >
-              {p.user.fullName} · {PARTICIPANT_KIND[p.kind]}
-              <IconButton
-                icon={X}
-                label={`Remover ${p.user.fullName}`}
-                intent="ghost"
-                size="compact"
-                type="button"
-                onClick={() => setPeople((l) => l.filter((x) => x !== p))}
-              />
-            </span>
-          ))}
+              <option value="">Selecione…</option>
+              {(types.data ?? []).map((t) => (
+                <option key={t.id} value={t.id}>
+                  {t.name}
+                </option>
+              ))}
+            </NativeSelect>
+          </FormField>
+          <FormField label="Gravidade" htmlFor="occ-sev">
+            <NativeSelect
+              id="occ-sev"
+              className="w-full"
+              value={severity}
+              onChange={(e) => setSeverity(e.target.value as LrSeverity)}
+            >
+              {Object.entries(SEVERITY).map(([v, l]) => (
+                <option key={v} value={v}>
+                  {l}
+                </option>
+              ))}
+            </NativeSelect>
+          </FormField>
+          <FormField label="Data e hora dos factos" htmlFor="occ-when">
+            <Input
+              id="occ-when"
+              type="datetime-local"
+              value={when}
+              onChange={(e) => setWhen(e.target.value)}
+            />
+          </FormField>
+          <FormField label="Local" htmlFor="occ-loc">
+            <Input
+              id="occ-loc"
+              value={location}
+              onChange={(e) => setLocation(e.target.value)}
+            />
+          </FormField>
         </div>
-      )}
+      </StepPanel>
+      <StepPanel stepper={stepper} index={1}>
+        <FormField
+          label="Descrição factual"
+          htmlFor="occ-desc"
+          hint="O que aconteceu, quando e onde. Sem opiniões nem juízos de valor."
+        >
+          <Textarea
+            id="occ-desc"
+            rows={5}
+            value={description}
+            onChange={(e) => setDescription(e.target.value)}
+          />
+        </FormField>
+      </StepPanel>
+      <StepPanel stepper={stepper} index={2}>
+        <div className="grid gap-4 sm:grid-cols-[160px_1fr] sm:items-end">
+          <FormField label="Papel" htmlFor="occ-kind">
+            <NativeSelect
+              id="occ-kind"
+              className="w-full"
+              value={kind}
+              onChange={(e) => setKind(e.target.value as LrParticipantKind)}
+            >
+              {Object.entries(PARTICIPANT_KIND).map(([v, l]) => (
+                <option key={v} value={v}>
+                  {l}
+                </option>
+              ))}
+            </NativeSelect>
+          </FormField>
+          <DepartmentUserPicker
+            label="Pessoas envolvidas e testemunhas"
+            htmlFor="occ-person"
+            value={candidate}
+            onChange={addPerson}
+          />
+        </div>
+        {people.length > 0 && (
+          <div className="flex flex-wrap gap-2">
+            {people.map((p) => (
+              <span
+                key={`${p.kind}-${p.user.id}`}
+                className="inline-flex items-center gap-1 rounded-pill bg-surface-sunken px-2.5 py-0.5 font-body text-xs text-ink"
+              >
+                {p.user.fullName} · {PARTICIPANT_KIND[p.kind]}
+                <IconButton
+                  icon={X}
+                  label={`Remover ${p.user.fullName}`}
+                  intent="ghost"
+                  size="compact"
+                  type="button"
+                  onClick={() => setPeople((l) => l.filter((x) => x !== p))}
+                />
+              </span>
+            ))}
+          </div>
+        )}
+      </StepPanel>
     </FormModal>
   );
 }

@@ -32,6 +32,7 @@ import type {
   LrSettingsPatch,
   LrSeverity,
 } from './types';
+import { StepPanel, useStepper } from '@/components/ui/Stepper';
 
 type NullableNumKey =
   | 'preliminaryAnalysisDays'
@@ -327,6 +328,8 @@ function InfractionsCard() {
   );
 }
 
+const INFRACTION_MODAL_STEPS = ['Infração', 'Base legal'] as const;
+
 function InfractionModal({ onClose }: { onClose: () => void }) {
   const notify = useToast();
   const create = useCreateLrInfraction();
@@ -360,68 +363,85 @@ function InfractionModal({ onClose }: { onClose: () => void }) {
     );
   };
 
+  const validateStep = (s: number): string => {
+    if (s === 0 && !/^[A-Z0-9_]{2,40}$/.test(code)) {
+      return 'O código usa letras maiúsculas, números e _.';
+    }
+    if (s === 0 && !name.trim()) return 'Indique o nome.';
+    return '';
+  };
+  const stepper = useStepper(INFRACTION_MODAL_STEPS, validateStep);
   return (
     <FormModal
+      stepper={stepper}
       title="Novo tipo de infração"
       onClose={onClose}
       onSubmit={submit}
       pending={create.isPending}
       error={error}
     >
-      <div className="grid gap-4 sm:grid-cols-2">
-        <FormField label="Código" htmlFor="inf-code" hint="Ex.: ABANDONO_POSTO">
-          <Input
-            id="inf-code"
-            value={code}
-            onChange={(e) => setCode(e.target.value.toUpperCase())}
-          />
-        </FormField>
-        <FormField label="Nome" htmlFor="inf-name">
-          <Input
-            id="inf-name"
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-          />
-        </FormField>
-        <FormField label="Gravidade" htmlFor="inf-sev">
-          <NativeSelect
-            id="inf-sev"
-            className="w-full"
-            value={severity}
-            onChange={(e) => setSeverity(e.target.value as LrSeverity)}
+      <StepPanel stepper={stepper} index={0}>
+        <div className="grid gap-4 sm:grid-cols-2">
+          <FormField
+            label="Código"
+            htmlFor="inf-code"
+            hint="Ex.: ABANDONO_POSTO"
           >
-            {Object.entries(SEVERITY).map(([v, l]) => (
-              <option key={v} value={v}>
-                {l}
-              </option>
-            ))}
-          </NativeSelect>
-        </FormField>
+            <Input
+              id="inf-code"
+              value={code}
+              onChange={(e) => setCode(e.target.value.toUpperCase())}
+            />
+          </FormField>
+          <FormField label="Nome" htmlFor="inf-name">
+            <Input
+              id="inf-name"
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+            />
+          </FormField>
+          <FormField label="Gravidade" htmlFor="inf-sev">
+            <NativeSelect
+              id="inf-sev"
+              className="w-full"
+              value={severity}
+              onChange={(e) => setSeverity(e.target.value as LrSeverity)}
+            >
+              {Object.entries(SEVERITY).map(([v, l]) => (
+                <option key={v} value={v}>
+                  {l}
+                </option>
+              ))}
+            </NativeSelect>
+          </FormField>
+          <FormField
+            label="Prescrição (dias)"
+            htmlFor="inf-presc"
+            hint="Vazio = usa a configuração geral."
+          >
+            <Input
+              id="inf-presc"
+              type="number"
+              min={1}
+              value={presc}
+              onChange={(e) => setPresc(e.target.value)}
+            />
+          </FormField>
+        </div>
+      </StepPanel>
+      <StepPanel stepper={stepper} index={1}>
         <FormField
-          label="Prescrição (dias)"
-          htmlFor="inf-presc"
-          hint="Vazio = usa a configuração geral."
+          label="Base legal"
+          htmlFor="inf-basis"
+          hint="Texto livre, validado por jurista."
         >
           <Input
-            id="inf-presc"
-            type="number"
-            min={1}
-            value={presc}
-            onChange={(e) => setPresc(e.target.value)}
+            id="inf-basis"
+            value={basis}
+            onChange={(e) => setBasis(e.target.value)}
           />
         </FormField>
-      </div>
-      <FormField
-        label="Base legal"
-        htmlFor="inf-basis"
-        hint="Texto livre, validado por jurista."
-      >
-        <Input
-          id="inf-basis"
-          value={basis}
-          onChange={(e) => setBasis(e.target.value)}
-        />
-      </FormField>
+      </StepPanel>
     </FormModal>
   );
 }
@@ -491,6 +511,8 @@ function SanctionsCard() {
   );
 }
 
+const SANCTION_MODAL_STEPS = ['Sanção', 'Regras'] as const;
+
 function SanctionModal({ onClose }: { onClose: () => void }) {
   const notify = useToast();
   const create = useCreateLrSanction();
@@ -526,76 +548,89 @@ function SanctionModal({ onClose }: { onClose: () => void }) {
     );
   };
 
+  const validateStep = (s: number): string => {
+    if (s === 0 && !/^[A-Z0-9_]{2,40}$/.test(code)) {
+      return 'O código usa letras maiúsculas, números e _.';
+    }
+    if (s === 0 && !name.trim()) return 'Indique o nome.';
+    return '';
+  };
+  const stepper = useStepper(SANCTION_MODAL_STEPS, validateStep);
   return (
     <FormModal
+      stepper={stepper}
       title="Novo tipo de sanção"
       onClose={onClose}
       onSubmit={submit}
       pending={create.isPending}
       error={error}
     >
-      <div className="grid gap-4 sm:grid-cols-2">
-        <FormField
-          label="Código"
-          htmlFor="san-code"
-          hint="Ex.: ADVERTENCIA_ESCRITA"
-        >
-          <Input
-            id="san-code"
-            value={code}
-            onChange={(e) => setCode(e.target.value.toUpperCase())}
-          />
-        </FormField>
-        <FormField label="Nome" htmlFor="san-name">
-          <Input
-            id="san-name"
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-          />
-        </FormField>
-        <FormField label="Natureza" htmlFor="san-kind">
-          <NativeSelect
-            id="san-kind"
-            className="w-full"
-            value={kind}
-            onChange={(e) => setKind(e.target.value as LrSanctionKind)}
+      <StepPanel stepper={stepper} index={0}>
+        <div className="grid gap-4 sm:grid-cols-2">
+          <FormField
+            label="Código"
+            htmlFor="san-code"
+            hint="Ex.: ADVERTENCIA_ESCRITA"
           >
-            {Object.entries(SANCTION_KIND).map(([v, l]) => (
-              <option key={v} value={v}>
-                {l}
-              </option>
-            ))}
-          </NativeSelect>
-        </FormField>
-        <FormField label="Duração máxima (dias)" htmlFor="san-max">
-          <Input
-            id="san-max"
-            type="number"
-            min={1}
-            value={maxDays}
-            onChange={(e) => setMaxDays(e.target.value)}
+            <Input
+              id="san-code"
+              value={code}
+              onChange={(e) => setCode(e.target.value.toUpperCase())}
+            />
+          </FormField>
+          <FormField label="Nome" htmlFor="san-name">
+            <Input
+              id="san-name"
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+            />
+          </FormField>
+          <FormField label="Natureza" htmlFor="san-kind">
+            <NativeSelect
+              id="san-kind"
+              className="w-full"
+              value={kind}
+              onChange={(e) => setKind(e.target.value as LrSanctionKind)}
+            >
+              {Object.entries(SANCTION_KIND).map(([v, l]) => (
+                <option key={v} value={v}>
+                  {l}
+                </option>
+              ))}
+            </NativeSelect>
+          </FormField>
+          <FormField label="Duração máxima (dias)" htmlFor="san-max">
+            <Input
+              id="san-max"
+              type="number"
+              min={1}
+              value={maxDays}
+              onChange={(e) => setMaxDays(e.target.value)}
+            />
+          </FormField>
+          <FormField
+            label="Relevância para reincidência (meses)"
+            htmlFor="san-rel"
+          >
+            <Input
+              id="san-rel"
+              type="number"
+              min={1}
+              value={relevance}
+              onChange={(e) => setRelevance(e.target.value)}
+            />
+          </FormField>
+        </div>
+      </StepPanel>
+      <StepPanel stepper={stepper} index={1}>
+        <label className="flex items-center gap-2 font-body text-sm text-ink">
+          <Checkbox
+            checked={proposal}
+            onChange={(e) => setProposal(e.target.checked)}
           />
-        </FormField>
-        <FormField
-          label="Relevância para reincidência (meses)"
-          htmlFor="san-rel"
-        >
-          <Input
-            id="san-rel"
-            type="number"
-            min={1}
-            value={relevance}
-            onChange={(e) => setRelevance(e.target.value)}
-          />
-        </FormField>
-      </div>
-      <label className="flex items-center gap-2 font-body text-sm text-ink">
-        <Checkbox
-          checked={proposal}
-          onChange={(e) => setProposal(e.target.checked)}
-        />
-        Gera proposta para Payroll/Assiduidade (confirmação humana)
-      </label>
+          Gera proposta para Payroll/Assiduidade (confirmação humana)
+        </label>
+      </StepPanel>
     </FormModal>
   );
 }
