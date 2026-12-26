@@ -115,6 +115,7 @@ export function CreateModal({ onClose }: CreateModalProps) {
               <div className="space-y-3">
                 <FormField label="Colaborador" htmlFor="cm-employee">
                   <Input
+                    variant="underline"
                     id="cm-employee"
                     placeholder="Pesquisar colaborador..."
                     className="w-full"

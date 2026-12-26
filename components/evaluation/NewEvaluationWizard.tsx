@@ -593,6 +593,7 @@ export function NewEvaluationWizard({
               <>
                 <FormField label="Colaboradores *" htmlFor="ne-users">
                   <Input
+                    variant="underline"
                     id="ne-users"
                     placeholder="Pesquisar por nome…"
                     value={userSearch}

@@ -153,6 +153,7 @@ export function CreatePayslipModal({
               ) : (
                 <div className="relative">
                   <Input
+                    variant="underline"
                     id="cpm-user"
                     value={search}
                     onChange={(e) => setSearch(e.target.value)}

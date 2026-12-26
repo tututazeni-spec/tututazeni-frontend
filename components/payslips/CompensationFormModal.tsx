@@ -213,6 +213,7 @@ export function CompensationFormModal({
                 ) : (
                   <div className="relative">
                     <Input
+                      variant="underline"
                       id="cfm-user"
                       value={rawSearch}
                       onChange={(e) => setField('rawSearch', e.target.value)}
