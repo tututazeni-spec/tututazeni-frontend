@@ -63,6 +63,12 @@ import type {
 } from './types';
 import { Checkbox } from '@/components/ui/Checkbox';
 import { EmptyState } from '@/components/ui/EmptyState';
+import {
+  ModalSteps,
+  StepFooter,
+  StepPanel,
+  useStepper,
+} from '@/components/ui/Stepper';
 
 export interface TemplateFormModalProps {
   /** Ausente/null → criar; template → editar esse template. */
@@ -168,6 +174,13 @@ interface TemplateFormModalFormValues {
   tasks: TaskDraft[];
   submitError: string;
 }
+
+const TEMPLATE_FORM_MODAL_STEPS = [
+  'Âmbito',
+  'Identificação',
+  'Duração e mensagem',
+  'Tarefas',
+] as const;
 
 export function TemplateFormModal({
   template,
@@ -362,6 +375,11 @@ export function TemplateFormModal({
     save.mutate(payload);
   };
 
+  const validateStep = (s: number): string => {
+    if (s === 1 && !name.trim()) return 'Indique o nome do template.';
+    return '';
+  };
+  const stepper = useStepper(TEMPLATE_FORM_MODAL_STEPS, validateStep);
   return (
     <Modal open onOpenChange={(open) => !open && onClose()}>
       <ModalContent
@@ -373,6 +391,7 @@ export function TemplateFormModal({
         }
         className="max-w-2xl max-h-[90vh] overflow-y-auto"
       >
+        <ModalSteps stepper={stepper} />
         <div className="mt-5 space-y-4">
           {submitError && (
             <div className="flex items-center gap-2 rounded-card bg-danger-subtle p-3 text-sm text-danger-ink">
@@ -381,343 +400,350 @@ export function TemplateFormModal({
             </div>
           )}
 
-          <div className="text-xs font-medium text-ink-label uppercase tracking-wide">
-            Informações gerais
-          </div>
+          <StepPanel stepper={stepper} index={0}>
+            <div className="text-xs font-medium text-ink-label uppercase tracking-wide">
+              Informações gerais
+            </div>
 
-          <FormField label="Departamento" htmlFor="ot-department">
-            <Select
-              items={deptItems}
-              value={departmentId}
-              onValueChange={onDepartmentChange}
-              className="w-full"
-            />
-          </FormField>
+            <FormField label="Departamento" htmlFor="ot-department">
+              <Select
+                items={deptItems}
+                value={departmentId}
+                onValueChange={onDepartmentChange}
+                className="w-full"
+              />
+            </FormField>
+          </StepPanel>
+          <StepPanel stepper={stepper} index={1}>
+            <FormField label="Nome *" htmlFor="ot-name">
+              <Input
+                id="ot-name"
+                value={name}
+                onChange={(e) => {
+                  setField('name', e.target.value);
+                  setField('nameTouched', e.target.value.trim() !== '');
+                }}
+                placeholder="Ex.: Plano de Integração da área de Auditoria"
+                maxLength={200}
+                className="w-full"
+              />
+            </FormField>
 
-          <FormField label="Nome *" htmlFor="ot-name">
-            <Input
-              id="ot-name"
-              value={name}
-              onChange={(e) => {
-                setField('name', e.target.value);
-                setField('nameTouched', e.target.value.trim() !== '');
-              }}
-              placeholder="Ex.: Plano de Integração da área de Auditoria"
-              maxLength={200}
-              className="w-full"
-            />
-          </FormField>
+            <FormField label="Descrição" htmlFor="ot-description">
+              <Textarea
+                id="ot-description"
+                value={description}
+                onChange={(e) => setField('description', e.target.value)}
+                placeholder="Opcional — âmbito do plano."
+                rows={3}
+                className="w-full"
+              />
+            </FormField>
 
-          <FormField label="Descrição" htmlFor="ot-description">
-            <Textarea
-              id="ot-description"
-              value={description}
-              onChange={(e) => setField('description', e.target.value)}
-              placeholder="Opcional — âmbito do plano."
-              rows={3}
-              className="w-full"
-            />
-          </FormField>
-
-          <FormField label="Objectivos" htmlFor="ot-objective">
-            <div className="space-y-2">
-              <ul
-                role="group"
-                aria-label="Objectivos sugeridos"
-                className="max-h-56 divide-y divide-border overflow-y-auto rounded-card border border-border"
-              >
-                {[
-                  ...objectiveOptions,
-                  ...objectives.filter((o) => !objectiveOptions.includes(o)),
-                ].map((o) => (
-                  <li key={o}>
-                    <label className="flex cursor-pointer items-start gap-2 px-3 py-2 text-sm text-ink">
-                      <Checkbox
-                        checked={objectives.includes(o)}
-                        onChange={() => toggleObjective(o)}
-                      />
-                      <span>{o}</span>
-                    </label>
-                  </li>
-                ))}
-              </ul>
-              <p className="text-xs text-ink-faint">
-                {objectives.length} seleccionado
-                {objectives.length === 1 ? '' : 's'}
-              </p>
-              <div className="flex items-center gap-2">
-                <Input
-                  id="ot-objective"
-                  value={customObjective}
-                  onChange={(e) => setField('customObjective', e.target.value)}
-                  onKeyDown={(e) => {
-                    if (e.key === 'Enter') {
-                      e.preventDefault();
-                      addCustomObjective();
+            <FormField label="Objectivos" htmlFor="ot-objective">
+              <div className="space-y-2">
+                <ul
+                  role="group"
+                  aria-label="Objectivos sugeridos"
+                  className="max-h-56 divide-y divide-border overflow-y-auto rounded-card border border-border"
+                >
+                  {[
+                    ...objectiveOptions,
+                    ...objectives.filter((o) => !objectiveOptions.includes(o)),
+                  ].map((o) => (
+                    <li key={o}>
+                      <label className="flex cursor-pointer items-start gap-2 px-3 py-2 text-sm text-ink">
+                        <Checkbox
+                          checked={objectives.includes(o)}
+                          onChange={() => toggleObjective(o)}
+                        />
+                        <span>{o}</span>
+                      </label>
+                    </li>
+                  ))}
+                </ul>
+                <p className="text-xs text-ink-faint">
+                  {objectives.length} seleccionado
+                  {objectives.length === 1 ? '' : 's'}
+                </p>
+                <div className="flex items-center gap-2">
+                  <Input
+                    id="ot-objective"
+                    value={customObjective}
+                    onChange={(e) =>
+                      setField('customObjective', e.target.value)
                     }
-                  }}
-                  placeholder="Ou escreva um objectivo e prima Adicionar"
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter') {
+                        e.preventDefault();
+                        addCustomObjective();
+                      }
+                    }}
+                    placeholder="Ou escreva um objectivo e prima Adicionar"
+                    className="w-full"
+                  />
+                  <Button
+                    size="sm"
+                    intent="ghost"
+                    type="button"
+                    onClick={addCustomObjective}
+                    disabled={!customObjective.trim()}
+                  >
+                    Adicionar
+                  </Button>
+                </div>
+              </div>
+            </FormField>
+          </StepPanel>
+          <StepPanel stepper={stepper} index={2}>
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <FormField label="Duração *" htmlFor="ot-duration">
+                <Select
+                  items={durationItems}
+                  value={durationDays}
+                  onValueChange={(v) => setField('durationDays', v)}
                   className="w-full"
                 />
-                <Button
-                  size="sm"
-                  intent="ghost"
-                  type="button"
-                  onClick={addCustomObjective}
-                  disabled={!customObjective.trim()}
-                >
-                  Adicionar
-                </Button>
-              </div>
+              </FormField>
+
+              <FormField label="Unidade" htmlFor="ot-unit">
+                <Select
+                  items={unitItems}
+                  value={unitId}
+                  onValueChange={(v) => setField('unitId', v)}
+                  className="w-full"
+                />
+              </FormField>
+
+              <FormField label="Cargo / Função" htmlFor="ot-position">
+                <Select
+                  items={positionItems}
+                  value={positionId}
+                  onValueChange={(v) => setField('positionId', v)}
+                  className="w-full"
+                />
+                <p className="mt-1 text-xs text-ink-faint">
+                  Todo novo utilizador com este cargo recebe este plano
+                  automaticamente.
+                </p>
+              </FormField>
             </div>
-          </FormField>
 
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            <FormField label="Duração *" htmlFor="ot-duration">
-              <Select
-                items={durationItems}
-                value={durationDays}
-                onValueChange={(v) => setField('durationDays', v)}
-                className="w-full"
-              />
-            </FormField>
-
-            <FormField label="Unidade" htmlFor="ot-unit">
-              <Select
-                items={unitItems}
-                value={unitId}
-                onValueChange={(v) => setField('unitId', v)}
-                className="w-full"
-              />
-            </FormField>
-
-            <FormField label="Cargo / Função" htmlFor="ot-position">
-              <Select
-                items={positionItems}
-                value={positionId}
-                onValueChange={(v) => setField('positionId', v)}
+            <FormField label="Mensagem de boas-vindas" htmlFor="ot-welcome">
+              <Textarea
+                id="ot-welcome"
+                value={welcomeMessage}
+                onChange={(e) => setField('welcomeMessage', e.target.value)}
+                placeholder="Opcional — mensagem mostrada ao colaborador no início do plano."
+                rows={3}
+                maxLength={2000}
                 className="w-full"
               />
               <p className="mt-1 text-xs text-ink-faint">
-                Todo novo utilizador com este cargo recebe este plano
-                automaticamente.
+                Escreva {WELCOME_NAME_TOKEN} para inserir automaticamente o nome
+                do colaborador. Vale para todos os departamentos.
               </p>
             </FormField>
-          </div>
-
-          <FormField label="Mensagem de boas-vindas" htmlFor="ot-welcome">
-            <Textarea
-              id="ot-welcome"
-              value={welcomeMessage}
-              onChange={(e) => setField('welcomeMessage', e.target.value)}
-              placeholder="Opcional — mensagem mostrada ao colaborador no início do plano."
-              rows={3}
-              maxLength={2000}
-              className="w-full"
-            />
-            <p className="mt-1 text-xs text-ink-faint">
-              Escreva {WELCOME_NAME_TOKEN} para inserir automaticamente o nome
-              do colaborador. Vale para todos os departamentos.
-            </p>
-          </FormField>
-
-          <button
-            type="button"
-            aria-pressed={active}
-            onClick={() => setField('active', (v) => !v)}
-            className={cn(
-              'rounded-control border px-3 py-1.5 font-body text-xs transition-colors',
-              active
-                ? 'border-[#0F1F3D] bg-[#0F1F3D] text-white hover:bg-[#0F1F3D] hover:text-white'
-                : 'border-[#0F1F3D] bg-white text-[#0F1F3D] hover:bg-white hover:text-[#0F1F3D]',
-            )}
-          >
-            Template activo
-          </button>
-
-          {!editing && (
-            <>
-              <div className="mt-6 flex items-center justify-between border-t border-border pt-4">
-                <div className="text-xs font-medium text-ink-label uppercase tracking-wide">
-                  Estrutura (Tarefas, Formação, Documentos, Acessos, Políticas,
-                  Reuniões, Avaliações…)
-                </div>
-                <Button
-                  size="sm"
-                  intent="ghost"
-                  onClick={addTask}
-                  type="button"
-                >
-                  <Plus size={14} strokeWidth={1.75} className="mr-1" />
-                  Adicionar item
-                </Button>
-              </div>
-
-              {tasks.length === 0 && (
-                <EmptyState
-                  variant="inline"
-                  title="Sem itens — pode adicionar agora ou depois no detalhe do template"
-                />
+          </StepPanel>
+          <StepPanel stepper={stepper} index={3}>
+            <button
+              type="button"
+              aria-pressed={active}
+              onClick={() => setField('active', (v) => !v)}
+              className={cn(
+                'rounded-control border px-3 py-1.5 font-body text-xs transition-colors',
+                active
+                  ? 'border-[#0F1F3D] bg-[#0F1F3D] text-white hover:bg-[#0F1F3D] hover:text-white'
+                  : 'border-[#0F1F3D] bg-white text-[#0F1F3D] hover:bg-white hover:text-[#0F1F3D]',
               )}
+            >
+              Template activo
+            </button>
 
-              <div className="space-y-3">
-                {tasks.map((t) => (
-                  <div
-                    key={t.key}
-                    className="rounded-card border border-border p-3 space-y-2"
+            {!editing && (
+              <>
+                <div className="mt-6 flex items-center justify-between border-t border-border pt-4">
+                  <div className="text-xs font-medium text-ink-label uppercase tracking-wide">
+                    Estrutura (Tarefas, Formação, Documentos, Acessos,
+                    Políticas, Reuniões, Avaliações…)
+                  </div>
+                  <Button
+                    size="sm"
+                    intent="ghost"
+                    onClick={addTask}
+                    type="button"
                   >
-                    <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-                      <Select
-                        items={CATEGORY_ITEMS}
-                        value={t.category || undefined}
-                        onValueChange={(v) =>
-                          patchTask(t.key, { category: v as TaskCategory })
-                        }
-                        placeholder="Categoria"
-                        className="w-full"
-                      />
-                      <Select
-                        items={PHASE_ITEMS}
-                        value={t.phase || undefined}
-                        onValueChange={(v) =>
-                          patchTask(t.key, {
-                            phase: v === ALL ? '' : (v as TaskPhase),
-                          })
-                        }
-                        placeholder="Etapa"
-                        className="w-full"
-                      />
-                      <Select
-                        items={RESPONSIBLE_ITEMS}
-                        value={t.responsible || undefined}
-                        onValueChange={(v) =>
-                          patchTask(t.key, {
-                            responsible:
-                              v === ALL ? '' : (v as ResponsibleRole),
-                          })
-                        }
-                        placeholder="Colaborador"
-                        className="w-full"
-                      />
-                      <Input
-                        aria-label="Prazo (dias)"
-                        type="number"
-                        min={0}
-                        value={t.dueDayOffset}
-                        onChange={(e) =>
-                          patchTask(t.key, { dueDayOffset: e.target.value })
-                        }
-                        placeholder="Prazo (dia)"
-                        className="w-full"
-                      />
-                    </div>
-                    {(() => {
-                      const options = suggestionsForFilters({
-                        category: t.category,
-                        phase: t.phase,
-                        responsible: t.responsible,
-                        maxDay: t.dueDayOffset,
-                      });
-                      const titleItems = [
-                        ...options.map((o) => ({
-                          value: o.title,
-                          label: o.title,
-                        })),
-                        {
-                          value: MANUAL_TITLE,
-                          label: 'Escrever manualmente…',
-                        },
-                      ];
-                      const picked = options.find((o) => o.title === t.title);
-                      return (
-                        <div className="flex items-start gap-2">
-                          <div className="w-full space-y-2">
-                            <Select
-                              items={titleItems}
-                              value={
-                                t.manual
-                                  ? MANUAL_TITLE
-                                  : picked
-                                    ? picked.title
-                                    : undefined
-                              }
-                              onValueChange={(v) => {
-                                if (v === MANUAL_TITLE) {
-                                  patchTask(t.key, { manual: true, title: '' });
-                                  return;
+                    <Plus size={14} strokeWidth={1.75} className="mr-1" />
+                    Adicionar item
+                  </Button>
+                </div>
+
+                {tasks.length === 0 && (
+                  <EmptyState
+                    variant="inline"
+                    title="Sem itens — pode adicionar agora ou depois no detalhe do template"
+                  />
+                )}
+
+                <div className="space-y-3">
+                  {tasks.map((t) => (
+                    <div
+                      key={t.key}
+                      className="rounded-card border border-border p-3 space-y-2"
+                    >
+                      <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+                        <Select
+                          items={CATEGORY_ITEMS}
+                          value={t.category || undefined}
+                          onValueChange={(v) =>
+                            patchTask(t.key, { category: v as TaskCategory })
+                          }
+                          placeholder="Categoria"
+                          className="w-full"
+                        />
+                        <Select
+                          items={PHASE_ITEMS}
+                          value={t.phase || undefined}
+                          onValueChange={(v) =>
+                            patchTask(t.key, {
+                              phase: v === ALL ? '' : (v as TaskPhase),
+                            })
+                          }
+                          placeholder="Etapa"
+                          className="w-full"
+                        />
+                        <Select
+                          items={RESPONSIBLE_ITEMS}
+                          value={t.responsible || undefined}
+                          onValueChange={(v) =>
+                            patchTask(t.key, {
+                              responsible:
+                                v === ALL ? '' : (v as ResponsibleRole),
+                            })
+                          }
+                          placeholder="Colaborador"
+                          className="w-full"
+                        />
+                        <Input
+                          aria-label="Prazo (dias)"
+                          type="number"
+                          min={0}
+                          value={t.dueDayOffset}
+                          onChange={(e) =>
+                            patchTask(t.key, { dueDayOffset: e.target.value })
+                          }
+                          placeholder="Prazo (dia)"
+                          className="w-full"
+                        />
+                      </div>
+                      {(() => {
+                        const options = suggestionsForFilters({
+                          category: t.category,
+                          phase: t.phase,
+                          responsible: t.responsible,
+                          maxDay: t.dueDayOffset,
+                        });
+                        const titleItems = [
+                          ...options.map((o) => ({
+                            value: o.title,
+                            label: o.title,
+                          })),
+                          {
+                            value: MANUAL_TITLE,
+                            label: 'Escrever manualmente…',
+                          },
+                        ];
+                        const picked = options.find((o) => o.title === t.title);
+                        return (
+                          <div className="flex items-start gap-2">
+                            <div className="w-full space-y-2">
+                              <Select
+                                items={titleItems}
+                                value={
+                                  t.manual
+                                    ? MANUAL_TITLE
+                                    : picked
+                                      ? picked.title
+                                      : undefined
                                 }
-                                const o = options.find((x) => x.title === v);
-                                if (!o) return;
-                                patchTask(t.key, {
-                                  manual: false,
-                                  title: o.title,
-                                  category: t.category || o.category,
-                                  phase: t.phase || o.phase,
-                                  responsible: t.responsible || o.responsible,
-                                  dueDayOffset:
-                                    t.dueDayOffset.trim() === ''
-                                      ? String(o.dueDay)
-                                      : t.dueDayOffset,
-                                });
-                              }}
-                              placeholder="Escolher item (ex.: Entregar documentos de admissão)"
-                              className="w-full"
-                            />
-                            {t.manual && (
-                              <Input
-                                aria-label="Título do item"
-                                value={t.title}
-                                onChange={(e) =>
-                                  patchTask(t.key, { title: e.target.value })
-                                }
-                                placeholder="Escreva o título do item"
-                                maxLength={200}
+                                onValueChange={(v) => {
+                                  if (v === MANUAL_TITLE) {
+                                    patchTask(t.key, {
+                                      manual: true,
+                                      title: '',
+                                    });
+                                    return;
+                                  }
+                                  const o = options.find((x) => x.title === v);
+                                  if (!o) return;
+                                  patchTask(t.key, {
+                                    manual: false,
+                                    title: o.title,
+                                    category: t.category || o.category,
+                                    phase: t.phase || o.phase,
+                                    responsible: t.responsible || o.responsible,
+                                    dueDayOffset:
+                                      t.dueDayOffset.trim() === ''
+                                        ? String(o.dueDay)
+                                        : t.dueDayOffset,
+                                  });
+                                }}
+                                placeholder="Escolher item (ex.: Entregar documentos de admissão)"
                                 className="w-full"
                               />
-                            )}
+                              {t.manual && (
+                                <Input
+                                  aria-label="Título do item"
+                                  value={t.title}
+                                  onChange={(e) =>
+                                    patchTask(t.key, { title: e.target.value })
+                                  }
+                                  placeholder="Escreva o título do item"
+                                  maxLength={200}
+                                  className="w-full"
+                                />
+                              )}
+                            </div>
+                            <Button
+                              size="sm"
+                              intent="ghost"
+                              onClick={() => removeTask(t.key)}
+                              type="button"
+                              aria-label="Remover item"
+                            >
+                              <Trash2 size={14} strokeWidth={1.75} />
+                            </Button>
                           </div>
-                          <Button
-                            size="sm"
-                            intent="ghost"
-                            onClick={() => removeTask(t.key)}
-                            type="button"
-                            aria-label="Remover item"
-                          >
-                            <Trash2 size={14} strokeWidth={1.75} />
-                          </Button>
-                        </div>
-                      );
-                    })()}
-                    <label className="flex items-center gap-2 text-xs text-ink-muted">
-                      <Checkbox
-                        checked={t.isMandatory}
-                        onChange={(e) =>
-                          patchTask(t.key, { isMandatory: e.target.checked })
-                        }
-                      />
-                      Obrigatória (ex.: Formação obrigatória) — desmarcar
-                      torna-a opcional
-                    </label>
-                    <Button
-                      size="sm"
-                      intent="ghost"
-                      onClick={addTask}
-                      type="button"
-                    >
-                      <Plus size={14} strokeWidth={1.75} className="mr-1" />
-                      Adicionar item
-                    </Button>
-                  </div>
-                ))}
-              </div>
-            </>
-          )}
+                        );
+                      })()}
+                      <label className="flex items-center gap-2 text-xs text-ink-muted">
+                        <Checkbox
+                          checked={t.isMandatory}
+                          onChange={(e) =>
+                            patchTask(t.key, { isMandatory: e.target.checked })
+                          }
+                        />
+                        Obrigatória (ex.: Formação obrigatória) — desmarcar
+                        torna-a opcional
+                      </label>
+                      <Button
+                        size="sm"
+                        intent="ghost"
+                        onClick={addTask}
+                        type="button"
+                      >
+                        <Plus size={14} strokeWidth={1.75} className="mr-1" />
+                        Adicionar item
+                      </Button>
+                    </div>
+                  ))}
+                </div>
+              </>
+            )}
+          </StepPanel>
         </div>
 
-        <div className="mt-6 flex justify-end gap-3">
-          <Button intent="ghost" onClick={onClose} disabled={loading}>
-            Cancelar
-          </Button>
+        <StepFooter stepper={stepper} onCancel={onClose}>
           <Button
             onClick={handleSubmit}
             disabled={!canSubmit}
@@ -725,7 +751,7 @@ export function TemplateFormModal({
           >
             {editing ? 'Guardar' : 'Criar plano de integração'}
           </Button>
-        </div>
+        </StepFooter>
       </ModalContent>
     </Modal>
   );

@@ -23,6 +23,12 @@ import { CATEGORY_CFG, PHASE_LABELS, PHASE_ORDER } from './constants';
 import type { DirectoryUser } from '@/components/users/types';
 import { MANUAL_TASK_TYPE, TASK_TYPES_BY_CATEGORY } from './taskTypeCatalog';
 import type { OnboardingPlanListItem, TaskCategory, TaskPhase } from './types';
+import {
+  ModalSteps,
+  StepFooter,
+  StepPanel,
+  useStepper,
+} from '@/components/ui/Stepper';
 
 interface PlansPage {
   data: OnboardingPlanListItem[];
@@ -53,6 +59,11 @@ interface FormValues {
   assigneeId: string;
   submitError: string;
 }
+
+const PLAN_TASK_FORM_MODAL_STEPS = [
+  'Plano e tarefa',
+  'Descrição e prazos',
+] as const;
 
 export function PlanTaskFormModal({ onClose }: { onClose: () => void }) {
   const notify = useToast();
@@ -184,6 +195,7 @@ export function PlanTaskFormModal({ onClose }: { onClose: () => void }) {
     save.mutate(body);
   };
 
+  const stepper = useStepper(PLAN_TASK_FORM_MODAL_STEPS);
   return (
     <Modal open onOpenChange={(open) => !open && onClose()}>
       <ModalContent
@@ -191,6 +203,7 @@ export function PlanTaskFormModal({ onClose }: { onClose: () => void }) {
         description="Cria uma tarefa só para o plano escolhido. Não altera o template."
         className="max-w-lg max-h-[90vh] overflow-y-auto"
       >
+        <ModalSteps stepper={stepper} />
         <div className="mt-5 space-y-4">
           {values.submitError && (
             <div className="flex items-center gap-2 rounded-card bg-danger-subtle p-3 text-sm text-danger-ink">
@@ -199,155 +212,155 @@ export function PlanTaskFormModal({ onClose }: { onClose: () => void }) {
             </div>
           )}
 
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            <FormField label="Plano *" htmlFor="pt-template">
+          <StepPanel stepper={stepper} index={0}>
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <FormField label="Plano *" htmlFor="pt-template">
+                <Select
+                  items={templateItems}
+                  value={values.templateId || undefined}
+                  onValueChange={(v) => {
+                    set('templateId', v);
+                    set('planId', '');
+                    set('assigneeId', NONE);
+                  }}
+                  placeholder="Seleccionar plano"
+                  className="w-full"
+                />
+              </FormField>
+              <FormField
+                label="Colaborador"
+                htmlFor="pt-plan"
+                hint="Opcional — sem escolha aplica-se a todos."
+              >
+                <Select
+                  items={collaboratorItems}
+                  value={values.planId || ALL}
+                  onValueChange={(v) => {
+                    set('planId', v === ALL ? '' : v);
+                    set('assigneeId', NONE);
+                  }}
+                  placeholder="Todos"
+                  disabled={!values.templateId}
+                  className="w-full"
+                />
+              </FormField>
+            </div>
+
+            <FormField label="Categoria *" htmlFor="pt-category">
               <Select
-                items={templateItems}
-                value={values.templateId || undefined}
+                items={CATEGORY_ITEMS}
+                value={values.category || undefined}
                 onValueChange={(v) => {
-                  set('templateId', v);
-                  set('planId', '');
-                  set('assigneeId', NONE);
+                  set('category', v as TaskCategory);
+                  set('taskType', '');
+                  set('title', '');
                 }}
-                placeholder="Seleccionar plano"
+                placeholder="Seleccionar categoria"
                 className="w-full"
               />
             </FormField>
-            <FormField
-              label="Colaborador"
-              htmlFor="pt-plan"
-              hint="Opcional — sem escolha aplica-se a todos."
-            >
+
+            <FormField label="Tipo de tarefa *" htmlFor="pt-type">
               <Select
-                items={collaboratorItems}
-                value={values.planId || ALL}
-                onValueChange={(v) => {
-                  set('planId', v === ALL ? '' : v);
-                  set('assigneeId', NONE);
-                }}
-                placeholder="Todos"
-                disabled={!values.templateId}
+                items={typeItems}
+                value={values.taskType || undefined}
+                onValueChange={(v) => set('taskType', v)}
+                placeholder={
+                  values.category
+                    ? 'Seleccionar tipo de tarefa'
+                    : 'Escolhe primeiro a categoria'
+                }
+                disabled={!values.category}
                 className="w-full"
               />
             </FormField>
-          </div>
 
-          <FormField label="Categoria *" htmlFor="pt-category">
-            <Select
-              items={CATEGORY_ITEMS}
-              value={values.category || undefined}
-              onValueChange={(v) => {
-                set('category', v as TaskCategory);
-                set('taskType', '');
-                set('title', '');
-              }}
-              placeholder="Seleccionar categoria"
-              className="w-full"
-            />
-          </FormField>
+            {manual && (
+              <FormField label="Tipo de tarefa (manual) *" htmlFor="pt-title">
+                <Input
+                  id="pt-title"
+                  value={values.title}
+                  onChange={(e) => set('title', e.target.value)}
+                  maxLength={200}
+                  placeholder="Escreve o tipo de tarefa"
+                  className="w-full"
+                />
+              </FormField>
+            )}
+          </StepPanel>
+          <StepPanel stepper={stepper} index={1}>
+            <FormField label="Descrição" htmlFor="pt-description">
+              <Textarea
+                id="pt-description"
+                value={values.description}
+                onChange={(e) => set('description', e.target.value)}
+                rows={3}
+                className="w-full"
+              />
+            </FormField>
 
-          <FormField label="Tipo de tarefa *" htmlFor="pt-type">
-            <Select
-              items={typeItems}
-              value={values.taskType || undefined}
-              onValueChange={(v) => set('taskType', v)}
-              placeholder={
-                values.category
-                  ? 'Seleccionar tipo de tarefa'
-                  : 'Escolhe primeiro a categoria'
-              }
-              disabled={!values.category}
-              className="w-full"
-            />
-          </FormField>
-
-          {manual && (
-            <FormField label="Tipo de tarefa (manual) *" htmlFor="pt-title">
-              <Input
-                id="pt-title"
-                value={values.title}
-                onChange={(e) => set('title', e.target.value)}
-                maxLength={200}
-                placeholder="Escreve o tipo de tarefa"
-                className="w-full"
-              />
-            </FormField>
-          )}
-
-          <FormField label="Descrição" htmlFor="pt-description">
-            <Textarea
-              id="pt-description"
-              value={values.description}
-              onChange={(e) => set('description', e.target.value)}
-              rows={3}
-              className="w-full"
-            />
-          </FormField>
-
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            <FormField label="Fase *" htmlFor="pt-phase">
-              <Select
-                items={PHASE_ITEMS}
-                value={values.phase}
-                onValueChange={(v) => set('phase', v as TaskPhase)}
-                className="w-full"
-              />
-            </FormField>
-            <FormField label="Data de início *" htmlFor="pt-start">
-              <Input
-                id="pt-start"
-                type="date"
-                value={values.startDate}
-                onChange={(e) => set('startDate', e.target.value)}
-                className="w-full"
-              />
-            </FormField>
-            <FormField
-              label="Data de fim *"
-              htmlFor="pt-due"
-              error={
-                datesInvalid
-                  ? 'Tem de ser igual ou posterior ao início.'
-                  : undefined
-              }
-            >
-              <Input
-                id="pt-due"
-                type="date"
-                min={values.startDate || undefined}
-                value={values.dueDate}
-                onChange={(e) => set('dueDate', e.target.value)}
-                className="w-full"
-              />
-            </FormField>
-            <FormField
-              label="Responsável"
-              htmlFor="pt-assignee"
-              hint={
-                values.planId
-                  ? 'Mesmo departamento do colaborador ou RH.'
-                  : 'Para todos os colaboradores, só aparece o RH.'
-              }
-            >
-              <Select
-                items={assigneeItems}
-                value={values.assigneeId}
-                disabled={!values.templateId}
-                onValueChange={(v) => set('assigneeId', v)}
-                className="w-full"
-              />
-            </FormField>
-          </div>
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <FormField label="Fase *" htmlFor="pt-phase">
+                <Select
+                  items={PHASE_ITEMS}
+                  value={values.phase}
+                  onValueChange={(v) => set('phase', v as TaskPhase)}
+                  className="w-full"
+                />
+              </FormField>
+              <FormField label="Data de início *" htmlFor="pt-start">
+                <Input
+                  id="pt-start"
+                  type="date"
+                  value={values.startDate}
+                  onChange={(e) => set('startDate', e.target.value)}
+                  className="w-full"
+                />
+              </FormField>
+              <FormField
+                label="Data de fim *"
+                htmlFor="pt-due"
+                error={
+                  datesInvalid
+                    ? 'Tem de ser igual ou posterior ao início.'
+                    : undefined
+                }
+              >
+                <Input
+                  id="pt-due"
+                  type="date"
+                  min={values.startDate || undefined}
+                  value={values.dueDate}
+                  onChange={(e) => set('dueDate', e.target.value)}
+                  className="w-full"
+                />
+              </FormField>
+              <FormField
+                label="Responsável"
+                htmlFor="pt-assignee"
+                hint={
+                  values.planId
+                    ? 'Mesmo departamento do colaborador ou RH.'
+                    : 'Para todos os colaboradores, só aparece o RH.'
+                }
+              >
+                <Select
+                  items={assigneeItems}
+                  value={values.assigneeId}
+                  disabled={!values.templateId}
+                  onValueChange={(v) => set('assigneeId', v)}
+                  className="w-full"
+                />
+              </FormField>
+            </div>
+          </StepPanel>
         </div>
 
-        <div className="mt-6 flex justify-end gap-3 border-t border-border pt-4">
-          <Button intent="ghost" onClick={onClose}>
-            Cancelar
-          </Button>
+        <StepFooter stepper={stepper} onCancel={onClose}>
           <Button disabled={!canSubmit || save.isPending} onClick={submit}>
             {save.isPending ? 'A criar…' : 'Criar tarefa'}
           </Button>
-        </div>
+        </StepFooter>
       </ModalContent>
     </Modal>
   );

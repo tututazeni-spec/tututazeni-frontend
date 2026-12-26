@@ -38,10 +38,18 @@ import {
   type DirectoryUser,
 } from './planData';
 import { EmptyState } from '@/components/ui/EmptyState';
+import {
+  ModalSteps,
+  StepFooter,
+  StepPanel,
+  useStepper,
+} from '@/components/ui/Stepper';
 
 export interface AssignPlanModalProps {
   onClose: () => void;
 }
+
+const ASSIGN_PLAN_MODAL_STEPS = ['Colaboradores', 'Plano e início'] as const;
 
 export function AssignPlanModal({ onClose }: AssignPlanModalProps) {
   const notify = useToast();
@@ -153,6 +161,7 @@ export function AssignPlanModal({ onClose }: AssignPlanModalProps) {
     assign.mutate(targets);
   };
 
+  const stepper = useStepper(ASSIGN_PLAN_MODAL_STEPS);
   return (
     <Modal open onOpenChange={(open) => !open && onClose()}>
       <ModalContent
@@ -160,6 +169,7 @@ export function AssignPlanModal({ onClose }: AssignPlanModalProps) {
         description="Inicia o onboarding de um colaborador. Ele passa a ver o plano em “O Meu Plano de Integração”."
         className="max-w-lg max-h-[90vh] overflow-y-auto"
       >
+        <ModalSteps stepper={stepper} />
         <div className="mt-5 space-y-4">
           {submitError && (
             <div className="flex items-center gap-2 rounded-card bg-danger-subtle p-3 text-sm text-danger-ink">
@@ -168,194 +178,191 @@ export function AssignPlanModal({ onClose }: AssignPlanModalProps) {
             </div>
           )}
 
-          <Select
-            variant="underline"
-            icon={Building2}
-            items={[
-              { value: 'ALL', label: 'Todos os departamentos' },
-              ...departmentOptions,
-            ]}
-            value={departmentId}
-            onValueChange={(v) => {
-              setDepartmentId(v);
-              if (v === 'ALL') setAllDept(false);
-            }}
-          />
+          <StepPanel stepper={stepper} index={0}>
+            <Select
+              variant="underline"
+              icon={Building2}
+              items={[
+                { value: 'ALL', label: 'Todos os departamentos' },
+                ...departmentOptions,
+              ]}
+              value={departmentId}
+              onValueChange={(v) => {
+                setDepartmentId(v);
+                if (v === 'ALL') setAllDept(false);
+              }}
+            />
 
-          <FormField label="Colaboradores *" htmlFor="ap-user">
-            {everyone ? (
-              <div className="flex items-center gap-2 rounded-control border-[1.5px] border-border-strong bg-surface px-3 py-2">
-                <span className="min-w-0 flex-1 truncate text-sm text-ink">
-                  Todos os colaboradores do departamento
-                  {usersLoading ? '' : ` (${fetched.length})`}
-                </span>
-                <IconButton
-                  icon={X}
-                  label="Remover Todos"
-                  intent="ghost"
-                  size="compact"
-                  type="button"
-                  onClick={() => setAllDept(false)}
-                />
-              </div>
-            ) : (
-              <div>
-                {selectedUsers.length > 0 && (
-                  <ul className="mb-2 space-y-1">
-                    {selectedUsers.map((u) => (
-                      <li
-                        key={u.id}
-                        className="flex items-center gap-2 rounded-control border-[1.5px] border-border-strong bg-surface px-2 py-1.5"
-                      >
-                        <Avatar
-                          name={u.fullName}
-                          url={u.avatarUrl ?? undefined}
-                          size="sm"
-                        />
-                        <div className="min-w-0 flex-1">
-                          <div className="truncate text-sm text-ink">
-                            {u.fullName}
-                          </div>
-                          {u.email && (
-                            <div className="truncate text-xs text-ink-faint">
-                              {u.email}
-                            </div>
-                          )}
-                        </div>
-                        <IconButton
-                          icon={X}
-                          label="Remover colaborador"
-                          intent="ghost"
-                          size="compact"
-                          type="button"
-                          onClick={() =>
-                            setSelectedUsers((l) =>
-                              l.filter((x) => x.id !== u.id),
-                            )
-                          }
-                        />
-                      </li>
-                    ))}
-                  </ul>
-                )}
-                <div className="relative">
-                  <Input
-                    id="ap-user"
-                    value={userSearch}
-                    onChange={(e) => setUserSearch(e.target.value)}
-                    className="w-full"
-                    placeholder="Pesquisar por nome ou email…"
-                    autoComplete="off"
+            <FormField label="Colaboradores *" htmlFor="ap-user">
+              {everyone ? (
+                <div className="flex items-center gap-2 rounded-control border-[1.5px] border-border-strong bg-surface px-3 py-2">
+                  <span className="min-w-0 flex-1 truncate text-sm text-ink">
+                    Todos os colaboradores do departamento
+                    {usersLoading ? '' : ` (${fetched.length})`}
+                  </span>
+                  <IconButton
+                    icon={X}
+                    label="Remover Todos"
+                    intent="ghost"
+                    size="compact"
+                    type="button"
+                    onClick={() => setAllDept(false)}
                   />
-                  {listOpen && (
-                    <div className="absolute z-10 mt-1 max-h-56 w-full overflow-y-auto rounded-card border border-border bg-surface shadow-elevated">
-                      {usersLoading && (
-                        <div className="px-3 py-2 text-sm text-ink-muted">
-                          A pesquisar…
-                        </div>
-                      )}
-                      {!usersLoading && users.length === 0 && (
-                        <EmptyState
-                          variant="inline"
-                          title="Nenhum colaborador encontrado"
-                        />
-                      )}
-                      {!usersLoading && users.length > 0 && (
-                        <button
-                          type="button"
-                          onClick={() => {
-                            if (deptFilter && !userSearch.trim()) {
-                              setAllDept(true);
-                            } else {
-                              setSelectedUsers((l) => [...l, ...users]);
-                            }
-                            setUserSearch('');
-                          }}
-                          className="flex w-full items-center gap-2 border-b border-border px-3 py-2 text-left text-sm font-bold text-brand-dark hover:bg-primary-subtle"
-                        >
-                          Todos
-                        </button>
-                      )}
-                      {users.map((u) => (
-                        <button
+                </div>
+              ) : (
+                <div>
+                  {selectedUsers.length > 0 && (
+                    <ul className="mb-2 space-y-1">
+                      {selectedUsers.map((u) => (
+                        <li
                           key={u.id}
-                          type="button"
-                          onClick={() => {
-                            setSelectedUsers((l) => [...l, u]);
-                            setUserSearch('');
-                          }}
-                          className="flex w-full items-center gap-2 px-3 py-2 text-left hover:bg-primary-subtle"
+                          className="flex items-center gap-2 rounded-control border-[1.5px] border-border-strong bg-surface px-2 py-1.5"
                         >
                           <Avatar
                             name={u.fullName}
                             url={u.avatarUrl ?? undefined}
                             size="sm"
                           />
-                          <div className="min-w-0">
+                          <div className="min-w-0 flex-1">
                             <div className="truncate text-sm text-ink">
                               {u.fullName}
                             </div>
-                            <div className="truncate text-xs text-ink-faint">
-                              {u.department?.name ?? u.email ?? '—'}
-                            </div>
+                            {u.email && (
+                              <div className="truncate text-xs text-ink-faint">
+                                {u.email}
+                              </div>
+                            )}
                           </div>
-                        </button>
+                          <IconButton
+                            icon={X}
+                            label="Remover colaborador"
+                            intent="ghost"
+                            size="compact"
+                            type="button"
+                            onClick={() =>
+                              setSelectedUsers((l) =>
+                                l.filter((x) => x.id !== u.id),
+                              )
+                            }
+                          />
+                        </li>
                       ))}
-                    </div>
+                    </ul>
                   )}
+                  <div className="relative">
+                    <Input
+                      variant="underline"
+                      id="ap-user"
+                      value={userSearch}
+                      onChange={(e) => setUserSearch(e.target.value)}
+                      className="w-full"
+                      placeholder="Pesquisar por nome ou email…"
+                      autoComplete="off"
+                    />
+                    {listOpen && (
+                      <div className="absolute z-10 mt-1 max-h-56 w-full overflow-y-auto rounded-card border border-border bg-surface shadow-elevated">
+                        {usersLoading && (
+                          <div className="px-3 py-2 text-sm text-ink-muted">
+                            A pesquisar…
+                          </div>
+                        )}
+                        {!usersLoading && users.length === 0 && (
+                          <EmptyState
+                            variant="inline"
+                            title="Nenhum colaborador encontrado"
+                          />
+                        )}
+                        {!usersLoading && users.length > 0 && (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              if (deptFilter && !userSearch.trim()) {
+                                setAllDept(true);
+                              } else {
+                                setSelectedUsers((l) => [...l, ...users]);
+                              }
+                              setUserSearch('');
+                            }}
+                            className="flex w-full items-center gap-2 border-b border-border px-3 py-2 text-left text-sm font-bold text-brand-dark hover:bg-primary-subtle"
+                          >
+                            Todos
+                          </button>
+                        )}
+                        {users.map((u) => (
+                          <button
+                            key={u.id}
+                            type="button"
+                            onClick={() => {
+                              setSelectedUsers((l) => [...l, u]);
+                              setUserSearch('');
+                            }}
+                            className="flex w-full items-center gap-2 px-3 py-2 text-left hover:bg-primary-subtle"
+                          >
+                            <Avatar
+                              name={u.fullName}
+                              url={u.avatarUrl ?? undefined}
+                              size="sm"
+                            />
+                            <div className="min-w-0">
+                              <div className="truncate text-sm text-ink">
+                                {u.fullName}
+                              </div>
+                              <div className="truncate text-xs text-ink-faint">
+                                {u.department?.name ?? u.email ?? '—'}
+                              </div>
+                            </div>
+                          </button>
+                        ))}
+                      </div>
+                    )}
+                  </div>
                 </div>
-              </div>
-            )}
-          </FormField>
+              )}
+            </FormField>
+          </StepPanel>
+          <StepPanel stepper={stepper} index={1}>
+            <button
+              type="button"
+              aria-pressed={auto}
+              onClick={() => setAuto((v) => !v)}
+              className={cn(
+                'rounded-control border px-3 py-1.5 font-body text-xs transition-colors',
+                auto
+                  ? 'border-primary bg-primary-subtle text-primary'
+                  : 'border-border-strong bg-surface text-ink-muted',
+              )}
+            >
+              Escolher template automaticamente pelo cargo/departamento
+            </button>
 
-          <button
-            type="button"
-            aria-pressed={auto}
-            onClick={() => setAuto((v) => !v)}
-            className={cn(
-              'rounded-control border px-3 py-1.5 font-body text-xs transition-colors',
-              auto
-                ? 'border-primary bg-primary-subtle text-primary'
-                : 'border-border-strong bg-surface text-ink-muted',
+            {!auto && (
+              <FormField label="Template *" htmlFor="ap-template">
+                <Combobox
+                  variant="underline"
+                  icon={ClipboardList}
+                  items={templateOptions}
+                  value={templateId || undefined}
+                  onValueChange={setTemplateId}
+                  placeholder="Selecionar template"
+                  searchPlaceholder="Escreva para filtrar templates…"
+                  emptyText="Nenhum template activo encontrado"
+                />
+              </FormField>
             )}
-          >
-            Escolher template automaticamente pelo cargo/departamento
-          </button>
 
-          {!auto && (
-            <FormField label="Template *" htmlFor="ap-template">
-              <Combobox
-                variant="underline"
-                icon={ClipboardList}
-                items={templateOptions}
-                value={templateId || undefined}
-                onValueChange={setTemplateId}
-                placeholder="Selecionar template"
-                searchPlaceholder="Escreva para filtrar templates…"
-                emptyText="Nenhum template activo encontrado"
+            <FormField label="Data de início (opcional)" htmlFor="ap-start">
+              <Input
+                id="ap-start"
+                type="date"
+                value={startDate}
+                onChange={(e) => setStartDate(e.target.value)}
+                className="w-full"
               />
             </FormField>
-          )}
-
-          <FormField label="Data de início (opcional)" htmlFor="ap-start">
-            <Input
-              id="ap-start"
-              type="date"
-              value={startDate}
-              onChange={(e) => setStartDate(e.target.value)}
-              className="w-full"
-            />
-          </FormField>
+          </StepPanel>
         </div>
 
-        <div className="mt-6 flex gap-3 border-t border-border pt-4">
-          <Button
-            intent="secondary"
-            className="flex-1 justify-center"
-            onClick={onClose}
-          >
-            Cancelar
-          </Button>
+        <StepFooter stepper={stepper} onCancel={onClose}>
           <Button
             className="flex-1 justify-center"
             onClick={handleSubmit}
@@ -364,7 +371,7 @@ export function AssignPlanModal({ onClose }: AssignPlanModalProps) {
           >
             {loading ? 'A atribuir…' : 'Atribuir plano'}
           </Button>
-        </div>
+        </StepFooter>
       </ModalContent>
     </Modal>
   );
