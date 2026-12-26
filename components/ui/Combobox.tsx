@@ -113,10 +113,10 @@ export function Combobox({
           className={cn(
             variant === 'underline'
               ? [
-                  'group flex min-h-[40px] w-full items-center gap-3 rounded-lg border border-gray-200 bg-white px-3 py-2 text-left font-body text-sm text-brand',
-                  'transition-colors focus-visible:border-indigo-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500/20 data-[state=open]:border-indigo-500',
+                  'group flex min-h-[44px] w-full items-center gap-3 border-b border-brand-line bg-transparent px-1 pb-2.5 pt-3 text-left font-body text-sm text-brand',
+                  'transition-colors hover:border-brand-muted focus-visible:border-brand focus-visible:outline-none data-[state=open]:border-brand',
                   'disabled:cursor-not-allowed disabled:opacity-50',
-                  invalid && 'border-danger focus-visible:border-danger',
+                  invalid && 'border-danger',
                 ]
               : [
                   'group relative inline-flex min-h-[40px] w-full items-center justify-between gap-2 rounded-lg border border-gray-200',
