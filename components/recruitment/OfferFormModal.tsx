@@ -21,6 +21,12 @@ import { NativeSelect } from '@/components/ui/NativeSelect';
 import { Textarea } from '@/components/ui/Textarea';
 import { CONTRACT_LABEL } from './constants';
 import type { Offer } from './types';
+import {
+  ModalSteps,
+  StepFooter,
+  StepPanel,
+  useStepper,
+} from '@/components/ui/Stepper';
 
 export interface OfferFormModalProps {
   offer?: Offer;
@@ -50,6 +56,8 @@ function parseAllowances(
   return out;
 }
 
+const STEPS = ['Candidatura e valores', 'Benefícios e condições'] as const;
+
 export function OfferFormModal({
   offer: o,
   applicationId: preset,
@@ -73,18 +81,29 @@ export function OfferFormModal({
   const [conditions, setConditions] = useState(o?.specialConditions ?? '');
   const [error, setError] = useState('');
 
+  const validateStep = (s: number): string => {
+    if (s === 0) {
+      if (!applicationId) return 'Escolha a candidatura.';
+      if (!title.trim()) return 'Indique o cargo.';
+      const sal = Number(salary);
+      if (!Number.isFinite(sal) || sal < 0 || salary.trim() === '') {
+        return 'Indique um salário válido.';
+      }
+    }
+    if (s === 1 && parseAllowances(allowances) === null) {
+      return 'Subsídios: use uma linha por subsídio no formato «Nome: valor».';
+    }
+    return '';
+  };
+
+  const stepper = useStepper(STEPS, validateStep);
+
   const submit = () => {
     setError('');
-    if (!applicationId) return setError('Escolha a candidatura.');
-    if (!title.trim()) return setError('Indique o cargo.');
+    const problem = stepper.steps.map((_, s) => validateStep(s)).find(Boolean);
+    if (problem) return setError(problem);
     const sal = Number(salary);
-    if (!Number.isFinite(sal) || sal < 0 || salary.trim() === '')
-      return setError('Indique um salário válido.');
-    const al = parseAllowances(allowances);
-    if (al === null)
-      return setError(
-        'Subsídios: use uma linha por subsídio no formato «Nome: valor».',
-      );
+    const al = parseAllowances(allowances) ?? undefined;
     const ben = benefits
       .split('\n')
       .map((l) => l.trim())
@@ -120,6 +139,7 @@ export function OfferFormModal({
         description="Depois de guardar, submeta a proposta à aprovação interna."
         className="max-h-[90vh] max-w-2xl overflow-y-auto"
       >
+        <ModalSteps stepper={stepper} />
         <div className="mt-5 space-y-4">
           {error && (
             <div
@@ -130,117 +150,118 @@ export function OfferFormModal({
               {error}
             </div>
           )}
-          <FormField label="Candidatura *" htmlFor="of-app">
-            <NativeSelect
-              id="of-app"
-              className="w-full"
-              value={applicationId}
-              disabled={Boolean(o) || Boolean(preset)}
-              onChange={(e) => setApplicationId(e.target.value)}
-            >
-              <option value="">— Escolher —</option>
-              {(apps.data?.data ?? []).map((a) => (
-                <option key={a.id} value={a.id}>
-                  {a.candidate.fullName}
-                  {a.vacancy ? ` · ${a.vacancy.code}` : ''}
-                </option>
-              ))}
-            </NativeSelect>
-          </FormField>
-          <div className="grid gap-4 sm:grid-cols-2">
-            <FormField label="Cargo *" htmlFor="of-title">
-              <Input
-                id="of-title"
-                value={title}
-                maxLength={200}
-                onChange={(e) => setTitle(e.target.value)}
-              />
-            </FormField>
-            <FormField label="Salário base mensal (Kz) *" htmlFor="of-sal">
-              <Input
-                id="of-sal"
-                type="number"
-                min={0}
-                value={salary}
-                onChange={(e) => setSalary(e.target.value)}
-              />
-            </FormField>
-            <FormField label="Tipo de contrato" htmlFor="of-contract">
+          <StepPanel stepper={stepper} index={0}>
+            <FormField label="Candidatura *" htmlFor="of-app">
               <NativeSelect
-                id="of-contract"
+                id="of-app"
                 className="w-full"
-                value={contract}
-                onChange={(e) => setContract(e.target.value)}
+                value={applicationId}
+                disabled={Boolean(o) || Boolean(preset)}
+                onChange={(e) => setApplicationId(e.target.value)}
               >
-                <option value="">— Selecionar —</option>
-                {Object.entries(CONTRACT_LABEL).map(([k, l]) => (
-                  <option key={k} value={k}>
-                    {l}
+                <option value="">— Escolher —</option>
+                {(apps.data?.data ?? []).map((a) => (
+                  <option key={a.id} value={a.id}>
+                    {a.candidate.fullName}
+                    {a.vacancy ? ` · ${a.vacancy.code}` : ''}
                   </option>
                 ))}
               </NativeSelect>
             </FormField>
-            <FormField label="Data de início" htmlFor="of-start">
-              <Input
-                id="of-start"
-                type="date"
-                value={start}
-                onChange={(e) => setStart(e.target.value)}
-              />
-            </FormField>
+            <div className="grid gap-4 sm:grid-cols-2">
+              <FormField label="Cargo *" htmlFor="of-title">
+                <Input
+                  id="of-title"
+                  value={title}
+                  maxLength={200}
+                  onChange={(e) => setTitle(e.target.value)}
+                />
+              </FormField>
+              <FormField label="Salário base mensal (Kz) *" htmlFor="of-sal">
+                <Input
+                  id="of-sal"
+                  type="number"
+                  min={0}
+                  value={salary}
+                  onChange={(e) => setSalary(e.target.value)}
+                />
+              </FormField>
+              <FormField label="Tipo de contrato" htmlFor="of-contract">
+                <NativeSelect
+                  id="of-contract"
+                  className="w-full"
+                  value={contract}
+                  onChange={(e) => setContract(e.target.value)}
+                >
+                  <option value="">— Selecionar —</option>
+                  {Object.entries(CONTRACT_LABEL).map(([k, l]) => (
+                    <option key={k} value={k}>
+                      {l}
+                    </option>
+                  ))}
+                </NativeSelect>
+              </FormField>
+              <FormField label="Data de início" htmlFor="of-start">
+                <Input
+                  id="of-start"
+                  type="date"
+                  value={start}
+                  onChange={(e) => setStart(e.target.value)}
+                />
+              </FormField>
+              <FormField
+                label="Válida até"
+                htmlFor="of-until"
+                hint="Obrigatória para enviar."
+              >
+                <Input
+                  id="of-until"
+                  type="date"
+                  value={until}
+                  onChange={(e) => setUntil(e.target.value)}
+                />
+              </FormField>
+            </div>
+          </StepPanel>
+          <StepPanel stepper={stepper} index={1}>
             <FormField
-              label="Válida até"
-              htmlFor="of-until"
-              hint="Obrigatória para enviar."
+              label="Subsídios"
+              htmlFor="of-allow"
+              hint="Uma linha por subsídio: «Alimentação: 25000»."
             >
-              <Input
-                id="of-until"
-                type="date"
-                value={until}
-                onChange={(e) => setUntil(e.target.value)}
+              <Textarea
+                id="of-allow"
+                rows={3}
+                className="w-full"
+                value={allowances}
+                onChange={(e) => setAllowances(e.target.value)}
               />
             </FormField>
-          </div>
-          <FormField
-            label="Subsídios"
-            htmlFor="of-allow"
-            hint="Uma linha por subsídio: «Alimentação: 25000»."
-          >
-            <Textarea
-              id="of-allow"
-              rows={3}
-              className="w-full"
-              value={allowances}
-              onChange={(e) => setAllowances(e.target.value)}
-            />
-          </FormField>
-          <FormField label="Benefícios" htmlFor="of-ben" hint="Um por linha.">
-            <Textarea
-              id="of-ben"
-              rows={3}
-              className="w-full"
-              value={benefits}
-              onChange={(e) => setBenefits(e.target.value)}
-            />
-          </FormField>
-          <FormField label="Condições especiais" htmlFor="of-cond">
-            <Textarea
-              id="of-cond"
-              rows={2}
-              className="w-full"
-              maxLength={3000}
-              value={conditions}
-              onChange={(e) => setConditions(e.target.value)}
-            />
-          </FormField>
-          <div className="flex justify-end gap-2 pt-2">
-            <Button intent="ghost" type="button" onClick={onClose}>
-              Cancelar
-            </Button>
+            <FormField label="Benefícios" htmlFor="of-ben" hint="Um por linha.">
+              <Textarea
+                id="of-ben"
+                rows={3}
+                className="w-full"
+                value={benefits}
+                onChange={(e) => setBenefits(e.target.value)}
+              />
+            </FormField>
+            <FormField label="Condições especiais" htmlFor="of-cond">
+              <Textarea
+                id="of-cond"
+                rows={2}
+                className="w-full"
+                maxLength={3000}
+                value={conditions}
+                onChange={(e) => setConditions(e.target.value)}
+              />
+            </FormField>
+          </StepPanel>
+          <StepFooter stepper={stepper} onCancel={onClose}>
             <Button type="button" disabled={save.isPending} onClick={submit}>
               {save.isPending ? 'A guardar…' : 'Guardar'}
             </Button>
-          </div>
+          </StepFooter>
         </div>
       </ModalContent>
     </Modal>

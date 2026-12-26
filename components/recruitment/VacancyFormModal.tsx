@@ -54,6 +54,12 @@ import {
   WORK_MODE_LABEL,
 } from './constants';
 import type { Requisition, Vacancy } from './types';
+import {
+  ModalSteps,
+  StepFooter,
+  StepPanel,
+  useStepper,
+} from '@/components/ui/Stepper';
 
 export interface VacancyFormModalProps {
   vacancy?: Vacancy;
@@ -92,6 +98,15 @@ export function Section({ title, hint }: { title: string; hint?: string }) {
     </div>
   );
 }
+
+const STEPS = [
+  'Identificação',
+  'Descrição',
+  'Requisitos',
+  'Localização e condições',
+  'Remuneração',
+  'Publicação',
+] as const;
 
 export function VacancyFormModal({
   vacancy: v,
@@ -210,24 +225,36 @@ export function VacancyFormModal({
 
   const save = useSaveVacancy(v?.id);
 
+  const validateStep = (s: number): string => {
+    if (s === 0 && !title.trim()) return 'Indique o título da vaga.';
+    if (s === 2) {
+      const minY = num(minExp);
+      const desY = num(desiredExp);
+      if (minY !== undefined && desY !== undefined && minY > desY) {
+        return 'A experiência mínima não pode exceder a desejada.';
+      }
+    }
+    if (s === 4) {
+      const min = num(salaryMin);
+      const max = num(salaryMax);
+      if (min !== undefined && max !== undefined && min > max) {
+        return 'A faixa salarial mínima não pode exceder a máxima.';
+      }
+    }
+    if (s === 5 && openingDate && closingDate && closingDate < openingDate) {
+      return 'A data de encerramento não pode ser anterior à de abertura.';
+    }
+    return '';
+  };
+
+  const stepper = useStepper(STEPS, validateStep);
+
   const submit = () => {
     setError('');
-    if (!title.trim()) return setError('Indique o título da vaga.');
-    const minY = num(minExp);
-    const desY = num(desiredExp);
-    if (minY !== undefined && desY !== undefined && minY > desY) {
-      return setError('A experiência mínima não pode exceder a desejada.');
-    }
+    const problem = stepper.steps.map((_, s) => validateStep(s)).find(Boolean);
+    if (problem) return setError(problem);
     const min = num(salaryMin);
     const max = num(salaryMax);
-    if (min !== undefined && max !== undefined && min > max) {
-      return setError('A faixa salarial mínima não pode exceder a máxima.');
-    }
-    if (openingDate && closingDate && closingDate < openingDate) {
-      return setError(
-        'A data de encerramento não pode ser anterior à de abertura.',
-      );
-    }
     const body: VacancyInput = {
       requisitionId: v ? undefined : req?.id,
       title: title.trim(),
@@ -312,6 +339,7 @@ export function VacancyFormModal({
         }
         className="max-h-[90vh] max-w-3xl overflow-y-auto"
       >
+        <ModalSteps stepper={stepper} />
         <div className="mt-5 space-y-4">
           {error && (
             <div
@@ -323,588 +351,588 @@ export function VacancyFormModal({
             </div>
           )}
 
-          <Section title="1. Identificação" />
-          <div className="grid gap-4 sm:grid-cols-2">
-            <FormField
-              label="Código da vaga"
-              htmlFor="vc-code"
-              hint="Identificador automático e único."
-            >
-              <Input
-                id="vc-code"
-                readOnly
-                disabled
-                value={v?.code ?? 'Gerado ao guardar'}
-              />
-            </FormField>
-            <FormField label="Título *" htmlFor="vc-title">
-              <Input
-                id="vc-title"
-                value={title}
-                maxLength={200}
-                onChange={(e) => setTitle(e.target.value)}
-              />
-            </FormField>
-            <ListField
-              id="vc-area"
-              label="Área profissional"
-              value={area}
-              onChange={setArea}
-              options={PROFESSIONAL_AREA_OPTIONS}
-              custom
-            />
-            <ListField
-              id="vc-category"
-              label="Categoria profissional"
-              value={category}
-              onChange={setCategory}
-              options={PROFESSIONAL_CATEGORY_OPTIONS}
-              custom
-            />
-            <FormField label="Gestor responsável" htmlFor="vc-manager">
-              <EmployeePicker
-                id="vc-manager"
-                value={managerId}
-                onChange={setManagerId}
-              />
-            </FormField>
-            <FormField label="Recrutador responsável" htmlFor="vc-recruiter">
-              <EmployeePicker
-                id="vc-recruiter"
-                value={recruiterId}
-                onChange={setRecruiterId}
-              />
-            </FormField>
-            <FormField label="Departamento" htmlFor="vc-dept">
-              <NativeSelect
-                id="vc-dept"
-                className="w-full"
-                value={departmentId}
-                onChange={(e) => setDepartmentId(e.target.value)}
+          <StepPanel stepper={stepper} index={0}>
+            <div className="grid gap-4 sm:grid-cols-2">
+              <FormField
+                label="Código da vaga"
+                htmlFor="vc-code"
+                hint="Identificador automático e único."
               >
-                <option value="">— Selecionar —</option>
-                {departments.map((d) => (
-                  <option key={d.value} value={d.value}>
-                    {d.label}
-                  </option>
-                ))}
-              </NativeSelect>
-            </FormField>
-            <FormField label="Número de vagas" htmlFor="vc-hc">
-              <Input
-                id="vc-hc"
-                type="number"
-                min={1}
-                max={500}
-                value={headcount}
-                onChange={(e) => setHeadcount(e.target.value)}
-              />
-            </FormField>
-            <FormField label="Tipo de contratação" htmlFor="vc-contract">
-              <NativeSelect
-                id="vc-contract"
-                className="w-full"
-                value={contractType}
-                onChange={(e) => setContractType(e.target.value)}
-              >
-                <option value="">— Selecionar —</option>
-                {Object.entries(CONTRACT_LABEL).map(([k, l]) => (
-                  <option key={k} value={k}>
-                    {l}
-                  </option>
-                ))}
-              </NativeSelect>
-            </FormField>
-            <FormField label="Motivo da contratação" htmlFor="vc-reason">
-              <NativeSelect
-                id="vc-reason"
-                className="w-full"
-                value={hiringReason}
-                onChange={(e) => setHiringReason(e.target.value)}
-              >
-                <option value="">— Selecionar —</option>
-                {Object.entries(REASON_LABEL).map(([k, l]) => (
-                  <option key={k} value={k}>
-                    {l}
-                  </option>
-                ))}
-              </NativeSelect>
-            </FormField>
-            <FormField label="Prioridade" htmlFor="vc-priority">
-              <NativeSelect
-                id="vc-priority"
-                className="w-full"
-                value={priority}
-                onChange={(e) => setPriority(e.target.value)}
-              >
-                {Object.entries(PRIORITY_LABEL).map(([k, l]) => (
-                  <option key={k} value={k}>
-                    {l}
-                  </option>
-                ))}
-              </NativeSelect>
-            </FormField>
-          </div>
-
-          <Section
-            title="2. Descrição da vaga"
-            hint="Obrigatória para publicar. Apresenta a oportunidade aos candidatos."
-          />
-          <FormField label="Resumo da oportunidade" htmlFor="vc-summary">
-            <Textarea
-              id="vc-summary"
-              rows={2}
-              className="w-full"
-              maxLength={1000}
-              value={summary}
-              onChange={(e) => setSummary(e.target.value)}
-            />
-          </FormField>
-          <FormField label="Descrição completa da função" htmlFor="vc-desc">
-            <Textarea
-              id="vc-desc"
-              rows={4}
-              className="w-full"
-              maxLength={10000}
-              value={description}
-              onChange={(e) => setDescription(e.target.value)}
-            />
-          </FormField>
-          <FormField label="Principais responsabilidades" htmlFor="vc-resp">
-            <Textarea
-              id="vc-resp"
-              rows={3}
-              className="w-full"
-              maxLength={10000}
-              value={responsibilities}
-              onChange={(e) => setResponsibilities(e.target.value)}
-            />
-          </FormField>
-          <FormField label="Atividades diárias" htmlFor="vc-daily">
-            <Textarea
-              id="vc-daily"
-              rows={3}
-              className="w-full"
-              maxLength={5000}
-              value={daily}
-              onChange={(e) => setDaily(e.target.value)}
-            />
-          </FormField>
-          <FormField
-            label="Objetivos e resultados esperados"
-            htmlFor="vc-results"
-          >
-            <Textarea
-              id="vc-results"
-              rows={3}
-              className="w-full"
-              maxLength={5000}
-              value={results}
-              onChange={(e) => setResults(e.target.value)}
-            />
-          </FormField>
-          <FormField
-            label="Principais desafios da função"
-            htmlFor="vc-challenges"
-          >
-            <Textarea
-              id="vc-challenges"
-              rows={3}
-              className="w-full"
-              maxLength={5000}
-              value={challenges}
-              onChange={(e) => setChallenges(e.target.value)}
-            />
-          </FormField>
-          <ListOrManualField
-            id="vc-team"
-            label="Equipa com a qual irá trabalhar"
-            options={TEAM_INFO_OPTIONS}
-            value={teamInfo}
-            onChange={setTeamInfo}
-          />
-          <ListOrManualField
-            id="vc-ben"
-            label="Benefícios oferecidos"
-            options={BENEFITS_OPTIONS}
-            value={benefits}
-            onChange={setBenefits}
-          />
-          <ListOrManualField
-            id="vc-offer"
-            label="O que a empresa oferece"
-            options={COMPANY_OFFER_OPTIONS}
-            value={companyOffer}
-            onChange={setCompanyOffer}
-          />
-          <ListOrManualField
-            id="vc-prog"
-            label="Possibilidade de progressão na carreira"
-            options={CAREER_PROGRESSION_OPTIONS}
-            value={progression}
-            onChange={setProgression}
-          />
-
-          <Section
-            title="3. Requisitos"
-            hint="Obrigatórios eliminam candidatos que não os cumpram; preferenciais só valorizam."
-          />
-          <div className="grid gap-4 sm:grid-cols-2">
-            <ListField
-              id="vc-edu"
-              label="Escolaridade mínima"
-              value={education}
-              onChange={setEducation}
-              options={EDUCATION_LEVEL_OPTIONS}
-              custom
-            />
-            <ListField
-              id="vc-edufield"
-              label="Área de formação"
-              value={educationField}
-              onChange={setEducationField}
-              options={EDUCATION_FIELD_OPTIONS}
-              custom
-            />
-            <FormField label="Experiência mínima (anos)" htmlFor="vc-minexp">
-              <Input
-                id="vc-minexp"
-                type="number"
-                min={0}
-                max={60}
-                value={minExp}
-                onChange={(e) => setMinExp(e.target.value)}
-              />
-            </FormField>
-            <FormField label="Experiência desejada (anos)" htmlFor="vc-desexp">
-              <Input
-                id="vc-desexp"
-                type="number"
-                min={0}
-                max={60}
-                value={desiredExp}
-                onChange={(e) => setDesiredExp(e.target.value)}
-              />
-            </FormField>
-          </div>
-
-          <p className="font-body text-xs font-semibold uppercase tracking-wide text-ink-muted">
-            Obrigatórios
-          </p>
-          <div className="grid gap-4 sm:grid-cols-2">
-            <TagListField
-              id="vc-tech"
-              label="Competências técnicas"
-              options={TECHNICAL_SKILL_OPTIONS}
-              value={technical}
-              onChange={setTechnical}
-            />
-            <TagListField
-              id="vc-beh"
-              label="Competências comportamentais"
-              options={BEHAVIORAL_SKILL_OPTIONS}
-              value={behavioral}
-              onChange={setBehavioral}
-            />
-            <TagListField
-              id="vc-lang"
-              label="Idiomas"
-              options={LANGUAGE_OPTIONS}
-              value={languages}
-              onChange={setLanguages}
-            />
-            <TagListField
-              id="vc-cert"
-              label="Certificações"
-              options={CERTIFICATION_OPTIONS}
-              value={certs}
-              onChange={setCerts}
-            />
-          </div>
-          <TagListField
-            id="vc-know"
-            label="Conhecimentos específicos"
-            hint="Ferramentas, sistemas e metodologias."
-            options={SPECIFIC_KNOWLEDGE_OPTIONS}
-            value={specificKnowledge}
-            onChange={setSpecificKnowledge}
-          />
-          <FormField
-            label="Outros requisitos obrigatórios"
-            htmlFor="vc-mand"
-            hint="Um por linha."
-          >
-            <Textarea
-              id="vc-mand"
-              rows={3}
-              className="w-full"
-              value={mandatory}
-              onChange={(e) => setMandatory(e.target.value)}
-            />
-          </FormField>
-
-          <p className="font-body text-xs font-semibold uppercase tracking-wide text-ink-muted">
-            Preferenciais
-          </p>
-          <div className="grid gap-4 sm:grid-cols-2">
-            <TagListField
-              id="vc-ptech"
-              label="Competências técnicas"
-              options={TECHNICAL_SKILL_OPTIONS}
-              value={prefTechnical}
-              onChange={setPrefTechnical}
-            />
-            <TagListField
-              id="vc-pbeh"
-              label="Competências comportamentais"
-              options={BEHAVIORAL_SKILL_OPTIONS}
-              value={prefBehavioral}
-              onChange={setPrefBehavioral}
-            />
-            <TagListField
-              id="vc-plang"
-              label="Idiomas"
-              options={LANGUAGE_OPTIONS}
-              value={prefLanguages}
-              onChange={setPrefLanguages}
-            />
-            <TagListField
-              id="vc-pcert"
-              label="Certificações"
-              options={CERTIFICATION_OPTIONS}
-              value={prefCerts}
-              onChange={setPrefCerts}
-            />
-          </div>
-          <FormField
-            label="Outros requisitos preferenciais"
-            htmlFor="vc-des"
-            hint="Um por linha."
-          >
-            <Textarea
-              id="vc-des"
-              rows={3}
-              className="w-full"
-              value={desirable}
-              onChange={(e) => setDesirable(e.target.value)}
-            />
-          </FormField>
-
-          <Section title="4. Localização e condições de trabalho" />
-          <div className="grid gap-4 sm:grid-cols-3">
-            <ListField
-              id="vc-country"
-              label="País"
-              value={country}
-              onChange={setCountry}
-              options={COUNTRY_OPTIONS}
-              custom
-            />
-            <ListField
-              id="vc-province"
-              label="Província"
-              value={province}
-              onChange={setProvince}
-              options={PROVINCE_OPTIONS}
-              custom
-            />
-            <FormField label="Município" htmlFor="vc-municipality">
-              <Input
-                id="vc-municipality"
-                value={municipality}
-                maxLength={100}
-                onChange={(e) => setMunicipality(e.target.value)}
-              />
-            </FormField>
-          </div>
-          <div className="grid gap-4 sm:grid-cols-2">
-            <FormField label="Local de trabalho" htmlFor="vc-loc">
-              <Input
-                id="vc-loc"
-                value={location}
-                maxLength={200}
-                onChange={(e) => setLocation(e.target.value)}
-              />
-            </FormField>
-            <FormField label="Endereço" htmlFor="vc-addr">
-              <Input
-                id="vc-addr"
-                value={workAddress}
-                maxLength={300}
-                onChange={(e) => setWorkAddress(e.target.value)}
-              />
-            </FormField>
-            <FormField label="Modalidade" htmlFor="vc-mode">
-              <NativeSelect
-                id="vc-mode"
-                className="w-full"
-                value={workMode}
-                onChange={(e) => setWorkMode(e.target.value)}
-              >
-                <option value="">— Selecionar —</option>
-                {Object.entries(WORK_MODE_LABEL).map(([k, l]) => (
-                  <option key={k} value={k}>
-                    {l}
-                  </option>
-                ))}
-              </NativeSelect>
-            </FormField>
-            <ListField
-              id="vc-regime"
-              label="Regime de trabalho"
-              value={workRegime}
-              onChange={setWorkRegime}
-              options={WORK_REGIME_OPTIONS}
-            />
-            <ListField
-              id="vc-schedule"
-              label="Horário de trabalho"
-              value={workSchedule}
-              onChange={setWorkSchedule}
-              options={WORK_SCHEDULE_VACANCY_OPTIONS}
-              custom
-            />
-          </div>
-          <div className="grid gap-4 sm:grid-cols-3">
-            <ListField
-              id="vc-travel"
-              label="Disponibilidade para viagens"
-              value={travel}
-              onChange={setTravel}
-              options={AVAILABILITY_OPTIONS}
-            />
-            <ListField
-              id="vc-commute"
-              label="Disponibilidade para deslocações"
-              value={commute}
-              onChange={setCommute}
-              options={AVAILABILITY_OPTIONS}
-            />
-            <ListField
-              id="vc-relocation"
-              label="Mudança de residência"
-              value={relocation}
-              onChange={setRelocation}
-              options={AVAILABILITY_OPTIONS}
-            />
-          </div>
-
-          <Section title="5. Remuneração e benefícios" />
-          <div className="grid gap-4 sm:grid-cols-3">
-            <FormField label="Salário mínimo" htmlFor="vc-smin">
-              <MoneyInput
-                id="vc-smin"
-                value={salaryMin}
-                onChange={setSalaryMin}
-              />
-            </FormField>
-            <FormField label="Salário máximo" htmlFor="vc-smax">
-              <MoneyInput
-                id="vc-smax"
-                value={salaryMax}
-                onChange={setSalaryMax}
-              />
-            </FormField>
-            <ListField
-              id="vc-currency"
-              label="Moeda"
-              value={currency}
-              onChange={setCurrency}
-              options={CURRENCY_OPTIONS}
-              custom
-            />
-            <ListField
-              id="vc-period"
-              label="Periodicidade"
-              value={salaryPeriod}
-              onChange={setSalaryPeriod}
-              options={SALARY_PERIOD_OPTIONS}
-            />
-            <ListField
-              id="vc-comp"
-              label="Regime de remuneração"
-              value={compRegime}
-              onChange={setCompRegime}
-              options={COMPENSATION_REGIME_OPTIONS}
-            />
-            <div className="flex flex-col justify-end gap-2 pb-2 font-body text-sm text-ink">
-              <label className="flex items-center gap-2">
-                <input
-                  type="checkbox"
-                  checked={salaryNegotiable}
-                  onChange={(e) => setSalaryNegotiable(e.target.checked)}
+                <Input
+                  id="vc-code"
+                  readOnly
+                  disabled
+                  value={v?.code ?? 'Gerado ao guardar'}
                 />
-                Salário negociável
-              </label>
-              <label className="flex items-center gap-2">
-                <input
-                  type="checkbox"
-                  checked={salaryVisible}
-                  onChange={(e) => setSalaryVisible(e.target.checked)}
+              </FormField>
+              <FormField label="Título *" htmlFor="vc-title">
+                <Input
+                  id="vc-title"
+                  value={title}
+                  maxLength={200}
+                  onChange={(e) => setTitle(e.target.value)}
                 />
-                Mostrar faixa salarial aos candidatos
-              </label>
+              </FormField>
+              <ListField
+                id="vc-area"
+                label="Área profissional"
+                value={area}
+                onChange={setArea}
+                options={PROFESSIONAL_AREA_OPTIONS}
+                custom
+              />
+              <ListField
+                id="vc-category"
+                label="Categoria profissional"
+                value={category}
+                onChange={setCategory}
+                options={PROFESSIONAL_CATEGORY_OPTIONS}
+                custom
+              />
+              <FormField label="Gestor responsável" htmlFor="vc-manager">
+                <EmployeePicker
+                  id="vc-manager"
+                  value={managerId}
+                  onChange={setManagerId}
+                />
+              </FormField>
+              <FormField label="Recrutador responsável" htmlFor="vc-recruiter">
+                <EmployeePicker
+                  id="vc-recruiter"
+                  value={recruiterId}
+                  onChange={setRecruiterId}
+                />
+              </FormField>
+              <FormField label="Departamento" htmlFor="vc-dept">
+                <NativeSelect
+                  id="vc-dept"
+                  className="w-full"
+                  value={departmentId}
+                  onChange={(e) => setDepartmentId(e.target.value)}
+                >
+                  <option value="">— Selecionar —</option>
+                  {departments.map((d) => (
+                    <option key={d.value} value={d.value}>
+                      {d.label}
+                    </option>
+                  ))}
+                </NativeSelect>
+              </FormField>
+              <FormField label="Número de vagas" htmlFor="vc-hc">
+                <Input
+                  id="vc-hc"
+                  type="number"
+                  min={1}
+                  max={500}
+                  value={headcount}
+                  onChange={(e) => setHeadcount(e.target.value)}
+                />
+              </FormField>
+              <FormField label="Tipo de contratação" htmlFor="vc-contract">
+                <NativeSelect
+                  id="vc-contract"
+                  className="w-full"
+                  value={contractType}
+                  onChange={(e) => setContractType(e.target.value)}
+                >
+                  <option value="">— Selecionar —</option>
+                  {Object.entries(CONTRACT_LABEL).map(([k, l]) => (
+                    <option key={k} value={k}>
+                      {l}
+                    </option>
+                  ))}
+                </NativeSelect>
+              </FormField>
+              <FormField label="Motivo da contratação" htmlFor="vc-reason">
+                <NativeSelect
+                  id="vc-reason"
+                  className="w-full"
+                  value={hiringReason}
+                  onChange={(e) => setHiringReason(e.target.value)}
+                >
+                  <option value="">— Selecionar —</option>
+                  {Object.entries(REASON_LABEL).map(([k, l]) => (
+                    <option key={k} value={k}>
+                      {l}
+                    </option>
+                  ))}
+                </NativeSelect>
+              </FormField>
+              <FormField label="Prioridade" htmlFor="vc-priority">
+                <NativeSelect
+                  id="vc-priority"
+                  className="w-full"
+                  value={priority}
+                  onChange={(e) => setPriority(e.target.value)}
+                >
+                  {Object.entries(PRIORITY_LABEL).map(([k, l]) => (
+                    <option key={k} value={k}>
+                      {l}
+                    </option>
+                  ))}
+                </NativeSelect>
+              </FormField>
             </div>
-          </div>
-          <div className="grid gap-4 sm:grid-cols-2">
-            <TagListField
-              id="vc-subs"
-              label="Subsídios"
-              options={SUBSIDY_OPTIONS}
-              value={subsidies}
-              onChange={setSubsidies}
-            />
-            <TagListField
-              id="vc-xben"
-              label="Benefícios adicionais"
-              options={ADDITIONAL_BENEFIT_OPTIONS}
-              value={extraBenefits}
-              onChange={setExtraBenefits}
-            />
-          </div>
+          </StepPanel>
 
-          <Section title="6. Publicação" />
-          <div className="grid gap-4 sm:grid-cols-3">
-            <FormField label="Abertura" htmlFor="vc-open">
-              <Input
-                id="vc-open"
-                type="date"
-                value={openingDate}
-                onChange={(e) => setOpeningDate(e.target.value)}
-              />
-            </FormField>
-            <FormField label="Encerramento" htmlFor="vc-close">
-              <Input
-                id="vc-close"
-                type="date"
-                value={closingDate}
-                onChange={(e) => setClosingDate(e.target.value)}
-              />
-            </FormField>
-            <FormField label="Visibilidade" htmlFor="vc-vis">
-              <NativeSelect
-                id="vc-vis"
+          <StepPanel stepper={stepper} index={1}>
+            <FormField label="Resumo da oportunidade" htmlFor="vc-summary">
+              <Textarea
+                id="vc-summary"
+                rows={2}
                 className="w-full"
-                value={visibility}
-                onChange={(e) => setVisibility(e.target.value)}
-              >
-                {Object.entries(VISIBILITY_LABEL).map(([k, l]) => (
-                  <option key={k} value={k}>
-                    {l}
-                  </option>
-                ))}
-              </NativeSelect>
+                maxLength={1000}
+                value={summary}
+                onChange={(e) => setSummary(e.target.value)}
+              />
             </FormField>
-          </div>
+            <FormField label="Descrição completa da função" htmlFor="vc-desc">
+              <Textarea
+                id="vc-desc"
+                rows={4}
+                className="w-full"
+                maxLength={10000}
+                value={description}
+                onChange={(e) => setDescription(e.target.value)}
+              />
+            </FormField>
+            <FormField label="Principais responsabilidades" htmlFor="vc-resp">
+              <Textarea
+                id="vc-resp"
+                rows={3}
+                className="w-full"
+                maxLength={10000}
+                value={responsibilities}
+                onChange={(e) => setResponsibilities(e.target.value)}
+              />
+            </FormField>
+            <FormField label="Atividades diárias" htmlFor="vc-daily">
+              <Textarea
+                id="vc-daily"
+                rows={3}
+                className="w-full"
+                maxLength={5000}
+                value={daily}
+                onChange={(e) => setDaily(e.target.value)}
+              />
+            </FormField>
+            <FormField
+              label="Objetivos e resultados esperados"
+              htmlFor="vc-results"
+            >
+              <Textarea
+                id="vc-results"
+                rows={3}
+                className="w-full"
+                maxLength={5000}
+                value={results}
+                onChange={(e) => setResults(e.target.value)}
+              />
+            </FormField>
+            <FormField
+              label="Principais desafios da função"
+              htmlFor="vc-challenges"
+            >
+              <Textarea
+                id="vc-challenges"
+                rows={3}
+                className="w-full"
+                maxLength={5000}
+                value={challenges}
+                onChange={(e) => setChallenges(e.target.value)}
+              />
+            </FormField>
+            <ListOrManualField
+              id="vc-team"
+              label="Equipa com a qual irá trabalhar"
+              options={TEAM_INFO_OPTIONS}
+              value={teamInfo}
+              onChange={setTeamInfo}
+            />
+            <ListOrManualField
+              id="vc-ben"
+              label="Benefícios oferecidos"
+              options={BENEFITS_OPTIONS}
+              value={benefits}
+              onChange={setBenefits}
+            />
+            <ListOrManualField
+              id="vc-offer"
+              label="O que a empresa oferece"
+              options={COMPANY_OFFER_OPTIONS}
+              value={companyOffer}
+              onChange={setCompanyOffer}
+            />
+            <ListOrManualField
+              id="vc-prog"
+              label="Possibilidade de progressão na carreira"
+              options={CAREER_PROGRESSION_OPTIONS}
+              value={progression}
+              onChange={setProgression}
+            />
+          </StepPanel>
 
-          <div className="flex justify-end gap-2 pt-2">
-            <Button intent="ghost" type="button" onClick={onClose}>
-              Cancelar
-            </Button>
+          <StepPanel stepper={stepper} index={2}>
+            <div className="grid gap-4 sm:grid-cols-2">
+              <ListField
+                id="vc-edu"
+                label="Escolaridade mínima"
+                value={education}
+                onChange={setEducation}
+                options={EDUCATION_LEVEL_OPTIONS}
+                custom
+              />
+              <ListField
+                id="vc-edufield"
+                label="Área de formação"
+                value={educationField}
+                onChange={setEducationField}
+                options={EDUCATION_FIELD_OPTIONS}
+                custom
+              />
+              <FormField label="Experiência mínima (anos)" htmlFor="vc-minexp">
+                <Input
+                  id="vc-minexp"
+                  type="number"
+                  min={0}
+                  max={60}
+                  value={minExp}
+                  onChange={(e) => setMinExp(e.target.value)}
+                />
+              </FormField>
+              <FormField
+                label="Experiência desejada (anos)"
+                htmlFor="vc-desexp"
+              >
+                <Input
+                  id="vc-desexp"
+                  type="number"
+                  min={0}
+                  max={60}
+                  value={desiredExp}
+                  onChange={(e) => setDesiredExp(e.target.value)}
+                />
+              </FormField>
+            </div>
+
+            <p className="font-body text-xs font-semibold uppercase tracking-wide text-ink-muted">
+              Obrigatórios
+            </p>
+            <div className="grid gap-4 sm:grid-cols-2">
+              <TagListField
+                id="vc-tech"
+                label="Competências técnicas"
+                options={TECHNICAL_SKILL_OPTIONS}
+                value={technical}
+                onChange={setTechnical}
+              />
+              <TagListField
+                id="vc-beh"
+                label="Competências comportamentais"
+                options={BEHAVIORAL_SKILL_OPTIONS}
+                value={behavioral}
+                onChange={setBehavioral}
+              />
+              <TagListField
+                id="vc-lang"
+                label="Idiomas"
+                options={LANGUAGE_OPTIONS}
+                value={languages}
+                onChange={setLanguages}
+              />
+              <TagListField
+                id="vc-cert"
+                label="Certificações"
+                options={CERTIFICATION_OPTIONS}
+                value={certs}
+                onChange={setCerts}
+              />
+            </div>
+            <TagListField
+              id="vc-know"
+              label="Conhecimentos específicos"
+              hint="Ferramentas, sistemas e metodologias."
+              options={SPECIFIC_KNOWLEDGE_OPTIONS}
+              value={specificKnowledge}
+              onChange={setSpecificKnowledge}
+            />
+            <FormField
+              label="Outros requisitos obrigatórios"
+              htmlFor="vc-mand"
+              hint="Um por linha."
+            >
+              <Textarea
+                id="vc-mand"
+                rows={3}
+                className="w-full"
+                value={mandatory}
+                onChange={(e) => setMandatory(e.target.value)}
+              />
+            </FormField>
+
+            <p className="font-body text-xs font-semibold uppercase tracking-wide text-ink-muted">
+              Preferenciais
+            </p>
+            <div className="grid gap-4 sm:grid-cols-2">
+              <TagListField
+                id="vc-ptech"
+                label="Competências técnicas"
+                options={TECHNICAL_SKILL_OPTIONS}
+                value={prefTechnical}
+                onChange={setPrefTechnical}
+              />
+              <TagListField
+                id="vc-pbeh"
+                label="Competências comportamentais"
+                options={BEHAVIORAL_SKILL_OPTIONS}
+                value={prefBehavioral}
+                onChange={setPrefBehavioral}
+              />
+              <TagListField
+                id="vc-plang"
+                label="Idiomas"
+                options={LANGUAGE_OPTIONS}
+                value={prefLanguages}
+                onChange={setPrefLanguages}
+              />
+              <TagListField
+                id="vc-pcert"
+                label="Certificações"
+                options={CERTIFICATION_OPTIONS}
+                value={prefCerts}
+                onChange={setPrefCerts}
+              />
+            </div>
+            <FormField
+              label="Outros requisitos preferenciais"
+              htmlFor="vc-des"
+              hint="Um por linha."
+            >
+              <Textarea
+                id="vc-des"
+                rows={3}
+                className="w-full"
+                value={desirable}
+                onChange={(e) => setDesirable(e.target.value)}
+              />
+            </FormField>
+          </StepPanel>
+
+          <StepPanel stepper={stepper} index={3}>
+            <div className="grid gap-4 sm:grid-cols-3">
+              <ListField
+                id="vc-country"
+                label="País"
+                value={country}
+                onChange={setCountry}
+                options={COUNTRY_OPTIONS}
+                custom
+              />
+              <ListField
+                id="vc-province"
+                label="Província"
+                value={province}
+                onChange={setProvince}
+                options={PROVINCE_OPTIONS}
+                custom
+              />
+              <FormField label="Município" htmlFor="vc-municipality">
+                <Input
+                  id="vc-municipality"
+                  value={municipality}
+                  maxLength={100}
+                  onChange={(e) => setMunicipality(e.target.value)}
+                />
+              </FormField>
+            </div>
+            <div className="grid gap-4 sm:grid-cols-2">
+              <FormField label="Local de trabalho" htmlFor="vc-loc">
+                <Input
+                  id="vc-loc"
+                  value={location}
+                  maxLength={200}
+                  onChange={(e) => setLocation(e.target.value)}
+                />
+              </FormField>
+              <FormField label="Endereço" htmlFor="vc-addr">
+                <Input
+                  id="vc-addr"
+                  value={workAddress}
+                  maxLength={300}
+                  onChange={(e) => setWorkAddress(e.target.value)}
+                />
+              </FormField>
+              <FormField label="Modalidade" htmlFor="vc-mode">
+                <NativeSelect
+                  id="vc-mode"
+                  className="w-full"
+                  value={workMode}
+                  onChange={(e) => setWorkMode(e.target.value)}
+                >
+                  <option value="">— Selecionar —</option>
+                  {Object.entries(WORK_MODE_LABEL).map(([k, l]) => (
+                    <option key={k} value={k}>
+                      {l}
+                    </option>
+                  ))}
+                </NativeSelect>
+              </FormField>
+              <ListField
+                id="vc-regime"
+                label="Regime de trabalho"
+                value={workRegime}
+                onChange={setWorkRegime}
+                options={WORK_REGIME_OPTIONS}
+              />
+              <ListField
+                id="vc-schedule"
+                label="Horário de trabalho"
+                value={workSchedule}
+                onChange={setWorkSchedule}
+                options={WORK_SCHEDULE_VACANCY_OPTIONS}
+                custom
+              />
+            </div>
+            <div className="grid gap-4 sm:grid-cols-3">
+              <ListField
+                id="vc-travel"
+                label="Disponibilidade para viagens"
+                value={travel}
+                onChange={setTravel}
+                options={AVAILABILITY_OPTIONS}
+              />
+              <ListField
+                id="vc-commute"
+                label="Disponibilidade para deslocações"
+                value={commute}
+                onChange={setCommute}
+                options={AVAILABILITY_OPTIONS}
+              />
+              <ListField
+                id="vc-relocation"
+                label="Mudança de residência"
+                value={relocation}
+                onChange={setRelocation}
+                options={AVAILABILITY_OPTIONS}
+              />
+            </div>
+          </StepPanel>
+
+          <StepPanel stepper={stepper} index={4}>
+            <div className="grid gap-4 sm:grid-cols-3">
+              <FormField label="Salário mínimo" htmlFor="vc-smin">
+                <MoneyInput
+                  id="vc-smin"
+                  value={salaryMin}
+                  onChange={setSalaryMin}
+                />
+              </FormField>
+              <FormField label="Salário máximo" htmlFor="vc-smax">
+                <MoneyInput
+                  id="vc-smax"
+                  value={salaryMax}
+                  onChange={setSalaryMax}
+                />
+              </FormField>
+              <ListField
+                id="vc-currency"
+                label="Moeda"
+                value={currency}
+                onChange={setCurrency}
+                options={CURRENCY_OPTIONS}
+                custom
+              />
+              <ListField
+                id="vc-period"
+                label="Periodicidade"
+                value={salaryPeriod}
+                onChange={setSalaryPeriod}
+                options={SALARY_PERIOD_OPTIONS}
+              />
+              <ListField
+                id="vc-comp"
+                label="Regime de remuneração"
+                value={compRegime}
+                onChange={setCompRegime}
+                options={COMPENSATION_REGIME_OPTIONS}
+              />
+              <div className="flex flex-col justify-end gap-2 pb-2 font-body text-sm text-ink">
+                <label className="flex items-center gap-2">
+                  <input
+                    type="checkbox"
+                    checked={salaryNegotiable}
+                    onChange={(e) => setSalaryNegotiable(e.target.checked)}
+                  />
+                  Salário negociável
+                </label>
+                <label className="flex items-center gap-2">
+                  <input
+                    type="checkbox"
+                    checked={salaryVisible}
+                    onChange={(e) => setSalaryVisible(e.target.checked)}
+                  />
+                  Mostrar faixa salarial aos candidatos
+                </label>
+              </div>
+            </div>
+            <div className="grid gap-4 sm:grid-cols-2">
+              <TagListField
+                id="vc-subs"
+                label="Subsídios"
+                options={SUBSIDY_OPTIONS}
+                value={subsidies}
+                onChange={setSubsidies}
+              />
+              <TagListField
+                id="vc-xben"
+                label="Benefícios adicionais"
+                options={ADDITIONAL_BENEFIT_OPTIONS}
+                value={extraBenefits}
+                onChange={setExtraBenefits}
+              />
+            </div>
+          </StepPanel>
+
+          <StepPanel stepper={stepper} index={5}>
+            <div className="grid gap-4 sm:grid-cols-3">
+              <FormField label="Abertura" htmlFor="vc-open">
+                <Input
+                  id="vc-open"
+                  type="date"
+                  value={openingDate}
+                  onChange={(e) => setOpeningDate(e.target.value)}
+                />
+              </FormField>
+              <FormField label="Encerramento" htmlFor="vc-close">
+                <Input
+                  id="vc-close"
+                  type="date"
+                  value={closingDate}
+                  onChange={(e) => setClosingDate(e.target.value)}
+                />
+              </FormField>
+              <FormField label="Visibilidade" htmlFor="vc-vis">
+                <NativeSelect
+                  id="vc-vis"
+                  className="w-full"
+                  value={visibility}
+                  onChange={(e) => setVisibility(e.target.value)}
+                >
+                  {Object.entries(VISIBILITY_LABEL).map(([k, l]) => (
+                    <option key={k} value={k}>
+                      {l}
+                    </option>
+                  ))}
+                </NativeSelect>
+              </FormField>
+            </div>
+          </StepPanel>
+
+          <StepFooter stepper={stepper} onCancel={onClose}>
             <Button type="button" disabled={save.isPending} onClick={submit}>
               {save.isPending ? 'A guardar…' : 'Guardar'}
             </Button>
-          </div>
+          </StepFooter>
         </div>
       </ModalContent>
     </Modal>

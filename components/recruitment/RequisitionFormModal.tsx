@@ -5,7 +5,6 @@
 'use client';
 
 import { useState } from 'react';
-import { AlertCircle } from 'lucide-react';
 import { useDepartmentOptions } from '@/components/onboarding/planData';
 import {
   useSaveRequisition,
@@ -13,11 +12,13 @@ import {
 } from '@/hooks/useRecruitment';
 import { useCurrentUser } from '@/hooks/useCurrentUser';
 import { useToast } from '@/providers/ToastProvider';
+import { AlertCard } from '@/components/ui/AlertCard';
 import { Button } from '@/components/ui/Button';
 import { FormField } from '@/components/ui/FormField';
 import { Input } from '@/components/ui/Input';
 import { Modal, ModalContent } from '@/components/ui/Modal';
 import { NativeSelect } from '@/components/ui/NativeSelect';
+import { NumberedStepper } from '@/components/ui/NumberedStepper';
 import { Textarea } from '@/components/ui/Textarea';
 import { ListField } from '@/components/users/createUser/fields';
 import { EmployeePicker } from './EmployeePicker';
@@ -39,6 +40,8 @@ export interface RequisitionFormModalProps {
   requisition?: Requisition;
   onClose: () => void;
 }
+
+const STEPS = ['Posição', 'Condições', 'Perfil e justificação'] as const;
 
 const num = (v: string): number | undefined => {
   const n = Number(v);
@@ -78,19 +81,45 @@ export function RequisitionFormModal({
   const [priority, setPriority] = useState<string>(r?.priority ?? 'MEDIUM');
   const [justification, setJustification] = useState(r?.justification ?? '');
   const [error, setError] = useState('');
+  const [step, setStep] = useState(0);
 
   const save = useSaveRequisition(r?.id);
 
+  const validateStep = (s: number): string => {
+    if (s === 0) {
+      if (!title.trim()) return 'Indique o título da requisição.';
+      if (reason === 'REPLACEMENT' && replacedId === undefined) {
+        return 'Indique o colaborador a substituir.';
+      }
+    }
+    if (s === 1) {
+      const min = num(salaryMin);
+      const max = num(salaryMax);
+      if (min !== undefined && max !== undefined && min > max) {
+        return 'A faixa salarial mínima não pode exceder a máxima.';
+      }
+    }
+    return '';
+  };
+
+  /** Avançar valida a etapa atual; recuar é sempre livre. */
+  const goTo = (target: number) => {
+    if (target > step) {
+      const problem = validateStep(step);
+      if (problem) return setError(problem);
+    }
+    setError('');
+    setStep(target);
+  };
+
   const submit = () => {
     setError('');
-    if (!title.trim()) return setError('Indique o título da requisição.');
-    if (reason === 'REPLACEMENT' && replacedId === undefined) {
-      return setError('Indique o colaborador a substituir.');
-    }
-    const min = num(salaryMin);
-    const max = num(salaryMax);
-    if (min !== undefined && max !== undefined && min > max) {
-      return setError('A faixa salarial mínima não pode exceder a máxima.');
+    for (let s = 0; s < STEPS.length; s++) {
+      const problem = validateStep(s);
+      if (problem) {
+        setStep(s);
+        return setError(problem);
+      }
     }
     const body: RequisitionInput = {
       title: title.trim(),
@@ -102,8 +131,8 @@ export function RequisitionFormModal({
       headcount: num(headcount) ?? 1,
       contractType: str(contractType),
       workMode: str(workMode),
-      salaryMin: min,
-      salaryMax: max,
+      salaryMin: num(salaryMin),
+      salaryMax: num(salaryMax),
       approvedBudget: num(budget),
       deadline: str(deadline),
       priority,
@@ -130,228 +159,273 @@ export function RequisitionFormModal({
         description="Depois de guardar, submeta a requisição para iniciar a aprovação."
         className="max-h-[90vh] max-w-2xl overflow-y-auto"
       >
+        <NumberedStepper
+          ariaLabel="Etapas da requisição"
+          steps={STEPS}
+          current={step}
+          onSelect={goTo}
+        />
+
         <div className="mt-5 space-y-4">
           {error && (
-            <div
-              role="alert"
-              className="flex items-center gap-2 rounded-card bg-danger-subtle p-3 text-sm text-danger-ink"
-            >
-              <AlertCircle size={16} strokeWidth={1.75} />
-              {error}
-            </div>
+            <AlertCard
+              variant="danger"
+              title="Não foi possível continuar"
+              message={error}
+            />
           )}
 
-          <FormField label="Título da posição *" htmlFor="rq-title">
-            <Input
-              id="rq-title"
-              value={title}
-              maxLength={200}
-              onChange={(e) => setTitle(e.target.value)}
-            />
-          </FormField>
+          {step === 0 && (
+            <>
+              <FormField label="Título da posição *" htmlFor="rq-title">
+                <Input
+                  id="rq-title"
+                  value={title}
+                  maxLength={200}
+                  onChange={(e) => setTitle(e.target.value)}
+                />
+              </FormField>
 
-          <div className="grid gap-4 sm:grid-cols-2">
-            <FormField
-              label="Gestor solicitante"
-              htmlFor="rq-requester"
-              hint="É quem cria a requisição."
-            >
-              <Input
-                id="rq-requester"
-                readOnly
-                disabled
-                value={
-                  !r || r.requesterId === me?.id
-                    ? (me?.fullName ?? '')
-                    : 'Outro solicitante'
-                }
-              />
-            </FormField>
-            <FormField label="Departamento solicitante" htmlFor="rq-dept">
-              <NativeSelect
-                id="rq-dept"
-                className="w-full"
-                value={departmentId}
-                onChange={(e) => setDepartmentId(e.target.value)}
-              >
-                <option value="">— Selecionar —</option>
-                {departments.map((d) => (
-                  <option key={d.value} value={d.value}>
-                    {d.label}
-                  </option>
-                ))}
-              </NativeSelect>
-            </FormField>
-            <ListField
-              id="rq-cc"
-              label="Centro de custos"
-              value={costCenter}
-              onChange={setCostCenter}
-              options={REQUISITION_COST_CENTER_OPTIONS}
-              custom
-            />
-            <FormField label="Localização" htmlFor="rq-loc">
-              <Input
-                id="rq-loc"
-                value={location}
-                maxLength={200}
-                onChange={(e) => setLocation(e.target.value)}
-              />
-            </FormField>
-            <FormField label="Motivo da contratação *" htmlFor="rq-reason">
-              <NativeSelect
-                id="rq-reason"
-                className="w-full"
-                value={reason}
-                onChange={(e) => setReason(e.target.value)}
-              >
-                {Object.entries(REASON_LABEL).map(([v, l]) => (
-                  <option key={v} value={v}>
-                    {l}
-                  </option>
-                ))}
-              </NativeSelect>
-            </FormField>
-          </div>
+              <div className="grid gap-4 sm:grid-cols-2">
+                <FormField
+                  label="Gestor solicitante"
+                  htmlFor="rq-requester"
+                  hint="É quem cria a requisição."
+                >
+                  <Input
+                    id="rq-requester"
+                    readOnly
+                    disabled
+                    value={
+                      !r || r.requesterId === me?.id
+                        ? (me?.fullName ?? '')
+                        : 'Outro solicitante'
+                    }
+                  />
+                </FormField>
+                <FormField label="Departamento solicitante" htmlFor="rq-dept">
+                  <NativeSelect
+                    id="rq-dept"
+                    className="w-full"
+                    value={departmentId}
+                    onChange={(e) => setDepartmentId(e.target.value)}
+                  >
+                    <option value="">— Selecionar —</option>
+                    {departments.map((d) => (
+                      <option key={d.value} value={d.value}>
+                        {d.label}
+                      </option>
+                    ))}
+                  </NativeSelect>
+                </FormField>
+                <ListField
+                  id="rq-cc"
+                  label="Centro de custos"
+                  value={costCenter}
+                  onChange={setCostCenter}
+                  options={REQUISITION_COST_CENTER_OPTIONS}
+                  custom
+                />
+                <FormField label="Localização" htmlFor="rq-loc">
+                  <Input
+                    id="rq-loc"
+                    value={location}
+                    maxLength={200}
+                    onChange={(e) => setLocation(e.target.value)}
+                  />
+                </FormField>
+                <FormField label="Motivo da contratação *" htmlFor="rq-reason">
+                  <NativeSelect
+                    id="rq-reason"
+                    className="w-full"
+                    value={reason}
+                    onChange={(e) => setReason(e.target.value)}
+                  >
+                    {Object.entries(REASON_LABEL).map(([v, l]) => (
+                      <option key={v} value={v}>
+                        {l}
+                      </option>
+                    ))}
+                  </NativeSelect>
+                </FormField>
+              </div>
 
-          {reason === 'REPLACEMENT' && (
-            <FormField label="Colaborador substituído *" htmlFor="rq-replaced">
-              <EmployeePicker
-                id="rq-replaced"
-                value={replacedId}
-                onChange={setReplacedId}
-              />
-            </FormField>
+              {reason === 'REPLACEMENT' && (
+                <FormField
+                  label="Colaborador substituído *"
+                  htmlFor="rq-replaced"
+                >
+                  <EmployeePicker
+                    id="rq-replaced"
+                    value={replacedId}
+                    onChange={setReplacedId}
+                  />
+                </FormField>
+              )}
+            </>
           )}
 
-          <div className="grid gap-4 sm:grid-cols-3">
-            <FormField label="Número de colaboradores" htmlFor="rq-hc">
-              <Input
-                id="rq-hc"
-                type="number"
-                min={1}
-                max={500}
-                value={headcount}
-                onChange={(e) => setHeadcount(e.target.value)}
+          {step === 1 && (
+            <>
+              <div className="grid gap-4 sm:grid-cols-3">
+                <FormField label="Número de colaboradores" htmlFor="rq-hc">
+                  <Input
+                    id="rq-hc"
+                    type="number"
+                    min={1}
+                    max={500}
+                    value={headcount}
+                    onChange={(e) => setHeadcount(e.target.value)}
+                  />
+                </FormField>
+                <FormField label="Tipo de contratação" htmlFor="rq-contract">
+                  <NativeSelect
+                    id="rq-contract"
+                    className="w-full"
+                    value={contractType}
+                    onChange={(e) => setContractType(e.target.value)}
+                  >
+                    <option value="">— Selecionar —</option>
+                    {Object.entries(CONTRACT_LABEL).map(([v, l]) => (
+                      <option key={v} value={v}>
+                        {l}
+                      </option>
+                    ))}
+                  </NativeSelect>
+                </FormField>
+                <FormField label="Modalidade" htmlFor="rq-mode">
+                  <NativeSelect
+                    id="rq-mode"
+                    className="w-full"
+                    value={workMode}
+                    onChange={(e) => setWorkMode(e.target.value)}
+                  >
+                    <option value="">— Selecionar —</option>
+                    {Object.entries(WORK_MODE_LABEL).map(([v, l]) => (
+                      <option key={v} value={v}>
+                        {l}
+                      </option>
+                    ))}
+                  </NativeSelect>
+                </FormField>
+              </div>
+
+              <div className="grid gap-4 sm:grid-cols-3">
+                <FormField
+                  label="Faixa salarial prevista — mínimo (Kz)"
+                  htmlFor="rq-smin"
+                >
+                  <MoneyInput
+                    id="rq-smin"
+                    value={salaryMin}
+                    onChange={setSalaryMin}
+                  />
+                </FormField>
+                <FormField
+                  label="Faixa salarial prevista — máximo (Kz)"
+                  htmlFor="rq-smax"
+                >
+                  <MoneyInput
+                    id="rq-smax"
+                    value={salaryMax}
+                    onChange={setSalaryMax}
+                  />
+                </FormField>
+                <FormField label="Orçamento estimado (Kz)" htmlFor="rq-budget">
+                  <MoneyInput
+                    id="rq-budget"
+                    value={budget}
+                    onChange={setBudget}
+                  />
+                </FormField>
+              </div>
+
+              <div className="grid gap-4 sm:grid-cols-2">
+                <FormField
+                  label="Data prevista de contratação"
+                  htmlFor="rq-deadline"
+                >
+                  <Input
+                    id="rq-deadline"
+                    type="date"
+                    value={deadline}
+                    onChange={(e) => setDeadline(e.target.value)}
+                  />
+                </FormField>
+                <FormField label="Prioridade" htmlFor="rq-priority">
+                  <NativeSelect
+                    id="rq-priority"
+                    className="w-full"
+                    value={priority}
+                    onChange={(e) => setPriority(e.target.value)}
+                  >
+                    {Object.entries(PRIORITY_LABEL).map(([v, l]) => (
+                      <option key={v} value={v}>
+                        {l}
+                      </option>
+                    ))}
+                  </NativeSelect>
+                </FormField>
+              </div>
+            </>
+          )}
+
+          {step === 2 && (
+            <>
+              <TagListField
+                id="rq-skills"
+                label="Competências pretendidas"
+                hint="Perfil profissional desejado; a vaga herda esta lista."
+                options={DESIRED_SKILL_OPTIONS}
+                value={desiredSkills}
+                onChange={setDesiredSkills}
               />
-            </FormField>
-            <FormField label="Tipo de contratação" htmlFor="rq-contract">
-              <NativeSelect
-                id="rq-contract"
-                className="w-full"
-                value={contractType}
-                onChange={(e) => setContractType(e.target.value)}
+
+              <FormField
+                label="Justificação"
+                htmlFor="rq-just"
+                hint="Obrigatória para submeter a requisição."
               >
-                <option value="">— Selecionar —</option>
-                {Object.entries(CONTRACT_LABEL).map(([v, l]) => (
-                  <option key={v} value={v}>
-                    {l}
-                  </option>
-                ))}
-              </NativeSelect>
-            </FormField>
-            <FormField label="Modalidade" htmlFor="rq-mode">
-              <NativeSelect
-                id="rq-mode"
-                className="w-full"
-                value={workMode}
-                onChange={(e) => setWorkMode(e.target.value)}
-              >
-                <option value="">— Selecionar —</option>
-                {Object.entries(WORK_MODE_LABEL).map(([v, l]) => (
-                  <option key={v} value={v}>
-                    {l}
-                  </option>
-                ))}
-              </NativeSelect>
-            </FormField>
-          </div>
+                <Textarea
+                  id="rq-just"
+                  rows={4}
+                  maxLength={5000}
+                  className="w-full"
+                  value={justification}
+                  onChange={(e) => setJustification(e.target.value)}
+                />
+              </FormField>
+            </>
+          )}
 
-          <div className="grid gap-4 sm:grid-cols-3">
-            <FormField
-              label="Faixa salarial prevista — mínimo (Kz)"
-              htmlFor="rq-smin"
-            >
-              <MoneyInput
-                id="rq-smin"
-                value={salaryMin}
-                onChange={setSalaryMin}
-              />
-            </FormField>
-            <FormField
-              label="Faixa salarial prevista — máximo (Kz)"
-              htmlFor="rq-smax"
-            >
-              <MoneyInput
-                id="rq-smax"
-                value={salaryMax}
-                onChange={setSalaryMax}
-              />
-            </FormField>
-            <FormField label="Orçamento estimado (Kz)" htmlFor="rq-budget">
-              <MoneyInput id="rq-budget" value={budget} onChange={setBudget} />
-            </FormField>
-          </div>
-
-          <div className="grid gap-4 sm:grid-cols-2">
-            <FormField
-              label="Data prevista de contratação"
-              htmlFor="rq-deadline"
-            >
-              <Input
-                id="rq-deadline"
-                type="date"
-                value={deadline}
-                onChange={(e) => setDeadline(e.target.value)}
-              />
-            </FormField>
-            <FormField label="Prioridade" htmlFor="rq-priority">
-              <NativeSelect
-                id="rq-priority"
-                className="w-full"
-                value={priority}
-                onChange={(e) => setPriority(e.target.value)}
-              >
-                {Object.entries(PRIORITY_LABEL).map(([v, l]) => (
-                  <option key={v} value={v}>
-                    {l}
-                  </option>
-                ))}
-              </NativeSelect>
-            </FormField>
-          </div>
-
-          <TagListField
-            id="rq-skills"
-            label="Competências pretendidas"
-            hint="Perfil profissional desejado; a vaga herda esta lista."
-            options={DESIRED_SKILL_OPTIONS}
-            value={desiredSkills}
-            onChange={setDesiredSkills}
-          />
-
-          <FormField
-            label="Justificação"
-            htmlFor="rq-just"
-            hint="Obrigatória para submeter a requisição."
-          >
-            <Textarea
-              id="rq-just"
-              rows={4}
-              maxLength={5000}
-              className="w-full"
-              value={justification}
-              onChange={(e) => setJustification(e.target.value)}
-            />
-          </FormField>
-
-          <div className="flex justify-end gap-2 pt-2">
+          <div className="flex justify-between gap-2 pt-2">
             <Button intent="ghost" type="button" onClick={onClose}>
               Cancelar
             </Button>
-            <Button type="button" disabled={save.isPending} onClick={submit}>
-              {save.isPending ? 'A guardar…' : 'Guardar'}
-            </Button>
+            <div className="flex gap-2">
+              {step > 0 && (
+                <Button
+                  intent="ghost"
+                  type="button"
+                  onClick={() => goTo(step - 1)}
+                >
+                  ← Anterior
+                </Button>
+              )}
+              {step < STEPS.length - 1 ? (
+                <Button type="button" onClick={() => goTo(step + 1)}>
+                  Seguinte →
+                </Button>
+              ) : (
+                <Button
+                  type="button"
+                  disabled={save.isPending}
+                  onClick={submit}
+                >
+                  {save.isPending ? 'A guardar…' : 'Guardar'}
+                </Button>
+              )}
+            </div>
           </div>
         </div>
       </ModalContent>

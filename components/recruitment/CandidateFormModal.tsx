@@ -29,6 +29,7 @@ import { Combobox } from '@/components/ui/Combobox';
 import { FormField } from '@/components/ui/FormField';
 import { Input } from '@/components/ui/Input';
 import { Modal, ModalContent } from '@/components/ui/Modal';
+import { NumberedStepper } from '@/components/ui/NumberedStepper';
 import { NativeSelect } from '@/components/ui/NativeSelect';
 import { Textarea } from '@/components/ui/Textarea';
 import { useDepartmentOptions } from '@/components/onboarding/planData';
@@ -398,34 +399,19 @@ export function CandidateFormModal({ onClose }: CandidateFormModalProps) {
         description="Registe um novo candidato no processo de recrutamento."
         className="max-h-[90vh] max-w-3xl overflow-y-auto"
       >
-        <ol
-          className="mt-4 flex flex-wrap gap-2"
-          aria-label="Etapas do registo"
-        >
-          {STEPS.map((label, i) => (
-            <li key={label}>
-              <button
-                type="button"
-                aria-current={i === step ? 'step' : undefined}
-                onClick={() => {
-                  if (i > step) {
-                    const problem = validateStep(step);
-                    if (problem) return setError(problem);
-                  }
-                  setError('');
-                  setStep(i);
-                }}
-                className={
-                  i === step
-                    ? 'rounded-pill border-[1.5px] border-[#0F1F3D] bg-[#0F1F3D] px-3 py-1 font-body text-xs font-medium text-white'
-                    : 'rounded-pill border-[1.5px] border-border px-3 py-1 font-body text-xs text-ink-muted hover:border-[#0F1F3D]'
-                }
-              >
-                {i + 1}. {label}
-              </button>
-            </li>
-          ))}
-        </ol>
+        <NumberedStepper
+          ariaLabel="Etapas do registo"
+          steps={STEPS}
+          current={step}
+          onSelect={(i) => {
+            if (i > step) {
+              const problem = validateStep(step);
+              if (problem) return setError(problem);
+            }
+            setError('');
+            setStep(i);
+          }}
+        />
 
         <div className="mt-5 space-y-4">
           {error && (

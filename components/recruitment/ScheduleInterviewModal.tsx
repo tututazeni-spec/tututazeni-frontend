@@ -21,6 +21,12 @@ import { NativeSelect } from '@/components/ui/NativeSelect';
 import { Textarea } from '@/components/ui/Textarea';
 import { EmployeePicker } from './EmployeePicker';
 import { INTERVIEW_MODE_LABEL, INTERVIEW_TYPE_LABEL } from './constants';
+import {
+  ModalSteps,
+  StepFooter,
+  StepPanel,
+  useStepper,
+} from '@/components/ui/Stepper';
 
 export interface ScheduleInterviewModalProps {
   /** Candidatura já escolhida (ex.: aberta a partir do detalhe da candidatura). */
@@ -36,6 +42,12 @@ interface Picked {
 const str = (v: string): string | undefined => v.trim() || undefined;
 /** `datetime-local` (hora do utilizador) → ISO. */
 const iso = (v: string): string => new Date(v).toISOString();
+
+const STEPS = [
+  'Candidatura e formato',
+  'Data e local',
+  'Entrevistadores e notas',
+] as const;
 
 export function ScheduleInterviewModal({
   applicationId: presetApp,
@@ -57,21 +69,35 @@ export function ScheduleInterviewModal({
   const [pickerKey, setPickerKey] = useState(0);
   const [error, setError] = useState('');
 
+  const validateStep = (s: number): string => {
+    if (s === 0) {
+      if (!applicationId) return 'Escolha a candidatura.';
+      const mins = Number(duration);
+      if (!Number.isInteger(mins) || mins < 10 || mins > 480) {
+        return 'A duração deve ser entre 10 e 480 minutos.';
+      }
+    }
+    if (s === 1) {
+      if (!when) return 'Indique a data e hora.';
+      if (new Date(when).getTime() < Date.now())
+        return 'A data tem de ser futura.';
+      if (link.trim() && !/^https?:\/\//i.test(link.trim())) {
+        return 'A ligação deve começar por http:// ou https://.';
+      }
+    }
+    if (s === 2 && people.length === 0) {
+      return 'Adicione pelo menos um entrevistador.';
+    }
+    return '';
+  };
+
+  const stepper = useStepper(STEPS, validateStep);
+
   const submit = () => {
     setError('');
-    if (!applicationId) return setError('Escolha a candidatura.');
-    if (!when) return setError('Indique a data e hora.');
-    if (new Date(when).getTime() < Date.now())
-      return setError('A data tem de ser futura.');
-    if (people.length === 0)
-      return setError('Adicione pelo menos um entrevistador.');
+    const problem = stepper.steps.map((_, s) => validateStep(s)).find(Boolean);
+    if (problem) return setError(problem);
     const mins = Number(duration);
-    if (!Number.isInteger(mins) || mins < 10 || mins > 480) {
-      return setError('A duração deve ser entre 10 e 480 minutos.');
-    }
-    if (link.trim() && !/^https?:\/\//i.test(link.trim())) {
-      return setError('A ligação deve começar por http:// ou https://.');
-    }
     const body: InterviewInput = {
       applicationId,
       type,
@@ -104,6 +130,7 @@ export function ScheduleInterviewModal({
         description="Os entrevistadores e o candidato recebem o convite automaticamente."
         className="max-h-[90vh] max-w-2xl overflow-y-auto"
       >
+        <ModalSteps stepper={stepper} />
         <div className="mt-5 space-y-4">
           {error && (
             <div
@@ -115,156 +142,159 @@ export function ScheduleInterviewModal({
             </div>
           )}
 
-          <FormField label="Candidatura *" htmlFor="si-app">
-            <NativeSelect
-              id="si-app"
-              className="w-full"
-              value={applicationId}
-              disabled={Boolean(presetApp)}
-              onChange={(e) => setApplicationId(e.target.value)}
-            >
-              <option value="">— Escolher —</option>
-              {(apps.data?.data ?? []).map((a) => (
-                <option key={a.id} value={a.id}>
-                  {a.candidate.fullName}
-                  {a.vacancy ? ` · ${a.vacancy.code}` : ''}
-                </option>
-              ))}
-            </NativeSelect>
-          </FormField>
-
-          <div className="grid gap-4 sm:grid-cols-3">
-            <FormField label="Tipo *" htmlFor="si-type">
+          <StepPanel stepper={stepper} index={0}>
+            <FormField label="Candidatura *" htmlFor="si-app">
               <NativeSelect
-                id="si-type"
+                id="si-app"
                 className="w-full"
-                value={type}
-                onChange={(e) => setType(e.target.value)}
+                value={applicationId}
+                disabled={Boolean(presetApp)}
+                onChange={(e) => setApplicationId(e.target.value)}
               >
-                {Object.entries(INTERVIEW_TYPE_LABEL).map(([k, l]) => (
-                  <option key={k} value={k}>
-                    {l}
+                <option value="">— Escolher —</option>
+                {(apps.data?.data ?? []).map((a) => (
+                  <option key={a.id} value={a.id}>
+                    {a.candidate.fullName}
+                    {a.vacancy ? ` · ${a.vacancy.code}` : ''}
                   </option>
                 ))}
               </NativeSelect>
             </FormField>
-            <FormField label="Modalidade" htmlFor="si-mode">
-              <NativeSelect
-                id="si-mode"
-                className="w-full"
-                value={mode}
-                onChange={(e) => setMode(e.target.value)}
-              >
-                {Object.entries(INTERVIEW_MODE_LABEL).map(([k, l]) => (
-                  <option key={k} value={k}>
-                    {l}
-                  </option>
-                ))}
-              </NativeSelect>
-            </FormField>
-            <FormField label="Duração (min)" htmlFor="si-dur">
-              <Input
-                id="si-dur"
-                type="number"
-                min={10}
-                max={480}
-                value={duration}
-                onChange={(e) => setDuration(e.target.value)}
-              />
-            </FormField>
-          </div>
 
-          <div className="grid gap-4 sm:grid-cols-2">
-            <FormField label="Data e hora *" htmlFor="si-when">
-              <Input
-                id="si-when"
-                type="datetime-local"
-                value={when}
-                onChange={(e) => setWhen(e.target.value)}
-              />
-            </FormField>
-            <FormField label="Prazo da ficha de avaliação" htmlFor="si-due">
-              <Input
-                id="si-due"
-                type="datetime-local"
-                value={due}
-                onChange={(e) => setDue(e.target.value)}
-              />
-            </FormField>
-            <FormField label="Local" htmlFor="si-loc">
-              <Input
-                id="si-loc"
-                value={location}
-                maxLength={300}
-                onChange={(e) => setLocation(e.target.value)}
-              />
-            </FormField>
-            <FormField label="Ligação (Zoom/Teams)" htmlFor="si-link">
-              <Input
-                id="si-link"
-                type="url"
-                placeholder="https://"
-                value={link}
-                maxLength={500}
-                onChange={(e) => setLink(e.target.value)}
-              />
-            </FormField>
-          </div>
-
-          <FormField
-            label="Entrevistadores *"
-            htmlFor="si-people"
-            hint="O primeiro adicionado é o líder."
-          >
-            <div className="space-y-2">
-              {people.length > 0 && (
-                <ul className="flex flex-wrap gap-2">
-                  {people.map((p) => (
-                    <li
-                      key={p.id}
-                      className="flex items-center gap-1 rounded-pill bg-info py-0.5 pl-3 pr-1 text-sm font-semibold text-white"
-                    >
-                      {p.name}
-                      <IconButton
-                        icon={X}
-                        label={`Remover ${p.name}`}
-                        intent="ghost"
-                        size="compact"
-                        type="button"
-                        onClick={() =>
-                          setPeople((l) => l.filter((x) => x.id !== p.id))
-                        }
-                      />
-                    </li>
+            <div className="grid gap-4 sm:grid-cols-3">
+              <FormField label="Tipo *" htmlFor="si-type">
+                <NativeSelect
+                  id="si-type"
+                  className="w-full"
+                  value={type}
+                  onChange={(e) => setType(e.target.value)}
+                >
+                  {Object.entries(INTERVIEW_TYPE_LABEL).map(([k, l]) => (
+                    <option key={k} value={k}>
+                      {l}
+                    </option>
                   ))}
-                </ul>
-              )}
-              <EmployeePickerAdd
-                key={pickerKey}
-                onPick={(u) => {
-                  if (!people.some((p) => p.id === u.id))
-                    setPeople((l) => [...l, u]);
-                  setPickerKey((k) => k + 1);
-                }}
-              />
+                </NativeSelect>
+              </FormField>
+              <FormField label="Modalidade" htmlFor="si-mode">
+                <NativeSelect
+                  id="si-mode"
+                  className="w-full"
+                  value={mode}
+                  onChange={(e) => setMode(e.target.value)}
+                >
+                  {Object.entries(INTERVIEW_MODE_LABEL).map(([k, l]) => (
+                    <option key={k} value={k}>
+                      {l}
+                    </option>
+                  ))}
+                </NativeSelect>
+              </FormField>
+              <FormField label="Duração (min)" htmlFor="si-dur">
+                <Input
+                  id="si-dur"
+                  type="number"
+                  min={10}
+                  max={480}
+                  value={duration}
+                  onChange={(e) => setDuration(e.target.value)}
+                />
+              </FormField>
             </div>
-          </FormField>
+          </StepPanel>
 
-          <FormField label="Notas" htmlFor="si-notes">
-            <Textarea
-              id="si-notes"
-              rows={2}
-              className="w-full"
-              maxLength={2000}
-              value={notes}
-              onChange={(e) => setNotes(e.target.value)}
-            />
-          </FormField>
+          <StepPanel stepper={stepper} index={1}>
+            <div className="grid gap-4 sm:grid-cols-2">
+              <FormField label="Data e hora *" htmlFor="si-when">
+                <Input
+                  id="si-when"
+                  type="datetime-local"
+                  value={when}
+                  onChange={(e) => setWhen(e.target.value)}
+                />
+              </FormField>
+              <FormField label="Prazo da ficha de avaliação" htmlFor="si-due">
+                <Input
+                  id="si-due"
+                  type="datetime-local"
+                  value={due}
+                  onChange={(e) => setDue(e.target.value)}
+                />
+              </FormField>
+              <FormField label="Local" htmlFor="si-loc">
+                <Input
+                  id="si-loc"
+                  value={location}
+                  maxLength={300}
+                  onChange={(e) => setLocation(e.target.value)}
+                />
+              </FormField>
+              <FormField label="Ligação (Zoom/Teams)" htmlFor="si-link">
+                <Input
+                  id="si-link"
+                  type="url"
+                  placeholder="https://"
+                  value={link}
+                  maxLength={500}
+                  onChange={(e) => setLink(e.target.value)}
+                />
+              </FormField>
+            </div>
+          </StepPanel>
 
-          <div className="flex justify-end gap-2 pt-2">
-            <Button intent="ghost" type="button" onClick={onClose}>
-              Cancelar
-            </Button>
+          <StepPanel stepper={stepper} index={2}>
+            <FormField
+              label="Entrevistadores *"
+              htmlFor="si-people"
+              hint="O primeiro adicionado é o líder."
+            >
+              <div className="space-y-2">
+                {people.length > 0 && (
+                  <ul className="flex flex-wrap gap-2">
+                    {people.map((p) => (
+                      <li
+                        key={p.id}
+                        className="flex items-center gap-1 rounded-pill bg-info py-0.5 pl-3 pr-1 text-sm font-semibold text-white"
+                      >
+                        {p.name}
+                        <IconButton
+                          icon={X}
+                          label={`Remover ${p.name}`}
+                          intent="ghost"
+                          size="compact"
+                          type="button"
+                          onClick={() =>
+                            setPeople((l) => l.filter((x) => x.id !== p.id))
+                          }
+                        />
+                      </li>
+                    ))}
+                  </ul>
+                )}
+                <EmployeePickerAdd
+                  key={pickerKey}
+                  onPick={(u) => {
+                    if (!people.some((p) => p.id === u.id))
+                      setPeople((l) => [...l, u]);
+                    setPickerKey((k) => k + 1);
+                  }}
+                />
+              </div>
+            </FormField>
+
+            <FormField label="Notas" htmlFor="si-notes">
+              <Textarea
+                id="si-notes"
+                rows={2}
+                className="w-full"
+                maxLength={2000}
+                value={notes}
+                onChange={(e) => setNotes(e.target.value)}
+              />
+            </FormField>
+          </StepPanel>
+
+          <StepFooter stepper={stepper} onCancel={onClose}>
             <Button
               type="button"
               disabled={schedule.isPending}
@@ -272,7 +302,7 @@ export function ScheduleInterviewModal({
             >
               {schedule.isPending ? 'A agendar…' : 'Agendar'}
             </Button>
-          </div>
+          </StepFooter>
         </div>
       </ModalContent>
     </Modal>
