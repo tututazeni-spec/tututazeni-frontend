@@ -29,8 +29,8 @@ const SEV_LABEL: Record<string, string> = {
 };
 
 const TYPE_LABEL: Record<string, string> = {
-  LEARNING: 'Aprendizado',
-  PERFORMANCE: 'Performance',
+  LEARNING: 'Aprendizagem',
+  PERFORMANCE: 'Desempenho',
   TALENT: 'Talento',
   ENGAGEMENT: 'Envolvimento',
 };

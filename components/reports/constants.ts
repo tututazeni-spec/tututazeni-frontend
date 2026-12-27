@@ -69,10 +69,10 @@ export const CAT_CONFIG: Record<
 > = {
   HR: { label: 'RH & Pessoas', icon: Users, ...TOKEN.primary },
   LEARNING: { label: 'Aprendizagem', icon: BookOpen, ...TOKEN.info },
-  PERFORMANCE: { label: 'Performance', icon: Star, ...TOKEN.warning },
+  PERFORMANCE: { label: 'Desempenho', icon: Star, ...TOKEN.warning },
   TALENT: { label: 'Talento', icon: TrendingUp, ...TOKEN.success },
   ENGAGEMENT: { label: 'Envolvimento', icon: Activity, ...TOKEN.accent },
-  COMPLIANCE: { label: 'Compliance', icon: Shield, ...TOKEN.danger },
+  COMPLIANCE: { label: 'Conformidade', icon: Shield, ...TOKEN.danger },
   OPERATIONAL: { label: 'Operacional', icon: BarChart2, ...TOKEN.neutral },
   FINANCIAL: { label: 'Financeiro', icon: BarChart2, ...TOKEN.neutral },
   PAYROLL: { label: 'Remuneração', icon: Wallet, ...TOKEN.success },

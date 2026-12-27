@@ -40,6 +40,17 @@ const DEPARTMENT_COLORS = [
 // Percentagens cujo nome não contém rate/pct/ratio.
 const PERCENT_KEYS = new Set(['abandonment', 'pdpCoverage']);
 
+// Tipos de competência (enum da API) mostrados por baixo do nome.
+const COMPETENCY_TYPES: Record<string, string> = {
+  BEHAVIORAL: 'Comportamental',
+  HARD_SKILL: 'Competência técnica',
+  SOFT_SKILL: 'Competência comportamental',
+  CULTURE: 'Cultura',
+  LEADERSHIP: 'Liderança',
+  VITALITY: 'Vitalidade',
+  CUSTOM: 'Personalizado',
+};
+
 interface ReportOutputProps {
   data: ReportData;
   reportKey: string;
@@ -83,7 +94,7 @@ const SUMMARY_LABELS: Record<string, string> = {
   pdpCoverage: 'Cobertura de PDI',
   succession: 'Planos de Sucessão',
   avgCompetency: 'Competência Média',
-  avgPerformance: 'Performance Média',
+  avgPerformance: 'Desempenho Médio',
   // compliance
   mandatoryTotal: 'Formações Obrigatórias',
   mandatoryCompleted: 'Obrigatórias Concluídas',
@@ -228,7 +239,7 @@ export function ReportOutput({ data }: ReportOutputProps) {
         <Card className="overflow-hidden">
           <div className="px-4 py-3 border-b border-border bg-brand-dark text-xs font-medium text-white uppercase tracking-wide">
             {data.topPerformers
-              ? 'Top Performers'
+              ? 'Melhores Desempenhos'
               : data.topCourses
                 ? 'Top Cursos'
                 : data.skills
@@ -261,7 +272,9 @@ export function ReportOutput({ data }: ReportOutputProps) {
                 const sub =
                   item.user?.department?.name ??
                   item.course?.category ??
-                  item.competency?.type ??
+                  (item.competency?.type &&
+                    (COMPETENCY_TYPES[item.competency.type] ??
+                      item.competency.type)) ??
                   '';
                 const isGap = !!data.skills;
                 const valueClass = isGap
@@ -294,7 +307,7 @@ export function ReportOutput({ data }: ReportOutputProps) {
                           ? val
                           : val.toFixed(1)
                         : val}
-                      {isGap ? ' gap' : ''}
+                      {isGap ? ' de lacuna' : ''}
                     </span>
                   </div>
                 );
