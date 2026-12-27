@@ -4,7 +4,7 @@
 
 'use client';
 
-import { BarChart2 } from 'lucide-react';
+import { BarChart2, Wallet } from 'lucide-react';
 import { AlertCard } from '@/components/ui/AlertCard';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { NavyStatCard } from '@/components/ui/NavyStatCard';
@@ -18,10 +18,24 @@ import {
 } from '@/components/ui/Table';
 import { kpiStyle } from './kpiStyle';
 import { PercentGauge } from './PercentGauge';
+import { formatAmount } from './utils';
 import type { CatalogReport } from './types';
 
 /** Linhas mostradas no ecrã por tabela; a exportação leva todas. */
 const MAX_ROWS = 100;
+
+/** Cartão de um indicador; os montantes (carteira) vão com 2 casas. */
+function SummaryCard({ label, value }: CatalogReport['summary'][number]) {
+  const style = kpiStyle(label);
+  const money = style.icon === Wallet && typeof value === 'number';
+  return (
+    <NavyStatCard
+      {...style}
+      label={label}
+      value={money ? formatAmount(value) : (value ?? '—')}
+    />
+  );
+}
 
 export function CatalogOutput({ report }: { report: CatalogReport }) {
   const empty = !report.summary.length && !report.sections.length;
@@ -59,12 +73,7 @@ export function CatalogOutput({ report }: { report: CatalogReport }) {
                 }
               />
             ) : (
-              <NavyStatCard
-                key={kpi.label}
-                {...kpiStyle(kpi.label)}
-                label={kpi.label}
-                value={kpi.value ?? '—'}
-              />
+              <SummaryCard key={kpi.label} {...kpi} />
             ),
           )}
         </div>

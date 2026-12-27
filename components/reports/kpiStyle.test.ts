@@ -1,6 +1,7 @@
 import { BarChart2, Wallet } from 'lucide-react';
 import { describe, expect, it } from 'vitest';
 import { kpiStyle } from './kpiStyle';
+import { formatAmount } from './utils';
 
 const LABELS = [
   'A decorrer',
@@ -206,6 +207,13 @@ describe('kpiStyle', () => {
       'Valor total',
     ])
       expect(kpiStyle(l).icon).toBe(Wallet);
+  });
+
+  it('escreve os montantes como 0 000 000,00', () => {
+    expect(formatAmount(1234567.5)).toBe('1\u00a0234\u00a0567,50');
+    expect(formatAmount(1000)).toBe('1\u00a0000,00');
+    expect(formatAmount(-45200)).toBe('-45\u00a0200,00');
+    expect(formatAmount(0)).toBe('0,00');
   });
 
   it('distingue o bom do mau', () => {
