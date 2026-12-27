@@ -59,6 +59,36 @@ describe('Central de Relatórios', () => {
     expect(screen.getByText('1500')).toBeInTheDocument();
   });
 
+  it('põe líquido e ilíquido junto dos recibos e IRT e custo em baixo', () => {
+    render(
+      <CatalogOutput
+        report={{
+          title: 'Folha',
+          summary: [
+            'Recibos',
+            'Total ilíquido',
+            'Total líquido',
+            'Total de descontos',
+            'Segurança Social (INSS)',
+            'IRT',
+            'Custo para a empresa',
+          ].map((label) => ({ label, value: 1 })),
+          sections: [],
+        }}
+      />,
+    );
+    expect(
+      screen.getAllByRole('img').map((i) => i.getAttribute('alt')),
+    ).toEqual([
+      'Total líquido',
+      'Total ilíquido',
+      'IRT',
+      'Custo para a empresa',
+      'Total de descontos',
+      'Segurança Social (INSS)',
+    ]);
+  });
+
   it('lista os conteúdos no relatório de utilização (antes aparecia vazio)', () => {
     render(
       <ReportOutput

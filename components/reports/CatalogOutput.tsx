@@ -59,6 +59,21 @@ const MONEY_COLUMNS = new Set([
 
 type Kpi = CatalogReport['summary'][number];
 
+// Disposição da folha: estas carteiras sobem para a linha de Colaboradores e
+// Recibos; as restantes ficam em baixo por esta ordem.
+const TOP_WALLETS = ['Total líquido', 'Total ilíquido'];
+const BOTTOM_WALLETS = [
+  'IRT',
+  'Custo para a empresa',
+  'Total de descontos',
+  'Segurança Social (INSS)',
+  'Valor total',
+];
+
+/** Carteiras presentes no resumo, pela ordem pedida. */
+const pickWallets = (summary: Kpi[], order: string[]) =>
+  order.flatMap((label) => summary.filter((k) => k.label === label));
+
 function MoneyWallet({ label, value }: Kpi) {
   const { deduction } = WALLETS[label];
   return (
@@ -88,7 +103,9 @@ function formatCell(
 
 export function CatalogOutput({ report }: { report: CatalogReport }) {
   const empty = !report.summary.length && !report.sections.length;
-  const wallets = report.summary.filter((k) => k.label in WALLETS);
+  const topWallets = pickWallets(report.summary, TOP_WALLETS);
+  const wallets = pickWallets(report.summary, BOTTOM_WALLETS);
+  const payroll = topWallets.length > 0 || wallets.length > 0;
   const cards = report.summary.filter((k) => !(k.label in WALLETS));
 
   return (
@@ -110,8 +127,8 @@ export function CatalogOutput({ report }: { report: CatalogReport }) {
         />
       )}
 
-      {cards.length > 0 && (
-        <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
+      {(cards.length > 0 || topWallets.length > 0) && (
+        <div className="grid grid-cols-2 items-start gap-4 md:grid-cols-4">
           {cards.map((kpi) =>
             // Sem valor não há ponteiro a mostrar: fica o cartão com «—».
             kpi.label.includes('%') && typeof kpi.value === 'number' ? (
@@ -132,6 +149,9 @@ export function CatalogOutput({ report }: { report: CatalogReport }) {
               />
             ),
           )}
+          {topWallets.map((kpi) => (
+            <MoneyWallet key={kpi.label} {...kpi} />
+          ))}
         </div>
       )}
 
@@ -162,7 +182,7 @@ export function CatalogOutput({ report }: { report: CatalogReport }) {
                 <TableRow key={i} className="hover:bg-transparent">
                   {section.columns.map((c) => (
                     <TableCell key={c.key}>
-                      {formatCell(c.key, row[c.key], wallets.length > 0)}
+                      {formatCell(c.key, row[c.key], payroll)}
                     </TableCell>
                   ))}
                 </TableRow>
