@@ -1,5 +1,15 @@
 import { describe, expect, test, vi, beforeEach } from 'vitest';
-import { render, screen, fireEvent, waitFor } from '@testing-library/react';
+import {
+  render,
+  screen,
+  fireEvent,
+  waitFor,
+  configure,
+} from '@testing-library/react';
+import { goToLastStep } from '@/components/ui/stepperTestUtils';
+
+// Os painéis das outras etapas ficam escondidos mas montados.
+configure({ defaultHidden: true });
 
 const post = vi.fn().mockResolvedValue({ id: 1 });
 vi.mock('@/lib/apiClient', () => ({
@@ -76,6 +86,7 @@ describe('CreateCourseModal', () => {
     fireEvent.change(screen.getByLabelText('Título *'), {
       target: { value: 'Curso Novo' },
     });
+    goToLastStep();
     fireEvent.click(screen.getByRole('button', { name: 'Criar Curso' }));
 
     await waitFor(() => expect(post).toHaveBeenCalledTimes(1));
@@ -95,6 +106,7 @@ describe('CreateCourseModal', () => {
       target: { value: 'Curso Com Capa' },
     });
     fireEvent.click(screen.getByRole('button', { name: 'stub-pick-image' }));
+    goToLastStep();
     fireEvent.click(screen.getByRole('button', { name: 'Criar Curso' }));
 
     await waitFor(() => expect(post).toHaveBeenCalledTimes(1));
@@ -111,7 +123,11 @@ describe('CreateCourseModal', () => {
 
   test('sem título — não submete (validação)', () => {
     render(<CreateCourseModal onClose={vi.fn()} onSuccess={vi.fn()} />);
-    fireEvent.click(screen.getByRole('button', { name: 'Criar Curso' }));
+    goToLastStep();
+    expect(screen.getByText('Indique o título do curso.')).toBeInTheDocument();
+    expect(
+      screen.queryByRole('button', { name: 'Criar Curso' }),
+    ).not.toBeInTheDocument();
     expect(post).not.toHaveBeenCalled();
   });
 });

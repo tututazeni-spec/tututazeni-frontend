@@ -54,6 +54,12 @@ import type {
   Severity,
 } from './types';
 import { EmptyState } from '@/components/ui/EmptyState';
+import {
+  ModalSteps,
+  StepFooter,
+  StepPanel,
+  useStepper,
+} from '@/components/ui/Stepper';
 
 export const INCIDENT_STATUS: Record<
   IncidentStatus,
@@ -150,6 +156,8 @@ export interface IncidentPrefill {
   auditLogId?: number;
 }
 
+const NEW_INCIDENT_MODAL_STEPS = ['Incidente', 'Responsável e evento'] as const;
+
 export function NewIncidentModal({
   prefill,
   onClose,
@@ -201,12 +209,14 @@ export function NewIncidentModal({
     create.mutate(undefined);
   };
 
+  const stepper = useStepper(NEW_INCIDENT_MODAL_STEPS);
   return (
     <Modal open onOpenChange={(o) => !o && onClose()}>
       <ModalContent
         title="Registar incidente"
         className="max-h-[90vh] max-w-lg overflow-y-auto"
       >
+        <ModalSteps stepper={stepper} />
         <div className="mt-4 space-y-4">
           {error && (
             <div className="flex items-center gap-2 rounded-card bg-danger-subtle p-3 text-sm text-danger-ink">
@@ -214,80 +224,81 @@ export function NewIncidentModal({
               {error}
             </div>
           )}
-          <FormField label="Título *" htmlFor="inc-title">
-            <Input
-              id="inc-title"
-              value={form.title}
-              onChange={(e) =>
-                setForm((f) => ({ ...f, title: e.target.value }))
-              }
-            />
-          </FormField>
-          <FormField label="Descrição" htmlFor="inc-desc">
-            <Textarea
-              id="inc-desc"
-              rows={3}
-              className="w-full"
-              value={form.description}
-              onChange={(e) =>
-                setForm((f) => ({ ...f, description: e.target.value }))
-              }
-            />
-          </FormField>
-          <div className="grid grid-cols-2 gap-3">
-            <FormField label="Categoria *" htmlFor="inc-cat">
-              <Select
-                items={CATEGORIES}
-                value={form.category}
-                onValueChange={(v) => setForm((f) => ({ ...f, category: v }))}
-              />
-            </FormField>
-            <FormField label="Gravidade *" htmlFor="inc-sev">
-              <Select
-                items={SEVERITY_ITEMS}
-                value={form.severity}
-                onValueChange={(v) =>
-                  setForm((f) => ({ ...f, severity: v as Severity }))
+          <StepPanel stepper={stepper} index={0}>
+            <FormField label="Título *" htmlFor="inc-title">
+              <Input
+                id="inc-title"
+                value={form.title}
+                onChange={(e) =>
+                  setForm((f) => ({ ...f, title: e.target.value }))
                 }
               />
             </FormField>
-          </div>
-          <FormField label="Tipo de incidente" htmlFor="inc-type">
-            <Select
-              items={TYPES}
-              value={form.type || undefined}
-              onValueChange={(v) => setForm((f) => ({ ...f, type: v }))}
+            <FormField label="Descrição" htmlFor="inc-desc">
+              <Textarea
+                id="inc-desc"
+                rows={3}
+                className="w-full"
+                value={form.description}
+                onChange={(e) =>
+                  setForm((f) => ({ ...f, description: e.target.value }))
+                }
+              />
+            </FormField>
+            <div className="grid grid-cols-2 gap-3">
+              <FormField label="Categoria *" htmlFor="inc-cat">
+                <Select
+                  items={CATEGORIES}
+                  value={form.category}
+                  onValueChange={(v) => setForm((f) => ({ ...f, category: v }))}
+                />
+              </FormField>
+              <FormField label="Gravidade *" htmlFor="inc-sev">
+                <Select
+                  items={SEVERITY_ITEMS}
+                  value={form.severity}
+                  onValueChange={(v) =>
+                    setForm((f) => ({ ...f, severity: v as Severity }))
+                  }
+                />
+              </FormField>
+            </div>
+            <FormField label="Tipo de incidente" htmlFor="inc-type">
+              <Select
+                items={TYPES}
+                value={form.type || undefined}
+                onValueChange={(v) => setForm((f) => ({ ...f, type: v }))}
+              />
+            </FormField>
+          </StepPanel>
+          <StepPanel stepper={stepper} index={1}>
+            <DepartmentUserPicker
+              label="Responsável pela análise"
+              htmlFor="inc-assignee"
+              value={assignee}
+              onChange={setAssignee}
             />
-          </FormField>
-          <DepartmentUserPicker
-            label="Responsável pela análise"
-            htmlFor="inc-assignee"
-            value={assignee}
-            onChange={setAssignee}
-          />
-          <FormField
-            label="Evento de auditoria relacionado (ID)"
-            htmlFor="inc-log"
-            hint="Fica logo anexado como evidência."
-          >
-            <Input
-              id="inc-log"
-              type="number"
-              min={1}
-              value={form.auditLogId}
-              onChange={(e) =>
-                setForm((f) => ({ ...f, auditLogId: e.target.value }))
-              }
-            />
-          </FormField>
-          <div className="flex justify-end gap-2 pt-2">
-            <Button intent="secondary" onClick={onClose}>
-              Cancelar
-            </Button>
+            <FormField
+              label="Evento de auditoria relacionado (ID)"
+              htmlFor="inc-log"
+              hint="Fica logo anexado como evidência."
+            >
+              <Input
+                id="inc-log"
+                type="number"
+                min={1}
+                value={form.auditLogId}
+                onChange={(e) =>
+                  setForm((f) => ({ ...f, auditLogId: e.target.value }))
+                }
+              />
+            </FormField>
+          </StepPanel>
+          <StepFooter stepper={stepper} onCancel={onClose}>
             <Button loading={create.isPending} onClick={submit}>
               Registar
             </Button>
-          </div>
+          </StepFooter>
         </div>
       </ModalContent>
     </Modal>

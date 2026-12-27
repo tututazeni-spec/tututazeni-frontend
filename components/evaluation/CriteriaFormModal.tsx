@@ -22,6 +22,12 @@ import { Textarea } from '@/components/ui/Textarea';
 import { CRITERIA_CATEGORY_OPTIONS } from './constants';
 import type { EvalCriteria, EvalScale, EvalTemplate } from './types';
 import { Checkbox } from '@/components/ui/Checkbox';
+import {
+  ModalSteps,
+  StepFooter,
+  StepPanel,
+  useStepper,
+} from '@/components/ui/Stepper';
 
 export interface CriteriaFormModalProps {
   criteria?: EvalCriteria | null;
@@ -56,6 +62,11 @@ const splitIndicators = (text: string) =>
     .split('\n')
     .map((l) => l.trim())
     .filter(Boolean);
+
+const CRITERIA_FORM_MODAL_STEPS = [
+  'Identificação',
+  'Escala e indicadores',
+] as const;
 
 export function CriteriaFormModal({
   criteria,
@@ -181,6 +192,11 @@ export function CriteriaFormModal({
     ...(scales ?? []).map((s) => ({ value: String(s.id), label: s.name })),
   ];
 
+  const validateStep = (s: number): string => {
+    if (s === 0 && !form.name.trim()) return 'Indique o nome do critério.';
+    return '';
+  };
+  const stepper = useStepper(CRITERIA_FORM_MODAL_STEPS, validateStep);
   return (
     <Modal open onOpenChange={(open) => !open && onClose()}>
       <ModalContent
@@ -192,6 +208,7 @@ export function CriteriaFormModal({
         }
         className="max-w-lg max-h-[90vh] overflow-y-auto"
       >
+        <ModalSteps stepper={stepper} />
         <div className="mt-5 space-y-4">
           {(validationError || submitError) && (
             <div className="flex items-center gap-2 p-3 bg-danger-subtle text-danger-ink rounded-card text-sm">
@@ -200,124 +217,125 @@ export function CriteriaFormModal({
             </div>
           )}
 
-          <FormField label="Nome *" htmlFor="crit-name">
-            <Input
-              id="crit-name"
-              value={form.name}
-              onChange={(e) => setField('name', e.target.value)}
-              className="w-full"
-              placeholder="Ex.: Orientação para resultados"
-            />
-          </FormField>
-
-          <div className="grid grid-cols-2 gap-3">
-            <FormField label="Código" htmlFor="crit-code">
+          <StepPanel stepper={stepper} index={0}>
+            <FormField label="Nome *" htmlFor="crit-name">
               <Input
-                id="crit-code"
-                value={form.code}
-                onChange={(e) => setField('code', e.target.value)}
+                id="crit-name"
+                value={form.name}
+                onChange={(e) => setField('name', e.target.value)}
                 className="w-full"
-                placeholder="Ex.: CRIT-014"
+                placeholder="Ex.: Orientação para resultados"
               />
             </FormField>
-            <FormField label="Peso padrão" htmlFor="crit-weight">
-              <Input
-                id="crit-weight"
-                type="number"
-                min={0}
-                step={0.1}
-                value={form.weight}
-                onChange={(e) => setField('weight', e.target.value)}
-                className="w-full"
-              />
-            </FormField>
-          </div>
 
-          <FormField label="Categoria" htmlFor="crit-category">
-            <Select
-              items={[{ value: '', label: 'Sem categoria' }, ...CATEGORY_ITEMS]}
-              value={form.category}
-              onValueChange={(v) => setField('category', v)}
-              className="w-full"
-            />
-          </FormField>
-
-          <FormField label="Escala de avaliação" htmlFor="crit-scale">
-            <Select
-              items={scaleItems}
-              value={form.scaleId}
-              onValueChange={(v) => setField('scaleId', v)}
-              className="w-full"
-            />
-          </FormField>
-
-          <FormField label="Descrição" htmlFor="crit-description">
-            <Textarea
-              id="crit-description"
-              value={form.description}
-              onChange={(e) => setField('description', e.target.value)}
-              className="w-full"
-              rows={2}
-            />
-          </FormField>
-
-          <FormField
-            label="Indicadores comportamentais"
-            htmlFor="crit-indicators"
-          >
-            <div
-              role="group"
-              aria-label="Indicadores sugeridos"
-              className="mb-2 flex flex-wrap gap-2"
-            >
-              {INDICATOR_SUGGESTIONS.map((s) => {
-                const active = selectedIndicators.includes(s);
-                return (
-                  <button
-                    key={s}
-                    type="button"
-                    aria-pressed={active}
-                    onClick={() => toggleIndicator(s)}
-                    className={
-                      active
-                        ? 'rounded-full border-[1.5px] border-brand bg-brand px-3 py-1 text-xs text-white'
-                        : 'rounded-full border-[1.5px] border-field bg-surface px-3 py-1 text-xs text-field-ink hover:bg-field-soft'
-                    }
-                  >
-                    {s}
-                  </button>
-                );
-              })}
+            <div className="grid grid-cols-2 gap-3">
+              <FormField label="Código" htmlFor="crit-code">
+                <Input
+                  id="crit-code"
+                  value={form.code}
+                  onChange={(e) => setField('code', e.target.value)}
+                  className="w-full"
+                  placeholder="Ex.: CRIT-014"
+                />
+              </FormField>
+              <FormField label="Peso padrão" htmlFor="crit-weight">
+                <Input
+                  id="crit-weight"
+                  type="number"
+                  min={0}
+                  step={0.1}
+                  value={form.weight}
+                  onChange={(e) => setField('weight', e.target.value)}
+                  className="w-full"
+                />
+              </FormField>
             </div>
-            <Textarea
-              id="crit-indicators"
-              value={form.behavioralIndicators}
-              onChange={(e) => setField('behavioralIndicators', e.target.value)}
-              className="w-full"
-              rows={3}
-              placeholder="Escolhe acima ou escreve outros — um indicador por linha"
-            />
-          </FormField>
 
-          {isEdit && (
-            <label className="flex cursor-pointer items-center gap-2 font-body text-sm text-ink-muted">
-              <Checkbox
-                checked={isActive}
-                onChange={(e) => setIsActive(e.target.checked)}
+            <FormField label="Categoria" htmlFor="crit-category">
+              <Select
+                items={[
+                  { value: '', label: 'Sem categoria' },
+                  ...CATEGORY_ITEMS,
+                ]}
+                value={form.category}
+                onValueChange={(v) => setField('category', v)}
+                className="w-full"
               />
-              Activo
-            </label>
-          )}
+            </FormField>
+          </StepPanel>
+          <StepPanel stepper={stepper} index={1}>
+            <FormField label="Escala de avaliação" htmlFor="crit-scale">
+              <Select
+                items={scaleItems}
+                value={form.scaleId}
+                onValueChange={(v) => setField('scaleId', v)}
+                className="w-full"
+              />
+            </FormField>
+
+            <FormField label="Descrição" htmlFor="crit-description">
+              <Textarea
+                id="crit-description"
+                value={form.description}
+                onChange={(e) => setField('description', e.target.value)}
+                className="w-full"
+                rows={2}
+              />
+            </FormField>
+
+            <FormField
+              label="Indicadores comportamentais"
+              htmlFor="crit-indicators"
+            >
+              <div
+                role="group"
+                aria-label="Indicadores sugeridos"
+                className="mb-2 flex flex-wrap gap-2"
+              >
+                {INDICATOR_SUGGESTIONS.map((s) => {
+                  const active = selectedIndicators.includes(s);
+                  return (
+                    <button
+                      key={s}
+                      type="button"
+                      aria-pressed={active}
+                      onClick={() => toggleIndicator(s)}
+                      className={
+                        active
+                          ? 'rounded-full border-[1.5px] border-brand bg-brand px-3 py-1 text-xs text-white'
+                          : 'rounded-full border-[1.5px] border-field bg-surface px-3 py-1 text-xs text-field-ink hover:bg-field-soft'
+                      }
+                    >
+                      {s}
+                    </button>
+                  );
+                })}
+              </div>
+              <Textarea
+                id="crit-indicators"
+                value={form.behavioralIndicators}
+                onChange={(e) =>
+                  setField('behavioralIndicators', e.target.value)
+                }
+                className="w-full"
+                rows={3}
+                placeholder="Escolhe acima ou escreve outros — um indicador por linha"
+              />
+            </FormField>
+
+            {isEdit && (
+              <label className="flex cursor-pointer items-center gap-2 font-body text-sm text-ink-muted">
+                <Checkbox
+                  checked={isActive}
+                  onChange={(e) => setIsActive(e.target.checked)}
+                />
+                Activo
+              </label>
+            )}
+          </StepPanel>
         </div>
 
-        <div className="mt-6 flex gap-3 border-t border-border pt-4">
-          <Button
-            intent="secondary"
-            className="flex-1 justify-center"
-            onClick={onClose}
-          >
-            Cancelar
-          </Button>
+        <StepFooter stepper={stepper} onCancel={onClose}>
           <Button
             className="flex-1 justify-center"
             onClick={handleSubmit}
@@ -325,7 +343,7 @@ export function CriteriaFormModal({
           >
             {isEdit ? 'Guardar' : 'Guardar critério'}
           </Button>
-        </div>
+        </StepFooter>
       </ModalContent>
     </Modal>
   );

@@ -17,11 +17,18 @@ import { Textarea } from '@/components/ui/Textarea';
 import { AUDIENCE_ROLES, POLICY_CATEGORY } from './constants';
 import { FormModal, optStr } from './shared';
 import type { PolicyFormSource } from './types';
+import { StepPanel, useStepper } from '@/components/ui/Stepper';
 
 export interface PolicyFormModalProps {
   policy?: PolicyFormSource;
   onClose: () => void;
 }
+
+const POLICY_FORM_MODAL_STEPS = [
+  'Identificação',
+  'Destinatários',
+  'Texto',
+] as const;
 
 export function PolicyFormModal({ policy: p, onClose }: PolicyFormModalProps) {
   const notify = useToast();
@@ -68,8 +75,14 @@ export function PolicyFormModal({ policy: p, onClose }: PolicyFormModalProps) {
     );
   };
 
+  const validateStep = (s: number): string => {
+    if (s === 0 && !title.trim()) return 'Indique o título da política.';
+    return '';
+  };
+  const stepper = useStepper(POLICY_FORM_MODAL_STEPS, validateStep);
   return (
     <FormModal
+      stepper={stepper}
       title={p ? 'Editar política' : 'Nova política'}
       description={
         p
@@ -81,84 +94,88 @@ export function PolicyFormModal({ policy: p, onClose }: PolicyFormModalProps) {
       pending={save.isPending}
       error={error}
     >
-      <FormField label="Título *" htmlFor="pol-title">
-        <Input
-          id="pol-title"
-          value={title}
-          maxLength={200}
-          onChange={(e) => setTitle(e.target.value)}
-        />
-      </FormField>
-      <div className="grid gap-4 sm:grid-cols-2">
-        <FormField label="Categoria" htmlFor="pol-cat">
-          <NativeSelect
-            id="pol-cat"
-            className="w-full"
-            value={category}
-            onChange={(e) => setCategory(e.target.value)}
-          >
-            {Object.entries(POLICY_CATEGORY).map(([v, l]) => (
-              <option key={v} value={v}>
-                {l}
-              </option>
-            ))}
-          </NativeSelect>
+      <StepPanel stepper={stepper} index={0}>
+        <FormField label="Título *" htmlFor="pol-title">
+          <Input
+            id="pol-title"
+            value={title}
+            maxLength={200}
+            onChange={(e) => setTitle(e.target.value)}
+          />
         </FormField>
-        <FormField label="Aceite" htmlFor="pol-accept">
-          <label className="flex items-center gap-2 pt-2 font-body text-sm text-ink">
-            <Checkbox
-              id="pol-accept"
-              checked={requiresAcceptance}
-              onChange={(e) => setRequiresAcceptance(e.target.checked)}
-            />
-            Exige aceite de cada colaborador
-          </label>
+        <div className="grid gap-4 sm:grid-cols-2">
+          <FormField label="Categoria" htmlFor="pol-cat">
+            <NativeSelect
+              id="pol-cat"
+              className="w-full"
+              value={category}
+              onChange={(e) => setCategory(e.target.value)}
+            >
+              {Object.entries(POLICY_CATEGORY).map(([v, l]) => (
+                <option key={v} value={v}>
+                  {l}
+                </option>
+              ))}
+            </NativeSelect>
+          </FormField>
+          <FormField label="Aceite" htmlFor="pol-accept">
+            <label className="flex items-center gap-2 pt-2 font-body text-sm text-ink">
+              <Checkbox
+                id="pol-accept"
+                checked={requiresAcceptance}
+                onChange={(e) => setRequiresAcceptance(e.target.checked)}
+              />
+              Exige aceite de cada colaborador
+            </label>
+          </FormField>
+        </div>
+        <FormField label="Descrição" htmlFor="pol-desc">
+          <Input
+            id="pol-desc"
+            value={description}
+            maxLength={1000}
+            onChange={(e) => setDescription(e.target.value)}
+          />
         </FormField>
-      </div>
-      <FormField label="Descrição" htmlFor="pol-desc">
-        <Input
-          id="pol-desc"
-          value={description}
-          maxLength={1000}
-          onChange={(e) => setDescription(e.target.value)}
-        />
-      </FormField>
-
-      <div className="grid gap-4 sm:grid-cols-2">
-        <FormField
-          label="Departamentos"
-          htmlFor="pol-depts"
-          hint="Sem seleção nos dois campos = todos os colaboradores."
-        >
-          <MultiCombobox
+      </StepPanel>
+      <StepPanel stepper={stepper} index={1}>
+        <div className="grid gap-4 sm:grid-cols-2">
+          <FormField
             label="Departamentos"
-            items={departments}
-            value={deptIds}
-            onValueChange={setDeptIds}
-          />
-        </FormField>
-        <FormField label="Perfis" htmlFor="pol-roles">
-          <MultiCombobox
-            label="Perfis"
-            items={AUDIENCE_ROLES}
-            value={roles}
-            onValueChange={setRoles}
-          />
-        </FormField>
-      </div>
-
-      {!p && (
-        <FormField label="Texto da política *" htmlFor="pol-content">
-          <Textarea
-            id="pol-content"
-            rows={10}
-            maxLength={200000}
-            className="w-full"
-            value={content}
-            onChange={(e) => setContent(e.target.value)}
-          />
-        </FormField>
-      )}
+            htmlFor="pol-depts"
+            hint="Sem seleção nos dois campos = todos os colaboradores."
+          >
+            <MultiCombobox
+              label="Departamentos"
+              items={departments}
+              value={deptIds}
+              onValueChange={setDeptIds}
+            />
+          </FormField>
+          <FormField label="Perfis" htmlFor="pol-roles">
+            <MultiCombobox
+              label="Perfis"
+              items={AUDIENCE_ROLES}
+              value={roles}
+              onValueChange={setRoles}
+            />
+          </FormField>
+        </div>
+      </StepPanel>
+      <StepPanel stepper={stepper} index={2}>
+        {!p && (
+          <FormField label="Texto da política *" htmlFor="pol-content">
+            <Textarea
+              id="pol-content"
+              rows={10}
+              maxLength={200000}
+              className="w-full"
+              value={content}
+              onChange={(e) => setContent(e.target.value)}
+            />
+          </FormField>
+        )}
+      </StepPanel>
     </FormModal>
   );
 }

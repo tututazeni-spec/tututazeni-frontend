@@ -42,18 +42,18 @@ export const DAY_COUNT_RULE_LABELS = {
 } as const;
 
 /** 0 = domingo … 6 = sábado (igual ao backend). */
-export const WEEKDAYS: Array<{ value: number; short: string; label: string }> = [
-  { value: 1, short: 'Seg', label: 'Segunda-feira' },
-  { value: 2, short: 'Ter', label: 'Terça-feira' },
-  { value: 3, short: 'Qua', label: 'Quarta-feira' },
-  { value: 4, short: 'Qui', label: 'Quinta-feira' },
-  { value: 5, short: 'Sex', label: 'Sexta-feira' },
-  { value: 6, short: 'Sáb', label: 'Sábado' },
-  { value: 0, short: 'Dom', label: 'Domingo' },
-];
+export const WEEKDAYS: Array<{ value: number; short: string; label: string }> =
+  [
+    { value: 1, short: 'Seg', label: 'Segunda-feira' },
+    { value: 2, short: 'Ter', label: 'Terça-feira' },
+    { value: 3, short: 'Qua', label: 'Quarta-feira' },
+    { value: 4, short: 'Qui', label: 'Quinta-feira' },
+    { value: 5, short: 'Sex', label: 'Sexta-feira' },
+    { value: 6, short: 'Sáb', label: 'Sábado' },
+    { value: 0, short: 'Dom', label: 'Domingo' },
+  ];
 
-const sortedIfArray = (v: unknown) =>
-  Array.isArray(v) ? [...v].sort() : v;
+const sortedIfArray = (v: unknown) => (Array.isArray(v) ? [...v].sort() : v);
 
 /** Só os campos que mudaram — é isto que se envia no PATCH. */
 export function changedSettings(

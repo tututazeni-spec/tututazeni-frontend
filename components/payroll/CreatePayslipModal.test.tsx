@@ -1,5 +1,15 @@
 import { describe, expect, test, vi, beforeEach } from 'vitest';
-import { render, screen, fireEvent, waitFor } from '@testing-library/react';
+import {
+  render,
+  screen,
+  fireEvent,
+  waitFor,
+  configure,
+} from '@testing-library/react';
+import { goToLastStep } from '@/components/ui/stepperTestUtils';
+
+// Os painéis das outras etapas ficam escondidos mas montados.
+configure({ defaultHidden: true });
 
 const post = vi.fn().mockResolvedValue({ id: 42 });
 const notify = vi.fn();
@@ -44,6 +54,7 @@ beforeEach(() => {
 describe('CreatePayslipModal', () => {
   test('submit is disabled until employee, period, payment date and base salary are set', () => {
     render(<CreatePayslipModal onClose={vi.fn()} onCreated={vi.fn()} />);
+    goToLastStep();
     const submit = screen.getByRole('button', { name: 'Criar recibo' });
     expect(submit).toBeDisabled();
 
@@ -79,6 +90,7 @@ describe('CreatePayslipModal', () => {
     fireEvent.change(screen.getByLabelText(/Salário base/i), {
       target: { value: '250000' },
     });
+    goToLastStep();
     fireEvent.click(screen.getByRole('button', { name: 'Criar recibo' }));
 
     await waitFor(() => expect(post).toHaveBeenCalledTimes(1));
@@ -111,6 +123,7 @@ describe('CreatePayslipModal', () => {
     fireEvent.change(screen.getByLabelText(/Salário base/i), {
       target: { value: '250000' },
     });
+    goToLastStep();
     fireEvent.click(screen.getByRole('button', { name: 'Criar recibo' }));
     await waitFor(() =>
       expect(notify).toHaveBeenCalledWith(

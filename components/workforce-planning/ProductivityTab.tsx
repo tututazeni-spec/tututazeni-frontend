@@ -55,6 +55,7 @@ import {
   StatGrid,
 } from './shared';
 import type { MetricKind } from './types';
+import { StepPanel, useStepper } from '@/components/ui/Stepper';
 
 type Range = '3' | '6' | '12';
 
@@ -472,6 +473,8 @@ function NewMetricModal({ onClose }: { onClose: () => void }) {
   );
 }
 
+const ENTER_VALUES_MODAL_STEPS = ['Métrica e valor', 'Importar CSV'] as const;
+
 function EnterValuesModal({ onClose }: { onClose: () => void }) {
   const toast = useToast();
   const metrics = useProductivityMetrics();
@@ -490,8 +493,10 @@ function EnterValuesModal({ onClose }: { onClose: () => void }) {
     onClose();
   };
 
+  const stepper = useStepper(ENTER_VALUES_MODAL_STEPS);
   return (
     <FormModal
+      stepper={stepper}
       title="Lançar valores"
       description="Um valor por mês e unidade; ou cole um CSV com cabeçalho period,departmentId,value."
       onClose={onClose}
@@ -530,54 +535,58 @@ function EnterValuesModal({ onClose }: { onClose: () => void }) {
         );
       }}
     >
-      <FormField label="Métrica" htmlFor="wfp-v-metric">
-        <NativeSelect
-          id="wfp-v-metric"
-          className="w-full"
-          value={metric}
-          onChange={(e) => setMetricId(e.target.value)}
-        >
-          {(metrics.data?.rows ?? []).map((m) => (
-            <option key={m.id} value={m.id}>
-              {m.name}
-            </option>
-          ))}
-        </NativeSelect>
-      </FormField>
-      <div className="grid gap-4 sm:grid-cols-3">
-        <FormField label="Mês (AAAA-MM)" htmlFor="wfp-v-period">
-          <Input
-            id="wfp-v-period"
-            value={period}
-            onChange={(e) => setPeriod(e.target.value)}
+      <StepPanel stepper={stepper} index={0}>
+        <FormField label="Métrica" htmlFor="wfp-v-metric">
+          <NativeSelect
+            id="wfp-v-metric"
+            className="w-full"
+            value={metric}
+            onChange={(e) => setMetricId(e.target.value)}
+          >
+            {(metrics.data?.rows ?? []).map((m) => (
+              <option key={m.id} value={m.id}>
+                {m.name}
+              </option>
+            ))}
+          </NativeSelect>
+        </FormField>
+        <div className="grid gap-4 sm:grid-cols-3">
+          <FormField label="Mês (AAAA-MM)" htmlFor="wfp-v-period">
+            <Input
+              id="wfp-v-period"
+              value={period}
+              onChange={(e) => setPeriod(e.target.value)}
+            />
+          </FormField>
+          <FormField label="Unidade" htmlFor="wfp-v-dept">
+            <DepartmentSelect
+              id="wfp-v-dept"
+              value={dept}
+              onChange={setDept}
+              allLabel="Toda a organização"
+            />
+          </FormField>
+          <FormField label="Valor" htmlFor="wfp-v-value">
+            <Input
+              id="wfp-v-value"
+              type="number"
+              value={value}
+              onChange={(e) => setValue(e.target.value)}
+            />
+          </FormField>
+        </div>
+      </StepPanel>
+      <StepPanel stepper={stepper} index={1}>
+        <FormField label="Ou importar CSV" htmlFor="wfp-v-csv">
+          <Textarea
+            id="wfp-v-csv"
+            rows={4}
+            placeholder="period,departmentId,value"
+            value={csv}
+            onChange={(e) => setCsv(e.target.value)}
           />
         </FormField>
-        <FormField label="Unidade" htmlFor="wfp-v-dept">
-          <DepartmentSelect
-            id="wfp-v-dept"
-            value={dept}
-            onChange={setDept}
-            allLabel="Toda a organização"
-          />
-        </FormField>
-        <FormField label="Valor" htmlFor="wfp-v-value">
-          <Input
-            id="wfp-v-value"
-            type="number"
-            value={value}
-            onChange={(e) => setValue(e.target.value)}
-          />
-        </FormField>
-      </div>
-      <FormField label="Ou importar CSV" htmlFor="wfp-v-csv">
-        <Textarea
-          id="wfp-v-csv"
-          rows={4}
-          placeholder="period,departmentId,value"
-          value={csv}
-          onChange={(e) => setCsv(e.target.value)}
-        />
-      </FormField>
+      </StepPanel>
     </FormModal>
   );
 }

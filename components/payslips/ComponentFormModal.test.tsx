@@ -1,5 +1,15 @@
 import { describe, expect, test, vi, beforeEach } from 'vitest';
-import { render, screen, fireEvent, waitFor } from '@testing-library/react';
+import {
+  render,
+  screen,
+  fireEvent,
+  waitFor,
+  configure,
+} from '@testing-library/react';
+import { goToLastStep } from '@/components/ui/stepperTestUtils';
+
+// Os painéis das outras etapas ficam escondidos mas montados.
+configure({ defaultHidden: true });
 
 const post = vi.fn().mockResolvedValue({ code: 'NEW' });
 const put = vi.fn().mockResolvedValue({ code: 'BASE' });
@@ -118,6 +128,7 @@ describe('ComponentFormModal — create', () => {
       target: { value: 'FIXED' },
     });
     // fixedValue still empty
+    goToLastStep();
     fireEvent.click(screen.getByRole('button', { name: 'Criar' }));
     expect(post).not.toHaveBeenCalled();
     expect(screen.getByText(/Valor fixo.*obrigatóri/i)).toBeInTheDocument();
@@ -153,6 +164,7 @@ describe('ComponentFormModal — create', () => {
     fireEvent.change(screen.getByLabelText(/Valor fixo/), {
       target: { value: '25000' },
     });
+    goToLastStep();
     fireEvent.click(screen.getByRole('button', { name: 'Criar' }));
     await waitFor(() => expect(post).toHaveBeenCalledTimes(1));
     expect(post).toHaveBeenCalledWith(
@@ -181,6 +193,7 @@ describe('ComponentFormModal — edit', () => {
     fireEvent.change(screen.getByLabelText(/Nome/), {
       target: { value: 'Salário Base X' },
     });
+    goToLastStep();
     fireEvent.click(screen.getByRole('button', { name: 'Guardar' }));
     await waitFor(() => expect(put).toHaveBeenCalledTimes(1));
     const [url, body] = put.mock.calls[0];
@@ -210,6 +223,7 @@ describe('ComponentFormModal — edit', () => {
     fireEvent.change(screen.getByTestId('cf-calc'), {
       target: { value: 'TABLE' },
     });
+    goToLastStep();
     fireEvent.click(screen.getByRole('button', { name: 'Criar' }));
     expect(
       await screen.findByText(/Unique constraint failed/),

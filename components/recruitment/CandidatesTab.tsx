@@ -4,15 +4,16 @@
 'use client';
 
 import { useState } from 'react';
-import { Users } from 'lucide-react';
+import { Filter, Users } from 'lucide-react';
 import { useCandidates } from '@/hooks/useRecruitment';
 import { useDebounce } from '@/hooks/useDebounce';
+import { Avatar } from '@/components/ui/Avatar';
 import { Button } from '@/components/ui/Button';
 import { EmptyState } from '@/components/ui/EmptyState';
-import { NativeSelect } from '@/components/ui/NativeSelect';
 import { Pagination } from '@/components/ui/Pagination';
 import { QueryBoundary } from '@/components/ui/QueryBoundary';
 import { SearchInput } from '@/components/ui/SearchInput';
+import { Select } from '@/components/ui/Select';
 import {
   Table,
   TableBody,
@@ -26,6 +27,12 @@ import { CandidateFormModal } from './CandidateFormModal';
 import { SOURCE_LABEL } from './constants';
 
 const PAGE_SIZE = 10;
+
+// O Radix Select não aceita valor vazio: 'ALL' representa "sem filtro".
+const SOURCE_ITEMS = [
+  { value: 'ALL', label: 'Todas as origens' },
+  ...Object.entries(SOURCE_LABEL).map(([value, label]) => ({ value, label })),
+];
 
 export interface CandidatesTabProps {
   canCreate: boolean;
@@ -57,6 +64,7 @@ export function CandidatesTab({ canCreate }: CandidatesTabProps) {
           <SearchInput
             variant="underline"
             aria-label="Pesquisar candidatos"
+            className="w-80 max-w-full shrink-0"
             placeholder="Pesquisar por nome ou e-mail"
             value={search}
             onChange={(e) => {
@@ -67,6 +75,7 @@ export function CandidatesTab({ canCreate }: CandidatesTabProps) {
           <SearchInput
             variant="underline"
             aria-label="Filtrar por competências"
+            className="w-96 max-w-full shrink-0"
             placeholder="Competências (separadas por vírgula)"
             value={skills}
             onChange={(e) => {
@@ -74,23 +83,17 @@ export function CandidatesTab({ canCreate }: CandidatesTabProps) {
               setPage(1);
             }}
           />
-          <NativeSelect
+          <Select
             variant="underline"
-            aria-label="Filtrar por origem"
-            density="sm"
-            value={source}
-            onChange={(e) => {
-              setSource(e.target.value);
+            icon={Filter}
+            className="w-64 max-w-full shrink-0"
+            items={SOURCE_ITEMS}
+            value={source || 'ALL'}
+            onValueChange={(v) => {
+              setSource(v === 'ALL' ? '' : v);
               setPage(1);
             }}
-          >
-            <option value="">Todas as origens</option>
-            {Object.entries(SOURCE_LABEL).map(([k, l]) => (
-              <option key={k} value={k}>
-                {l}
-              </option>
-            ))}
-          </NativeSelect>
+          />
         </div>
         {canCreate && (
           <Button size="sm" onClick={() => setCreating(true)}>
@@ -106,20 +109,11 @@ export function CandidatesTab({ canCreate }: CandidatesTabProps) {
         {({ data, meta }) =>
           data.length === 0 ? (
             <EmptyState
-              icon={Users}
               title="Sem candidatos"
               description={
                 filtered
                   ? 'Nenhum candidato corresponde aos filtros.'
                   : 'Os candidatos aparecem aqui quando se candidatam ou são registados pelo RH.'
-              }
-              action={
-                canCreate
-                  ? {
-                      label: 'Novo candidato',
-                      onClick: () => setCreating(true),
-                    }
-                  : undefined
               }
             />
           ) : (
@@ -138,7 +132,7 @@ export function CandidatesTab({ canCreate }: CandidatesTabProps) {
                   {data.map((c) => (
                     <TableRow
                       key={c.id}
-                      className="cursor-pointer"
+                      className="cursor-pointer hover:bg-transparent"
                       tabIndex={0}
                       onClick={() => setDetailId(c.id)}
                       onKeyDown={(e) => {
@@ -146,12 +140,21 @@ export function CandidatesTab({ canCreate }: CandidatesTabProps) {
                       }}
                     >
                       <TableCell>
-                        <div className="font-semibold">{c.fullName}</div>
-                        {c.headline && (
-                          <div className="text-xs text-ink-muted">
-                            {c.headline}
+                        <div className="flex items-center gap-3">
+                          <Avatar
+                            name={c.fullName}
+                            url={c.photoUrl ?? undefined}
+                            className="shrink-0"
+                          />
+                          <div>
+                            <div className="font-semibold">{c.fullName}</div>
+                            {c.headline && (
+                              <div className="text-xs text-ink-muted">
+                                {c.headline}
+                              </div>
+                            )}
                           </div>
-                        )}
+                        </div>
                       </TableCell>
                       <TableCell>
                         <div>{c.email}</div>
@@ -162,17 +165,11 @@ export function CandidatesTab({ canCreate }: CandidatesTabProps) {
                         )}
                       </TableCell>
                       <TableCell>
-                        <div className="flex max-w-xs flex-wrap gap-1">
-                          {c.skills.slice(0, 4).map((s) => (
-                            <span
-                              key={s}
-                              className="rounded-pill bg-info-subtle px-2 py-0.5 text-xs font-semibold text-info-ink"
-                            >
-                              {s}
-                            </span>
-                          ))}
+                        <div className="max-w-xs">
+                          {c.skills.slice(0, 4).join(', ') || '—'}
                           {c.skills.length > 4 && (
                             <span className="text-xs text-ink-muted">
+                              {' '}
                               +{c.skills.length - 4}
                             </span>
                           )}

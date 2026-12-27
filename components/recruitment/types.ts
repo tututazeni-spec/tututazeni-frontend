@@ -70,6 +70,7 @@ export interface Requisition {
   deadline: string | null;
   priority: Priority;
   justification: string | null;
+  desiredSkills: string[] | null;
   status: RequisitionStatus;
   currentStep: number;
   requesterId: number;
@@ -131,6 +132,40 @@ export interface Vacancy {
   education: string | null;
   experience: string | null;
   benefits: string | null;
+  professionalArea: string | null;
+  professionalCategory: string | null;
+  educationField: string | null;
+  minExperienceYears: number | null;
+  desiredExperienceYears: number | null;
+  summary: string | null;
+  dailyActivities: string | null;
+  expectedResults: string | null;
+  challenges: string | null;
+  teamInfo: string | null;
+  companyOffer: string | null;
+  careerProgression: string | null;
+  preferredTechnicalSkills: string[] | null;
+  preferredBehavioralSkills: string[] | null;
+  preferredLanguages: string[] | null;
+  certifications: string[] | null;
+  preferredCertifications: string[] | null;
+  subsidies: string[] | null;
+  additionalBenefits: string[] | null;
+  hiringReason: RequisitionReason | null;
+  priority: Priority;
+  specificKnowledge: string[] | null;
+  country: string | null;
+  province: string | null;
+  municipality: string | null;
+  workAddress: string | null;
+  workSchedule: string | null;
+  workRegime: string | null;
+  travelAvailability: boolean | null;
+  commuteAvailability: boolean | null;
+  relocationAvailability: boolean | null;
+  salaryPeriod: string | null;
+  salaryNegotiable: boolean;
+  compensationRegime: string | null;
   salaryMin: string | null;
   salaryMax: string | null;
   salaryVisible: boolean;
@@ -185,6 +220,7 @@ export interface CandidateListItem {
   fullName: string;
   email: string;
   phone: string | null;
+  photoUrl: string | null;
   headline: string | null;
   residence: string | null;
   skills: string[];
@@ -238,6 +274,21 @@ export interface CandidateDetail {
   currency: string;
   availability: string | null;
   mobility: string | null;
+  photoUrl: string | null;
+  country: string | null;
+  linkedinUrl: string | null;
+  portfolioUrl: string | null;
+  currentCompany: string | null;
+  professionalArea: string | null;
+  experienceLevel: string | null;
+  yearsOfExperience: number | null;
+  academicLevel: string | null;
+  academicBackground: string | null;
+  /** Colunas JSON: listas preenchidas no registo ou extraídas do CV. */
+  languages: unknown;
+  experience: unknown;
+  education: unknown;
+  initialRating: number | null;
   source: CandidateSource;
   sourceDetail: string | null;
   anonymizedAt: string | null;
@@ -391,7 +442,12 @@ export interface Interview {
   scorecards: InterviewScorecard[];
   scorecardsSubmitted: number;
   criteria: { name: string; weight: number }[];
-  candidate: { id: string; fullName: string; email: string };
+  candidate: {
+    id: string;
+    fullName: string;
+    email: string;
+    photoUrl: string | null;
+  };
   vacancy: { id: string; code: string; title: string } | null;
 }
 
@@ -555,7 +611,12 @@ export interface Offer {
   negotiations: OfferNegotiation[];
   application: {
     id: string;
-    candidate: { id: string; fullName: string; email: string };
+    candidate: {
+      id: string;
+      fullName: string;
+      email: string;
+      photoUrl: string | null;
+    };
     vacancy: { id: string; code: string; title: string } | null;
   };
   /** Só devolvido no envio. */
@@ -643,6 +704,7 @@ export interface PoolMember {
     fullName: string;
     email: string;
     headline: string | null;
+    photoUrl: string | null;
     skills: string[];
     residence: string | null;
   };
@@ -670,7 +732,8 @@ export interface MyReferral {
   id: string;
   referralStatus: PoolMember['referralStatus'];
   addedAt: string;
-  candidate: { fullName: string };
+  retentionUntil: string | null;
+  candidate: { fullName: string; email: string | null; note: string | null };
 }
 
 // ─── Analytics ─────────────────────────────────────────────────────────────

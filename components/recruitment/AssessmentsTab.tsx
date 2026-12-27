@@ -89,14 +89,8 @@ export function AssessmentsTab({ canManage }: AssessmentsTabProps) {
         {({ data, meta }) =>
           data.length === 0 ? (
             <EmptyState
-              icon={ClipboardCheck}
               title="Sem testes"
               description="Crie testes técnicos, comportamentais ou de aptidão para enviar aos candidatos."
-              action={
-                canManage
-                  ? { label: 'Novo teste', onClick: () => setForm({}) }
-                  : undefined
-              }
             />
           ) : (
             <>
@@ -116,7 +110,7 @@ export function AssessmentsTab({ canManage }: AssessmentsTabProps) {
                   {data.map((a) => {
                     const st = resolveBadge(ASSESSMENT_STATUS, a.status);
                     return (
-                      <TableRow key={a.id}>
+                      <TableRow key={a.id} className="hover:bg-transparent">
                         <TableCell className="font-semibold">
                           {a.title}
                         </TableCell>

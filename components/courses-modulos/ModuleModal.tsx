@@ -29,6 +29,12 @@ import type { CourseModule } from './types';
 import { ObjectivesPicker } from './ObjectivesPicker';
 import { Checkbox } from '@/components/ui/Checkbox';
 import { EmptyState } from '@/components/ui/EmptyState';
+import {
+  ModalSteps,
+  StepFooter,
+  StepPanel,
+  useStepper,
+} from '@/components/ui/Stepper';
 
 interface CompetencyOption {
   id: number;
@@ -63,6 +69,12 @@ const PROGRESSION_ITEMS = [
   { value: 'FREE', label: 'Livre' },
   { value: 'HYBRID', label: 'Híbrida' },
 ];
+
+const MODULE_MODAL_STEPS = [
+  'Identificação',
+  'Configuração',
+  'Objetivos e competências',
+] as const;
 
 export function ModuleModal({
   courseId,
@@ -184,6 +196,7 @@ export function ModuleModal({
     e.preventDefault();
     saveModule.mutate(undefined);
   }
+  const stepper = useStepper(MODULE_MODAL_STEPS);
   return (
     // Sem onClick no fundo: um clique fora não pode fechar o modal e perder o
     // que já foi preenchido. Só fecha por ×, Cancelar ou ao guardar.
@@ -211,244 +224,262 @@ export function ModuleModal({
             </button>
           </div>
 
-          <form onSubmit={submit} className="flex flex-col gap-4">
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-              <FormField label="Título *" htmlFor="module-title">
-                <Input
-                  id="module-title"
-                  value={form.title}
-                  onChange={(e) => set('title', e.target.value)}
-                  required
-                />
-              </FormField>
-              <FormField label="Código" htmlFor="module-code">
-                <Input
-                  id="module-code"
-                  value={form.code}
-                  onChange={(e) => set('code', e.target.value)}
-                  placeholder="Ex: MOD-01"
-                />
-              </FormField>
-            </div>
+          <ModalSteps stepper={stepper} />
+          <form
+            onSubmit={(e) => {
+              if (!stepper.isLast) {
+                e.preventDefault();
+                stepper.next();
+                return;
+              }
+              void submit(e);
+            }}
+            className="flex flex-col gap-4"
+          >
+            <StepPanel stepper={stepper} index={0}>
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                <FormField label="Título *" htmlFor="module-title">
+                  <Input
+                    id="module-title"
+                    value={form.title}
+                    onChange={(e) => set('title', e.target.value)}
+                    required
+                  />
+                </FormField>
+                <FormField label="Código" htmlFor="module-code">
+                  <Input
+                    id="module-code"
+                    value={form.code}
+                    onChange={(e) => set('code', e.target.value)}
+                    placeholder="Ex: MOD-01"
+                  />
+                </FormField>
+              </div>
 
-            <FormField label="Descrição" htmlFor="module-description">
-              <Textarea
-                id="module-description"
-                value={form.description}
-                onChange={(e) => set('description', e.target.value)}
-                rows={2}
-              />
-            </FormField>
+              <FormField label="Descrição" htmlFor="module-description">
+                <Textarea
+                  id="module-description"
+                  value={form.description}
+                  onChange={(e) => set('description', e.target.value)}
+                  rows={2}
+                />
+              </FormField>
 
-            <FormField label="Imagem" htmlFor="module-image">
-              <CourseImageField
-                value={form.thumbnailUrl || null}
-                onChange={(v) => set('thumbnailUrl', v ?? '')}
-              />
-            </FormField>
+              <FormField label="Imagem" htmlFor="module-image">
+                <CourseImageField
+                  value={form.thumbnailUrl || null}
+                  onChange={(v) => set('thumbnailUrl', v ?? '')}
+                />
+              </FormField>
+            </StepPanel>
+            <StepPanel stepper={stepper} index={1}>
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                <FormField label="Sequência" htmlFor="module-seq">
+                  <Input
+                    id="module-seq"
+                    type="number"
+                    min={1}
+                    value={form.seq}
+                    onChange={(e) => set('seq', +e.target.value)}
+                  />
+                </FormField>
+                <FormField label="Estado" htmlFor="module-status">
+                  <Select
+                    items={STATUS_ITEMS}
+                    value={form.status}
+                    onValueChange={(v) =>
+                      set('status', v as typeof form.status)
+                    }
+                    className="w-full"
+                  />
+                </FormField>
+              </div>
 
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-              <FormField label="Sequência" htmlFor="module-seq">
-                <Input
-                  id="module-seq"
-                  type="number"
-                  min={1}
-                  value={form.seq}
-                  onChange={(e) => set('seq', +e.target.value)}
-                />
-              </FormField>
-              <FormField label="Estado" htmlFor="module-status">
-                <Select
-                  items={STATUS_ITEMS}
-                  value={form.status}
-                  onValueChange={(v) => set('status', v as typeof form.status)}
-                  className="w-full"
-                />
-              </FormField>
-            </div>
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                <FormField label="Tipo" htmlFor="module-type">
+                  <Select
+                    items={TYPE_ITEMS}
+                    value={form.type || undefined}
+                    onValueChange={(v) => set('type', v)}
+                    className="w-full"
+                    placeholder="Não definido"
+                  />
+                </FormField>
+                <FormField label="Progressão" htmlFor="module-progression">
+                  <Select
+                    items={PROGRESSION_ITEMS}
+                    value={form.progressionType}
+                    onValueChange={(v) =>
+                      set('progressionType', v as typeof form.progressionType)
+                    }
+                    className="w-full"
+                  />
+                </FormField>
+              </div>
 
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-              <FormField label="Tipo" htmlFor="module-type">
-                <Select
-                  items={TYPE_ITEMS}
-                  value={form.type || undefined}
-                  onValueChange={(v) => set('type', v)}
-                  className="w-full"
-                  placeholder="Não definido"
-                />
-              </FormField>
-              <FormField label="Progressão" htmlFor="module-progression">
-                <Select
-                  items={PROGRESSION_ITEMS}
-                  value={form.progressionType}
-                  onValueChange={(v) =>
-                    set('progressionType', v as typeof form.progressionType)
-                  }
-                  className="w-full"
-                />
-              </FormField>
-            </div>
-
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-              <FormField
-                label="Duração estimada (min)"
-                htmlFor="module-duration"
-              >
-                <Input
-                  id="module-duration"
-                  type="number"
-                  min={0}
-                  value={form.estimatedDurationMinutes}
-                  onChange={(e) =>
-                    set('estimatedDurationMinutes', e.target.value)
-                  }
-                />
-              </FormField>
-              <FormField
-                label="% mínima de conclusão"
-                htmlFor="module-min-completion"
-              >
-                <Input
-                  id="module-min-completion"
-                  type="number"
-                  min={0}
-                  max={100}
-                  value={form.minCompletionPercent}
-                  onChange={(e) => set('minCompletionPercent', e.target.value)}
-                />
-              </FormField>
-            </div>
-
-            <div className="flex flex-col gap-2">
-              <label className="flex items-center gap-2 text-xs text-ink-muted">
-                <Checkbox
-                  checked={form.requiresMinScore}
-                  onChange={(e) => set('requiresMinScore', e.target.checked)}
-                  size="sm"
-                />
-                Requer nota mínima
-              </label>
-              {form.requiresMinScore && (
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                 <FormField
-                  label="Nota mínima do quiz (%)"
-                  htmlFor="module-min-quiz"
+                  label="Duração estimada (min)"
+                  htmlFor="module-duration"
                 >
                   <Input
-                    id="module-min-quiz"
+                    id="module-duration"
+                    type="number"
+                    min={0}
+                    value={form.estimatedDurationMinutes}
+                    onChange={(e) =>
+                      set('estimatedDurationMinutes', e.target.value)
+                    }
+                  />
+                </FormField>
+                <FormField
+                  label="% mínima de conclusão"
+                  htmlFor="module-min-completion"
+                >
+                  <Input
+                    id="module-min-completion"
                     type="number"
                     min={0}
                     max={100}
-                    value={form.minQuizScore}
-                    onChange={(e) => set('minQuizScore', e.target.value)}
+                    value={form.minCompletionPercent}
+                    onChange={(e) =>
+                      set('minCompletionPercent', e.target.value)
+                    }
+                  />
+                </FormField>
+              </div>
+
+              <div className="flex flex-col gap-2">
+                <label className="flex items-center gap-2 text-xs text-ink-muted">
+                  <Checkbox
+                    checked={form.requiresMinScore}
+                    onChange={(e) => set('requiresMinScore', e.target.checked)}
+                    size="sm"
+                  />
+                  Requer nota mínima
+                </label>
+                {form.requiresMinScore && (
+                  <FormField
+                    label="Nota mínima do quiz (%)"
+                    htmlFor="module-min-quiz"
+                  >
+                    <Input
+                      id="module-min-quiz"
+                      type="number"
+                      min={0}
+                      max={100}
+                      value={form.minQuizScore}
+                      onChange={(e) => set('minQuizScore', e.target.value)}
+                    />
+                  </FormField>
+                )}
+              </div>
+
+              {prerequisiteItems.length > 0 && (
+                <FormField
+                  label="Módulo pré-requisito"
+                  htmlFor="module-required"
+                >
+                  <Select
+                    items={prerequisiteItems}
+                    value={form.requiredModuleId || undefined}
+                    onValueChange={(v) => set('requiredModuleId', v)}
+                    className="w-full"
+                    placeholder="Nenhum"
                   />
                 </FormField>
               )}
-            </div>
-
-            {prerequisiteItems.length > 0 && (
-              <FormField label="Módulo pré-requisito" htmlFor="module-required">
-                <Select
-                  items={prerequisiteItems}
-                  value={form.requiredModuleId || undefined}
-                  onValueChange={(v) => set('requiredModuleId', v)}
-                  className="w-full"
-                  placeholder="Nenhum"
+            </StepPanel>
+            <StepPanel stepper={stepper} index={2}>
+              <FormField
+                label="Objectivos de aprendizagem"
+                htmlFor="module-objectives"
+              >
+                <ObjectivesPicker
+                  value={objectives}
+                  onChange={setObjectives}
+                  extraSuggestions={otherModules.flatMap(
+                    (m) => m.learningObjectives ?? [],
+                  )}
                 />
               </FormField>
-            )}
 
-            <FormField
-              label="Objectivos de aprendizagem"
-              htmlFor="module-objectives"
-            >
-              <ObjectivesPicker
-                value={objectives}
-                onChange={setObjectives}
-                extraSuggestions={otherModules.flatMap(
-                  (m) => m.learningObjectives ?? [],
-                )}
-              />
-            </FormField>
-
-            <FormField
-              label="Competências associadas"
-              htmlFor="module-competencies"
-            >
-              <div className="max-h-36 space-y-1 overflow-y-auto rounded-control border border-border p-2">
-                {competencyOptions.length === 0 && (
-                  <EmptyState
-                    variant="inline"
-                    title="Sem competências cadastradas"
-                  />
-                )}
-                {competencyOptions.map((c) => (
-                  <label
-                    key={c.id}
-                    className="flex items-center gap-2 text-xs text-ink-muted"
-                  >
-                    <Checkbox
-                      checked={competencyIds.includes(c.id)}
-                      onChange={() => toggleCompetency(c.id)}
-                      size="sm"
+              <FormField
+                label="Competências associadas"
+                htmlFor="module-competencies"
+              >
+                <div className="max-h-36 space-y-1 overflow-y-auto rounded-control border border-border p-2">
+                  {competencyOptions.length === 0 && (
+                    <EmptyState
+                      variant="inline"
+                      title="Sem competências cadastradas"
                     />
-                    {c.name}
-                  </label>
-                ))}
+                  )}
+                  {competencyOptions.map((c) => (
+                    <label
+                      key={c.id}
+                      className="flex items-center gap-2 text-xs text-ink-muted"
+                    >
+                      <Checkbox
+                        checked={competencyIds.includes(c.id)}
+                        onChange={() => toggleCompetency(c.id)}
+                        size="sm"
+                      />
+                      {c.name}
+                    </label>
+                  ))}
+                </div>
+              </FormField>
+
+              <div className="flex flex-wrap gap-4">
+                <label className="flex items-center gap-2 text-xs text-ink-muted">
+                  <Checkbox
+                    checked={form.mandatory}
+                    onChange={(e) => set('mandatory', e.target.checked)}
+                    size="sm"
+                  />
+                  Módulo obrigatório
+                </label>
+                <label className="flex items-center gap-2 text-xs text-ink-muted">
+                  <Checkbox
+                    checked={form.allowSkip}
+                    onChange={(e) => set('allowSkip', e.target.checked)}
+                    size="sm"
+                  />
+                  Pode avançar sem concluir
+                </label>
               </div>
-            </FormField>
 
-            <div className="flex flex-wrap gap-4">
-              <label className="flex items-center gap-2 text-xs text-ink-muted">
-                <Checkbox
-                  checked={form.mandatory}
-                  onChange={(e) => set('mandatory', e.target.checked)}
-                  size="sm"
-                />
-                Módulo obrigatório
-              </label>
-              <label className="flex items-center gap-2 text-xs text-ink-muted">
-                <Checkbox
-                  checked={form.allowSkip}
-                  onChange={(e) => set('allowSkip', e.target.checked)}
-                  size="sm"
-                />
-                Pode avançar sem concluir
-              </label>
-            </div>
-
-            {editing && (
-              <div className="grid grid-cols-1 gap-x-4 gap-y-1 sm:grid-cols-2 rounded-control border border-border bg-surface-sunken p-3 text-xs text-ink-muted">
-                <span>
-                  Nº de lições:{' '}
-                  <strong className="text-ink">{totalLessons}</strong>
-                </span>
-                <span>
-                  Carga horária:{' '}
-                  <strong className="text-ink">
-                    {totalWorkloadMinutes > 0
-                      ? `${totalWorkloadMinutes} min`
-                      : '—'}
-                  </strong>
-                </span>
-                <span>
-                  Recursos:{' '}
-                  <strong className="text-ink">{totalMaterials}</strong>
-                </span>
-                <span>
-                  Avaliação associada:{' '}
-                  <strong className="text-ink">
-                    {linkedAssessments.length > 0
-                      ? linkedAssessments.map((a) => a.title).join(', ')
-                      : '—'}
-                  </strong>
-                </span>
-              </div>
-            )}
-
-            <div className="flex gap-2 justify-end pt-2 border-t border-border">
-              <Button type="button" onClick={onClose} intent="ghost">
-                Cancelar
-              </Button>
+              {editing && (
+                <div className="grid grid-cols-1 gap-x-4 gap-y-1 sm:grid-cols-2 rounded-control border border-border bg-surface-sunken p-3 text-xs text-ink-muted">
+                  <span>
+                    Nº de lições:{' '}
+                    <strong className="text-ink">{totalLessons}</strong>
+                  </span>
+                  <span>
+                    Carga horária:{' '}
+                    <strong className="text-ink">
+                      {totalWorkloadMinutes > 0
+                        ? `${totalWorkloadMinutes} min`
+                        : '—'}
+                    </strong>
+                  </span>
+                  <span>
+                    Recursos:{' '}
+                    <strong className="text-ink">{totalMaterials}</strong>
+                  </span>
+                  <span>
+                    Avaliação associada:{' '}
+                    <strong className="text-ink">
+                      {linkedAssessments.length > 0
+                        ? linkedAssessments.map((a) => a.title).join(', ')
+                        : '—'}
+                    </strong>
+                  </span>
+                </div>
+              )}
+            </StepPanel>
+            <StepFooter stepper={stepper} onCancel={onClose}>
               <Button
                 type="submit"
                 disabled={saving}
@@ -457,7 +488,7 @@ export function ModuleModal({
               >
                 {saving ? 'A guardar...' : editing ? 'Guardar' : 'Criar'}
               </Button>
-            </div>
+            </StepFooter>
           </form>
         </CardBody>
       </Card>

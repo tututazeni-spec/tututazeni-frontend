@@ -53,6 +53,12 @@ import type {
   ParticipantStatus,
 } from './types';
 import { Checkbox } from '@/components/ui/Checkbox';
+import {
+  ModalSteps,
+  StepFooter,
+  StepPanel,
+  useStepper,
+} from '@/components/ui/Stepper';
 
 interface Paginated<T> {
   data: T[];
@@ -277,6 +283,11 @@ interface CommunicationSendResult {
   };
 }
 
+const NEW_COMMUNICATION_MODAL_STEPS = [
+  'Destinatários e canal',
+  'Mensagem',
+] as const;
+
 function NewCommunicationModal({ onClose }: { onClose: () => void }) {
   const notify = useToast();
   const eventOptions = useEventPickerOptions('communications-new');
@@ -330,6 +341,11 @@ function NewCommunicationModal({ onClose }: { onClose: () => void }) {
 
   const canSubmit = !!form.eventId && !!form.subject && !!form.message;
 
+  const validateStep = (s: number): string => {
+    if (s === 0 && !form.eventId) return 'Escolha o evento.';
+    return '';
+  };
+  const stepper = useStepper(NEW_COMMUNICATION_MODAL_STEPS, validateStep);
   return (
     <Modal open onOpenChange={(open) => !open && onClose()}>
       <ModalContent
@@ -337,101 +353,102 @@ function NewCommunicationModal({ onClose }: { onClose: () => void }) {
         description="Envia a participantes já inscritos no evento — pelo canal escolhido."
         className="max-h-[90vh] max-w-2xl overflow-y-auto"
       >
+        <ModalSteps stepper={stepper} />
         <div className="mt-4 space-y-4">
-          <FormField label="Evento *" htmlFor="comm-event">
-            <Combobox
-              items={eventOptions}
-              value={form.eventId}
-              onValueChange={(v) => setForm((f) => ({ ...f, eventId: v }))}
-              placeholder="Selecionar evento…"
-              searchPlaceholder="Pesquisar evento…"
-              emptyText="Nenhum evento encontrado"
-            />
-          </FormField>
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-            <FormField label="Tipo *" htmlFor="comm-type">
-              <Select
-                items={Object.entries(COMMUNICATION_TYPE_CFG).map(
-                  ([value, cfg]) => ({ value, label: cfg.label }),
-                )}
-                value={form.type}
-                onValueChange={(v) =>
-                  setForm((f) => ({ ...f, type: v as EventCommunicationType }))
+          <StepPanel stepper={stepper} index={0}>
+            <FormField label="Evento *" htmlFor="comm-event">
+              <Combobox
+                items={eventOptions}
+                value={form.eventId}
+                onValueChange={(v) => setForm((f) => ({ ...f, eventId: v }))}
+                placeholder="Selecionar evento…"
+                searchPlaceholder="Pesquisar evento…"
+                emptyText="Nenhum evento encontrado"
+              />
+            </FormField>
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              <FormField label="Tipo *" htmlFor="comm-type">
+                <Select
+                  items={Object.entries(COMMUNICATION_TYPE_CFG).map(
+                    ([value, cfg]) => ({ value, label: cfg.label }),
+                  )}
+                  value={form.type}
+                  onValueChange={(v) =>
+                    setForm((f) => ({
+                      ...f,
+                      type: v as EventCommunicationType,
+                    }))
+                  }
+                  className="w-full"
+                />
+              </FormField>
+              <FormField label="Canal *" htmlFor="comm-channel">
+                <Select
+                  items={Object.entries(COMMUNICATION_CHANNEL_CFG).map(
+                    ([value, cfg]) => ({ value, label: cfg.label }),
+                  )}
+                  value={form.channel}
+                  onValueChange={(v) =>
+                    setForm((f) => ({
+                      ...f,
+                      channel: v as EventCommunicationChannel,
+                    }))
+                  }
+                  className="w-full"
+                />
+              </FormField>
+            </div>
+          </StepPanel>
+          <StepPanel stepper={stepper} index={1}>
+            <FormField label="Assunto *" htmlFor="comm-subject">
+              <Input
+                id="comm-subject"
+                value={form.subject}
+                onChange={(e) =>
+                  setForm((f) => ({ ...f, subject: e.target.value }))
                 }
                 className="w-full"
               />
             </FormField>
-            <FormField label="Canal *" htmlFor="comm-channel">
-              <Select
-                items={Object.entries(COMMUNICATION_CHANNEL_CFG).map(
-                  ([value, cfg]) => ({ value, label: cfg.label }),
-                )}
-                value={form.channel}
-                onValueChange={(v) =>
-                  setForm((f) => ({
-                    ...f,
-                    channel: v as EventCommunicationChannel,
-                  }))
+            <FormField label="Mensagem *" htmlFor="comm-message">
+              <Textarea
+                id="comm-message"
+                value={form.message}
+                onChange={(e) =>
+                  setForm((f) => ({ ...f, message: e.target.value }))
                 }
-                className="w-full"
+                rows={4}
+                className="w-full resize-none"
               />
             </FormField>
-          </div>
-          <FormField label="Assunto *" htmlFor="comm-subject">
-            <Input
-              id="comm-subject"
-              value={form.subject}
-              onChange={(e) =>
-                setForm((f) => ({ ...f, subject: e.target.value }))
-              }
-              className="w-full"
-            />
-          </FormField>
-          <FormField label="Mensagem *" htmlFor="comm-message">
-            <Textarea
-              id="comm-message"
-              value={form.message}
-              onChange={(e) =>
-                setForm((f) => ({ ...f, message: e.target.value }))
-              }
-              rows={4}
-              className="w-full resize-none"
-            />
-          </FormField>
-          <div>
-            <div className="mb-2 font-body text-xs font-medium text-ink">
-              Destinatários — filtrar por estado de inscrição (vazio = todos os
-              inscritos)
+            <div>
+              <div className="mb-2 font-body text-xs font-medium text-ink">
+                Destinatários — filtrar por estado de inscrição (vazio = todos
+                os inscritos)
+              </div>
+              <div className="flex flex-wrap gap-2">
+                {(
+                  Object.entries(PARTICIPANT_STATUS) as Array<
+                    [ParticipantStatus, { label: string }]
+                  >
+                ).map(([value, cfg]) => (
+                  <label
+                    key={value}
+                    className="flex cursor-pointer items-center gap-1.5 rounded-full border border-border px-2.5 py-1 text-xs text-ink hover:bg-surface-sunken has-[:checked]:border-primary has-[:checked]:bg-primary-subtle has-[:checked]:text-primary"
+                  >
+                    <Checkbox
+                      checked={form.participantStatuses.includes(value)}
+                      onChange={() => toggleStatus(value)}
+                      size="sm"
+                    />
+                    {cfg.label}
+                  </label>
+                ))}
+              </div>
             </div>
-            <div className="flex flex-wrap gap-2">
-              {(
-                Object.entries(PARTICIPANT_STATUS) as Array<
-                  [ParticipantStatus, { label: string }]
-                >
-              ).map(([value, cfg]) => (
-                <label
-                  key={value}
-                  className="flex cursor-pointer items-center gap-1.5 rounded-full border border-border px-2.5 py-1 text-xs text-ink hover:bg-surface-sunken has-[:checked]:border-primary has-[:checked]:bg-primary-subtle has-[:checked]:text-primary"
-                >
-                  <Checkbox
-                    checked={form.participantStatuses.includes(value)}
-                    onChange={() => toggleStatus(value)}
-                    size="sm"
-                  />
-                  {cfg.label}
-                </label>
-              ))}
-            </div>
-          </div>
+          </StepPanel>
         </div>
-        <div className="mt-6 flex gap-3 border-t border-border pt-4">
-          <Button
-            intent="secondary"
-            className="flex-1 justify-center"
-            onClick={onClose}
-          >
-            Cancelar
-          </Button>
+        <StepFooter stepper={stepper} onCancel={onClose}>
           <Button
             className="flex-1 justify-center"
             disabled={!canSubmit}
@@ -440,7 +457,7 @@ function NewCommunicationModal({ onClose }: { onClose: () => void }) {
           >
             Enviar
           </Button>
-        </div>
+        </StepFooter>
       </ModalContent>
     </Modal>
   );

@@ -19,6 +19,12 @@ import { Modal, ModalContent } from '@/components/ui/Modal';
 import { Textarea } from '@/components/ui/Textarea';
 import { Skeleton } from '@/components/ui/Skeleton';
 import type { QuestionnaireDetail } from './types';
+import {
+  ModalSteps,
+  StepFooter,
+  StepPanel,
+  useStepper,
+} from '@/components/ui/Stepper';
 
 export interface QuestionnaireEditModalProps {
   questionnaireId: string;
@@ -54,6 +60,8 @@ export function QuestionnaireEditModal({
   );
 }
 
+const EDIT_FORM_STEPS = ['Identificação', 'Instruções'] as const;
+
 function EditForm({
   questionnaire,
   onClose,
@@ -76,7 +84,10 @@ function EditForm({
 
   const save = useApiMutation(
     (body: Record<string, unknown>) =>
-      apiClient.patch(`/evaluation360/questionnaires/${questionnaire.id}`, body),
+      apiClient.patch(
+        `/evaluation360/questionnaires/${questionnaire.id}`,
+        body,
+      ),
     {
       invalidateKeys: [queryKeys.evaluation360.all],
       onSuccess: () => {
@@ -112,8 +123,14 @@ function EditForm({
     });
   };
 
+  const validateStep = (s: number): string => {
+    if (s === 0 && !name.trim()) return 'Indique o nome do questionário.';
+    return '';
+  };
+  const stepper = useStepper(EDIT_FORM_STEPS, validateStep);
   return (
     <>
+      <ModalSteps stepper={stepper} />
       <div className="mt-5 space-y-4">
         {error && (
           <div className="flex items-center gap-2 p-3 bg-danger-subtle text-danger-ink rounded-card text-sm">
@@ -122,82 +139,78 @@ function EditForm({
           </div>
         )}
 
-        <FormField label="Nome *" htmlFor="qe-name">
-          <Input
-            id="qe-name"
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-            className="w-full"
-            maxLength={150}
-          />
-        </FormField>
-
-        <FormField label="Código *" htmlFor="qe-code">
-          <Input
-            id="qe-code"
-            value={code}
-            onChange={(e) => setCode(e.target.value)}
-            className="w-full"
-            maxLength={60}
-          />
-        </FormField>
-
-        <div className="grid grid-cols-2 gap-3">
-          <FormField label="Escala — mínimo" htmlFor="qe-min">
+        <StepPanel stepper={stepper} index={0}>
+          <FormField label="Nome *" htmlFor="qe-name">
             <Input
-              id="qe-min"
-              type="number"
-              min={1}
-              value={scaleMin}
-              onChange={(e) => setScaleMin(e.target.value)}
+              id="qe-name"
+              value={name}
+              onChange={(e) => setName(e.target.value)}
               className="w-full"
+              maxLength={150}
             />
           </FormField>
-          <FormField label="Escala — máximo" htmlFor="qe-max">
+
+          <FormField label="Código *" htmlFor="qe-code">
             <Input
-              id="qe-max"
-              type="number"
-              min={2}
-              max={10}
-              value={scaleMax}
-              onChange={(e) => setScaleMax(e.target.value)}
+              id="qe-code"
+              value={code}
+              onChange={(e) => setCode(e.target.value)}
               className="w-full"
+              maxLength={60}
             />
           </FormField>
-        </div>
 
-        <FormField label="Descrição" htmlFor="qe-description">
-          <Textarea
-            id="qe-description"
-            value={description}
-            onChange={(e) => setDescription(e.target.value)}
-            className="w-full"
-            rows={2}
-          />
-        </FormField>
+          <div className="grid grid-cols-2 gap-3">
+            <FormField label="Escala — mínimo" htmlFor="qe-min">
+              <Input
+                id="qe-min"
+                type="number"
+                min={1}
+                value={scaleMin}
+                onChange={(e) => setScaleMin(e.target.value)}
+                className="w-full"
+              />
+            </FormField>
+            <FormField label="Escala — máximo" htmlFor="qe-max">
+              <Input
+                id="qe-max"
+                type="number"
+                min={2}
+                max={10}
+                value={scaleMax}
+                onChange={(e) => setScaleMax(e.target.value)}
+                className="w-full"
+              />
+            </FormField>
+          </div>
+        </StepPanel>
+        <StepPanel stepper={stepper} index={1}>
+          <FormField label="Descrição" htmlFor="qe-description">
+            <Textarea
+              id="qe-description"
+              value={description}
+              onChange={(e) => setDescription(e.target.value)}
+              className="w-full"
+              rows={2}
+            />
+          </FormField>
 
-        <FormField
-          label="Instruções para quem responde"
-          htmlFor="qe-instructions"
-        >
-          <Textarea
-            id="qe-instructions"
-            value={instructions}
-            onChange={(e) => setInstructions(e.target.value)}
-            className="w-full"
-            rows={2}
-          />
-        </FormField>
+          <FormField
+            label="Instruções para quem responde"
+            htmlFor="qe-instructions"
+          >
+            <Textarea
+              id="qe-instructions"
+              value={instructions}
+              onChange={(e) => setInstructions(e.target.value)}
+              className="w-full"
+              rows={2}
+            />
+          </FormField>
+        </StepPanel>
       </div>
 
-      <div className="mt-6 flex gap-3 border-t border-border pt-4">
-        <Button
-          intent="secondary"
-          className="flex-1 justify-center"
-          onClick={onClose}
-        >
-          Cancelar
-        </Button>
+      <StepFooter stepper={stepper} onCancel={onClose}>
         <Button
           className="flex-1 justify-center"
           onClick={handleSubmit}
@@ -205,7 +218,7 @@ function EditForm({
         >
           {save.isPending ? 'A guardar...' : 'Guardar alterações'}
         </Button>
-      </div>
+      </StepFooter>
     </>
   );
 }

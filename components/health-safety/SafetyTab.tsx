@@ -63,8 +63,11 @@ import {
   type DirectoryUser,
 } from './HsParts';
 import type { HsPolicyKind } from './types';
+import { StepPanel, useStepper } from '@/components/ui/Stepper';
 
 type View = 'POLICIES' | 'INSPECTIONS' | 'EQUIPMENT' | 'MEETINGS';
+
+const POLICY_FORM_STEPS = ['Identificação', 'Conteúdo e anexo'] as const;
 
 function PolicyForm({ onClose }: { onClose: () => void }) {
   const notify = useToast();
@@ -76,8 +79,10 @@ function PolicyForm({ onClose }: { onClose: () => void }) {
   const [content, setContent] = useState('');
   const [files, setFiles] = useState<AttachedFile[]>([]);
   const [error, setError] = useState('');
+  const stepper = useStepper(POLICY_FORM_STEPS);
   return (
     <FormModal
+      stepper={stepper}
       title="Nova política ou procedimento"
       onClose={onClose}
       pending={create.isPending}
@@ -110,57 +115,61 @@ function PolicyForm({ onClose }: { onClose: () => void }) {
         );
       }}
     >
-      <div className="grid gap-4 sm:grid-cols-3">
-        <FormField label="Código" htmlFor="pol-code">
+      <StepPanel stepper={stepper} index={0}>
+        <div className="grid gap-4 sm:grid-cols-3">
+          <FormField label="Código" htmlFor="pol-code">
+            <Input
+              id="pol-code"
+              value={code}
+              onChange={(e) => setCode(e.target.value.toUpperCase())}
+            />
+          </FormField>
+          <FormField label="Tipo" htmlFor="pol-kind">
+            <NativeSelect
+              id="pol-kind"
+              className="w-full"
+              value={kind}
+              onChange={(e) => setKind(e.target.value as HsPolicyKind)}
+            >
+              {Object.entries(POLICY_KIND).map(([v, l]) => (
+                <option key={v} value={v}>
+                  {l}
+                </option>
+              ))}
+            </NativeSelect>
+          </FormField>
+          <FormField label="Categoria" htmlFor="pol-cat">
+            <Input
+              id="pol-cat"
+              value={category}
+              onChange={(e) => setCategory(e.target.value)}
+            />
+          </FormField>
+        </div>
+        <FormField label="Título" htmlFor="pol-title">
           <Input
-            id="pol-code"
-            value={code}
-            onChange={(e) => setCode(e.target.value.toUpperCase())}
+            id="pol-title"
+            value={title}
+            onChange={(e) => setTitle(e.target.value)}
           />
         </FormField>
-        <FormField label="Tipo" htmlFor="pol-kind">
-          <NativeSelect
-            id="pol-kind"
-            className="w-full"
-            value={kind}
-            onChange={(e) => setKind(e.target.value as HsPolicyKind)}
-          >
-            {Object.entries(POLICY_KIND).map(([v, l]) => (
-              <option key={v} value={v}>
-                {l}
-              </option>
-            ))}
-          </NativeSelect>
-        </FormField>
-        <FormField label="Categoria" htmlFor="pol-cat">
-          <Input
-            id="pol-cat"
-            value={category}
-            onChange={(e) => setCategory(e.target.value)}
+      </StepPanel>
+      <StepPanel stepper={stepper} index={1}>
+        <FormField label="Conteúdo" htmlFor="pol-content">
+          <Textarea
+            id="pol-content"
+            rows={8}
+            value={content}
+            onChange={(e) => setContent(e.target.value)}
           />
         </FormField>
-      </div>
-      <FormField label="Título" htmlFor="pol-title">
-        <Input
-          id="pol-title"
-          value={title}
-          onChange={(e) => setTitle(e.target.value)}
+        <FileAttach
+          label="Anexo (opcional)"
+          purpose="HS_POLICY_ATTACHMENT"
+          value={files}
+          onChange={setFiles}
         />
-      </FormField>
-      <FormField label="Conteúdo" htmlFor="pol-content">
-        <Textarea
-          id="pol-content"
-          rows={8}
-          value={content}
-          onChange={(e) => setContent(e.target.value)}
-        />
-      </FormField>
-      <FileAttach
-        label="Anexo (opcional)"
-        purpose="HS_POLICY_ATTACHMENT"
-        value={files}
-        onChange={setFiles}
-      />
+      </StepPanel>
     </FormModal>
   );
 }
@@ -381,6 +390,8 @@ function PolicyDetailModal({
   );
 }
 
+const INSPECTION_FORM_STEPS = ['Planeamento', 'Checklist'] as const;
+
 function InspectionForm({ onClose }: { onClose: () => void }) {
   const notify = useToast();
   const me = useCurrentUser();
@@ -391,8 +402,10 @@ function InspectionForm({ onClose }: { onClose: () => void }) {
   const [items, setItems] = useState('');
   const [inspector, setInspector] = useState<DirectoryUser | null>(null);
   const [error, setError] = useState('');
+  const stepper = useStepper(INSPECTION_FORM_STEPS);
   return (
     <FormModal
+      stepper={stepper}
       title="Planear inspeção"
       description="A checklist é uma linha por item."
       onClose={onClose}
@@ -424,44 +437,48 @@ function InspectionForm({ onClose }: { onClose: () => void }) {
         );
       }}
     >
-      <div className="grid gap-4 sm:grid-cols-2">
-        <FormField label="Título" htmlFor="insp-title">
-          <Input
-            id="insp-title"
-            value={title}
-            onChange={(e) => setTitle(e.target.value)}
+      <StepPanel stepper={stepper} index={0}>
+        <div className="grid gap-4 sm:grid-cols-2">
+          <FormField label="Título" htmlFor="insp-title">
+            <Input
+              id="insp-title"
+              value={title}
+              onChange={(e) => setTitle(e.target.value)}
+            />
+          </FormField>
+          <FormField label="Local / área" htmlFor="insp-loc">
+            <Input
+              id="insp-loc"
+              value={location}
+              onChange={(e) => setLocation(e.target.value)}
+            />
+          </FormField>
+          <FormField label="Data planeada" htmlFor="insp-when">
+            <Input
+              id="insp-when"
+              type="datetime-local"
+              value={when}
+              onChange={(e) => setWhen(e.target.value)}
+            />
+          </FormField>
+          <UserField
+            label="Inspetor (omisso: eu)"
+            htmlFor="insp-who"
+            value={inspector}
+            onChange={setInspector}
+          />
+        </div>
+      </StepPanel>
+      <StepPanel stepper={stepper} index={1}>
+        <FormField label="Checklist" htmlFor="insp-items">
+          <Textarea
+            id="insp-items"
+            rows={5}
+            value={items}
+            onChange={(e) => setItems(e.target.value)}
           />
         </FormField>
-        <FormField label="Local / área" htmlFor="insp-loc">
-          <Input
-            id="insp-loc"
-            value={location}
-            onChange={(e) => setLocation(e.target.value)}
-          />
-        </FormField>
-        <FormField label="Data planeada" htmlFor="insp-when">
-          <Input
-            id="insp-when"
-            type="datetime-local"
-            value={when}
-            onChange={(e) => setWhen(e.target.value)}
-          />
-        </FormField>
-        <UserField
-          label="Inspetor (omisso: eu)"
-          htmlFor="insp-who"
-          value={inspector}
-          onChange={setInspector}
-        />
-      </div>
-      <FormField label="Checklist" htmlFor="insp-items">
-        <Textarea
-          id="insp-items"
-          rows={5}
-          value={items}
-          onChange={(e) => setItems(e.target.value)}
-        />
-      </FormField>
+      </StepPanel>
     </FormModal>
   );
 }

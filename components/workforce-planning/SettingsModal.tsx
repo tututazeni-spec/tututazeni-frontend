@@ -17,6 +17,7 @@ import { useToast } from '@/providers/ToastProvider';
 import { num } from './format';
 import { errMsg, FormModal, optNum } from './shared';
 import type { WfpSettings, WfpSettingsPatch } from './types';
+import { StepPanel, useStepper } from '@/components/ui/Stepper';
 
 type NumKey =
   | 'defaultTurnoverPct'
@@ -56,6 +57,8 @@ export function SettingsModal({ onClose }: { onClose: () => void }) {
     </QueryBoundary>
   );
 }
+
+const FORM_STEPS = ['Custos e prazos', 'Câmbio', 'Opções'] as const;
 
 function Form({
   initial,
@@ -129,8 +132,10 @@ function Form({
     });
   };
 
+  const stepper = useStepper(FORM_STEPS);
   return (
     <FormModal
+      stepper={stepper}
       title="Definições do planeamento"
       description={`Moeda base: ${initial.baseCurrency} · Fuso: ${initial.timezone}. Estes valores alimentam previsões, orçamentos e cenários.`}
       onClose={onClose}
@@ -139,99 +144,105 @@ function Form({
       error={error}
       wide
     >
-      <div className="grid gap-4 sm:grid-cols-2">
-        {NUM_FIELDS.map((f) => (
+      <StepPanel stepper={stepper} index={0}>
+        <div className="grid gap-4 sm:grid-cols-2">
+          {NUM_FIELDS.map((f) => (
+            <FormField
+              key={f.key}
+              label={f.label}
+              htmlFor={`wfp-set-${f.key}`}
+              hint={f.hint}
+            >
+              <Input
+                id={`wfp-set-${f.key}`}
+                type="number"
+                step="0.01"
+                value={values[f.key]}
+                onChange={(e) =>
+                  setValues((p) => ({ ...p, [f.key]: e.target.value }))
+                }
+              />
+            </FormField>
+          ))}
           <FormField
-            key={f.key}
-            label={f.label}
-            htmlFor={`wfp-set-${f.key}`}
-            hint={f.hint}
+            label="Encargos patronais (%)"
+            htmlFor="wfp-set-charges"
+            hint="Em branco: deduzidos do Payroll real."
           >
             <Input
-              id={`wfp-set-${f.key}`}
+              id="wfp-set-charges"
               type="number"
               step="0.01"
-              value={values[f.key]}
-              onChange={(e) =>
-                setValues((p) => ({ ...p, [f.key]: e.target.value }))
-              }
+              value={charges}
+              onChange={(e) => setCharges(e.target.value)}
             />
           </FormField>
-        ))}
+          <FormField
+            label="Tempo médio de contratação (dias)"
+            htmlFor="wfp-set-lead"
+          >
+            <Input
+              id="wfp-set-lead"
+              type="number"
+              value={lead}
+              onChange={(e) => setLead(e.target.value)}
+            />
+          </FormField>
+          <FormField
+            label="Tamanho mínimo de grupo em agregados"
+            htmlFor="wfp-set-min"
+            hint="Grupos mais pequenos ficam ocultos."
+          >
+            <Input
+              id="wfp-set-min"
+              type="number"
+              min={2}
+              value={minGroup}
+              onChange={(e) => setMinGroup(e.target.value)}
+            />
+          </FormField>
+        </div>
+      </StepPanel>
+      <StepPanel stepper={stepper} index={1}>
         <FormField
-          label="Encargos patronais (%)"
-          htmlFor="wfp-set-charges"
-          hint="Em branco: deduzidos do Payroll real."
+          label="Taxas de câmbio (uma por linha, ex.: USD=0.0011)"
+          htmlFor="wfp-set-fx"
+          hint="Unidades da moeda por 1 unidade da moeda base."
         >
-          <Input
-            id="wfp-set-charges"
-            type="number"
-            step="0.01"
-            value={charges}
-            onChange={(e) => setCharges(e.target.value)}
+          <Textarea
+            id="wfp-set-fx"
+            rows={3}
+            value={fx}
+            onChange={(e) => setFx(e.target.value)}
           />
         </FormField>
-        <FormField
-          label="Tempo médio de contratação (dias)"
-          htmlFor="wfp-set-lead"
-        >
-          <Input
-            id="wfp-set-lead"
-            type="number"
-            value={lead}
-            onChange={(e) => setLead(e.target.value)}
-          />
-        </FormField>
-        <FormField
-          label="Tamanho mínimo de grupo em agregados"
-          htmlFor="wfp-set-min"
-          hint="Grupos mais pequenos ficam ocultos."
-        >
-          <Input
-            id="wfp-set-min"
-            type="number"
-            min={2}
-            value={minGroup}
-            onChange={(e) => setMinGroup(e.target.value)}
-          />
-        </FormField>
-      </div>
-      <FormField
-        label="Taxas de câmbio (uma por linha, ex.: USD=0.0011)"
-        htmlFor="wfp-set-fx"
-        hint="Unidades da moeda por 1 unidade da moeda base."
-      >
-        <Textarea
-          id="wfp-set-fx"
-          rows={3}
-          value={fx}
-          onChange={(e) => setFx(e.target.value)}
-        />
-      </FormField>
-      <div className="space-y-2">
-        <label className="flex items-center gap-2 font-body text-sm text-ink">
-          <Checkbox
-            checked={snapshots}
-            onChange={(e) => setSnapshots(e.target.checked)}
-          />
-          Fotografia mensal automática do headcount
-        </label>
-        <label className="flex items-center gap-2 font-body text-sm text-ink">
-          <Checkbox
-            checked={aiSummaries}
-            onChange={(e) => setAiSummaries(e.target.checked)}
-          />
-          Resumos com IA (só dados agregados; requer a IA ativa em Definições ›
-          IA)
-        </label>
-        <label className="flex items-center gap-2 font-body text-sm text-ink">
-          <Checkbox
-            checked={empSuccession}
-            onChange={(e) => setEmpSuccession(e.target.checked)}
-          />
-          Comunicar ao colaborador o seu estatuto de sucessor
-        </label>
-      </div>
+      </StepPanel>
+      <StepPanel stepper={stepper} index={2}>
+        <div className="space-y-2">
+          <label className="flex items-center gap-2 font-body text-sm text-ink">
+            <Checkbox
+              checked={snapshots}
+              onChange={(e) => setSnapshots(e.target.checked)}
+            />
+            Fotografia mensal automática do headcount
+          </label>
+          <label className="flex items-center gap-2 font-body text-sm text-ink">
+            <Checkbox
+              checked={aiSummaries}
+              onChange={(e) => setAiSummaries(e.target.checked)}
+            />
+            Resumos com IA (só dados agregados; requer a IA ativa em Definições
+            › IA)
+          </label>
+          <label className="flex items-center gap-2 font-body text-sm text-ink">
+            <Checkbox
+              checked={empSuccession}
+              onChange={(e) => setEmpSuccession(e.target.checked)}
+            />
+            Comunicar ao colaborador o seu estatuto de sucessor
+          </label>
+        </div>
+      </StepPanel>
     </FormModal>
   );
 }

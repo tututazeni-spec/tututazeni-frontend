@@ -28,6 +28,7 @@ import { errMsg, FormGrid, FormModal, Panel, SectionTitle } from './shared';
 import type { OrgUnit, OrgUnitNode, UnitType } from './types';
 
 import { t } from './i18n';
+import { StepPanel, useStepper } from '@/components/ui/Stepper';
 function UnitModal({
   unit,
   units,
@@ -96,8 +97,17 @@ function UnitModal({
         done,
       );
   };
+  const validateStep = (s: number): string => {
+    if (s === 0 && !f.name.trim()) return t('Indique o nome da unidade.');
+    return '';
+  };
+  const stepper = useStepper(
+    [t('Identificação'), t('Localização e contactos')],
+    validateStep,
+  );
   return (
     <FormModal
+      stepper={stepper}
       title={
         unit ? t('Unidade — {code}', { code: unit.code }) : t('Nova unidade')
       }
@@ -107,97 +117,103 @@ function UnitModal({
       error={error}
       wide
     >
-      <FormGrid>
-        <FormField label={t('Código')} htmlFor="u-code">
-          <Input
-            id="u-code"
-            value={f.code}
-            disabled={!!unit}
-            onChange={(e) => set('code', e.target.value.toUpperCase())}
-          />
-        </FormField>
-        <FormField label={t('Nome')} htmlFor="u-name">
-          <Input
-            id="u-name"
-            value={f.name}
-            onChange={(e) => set('name', e.target.value)}
-          />
-        </FormField>
-        <FormField label={t('Tipo')} htmlFor="u-type">
-          <NativeSelect
-            id="u-type"
-            className="w-full"
-            value={f.type}
-            onChange={(e) => set('type', e.target.value)}
-          >
-            {Object.entries(UNIT_TYPE_LABEL).map(([v, l]) => (
-              <option key={v} value={v}>
-                {l}
-              </option>
-            ))}
-          </NativeSelect>
-        </FormField>
-        <FormField label={t('Unidade superior')} htmlFor="u-parent">
-          <NativeSelect
-            id="u-parent"
-            className="w-full"
-            value={f.parentId}
-            onChange={(e) => set('parentId', e.target.value)}
-          >
-            <option value="">{t('— Nenhuma —')}</option>
-            {units
-              .filter((u) => u.id !== unit?.id && u.isActive)
-              .map((u) => (
-                <option key={u.id} value={u.id}>
-                  {u.name}
+      <StepPanel stepper={stepper} index={0}>
+        <FormGrid>
+          <FormField label={t('Código')} htmlFor="u-code">
+            <Input
+              id="u-code"
+              value={f.code}
+              disabled={!!unit}
+              onChange={(e) => set('code', e.target.value.toUpperCase())}
+            />
+          </FormField>
+          <FormField label={t('Nome')} htmlFor="u-name">
+            <Input
+              id="u-name"
+              value={f.name}
+              onChange={(e) => set('name', e.target.value)}
+            />
+          </FormField>
+          <FormField label={t('Tipo')} htmlFor="u-type">
+            <NativeSelect
+              id="u-type"
+              className="w-full"
+              value={f.type}
+              onChange={(e) => set('type', e.target.value)}
+            >
+              {Object.entries(UNIT_TYPE_LABEL).map(([v, l]) => (
+                <option key={v} value={v}>
+                  {l}
                 </option>
               ))}
-          </NativeSelect>
-        </FormField>
-        <FormField label={t('Província')} htmlFor="u-prov">
-          <Input
-            id="u-prov"
-            value={f.province}
-            onChange={(e) => set('province', e.target.value)}
-          />
-        </FormField>
-        <FormField label={t('Cidade')} htmlFor="u-city">
-          <Input
-            id="u-city"
-            value={f.city}
-            onChange={(e) => set('city', e.target.value)}
-          />
-        </FormField>
-        <FormField label={t('País')} htmlFor="u-cty">
-          <Input
-            id="u-cty"
-            value={f.country}
-            onChange={(e) => set('country', e.target.value)}
-          />
-        </FormField>
-        <FormField label={t('Telefone')} htmlFor="u-tel">
-          <Input
-            id="u-tel"
-            value={f.phone}
-            onChange={(e) => set('phone', e.target.value)}
-          />
-        </FormField>
-        <FormField label={t('E-mail')} htmlFor="u-mail">
-          <Input
-            id="u-mail"
-            type="email"
-            value={f.email}
-            onChange={(e) => set('email', e.target.value)}
-          />
-        </FormField>
-        <FormField label={t('Morada')} htmlFor="u-addr">
-          <Input
-            id="u-addr"
-            value={f.address}
-            onChange={(e) => set('address', e.target.value)}
-          />
-        </FormField>
-      </FormGrid>
+            </NativeSelect>
+          </FormField>
+          <FormField label={t('Unidade superior')} htmlFor="u-parent">
+            <NativeSelect
+              id="u-parent"
+              className="w-full"
+              value={f.parentId}
+              onChange={(e) => set('parentId', e.target.value)}
+            >
+              <option value="">{t('— Nenhuma —')}</option>
+              {units
+                .filter((u) => u.id !== unit?.id && u.isActive)
+                .map((u) => (
+                  <option key={u.id} value={u.id}>
+                    {u.name}
+                  </option>
+                ))}
+            </NativeSelect>
+          </FormField>
+        </FormGrid>
+      </StepPanel>
+      <StepPanel stepper={stepper} index={1}>
+        <FormGrid>
+          <FormField label={t('Província')} htmlFor="u-prov">
+            <Input
+              id="u-prov"
+              value={f.province}
+              onChange={(e) => set('province', e.target.value)}
+            />
+          </FormField>
+          <FormField label={t('Cidade')} htmlFor="u-city">
+            <Input
+              id="u-city"
+              value={f.city}
+              onChange={(e) => set('city', e.target.value)}
+            />
+          </FormField>
+          <FormField label={t('País')} htmlFor="u-cty">
+            <Input
+              id="u-cty"
+              value={f.country}
+              onChange={(e) => set('country', e.target.value)}
+            />
+          </FormField>
+          <FormField label={t('Telefone')} htmlFor="u-tel">
+            <Input
+              id="u-tel"
+              value={f.phone}
+              onChange={(e) => set('phone', e.target.value)}
+            />
+          </FormField>
+          <FormField label={t('E-mail')} htmlFor="u-mail">
+            <Input
+              id="u-mail"
+              type="email"
+              value={f.email}
+              onChange={(e) => set('email', e.target.value)}
+            />
+          </FormField>
+          <FormField label={t('Morada')} htmlFor="u-addr">
+            <Input
+              id="u-addr"
+              value={f.address}
+              onChange={(e) => set('address', e.target.value)}
+            />
+          </FormField>
+        </FormGrid>
+      </StepPanel>
     </FormModal>
   );
 }

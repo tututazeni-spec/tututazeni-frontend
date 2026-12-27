@@ -17,7 +17,7 @@
 import { useMemo, useRef } from 'react';
 import { useFormState } from '@/hooks/useFormState';
 import { useWizardFlow } from '@/hooks/useWizardFlow';
-import { AlertCircle, Check, Plus, Trash2, X } from 'lucide-react';
+import { AlertCircle, Plus, Trash2, X } from 'lucide-react';
 import { useApiQuery } from '@/hooks/useApiQuery';
 import { apiClient } from '@/lib/apiClient';
 import { queryKeys } from '@/lib/queryKeys';
@@ -48,6 +48,7 @@ import {
 import type { Cycle, EvaluationObjective } from './types';
 import { Checkbox } from '@/components/ui/Checkbox';
 import { EmptyState } from '@/components/ui/EmptyState';
+import { NumberedStepper } from '@/components/ui/NumberedStepper';
 
 interface CriteriaOption {
   id: number;
@@ -431,36 +432,12 @@ export function NewEvaluationWizard({
         description={`Etapa ${step + 1} de ${STEPS.length} — ${current.label}`}
         className="max-h-[90vh] max-w-2xl overflow-y-auto"
       >
-        <ol className="mt-4 mb-4 flex flex-wrap gap-1">
-          {STEPS.map((s, i) => {
-            const isCurrent = i === step;
-            const done = i < step;
-            return (
-              <li key={s.id}>
-                <button
-                  type="button"
-                  disabled={busy}
-                  onClick={() => i < step && goTo(i)}
-                  title={`${i + 1}. ${s.label}`}
-                  className={
-                    'flex h-6 w-6 items-center justify-center rounded-full font-body text-micro transition-colors disabled:cursor-not-allowed ' +
-                    (isCurrent
-                      ? 'bg-primary text-primary-fg ring-2 ring-primary/40'
-                      : done
-                        ? 'bg-success text-canvas'
-                        : 'bg-surface-sunken text-ink-faint')
-                  }
-                >
-                  {done && !isCurrent ? (
-                    <Check size={12} strokeWidth={2.5} />
-                  ) : (
-                    i + 1
-                  )}
-                </button>
-              </li>
-            );
-          })}
-        </ol>
+        <NumberedStepper
+          ariaLabel="Etapas"
+          steps={STEPS.map((s) => s.label)}
+          current={step}
+          onSelect={(i) => !busy && i < step && goTo(i)}
+        />
 
         {error && (
           <div className="mb-4 flex items-center gap-2 rounded-card bg-danger-subtle p-3 text-sm text-danger-ink">
@@ -616,6 +593,7 @@ export function NewEvaluationWizard({
               <>
                 <FormField label="Colaboradores *" htmlFor="ne-users">
                   <Input
+                    variant="underline"
                     id="ne-users"
                     placeholder="Pesquisar por nome…"
                     value={userSearch}

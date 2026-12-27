@@ -67,6 +67,12 @@ import type {
   SourceType,
   TrainingAvatar,
 } from './types';
+import {
+  ModalSteps,
+  StepFooter,
+  StepPanel,
+  useStepper,
+} from '@/components/ui/Stepper';
 
 const TYPE_ITEMS = (Object.keys(AVATAR_TYPE_LABEL) as AvatarType[]).map(
   (t) => ({
@@ -187,6 +193,12 @@ interface AvatarFormModalProps {
   onSaved: () => void;
 }
 
+const AVATAR_FORM_MODAL_STEPS = [
+  'Identidade',
+  'Voz e perfil',
+  'Fontes',
+] as const;
+
 function AvatarFormModal({ avatar, onClose, onSaved }: AvatarFormModalProps) {
   const notify = useToast();
   const users = useUserOptions();
@@ -268,6 +280,11 @@ function AvatarFormModal({ avatar, onClose, onSaved }: AvatarFormModalProps) {
     setSrcId('');
   };
 
+  const validateStep = (s: number): string => {
+    if (s === 0 && !name.trim()) return 'Indique o nome do avatar.';
+    return '';
+  };
+  const stepper = useStepper(AVATAR_FORM_MODAL_STEPS, validateStep);
   return (
     <Modal open onOpenChange={(o) => !o && onClose()}>
       <ModalContent
@@ -278,171 +295,174 @@ function AvatarFormModal({ avatar, onClose, onSaved }: AvatarFormModalProps) {
             : 'Fica em teste até ser testado e activado.'
         }
       >
+        <ModalSteps stepper={stepper} />
         <div className="mt-4 max-h-[70vh] space-y-3 overflow-y-auto pr-1">
-          <FormField label="Nome" htmlFor="av-name">
-            <Input
-              id="av-name"
-              value={name}
-              maxLength={120}
-              onChange={(e) => setName(e.target.value)}
-            />
-          </FormField>
-          <FormField label="Descrição / finalidade" htmlFor="av-desc">
-            <Textarea
-              id="av-desc"
-              rows={3}
-              value={description}
-              onChange={(e) => setDescription(e.target.value)}
-            />
-          </FormField>
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-            <FormField label="Tipo" htmlFor="av-type">
-              <Select
-                value={avatarType}
-                onValueChange={setAvatarType}
-                items={TYPE_ITEMS}
-              />
-            </FormField>
-            <div className="sm:col-span-2">
-              <ImageField value={imageUrl} onChange={setImageUrl} />
-            </div>
-            <FormField label="Idioma" htmlFor="av-lang">
-              <Select
-                value={language}
-                onValueChange={setLanguage}
-                items={LANGUAGE_ITEMS}
-              />
-            </FormField>
-            <FormField
-              label="Variante"
-              htmlFor="av-variant"
-              hint="Ex.: PT-AO, PT-PT."
-            >
+          <StepPanel stepper={stepper} index={0}>
+            <FormField label="Nome" htmlFor="av-name">
               <Input
-                id="av-variant"
-                value={variant}
-                maxLength={20}
-                onChange={(e) => setVariant(e.target.value)}
+                id="av-name"
+                value={name}
+                maxLength={120}
+                onChange={(e) => setName(e.target.value)}
               />
             </FormField>
-            <FormField label="Voz (ID no fornecedor)" htmlFor="av-voice">
-              <Input
-                id="av-voice"
-                value={voiceId}
-                onChange={(e) => setVoiceId(e.target.value)}
+            <FormField label="Descrição / finalidade" htmlFor="av-desc">
+              <Textarea
+                id="av-desc"
+                rows={3}
+                value={description}
+                onChange={(e) => setDescription(e.target.value)}
               />
             </FormField>
-            <FormField label="Tom de comunicação" htmlFor="av-tone">
-              <ChoiceOrCustom
-                id="av-tone"
-                label="Tom de comunicação"
-                value={tone}
-                options={TONE_OPTIONS}
-                onChange={setTone}
-                placeholder="Ex.: didáctico e encorajador"
-              />
-            </FormField>
-            <FormField label="Especialidade" htmlFor="av-spec">
-              <ChoiceOrCustom
-                id="av-spec"
-                label="Especialidade"
-                value={specialty}
-                options={SPECIALTY_OPTIONS}
-                onChange={setSpecialty}
-              />
-            </FormField>
-            <FormField label="Responsável" htmlFor="av-resp">
-              <Select
-                value={responsible}
-                onValueChange={setResponsible}
-                items={users}
-              />
-            </FormField>
-            <FormField label="Fornecedor" htmlFor="av-prov">
-              <ChoiceOrCustom
-                id="av-prov"
-                label="Fornecedor"
-                value={provider}
-                options={PROVIDER_OPTIONS}
-                onChange={setProvider}
-              />
-            </FormField>
-            <FormField label="Modelo / versão" htmlFor="av-model">
-              <Input
-                id="av-model"
-                value={providerModel}
-                onChange={(e) => setProviderModel(e.target.value)}
-              />
-            </FormField>
-          </div>
-
-          <fieldset className="space-y-2">
-            <legend className="font-body text-sm font-medium text-ink">
-              Base de conhecimento (fontes autorizadas)
-            </legend>
-            {knowledge.length === 0 ? (
-              <EmptyState
-                variant="inline"
-                title="Sem fontes — o avatar só responde com as fontes de cada sessão"
-              />
-            ) : (
-              knowledge.map((k) => (
-                <div
-                  key={`${k.sourceType}:${k.sourceId}`}
-                  className="flex items-center justify-between gap-2 rounded-control border border-border bg-surface px-2 py-1 font-body text-sm text-ink"
-                >
-                  <span className="truncate">
-                    {k.title ?? SOURCE_LABEL[k.sourceType]} ·{' '}
-                    {SOURCE_LABEL[k.sourceType]} #{k.sourceId}
-                  </span>
-                  <Button
-                    size="sm"
-                    intent="ghost"
-                    aria-label="Remover fonte"
-                    onClick={() =>
-                      setKnowledge(knowledge.filter((x) => x !== k))
-                    }
-                  >
-                    <Trash2 size={14} />
-                  </Button>
-                </div>
-              ))
-            )}
-            <div className="flex flex-wrap items-end gap-2">
-              <FormField label="Tipo de fonte" htmlFor="av-src-type">
+          </StepPanel>
+          <StepPanel stepper={stepper} index={1}>
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              <FormField label="Tipo" htmlFor="av-type">
                 <Select
-                  value={srcType}
-                  onValueChange={(v) => setSrcType(v as SourceType)}
-                  items={(Object.keys(SOURCE_LABEL) as SourceType[]).map(
-                    (t) => ({
-                      value: t,
-                      label: SOURCE_LABEL[t],
-                    }),
-                  )}
+                  value={avatarType}
+                  onValueChange={setAvatarType}
+                  items={TYPE_ITEMS}
                 />
               </FormField>
-              <FormField label="ID da fonte" htmlFor="av-src-id">
-                <Input
-                  id="av-src-id"
-                  value={srcId}
-                  onChange={(e) => setSrcId(e.target.value)}
+              <div className="sm:col-span-2">
+                <ImageField value={imageUrl} onChange={setImageUrl} />
+              </div>
+              <FormField label="Idioma" htmlFor="av-lang">
+                <Select
+                  value={language}
+                  onValueChange={setLanguage}
+                  items={LANGUAGE_ITEMS}
                 />
               </FormField>
-              <Button
-                size="sm"
-                intent="secondary"
-                disabled={!srcId.trim()}
-                onClick={addSource}
+              <FormField
+                label="Variante"
+                htmlFor="av-variant"
+                hint="Ex.: PT-AO, PT-PT."
               >
-                Adicionar
-              </Button>
+                <Input
+                  id="av-variant"
+                  value={variant}
+                  maxLength={20}
+                  onChange={(e) => setVariant(e.target.value)}
+                />
+              </FormField>
+              <FormField label="Voz (ID no fornecedor)" htmlFor="av-voice">
+                <Input
+                  id="av-voice"
+                  value={voiceId}
+                  onChange={(e) => setVoiceId(e.target.value)}
+                />
+              </FormField>
+              <FormField label="Tom de comunicação" htmlFor="av-tone">
+                <ChoiceOrCustom
+                  id="av-tone"
+                  label="Tom de comunicação"
+                  value={tone}
+                  options={TONE_OPTIONS}
+                  onChange={setTone}
+                  placeholder="Ex.: didáctico e encorajador"
+                />
+              </FormField>
+              <FormField label="Especialidade" htmlFor="av-spec">
+                <ChoiceOrCustom
+                  id="av-spec"
+                  label="Especialidade"
+                  value={specialty}
+                  options={SPECIALTY_OPTIONS}
+                  onChange={setSpecialty}
+                />
+              </FormField>
+              <FormField label="Responsável" htmlFor="av-resp">
+                <Select
+                  value={responsible}
+                  onValueChange={setResponsible}
+                  items={users}
+                />
+              </FormField>
+              <FormField label="Fornecedor" htmlFor="av-prov">
+                <ChoiceOrCustom
+                  id="av-prov"
+                  label="Fornecedor"
+                  value={provider}
+                  options={PROVIDER_OPTIONS}
+                  onChange={setProvider}
+                />
+              </FormField>
+              <FormField label="Modelo / versão" htmlFor="av-model">
+                <Input
+                  id="av-model"
+                  value={providerModel}
+                  onChange={(e) => setProviderModel(e.target.value)}
+                />
+              </FormField>
             </div>
-          </fieldset>
+          </StepPanel>
+          <StepPanel stepper={stepper} index={2}>
+            <fieldset className="space-y-2">
+              <legend className="font-body text-sm font-medium text-ink">
+                Base de conhecimento (fontes autorizadas)
+              </legend>
+              {knowledge.length === 0 ? (
+                <EmptyState
+                  variant="inline"
+                  title="Sem fontes — o avatar só responde com as fontes de cada sessão"
+                />
+              ) : (
+                knowledge.map((k) => (
+                  <div
+                    key={`${k.sourceType}:${k.sourceId}`}
+                    className="flex items-center justify-between gap-2 rounded-control border border-border bg-surface px-2 py-1 font-body text-sm text-ink"
+                  >
+                    <span className="truncate">
+                      {k.title ?? SOURCE_LABEL[k.sourceType]} ·{' '}
+                      {SOURCE_LABEL[k.sourceType]} #{k.sourceId}
+                    </span>
+                    <Button
+                      size="sm"
+                      intent="ghost"
+                      aria-label="Remover fonte"
+                      onClick={() =>
+                        setKnowledge(knowledge.filter((x) => x !== k))
+                      }
+                    >
+                      <Trash2 size={14} />
+                    </Button>
+                  </div>
+                ))
+              )}
+              <div className="flex flex-wrap items-end gap-2">
+                <FormField label="Tipo de fonte" htmlFor="av-src-type">
+                  <Select
+                    value={srcType}
+                    onValueChange={(v) => setSrcType(v as SourceType)}
+                    items={(Object.keys(SOURCE_LABEL) as SourceType[]).map(
+                      (t) => ({
+                        value: t,
+                        label: SOURCE_LABEL[t],
+                      }),
+                    )}
+                  />
+                </FormField>
+                <FormField label="ID da fonte" htmlFor="av-src-id">
+                  <Input
+                    id="av-src-id"
+                    value={srcId}
+                    onChange={(e) => setSrcId(e.target.value)}
+                  />
+                </FormField>
+                <Button
+                  size="sm"
+                  intent="secondary"
+                  disabled={!srcId.trim()}
+                  onClick={addSource}
+                >
+                  Adicionar
+                </Button>
+              </div>
+            </fieldset>
+          </StepPanel>
         </div>
-        <div className="flex justify-end gap-2 pt-3">
-          <Button intent="ghost" size="sm" onClick={onClose}>
-            Cancelar
-          </Button>
+        <StepFooter stepper={stepper} onCancel={onClose}>
           <Button
             size="sm"
             loading={save.isPending}
@@ -451,7 +471,7 @@ function AvatarFormModal({ avatar, onClose, onSaved }: AvatarFormModalProps) {
           >
             {avatar ? 'Guardar' : 'Criar'}
           </Button>
-        </div>
+        </StepFooter>
       </ModalContent>
     </Modal>
   );

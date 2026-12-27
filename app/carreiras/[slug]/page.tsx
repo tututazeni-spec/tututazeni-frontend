@@ -82,6 +82,14 @@ export default function CareersPortalPage() {
         />
       ) : (
         <>
+          {portal.data?.bannerUrl && (
+            // eslint-disable-next-line @next/next/no-img-element -- banner do cliente, origem variável
+            <img
+              src={portal.data.bannerUrl}
+              alt=""
+              className="mb-6 aspect-[4/1] w-full rounded-card object-cover"
+            />
+          )}
           <h1 className="font-display text-2xl font-bold text-ink">
             {portal.data?.seoTitle ?? `Trabalhe na ${portal.data?.name}`}
           </h1>

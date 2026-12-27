@@ -38,6 +38,7 @@ import {
 import { LAW_STATUS, LAW_TOPIC, LINKED_MODULES } from './constants';
 import { FormModal, PlainText, StatusPill, dayToIso, optStr } from './shared';
 import type { LawItem } from './types';
+import { StepPanel, useStepper } from '@/components/ui/Stepper';
 
 const PAGE_SIZE = 10;
 
@@ -330,6 +331,8 @@ function LawDetailModal({
   );
 }
 
+const LAW_FORM_MODAL_STEPS = ['Identificação', 'Conteúdo'] as const;
+
 function LawFormModal({
   item: l,
   onClose,
@@ -384,8 +387,16 @@ function LawFormModal({
     );
   };
 
+  const validateStep = (s: number): string => {
+    if (s === 0 && (!title.trim() || !reference.trim())) {
+      return 'Indique o título e o artigo da norma.';
+    }
+    return '';
+  };
+  const stepper = useStepper(LAW_FORM_MODAL_STEPS, validateStep);
   return (
     <FormModal
+      stepper={stepper}
       title={l ? 'Editar norma' : 'Acrescentar norma'}
       description="Resuma a norma por palavras suas e indique onde ler o texto oficial. Os textos legais devem ser revistos por um jurista."
       onClose={onClose}
@@ -393,103 +404,107 @@ function LawFormModal({
       pending={save.isPending}
       error={error}
     >
-      <FormField label="Título *" htmlFor="law-title">
-        <Input
-          id="law-title"
-          value={title}
-          maxLength={250}
-          onChange={(e) => setTitle(e.target.value)}
-        />
-      </FormField>
-      <div className="grid gap-4 sm:grid-cols-3">
-        <FormField label="Artigo / referência *" htmlFor="law-ref">
+      <StepPanel stepper={stepper} index={0}>
+        <FormField label="Título *" htmlFor="law-title">
           <Input
-            id="law-ref"
-            value={reference}
-            maxLength={200}
-            onChange={(e) => setReference(e.target.value)}
+            id="law-title"
+            value={title}
+            maxLength={250}
+            onChange={(e) => setTitle(e.target.value)}
           />
         </FormField>
-        <FormField label="Tema" htmlFor="law-topic">
-          <NativeSelect
-            id="law-topic"
+        <div className="grid gap-4 sm:grid-cols-3">
+          <FormField label="Artigo / referência *" htmlFor="law-ref">
+            <Input
+              id="law-ref"
+              value={reference}
+              maxLength={200}
+              onChange={(e) => setReference(e.target.value)}
+            />
+          </FormField>
+          <FormField label="Tema" htmlFor="law-topic">
+            <NativeSelect
+              id="law-topic"
+              className="w-full"
+              value={topic}
+              onChange={(e) => setTopic(e.target.value)}
+            >
+              {Object.entries(LAW_TOPIC).map(([v, lab]) => (
+                <option key={v} value={v}>
+                  {lab}
+                </option>
+              ))}
+            </NativeSelect>
+          </FormField>
+          <FormField label="Estado" htmlFor="law-status">
+            <NativeSelect
+              id="law-status"
+              className="w-full"
+              value={status}
+              onChange={(e) => setStatus(e.target.value)}
+            >
+              <option value="IN_FORCE">Em vigor</option>
+              <option value="AMENDING">Em alteração</option>
+              <option value="REVOKED">Revogada</option>
+            </NativeSelect>
+          </FormField>
+        </div>
+        <div className="grid gap-4 sm:grid-cols-2">
+          <FormField label="Em vigor desde" htmlFor="law-from">
+            <Input
+              id="law-from"
+              type="date"
+              value={effectiveFrom}
+              onChange={(e) => setEffectiveFrom(e.target.value)}
+            />
+          </FormField>
+          <FormField label="Módulo de RH afetado" htmlFor="law-mod">
+            <NativeSelect
+              id="law-mod"
+              className="w-full"
+              value={linkedModule}
+              onChange={(e) => setLinkedModule(e.target.value)}
+            >
+              <option value="">— Nenhum —</option>
+              {LINKED_MODULES.map((m) => (
+                <option key={m.value} value={m.value}>
+                  {m.label}
+                </option>
+              ))}
+            </NativeSelect>
+          </FormField>
+        </div>
+      </StepPanel>
+      <StepPanel stepper={stepper} index={1}>
+        <FormField label="Resumo *" htmlFor="law-summary">
+          <Textarea
+            id="law-summary"
+            rows={6}
+            maxLength={8000}
             className="w-full"
-            value={topic}
-            onChange={(e) => setTopic(e.target.value)}
-          >
-            {Object.entries(LAW_TOPIC).map(([v, lab]) => (
-              <option key={v} value={v}>
-                {lab}
-              </option>
-            ))}
-          </NativeSelect>
+            value={summary}
+            onChange={(e) => setSummary(e.target.value)}
+          />
         </FormField>
-        <FormField label="Estado" htmlFor="law-status">
-          <NativeSelect
-            id="law-status"
-            className="w-full"
-            value={status}
-            onChange={(e) => setStatus(e.target.value)}
-          >
-            <option value="IN_FORCE">Em vigor</option>
-            <option value="AMENDING">Em alteração</option>
-            <option value="REVOKED">Revogada</option>
-          </NativeSelect>
-        </FormField>
-      </div>
-      <div className="grid gap-4 sm:grid-cols-2">
-        <FormField label="Em vigor desde" htmlFor="law-from">
+        <FormField label="Ligação ao texto oficial (https)" htmlFor="law-url">
           <Input
-            id="law-from"
-            type="date"
-            value={effectiveFrom}
-            onChange={(e) => setEffectiveFrom(e.target.value)}
+            id="law-url"
+            value={sourceUrl}
+            maxLength={500}
+            placeholder="https://…"
+            onChange={(e) => setSourceUrl(e.target.value)}
           />
         </FormField>
-        <FormField label="Módulo de RH afetado" htmlFor="law-mod">
-          <NativeSelect
-            id="law-mod"
-            className="w-full"
-            value={linkedModule}
-            onChange={(e) => setLinkedModule(e.target.value)}
-          >
-            <option value="">— Nenhum —</option>
-            {LINKED_MODULES.map((m) => (
-              <option key={m.value} value={m.value}>
-                {m.label}
-              </option>
-            ))}
-          </NativeSelect>
-        </FormField>
-      </div>
-      <FormField label="Resumo *" htmlFor="law-summary">
-        <Textarea
-          id="law-summary"
-          rows={6}
-          maxLength={8000}
-          className="w-full"
-          value={summary}
-          onChange={(e) => setSummary(e.target.value)}
-        />
-      </FormField>
-      <FormField label="Ligação ao texto oficial (https)" htmlFor="law-url">
-        <Input
-          id="law-url"
-          value={sourceUrl}
-          maxLength={500}
-          placeholder="https://…"
-          onChange={(e) => setSourceUrl(e.target.value)}
-        />
-      </FormField>
-      {!l && me?.isSuperAdmin && (
-        <label className="flex items-center gap-2 font-body text-sm text-ink">
-          <Checkbox
-            checked={global}
-            onChange={(e) => setGlobal(e.target.checked)}
-          />
-          Acrescentar ao catálogo global (visível a todas as empresas)
-        </label>
-      )}
+        {!l && me?.isSuperAdmin && (
+          <label className="flex items-center gap-2 font-body text-sm text-ink">
+            <Checkbox
+              checked={global}
+              onChange={(e) => setGlobal(e.target.checked)}
+            />
+            Acrescentar ao catálogo global (visível a todas as empresas)
+          </label>
+        )}
+      </StepPanel>
     </FormModal>
   );
 }

@@ -1,5 +1,15 @@
 import { describe, expect, test, vi, beforeEach } from 'vitest';
-import { render, screen, fireEvent, waitFor } from '@testing-library/react';
+import {
+  render,
+  screen,
+  fireEvent,
+  waitFor,
+  configure,
+} from '@testing-library/react';
+import { goToLastStep } from '@/components/ui/stepperTestUtils';
+
+// Os painéis das outras etapas ficam escondidos mas montados.
+configure({ defaultHidden: true });
 
 const notify = vi.fn();
 const post = vi.fn();
@@ -65,6 +75,7 @@ describe.each([
   ({ endpoint, requiresBaseUrl, render: renderModal }) => {
     test('o botão de criar só fica activo com os campos obrigatórios', () => {
       renderModal(vi.fn());
+      goToLastStep();
       const submit = screen.getByRole('button', { name: 'Criar Integração' });
       expect(submit).toBeDisabled();
       fireEvent.change(screen.getByLabelText('Nome da integração'), {
@@ -102,6 +113,7 @@ describe.each([
         target: { value: 'mail' },
       });
 
+      goToLastStep();
       fireEvent.click(screen.getByRole('button', { name: 'Criar Integração' }));
 
       await waitFor(() => expect(onClose).toHaveBeenCalled());

@@ -29,6 +29,12 @@ import {
   usePositionOptions,
 } from './careerFormData';
 import type { CareerPath } from './types';
+import {
+  ModalSteps,
+  StepFooter,
+  StepPanel,
+  useStepper,
+} from '@/components/ui/Stepper';
 
 const TYPE_OPTIONS = Object.entries(CAREER_PATH_TYPE).map(([value, label]) => ({
   value,
@@ -72,6 +78,8 @@ export interface CareerPathDetailModalProps {
   onClose: () => void;
   onSuccess: () => void;
 }
+
+const CAREER_PATH_DETAIL_MODAL_STEPS = ['Identificação', 'Níveis'] as const;
 
 export function CareerPathDetailModal({
   path,
@@ -169,12 +177,14 @@ export function CareerPathDetailModal({
     }
   });
 
+  const stepper = useStepper(CAREER_PATH_DETAIL_MODAL_STEPS);
   return (
     <Modal open onOpenChange={(open) => !open && onClose()}>
       <ModalContent
         title={canEdit ? 'Editar Percurso de Carreira' : 'Percurso de Carreira'}
         className="max-h-[90vh] max-w-xl overflow-y-auto"
       >
+        <ModalSteps stepper={stepper} />
         <div className="mt-4 space-y-4">
           {error && (
             <div className="flex items-center gap-2 rounded-card bg-danger-subtle p-3 text-sm text-danger-ink">
@@ -183,241 +193,252 @@ export function CareerPathDetailModal({
             </div>
           )}
 
-          <FormField label="Nome *" htmlFor="pd-name">
-            <Input
-              id="pd-name"
-              value={form.name}
-              disabled={readOnly}
-              onChange={(e) => setForm((f) => ({ ...f, name: e.target.value }))}
-              className="w-full"
-            />
-          </FormField>
-
-          <div className="grid grid-cols-2 gap-3">
-            <FormField label="Código" htmlFor="pd-code">
+          <StepPanel stepper={stepper} index={0}>
+            <FormField label="Nome *" htmlFor="pd-name">
               <Input
-                id="pd-code"
-                value={form.code}
+                id="pd-name"
+                value={form.name}
                 disabled={readOnly}
                 onChange={(e) =>
-                  setForm((f) => ({ ...f, code: e.target.value }))
+                  setForm((f) => ({ ...f, name: e.target.value }))
                 }
                 className="w-full"
               />
             </FormField>
-            <FormField label="Tipo *" htmlFor="pd-type">
-              <Select
-                items={TYPE_OPTIONS}
-                value={form.type}
-                disabled={readOnly}
-                onValueChange={(v) => setForm((f) => ({ ...f, type: v }))}
-                placeholder="Seleccionar…"
-                className="w-full"
-              />
-            </FormField>
-          </div>
 
-          <div className="grid grid-cols-2 gap-3">
-            <FormField label="Departamento" htmlFor="pd-department">
-              <Select
-                items={departmentOptions}
-                value={form.departmentId}
-                disabled={readOnly}
-                onValueChange={(v) =>
-                  setForm((f) => ({ ...f, departmentId: v }))
-                }
-                placeholder="Seleccionar…"
-                className="w-full"
-              />
-            </FormField>
-            <FormField label="Família profissional" htmlFor="pd-family">
-              <Select
-                items={jobFamilyOptions}
-                value={form.jobFamilyId}
-                disabled={readOnly}
-                onValueChange={(v) =>
-                  setForm((f) => ({ ...f, jobFamilyId: v }))
-                }
-                placeholder="Seleccionar…"
-                className="w-full"
-              />
-            </FormField>
-          </div>
-
-          <FormField label="Descrição" htmlFor="pd-description">
-            <Textarea
-              id="pd-description"
-              value={form.description}
-              disabled={readOnly}
-              onChange={(e) =>
-                setForm((f) => ({ ...f, description: e.target.value }))
-              }
-              rows={3}
-              className="w-full resize-none"
-            />
-          </FormField>
-
-          <div>
-            <div className="mb-2 flex items-center justify-between">
-              <span className="font-body text-sm font-semibold text-ink">
-                Cargos associados (níveis)
-              </span>
-              {canEdit && (
-                <Button
-                  intent="secondary"
-                  size="sm"
-                  onClick={() =>
-                    setSteps((prev) => [
-                      ...prev,
-                      {
-                        positionId: '',
-                        isLateralMove: false,
-                        minMonthsRequired: '',
-                        minExperienceMonths: '',
-                        minPerformanceScore: '',
-                        certifications: '',
-                        requiredCourseIds: [],
-                        requiredCompetencyIds: [],
-                      },
-                    ])
+            <div className="grid grid-cols-2 gap-3">
+              <FormField label="Código" htmlFor="pd-code">
+                <Input
+                  id="pd-code"
+                  value={form.code}
+                  disabled={readOnly}
+                  onChange={(e) =>
+                    setForm((f) => ({ ...f, code: e.target.value }))
                   }
-                >
-                  <Plus size={14} strokeWidth={1.75} /> Adicionar nível
-                </Button>
-              )}
+                  className="w-full"
+                />
+              </FormField>
+              <FormField label="Tipo *" htmlFor="pd-type">
+                <Select
+                  items={TYPE_OPTIONS}
+                  value={form.type}
+                  disabled={readOnly}
+                  onValueChange={(v) => setForm((f) => ({ ...f, type: v }))}
+                  placeholder="Seleccionar…"
+                  className="w-full"
+                />
+              </FormField>
             </div>
-            {steps.length === 0 && (
-              <p className="font-body text-sm text-ink-muted">
-                Este percurso ainda não tem cargos associados.
-              </p>
-            )}
-            <div className="space-y-3">
-              {steps.map((s, idx) => (
-                <div
-                  key={s.id ?? `new-${idx}`}
-                  className="rounded-card border border-border p-3"
-                >
-                  <div className="mb-2 flex items-center gap-2">
-                    <span className="flex h-6 w-6 flex-shrink-0 items-center justify-center rounded-full bg-primary font-body text-xs font-bold text-canvas">
-                      {idx + 1}
-                    </span>
-                    <div className="flex-1">
-                      <Select
-                        items={positionOptions}
-                        value={s.positionId}
+
+            <div className="grid grid-cols-2 gap-3">
+              <FormField label="Departamento" htmlFor="pd-department">
+                <Select
+                  items={departmentOptions}
+                  value={form.departmentId}
+                  disabled={readOnly}
+                  onValueChange={(v) =>
+                    setForm((f) => ({ ...f, departmentId: v }))
+                  }
+                  placeholder="Seleccionar…"
+                  className="w-full"
+                />
+              </FormField>
+              <FormField label="Família profissional" htmlFor="pd-family">
+                <Select
+                  items={jobFamilyOptions}
+                  value={form.jobFamilyId}
+                  disabled={readOnly}
+                  onValueChange={(v) =>
+                    setForm((f) => ({ ...f, jobFamilyId: v }))
+                  }
+                  placeholder="Seleccionar…"
+                  className="w-full"
+                />
+              </FormField>
+            </div>
+
+            <FormField label="Descrição" htmlFor="pd-description">
+              <Textarea
+                id="pd-description"
+                value={form.description}
+                disabled={readOnly}
+                onChange={(e) =>
+                  setForm((f) => ({ ...f, description: e.target.value }))
+                }
+                rows={3}
+                className="w-full resize-none"
+              />
+            </FormField>
+          </StepPanel>
+          <StepPanel stepper={stepper} index={1}>
+            <div>
+              <div className="mb-2 flex items-center justify-between">
+                <span className="font-body text-sm font-semibold text-ink">
+                  Cargos associados (níveis)
+                </span>
+                {canEdit && (
+                  <Button
+                    intent="secondary"
+                    size="sm"
+                    onClick={() =>
+                      setSteps((prev) => [
+                        ...prev,
+                        {
+                          positionId: '',
+                          isLateralMove: false,
+                          minMonthsRequired: '',
+                          minExperienceMonths: '',
+                          minPerformanceScore: '',
+                          certifications: '',
+                          requiredCourseIds: [],
+                          requiredCompetencyIds: [],
+                        },
+                      ])
+                    }
+                  >
+                    <Plus size={14} strokeWidth={1.75} /> Adicionar nível
+                  </Button>
+                )}
+              </div>
+              {steps.length === 0 && (
+                <p className="font-body text-sm text-ink-muted">
+                  Este percurso ainda não tem cargos associados.
+                </p>
+              )}
+              <div className="space-y-3">
+                {steps.map((s, idx) => (
+                  <div
+                    key={s.id ?? `new-${idx}`}
+                    className="rounded-card border border-border p-3"
+                  >
+                    <div className="mb-2 flex items-center gap-2">
+                      <span className="flex h-6 w-6 flex-shrink-0 items-center justify-center rounded-full bg-primary font-body text-xs font-bold text-canvas">
+                        {idx + 1}
+                      </span>
+                      <div className="flex-1">
+                        <Select
+                          items={positionOptions}
+                          value={s.positionId}
+                          disabled={readOnly}
+                          onValueChange={(v) =>
+                            updateStep(idx, { positionId: v })
+                          }
+                          placeholder="Cargo…"
+                          className="w-full"
+                        />
+                      </div>
+                      {canEdit && (
+                        <>
+                          <IconButton
+                            icon={ArrowUp}
+                            label="Subir nível"
+                            intent="ghost"
+                            size="xs"
+                            type="button"
+                            disabled={idx === 0}
+                            onClick={() => moveStep(idx, -1)}
+                          />
+                          <IconButton
+                            icon={ArrowDown}
+                            label="Descer nível"
+                            intent="ghost"
+                            size="xs"
+                            type="button"
+                            disabled={idx === steps.length - 1}
+                            onClick={() => moveStep(idx, 1)}
+                          />
+                          <IconButton
+                            icon={Trash2}
+                            label="Remover nível"
+                            intent="ghostDanger"
+                            size="xs"
+                            type="button"
+                            onClick={() =>
+                              setSteps((prev) =>
+                                prev.filter((_, i) => i !== idx),
+                              )
+                            }
+                          />
+                        </>
+                      )}
+                    </div>
+                    <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+                      <Input
+                        value={s.minMonthsRequired}
                         disabled={readOnly}
-                        onValueChange={(v) =>
-                          updateStep(idx, { positionId: v })
+                        onChange={(e) =>
+                          updateStep(idx, { minMonthsRequired: e.target.value })
                         }
-                        placeholder="Cargo…"
-                        className="w-full"
+                        placeholder="Meses mínimos"
+                        type="number"
+                        className="w-full text-xs"
+                      />
+                      <Input
+                        value={s.minExperienceMonths}
+                        disabled={readOnly}
+                        onChange={(e) =>
+                          updateStep(idx, {
+                            minExperienceMonths: e.target.value,
+                          })
+                        }
+                        placeholder="Experiência (meses)"
+                        type="number"
+                        className="w-full text-xs"
+                      />
+                      <Input
+                        value={s.minPerformanceScore}
+                        disabled={readOnly}
+                        onChange={(e) =>
+                          updateStep(idx, {
+                            minPerformanceScore: e.target.value,
+                          })
+                        }
+                        placeholder="Desempenho mín. (1-5)"
+                        type="number"
+                        min={1}
+                        max={5}
+                        step="0.1"
+                        className="w-full text-xs"
+                      />
+                      <Input
+                        value={s.certifications}
+                        disabled={readOnly}
+                        onChange={(e) =>
+                          updateStep(idx, { certifications: e.target.value })
+                        }
+                        placeholder="Certificações (vírgulas)"
+                        className="w-full text-xs"
                       />
                     </div>
-                    {canEdit && (
-                      <>
-                        <IconButton
-                          icon={ArrowUp}
-                          label="Subir nível"
-                          intent="ghost"
-                          size="xs"
-                          type="button"
-                          disabled={idx === 0}
-                          onClick={() => moveStep(idx, -1)}
-                        />
-                        <IconButton
-                          icon={ArrowDown}
-                          label="Descer nível"
-                          intent="ghost"
-                          size="xs"
-                          type="button"
-                          disabled={idx === steps.length - 1}
-                          onClick={() => moveStep(idx, 1)}
-                        />
-                        <IconButton
-                          icon={Trash2}
-                          label="Remover nível"
-                          intent="ghostDanger"
-                          size="xs"
-                          type="button"
-                          onClick={() =>
-                            setSteps((prev) => prev.filter((_, i) => i !== idx))
-                          }
-                        />
-                      </>
-                    )}
+                    <label className="mt-2 flex items-center gap-2 text-xs text-ink-muted">
+                      <Checkbox
+                        checked={s.isLateralMove}
+                        disabled={readOnly}
+                        onChange={(e) =>
+                          updateStep(idx, { isLateralMove: e.target.checked })
+                        }
+                        size="sm"
+                      />
+                      Movimento lateral (não vertical)
+                    </label>
                   </div>
-                  <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-                    <Input
-                      value={s.minMonthsRequired}
-                      disabled={readOnly}
-                      onChange={(e) =>
-                        updateStep(idx, { minMonthsRequired: e.target.value })
-                      }
-                      placeholder="Meses mínimos"
-                      type="number"
-                      className="w-full text-xs"
-                    />
-                    <Input
-                      value={s.minExperienceMonths}
-                      disabled={readOnly}
-                      onChange={(e) =>
-                        updateStep(idx, { minExperienceMonths: e.target.value })
-                      }
-                      placeholder="Experiência (meses)"
-                      type="number"
-                      className="w-full text-xs"
-                    />
-                    <Input
-                      value={s.minPerformanceScore}
-                      disabled={readOnly}
-                      onChange={(e) =>
-                        updateStep(idx, { minPerformanceScore: e.target.value })
-                      }
-                      placeholder="Desempenho mín. (1-5)"
-                      type="number"
-                      min={1}
-                      max={5}
-                      step="0.1"
-                      className="w-full text-xs"
-                    />
-                    <Input
-                      value={s.certifications}
-                      disabled={readOnly}
-                      onChange={(e) =>
-                        updateStep(idx, { certifications: e.target.value })
-                      }
-                      placeholder="Certificações (vírgulas)"
-                      className="w-full text-xs"
-                    />
-                  </div>
-                  <label className="mt-2 flex items-center gap-2 text-xs text-ink-muted">
-                    <Checkbox
-                      checked={s.isLateralMove}
-                      disabled={readOnly}
-                      onChange={(e) =>
-                        updateStep(idx, { isLateralMove: e.target.checked })
-                      }
-                      size="sm"
-                    />
-                    Movimento lateral (não vertical)
-                  </label>
-                </div>
-              ))}
+                ))}
+              </div>
             </div>
-          </div>
+          </StepPanel>
         </div>
 
-        <div className="mt-6 flex gap-3 border-t border-border pt-4">
-          <Button intent="ghost" onClick={onClose}>
-            {canEdit ? 'Cancelar' : 'Fechar'}
-          </Button>
-          <div className="flex-1" />
+        <StepFooter
+          stepper={stepper}
+          onCancel={onClose}
+          cancelLabel={canEdit ? 'Cancelar' : 'Fechar'}
+        >
           {canEdit && (
             <Button onClick={handleSubmit} loading={submitting}>
               Guardar alterações
             </Button>
           )}
-        </div>
+        </StepFooter>
       </ModalContent>
     </Modal>
   );

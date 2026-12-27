@@ -73,6 +73,7 @@ import type {
   NeedReason,
   WfpPriority,
 } from './types';
+import { StepPanel, useStepper } from '@/components/ui/Stepper';
 
 type StatusFilter = 'ALL' | 'OPEN' | 'APPROVED' | 'CONVERTED';
 
@@ -417,6 +418,12 @@ export function HiringNeedsTab() {
   );
 }
 
+const NEW_NEED_MODAL_STEPS = [
+  'Necessidade',
+  'Contratação',
+  'Custo e justificação',
+] as const;
+
 function NewNeedModal({ onClose }: { onClose: () => void }) {
   const toast = useToast();
   const create = useCreateNeed();
@@ -467,8 +474,16 @@ function NewNeedModal({ onClose }: { onClose: () => void }) {
     );
   };
 
+  const validateStep = (s: number): string => {
+    if (s === 0 && (!title.trim() || !neededBy || !optNum(quantity))) {
+      return 'Indique a função, a quantidade e a data de entrada.';
+    }
+    return '';
+  };
+  const stepper = useStepper(NEW_NEED_MODAL_STEPS, validateStep);
   return (
     <FormModal
+      stepper={stepper}
       title="Nova necessidade de contratação"
       onClose={onClose}
       onSubmit={submit}
@@ -476,113 +491,123 @@ function NewNeedModal({ onClose }: { onClose: () => void }) {
       error={error}
       wide
     >
-      {check.data?.exceeds && (
-        <AlertCard
-          variant="warning"
-          title="Ultrapassa o headcount aprovado"
-          message={`Com ${check.data.occupied} ocupados e ${check.data.pipeline} em curso, esta contratação passa o aprovado (${check.data.approved}). A requisição vai exigir uma exceção justificada.`}
-        />
-      )}
-      <FormField label="Função / cargo" htmlFor="wfp-need-title">
-        <Input
-          id="wfp-need-title"
-          value={title}
-          onChange={(e) => setTitle(e.target.value)}
-        />
-      </FormField>
-      <div className="grid gap-4 sm:grid-cols-2">
-        <FormField label="Departamento" htmlFor="wfp-need-dept">
-          <DepartmentSelect
-            id="wfp-need-dept"
-            value={dept}
-            onChange={setDept}
-            allLabel="Selecione…"
+      <StepPanel stepper={stepper} index={0}>
+        {check.data?.exceeds && (
+          <AlertCard
+            variant="warning"
+            title="Ultrapassa o headcount aprovado"
+            message={`Com ${check.data.occupied} ocupados e ${check.data.pipeline} em curso, esta contratação passa o aprovado (${check.data.approved}). A requisição vai exigir uma exceção justificada.`}
           />
-        </FormField>
-        <FormField label="Quantidade" htmlFor="wfp-need-qty">
+        )}
+        <FormField label="Função / cargo" htmlFor="wfp-need-title">
           <Input
-            id="wfp-need-qty"
-            type="number"
-            min={1}
-            value={quantity}
-            onChange={(e) => setQuantity(e.target.value)}
+            id="wfp-need-title"
+            value={title}
+            onChange={(e) => setTitle(e.target.value)}
           />
         </FormField>
-        <FormField label="Entrada pretendida" htmlFor="wfp-need-date">
-          <Input
-            id="wfp-need-date"
-            type="date"
-            value={neededBy}
-            onChange={(e) => setNeededBy(e.target.value)}
+        <div className="grid gap-4 sm:grid-cols-2">
+          <FormField label="Departamento" htmlFor="wfp-need-dept">
+            <DepartmentSelect
+              id="wfp-need-dept"
+              value={dept}
+              onChange={setDept}
+              allLabel="Selecione…"
+            />
+          </FormField>
+          <FormField label="Quantidade" htmlFor="wfp-need-qty">
+            <Input
+              id="wfp-need-qty"
+              type="number"
+              min={1}
+              value={quantity}
+              onChange={(e) => setQuantity(e.target.value)}
+            />
+          </FormField>
+          <FormField label="Entrada pretendida" htmlFor="wfp-need-date">
+            <Input
+              id="wfp-need-date"
+              type="date"
+              value={neededBy}
+              onChange={(e) => setNeededBy(e.target.value)}
+            />
+          </FormField>
+          <FormField label="Motivo" htmlFor="wfp-need-reason">
+            <NativeSelect
+              id="wfp-need-reason"
+              className="w-full"
+              value={reason}
+              onChange={(e) => setReason(e.target.value as NeedReason)}
+            >
+              {Object.entries(NEED_REASON).map(([k, v]) => (
+                <option key={k} value={k}>
+                  {v}
+                </option>
+              ))}
+            </NativeSelect>
+          </FormField>
+          <FormField label="Prioridade" htmlFor="wfp-need-prio">
+            <NativeSelect
+              id="wfp-need-prio"
+              className="w-full"
+              value={priority}
+              onChange={(e) => setPriority(e.target.value as WfpPriority)}
+            >
+              {Object.entries(PRIORITY).map(([k, v]) => (
+                <option key={k} value={k}>
+                  {v.label}
+                </option>
+              ))}
+            </NativeSelect>
+          </FormField>
+        </div>
+      </StepPanel>
+      <StepPanel stepper={stepper} index={1}>
+        <div className="grid gap-4 sm:grid-cols-2">
+          <FormField label="Alternativa à contratação" htmlFor="wfp-need-alt">
+            <NativeSelect
+              id="wfp-need-alt"
+              className="w-full"
+              value={alternative}
+              onChange={(e) =>
+                setAlternative(e.target.value as NeedAlternative)
+              }
+            >
+              {Object.entries(NEED_ALTERNATIVE).map(([k, v]) => (
+                <option key={k} value={k}>
+                  {v}
+                </option>
+              ))}
+            </NativeSelect>
+          </FormField>
+          <FormField label="Salário mínimo (mensal)" htmlFor="wfp-need-smin">
+            <Input
+              id="wfp-need-smin"
+              type="number"
+              value={salaryMin}
+              onChange={(e) => setSalaryMin(e.target.value)}
+            />
+          </FormField>
+          <FormField label="Salário máximo (mensal)" htmlFor="wfp-need-smax">
+            <Input
+              id="wfp-need-smax"
+              type="number"
+              value={salaryMax}
+              onChange={(e) => setSalaryMax(e.target.value)}
+            />
+          </FormField>
+        </div>
+      </StepPanel>
+      <StepPanel stepper={stepper} index={2}>
+        <FormField label="Justificação" htmlFor="wfp-need-just">
+          <Textarea
+            id="wfp-need-just"
+            rows={3}
+            value={justification}
+            onChange={(e) => setJustification(e.target.value)}
           />
         </FormField>
-        <FormField label="Motivo" htmlFor="wfp-need-reason">
-          <NativeSelect
-            id="wfp-need-reason"
-            className="w-full"
-            value={reason}
-            onChange={(e) => setReason(e.target.value as NeedReason)}
-          >
-            {Object.entries(NEED_REASON).map(([k, v]) => (
-              <option key={k} value={k}>
-                {v}
-              </option>
-            ))}
-          </NativeSelect>
-        </FormField>
-        <FormField label="Prioridade" htmlFor="wfp-need-prio">
-          <NativeSelect
-            id="wfp-need-prio"
-            className="w-full"
-            value={priority}
-            onChange={(e) => setPriority(e.target.value as WfpPriority)}
-          >
-            {Object.entries(PRIORITY).map(([k, v]) => (
-              <option key={k} value={k}>
-                {v.label}
-              </option>
-            ))}
-          </NativeSelect>
-        </FormField>
-        <FormField label="Alternativa à contratação" htmlFor="wfp-need-alt">
-          <NativeSelect
-            id="wfp-need-alt"
-            className="w-full"
-            value={alternative}
-            onChange={(e) => setAlternative(e.target.value as NeedAlternative)}
-          >
-            {Object.entries(NEED_ALTERNATIVE).map(([k, v]) => (
-              <option key={k} value={k}>
-                {v}
-              </option>
-            ))}
-          </NativeSelect>
-        </FormField>
-        <FormField label="Salário mínimo (mensal)" htmlFor="wfp-need-smin">
-          <Input
-            id="wfp-need-smin"
-            type="number"
-            value={salaryMin}
-            onChange={(e) => setSalaryMin(e.target.value)}
-          />
-        </FormField>
-        <FormField label="Salário máximo (mensal)" htmlFor="wfp-need-smax">
-          <Input
-            id="wfp-need-smax"
-            type="number"
-            value={salaryMax}
-            onChange={(e) => setSalaryMax(e.target.value)}
-          />
-        </FormField>
-      </div>
-      <FormField label="Justificação" htmlFor="wfp-need-just">
-        <Textarea
-          id="wfp-need-just"
-          rows={3}
-          value={justification}
-          onChange={(e) => setJustification(e.target.value)}
-        />
-      </FormField>
+      </StepPanel>
     </FormModal>
   );
 }

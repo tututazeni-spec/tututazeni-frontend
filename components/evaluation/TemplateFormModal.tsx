@@ -22,6 +22,12 @@ import { Textarea } from '@/components/ui/Textarea';
 import { TEMPLATE_TYPE_OPTIONS } from './constants';
 import type { EvalCriteria, EvalScale, EvalTemplate } from './types';
 import { Checkbox } from '@/components/ui/Checkbox';
+import {
+  ModalSteps,
+  StepFooter,
+  StepPanel,
+  useStepper,
+} from '@/components/ui/Stepper';
 
 export interface TemplateFormModalProps {
   /** `null` = criar novo; objecto completo (com `criteria`) = editar. */
@@ -33,6 +39,8 @@ const TYPE_ITEMS = [
   { value: 'GENERIC', label: 'Genérico' },
   ...TEMPLATE_TYPE_OPTIONS.map((t) => ({ value: t, label: t })),
 ];
+
+const TEMPLATE_FORM_MODAL_STEPS = ['Modelo', 'Descrição e critérios'] as const;
 
 export function TemplateFormModal({
   template,
@@ -134,6 +142,11 @@ export function TemplateFormModal({
     ...(scales ?? []).map((s) => ({ value: String(s.id), label: s.name })),
   ];
 
+  const validateStep = (s: number): string => {
+    if (s === 0 && !form.name.trim()) return 'Indique o nome do modelo.';
+    return '';
+  };
+  const stepper = useStepper(TEMPLATE_FORM_MODAL_STEPS, validateStep);
   return (
     <Modal open onOpenChange={(open) => !open && onClose()}>
       <ModalContent
@@ -141,6 +154,7 @@ export function TemplateFormModal({
         description="Modelo reutilizável em ciclos e avaliações — critérios, pesos e escala."
         className="max-w-lg max-h-[90vh] overflow-y-auto"
       >
+        <ModalSteps stepper={stepper} />
         <div className="mt-5 space-y-4">
           {(validationError || submitError) && (
             <div className="flex items-center gap-2 p-3 bg-danger-subtle text-danger-ink rounded-card text-sm">
@@ -149,111 +163,107 @@ export function TemplateFormModal({
             </div>
           )}
 
-          <FormField label="Nome *" htmlFor="tpl-name">
-            <Input
-              id="tpl-name"
-              value={form.name}
-              onChange={(e) => setField('name', e.target.value)}
-              className="w-full"
-              placeholder="Ex.: Avaliação de Desempenho Anual"
-            />
-          </FormField>
+          <StepPanel stepper={stepper} index={0}>
+            <FormField label="Nome *" htmlFor="tpl-name">
+              <Input
+                id="tpl-name"
+                value={form.name}
+                onChange={(e) => setField('name', e.target.value)}
+                className="w-full"
+                placeholder="Ex.: Avaliação de Desempenho Anual"
+              />
+            </FormField>
 
-          <FormField label="Tipo de modelo" htmlFor="tpl-type">
-            <Select
-              items={TYPE_ITEMS}
-              value={form.type}
-              onValueChange={(v) => setField('type', v)}
-              className="w-full"
-            />
-          </FormField>
+            <FormField label="Tipo de modelo" htmlFor="tpl-type">
+              <Select
+                items={TYPE_ITEMS}
+                value={form.type}
+                onValueChange={(v) => setField('type', v)}
+                className="w-full"
+              />
+            </FormField>
 
-          <FormField label="Escala de avaliação" htmlFor="tpl-scale">
-            <Select
-              items={scaleItems}
-              value={form.scaleId}
-              onValueChange={(v) => setField('scaleId', v)}
-              className="w-full"
-            />
-          </FormField>
+            <FormField label="Escala de avaliação" htmlFor="tpl-scale">
+              <Select
+                items={scaleItems}
+                value={form.scaleId}
+                onValueChange={(v) => setField('scaleId', v)}
+                className="w-full"
+              />
+            </FormField>
+          </StepPanel>
+          <StepPanel stepper={stepper} index={1}>
+            <FormField label="Descrição" htmlFor="tpl-description">
+              <Textarea
+                id="tpl-description"
+                value={form.description}
+                onChange={(e) => setField('description', e.target.value)}
+                className="w-full"
+                rows={2}
+              />
+            </FormField>
 
-          <FormField label="Descrição" htmlFor="tpl-description">
-            <Textarea
-              id="tpl-description"
-              value={form.description}
-              onChange={(e) => setField('description', e.target.value)}
-              className="w-full"
-              rows={2}
-            />
-          </FormField>
-
-          <div>
-            <span className="font-body text-sm font-medium text-ink">
-              Critérios e pesos
-            </span>
-            <p className="text-xs text-ink-faint mb-2">
-              Define o peso de cada critério (0 = não incluído neste modelo). Os
-              pesos têm de somar 100.
-            </p>
-            <div
-              role="status"
-              aria-live="polite"
-              className="mb-2 flex items-center justify-between py-1 text-sm font-medium text-black"
-            >
-              <span>Total: {total} / 100</span>
-              <span>
-                {weightsValid
-                  ? 'Pesos completos'
-                  : remaining > 0
-                    ? `Faltam ${remaining} para 100`
-                    : `Excede em ${Math.abs(remaining)}`}
+            <div>
+              <span className="font-body text-sm font-medium text-ink">
+                Critérios e pesos
               </span>
+              <p className="text-xs text-ink-faint mb-2">
+                Define o peso de cada critério (0 = não incluído neste modelo).
+                Os pesos têm de somar 100.
+              </p>
+              <div
+                role="status"
+                aria-live="polite"
+                className="mb-2 flex items-center justify-between py-1 text-sm font-medium text-black"
+              >
+                <span>Total: {total} / 100</span>
+                <span>
+                  {weightsValid
+                    ? 'Pesos completos'
+                    : remaining > 0
+                      ? `Faltam ${remaining} para 100`
+                      : `Excede em ${Math.abs(remaining)}`}
+                </span>
+              </div>
+              <div className="space-y-2 max-h-56 overflow-y-auto pr-1">
+                {(criteriaList ?? []).map((c) => (
+                  <div key={c.id} className="flex items-center gap-3">
+                    <label className="flex-1 font-body text-sm text-ink-muted truncate">
+                      {c.name}
+                    </label>
+                    <Input
+                      type="number"
+                      min={0}
+                      step={0.1}
+                      value={weights[c.id] ?? ''}
+                      onChange={(e) =>
+                        setWeights((w) => ({ ...w, [c.id]: e.target.value }))
+                      }
+                      className="w-24"
+                      placeholder="0"
+                    />
+                  </div>
+                ))}
+                {(criteriaList ?? []).length === 0 && (
+                  <p className="text-sm text-ink-faint">
+                    Sem critérios criados — cria critérios na aba
+                    &quot;Critérios&quot; primeiro.
+                  </p>
+                )}
+              </div>
             </div>
-            <div className="space-y-2 max-h-56 overflow-y-auto pr-1">
-              {(criteriaList ?? []).map((c) => (
-                <div key={c.id} className="flex items-center gap-3">
-                  <label className="flex-1 font-body text-sm text-ink-muted truncate">
-                    {c.name}
-                  </label>
-                  <Input
-                    type="number"
-                    min={0}
-                    step={0.1}
-                    value={weights[c.id] ?? ''}
-                    onChange={(e) =>
-                      setWeights((w) => ({ ...w, [c.id]: e.target.value }))
-                    }
-                    className="w-24"
-                    placeholder="0"
-                  />
-                </div>
-              ))}
-              {(criteriaList ?? []).length === 0 && (
-                <p className="text-sm text-ink-faint">
-                  Sem critérios criados — cria critérios na aba
-                  &quot;Critérios&quot; primeiro.
-                </p>
-              )}
-            </div>
-          </div>
 
-          <label className="flex cursor-pointer items-center gap-2 font-body text-sm text-ink-muted">
-            <Checkbox
-              checked={isDefault}
-              onChange={(e) => setIsDefault(e.target.checked)}
-            />
-            Modelo por omissão
-          </label>
+            <label className="flex cursor-pointer items-center gap-2 font-body text-sm text-ink-muted">
+              <Checkbox
+                checked={isDefault}
+                onChange={(e) => setIsDefault(e.target.checked)}
+              />
+              Modelo por omissão
+            </label>
+          </StepPanel>
         </div>
 
-        <div className="mt-6 flex gap-3 border-t border-border pt-4">
-          <Button
-            intent="secondary"
-            className="flex-1 justify-center"
-            onClick={onClose}
-          >
-            Cancelar
-          </Button>
+        <StepFooter stepper={stepper} onCancel={onClose}>
           <Button
             className="flex-1 justify-center"
             onClick={handleSubmit}
@@ -262,7 +272,7 @@ export function TemplateFormModal({
           >
             {isEdit ? 'Guardar' : 'Criar Modelo'}
           </Button>
-        </div>
+        </StepFooter>
       </ModalContent>
     </Modal>
   );

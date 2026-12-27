@@ -25,6 +25,7 @@ import { Button } from '@/components/ui/Button';
 import { FormField } from '@/components/ui/FormField';
 import { Input } from '@/components/ui/Input';
 import { Modal, ModalContent } from '@/components/ui/Modal';
+import { NumberedStepper } from '@/components/ui/NumberedStepper';
 import { Select } from '@/components/ui/Select';
 import { Textarea } from '@/components/ui/Textarea';
 import type { Purpose, Template } from './types';
@@ -59,6 +60,7 @@ type WizardAction =
     }
   | { type: 'NEXT_STEP' }
   | { type: 'PREV_STEP' }
+  | { type: 'GO_STEP'; step: 1 | 2 | 3 }
   | { type: 'PREVIEW_START' }
   | { type: 'PREVIEW_SUCCESS'; preview: DocPreview }
   | { type: 'PREVIEW_ERROR' }
@@ -91,6 +93,8 @@ function wizardReducer(state: WizardState, action: WizardAction): WizardState {
       return { ...state, step: Math.min(3, state.step + 1) as 1 | 2 | 3 };
     case 'PREV_STEP':
       return { ...state, step: Math.max(1, state.step - 1) as 1 | 2 | 3 };
+    case 'GO_STEP':
+      return { ...state, step: action.step };
     case 'PREVIEW_START':
       return { ...state, previewLoading: true };
     case 'PREVIEW_SUCCESS':
@@ -168,20 +172,15 @@ export function NewDocRequestModal({
         title="Solicitar Declaração"
         className="max-h-[90vh] max-w-xl overflow-y-auto"
       >
-        <div className="mt-1.5 flex items-center gap-1.5">
-          {[1, 2, 3].map((s) => (
-            <div
-              key={s}
-              className={cn(
-                'h-1.5 w-8 rounded-full transition-colors',
-                step >= s ? 'bg-primary' : 'bg-surface-sunken',
-              )}
-            />
-          ))}
-          <span className="ml-1 font-body text-xs text-ink-faint">
-            Passo {step}/3
-          </span>
-        </div>
+        <NumberedStepper
+          ariaLabel="Etapas do pedido"
+          steps={['Tipo', 'Detalhes', 'Revisão']}
+          current={step - 1}
+          onSelect={(i) =>
+            i + 1 < step &&
+            dispatch({ type: 'GO_STEP', step: (i + 1) as 1 | 2 | 3 })
+          }
+        />
 
         <div className="mt-5 space-y-4">
           {error && (

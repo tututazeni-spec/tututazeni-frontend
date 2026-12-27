@@ -61,6 +61,12 @@ import {
   useUnitOptions,
 } from './eventFormData';
 import type { EventSession, EventSessionStatus } from './types';
+import {
+  ModalSteps,
+  StepFooter,
+  StepPanel,
+  useStepper,
+} from '@/components/ui/Stepper';
 
 interface Paginated<T> {
   data: T[];
@@ -100,6 +106,12 @@ const EMPTY_FORM: SessionFormState = {
   capacity: '',
   status: 'SCHEDULED',
 };
+
+const SCHEDULE_TAB_STEPS = [
+  'Sessão',
+  'Horário e local',
+  'Orador e estado',
+] as const;
 
 export function ScheduleTab() {
   const canManage = useHasRole(MANAGE_ROLES);
@@ -145,11 +157,13 @@ export function ScheduleTab() {
   const invalidateKeys = [queryKeys.events.all];
 
   const openNew = () => {
+    stepper.reset();
     setForm(EMPTY_FORM);
     setFormEventId('');
     setEditing('new');
   };
   const openEdit = (s: EventSession) => {
+    stepper.reset();
     setForm({
       title: s.title,
       description: s.description ?? '',
@@ -221,6 +235,13 @@ export function ScheduleTab() {
     !!form.endAt &&
     (editing !== 'new' || !!formEventId);
 
+  const validateStep = (s: number): string => {
+    if (s === 0 && !form.title) return 'Indique o título da sessão.';
+    if (s === 1 && (!form.startAt || !form.endAt))
+      return 'Indique o início e o fim.';
+    return '';
+  };
+  const stepper = useStepper(SCHEDULE_TAB_STEPS, validateStep);
   return (
     <div className="space-y-4">
       <div className="flex items-end justify-between gap-3">
@@ -406,131 +427,134 @@ export function ScheduleTab() {
           <ModalContent
             title={editing === 'new' ? 'Nova sessão' : 'Editar sessão'}
           >
+            <ModalSteps stepper={stepper} />
             <div className="mt-4 space-y-4">
-              {editing === 'new' && (
-                <FormField label="Evento *" htmlFor="sched-event">
-                  <Combobox
-                    items={eventOptions}
-                    value={formEventId}
-                    onValueChange={setFormEventId}
-                    placeholder="Selecionar evento…"
-                    searchPlaceholder="Pesquisar evento…"
-                    emptyText="Nenhum evento encontrado"
-                  />
-                </FormField>
-              )}
-              <FormField label="Título *" htmlFor="sched-title">
-                <Input
-                  id="sched-title"
-                  value={form.title}
-                  onChange={(e) =>
-                    setForm((f) => ({ ...f, title: e.target.value }))
-                  }
-                  className="w-full"
-                />
-              </FormField>
-              <FormField label="Descrição" htmlFor="sched-description">
-                <Textarea
-                  id="sched-description"
-                  value={form.description}
-                  onChange={(e) =>
-                    setForm((f) => ({ ...f, description: e.target.value }))
-                  }
-                  rows={2}
-                  className="w-full resize-none"
-                />
-              </FormField>
-              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                <FormField label="Início *" htmlFor="sched-start">
+              <StepPanel stepper={stepper} index={0}>
+                {editing === 'new' && (
+                  <FormField label="Evento *" htmlFor="sched-event">
+                    <Combobox
+                      items={eventOptions}
+                      value={formEventId}
+                      onValueChange={setFormEventId}
+                      placeholder="Selecionar evento…"
+                      searchPlaceholder="Pesquisar evento…"
+                      emptyText="Nenhum evento encontrado"
+                    />
+                  </FormField>
+                )}
+                <FormField label="Título *" htmlFor="sched-title">
                   <Input
-                    id="sched-start"
-                    type="datetime-local"
-                    value={form.startAt}
+                    id="sched-title"
+                    value={form.title}
                     onChange={(e) =>
-                      setForm((f) => ({ ...f, startAt: e.target.value }))
+                      setForm((f) => ({ ...f, title: e.target.value }))
                     }
                     className="w-full"
                   />
                 </FormField>
-                <FormField label="Fim *" htmlFor="sched-end">
-                  <Input
-                    id="sched-end"
-                    type="datetime-local"
-                    value={form.endAt}
+                <FormField label="Descrição" htmlFor="sched-description">
+                  <Textarea
+                    id="sched-description"
+                    value={form.description}
                     onChange={(e) =>
-                      setForm((f) => ({ ...f, endAt: e.target.value }))
+                      setForm((f) => ({ ...f, description: e.target.value }))
+                    }
+                    rows={2}
+                    className="w-full resize-none"
+                  />
+                </FormField>
+              </StepPanel>
+              <StepPanel stepper={stepper} index={1}>
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                  <FormField label="Início *" htmlFor="sched-start">
+                    <Input
+                      id="sched-start"
+                      type="datetime-local"
+                      value={form.startAt}
+                      onChange={(e) =>
+                        setForm((f) => ({ ...f, startAt: e.target.value }))
+                      }
+                      className="w-full"
+                    />
+                  </FormField>
+                  <FormField label="Fim *" htmlFor="sched-end">
+                    <Input
+                      id="sched-end"
+                      type="datetime-local"
+                      value={form.endAt}
+                      onChange={(e) =>
+                        setForm((f) => ({ ...f, endAt: e.target.value }))
+                      }
+                      className="w-full"
+                    />
+                  </FormField>
+                </div>
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                  <FormField label="Local" htmlFor="sched-location">
+                    <Input
+                      id="sched-location"
+                      value={form.location}
+                      onChange={(e) =>
+                        setForm((f) => ({ ...f, location: e.target.value }))
+                      }
+                      className="w-full"
+                    />
+                  </FormField>
+                  <FormField label="Sala" htmlFor="sched-room">
+                    <Input
+                      id="sched-room"
+                      value={form.room}
+                      onChange={(e) =>
+                        setForm((f) => ({ ...f, room: e.target.value }))
+                      }
+                      className="w-full"
+                    />
+                  </FormField>
+                </div>
+              </StepPanel>
+              <StepPanel stepper={stepper} index={2}>
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                  <FormField label="Orador" htmlFor="sched-speaker">
+                    <Input
+                      id="sched-speaker"
+                      value={form.speaker}
+                      onChange={(e) =>
+                        setForm((f) => ({ ...f, speaker: e.target.value }))
+                      }
+                      className="w-full"
+                    />
+                  </FormField>
+                  <FormField label="Capacidade" htmlFor="sched-capacity">
+                    <Input
+                      id="sched-capacity"
+                      type="number"
+                      min={1}
+                      value={form.capacity}
+                      onChange={(e) =>
+                        setForm((f) => ({ ...f, capacity: e.target.value }))
+                      }
+                      className="w-full"
+                    />
+                  </FormField>
+                </div>
+                <FormField label="Estado" htmlFor="sched-status">
+                  <Select
+                    items={Object.entries(SESSION_STATUS_CFG).map(
+                      ([value, cfg]) => ({ value, label: cfg.label }),
+                    )}
+                    value={form.status}
+                    onValueChange={(v) =>
+                      setForm((f) => ({
+                        ...f,
+                        status: v as EventSessionStatus,
+                      }))
                     }
                     className="w-full"
                   />
                 </FormField>
-              </div>
-              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                <FormField label="Local" htmlFor="sched-location">
-                  <Input
-                    id="sched-location"
-                    value={form.location}
-                    onChange={(e) =>
-                      setForm((f) => ({ ...f, location: e.target.value }))
-                    }
-                    className="w-full"
-                  />
-                </FormField>
-                <FormField label="Sala" htmlFor="sched-room">
-                  <Input
-                    id="sched-room"
-                    value={form.room}
-                    onChange={(e) =>
-                      setForm((f) => ({ ...f, room: e.target.value }))
-                    }
-                    className="w-full"
-                  />
-                </FormField>
-              </div>
-              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                <FormField label="Orador" htmlFor="sched-speaker">
-                  <Input
-                    id="sched-speaker"
-                    value={form.speaker}
-                    onChange={(e) =>
-                      setForm((f) => ({ ...f, speaker: e.target.value }))
-                    }
-                    className="w-full"
-                  />
-                </FormField>
-                <FormField label="Capacidade" htmlFor="sched-capacity">
-                  <Input
-                    id="sched-capacity"
-                    type="number"
-                    min={1}
-                    value={form.capacity}
-                    onChange={(e) =>
-                      setForm((f) => ({ ...f, capacity: e.target.value }))
-                    }
-                    className="w-full"
-                  />
-                </FormField>
-              </div>
-              <FormField label="Estado" htmlFor="sched-status">
-                <Select
-                  items={Object.entries(SESSION_STATUS_CFG).map(
-                    ([value, cfg]) => ({ value, label: cfg.label }),
-                  )}
-                  value={form.status}
-                  onValueChange={(v) =>
-                    setForm((f) => ({ ...f, status: v as EventSessionStatus }))
-                  }
-                  className="w-full"
-                />
-              </FormField>
+              </StepPanel>
             </div>
-            <div className="mt-6 flex gap-3 border-t border-border pt-4">
-              <Button
-                intent="secondary"
-                className="flex-1 justify-center"
-                onClick={() => setEditing(null)}
-              >
-                Cancelar
-              </Button>
+            <StepFooter stepper={stepper} onCancel={() => setEditing(null)}>
               <Button
                 className="flex-1 justify-center"
                 disabled={!canSubmit}
@@ -539,7 +563,7 @@ export function ScheduleTab() {
               >
                 Guardar
               </Button>
-            </div>
+            </StepFooter>
           </ModalContent>
         </Modal>
       )}

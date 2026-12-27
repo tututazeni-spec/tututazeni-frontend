@@ -32,6 +32,12 @@ import type {
   IntegrationStatus,
   TestConnectionResult,
 } from './types';
+import {
+  ModalSteps,
+  StepFooter,
+  StepPanel,
+  useStepper,
+} from '@/components/ui/Stepper';
 
 export interface NewIntegrationModalProps {
   tenantId: string;
@@ -204,6 +210,15 @@ function Section({
   );
 }
 
+const NEW_INTEGRATION_MODAL_STEPS = [
+  'Identificação',
+  'Ligação',
+  'Autenticação',
+  'Sincronização',
+  'Fiabilidade',
+  'Gestão',
+] as const;
+
 export function NewIntegrationModal({
   tenantId,
   onClose,
@@ -370,6 +385,7 @@ export function NewIntegrationModal({
     );
   };
 
+  const stepper = useStepper(NEW_INTEGRATION_MODAL_STEPS);
   return (
     <Modal open onOpenChange={(open) => !open && onClose()}>
       <ModalContent
@@ -377,362 +393,367 @@ export function NewIntegrationModal({
         description="Liga a plataforma a um sistema externo (ERP, SSO, LMS, comunicação...)."
         className="max-h-[85vh] max-w-2xl overflow-y-auto"
       >
+        <ModalSteps stepper={stepper} />
         <div className="mt-5 flex flex-col gap-6">
-          <Section title="Identificação">
-            <FormField label="Nome da integração" htmlFor="ni-name">
-              <Input
-                id="ni-name"
-                value={name}
-                onChange={(e) => set('name', e.target.value)}
-                placeholder="Ex.: SAP SuccessFactors"
-              />
-            </FormField>
-            <FormField label="Tipo de integração" htmlFor="ni-type">
-              <Select
-                items={TYPE_OPTIONS}
-                value={type}
-                onValueChange={(v) => set('type', v)}
-              />
-            </FormField>
-            <FormField label="Categoria" htmlFor="ni-category">
-              <Select
-                items={CATEGORY_OPTIONS}
-                value={category}
-                onValueChange={(v) => set('category', v)}
-                placeholder="Selecionar…"
-              />
-            </FormField>
-            <FormField label="Sistema/Plataforma" htmlFor="ni-platform">
-              <Input
-                id="ni-platform"
-                value={platform}
-                onChange={(e) => set('platform', e.target.value)}
-                placeholder="Ex.: SAP, Workday, Moodle…"
-              />
-            </FormField>
-            <div className="sm:col-span-2">
-              <FormField label="Descrição" htmlFor="ni-description">
-                <Textarea
-                  id="ni-description"
-                  rows={2}
-                  value={description}
-                  onChange={(e) => set('description', e.target.value)}
-                />
-              </FormField>
-            </div>
-          </Section>
-
-          <Section title="Ligação">
-            <div className="sm:col-span-2">
-              <FormField label="URL/Endpoint" htmlFor="ni-baseurl">
+          <StepPanel stepper={stepper} index={0}>
+            <Section title="Identificação">
+              <FormField label="Nome da integração" htmlFor="ni-name">
                 <Input
-                  id="ni-baseurl"
-                  value={baseUrl}
-                  onChange={(e) => set('baseUrl', e.target.value)}
-                  placeholder="https://api.exemplo.com/v1"
+                  id="ni-name"
+                  value={name}
+                  onChange={(e) => set('name', e.target.value)}
+                  placeholder="Ex.: SAP SuccessFactors"
                 />
               </FormField>
-            </div>
-            <FormField label="Ambiente" htmlFor="ni-environment">
-              <Select
-                items={ENVIRONMENT_OPTIONS}
-                value={environment}
-                onValueChange={(v) => set('environment', v)}
-              />
-            </FormField>
-            <FormField label="Versão da API" htmlFor="ni-apiversion">
-              <Input
-                id="ni-apiversion"
-                value={apiVersion}
-                onChange={(e) => set('apiVersion', e.target.value)}
-                placeholder="Ex.: v2"
-              />
-            </FormField>
-            <FormField label="Formato de dados" htmlFor="ni-dataformat">
-              <Select
-                items={DATA_FORMAT_OPTIONS}
-                value={dataFormat}
-                onValueChange={(v) => set('dataFormat', v)}
-              />
-            </FormField>
-            <FormField label="Método de comunicação" htmlFor="ni-commethod">
-              <Select
-                items={COMMUNICATION_METHOD_OPTIONS}
-                value={communicationMethod}
-                onValueChange={(v) => set('communicationMethod', v)}
-                placeholder="Selecionar…"
-              />
-            </FormField>
-          </Section>
-
-          <Section title="Autenticação">
-            <FormField label="Método de autenticação" htmlFor="ni-authtype">
-              <Select
-                items={AUTH_TYPE_OPTIONS}
-                value={authType}
-                onValueChange={(v) => set('authType', v)}
-              />
-            </FormField>
-            <FormField label="URL de autenticação" htmlFor="ni-authurl">
-              <Input
-                id="ni-authurl"
-                value={authUrl}
-                onChange={(e) => set('authUrl', e.target.value)}
-                placeholder="https://auth.exemplo.com/oauth/token"
-              />
-            </FormField>
-            <FormField label="Client ID" htmlFor="ni-clientid">
-              <Input
-                id="ni-clientid"
-                value={clientId}
-                onChange={(e) => set('clientId', e.target.value)}
-              />
-            </FormField>
-            <FormField label="Client Secret" htmlFor="ni-clientsecret">
-              <Input
-                id="ni-clientsecret"
-                type="password"
-                value={clientSecret}
-                onChange={(e) => set('clientSecret', e.target.value)}
-              />
-            </FormField>
-            <FormField label="API Key" htmlFor="ni-apikey">
-              <Input
-                id="ni-apikey"
-                type="password"
-                value={apiKey}
-                onChange={(e) => set('apiKey', e.target.value)}
-              />
-            </FormField>
-            <FormField label="Token de acesso" htmlFor="ni-token">
-              <Input
-                id="ni-token"
-                type="password"
-                value={accessToken}
-                onChange={(e) => set('accessToken', e.target.value)}
-              />
-            </FormField>
-            <div className="sm:col-span-2">
-              <Button
-                intent="secondary"
-                size="sm"
-                type="button"
-                onClick={handleTestConnection}
-                disabled={testing}
-              >
-                {testing ? (
-                  <Loader2 size={14} className="animate-spin" />
-                ) : (
-                  <Plug size={14} strokeWidth={1.75} />
-                )}
-                Testar conexão
-              </Button>
-              {testResult && (
-                <p
-                  className={`mt-2 font-body text-xs ${testResult.success ? 'text-success-ink' : 'text-danger-ink'}`}
+              <FormField label="Tipo de integração" htmlFor="ni-type">
+                <Select
+                  items={TYPE_OPTIONS}
+                  value={type}
+                  onValueChange={(v) => set('type', v)}
+                />
+              </FormField>
+              <FormField label="Categoria" htmlFor="ni-category">
+                <Select
+                  items={CATEGORY_OPTIONS}
+                  value={category}
+                  onValueChange={(v) => set('category', v)}
+                  placeholder="Selecionar…"
+                />
+              </FormField>
+              <FormField label="Sistema/Plataforma" htmlFor="ni-platform">
+                <Input
+                  id="ni-platform"
+                  value={platform}
+                  onChange={(e) => set('platform', e.target.value)}
+                  placeholder="Ex.: SAP, Workday, Moodle…"
+                />
+              </FormField>
+              <div className="sm:col-span-2">
+                <FormField label="Descrição" htmlFor="ni-description">
+                  <Textarea
+                    id="ni-description"
+                    rows={2}
+                    value={description}
+                    onChange={(e) => set('description', e.target.value)}
+                  />
+                </FormField>
+              </div>
+            </Section>
+          </StepPanel>
+          <StepPanel stepper={stepper} index={1}>
+            <Section title="Ligação">
+              <div className="sm:col-span-2">
+                <FormField label="URL/Endpoint" htmlFor="ni-baseurl">
+                  <Input
+                    id="ni-baseurl"
+                    value={baseUrl}
+                    onChange={(e) => set('baseUrl', e.target.value)}
+                    placeholder="https://api.exemplo.com/v1"
+                  />
+                </FormField>
+              </div>
+              <FormField label="Ambiente" htmlFor="ni-environment">
+                <Select
+                  items={ENVIRONMENT_OPTIONS}
+                  value={environment}
+                  onValueChange={(v) => set('environment', v)}
+                />
+              </FormField>
+              <FormField label="Versão da API" htmlFor="ni-apiversion">
+                <Input
+                  id="ni-apiversion"
+                  value={apiVersion}
+                  onChange={(e) => set('apiVersion', e.target.value)}
+                  placeholder="Ex.: v2"
+                />
+              </FormField>
+              <FormField label="Formato de dados" htmlFor="ni-dataformat">
+                <Select
+                  items={DATA_FORMAT_OPTIONS}
+                  value={dataFormat}
+                  onValueChange={(v) => set('dataFormat', v)}
+                />
+              </FormField>
+              <FormField label="Método de comunicação" htmlFor="ni-commethod">
+                <Select
+                  items={COMMUNICATION_METHOD_OPTIONS}
+                  value={communicationMethod}
+                  onValueChange={(v) => set('communicationMethod', v)}
+                  placeholder="Selecionar…"
+                />
+              </FormField>
+            </Section>
+          </StepPanel>
+          <StepPanel stepper={stepper} index={2}>
+            <Section title="Autenticação">
+              <FormField label="Método de autenticação" htmlFor="ni-authtype">
+                <Select
+                  items={AUTH_TYPE_OPTIONS}
+                  value={authType}
+                  onValueChange={(v) => set('authType', v)}
+                />
+              </FormField>
+              <FormField label="URL de autenticação" htmlFor="ni-authurl">
+                <Input
+                  id="ni-authurl"
+                  value={authUrl}
+                  onChange={(e) => set('authUrl', e.target.value)}
+                  placeholder="https://auth.exemplo.com/oauth/token"
+                />
+              </FormField>
+              <FormField label="Client ID" htmlFor="ni-clientid">
+                <Input
+                  id="ni-clientid"
+                  value={clientId}
+                  onChange={(e) => set('clientId', e.target.value)}
+                />
+              </FormField>
+              <FormField label="Client Secret" htmlFor="ni-clientsecret">
+                <Input
+                  id="ni-clientsecret"
+                  type="password"
+                  value={clientSecret}
+                  onChange={(e) => set('clientSecret', e.target.value)}
+                />
+              </FormField>
+              <FormField label="API Key" htmlFor="ni-apikey">
+                <Input
+                  id="ni-apikey"
+                  type="password"
+                  value={apiKey}
+                  onChange={(e) => set('apiKey', e.target.value)}
+                />
+              </FormField>
+              <FormField label="Token de acesso" htmlFor="ni-token">
+                <Input
+                  id="ni-token"
+                  type="password"
+                  value={accessToken}
+                  onChange={(e) => set('accessToken', e.target.value)}
+                />
+              </FormField>
+              <div className="sm:col-span-2">
+                <Button
+                  intent="secondary"
+                  size="sm"
+                  type="button"
+                  onClick={handleTestConnection}
+                  disabled={testing}
                 >
-                  {testResult.message}
-                </p>
-              )}
-            </div>
-          </Section>
-
-          <Section title="Sincronização">
-            <FormField
-              label="Frequência de sincronização"
-              htmlFor="ni-syncfreq"
-            >
-              <Select
-                items={SYNC_FREQUENCY_OPTIONS}
-                value={syncFrequency}
-                onValueChange={(v) => set('syncFrequency', v)}
-              />
-            </FormField>
-            <FormField label="Direção da sincronização" htmlFor="ni-syncdir">
-              <Select
-                items={SYNC_DIRECTION_OPTIONS}
-                value={syncDirection}
-                onValueChange={(v) => set('syncDirection', v)}
-                placeholder="Selecionar…"
-              />
-            </FormField>
-            <div className="sm:col-span-2">
+                  {testing ? (
+                    <Loader2 size={14} className="animate-spin" />
+                  ) : (
+                    <Plug size={14} strokeWidth={1.75} />
+                  )}
+                  Testar conexão
+                </Button>
+                {testResult && (
+                  <p
+                    className={`mt-2 font-body text-xs ${testResult.success ? 'text-success-ink' : 'text-danger-ink'}`}
+                  >
+                    {testResult.message}
+                  </p>
+                )}
+              </div>
+            </Section>
+          </StepPanel>
+          <StepPanel stepper={stepper} index={3}>
+            <Section title="Sincronização">
               <FormField
-                label="Dados a sincronizar"
-                htmlFor="ni-datasync"
-                hint="Separados por vírgula (ex.: users, courses, enrollments)"
+                label="Frequência de sincronização"
+                htmlFor="ni-syncfreq"
+              >
+                <Select
+                  items={SYNC_FREQUENCY_OPTIONS}
+                  value={syncFrequency}
+                  onValueChange={(v) => set('syncFrequency', v)}
+                />
+              </FormField>
+              <FormField label="Direção da sincronização" htmlFor="ni-syncdir">
+                <Select
+                  items={SYNC_DIRECTION_OPTIONS}
+                  value={syncDirection}
+                  onValueChange={(v) => set('syncDirection', v)}
+                  placeholder="Selecionar…"
+                />
+              </FormField>
+              <div className="sm:col-span-2">
+                <FormField
+                  label="Dados a sincronizar"
+                  htmlFor="ni-datasync"
+                  hint="Separados por vírgula (ex.: users, courses, enrollments)"
+                >
+                  <Input
+                    id="ni-datasync"
+                    value={dataToSync}
+                    onChange={(e) => set('dataToSync', e.target.value)}
+                    placeholder="users, courses, enrollments"
+                  />
+                </FormField>
+              </div>
+              <div className="sm:col-span-2 flex flex-col gap-2">
+                <span className="font-body text-xs font-medium text-ink">
+                  Mapeamento de campos
+                </span>
+                {mappingRows.map((row, i) => (
+                  <div key={i} className="flex items-center gap-2">
+                    <Input
+                      aria-label="Campo de origem"
+                      value={row.source}
+                      onChange={(e) =>
+                        updateMappingRow(i, 'source', e.target.value)
+                      }
+                      placeholder="Campo de origem"
+                      className="flex-1"
+                    />
+                    <span className="font-body text-xs text-ink-faint">→</span>
+                    <Input
+                      aria-label="Campo de destino"
+                      value={row.target}
+                      onChange={(e) =>
+                        updateMappingRow(i, 'target', e.target.value)
+                      }
+                      placeholder="Campo de destino"
+                      className="flex-1"
+                    />
+                    <Button
+                      intent="ghost"
+                      size="sm"
+                      type="button"
+                      aria-label="Remover linha"
+                      onClick={() =>
+                        set('mappingRows', (rows) =>
+                          rows.filter((_, idx) => idx !== i),
+                        )
+                      }
+                      disabled={mappingRows.length === 1}
+                    >
+                      <Trash2 size={14} strokeWidth={1.75} />
+                    </Button>
+                  </div>
+                ))}
+                <Button
+                  intent="ghost"
+                  size="sm"
+                  type="button"
+                  className="self-start"
+                  onClick={() =>
+                    set('mappingRows', (rows) => [
+                      ...rows,
+                      { ...emptyMappingRow },
+                    ])
+                  }
+                >
+                  <Plus size={14} strokeWidth={1.75} />
+                  Adicionar campo
+                </Button>
+              </div>
+              <FormField label="URL de Webhook" htmlFor="ni-webhookurl">
+                <Input
+                  id="ni-webhookurl"
+                  value={webhookUrl}
+                  onChange={(e) => set('webhookUrl', e.target.value)}
+                  placeholder="https://…/webhooks/receiver"
+                />
+              </FormField>
+              <FormField
+                label="Eventos/Webhooks"
+                htmlFor="ni-webhookevents"
+                hint="Separados por vírgula (ex.: course.completed, user.promoted)"
               >
                 <Input
-                  id="ni-datasync"
-                  value={dataToSync}
-                  onChange={(e) => set('dataToSync', e.target.value)}
-                  placeholder="users, courses, enrollments"
+                  id="ni-webhookevents"
+                  value={webhookEvents}
+                  onChange={(e) => set('webhookEvents', e.target.value)}
+                  placeholder="course.completed, user.promoted"
                 />
               </FormField>
-            </div>
-            <div className="sm:col-span-2 flex flex-col gap-2">
-              <span className="font-body text-xs font-medium text-ink">
-                Mapeamento de campos
-              </span>
-              {mappingRows.map((row, i) => (
-                <div key={i} className="flex items-center gap-2">
-                  <Input
-                    aria-label="Campo de origem"
-                    value={row.source}
-                    onChange={(e) =>
-                      updateMappingRow(i, 'source', e.target.value)
-                    }
-                    placeholder="Campo de origem"
-                    className="flex-1"
-                  />
-                  <span className="font-body text-xs text-ink-faint">→</span>
-                  <Input
-                    aria-label="Campo de destino"
-                    value={row.target}
-                    onChange={(e) =>
-                      updateMappingRow(i, 'target', e.target.value)
-                    }
-                    placeholder="Campo de destino"
-                    className="flex-1"
-                  />
-                  <Button
-                    intent="ghost"
-                    size="sm"
-                    type="button"
-                    aria-label="Remover linha"
-                    onClick={() =>
-                      set('mappingRows', (rows) =>
-                        rows.filter((_, idx) => idx !== i),
-                      )
-                    }
-                    disabled={mappingRows.length === 1}
-                  >
-                    <Trash2 size={14} strokeWidth={1.75} />
-                  </Button>
-                </div>
-              ))}
-              <Button
-                intent="ghost"
-                size="sm"
-                type="button"
-                className="self-start"
-                onClick={() =>
-                  set('mappingRows', (rows) => [
-                    ...rows,
-                    { ...emptyMappingRow },
-                  ])
-                }
+            </Section>
+          </StepPanel>
+          <StepPanel stepper={stepper} index={4}>
+            <Section title="Confiabilidade">
+              <FormField label="Timeout (ms)" htmlFor="ni-timeout">
+                <Input
+                  id="ni-timeout"
+                  type="number"
+                  min={0}
+                  value={timeoutMs}
+                  onChange={(e) => set('timeoutMs', e.target.value)}
+                />
+              </FormField>
+              <FormField
+                label="Número máximo de tentativas"
+                htmlFor="ni-maxretries"
               >
-                <Plus size={14} strokeWidth={1.75} />
-                Adicionar campo
-              </Button>
-            </div>
-            <FormField label="URL de Webhook" htmlFor="ni-webhookurl">
-              <Input
-                id="ni-webhookurl"
-                value={webhookUrl}
-                onChange={(e) => set('webhookUrl', e.target.value)}
-                placeholder="https://…/webhooks/receiver"
-              />
-            </FormField>
-            <FormField
-              label="Eventos/Webhooks"
-              htmlFor="ni-webhookevents"
-              hint="Separados por vírgula (ex.: course.completed, user.promoted)"
-            >
-              <Input
-                id="ni-webhookevents"
-                value={webhookEvents}
-                onChange={(e) => set('webhookEvents', e.target.value)}
-                placeholder="course.completed, user.promoted"
-              />
-            </FormField>
-          </Section>
-
-          <Section title="Confiabilidade">
-            <FormField label="Timeout (ms)" htmlFor="ni-timeout">
-              <Input
-                id="ni-timeout"
-                type="number"
-                min={0}
-                value={timeoutMs}
-                onChange={(e) => set('timeoutMs', e.target.value)}
-              />
-            </FormField>
-            <FormField
-              label="Número máximo de tentativas"
-              htmlFor="ni-maxretries"
-            >
-              <Input
-                id="ni-maxretries"
-                type="number"
-                min={0}
-                value={maxRetries}
-                onChange={(e) => set('maxRetries', e.target.value)}
-              />
-            </FormField>
-            <FormField
-              label="Intervalo entre tentativas (ms)"
-              htmlFor="ni-retryinterval"
-            >
-              <Input
-                id="ni-retryinterval"
-                type="number"
-                min={0}
-                value={retryIntervalMs}
-                onChange={(e) => set('retryIntervalMs', e.target.value)}
-              />
-            </FormField>
-          </Section>
-
-          <Section title="Gestão">
-            <FormField label="Estado" htmlFor="ni-status">
-              <Select
-                items={STATUS_OPTIONS}
-                value={status}
-                onValueChange={(v) => set('status', v as IntegrationStatus)}
-              />
-            </FormField>
-            <FormField label="Data de ativação" htmlFor="ni-activatedat">
-              <Input
-                id="ni-activatedat"
-                type="date"
-                value={activatedAt}
-                onChange={(e) => set('activatedAt', e.target.value)}
-              />
-            </FormField>
-            <FormField
-              label="Responsável pela integração"
-              htmlFor="ni-responsible"
-            >
-              <Input
-                id="ni-responsible"
-                value={responsibleUserId}
-                onChange={(e) => set('responsibleUserId', e.target.value)}
-                placeholder="ID ou nome do responsável"
-              />
-            </FormField>
-            <div className="sm:col-span-2">
-              <FormField label="Observações" htmlFor="ni-notes">
-                <Textarea
-                  id="ni-notes"
-                  rows={2}
-                  value={notes}
-                  onChange={(e) => set('notes', e.target.value)}
+                <Input
+                  id="ni-maxretries"
+                  type="number"
+                  min={0}
+                  value={maxRetries}
+                  onChange={(e) => set('maxRetries', e.target.value)}
                 />
               </FormField>
-            </div>
-          </Section>
+              <FormField
+                label="Intervalo entre tentativas (ms)"
+                htmlFor="ni-retryinterval"
+              >
+                <Input
+                  id="ni-retryinterval"
+                  type="number"
+                  min={0}
+                  value={retryIntervalMs}
+                  onChange={(e) => set('retryIntervalMs', e.target.value)}
+                />
+              </FormField>
+            </Section>
+          </StepPanel>
+          <StepPanel stepper={stepper} index={5}>
+            <Section title="Gestão">
+              <FormField label="Estado" htmlFor="ni-status">
+                <Select
+                  items={STATUS_OPTIONS}
+                  value={status}
+                  onValueChange={(v) => set('status', v as IntegrationStatus)}
+                />
+              </FormField>
+              <FormField label="Data de ativação" htmlFor="ni-activatedat">
+                <Input
+                  id="ni-activatedat"
+                  type="date"
+                  value={activatedAt}
+                  onChange={(e) => set('activatedAt', e.target.value)}
+                />
+              </FormField>
+              <FormField
+                label="Responsável pela integração"
+                htmlFor="ni-responsible"
+              >
+                <Input
+                  id="ni-responsible"
+                  value={responsibleUserId}
+                  onChange={(e) => set('responsibleUserId', e.target.value)}
+                  placeholder="ID ou nome do responsável"
+                />
+              </FormField>
+              <div className="sm:col-span-2">
+                <FormField label="Observações" htmlFor="ni-notes">
+                  <Textarea
+                    id="ni-notes"
+                    rows={2}
+                    value={notes}
+                    onChange={(e) => set('notes', e.target.value)}
+                  />
+                </FormField>
+              </div>
+            </Section>
+          </StepPanel>
         </div>
 
-        <div className="mt-6 flex justify-end gap-3">
-          <Button intent="ghost" onClick={onClose}>
-            Cancelar
-          </Button>
+        <StepFooter stepper={stepper} onCancel={onClose}>
           <Button onClick={handleSubmit} disabled={!canSubmit}>
             {createMutation.isPending ? 'A criar…' : 'Criar Integração'}
           </Button>
-        </div>
+        </StepFooter>
       </ModalContent>
     </Modal>
   );

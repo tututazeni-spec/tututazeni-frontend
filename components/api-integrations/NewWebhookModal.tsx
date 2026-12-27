@@ -14,6 +14,12 @@ import { Input } from '@/components/ui/Input';
 import { Modal, ModalContent } from '@/components/ui/Modal';
 import { useToast } from '@/providers/ToastProvider';
 import { Checkbox } from '@/components/ui/Checkbox';
+import {
+  ModalSteps,
+  StepFooter,
+  StepPanel,
+  useStepper,
+} from '@/components/ui/Stepper';
 
 export interface NewWebhookModalProps {
   onClose: () => void;
@@ -41,6 +47,8 @@ const EVENT_OPTIONS: { value: string; label: string }[] = [
   { value: 'badge.awarded', label: 'Badge atribuído' },
   { value: 'document.signed', label: 'Documento assinado' },
 ];
+
+const NEW_WEBHOOK_MODAL_STEPS = ['Destino', 'Opções'] as const;
 
 export function NewWebhookModal({ onClose }: NewWebhookModalProps) {
   const notify = useToast();
@@ -86,6 +94,7 @@ export function NewWebhookModal({ onClose }: NewWebhookModalProps) {
     }
   };
 
+  const stepper = useStepper(NEW_WEBHOOK_MODAL_STEPS);
   return (
     <Modal open onOpenChange={(open) => !open && onClose()}>
       <ModalContent
@@ -93,72 +102,74 @@ export function NewWebhookModal({ onClose }: NewWebhookModalProps) {
         description="Recebe eventos da plataforma em tempo real num endpoint externo."
         className="max-h-[85vh] max-w-xl overflow-y-auto"
       >
+        <ModalSteps stepper={stepper} />
         <div className="mt-5 flex flex-col gap-4">
-          <FormField label="Nome" htmlFor="nw-name">
-            <Input
-              id="nw-name"
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              placeholder="Ex.: Notificar ERP"
-              maxLength={100}
-            />
-          </FormField>
-          <FormField label="URL de destino" htmlFor="nw-url">
-            <Input
-              id="nw-url"
-              value={url}
-              onChange={(e) => setUrl(e.target.value)}
-              placeholder="https://exemplo.com/webhook"
-            />
-          </FormField>
-          <div>
-            <p className="mb-2 font-body text-sm font-medium text-ink">
-              Eventos subscritos
-            </p>
-            <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-              {EVENT_OPTIONS.map((o) => (
-                <label
-                  key={o.value}
-                  className="flex cursor-pointer items-center gap-2 font-body text-sm text-ink"
-                >
-                  <Checkbox
-                    checked={events.includes(o.value)}
-                    onChange={() => toggleEvent(o.value)}
-                  />
-                  {o.label}
-                </label>
-              ))}
+          <StepPanel stepper={stepper} index={0}>
+            <FormField label="Nome" htmlFor="nw-name">
+              <Input
+                id="nw-name"
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                placeholder="Ex.: Notificar ERP"
+                maxLength={100}
+              />
+            </FormField>
+            <FormField label="URL de destino" htmlFor="nw-url">
+              <Input
+                id="nw-url"
+                value={url}
+                onChange={(e) => setUrl(e.target.value)}
+                placeholder="https://exemplo.com/webhook"
+              />
+            </FormField>
+          </StepPanel>
+          <StepPanel stepper={stepper} index={1}>
+            <div>
+              <p className="mb-2 font-body text-sm font-medium text-ink">
+                Eventos subscritos
+              </p>
+              <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                {EVENT_OPTIONS.map((o) => (
+                  <label
+                    key={o.value}
+                    className="flex cursor-pointer items-center gap-2 font-body text-sm text-ink"
+                  >
+                    <Checkbox
+                      checked={events.includes(o.value)}
+                      onChange={() => toggleEvent(o.value)}
+                    />
+                    {o.label}
+                  </label>
+                ))}
+              </div>
             </div>
-          </div>
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            <FormField label="Segredo (opcional)" htmlFor="nw-secret">
-              <Input
-                id="nw-secret"
-                value={secret}
-                onChange={(e) => setSecret(e.target.value)}
-                placeholder="Gerado automaticamente se vazio"
-              />
-            </FormField>
-            <FormField label="Máx. tentativas" htmlFor="nw-retry">
-              <Input
-                id="nw-retry"
-                type="number"
-                min={0}
-                value={retryMax}
-                onChange={(e) => setRetryMax(e.target.value)}
-              />
-            </FormField>
-          </div>
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <FormField label="Segredo (opcional)" htmlFor="nw-secret">
+                <Input
+                  id="nw-secret"
+                  value={secret}
+                  onChange={(e) => setSecret(e.target.value)}
+                  placeholder="Gerado automaticamente se vazio"
+                />
+              </FormField>
+              <FormField label="Máx. tentativas" htmlFor="nw-retry">
+                <Input
+                  id="nw-retry"
+                  type="number"
+                  min={0}
+                  value={retryMax}
+                  onChange={(e) => setRetryMax(e.target.value)}
+                />
+              </FormField>
+            </div>
+          </StepPanel>
         </div>
 
-        <div className="mt-6 flex justify-end gap-3">
-          <Button intent="ghost" onClick={onClose}>
-            Cancelar
-          </Button>
+        <StepFooter stepper={stepper} onCancel={onClose}>
           <Button onClick={handleSubmit} disabled={!canSubmit}>
             {createMutation.isPending ? 'A criar…' : 'Criar Webhook'}
           </Button>
-        </div>
+        </StepFooter>
       </ModalContent>
     </Modal>
   );

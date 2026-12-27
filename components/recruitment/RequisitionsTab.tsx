@@ -28,7 +28,6 @@ import { RequisitionDetailModal } from './RequisitionDetailModal';
 import { RequisitionFormModal } from './RequisitionFormModal';
 import {
   APPROVAL_ROLE_LABEL,
-  PRIORITY_CLS,
   PRIORITY_LABEL,
   REQUISITION_FILTERS,
   REQUISITION_STATUS,
@@ -111,6 +110,7 @@ export function RequisitionsTab({
           <SearchInput
             variant="underline"
             aria-label="Pesquisar requisições"
+            className="w-80 max-w-full shrink-0"
             placeholder="Pesquisar por código ou título"
             value={search}
             onChange={(e) => {
@@ -133,17 +133,11 @@ export function RequisitionsTab({
         {({ data, meta }) =>
           data.length === 0 ? (
             <EmptyState
-              icon={ClipboardList}
               title="Sem requisições"
               description={
                 filter === 'ALL' && !q.trim()
                   ? 'Ainda não há pedidos de contratação.'
                   : 'Nenhuma requisição corresponde aos filtros.'
-              }
-              action={
-                canCreate
-                  ? { label: 'Nova requisição', onClick: () => setForm({}) }
-                  : undefined
               }
             />
           ) : (
@@ -169,7 +163,7 @@ export function RequisitionsTab({
                     return (
                       <TableRow
                         key={r.id}
-                        className="cursor-pointer"
+                        className="cursor-pointer hover:bg-transparent"
                         tabIndex={0}
                         onClick={() => setDetailId(r.id)}
                         onKeyDown={(e) => {
@@ -181,13 +175,7 @@ export function RequisitionsTab({
                         </TableCell>
                         <TableCell>{r.title}</TableCell>
                         <TableCell>{r.headcount}</TableCell>
-                        <TableCell>
-                          <span
-                            className={`rounded-pill px-2.5 py-0.5 text-xs font-semibold ${PRIORITY_CLS[r.priority]}`}
-                          >
-                            {PRIORITY_LABEL[r.priority]}
-                          </span>
-                        </TableCell>
+                        <TableCell>{PRIORITY_LABEL[r.priority]}</TableCell>
                         <TableCell>
                           {r.deadline ? formatDate(r.deadline) : '—'}
                         </TableCell>

@@ -18,6 +18,12 @@ import { Avatar } from '@/components/ui/Avatar';
 import { Button } from '@/components/ui/Button';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { Modal, ModalContent } from '@/components/ui/Modal';
+import {
+  ModalSteps,
+  StepFooter,
+  StepPanel,
+  useStepper,
+} from '@/components/ui/Stepper';
 import { Select } from '@/components/ui/Select';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { StatusBadge } from '@/components/ui/StatusBadge';
@@ -144,6 +150,8 @@ function PresetField({
   );
 }
 
+const CHECKIN_STEPS = ['Situação', 'Feedback e ações'] as const;
+
 function CheckinRegisterModal({
   checkin,
   onClose,
@@ -180,6 +188,8 @@ function CheckinRegisterModal({
     },
   );
 
+  const stepper = useStepper(CHECKIN_STEPS);
+
   return (
     <Modal open onOpenChange={(open) => !open && onClose()}>
       <ModalContent
@@ -187,47 +197,57 @@ function CheckinRegisterModal({
         description={checkin.plan.user.fullName}
         className="max-w-lg"
       >
+        <ModalSteps stepper={stepper} />
         <div className="mt-4 space-y-3">
-          <PresetField
-            label="Dificuldades identificadas"
-            presets={FIELD_PRESETS.difficulties}
-            value={difficulties}
-            onChange={setDifficulties}
-          />
-          <PresetField
-            label="Pontos positivos"
-            presets={FIELD_PRESETS.positives}
-            value={positives}
-            onChange={setPositives}
-          />
-          <PresetField
-            label="Necessidades de apoio"
-            presets={FIELD_PRESETS.supportNeeds}
-            value={supportNeeds}
-            onChange={setSupportNeeds}
-          />
-          <PresetField
-            label="Feedback do gestor"
-            presets={FIELD_PRESETS.managerFeedback}
-            value={managerFeedback}
-            onChange={setManagerFeedback}
-          />
-          <PresetField
-            label="Próximas acções"
-            presets={FIELD_PRESETS.nextActions}
-            value={nextActions}
-            onChange={setNextActions}
-          />
-          {checkin.employeeFeedback && (
-            <div className="rounded-card border border-border bg-surface-sunken p-3 font-body text-xs text-ink-muted">
-              <span className="font-medium text-ink">
-                Feedback do colaborador:{' '}
-              </span>
-              {checkin.employeeFeedback}
-            </div>
-          )}
+          <StepPanel stepper={stepper} index={0}>
+            <PresetField
+              label="Dificuldades identificadas"
+              presets={FIELD_PRESETS.difficulties}
+              value={difficulties}
+              onChange={setDifficulties}
+            />
+            <PresetField
+              label="Pontos positivos"
+              presets={FIELD_PRESETS.positives}
+              value={positives}
+              onChange={setPositives}
+            />
+            <PresetField
+              label="Necessidades de apoio"
+              presets={FIELD_PRESETS.supportNeeds}
+              value={supportNeeds}
+              onChange={setSupportNeeds}
+            />
+          </StepPanel>
+          <StepPanel stepper={stepper} index={1}>
+            <PresetField
+              label="Feedback do gestor"
+              presets={FIELD_PRESETS.managerFeedback}
+              value={managerFeedback}
+              onChange={setManagerFeedback}
+            />
+            <PresetField
+              label="Próximas acções"
+              presets={FIELD_PRESETS.nextActions}
+              value={nextActions}
+              onChange={setNextActions}
+            />
+            {checkin.employeeFeedback && (
+              <div className="rounded-card border border-border bg-surface-sunken p-3 font-body text-xs text-ink-muted">
+                <span className="font-medium text-ink">
+                  Feedback do colaborador:{' '}
+                </span>
+                {checkin.employeeFeedback}
+              </div>
+            )}
+          </StepPanel>
         </div>
-        <div className="mt-5 flex items-center justify-between border-t border-border pt-4">
+        <StepFooter
+          stepper={stepper}
+          onCancel={onClose}
+          cancelLabel="Fechar"
+          submitAlways
+        >
           <Button
             intent="ghost"
             disabled={register.isPending}
@@ -235,18 +255,13 @@ function CheckinRegisterModal({
           >
             Saltar
           </Button>
-          <div className="flex gap-2">
-            <Button intent="ghost" onClick={onClose}>
-              Fechar
-            </Button>
-            <Button
-              loading={register.isPending}
-              onClick={() => register.mutate('COMPLETED')}
-            >
-              Marcar concluído
-            </Button>
-          </div>
-        </div>
+          <Button
+            loading={register.isPending}
+            onClick={() => register.mutate('COMPLETED')}
+          >
+            Marcar concluído
+          </Button>
+        </StepFooter>
       </ModalContent>
     </Modal>
   );

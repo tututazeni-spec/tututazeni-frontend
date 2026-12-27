@@ -37,6 +37,12 @@ import { CourseImageField } from './CourseImageField';
 import { CertificateCriteriaField } from './CertificateCriteriaField';
 import type { CourseCategoryManaged, PaginatedCourses } from './types';
 import { Checkbox } from '@/components/ui/Checkbox';
+import {
+  ModalSteps,
+  StepFooter,
+  StepPanel,
+  useStepper,
+} from '@/components/ui/Stepper';
 
 export interface CreateCourseModalProps {
   onClose: () => void;
@@ -119,6 +125,12 @@ function flattenTree(
     ...flattenTree(n.children ?? [], depth + 1),
   ]);
 }
+
+const CREATE_COURSE_MODAL_STEPS = [
+  'Informações gerais',
+  'Configuração académica',
+  'Organização',
+] as const;
 
 export function CreateCourseModal({
   onClose,
@@ -314,6 +326,11 @@ export function CreateCourseModal({
     createCourse.mutate(undefined);
   });
 
+  const validateStep = (s: number): string => {
+    if (s === 0 && !form.title.trim()) return 'Indique o título do curso.';
+    return '';
+  };
+  const stepper = useStepper(CREATE_COURSE_MODAL_STEPS, validateStep);
   return (
     <Modal open onOpenChange={(open) => !open && onClose()}>
       <ModalContent
@@ -321,6 +338,7 @@ export function CreateCourseModal({
         description="O curso é criado como rascunho. Publica-o depois na gestão de cursos."
         className="max-w-2xl max-h-[90vh] overflow-y-auto"
       >
+        <ModalSteps stepper={stepper} />
         <div className="mt-5 space-y-5">
           {error && (
             <div className="flex items-center gap-2 p-3 bg-danger-subtle text-ink rounded-card text-sm">
@@ -329,388 +347,396 @@ export function CreateCourseModal({
             </div>
           )}
 
-          {/* Informações gerais */}
-          <section className="space-y-4">
-            <h3 className="m-0 text-xs font-bold uppercase tracking-wide text-ink-muted">
-              Informações gerais
-            </h3>
+          <StepPanel stepper={stepper} index={0}>
+            {/* Informações gerais */}
+            <section className="space-y-4">
+              <h3 className="m-0 text-xs font-bold uppercase tracking-wide text-ink-muted">
+                Informações gerais
+              </h3>
 
-            <div className="grid grid-cols-1 gap-4">
-              <FormField label="Título *" htmlFor="cc-title">
-                <Input
-                  id="cc-title"
-                  value={form.title}
-                  onChange={(e) => setField('title', e.target.value)}
-                  className="w-full"
-                  placeholder="Ex: Introdução à Segurança da Informação"
-                />
-              </FormField>
-
-              <FormField label="Descrição curta" htmlFor="cc-shortDescription">
-                <Input
-                  id="cc-shortDescription"
-                  value={form.shortDescription}
-                  onChange={(e) => setField('shortDescription', e.target.value)}
-                  className="w-full"
-                  placeholder="Uma frase que resume o curso"
-                />
-              </FormField>
-
-              <FormField label="Descrição" htmlFor="cc-description">
-                <Textarea
-                  id="cc-description"
-                  value={form.description}
-                  onChange={(e) => setField('description', e.target.value)}
-                  className="w-full"
-                  rows={3}
-                  placeholder="Objectivos, público-alvo, pré-requisitos…"
-                />
-              </FormField>
-
-              <div className="grid grid-cols-2 gap-3">
-                <FormField label="Categoria" htmlFor="cc-category">
-                  <Select
-                    items={categoryItems}
-                    value={form.category}
-                    onValueChange={(v) => setField('category', v)}
-                    className="w-full"
-                  />
-                </FormField>
-                <FormField
-                  label="Área de conhecimento"
-                  htmlFor="cc-knowledgeArea"
-                >
-                  <Select
-                    items={[
-                      { value: NO_SELECTION, label: 'Sem área' },
-                      ...KNOWLEDGE_AREAS,
-                    ]}
-                    value={form.knowledgeArea}
-                    onValueChange={(v) => setField('knowledgeArea', v)}
-                    className="w-full"
-                  />
-                </FormField>
-              </div>
-
-              <div className="grid grid-cols-3 gap-3">
-                <FormField label="Código do curso" htmlFor="cc-internalCode">
+              <div className="grid grid-cols-1 gap-4">
+                <FormField label="Título *" htmlFor="cc-title">
                   <Input
-                    id="cc-internalCode"
-                    value={form.internalCode}
-                    onChange={(e) => setField('internalCode', e.target.value)}
+                    id="cc-title"
+                    value={form.title}
+                    onChange={(e) => setField('title', e.target.value)}
                     className="w-full"
-                    placeholder="Ex: SEC-101"
+                    placeholder="Ex: Introdução à Segurança da Informação"
                   />
                 </FormField>
-                <FormField label="Nível" htmlFor="cc-level">
-                  <Select
-                    items={LEVEL_ITEMS}
-                    value={form.level || undefined}
-                    onValueChange={(v) => setField('level', v)}
-                    className="w-full"
-                    placeholder="Selecionar"
-                  />
-                </FormField>
-                <FormField label="Idioma" htmlFor="cc-language">
-                  <Input
-                    id="cc-language"
-                    value={form.language}
-                    onChange={(e) => setField('language', e.target.value)}
-                    className="w-full"
-                    placeholder="pt"
-                  />
-                </FormField>
-              </div>
 
-              <div className="grid grid-cols-2 gap-3">
-                <FormField label="Tipo" htmlFor="cc-type">
-                  <Select
-                    items={TYPE_ITEMS}
-                    value={form.type || undefined}
-                    onValueChange={(v) => setField('type', v)}
-                    className="w-full"
-                    placeholder="Selecionar"
-                  />
-                </FormField>
-                <FormField label="Modalidade" htmlFor="cc-modality">
-                  <Select
-                    items={MODALITY_ITEMS}
-                    value={form.modality || undefined}
-                    onValueChange={(v) => setField('modality', v)}
-                    className="w-full"
-                    placeholder="Selecionar"
-                  />
-                </FormField>
-              </div>
-
-              <FormField label="Visibilidade" htmlFor="cc-visibility">
-                <Select
-                  items={VISIBILITY_ITEMS}
-                  value={form.visibility}
-                  onValueChange={(v) => setField('visibility', v)}
-                  className="w-full"
-                />
-              </FormField>
-
-              <FormField label="Tags (separadas por vírgula)" htmlFor="cc-tags">
-                <Input
-                  id="cc-tags"
-                  value={form.tags}
-                  onChange={(e) => setField('tags', e.target.value)}
-                  className="w-full"
-                  placeholder="Ex: compliance, obrigatório, segurança"
-                />
-              </FormField>
-
-              <FormField label="Imagem do curso" htmlFor="cc-thumbnail">
-                <CourseImageField
-                  adjustable
-                  preview={{
-                    title: form.title,
-                    shortDescription: form.shortDescription,
-                    category:
-                      form.category === NO_SELECTION ? null : form.category,
-                    workloadHours: Number(form.workloadHours) || null,
-                  }}
-                  value={form.thumbnailUrl || null}
-                  onChange={(v) => setField('thumbnailUrl', v ?? '')}
-                  originalValue={form.thumbnailOriginalUrl || null}
-                  onOriginalChange={(v) =>
-                    setField('thumbnailOriginalUrl', v ?? '')
-                  }
-                />
-              </FormField>
-            </div>
-          </section>
-
-          {/* Configuração académica */}
-          <section className="space-y-4 border-t border-border pt-4">
-            <h3 className="m-0 text-xs font-bold uppercase tracking-wide text-ink-muted">
-              Configuração académica
-            </h3>
-
-            <div className="grid grid-cols-2 gap-3">
-              <FormField label="Carga horária (h)" htmlFor="cc-workloadHours">
-                <Input
-                  id="cc-workloadHours"
-                  type="number"
-                  min={0}
-                  value={form.workloadHours}
-                  onChange={(e) => setField('workloadHours', e.target.value)}
-                  className="w-full"
-                  placeholder="Ex: 8"
-                />
-              </FormField>
-              <FormField
-                label="Duração estimada (dias)"
-                htmlFor="cc-estimatedDurationDays"
-              >
-                <Input
-                  id="cc-estimatedDurationDays"
-                  type="number"
-                  min={0}
-                  value={form.estimatedDurationDays}
-                  onChange={(e) =>
-                    setField('estimatedDurationDays', e.target.value)
-                  }
-                  className="w-full"
-                />
-              </FormField>
-            </div>
-
-            <div className="grid grid-cols-2 gap-3">
-              <FormField label="Data de início" htmlFor="cc-startDate">
-                <Input
-                  id="cc-startDate"
-                  type="date"
-                  value={form.startDate}
-                  onChange={(e) => setField('startDate', e.target.value)}
-                  className="w-full"
-                />
-              </FormField>
-              <FormField label="Data de término" htmlFor="cc-endDate">
-                <Input
-                  id="cc-endDate"
-                  type="date"
-                  value={form.endDate}
-                  onChange={(e) => setField('endDate', e.target.value)}
-                  className="w-full"
-                />
-              </FormField>
-            </div>
-
-            <div className="grid grid-cols-2 gap-3">
-              <FormField
-                label="Nota mínima de aprovação (%)"
-                htmlFor="cc-passingScore"
-              >
-                <Input
-                  id="cc-passingScore"
-                  type="number"
-                  min={0}
-                  max={100}
-                  value={form.passingScore}
-                  onChange={(e) => setField('passingScore', e.target.value)}
-                  className="w-full"
-                />
-              </FormField>
-              <FormField
-                label="% mínima de conclusão"
-                htmlFor="cc-minCompletionPercent"
-              >
-                <Input
-                  id="cc-minCompletionPercent"
-                  type="number"
-                  min={0}
-                  max={100}
-                  value={form.minCompletionPercent}
-                  onChange={(e) =>
-                    setField('minCompletionPercent', e.target.value)
-                  }
-                  className="w-full"
-                />
-              </FormField>
-            </div>
-
-            <div className="flex flex-wrap gap-4">
-              <label className="flex items-center gap-2 text-xs text-ink-muted">
-                <Checkbox
-                  checked={form.mandatory}
-                  onChange={(e) => setField('mandatory', e.target.checked)}
-                  size="sm"
-                />
-                Formação obrigatória
-              </label>
-              <label className="flex items-center gap-2 text-xs text-ink-muted">
-                <Checkbox
-                  checked={form.requiresApproval}
-                  onChange={(e) =>
-                    setField('requiresApproval', e.target.checked)
-                  }
-                  size="sm"
-                />
-                Requer aprovação para inscrição
-              </label>
-              <label className="flex items-center gap-2 text-xs text-ink-muted">
-                <Checkbox
-                  checked={form.certificateEnabled}
-                  onChange={(e) =>
-                    setField('certificateEnabled', e.target.checked)
-                  }
-                  size="sm"
-                />
-                Emite certificado
-              </label>
-            </div>
-
-            {form.certificateEnabled && (
-              <div className="grid grid-cols-2 gap-3">
-                <CertificateCriteriaField
-                  idPrefix="cc-certificateCriteria"
-                  value={form.certificateCriteria}
-                  onChange={(v) => setField('certificateCriteria', v)}
-                />
                 <FormField
-                  label="Validade do certificado (dias)"
-                  htmlFor="cc-certificateValidityDays"
+                  label="Descrição curta"
+                  htmlFor="cc-shortDescription"
                 >
                   <Input
-                    id="cc-certificateValidityDays"
-                    type="number"
-                    min={0}
-                    value={form.certificateValidityDays}
+                    id="cc-shortDescription"
+                    value={form.shortDescription}
                     onChange={(e) =>
-                      setField('certificateValidityDays', e.target.value)
+                      setField('shortDescription', e.target.value)
                     }
                     className="w-full"
-                    placeholder="Sem expiração"
+                    placeholder="Uma frase que resume o curso"
+                  />
+                </FormField>
+
+                <FormField label="Descrição" htmlFor="cc-description">
+                  <Textarea
+                    id="cc-description"
+                    value={form.description}
+                    onChange={(e) => setField('description', e.target.value)}
+                    className="w-full"
+                    rows={3}
+                    placeholder="Objectivos, público-alvo, pré-requisitos…"
+                  />
+                </FormField>
+
+                <div className="grid grid-cols-2 gap-3">
+                  <FormField label="Categoria" htmlFor="cc-category">
+                    <Select
+                      items={categoryItems}
+                      value={form.category}
+                      onValueChange={(v) => setField('category', v)}
+                      className="w-full"
+                    />
+                  </FormField>
+                  <FormField
+                    label="Área de conhecimento"
+                    htmlFor="cc-knowledgeArea"
+                  >
+                    <Select
+                      items={[
+                        { value: NO_SELECTION, label: 'Sem área' },
+                        ...KNOWLEDGE_AREAS,
+                      ]}
+                      value={form.knowledgeArea}
+                      onValueChange={(v) => setField('knowledgeArea', v)}
+                      className="w-full"
+                    />
+                  </FormField>
+                </div>
+
+                <div className="grid grid-cols-3 gap-3">
+                  <FormField label="Código do curso" htmlFor="cc-internalCode">
+                    <Input
+                      id="cc-internalCode"
+                      value={form.internalCode}
+                      onChange={(e) => setField('internalCode', e.target.value)}
+                      className="w-full"
+                      placeholder="Ex: SEC-101"
+                    />
+                  </FormField>
+                  <FormField label="Nível" htmlFor="cc-level">
+                    <Select
+                      items={LEVEL_ITEMS}
+                      value={form.level || undefined}
+                      onValueChange={(v) => setField('level', v)}
+                      className="w-full"
+                      placeholder="Selecionar"
+                    />
+                  </FormField>
+                  <FormField label="Idioma" htmlFor="cc-language">
+                    <Input
+                      id="cc-language"
+                      value={form.language}
+                      onChange={(e) => setField('language', e.target.value)}
+                      className="w-full"
+                      placeholder="pt"
+                    />
+                  </FormField>
+                </div>
+
+                <div className="grid grid-cols-2 gap-3">
+                  <FormField label="Tipo" htmlFor="cc-type">
+                    <Select
+                      items={TYPE_ITEMS}
+                      value={form.type || undefined}
+                      onValueChange={(v) => setField('type', v)}
+                      className="w-full"
+                      placeholder="Selecionar"
+                    />
+                  </FormField>
+                  <FormField label="Modalidade" htmlFor="cc-modality">
+                    <Select
+                      items={MODALITY_ITEMS}
+                      value={form.modality || undefined}
+                      onValueChange={(v) => setField('modality', v)}
+                      className="w-full"
+                      placeholder="Selecionar"
+                    />
+                  </FormField>
+                </div>
+
+                <FormField label="Visibilidade" htmlFor="cc-visibility">
+                  <Select
+                    items={VISIBILITY_ITEMS}
+                    value={form.visibility}
+                    onValueChange={(v) => setField('visibility', v)}
+                    className="w-full"
+                  />
+                </FormField>
+
+                <FormField
+                  label="Tags (separadas por vírgula)"
+                  htmlFor="cc-tags"
+                >
+                  <Input
+                    id="cc-tags"
+                    value={form.tags}
+                    onChange={(e) => setField('tags', e.target.value)}
+                    className="w-full"
+                    placeholder="Ex: compliance, obrigatório, segurança"
+                  />
+                </FormField>
+
+                <FormField label="Imagem do curso" htmlFor="cc-thumbnail">
+                  <CourseImageField
+                    adjustable
+                    preview={{
+                      title: form.title,
+                      shortDescription: form.shortDescription,
+                      category:
+                        form.category === NO_SELECTION ? null : form.category,
+                      workloadHours: Number(form.workloadHours) || null,
+                    }}
+                    value={form.thumbnailUrl || null}
+                    onChange={(v) => setField('thumbnailUrl', v ?? '')}
+                    originalValue={form.thumbnailOriginalUrl || null}
+                    onOriginalChange={(v) =>
+                      setField('thumbnailOriginalUrl', v ?? '')
+                    }
                   />
                 </FormField>
               </div>
-            )}
-          </section>
+            </section>
+          </StepPanel>
+          <StepPanel stepper={stepper} index={1}>
+            {/* Configuração académica */}
+            <section className="space-y-4 border-t border-border pt-4">
+              <h3 className="m-0 text-xs font-bold uppercase tracking-wide text-ink-muted">
+                Configuração académica
+              </h3>
 
-          {/* Organização */}
-          <section className="space-y-4 border-t border-border pt-4">
-            <h3 className="m-0 text-xs font-bold uppercase tracking-wide text-ink-muted">
-              Organização
-            </h3>
-
-            <DepartmentUserPicker
-              label="Instrutor principal"
-              htmlFor="cc-instructor"
-              value={instructor}
-              onChange={setInstructor}
-            />
-
-            <div className="grid grid-cols-2 gap-3">
-              <FormField
-                label="Departamento responsável"
-                htmlFor="cc-department"
-              >
-                <Select
-                  items={deptItems}
-                  value={form.departmentId}
-                  onValueChange={(v) => setField('departmentId', v)}
-                  className="w-full"
-                />
-              </FormField>
-              <FormField label="Unidade" htmlFor="cc-unit">
-                <Select
-                  items={unitItems}
-                  value={form.unit}
-                  onValueChange={(v) => setField('unit', v)}
-                  className="w-full"
-                />
-              </FormField>
-            </div>
-
-            <FormField label="Curso pré-requisito" htmlFor="cc-requiredCourse">
-              <Select
-                items={prerequisiteItems}
-                value={form.requiredCourseId}
-                onValueChange={(v) => setField('requiredCourseId', v)}
-                className="w-full"
-              />
-            </FormField>
-
-            <FormField label="Público-alvo" htmlFor="cc-targetAudience">
-              <div
-                id="cc-targetAudience"
-                role="group"
-                className="flex flex-wrap gap-2"
-              >
-                {TARGET_AUDIENCES.map((a) => {
-                  const active = audiences.includes(a);
-                  return (
-                    <button
-                      key={a}
-                      type="button"
-                      aria-pressed={active}
-                      onClick={() => toggleAudience(a)}
-                      className={
-                        active
-                          ? 'rounded-full border-[1.5px] border-brand bg-brand px-3 py-1.5 text-sm text-white'
-                          : 'rounded-full border-[1.5px] border-field bg-surface px-3 py-1.5 text-sm text-field-ink hover:bg-field-soft'
-                      }
-                    >
-                      {a}
-                    </button>
-                  );
-                })}
+              <div className="grid grid-cols-2 gap-3">
+                <FormField label="Carga horária (h)" htmlFor="cc-workloadHours">
+                  <Input
+                    id="cc-workloadHours"
+                    type="number"
+                    min={0}
+                    value={form.workloadHours}
+                    onChange={(e) => setField('workloadHours', e.target.value)}
+                    className="w-full"
+                    placeholder="Ex: 8"
+                  />
+                </FormField>
+                <FormField
+                  label="Duração estimada (dias)"
+                  htmlFor="cc-estimatedDurationDays"
+                >
+                  <Input
+                    id="cc-estimatedDurationDays"
+                    type="number"
+                    min={0}
+                    value={form.estimatedDurationDays}
+                    onChange={(e) =>
+                      setField('estimatedDurationDays', e.target.value)
+                    }
+                    className="w-full"
+                  />
+                </FormField>
               </div>
-            </FormField>
-          </section>
+
+              <div className="grid grid-cols-2 gap-3">
+                <FormField label="Data de início" htmlFor="cc-startDate">
+                  <Input
+                    id="cc-startDate"
+                    type="date"
+                    value={form.startDate}
+                    onChange={(e) => setField('startDate', e.target.value)}
+                    className="w-full"
+                  />
+                </FormField>
+                <FormField label="Data de término" htmlFor="cc-endDate">
+                  <Input
+                    id="cc-endDate"
+                    type="date"
+                    value={form.endDate}
+                    onChange={(e) => setField('endDate', e.target.value)}
+                    className="w-full"
+                  />
+                </FormField>
+              </div>
+
+              <div className="grid grid-cols-2 gap-3">
+                <FormField
+                  label="Nota mínima de aprovação (%)"
+                  htmlFor="cc-passingScore"
+                >
+                  <Input
+                    id="cc-passingScore"
+                    type="number"
+                    min={0}
+                    max={100}
+                    value={form.passingScore}
+                    onChange={(e) => setField('passingScore', e.target.value)}
+                    className="w-full"
+                  />
+                </FormField>
+                <FormField
+                  label="% mínima de conclusão"
+                  htmlFor="cc-minCompletionPercent"
+                >
+                  <Input
+                    id="cc-minCompletionPercent"
+                    type="number"
+                    min={0}
+                    max={100}
+                    value={form.minCompletionPercent}
+                    onChange={(e) =>
+                      setField('minCompletionPercent', e.target.value)
+                    }
+                    className="w-full"
+                  />
+                </FormField>
+              </div>
+
+              <div className="flex flex-wrap gap-4">
+                <label className="flex items-center gap-2 text-xs text-ink-muted">
+                  <Checkbox
+                    checked={form.mandatory}
+                    onChange={(e) => setField('mandatory', e.target.checked)}
+                    size="sm"
+                  />
+                  Formação obrigatória
+                </label>
+                <label className="flex items-center gap-2 text-xs text-ink-muted">
+                  <Checkbox
+                    checked={form.requiresApproval}
+                    onChange={(e) =>
+                      setField('requiresApproval', e.target.checked)
+                    }
+                    size="sm"
+                  />
+                  Requer aprovação para inscrição
+                </label>
+                <label className="flex items-center gap-2 text-xs text-ink-muted">
+                  <Checkbox
+                    checked={form.certificateEnabled}
+                    onChange={(e) =>
+                      setField('certificateEnabled', e.target.checked)
+                    }
+                    size="sm"
+                  />
+                  Emite certificado
+                </label>
+              </div>
+
+              {form.certificateEnabled && (
+                <div className="grid grid-cols-2 gap-3">
+                  <CertificateCriteriaField
+                    idPrefix="cc-certificateCriteria"
+                    value={form.certificateCriteria}
+                    onChange={(v) => setField('certificateCriteria', v)}
+                  />
+                  <FormField
+                    label="Validade do certificado (dias)"
+                    htmlFor="cc-certificateValidityDays"
+                  >
+                    <Input
+                      id="cc-certificateValidityDays"
+                      type="number"
+                      min={0}
+                      value={form.certificateValidityDays}
+                      onChange={(e) =>
+                        setField('certificateValidityDays', e.target.value)
+                      }
+                      className="w-full"
+                      placeholder="Sem expiração"
+                    />
+                  </FormField>
+                </div>
+              )}
+            </section>
+          </StepPanel>
+          <StepPanel stepper={stepper} index={2}>
+            {/* Organização */}
+            <section className="space-y-4 border-t border-border pt-4">
+              <h3 className="m-0 text-xs font-bold uppercase tracking-wide text-ink-muted">
+                Organização
+              </h3>
+
+              <DepartmentUserPicker
+                label="Instrutor principal"
+                htmlFor="cc-instructor"
+                value={instructor}
+                onChange={setInstructor}
+              />
+
+              <div className="grid grid-cols-2 gap-3">
+                <FormField
+                  label="Departamento responsável"
+                  htmlFor="cc-department"
+                >
+                  <Select
+                    items={deptItems}
+                    value={form.departmentId}
+                    onValueChange={(v) => setField('departmentId', v)}
+                    className="w-full"
+                  />
+                </FormField>
+                <FormField label="Unidade" htmlFor="cc-unit">
+                  <Select
+                    items={unitItems}
+                    value={form.unit}
+                    onValueChange={(v) => setField('unit', v)}
+                    className="w-full"
+                  />
+                </FormField>
+              </div>
+
+              <FormField
+                label="Curso pré-requisito"
+                htmlFor="cc-requiredCourse"
+              >
+                <Select
+                  items={prerequisiteItems}
+                  value={form.requiredCourseId}
+                  onValueChange={(v) => setField('requiredCourseId', v)}
+                  className="w-full"
+                />
+              </FormField>
+
+              <FormField label="Público-alvo" htmlFor="cc-targetAudience">
+                <div
+                  id="cc-targetAudience"
+                  role="group"
+                  className="flex flex-wrap gap-2"
+                >
+                  {TARGET_AUDIENCES.map((a) => {
+                    const active = audiences.includes(a);
+                    return (
+                      <button
+                        key={a}
+                        type="button"
+                        aria-pressed={active}
+                        onClick={() => toggleAudience(a)}
+                        className={
+                          active
+                            ? 'rounded-full border-[1.5px] border-brand bg-brand px-3 py-1.5 text-sm text-white'
+                            : 'rounded-full border-[1.5px] border-field bg-surface px-3 py-1.5 text-sm text-field-ink hover:bg-field-soft'
+                        }
+                      >
+                        {a}
+                      </button>
+                    );
+                  })}
+                </div>
+              </FormField>
+            </section>
+          </StepPanel>
         </div>
 
-        <div className="mt-6 flex gap-3 border-t border-border pt-4">
-          <Button
-            intent="secondary"
-            className="flex-1 justify-center"
-            onClick={onClose}
-          >
-            Cancelar
-          </Button>
+        <StepFooter stepper={stepper} onCancel={onClose}>
           <Button
             className="flex-1 justify-center"
             onClick={handleSubmit}
@@ -718,7 +744,7 @@ export function CreateCourseModal({
           >
             {loading ? 'A criar...' : 'Criar Curso'}
           </Button>
-        </div>
+        </StepFooter>
       </ModalContent>
     </Modal>
   );

@@ -1,5 +1,15 @@
 import { describe, expect, test, vi, beforeEach } from 'vitest';
-import { render, screen, fireEvent, waitFor } from '@testing-library/react';
+import {
+  render,
+  screen,
+  fireEvent,
+  waitFor,
+  configure,
+} from '@testing-library/react';
+import { goToLastStep } from '@/components/ui/stepperTestUtils';
+
+// Os painéis das outras etapas ficam escondidos mas montados.
+configure({ defaultHidden: true });
 
 const put = vi.fn().mockResolvedValue({ id: 3 });
 const notify = vi.fn();
@@ -86,6 +96,7 @@ describe('EditPayslipModal', () => {
     fireEvent.change(screen.getByLabelText(/Salário base/i), {
       target: { value: '300000' },
     });
+    goToLastStep();
     fireEvent.click(screen.getByRole('button', { name: 'Guardar' }));
     await waitFor(() => expect(put).toHaveBeenCalledTimes(1));
     const [url, body] = put.mock.calls[0];
@@ -101,6 +112,7 @@ describe('EditPayslipModal', () => {
       }),
     );
     render(<EditPayslipModal payslip={payslip} onClose={vi.fn()} />);
+    goToLastStep();
     fireEvent.click(screen.getByRole('button', { name: 'Guardar' }));
     await waitFor(() =>
       expect(notify).toHaveBeenCalledWith(

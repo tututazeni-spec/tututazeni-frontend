@@ -5,23 +5,19 @@
 'use client';
 
 import { useState } from 'react';
-import {
-  Briefcase,
-  Clock,
-  Coins,
-  Percent,
-  UserCheck,
-  Users,
-} from 'lucide-react';
+import { motion, useReducedMotion } from 'framer-motion';
+import { Briefcase, Clock, Users } from 'lucide-react';
 import { useAnalytics } from '@/hooks/useRecruitment';
 import { downloadCsvAsPdf, downloadFromApi } from '@/lib/download';
 import { formatMoney } from '@/lib/format';
-import { Button } from '@/components/ui/Button';
+import { ExportMenu } from '@/components/ui/ExportMenu';
+import { DonutStatCard } from '@/components/ui/charts/DonutStatCard';
 import { KpiCard } from '@/components/ui/KpiCard';
 import { PeriodPills } from '@/components/ui/Pills';
 import { QueryBoundary } from '@/components/ui/QueryBoundary';
-import { SOURCE_LABEL, CHANNEL_LABEL } from './constants';
-import type { CandidateSource, ChannelType } from './types';
+import { WalletStat } from '@/components/roi-impact/WalletStat';
+import { SOURCE_LABEL, CHANNEL_LABEL, VACANCY_STATUS } from './constants';
+import type { CandidateSource, ChannelType, VacancyStatus } from './types';
 
 const PERIODS: { value: number; label: string }[] = [
   { value: 30, label: '30 dias' },
@@ -39,6 +35,7 @@ function Bars({
   rows: { label: string; value: number; extra?: string }[];
   format?: (n: number) => string;
 }) {
+  const reduceMotion = useReducedMotion();
   const max = Math.max(1, ...rows.map((r) => r.value));
   return (
     <section
@@ -52,7 +49,7 @@ function Bars({
         </p>
       ) : (
         <ul className="mt-3 space-y-2">
-          {rows.map((r) => (
+          {rows.map((r, i) => (
             <li key={r.label}>
               <div className="flex items-baseline justify-between font-body text-sm text-ink">
                 <span>{r.label}</span>
@@ -65,15 +62,28 @@ function Bars({
                   ) : null}
                 </span>
               </div>
-              <div
+              {/* A calha é observada (a barra começa com largura 0); once: false repete
+                  a animação sempre que volta a entrar no ecrã. */}
+              <motion.div
                 className="mt-1 h-2 overflow-hidden rounded-pill bg-surface-sunken"
                 role="presentation"
+                initial={reduceMotion ? 'shown' : 'hidden'}
+                whileInView="shown"
+                viewport={{ once: false }}
               >
-                <div
+                <motion.div
                   className="h-full rounded-pill bg-brand"
-                  style={{ width: `${(r.value / max) * 100}%` }}
+                  variants={{
+                    hidden: { width: 0 },
+                    shown: { width: `${(r.value / max) * 100}%` },
+                  }}
+                  transition={{
+                    duration: reduceMotion ? 0 : 0.8,
+                    delay: reduceMotion ? 0 : i * 0.08,
+                    ease: 'easeOut',
+                  }}
                 />
-              </div>
+              </motion.div>
             </li>
           ))}
         </ul>
@@ -98,35 +108,24 @@ export function AnalyticsTab() {
           value={days}
           onChange={setDays}
         />
-        <div className="flex gap-2">
-          <Button
-            size="sm"
-            intent="secondary"
-            type="button"
-            onClick={() =>
-              void downloadFromApi('/recruitment/analytics/export.csv', {
-                params: exportParams,
-                filename: 'recrutamento-indicadores.csv',
-              }).catch((e: Error) => setError(e.message))
-            }
-          >
-            Exportar CSV
-          </Button>
-          <Button
-            size="sm"
-            intent="secondary"
-            type="button"
-            onClick={() =>
-              void downloadCsvAsPdf('/recruitment/analytics/export.csv', {
-                params: exportParams,
-                title: 'Indicadores de recrutamento',
-                filename: 'recrutamento-indicadores',
-              }).catch((e: Error) => setError(e.message))
-            }
-          >
-            Exportar PDF
-          </Button>
-        </div>
+        <ExportMenu
+          formats={['csv', 'pdf']}
+          onExport={(format) => {
+            setError('');
+            const done =
+              format === 'pdf'
+                ? downloadCsvAsPdf('/recruitment/analytics/export.csv', {
+                    params: exportParams,
+                    title: 'Indicadores de recrutamento',
+                    filename: 'recrutamento-indicadores',
+                  })
+                : downloadFromApi('/recruitment/analytics/export.csv', {
+                    params: exportParams,
+                    filename: 'recrutamento-indicadores.csv',
+                  });
+            void done.catch((e: Error) => setError(e.message));
+          }}
+        />
       </div>
       {error && (
         <p role="alert" className="font-body text-sm text-danger-ink">
@@ -143,18 +142,41 @@ export function AnalyticsTab() {
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
               <KpiCard
                 icon={Clock}
-                label="Time-to-fill (dias)"
+                label="Tempo de preenchimento (dias)"
                 value={a.kpis.timeToFillDays ?? '—'}
                 sub="Abertura da vaga → preenchida"
               />
               <KpiCard
                 icon={Clock}
-                label="Time-to-hire (dias)"
+                label="Tempo de contratação (dias)"
                 value={a.kpis.timeToHireDays ?? '—'}
                 sub="Candidatura → contratação"
               />
               <KpiCard
-                icon={Coins}
+                icon={Users}
+                label="Contratações / candidaturas"
+                value={`${a.kpis.hires} / ${a.kpis.applications}`}
+              />
+              <DonutStatCard
+                draggable={false}
+                spin
+                label="Aceitação de propostas"
+                value={a.kpis.offerAcceptanceRate}
+                sub="Aceites sobre propostas respondidas ou expiradas"
+              />
+              <DonutStatCard
+                draggable={false}
+                spin
+                label="Retenção aos 90 dias"
+                value={a.kpis.retention90}
+                sub="Contratações com 90+ dias que continuam"
+              />
+              <WalletStat
+                zoom
+                tight
+                image="/images/carteira-vermelha.png"
+                money="coins"
+                tone="red"
                 label="Custo por contratação"
                 value={
                   a.kpis.costPerHire === null
@@ -162,29 +184,6 @@ export function AnalyticsTab() {
                     : formatMoney(a.kpis.costPerHire)
                 }
                 sub={`Canais: ${formatMoney(a.kpis.totalCost)}`}
-              />
-              <KpiCard
-                icon={Percent}
-                label="Aceitação de propostas"
-                value={
-                  a.kpis.offerAcceptanceRate === null
-                    ? '—'
-                    : `${a.kpis.offerAcceptanceRate}%`
-                }
-                intent="success"
-              />
-              <KpiCard
-                icon={UserCheck}
-                label="Retenção aos 90 dias"
-                value={
-                  a.kpis.retention90 === null ? '—' : `${a.kpis.retention90}%`
-                }
-                intent="success"
-              />
-              <KpiCard
-                icon={Users}
-                label="Contratações / candidaturas"
-                value={`${a.kpis.hires} / ${a.kpis.applications}`}
               />
             </div>
 
@@ -212,7 +211,7 @@ export function AnalyticsTab() {
               <Bars
                 title="Vagas por estado"
                 rows={a.vacanciesByStatus.map((v) => ({
-                  label: v.key,
+                  label: VACANCY_STATUS[v.key as VacancyStatus]?.label ?? v.key,
                   value: v.count,
                 }))}
               />

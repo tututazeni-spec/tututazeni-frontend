@@ -18,6 +18,7 @@ import { useCurrentUser } from '@/hooks/useCurrentUser';
 import { useToast } from '@/providers/ToastProvider';
 import { formatDateTime } from '@/lib/format';
 import { resolveBadge } from '@/lib/statusBadge';
+import { Avatar } from '@/components/ui/Avatar';
 import { Button } from '@/components/ui/Button';
 import { FormField } from '@/components/ui/FormField';
 import { Input } from '@/components/ui/Input';
@@ -25,6 +26,16 @@ import { Modal, ModalContent } from '@/components/ui/Modal';
 import { NativeSelect } from '@/components/ui/NativeSelect';
 import { QueryBoundary } from '@/components/ui/QueryBoundary';
 import { Textarea } from '@/components/ui/Textarea';
+import {
+  CARD,
+  FICHA_CLASS,
+  Field,
+  Group,
+  Panel,
+  Stat,
+  TextBlock,
+  fichaStyle,
+} from './ficha';
 import {
   INTERVIEW_MODE_LABEL,
   INTERVIEW_STATUS,
@@ -39,7 +50,7 @@ export interface InterviewDetailModalProps {
   onClose: () => void;
 }
 
-function Body({ i }: { i: Interview }) {
+function Body({ i, onClose }: { i: Interview; onClose: () => void }) {
   const notify = useToast();
   const { data: me } = useCurrentUser();
   const role = useCurrentRole();
@@ -106,267 +117,288 @@ function Body({ i }: { i: Interview }) {
   };
 
   return (
-    <div className="mt-4 space-y-5">
-      <div className="flex flex-wrap items-center gap-2">
-        <span
-          className={`rounded-pill px-2.5 py-0.5 text-xs font-semibold ${st.cls}`}
-        >
-          {st.label}
-        </span>
-        <span className="text-xs text-ink-muted">
-          {INTERVIEW_TYPE_LABEL[i.type]} · {INTERVIEW_MODE_LABEL[i.mode]} ·{' '}
-          {i.durationMinutes} min
-        </span>
-      </div>
+    <>
+      <header className="px-5 pb-6 pt-14 md:px-8 md:pt-9">
+        <div className="flex flex-wrap items-center gap-2 md:pr-10">
+          {i.vacancy && (
+            <span className="rounded-pill border border-[#0F1F3D]/20 bg-white/70 px-2.5 py-0.5 font-body text-xs font-semibold tracking-wide text-[#0F1F3D]">
+              {i.vacancy.code}
+            </span>
+          )}
+          <span
+            className={`rounded-full px-3 py-0.5 font-body text-xs font-medium ${st.cls}`}
+          >
+            {st.label}
+          </span>
+        </div>
+        <div className="mt-4 flex items-center gap-4">
+          <Avatar
+            name={i.candidate.fullName}
+            url={i.candidate.photoUrl ?? undefined}
+            size="lg"
+            className="h-24 w-24 shrink-0 text-2xl"
+          />
+          <div className="min-w-0">
+            <h2 className="break-words font-display text-[28px] font-extrabold leading-tight text-[#0F1F3D] md:text-[34px]">
+              {i.candidate.fullName}
+            </h2>
+            <p className="mt-2 font-body text-[15px] leading-relaxed text-[#374151]">
+              Entrevista · {INTERVIEW_TYPE_LABEL[i.type]}
+            </p>
+          </div>
+        </div>
+        <dl className="mt-5 grid grid-cols-2 gap-3 md:grid-cols-4">
+          <Stat
+            label="Data e hora"
+            value={formatDateTime(i.scheduledAt)}
+            small
+          />
+          <Stat label="Duração" value={`${i.durationMinutes} min`} small />
+          <Stat label="Modo" value={INTERVIEW_MODE_LABEL[i.mode]} small />
+          <Stat
+            label="Fichas"
+            value={`${i.scorecardsSubmitted}/${i.participants.length}`}
+          />
+        </dl>
+      </header>
 
-      <dl className="grid gap-4 sm:grid-cols-2">
-        <div>
-          <dt className="font-body text-xs font-semibold uppercase tracking-wide text-ink-muted">
-            Candidato
-          </dt>
-          <dd className="mt-0.5 font-body text-sm text-ink">
-            {i.candidate.fullName}
-            {i.vacancy ? ` · ${i.vacancy.code}` : ''}
-          </dd>
-        </div>
-        <div>
-          <dt className="font-body text-xs font-semibold uppercase tracking-wide text-ink-muted">
-            Data e hora
-          </dt>
-          <dd className="mt-0.5 font-body text-sm text-ink">
-            {formatDateTime(i.scheduledAt)}
-          </dd>
-        </div>
-        <div>
-          <dt className="font-body text-xs font-semibold uppercase tracking-wide text-ink-muted">
-            Local / ligação
-          </dt>
-          <dd className="mt-0.5 break-words font-body text-sm text-ink">
-            {i.meetingUrl ? (
-              <a
-                href={i.meetingUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-brand underline"
-              >
-                {i.meetingUrl}
-              </a>
-            ) : (
-              (i.location ?? '—')
-            )}
-          </dd>
-        </div>
-        <div>
-          <dt className="font-body text-xs font-semibold uppercase tracking-wide text-ink-muted">
-            Entrevistadores
-          </dt>
-          <dd className="mt-0.5 font-body text-sm text-ink">
-            {i.participants
-              .map(
-                (p) =>
-                  `${p.fullName ?? `#${p.userId}`}${p.isLead ? ' (líder)' : ''}`,
-              )
-              .join(', ')}
-          </dd>
-        </div>
-      </dl>
-      {i.notes && (
-        <p className="whitespace-pre-wrap font-body text-sm text-ink-muted">
-          {i.notes}
-        </p>
-      )}
+      <div className="space-y-7 border-t border-[#0F1F3D]/10 px-5 py-6 md:px-8">
+        <Group title="Identificação">
+          <Panel>
+            <Field
+              label="Local / ligação"
+              value={
+                i.meetingUrl ? (
+                  <a
+                    href={i.meetingUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="break-all text-brand underline"
+                  >
+                    {i.meetingUrl}
+                  </a>
+                ) : (
+                  i.location
+                )
+              }
+            />
+            <Field
+              label="Entrevistadores"
+              value={i.participants
+                .map(
+                  (p) =>
+                    `${p.fullName ?? 'Utilizador'}${p.isLead ? ' (líder)' : ''}`,
+                )
+                .join(', ')}
+            />
+          </Panel>
+          <TextBlock title="Notas" text={i.notes ?? null} />
+        </Group>
 
-      {canScore && (
-        <section
-          className="space-y-3 rounded-card border border-border bg-surface p-4"
-          aria-label="Ficha de avaliação"
-        >
-          <h4 className="font-display text-base font-bold text-ink">
-            {mine ? 'A sua ficha de avaliação' : 'Preencher ficha de avaliação'}
-          </h4>
-          <div className="grid gap-3 sm:grid-cols-2">
-            {i.criteria.map((c, idx) => (
-              <FormField
-                key={c.name}
-                label={`${c.name} (1–5)`}
-                htmlFor={`sc-${idx}`}
-              >
+        {canScore && (
+          <Group
+            title={
+              mine ? 'A sua ficha de avaliação' : 'Preencher ficha de avaliação'
+            }
+          >
+            <div className={CARD}>
+              <div className="grid gap-3 sm:grid-cols-2">
+                {i.criteria.map((c, idx) => (
+                  <FormField
+                    key={c.name}
+                    label={`${c.name} (1–5)`}
+                    htmlFor={`sc-${idx}`}
+                  >
+                    <NativeSelect
+                      variant="underline"
+                      id={`sc-${idx}`}
+                      className="w-full"
+                      value={scores[c.name] ?? ''}
+                      onChange={(e) =>
+                        setScores((s) => ({ ...s, [c.name]: e.target.value }))
+                      }
+                    >
+                      <option value="">—</option>
+                      {[1, 2, 3, 4, 5].map((n) => (
+                        <option key={n} value={n}>
+                          {n}
+                        </option>
+                      ))}
+                    </NativeSelect>
+                  </FormField>
+                ))}
+              </div>
+              <FormField label="Recomendação *" htmlFor="sc-rec">
                 <NativeSelect
-                  id={`sc-${idx}`}
+                  variant="underline"
+                  id="sc-rec"
                   className="w-full"
-                  value={scores[c.name] ?? ''}
-                  onChange={(e) =>
-                    setScores((s) => ({ ...s, [c.name]: e.target.value }))
-                  }
+                  value={recommendation}
+                  onChange={(e) => setRecommendation(e.target.value)}
                 >
-                  <option value="">—</option>
-                  {[1, 2, 3, 4, 5].map((n) => (
-                    <option key={n} value={n}>
-                      {n}
+                  <option value="">— Escolher —</option>
+                  {Object.entries(RECOMMENDATION_LABEL).map(([k, l]) => (
+                    <option key={k} value={k}>
+                      {l}
                     </option>
                   ))}
                 </NativeSelect>
               </FormField>
-            ))}
-          </div>
-          <FormField label="Recomendação *" htmlFor="sc-rec">
-            <NativeSelect
-              id="sc-rec"
-              className="w-full"
-              value={recommendation}
-              onChange={(e) => setRecommendation(e.target.value)}
-            >
-              <option value="">— Escolher —</option>
-              {Object.entries(RECOMMENDATION_LABEL).map(([k, l]) => (
-                <option key={k} value={k}>
-                  {l}
-                </option>
-              ))}
-            </NativeSelect>
-          </FormField>
-          <FormField label="Comentários" htmlFor="sc-com">
-            <Textarea
-              id="sc-com"
-              rows={3}
-              className="w-full"
-              maxLength={5000}
-              value={comments}
-              onChange={(e) => setComments(e.target.value)}
+              <FormField label="Comentários" htmlFor="sc-com">
+                <Textarea
+                  variant="underline"
+                  id="sc-com"
+                  rows={3}
+                  className="w-full"
+                  maxLength={5000}
+                  value={comments}
+                  onChange={(e) => setComments(e.target.value)}
+                />
+              </FormField>
+              <div className="flex justify-end">
+                <Button
+                  type="button"
+                  disabled={act.isPending}
+                  onClick={submitScorecard}
+                >
+                  Guardar ficha
+                </Button>
+              </div>
+            </div>
+          </Group>
+        )}
+        {isParticipant && !started && i.status === 'SCHEDULED' && (
+          <p className="font-body text-sm text-ink-muted">
+            A ficha fica disponível depois da entrevista.
+          </p>
+        )}
+
+        {summary.data && (
+          <Group title="Avaliações consolidadas">
+            <div className={CARD}>
+              <p className="font-body text-sm text-ink">
+                Média ponderada:{' '}
+                <strong>
+                  {summary.data.averageScore === null
+                    ? '—'
+                    : `${summary.data.averageScore} / 5`}
+                </strong>
+                {' · '}
+                {Object.entries(summary.data.recommendations)
+                  .map(
+                    ([k, n]) =>
+                      `${RECOMMENDATION_LABEL[k as keyof typeof RECOMMENDATION_LABEL]}: ${n}`,
+                  )
+                  .join(' · ')}
+              </p>
+              <ul className="space-y-2">
+                {summary.data.scorecards.map((s) => {
+                  const who =
+                    i.participants.find((p) => p.userId === s.evaluatorId)
+                      ?.fullName ?? 'Utilizador';
+                  return (
+                    <li
+                      key={s.id}
+                      className="rounded-card border border-[#0F1F3D]/10 bg-white/70 p-3 font-body text-sm text-ink"
+                    >
+                      <strong>{who}</strong> ·{' '}
+                      {RECOMMENDATION_LABEL[s.recommendation]} ·{' '}
+                      {s.weightedScore ?? '—'} / 5
+                      {s.comments && (
+                        <p className="mt-1 whitespace-pre-wrap text-ink-muted">
+                          {s.comments}
+                        </p>
+                      )}
+                    </li>
+                  );
+                })}
+              </ul>
+            </div>
+          </Group>
+        )}
+      </div>
+
+      <footer className="sticky bottom-0 z-10 space-y-2 border-t border-[#0F1F3D]/10 bg-white/85 px-5 py-3 backdrop-blur md:px-8">
+        {rescheduling && (
+          <FormField label="Nova data e hora" htmlFor="rs-when">
+            <Input
+              variant="underline"
+              id="rs-when"
+              type="datetime-local"
+              value={newWhen}
+              onChange={(e) => setNewWhen(e.target.value)}
             />
           </FormField>
-          <div className="flex justify-end">
-            <Button
-              type="button"
-              disabled={act.isPending}
-              onClick={submitScorecard}
-            >
-              Guardar ficha
-            </Button>
+        )}
+        {error && (
+          <div
+            role="alert"
+            className="flex items-center gap-2 rounded-card bg-danger-subtle p-3 text-sm text-danger-ink"
+          >
+            <AlertCircle size={16} strokeWidth={1.75} />
+            {error}
           </div>
-        </section>
-      )}
-      {isParticipant && !started && i.status === 'SCHEDULED' && (
-        <p className="font-body text-sm text-ink-muted">
-          A ficha fica disponível depois da entrevista.
-        </p>
-      )}
-
-      {summary.data && (
-        <section className="space-y-2" aria-label="Avaliações consolidadas">
-          <h4 className="font-body text-xs font-semibold uppercase tracking-wide text-ink-muted">
-            Avaliações consolidadas ({i.scorecardsSubmitted}/
-            {i.participants.length})
-          </h4>
-          <p className="font-body text-sm text-ink">
-            Média ponderada:{' '}
-            <strong>
-              {summary.data.averageScore === null
-                ? '—'
-                : `${summary.data.averageScore} / 5`}
-            </strong>
-            {' · '}
-            {Object.entries(summary.data.recommendations)
-              .map(
-                ([k, n]) =>
-                  `${RECOMMENDATION_LABEL[k as keyof typeof RECOMMENDATION_LABEL]}: ${n}`,
-              )
-              .join(' · ')}
-          </p>
-          <ul className="space-y-2">
-            {summary.data.scorecards.map((s) => {
-              const who =
-                i.participants.find((p) => p.userId === s.evaluatorId)
-                  ?.fullName ?? `#${s.evaluatorId}`;
-              return (
-                <li
-                  key={s.id}
-                  className="rounded-card border border-border bg-surface p-3 font-body text-sm text-ink"
-                >
-                  <strong>{who}</strong> ·{' '}
-                  {RECOMMENDATION_LABEL[s.recommendation]} ·{' '}
-                  {s.weightedScore ?? '—'} / 5
-                  {s.comments && (
-                    <p className="mt-1 whitespace-pre-wrap text-ink-muted">
-                      {s.comments}
-                    </p>
-                  )}
-                </li>
-              );
-            })}
-          </ul>
-        </section>
-      )}
-
-      {error && (
-        <div
-          role="alert"
-          className="flex items-center gap-2 rounded-card bg-danger-subtle p-3 text-sm text-danger-ink"
-        >
-          <AlertCircle size={16} strokeWidth={1.75} />
-          {error}
-        </div>
-      )}
-
-      {isAdmin && i.status === 'SCHEDULED' && (
-        <div className="space-y-3 border-t border-border pt-4">
-          {rescheduling && (
-            <FormField label="Nova data e hora" htmlFor="rs-when">
-              <Input
-                id="rs-when"
-                type="datetime-local"
-                value={newWhen}
-                onChange={(e) => setNewWhen(e.target.value)}
-              />
-            </FormField>
-          )}
-          <div className="flex flex-wrap justify-end gap-2">
-            <Button
-              intent="ghostDanger"
-              type="button"
-              disabled={act.isPending}
-              onClick={() => run({ action: 'cancel' }, 'Entrevista cancelada')}
-            >
-              Cancelar entrevista
-            </Button>
-            <Button
-              intent="ghost"
-              type="button"
-              disabled={act.isPending || !started}
-              onClick={() => run({ action: 'no-show' }, 'Falta registada')}
-            >
-              Candidato faltou
-            </Button>
-            {!rescheduling ? (
+        )}
+        <div className="flex flex-wrap justify-end gap-2">
+          <Button size="sm" intent="ghost" type="button" onClick={onClose}>
+            Fechar
+          </Button>
+          {isAdmin && i.status === 'SCHEDULED' && (
+            <>
               <Button
-                intent="secondary"
-                type="button"
-                onClick={() => setRescheduling(true)}
-              >
-                Reagendar
-              </Button>
-            ) : (
-              <Button
+                size="sm"
+                intent="ghostDanger"
                 type="button"
                 disabled={act.isPending}
-                onClick={() => {
-                  if (!newWhen) return setError('Indique a nova data e hora.');
-                  run(
-                    {
-                      action: 'reschedule',
-                      scheduledAt: new Date(newWhen).toISOString(),
-                    },
-                    'Entrevista reagendada',
-                    () => setRescheduling(false),
-                  );
-                }}
+                onClick={() =>
+                  run({ action: 'cancel' }, 'Entrevista cancelada')
+                }
               >
-                Confirmar novo horário
+                Cancelar entrevista
               </Button>
-            )}
-          </div>
+              <Button
+                size="sm"
+                intent="ghost"
+                type="button"
+                disabled={act.isPending || !started}
+                onClick={() => run({ action: 'no-show' }, 'Falta registada')}
+              >
+                Candidato faltou
+              </Button>
+              {!rescheduling ? (
+                <Button
+                  size="sm"
+                  type="button"
+                  onClick={() => setRescheduling(true)}
+                >
+                  Reagendar
+                </Button>
+              ) : (
+                <Button
+                  size="sm"
+                  type="button"
+                  disabled={act.isPending}
+                  onClick={() => {
+                    if (!newWhen)
+                      return setError('Indique a nova data e hora.');
+                    run(
+                      {
+                        action: 'reschedule',
+                        scheduledAt: new Date(newWhen).toISOString(),
+                      },
+                      'Entrevista reagendada',
+                      () => setRescheduling(false),
+                    );
+                  }}
+                >
+                  Confirmar novo horário
+                </Button>
+              )}
+            </>
+          )}
         </div>
-      )}
-    </div>
+      </footer>
+    </>
   );
 }
 
@@ -383,13 +415,17 @@ export function InterviewDetailModal({
             ? `Entrevista — ${query.data.candidate.fullName}`
             : 'Entrevista'
         }
-        className="max-h-[90vh] max-w-2xl overflow-y-auto"
+        hideHeading
+        navyClose
+        // Desenho da ficha de candidatura, com a largura deste cartão.
+        className={`${FICHA_CLASS} !max-w-2xl`}
+        style={fichaStyle()}
       >
         <QueryBoundary
           query={query}
           errorTitle="Não foi possível carregar a entrevista"
         >
-          {(i) => <Body i={i} />}
+          {(i) => <Body i={i} onClose={onClose} />}
         </QueryBoundary>
       </ModalContent>
     </Modal>

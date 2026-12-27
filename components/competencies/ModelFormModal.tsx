@@ -32,6 +32,12 @@ import {
 import { useDepartmentOptions } from './modelFormData';
 import type { CompetencyModelDetail } from './types';
 import { Skeleton } from '@/components/ui/Skeleton';
+import {
+  ModalSteps,
+  StepFooter,
+  StepPanel,
+  useStepper,
+} from '@/components/ui/Stepper';
 
 export interface ModelFormModalProps {
   modelId?: number | null;
@@ -123,6 +129,12 @@ interface ModelFormProps {
   onClose: () => void;
   onSuccess: () => void;
 }
+
+const MODEL_FORM_STEPS = [
+  'Identificação',
+  'Aplicabilidade',
+  'Responsável e vigência',
+] as const;
 
 function ModelForm({ modelId, initial, onClose, onSuccess }: ModelFormProps) {
   const editing = modelId != null;
@@ -219,8 +231,14 @@ function ModelForm({ modelId, initial, onClose, onSuccess }: ModelFormProps) {
     save.mutate(body);
   };
 
+  const validateStep = (s: number): string => {
+    if (s === 0 && !name.trim()) return 'Indique o nome do modelo.';
+    return '';
+  };
+  const stepper = useStepper(MODEL_FORM_STEPS, validateStep);
   return (
     <>
+      <ModalSteps stepper={stepper} />
       <div className="mt-5 space-y-4">
         {submitError && (
           <div className="flex items-center gap-2 rounded-card bg-danger-subtle p-3 text-sm text-danger-ink">
@@ -229,170 +247,171 @@ function ModelForm({ modelId, initial, onClose, onSuccess }: ModelFormProps) {
           </div>
         )}
 
-        <FormField label="Nome *" htmlFor="mf-name">
-          <Input
-            id="mf-name"
-            value={name}
-            onChange={(e) => setField('name', e.target.value)}
-            placeholder="Ex.: Modelo de Competências — Liderança"
-            maxLength={120}
-            className="w-full"
-          />
-        </FormField>
-
-        <div className="grid grid-cols-2 gap-4">
-          <FormField label="Código" htmlFor="mf-code">
+        <StepPanel stepper={stepper} index={0}>
+          <FormField label="Nome *" htmlFor="mf-name">
             <Input
-              id="mf-code"
-              value={code}
-              onChange={(e) => setField('code', e.target.value)}
-              placeholder="Ex.: MOD-LID"
-              maxLength={60}
+              id="mf-name"
+              value={name}
+              onChange={(e) => setField('name', e.target.value)}
+              placeholder="Ex.: Modelo de Competências — Liderança"
+              maxLength={120}
               className="w-full"
             />
           </FormField>
-          <FormField label="Tipo" htmlFor="mf-type">
-            <Combobox
-              items={MODEL_TYPE_OPTIONS}
-              value={type || undefined}
-              onValueChange={(v) => setField('type', v)}
-              placeholder="Selecionar tipo"
-              searchPlaceholder="Escreva para filtrar ou indicar outro…"
-              allowCustom
-            />
-          </FormField>
-        </div>
 
-        <FormField label="Descrição" htmlFor="mf-description">
-          <Textarea
-            id="mf-description"
-            value={description}
-            onChange={(e) => setField('description', e.target.value)}
-            rows={2}
-            className="w-full"
-          />
-        </FormField>
+          <div className="grid grid-cols-2 gap-4">
+            <FormField label="Código" htmlFor="mf-code">
+              <Input
+                id="mf-code"
+                value={code}
+                onChange={(e) => setField('code', e.target.value)}
+                placeholder="Ex.: MOD-LID"
+                maxLength={60}
+                className="w-full"
+              />
+            </FormField>
+            <FormField label="Tipo" htmlFor="mf-type">
+              <Combobox
+                items={MODEL_TYPE_OPTIONS}
+                value={type || undefined}
+                onValueChange={(v) => setField('type', v)}
+                placeholder="Selecionar tipo"
+                searchPlaceholder="Escreva para filtrar ou indicar outro…"
+                allowCustom
+              />
+            </FormField>
+          </div>
 
-        <FormField label="Objetivo" htmlFor="mf-objective">
-          {manualObjective ? (
+          <FormField label="Descrição" htmlFor="mf-description">
             <Textarea
-              id="mf-objective"
-              value={objective}
-              onChange={(e) => setField('objective', e.target.value)}
-              placeholder="Escreva o objetivo do modelo"
+              id="mf-description"
+              value={description}
+              onChange={(e) => setField('description', e.target.value)}
               rows={2}
               className="w-full"
             />
-          ) : (
+          </FormField>
+
+          <FormField label="Objetivo" htmlFor="mf-objective">
+            {manualObjective ? (
+              <Textarea
+                id="mf-objective"
+                value={objective}
+                onChange={(e) => setField('objective', e.target.value)}
+                placeholder="Escreva o objetivo do modelo"
+                rows={2}
+                className="w-full"
+              />
+            ) : (
+              <Combobox
+                items={MODEL_OBJECTIVE_OPTIONS}
+                value={objective || undefined}
+                onValueChange={(v) => setField('objective', v)}
+                placeholder="Selecionar objetivo"
+                searchPlaceholder="Escreva para filtrar ou indicar outro…"
+                allowCustom
+              />
+            )}
+            <button
+              type="button"
+              onClick={() => setManualObjective((m) => !m)}
+              className="mt-1 text-xs font-medium text-[#0F1F3D] underline underline-offset-2"
+            >
+              {manualObjective ? 'Escolher da lista' : 'Escrever manualmente'}
+            </button>
+          </FormField>
+        </StepPanel>
+        <StepPanel stepper={stepper} index={1}>
+          <div className="grid grid-cols-2 gap-4">
+            <FormField label="Departamento" htmlFor="mf-department">
+              <Select
+                items={[{ value: '', label: 'Nenhum' }, ...departmentOptions]}
+                value={departmentId || undefined}
+                onValueChange={(v) => setField('departmentId', v)}
+                placeholder={loadingDepartments ? 'A carregar…' : 'Selecionar'}
+                disabled={loadingDepartments}
+                className="w-full"
+              />
+            </FormField>
+            <FormField label="Nível hierárquico" htmlFor="mf-hierarchy">
+              <Select
+                items={[{ value: '', label: 'Nenhum' }, ...HIERARCHY_ITEMS]}
+                value={hierarchyLevel || undefined}
+                onValueChange={(v) => setField('hierarchyLevel', v)}
+                placeholder="Selecionar"
+                className="w-full"
+              />
+            </FormField>
+          </div>
+
+          <FormField label="Cargo/família profissional" htmlFor="mf-family">
             <Combobox
-              items={MODEL_OBJECTIVE_OPTIONS}
-              value={objective || undefined}
-              onValueChange={(v) => setField('objective', v)}
-              placeholder="Selecionar objetivo"
+              items={MODEL_POSITION_FAMILY_OPTIONS}
+              value={positionFamily || undefined}
+              onValueChange={(v) => setField('positionFamily', v)}
+              placeholder="Selecionar cargo/família"
               searchPlaceholder="Escreva para filtrar ou indicar outro…"
               allowCustom
             />
-          )}
-          <button
-            type="button"
-            onClick={() => setManualObjective((m) => !m)}
-            className="mt-1 text-xs font-medium text-[#0F1F3D] underline underline-offset-2"
-          >
-            {manualObjective ? 'Escolher da lista' : 'Escrever manualmente'}
-          </button>
-        </FormField>
-
-        <div className="grid grid-cols-2 gap-4">
-          <FormField label="Departamento" htmlFor="mf-department">
-            <Select
-              items={[{ value: '', label: 'Nenhum' }, ...departmentOptions]}
-              value={departmentId || undefined}
-              onValueChange={(v) => setField('departmentId', v)}
-              placeholder={loadingDepartments ? 'A carregar…' : 'Selecionar'}
-              disabled={loadingDepartments}
-              className="w-full"
-            />
           </FormField>
-          <FormField label="Nível hierárquico" htmlFor="mf-hierarchy">
-            <Select
-              items={[{ value: '', label: 'Nenhum' }, ...HIERARCHY_ITEMS]}
-              value={hierarchyLevel || undefined}
-              onValueChange={(v) => setField('hierarchyLevel', v)}
-              placeholder="Selecionar"
-              className="w-full"
-            />
-          </FormField>
-        </div>
-
-        <FormField label="Cargo/família profissional" htmlFor="mf-family">
-          <Combobox
-            items={MODEL_POSITION_FAMILY_OPTIONS}
-            value={positionFamily || undefined}
-            onValueChange={(v) => setField('positionFamily', v)}
-            placeholder="Selecionar cargo/família"
-            searchPlaceholder="Escreva para filtrar ou indicar outro…"
-            allowCustom
+        </StepPanel>
+        <StepPanel stepper={stepper} index={2}>
+          <DepartmentUserPicker
+            label="Responsável pelo modelo"
+            htmlFor="mf-owner"
+            value={owner}
+            onChange={(v) => setField('owner', v)}
           />
-        </FormField>
 
-        <DepartmentUserPicker
-          label="Responsável pelo modelo"
-          htmlFor="mf-owner"
-          value={owner}
-          onChange={(v) => setField('owner', v)}
-        />
+          <div className="grid grid-cols-3 gap-4">
+            <FormField label="Versão" htmlFor="mf-version">
+              <Input
+                id="mf-version"
+                type="number"
+                min={1}
+                value={version}
+                onChange={(e) => setField('version', e.target.value)}
+                className="w-full"
+              />
+            </FormField>
+            <FormField label="Vigência (início)" htmlFor="mf-effective">
+              <Input
+                id="mf-effective"
+                type="date"
+                value={effectiveDate}
+                onChange={(e) => setField('effectiveDate', e.target.value)}
+                className="w-full"
+              />
+            </FormField>
+            <FormField label="Vigência (fim)" htmlFor="mf-end">
+              <Input
+                id="mf-end"
+                type="date"
+                value={endDate}
+                onChange={(e) => setField('endDate', e.target.value)}
+                className="w-full"
+              />
+            </FormField>
+          </div>
 
-        <div className="grid grid-cols-3 gap-4">
-          <FormField label="Versão" htmlFor="mf-version">
-            <Input
-              id="mf-version"
-              type="number"
-              min={1}
-              value={version}
-              onChange={(e) => setField('version', e.target.value)}
-              className="w-full"
-            />
-          </FormField>
-          <FormField label="Vigência (início)" htmlFor="mf-effective">
-            <Input
-              id="mf-effective"
-              type="date"
-              value={effectiveDate}
-              onChange={(e) => setField('effectiveDate', e.target.value)}
-              className="w-full"
-            />
-          </FormField>
-          <FormField label="Vigência (fim)" htmlFor="mf-end">
-            <Input
-              id="mf-end"
-              type="date"
-              value={endDate}
-              onChange={(e) => setField('endDate', e.target.value)}
-              className="w-full"
-            />
-          </FormField>
-        </div>
-
-        {editing && (
-          <FormField label="Estado" htmlFor="mf-status">
-            <Select
-              items={STATUS_ITEMS}
-              value={status}
-              onValueChange={(v) => setField('status', v)}
-              className="w-full"
-            />
-          </FormField>
-        )}
+          {editing && (
+            <FormField label="Estado" htmlFor="mf-status">
+              <Select
+                items={STATUS_ITEMS}
+                value={status}
+                onValueChange={(v) => setField('status', v)}
+                className="w-full"
+              />
+            </FormField>
+          )}
+        </StepPanel>
       </div>
 
-      <div className="mt-6 flex justify-end gap-3">
-        <Button intent="ghost" onClick={onClose} disabled={loading}>
-          Cancelar
-        </Button>
+      <StepFooter stepper={stepper} onCancel={onClose}>
         <Button onClick={handleSubmit} disabled={!canSubmit} loading={loading}>
           {editing ? 'Guardar' : 'Criar'}
         </Button>
-      </div>
+      </StepFooter>
     </>
   );
 }

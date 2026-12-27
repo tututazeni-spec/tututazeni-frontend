@@ -1,5 +1,15 @@
 import { describe, expect, test, vi, beforeEach } from 'vitest';
-import { render, screen, fireEvent, waitFor } from '@testing-library/react';
+import {
+  render,
+  screen,
+  fireEvent,
+  waitFor,
+  configure,
+} from '@testing-library/react';
+import { goToLastStep } from '@/components/ui/stepperTestUtils';
+
+// Os painéis das outras etapas ficam escondidos mas montados.
+configure({ defaultHidden: true });
 
 const post = vi.fn().mockResolvedValue({ id: 1 });
 const put = vi.fn().mockResolvedValue({ id: 9 });
@@ -104,6 +114,7 @@ describe('TemplateFormModal — criar', () => {
     fireEvent.change(screen.getByLabelText('Nome *'), {
       target: { value: '  Onboarding Colaborador TI  ' },
     });
+    goToLastStep();
     fireEvent.click(
       screen.getByRole('button', { name: 'Criar plano de integração' }),
     );
@@ -129,6 +140,7 @@ describe('TemplateFormModal — criar', () => {
       target: { value: '  Bem-vindo à equipa!  ' },
     });
     fireEvent.click(screen.getByRole('button', { name: 'Template activo' }));
+    goToLastStep();
     fireEvent.click(
       screen.getByRole('button', { name: 'Criar plano de integração' }),
     );
@@ -145,13 +157,12 @@ describe('TemplateFormModal — criar', () => {
 
   test('sem nome — botão desactivado, não submete', () => {
     render(<TemplateFormModal onClose={vi.fn()} />);
-    fireEvent.click(
-      screen.getByRole('button', { name: 'Criar plano de integração' }),
-    );
-    expect(post).not.toHaveBeenCalled();
+    goToLastStep();
+    expect(screen.getByText('Indique o nome do template.')).toBeInTheDocument();
     expect(
-      screen.getByRole('button', { name: 'Criar plano de integração' }),
-    ).toBeDisabled();
+      screen.queryByRole('button', { name: 'Criar plano de integração' }),
+    ).not.toBeInTheDocument();
+    expect(post).not.toHaveBeenCalled();
   });
 
   test('erro da API — mostra mensagem', async () => {
@@ -160,6 +171,7 @@ describe('TemplateFormModal — criar', () => {
     fireEvent.change(screen.getByLabelText('Nome *'), {
       target: { value: 'Onboarding X' },
     });
+    goToLastStep();
     fireEvent.click(
       screen.getByRole('button', { name: 'Criar plano de integração' }),
     );
@@ -173,6 +185,7 @@ describe('TemplateFormModal — criar', () => {
     fireEvent.change(screen.getByLabelText('Nome *'), {
       target: { value: 'Onboarding X' },
     });
+    goToLastStep();
     fireEvent.click(
       screen.getByRole('button', { name: 'Criar plano de integração' }),
     );
@@ -192,6 +205,7 @@ describe('TemplateFormModal — criar', () => {
       target: { value: '1:1 com o gestor' },
     });
     fireEvent.click(screen.getByRole('checkbox', { name: /Obrigatória/ }));
+    goToLastStep();
     fireEvent.click(
       screen.getByRole('button', { name: 'Criar plano de integração' }),
     );
@@ -222,6 +236,7 @@ describe('TemplateFormModal — criar', () => {
     fireEvent.change(screen.getByLabelText('Título do item'), {
       target: { value: 'Formação de compliance' },
     });
+    goToLastStep();
     fireEvent.click(
       screen.getByRole('button', { name: 'Criar plano de integração' }),
     );
@@ -251,6 +266,7 @@ describe('TemplateFormModal — sugestões', () => {
         name: 'dur-Entregar documentos de admissão',
       }),
     );
+    goToLastStep();
     fireEvent.click(
       screen.getByRole('button', { name: 'Criar plano de integração' }),
     );
@@ -278,11 +294,13 @@ describe('TemplateFormModal — editar', () => {
     render(<TemplateFormModal template={template} onClose={vi.fn()} />);
     expect(screen.getByText('Editar template')).toBeInTheDocument();
     expect(screen.getByLabelText('Nome *')).toHaveValue('Onboarding TI');
+    goToLastStep();
     expect(screen.getByRole('button', { name: 'Guardar' })).toBeInTheDocument();
   });
 
   test('Guardar envia PUT /onboarding/templates/:id com o corpo completo', async () => {
     render(<TemplateFormModal template={template} onClose={vi.fn()} />);
+    goToLastStep();
     fireEvent.click(screen.getByRole('button', { name: 'Guardar' }));
 
     await waitFor(() => expect(put).toHaveBeenCalledTimes(1));
@@ -303,6 +321,7 @@ describe('TemplateFormModal — editar', () => {
   test('desligar "Template activo" arquiva (active:false)', async () => {
     render(<TemplateFormModal template={template} onClose={vi.fn()} />);
     fireEvent.click(screen.getByRole('button', { name: 'Template activo' }));
+    goToLastStep();
     fireEvent.click(screen.getByRole('button', { name: 'Guardar' }));
 
     await waitFor(() => expect(put).toHaveBeenCalledTimes(1));

@@ -11,6 +11,12 @@ import { Textarea } from '@/components/ui/Textarea';
 import { Modal, ModalContent } from '@/components/ui/Modal';
 import { useToast } from '@/providers/ToastProvider';
 import type { AdminPayslip } from './types';
+import {
+  ModalSteps,
+  StepFooter,
+  StepPanel,
+  useStepper,
+} from '@/components/ui/Stepper';
 
 export interface EditPayslipModalProps {
   payslip: AdminPayslip;
@@ -32,6 +38,8 @@ const NUM_FIELDS = [
 ] as const;
 
 type NumKey = (typeof NUM_FIELDS)[number][0];
+
+const EDIT_PAYSLIP_MODAL_STEPS = ['Pagamento e valores', 'Notas'] as const;
 
 export function EditPayslipModal({ payslip, onClose }: EditPayslipModalProps) {
   const notify = useToast();
@@ -86,6 +94,7 @@ export function EditPayslipModal({ payslip, onClose }: EditPayslipModalProps) {
     save.mutate(body);
   };
 
+  const stepper = useStepper(EDIT_PAYSLIP_MODAL_STEPS);
   return (
     <Modal open onOpenChange={(o) => !o && onClose()}>
       <ModalContent
@@ -97,46 +106,48 @@ export function EditPayslipModal({ payslip, onClose }: EditPayslipModalProps) {
           partir dos valores introduzidos.
         </div>
 
+        <ModalSteps stepper={stepper} />
         <div className="mt-4 space-y-4">
-          <FormField label="Data de pagamento" htmlFor="epm-pay">
-            <Input
-              id="epm-pay"
-              type="date"
-              value={paymentDate}
-              onChange={(e) => setPaymentDate(e.target.value)}
-              className="w-full"
-            />
-          </FormField>
-          <div className="grid grid-cols-2 gap-3">
-            {NUM_FIELDS.map(([key, label]) => (
-              <FormField key={key} label={label} htmlFor={`epm-${key}`}>
-                <Input
-                  id={`epm-${key}`}
-                  type="number"
-                  value={nums[key]}
-                  onChange={(e) =>
-                    setNums((s) => ({ ...s, [key]: e.target.value }))
-                  }
-                  className="w-full"
-                />
-              </FormField>
-            ))}
-          </div>
-          <FormField label="Notas internas" htmlFor="epm-notes">
-            <Textarea
-              id="epm-notes"
-              value={notes}
-              onChange={(e) => setNotes(e.target.value)}
-              rows={2}
-              className="w-full"
-            />
-          </FormField>
+          <StepPanel stepper={stepper} index={0}>
+            <FormField label="Data de pagamento" htmlFor="epm-pay">
+              <Input
+                id="epm-pay"
+                type="date"
+                value={paymentDate}
+                onChange={(e) => setPaymentDate(e.target.value)}
+                className="w-full"
+              />
+            </FormField>
+            <div className="grid grid-cols-2 gap-3">
+              {NUM_FIELDS.map(([key, label]) => (
+                <FormField key={key} label={label} htmlFor={`epm-${key}`}>
+                  <Input
+                    id={`epm-${key}`}
+                    type="number"
+                    value={nums[key]}
+                    onChange={(e) =>
+                      setNums((s) => ({ ...s, [key]: e.target.value }))
+                    }
+                    className="w-full"
+                  />
+                </FormField>
+              ))}
+            </div>
+          </StepPanel>
+          <StepPanel stepper={stepper} index={1}>
+            <FormField label="Notas internas" htmlFor="epm-notes">
+              <Textarea
+                id="epm-notes"
+                value={notes}
+                onChange={(e) => setNotes(e.target.value)}
+                rows={2}
+                className="w-full"
+              />
+            </FormField>
+          </StepPanel>
         </div>
 
-        <div className="mt-6 flex justify-end gap-3">
-          <Button intent="ghost" onClick={onClose} disabled={save.isPending}>
-            Cancelar
-          </Button>
+        <StepFooter stepper={stepper} onCancel={onClose}>
           <Button
             onClick={handleSubmit}
             disabled={!valid}
@@ -144,7 +155,7 @@ export function EditPayslipModal({ payslip, onClose }: EditPayslipModalProps) {
           >
             Guardar
           </Button>
-        </div>
+        </StepFooter>
       </ModalContent>
     </Modal>
   );

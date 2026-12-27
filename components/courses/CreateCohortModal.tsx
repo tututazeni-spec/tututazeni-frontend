@@ -23,6 +23,12 @@ import {
   type DirectoryUser,
 } from '@/components/enrollments/enrollData';
 import { EmptyState } from '@/components/ui/EmptyState';
+import {
+  ModalSteps,
+  StepFooter,
+  StepPanel,
+  useStepper,
+} from '@/components/ui/Stepper';
 
 export interface CreateCohortModalProps {
   courseId: number;
@@ -43,6 +49,8 @@ interface CreateCohortModalFormValues {
   participants: DirectoryUser[];
   participantSearch: string;
 }
+
+const CREATE_COHORT_MODAL_STEPS = ['Turma', 'Datas e capacidade'] as const;
 
 export function CreateCohortModal({
   courseId,
@@ -166,6 +174,11 @@ export function CreateCohortModal({
     });
   }
 
+  const validateStep = (s: number): string => {
+    if (s === 0 && !name.trim()) return 'Indique o nome da turma.';
+    return '';
+  };
+  const stepper = useStepper(CREATE_COHORT_MODAL_STEPS, validateStep);
   return (
     <Modal open onOpenChange={(open) => !open && onClose()}>
       <ModalContent
@@ -173,6 +186,7 @@ export function CreateCohortModal({
         description="Para cursos presenciais ou híbridos — define local, horário e formador."
         className="max-w-lg max-h-[90vh] overflow-y-auto"
       >
+        <ModalSteps stepper={stepper} />
         <div className="mt-5 space-y-4">
           {error && (
             <div className="flex items-center gap-2 rounded-card bg-danger-subtle p-3 text-sm text-ink">
@@ -181,246 +195,245 @@ export function CreateCohortModal({
             </div>
           )}
 
-          <FormField label="Nome da turma *" htmlFor="ch-name">
-            <Input
-              id="ch-name"
-              autoComplete="off"
-              value={name}
-              onChange={(e) => setField('name', e.target.value)}
-              className="w-full"
-              placeholder="Ex: Turma A — Lisboa"
-            />
-          </FormField>
+          <StepPanel stepper={stepper} index={0}>
+            <FormField label="Nome da turma *" htmlFor="ch-name">
+              <Input
+                id="ch-name"
+                autoComplete="off"
+                value={name}
+                onChange={(e) => setField('name', e.target.value)}
+                className="w-full"
+                placeholder="Ex: Turma A — Lisboa"
+              />
+            </FormField>
 
-          <FormField label="Formador (opcional)" htmlFor="ch-instructor">
-            {instructor ? (
-              <div className="flex items-center gap-2 rounded-control border-[1.5px] border-border-strong bg-surface px-2 py-1.5">
-                <Avatar
-                  name={instructor.fullName}
-                  url={instructor.avatarUrl ?? undefined}
-                  size="sm"
-                />
-                <div className="min-w-0 flex-1 truncate text-sm text-ink">
-                  {instructor.fullName}
-                </div>
-                <IconButton
-                  icon={X}
-                  label="Remover formador"
-                  intent="ghost"
-                  size="compact"
-                  type="button"
-                  onClick={() => setField('instructor', null)}
-                />
-              </div>
-            ) : (
-              <div className="relative">
-                <Input
-                  id="ch-instructor"
-                  value={instructorSearch}
-                  onChange={(e) => setField('instructorSearch', e.target.value)}
-                  className="w-full"
-                  placeholder="Pesquisar por nome ou email…"
-                  autoComplete="off"
-                />
-                {instructorSearch.trim().length > 0 && (
-                  <div className="absolute z-10 mt-1 max-h-56 w-full overflow-y-auto rounded-card border border-border bg-surface shadow-elevated">
-                    {usersLoading && (
-                      <div className="px-3 py-2 text-sm text-ink-muted">
-                        A pesquisar…
-                      </div>
-                    )}
-                    {!usersLoading && users.length === 0 && (
-                      <EmptyState
-                        variant="inline"
-                        title="Nenhum colaborador encontrado"
-                      />
-                    )}
-                    {users.map((u) => (
-                      <button
-                        key={u.id}
-                        type="button"
-                        onClick={() => {
-                          setField('instructor', u);
-                          setField('instructorSearch', '');
-                        }}
-                        className="flex w-full items-center gap-2 px-3 py-2 text-left hover:bg-primary-subtle"
-                      >
-                        <Avatar
-                          name={u.fullName}
-                          url={u.avatarUrl ?? undefined}
-                          size="sm"
-                        />
-                        <div className="min-w-0 truncate text-sm text-ink">
-                          {u.fullName}
-                          {u.role?.name === 'INSTRUCTOR_EXTERNO' && (
-                            <span className="ml-2 text-xs text-ink-muted">
-                              Instructor Externo
-                            </span>
-                          )}
-                        </div>
-                      </button>
-                    ))}
+            <FormField label="Formador (opcional)" htmlFor="ch-instructor">
+              {instructor ? (
+                <div className="flex items-center gap-2 rounded-control border-[1.5px] border-border-strong bg-surface px-2 py-1.5">
+                  <Avatar
+                    name={instructor.fullName}
+                    url={instructor.avatarUrl ?? undefined}
+                    size="sm"
+                  />
+                  <div className="min-w-0 flex-1 truncate text-sm text-ink">
+                    {instructor.fullName}
                   </div>
-                )}
-              </div>
-            )}
-          </FormField>
-
-          <div className="grid grid-cols-2 gap-3">
-            <FormField label="Local" htmlFor="ch-location">
-              <Input
-                id="ch-location"
-                autoComplete="off"
-                value={location}
-                onChange={(e) => setField('location', e.target.value)}
-                className="w-full"
-              />
-            </FormField>
-            <FormField label="Sala" htmlFor="ch-room">
-              <Input
-                id="ch-room"
-                autoComplete="off"
-                value={room}
-                onChange={(e) => setField('room', e.target.value)}
-                className="w-full"
-              />
-            </FormField>
-          </div>
-
-          <FormField label="Horário" htmlFor="ch-schedule-start">
-            <CohortSchedulePicker
-              onChange={(value) => setField('schedule', value)}
-            />
-          </FormField>
-
-          <FormField
-            label={`Participantes (${participants.length})`}
-            htmlFor="ch-participants"
-          >
-            <div className="space-y-2">
-              <CohortDepartmentPicker onAdd={addDepartments} />
-              <div className="relative">
-                <Input
-                  id="ch-participants"
-                  value={participantSearch}
-                  onChange={(e) =>
-                    setField('participantSearch', e.target.value)
-                  }
-                  className="w-full"
-                  placeholder="Ou pesquisar colaborador por nome ou email…"
-                  autoComplete="off"
-                />
-                {participantSearch.trim().length > 0 && (
-                  <div className="absolute z-10 mt-1 max-h-56 w-full overflow-y-auto rounded-card border border-border bg-surface shadow-elevated">
-                    {participantsLoading && (
-                      <div className="px-3 py-2 text-sm text-ink-muted">
-                        A pesquisar…
-                      </div>
-                    )}
-                    {!participantsLoading &&
-                      participantResults.length === 0 && (
+                  <IconButton
+                    icon={X}
+                    label="Remover formador"
+                    intent="ghost"
+                    size="compact"
+                    type="button"
+                    onClick={() => setField('instructor', null)}
+                  />
+                </div>
+              ) : (
+                <div className="relative">
+                  <Input
+                    id="ch-instructor"
+                    variant="underline"
+                    value={instructorSearch}
+                    onChange={(e) =>
+                      setField('instructorSearch', e.target.value)
+                    }
+                    className="w-full"
+                    placeholder="Pesquisar por nome ou email…"
+                    autoComplete="off"
+                  />
+                  {instructorSearch.trim().length > 0 && (
+                    <div className="absolute z-10 mt-1 max-h-56 w-full overflow-y-auto rounded-card border border-border bg-surface shadow-elevated">
+                      {usersLoading && (
+                        <div className="px-3 py-2 text-sm text-ink-muted">
+                          A pesquisar…
+                        </div>
+                      )}
+                      {!usersLoading && users.length === 0 && (
                         <EmptyState
                           variant="inline"
                           title="Nenhum colaborador encontrado"
                         />
                       )}
-                    {participantResults.map((u) => (
-                      <button
-                        key={u.id}
-                        type="button"
-                        onClick={() => {
-                          addParticipants([u]);
-                          setField('participantSearch', '');
-                        }}
-                        className="flex w-full items-center gap-2 px-3 py-2 text-left hover:bg-primary-subtle"
+                      {users.map((u) => (
+                        <button
+                          key={u.id}
+                          type="button"
+                          onClick={() => {
+                            setField('instructor', u);
+                            setField('instructorSearch', '');
+                          }}
+                          className="flex w-full items-center gap-2 px-3 py-2 text-left hover:bg-primary-subtle"
+                        >
+                          <Avatar
+                            name={u.fullName}
+                            url={u.avatarUrl ?? undefined}
+                            size="sm"
+                          />
+                          <div className="min-w-0 truncate text-sm text-ink">
+                            {u.fullName}
+                            {u.role?.name === 'INSTRUCTOR_EXTERNO' && (
+                              <span className="ml-2 text-xs text-ink-muted">
+                                Instructor Externo
+                              </span>
+                            )}
+                          </div>
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              )}
+            </FormField>
+
+            <div className="grid grid-cols-2 gap-3">
+              <FormField label="Local" htmlFor="ch-location">
+                <Input
+                  id="ch-location"
+                  autoComplete="off"
+                  value={location}
+                  onChange={(e) => setField('location', e.target.value)}
+                  className="w-full"
+                />
+              </FormField>
+              <FormField label="Sala" htmlFor="ch-room">
+                <Input
+                  id="ch-room"
+                  autoComplete="off"
+                  value={room}
+                  onChange={(e) => setField('room', e.target.value)}
+                  className="w-full"
+                />
+              </FormField>
+            </div>
+
+            <FormField label="Horário" htmlFor="ch-schedule-start">
+              <CohortSchedulePicker
+                onChange={(value) => setField('schedule', value)}
+              />
+            </FormField>
+          </StepPanel>
+          <StepPanel stepper={stepper} index={1}>
+            <FormField
+              label={`Participantes (${participants.length})`}
+              htmlFor="ch-participants"
+            >
+              <div className="space-y-2">
+                <CohortDepartmentPicker onAdd={addDepartments} />
+                <div className="relative">
+                  <Input
+                    id="ch-participants"
+                    value={participantSearch}
+                    onChange={(e) =>
+                      setField('participantSearch', e.target.value)
+                    }
+                    className="w-full"
+                    placeholder="Ou pesquisar colaborador por nome ou email…"
+                    autoComplete="off"
+                  />
+                  {participantSearch.trim().length > 0 && (
+                    <div className="absolute z-10 mt-1 max-h-56 w-full overflow-y-auto rounded-card border border-border bg-surface shadow-elevated">
+                      {participantsLoading && (
+                        <div className="px-3 py-2 text-sm text-ink-muted">
+                          A pesquisar…
+                        </div>
+                      )}
+                      {!participantsLoading &&
+                        participantResults.length === 0 && (
+                          <EmptyState
+                            variant="inline"
+                            title="Nenhum colaborador encontrado"
+                          />
+                        )}
+                      {participantResults.map((u) => (
+                        <button
+                          key={u.id}
+                          type="button"
+                          onClick={() => {
+                            addParticipants([u]);
+                            setField('participantSearch', '');
+                          }}
+                          className="flex w-full items-center gap-2 px-3 py-2 text-left hover:bg-primary-subtle"
+                        >
+                          <Avatar
+                            name={u.fullName}
+                            url={u.avatarUrl ?? undefined}
+                            size="sm"
+                          />
+                          <div className="min-w-0 truncate text-sm text-ink">
+                            {u.fullName}
+                          </div>
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                </div>
+                {participants.length > 0 && (
+                  <div className="max-h-44 divide-y divide-border overflow-y-auto rounded-card border border-border">
+                    {participants.map((p) => (
+                      <div
+                        key={p.id}
+                        className="flex items-center gap-2 px-2 py-1.5"
                       >
                         <Avatar
-                          name={u.fullName}
-                          url={u.avatarUrl ?? undefined}
+                          name={p.fullName}
+                          url={p.avatarUrl ?? undefined}
                           size="sm"
                         />
-                        <div className="min-w-0 truncate text-sm text-ink">
-                          {u.fullName}
+                        <div className="min-w-0 flex-1 truncate text-sm text-ink">
+                          {p.fullName}
                         </div>
-                      </button>
+                        <IconButton
+                          icon={X}
+                          label={`Remover ${p.fullName}`}
+                          intent="ghostDanger"
+                          size="compact"
+                          type="button"
+                          onClick={() =>
+                            setField('participants', (cur) =>
+                              cur.filter((x) => x.id !== p.id),
+                            )
+                          }
+                        />
+                      </div>
                     ))}
                   </div>
                 )}
               </div>
-              {participants.length > 0 && (
-                <div className="max-h-44 divide-y divide-border overflow-y-auto rounded-card border border-border">
-                  {participants.map((p) => (
-                    <div
-                      key={p.id}
-                      className="flex items-center gap-2 px-2 py-1.5"
-                    >
-                      <Avatar
-                        name={p.fullName}
-                        url={p.avatarUrl ?? undefined}
-                        size="sm"
-                      />
-                      <div className="min-w-0 flex-1 truncate text-sm text-ink">
-                        {p.fullName}
-                      </div>
-                      <IconButton
-                        icon={X}
-                        label={`Remover ${p.fullName}`}
-                        intent="ghostDanger"
-                        size="compact"
-                        type="button"
-                        onClick={() =>
-                          setField('participants', (cur) =>
-                            cur.filter((x) => x.id !== p.id),
-                          )
-                        }
-                      />
-                    </div>
-                  ))}
-                </div>
-              )}
-            </div>
-          </FormField>
+            </FormField>
 
-          <div className="grid grid-cols-3 gap-3">
-            <FormField label="Data de início *" htmlFor="ch-start">
-              <Input
-                id="ch-start"
-                type="date"
-                value={startDate}
-                onChange={(e) => setField('startDate', e.target.value)}
-                className="w-full"
-              />
-            </FormField>
-            <FormField label="Data de fim" htmlFor="ch-end">
-              <Input
-                id="ch-end"
-                type="date"
-                value={endDate}
-                onChange={(e) => setField('endDate', e.target.value)}
-                className="w-full"
-              />
-            </FormField>
-            <FormField label="Capacidade" htmlFor="ch-capacity">
-              <Input
-                id="ch-capacity"
-                type="number"
-                min={1}
-                value={capacity}
-                onChange={(e) => setField('capacity', e.target.value)}
-                className="w-full"
-              />
-            </FormField>
-          </div>
+            <div className="grid grid-cols-3 gap-3">
+              <FormField label="Data de início *" htmlFor="ch-start">
+                <Input
+                  id="ch-start"
+                  type="date"
+                  value={startDate}
+                  onChange={(e) => setField('startDate', e.target.value)}
+                  className="w-full"
+                />
+              </FormField>
+              <FormField label="Data de fim" htmlFor="ch-end">
+                <Input
+                  id="ch-end"
+                  type="date"
+                  value={endDate}
+                  onChange={(e) => setField('endDate', e.target.value)}
+                  className="w-full"
+                />
+              </FormField>
+              <FormField label="Capacidade" htmlFor="ch-capacity">
+                <Input
+                  id="ch-capacity"
+                  type="number"
+                  min={1}
+                  value={capacity}
+                  onChange={(e) => setField('capacity', e.target.value)}
+                  className="w-full"
+                />
+              </FormField>
+            </div>
+          </StepPanel>
         </div>
 
-        <div className="mt-6 flex gap-3 border-t border-border pt-4">
-          <Button
-            intent="secondary"
-            className="flex-1 justify-center"
-            onClick={onClose}
-          >
-            Cancelar
-          </Button>
+        <StepFooter stepper={stepper} onCancel={onClose}>
           <Button
             className="flex-1 justify-center"
             onClick={handleSubmit}
@@ -429,7 +442,7 @@ export function CreateCohortModal({
           >
             Criar turma
           </Button>
-        </div>
+        </StepFooter>
       </ModalContent>
     </Modal>
   );

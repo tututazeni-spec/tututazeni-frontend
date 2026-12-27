@@ -47,6 +47,7 @@ import type {
   ConnectorCategory,
   ConnectorField,
 } from './types';
+import { StepPanel, useStepper } from '@/components/ui/Stepper';
 
 type Values = Record<string, string | number | boolean>;
 
@@ -177,8 +178,10 @@ function ConnectorModal({
     else create.mutate({ ...body, code: entry.code }, done);
   };
 
+  const stepper = useStepper([t('Conector'), t('Sincronização')]);
   return (
     <FormModal
+      stepper={stepper}
       title={
         connector
           ? t('Editar conector')
@@ -191,55 +194,61 @@ function ConnectorModal({
       error={error}
       wide
     >
-      <FormGrid>
-        <FormField label={`${t('Nome')} *`} htmlFor="cn-name">
-          <Input
-            id="cn-name"
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-          />
-        </FormField>
-        {entry.fields.map((f) => (
-          <FieldInput
-            key={f.key}
-            field={f}
-            value={values[f.key]}
-            masked={!!f.secret && !!connector?.secrets[f.key]}
-            onChange={(v) => set(f.key, v)}
-          />
-        ))}
-        <FormField
-          label={t('Se houver conflito de dados')}
-          htmlFor="cn-conflict"
-        >
-          <NativeSelect
-            id="cn-conflict"
-            className="w-full"
-            value={conflict}
-            onChange={(e) =>
-              setConflict(e.target.value as Connector['conflictPolicy'])
-            }
+      <StepPanel stepper={stepper} index={0}>
+        <FormGrid>
+          <FormField label={`${t('Nome')} *`} htmlFor="cn-name">
+            <Input
+              id="cn-name"
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+            />
+          </FormField>
+          {entry.fields.map((f) => (
+            <FieldInput
+              key={f.key}
+              field={f}
+              value={values[f.key]}
+              masked={!!f.secret && !!connector?.secrets[f.key]}
+              onChange={(v) => set(f.key, v)}
+            />
+          ))}
+        </FormGrid>
+      </StepPanel>
+      <StepPanel stepper={stepper} index={1}>
+        <FormGrid>
+          <FormField
+            label={t('Se houver conflito de dados')}
+            htmlFor="cn-conflict"
           >
-            {Object.entries(CONFLICT_LABEL).map(([v, l]) => (
-              <option key={v} value={v}>
-                {t(l)}
-              </option>
-            ))}
-          </NativeSelect>
-        </FormField>
-        <FormField
-          label={t('Sincronizar a cada (minutos, opcional)')}
-          htmlFor="cn-freq"
-        >
-          <Input
-            id="cn-freq"
-            type="number"
-            min={5}
-            value={freq}
-            onChange={(e) => setFreq(e.target.value)}
-          />
-        </FormField>
-      </FormGrid>
+            <NativeSelect
+              id="cn-conflict"
+              className="w-full"
+              value={conflict}
+              onChange={(e) =>
+                setConflict(e.target.value as Connector['conflictPolicy'])
+              }
+            >
+              {Object.entries(CONFLICT_LABEL).map(([v, l]) => (
+                <option key={v} value={v}>
+                  {t(l)}
+                </option>
+              ))}
+            </NativeSelect>
+          </FormField>
+          <FormField
+            label={t('Sincronizar a cada (minutos, opcional)')}
+            htmlFor="cn-freq"
+          >
+            <Input
+              id="cn-freq"
+              type="number"
+              min={5}
+              value={freq}
+              onChange={(e) => setFreq(e.target.value)}
+            />
+          </FormField>
+        </FormGrid>
+      </StepPanel>
     </FormModal>
   );
 }

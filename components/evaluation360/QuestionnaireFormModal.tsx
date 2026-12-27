@@ -21,6 +21,12 @@ import { Textarea } from '@/components/ui/Textarea';
 import { Checkbox } from '@/components/ui/Checkbox';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { EmptyState } from '@/components/ui/EmptyState';
+import {
+  ModalSteps,
+  StepFooter,
+  StepPanel,
+  useStepper,
+} from '@/components/ui/Stepper';
 
 export interface QuestionnaireFormModalProps {
   onClose: () => void;
@@ -43,6 +49,12 @@ function suggestCode(name: string): string {
     .replace(/^-+|-+$/g, '')
     .slice(0, 60);
 }
+
+const QUESTIONNAIRE_FORM_MODAL_STEPS = [
+  'Identificação',
+  'Instruções',
+  'Competências',
+] as const;
 
 export function QuestionnaireFormModal({
   onClose,
@@ -121,6 +133,11 @@ export function QuestionnaireFormModal({
     });
   };
 
+  const validateStep = (s: number): string => {
+    if (s === 0 && !name.trim()) return 'Indique o nome do questionário.';
+    return '';
+  };
+  const stepper = useStepper(QUESTIONNAIRE_FORM_MODAL_STEPS, validateStep);
   return (
     <Modal open onOpenChange={(open) => !open && onClose()}>
       <ModalContent
@@ -128,6 +145,7 @@ export function QuestionnaireFormModal({
         description="Cria um modelo reutilizável de perguntas para os ciclos de avaliação 360°."
         className="max-w-lg max-h-[90vh] overflow-y-auto"
       >
+        <ModalSteps stepper={stepper} />
         <div className="mt-5 space-y-4">
           {error && (
             <div className="flex items-center gap-2 p-3 bg-danger-subtle text-danger-ink rounded-card text-sm">
@@ -136,126 +154,123 @@ export function QuestionnaireFormModal({
             </div>
           )}
 
-          <FormField label="Nome *" htmlFor="qn-name">
-            <Input
-              id="qn-name"
-              value={name}
-              onChange={(e) => {
-                setName(e.target.value);
-                if (!codeTouched) setCode(suggestCode(e.target.value));
-              }}
-              className="w-full"
-              placeholder="Ex.: Avaliação de Liderança 2026"
-              maxLength={150}
-            />
-          </FormField>
-
-          <FormField
-            label="Código *"
-            htmlFor="qn-code"
-            hint="Identificador único. É sugerido a partir do nome."
-          >
-            <Input
-              id="qn-code"
-              value={code}
-              onChange={(e) => {
-                setCodeTouched(true);
-                setCode(e.target.value);
-              }}
-              className="w-full"
-              maxLength={60}
-            />
-          </FormField>
-
-          <div className="grid grid-cols-2 gap-3">
-            <FormField label="Escala — mínimo" htmlFor="qn-min">
+          <StepPanel stepper={stepper} index={0}>
+            <FormField label="Nome *" htmlFor="qn-name">
               <Input
-                id="qn-min"
-                type="number"
-                min={1}
-                value={scaleMin}
-                onChange={(e) => setScaleMin(e.target.value)}
+                id="qn-name"
+                value={name}
+                onChange={(e) => {
+                  setName(e.target.value);
+                  if (!codeTouched) setCode(suggestCode(e.target.value));
+                }}
                 className="w-full"
+                placeholder="Ex.: Avaliação de Liderança 2026"
+                maxLength={150}
               />
             </FormField>
-            <FormField label="Escala — máximo" htmlFor="qn-max">
+
+            <FormField
+              label="Código *"
+              htmlFor="qn-code"
+              hint="Identificador único. É sugerido a partir do nome."
+            >
               <Input
-                id="qn-max"
-                type="number"
-                min={2}
-                max={10}
-                value={scaleMax}
-                onChange={(e) => setScaleMax(e.target.value)}
+                id="qn-code"
+                value={code}
+                onChange={(e) => {
+                  setCodeTouched(true);
+                  setCode(e.target.value);
+                }}
                 className="w-full"
+                maxLength={60}
               />
             </FormField>
-          </div>
 
-          <FormField label="Descrição" htmlFor="qn-description">
-            <Textarea
-              id="qn-description"
-              value={description}
-              onChange={(e) => setDescription(e.target.value)}
-              className="w-full"
-              rows={2}
-              placeholder="Para que serve este questionário…"
-            />
-          </FormField>
-
-          <FormField
-            label="Instruções para quem responde"
-            htmlFor="qn-instructions"
-          >
-            <Textarea
-              id="qn-instructions"
-              value={instructions}
-              onChange={(e) => setInstructions(e.target.value)}
-              className="w-full"
-              rows={2}
-              placeholder="Ex.: Responde com base no que observaste nos últimos 6 meses."
-            />
-          </FormField>
-
-          <div>
-            <span className="font-body text-sm font-medium text-ink">
-              Competências avaliadas
-            </span>
-            <p className="mt-1 mb-2 font-body text-xs text-ink-muted">
-              Escolhe do catálogo do módulo Competências. Um ciclo criado com
-              este questionário avalia estas competências.
-            </p>
-            <div className="max-h-48 overflow-y-auto rounded-card border border-border p-2 space-y-1">
-              {competenciesLoading && <Skeleton rows={3} />}
-              {!competenciesLoading && (catalogue ?? []).length === 0 && (
-                <EmptyState
-                  variant="inline"
-                  title="Nenhuma competência encontrada no catálogo"
+            <div className="grid grid-cols-2 gap-3">
+              <FormField label="Escala — mínimo" htmlFor="qn-min">
+                <Input
+                  id="qn-min"
+                  type="number"
+                  min={1}
+                  value={scaleMin}
+                  onChange={(e) => setScaleMin(e.target.value)}
+                  className="w-full"
                 />
-              )}
-              {(catalogue ?? []).map((c) => (
-                <label
-                  key={c.id}
-                  className="flex items-center gap-2 rounded-control px-1 py-1 font-body text-sm text-ink hover:bg-surface-sunken"
-                >
-                  <Checkbox
-                    checked={competencyIds.includes(c.id)}
-                    onChange={() => toggleCompetency(c.id)}
-                  />
-                  {c.name}
-                </label>
-              ))}
+              </FormField>
+              <FormField label="Escala — máximo" htmlFor="qn-max">
+                <Input
+                  id="qn-max"
+                  type="number"
+                  min={2}
+                  max={10}
+                  value={scaleMax}
+                  onChange={(e) => setScaleMax(e.target.value)}
+                  className="w-full"
+                />
+              </FormField>
             </div>
-          </div>
+          </StepPanel>
+          <StepPanel stepper={stepper} index={1}>
+            <FormField label="Descrição" htmlFor="qn-description">
+              <Textarea
+                id="qn-description"
+                value={description}
+                onChange={(e) => setDescription(e.target.value)}
+                className="w-full"
+                rows={2}
+                placeholder="Para que serve este questionário…"
+              />
+            </FormField>
+
+            <FormField
+              label="Instruções para quem responde"
+              htmlFor="qn-instructions"
+            >
+              <Textarea
+                id="qn-instructions"
+                value={instructions}
+                onChange={(e) => setInstructions(e.target.value)}
+                className="w-full"
+                rows={2}
+                placeholder="Ex.: Responde com base no que observaste nos últimos 6 meses."
+              />
+            </FormField>
+          </StepPanel>
+          <StepPanel stepper={stepper} index={2}>
+            <div>
+              <span className="font-body text-sm font-medium text-ink">
+                Competências avaliadas
+              </span>
+              <p className="mt-1 mb-2 font-body text-xs text-ink-muted">
+                Escolhe do catálogo do módulo Competências. Um ciclo criado com
+                este questionário avalia estas competências.
+              </p>
+              <div className="max-h-48 overflow-y-auto rounded-card border border-border p-2 space-y-1">
+                {competenciesLoading && <Skeleton rows={3} />}
+                {!competenciesLoading && (catalogue ?? []).length === 0 && (
+                  <EmptyState
+                    variant="inline"
+                    title="Nenhuma competência encontrada no catálogo"
+                  />
+                )}
+                {(catalogue ?? []).map((c) => (
+                  <label
+                    key={c.id}
+                    className="flex items-center gap-2 rounded-control px-1 py-1 font-body text-sm text-ink hover:bg-surface-sunken"
+                  >
+                    <Checkbox
+                      checked={competencyIds.includes(c.id)}
+                      onChange={() => toggleCompetency(c.id)}
+                    />
+                    {c.name}
+                  </label>
+                ))}
+              </div>
+            </div>
+          </StepPanel>
         </div>
 
-        <div className="mt-6 flex gap-3 border-t border-border pt-4">
-          <Button
-            intent="secondary"
-            className="flex-1 justify-center"
-            onClick={onClose}
-          >
-            Cancelar
-          </Button>
+        <StepFooter stepper={stepper} onCancel={onClose}>
           <Button
             className="flex-1 justify-center"
             onClick={handleSubmit}
@@ -263,7 +278,7 @@ export function QuestionnaireFormModal({
           >
             {create.isPending ? 'A criar...' : 'Criar e adicionar perguntas'}
           </Button>
-        </div>
+        </StepFooter>
       </ModalContent>
     </Modal>
   );

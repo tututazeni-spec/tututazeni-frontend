@@ -824,4 +824,16 @@ export const ADM_DICT: Record<string, { en: string; fr: string }> = {
   Anterior: { en: 'Previous', fr: 'Précédent' },
   Seguinte: { en: 'Next', fr: 'Suivant' },
   Resumo: { en: 'Summary', fr: 'Résumé' },
+  Identificação: { en: 'Identification', fr: 'Identification' },
+  Localização: { en: 'Location', fr: 'Localisation' },
+  Contactos: { en: 'Contacts', fr: 'Contacts' },
+  Campo: { en: 'Field', fr: 'Champ' },
+  'Tipo e opções': { en: 'Type and options', fr: 'Type et options' },
+  Instalação: { en: 'Facility', fr: 'Installation' },
+  Notas: { en: 'Notes', fr: 'Notes' },
+  Conteúdo: { en: 'Content', fr: 'Contenu' },
+  'Localização e contactos': {
+    en: 'Location and contacts',
+    fr: 'Localisation et contacts',
+  },
 };

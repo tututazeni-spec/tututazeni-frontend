@@ -1,14 +1,15 @@
 // components/trainings/TrainerPhotoField.tsx
-// Fotografia do formador: PNG/JPG/WebP até 1 MB, guardada inline como data
-// URL em `photoUrl` (mesmo limite do backend: FILE_POLICIES.CARD_IMAGE).
+// Fotografia do formador: PNG/JPG/WebP até 8 MB. É redimensionada no browser
+// (mesma regra da ficha do candidato) e guardada inline como data URL em
+// `photoUrl`, sempre dentro do limite do backend (FILE_POLICIES.CARD_IMAGE).
 
 'use client';
 
 import { useRef, useState } from 'react';
 import { ImagePlus, X } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
+import { MAX_UPLOAD_BYTES, resizePortraitToDataUrl } from '@/lib/image';
 
-const MAX_BYTES = 1024 * 1024;
 const ACCEPT = ['image/png', 'image/jpeg', 'image/webp'];
 
 interface TrainerPhotoFieldProps {
@@ -19,24 +20,28 @@ interface TrainerPhotoFieldProps {
 export function TrainerPhotoField({ value, onChange }: TrainerPhotoFieldProps) {
   const inputRef = useRef<HTMLInputElement>(null);
   const [error, setError] = useState('');
+  const [processing, setProcessing] = useState(false);
 
-  const pick = (file: File | undefined) => {
+  const pick = async (file: File | undefined) => {
     if (!file) return;
     if (!ACCEPT.includes(file.type)) {
       setError('A fotografia tem de ser PNG, JPG ou WebP.');
       return;
     }
-    if (file.size > MAX_BYTES) {
-      setError('Fotografia demasiado grande (máx. 1 MB).');
+    if (file.size > MAX_UPLOAD_BYTES) {
+      setError('Fotografia demasiado grande (máx. 8 MB).');
       return;
     }
-    const reader = new FileReader();
-    reader.onload = () => {
+    setProcessing(true);
+    try {
+      const photo = await resizePortraitToDataUrl(file);
       setError('');
-      onChange(String(reader.result));
-    };
-    reader.onerror = () => setError('Falha ao ler a fotografia.');
-    reader.readAsDataURL(file);
+      onChange(photo);
+    } catch {
+      setError('Não foi possível processar a fotografia.');
+    } finally {
+      setProcessing(false);
+    }
   };
 
   return (
@@ -59,6 +64,7 @@ export function TrainerPhotoField({ value, onChange }: TrainerPhotoFieldProps) {
             type="button"
             intent="secondary"
             size="sm"
+            loading={processing}
             onClick={() => inputRef.current?.click()}
           >
             {value ? 'Mudar fotografia' : 'Carregar fotografia'}
@@ -79,7 +85,7 @@ export function TrainerPhotoField({ value, onChange }: TrainerPhotoFieldProps) {
           )}
         </div>
         <p className="text-xs text-muted-foreground">
-          PNG, JPG ou WebP, até 1 MB.
+          PNG, JPG ou WebP, até 8 MB.
         </p>
         {error && (
           <p role="alert" className="text-xs text-danger">
@@ -93,7 +99,7 @@ export function TrainerPhotoField({ value, onChange }: TrainerPhotoFieldProps) {
         accept={ACCEPT.join(',')}
         className="hidden"
         onChange={(e) => {
-          pick(e.target.files?.[0]);
+          void pick(e.target.files?.[0]);
           e.target.value = '';
         }}
       />

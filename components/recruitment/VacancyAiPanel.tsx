@@ -85,7 +85,7 @@ export function VacancyAiPanel({ vacancyId }: { vacancyId: string }) {
                     <span className="min-w-0 flex-1 truncate">
                       {r.candidate.fullName}
                     </span>
-                    <span className="rounded-pill bg-info-subtle px-2 py-0.5 text-xs font-semibold text-info-ink">
+                    <span className="rounded-pill bg-info px-2 py-0.5 text-xs font-semibold text-white">
                       {r.effectiveScore}
                       {r.overriddenScore !== null ? ' (corrigida)' : ''}
                     </span>

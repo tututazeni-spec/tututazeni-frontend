@@ -27,6 +27,12 @@ import { Textarea } from '@/components/ui/Textarea';
 import { cn } from '@/lib/cn';
 import { useToast } from '@/providers/ToastProvider';
 import type { Category } from './types';
+import {
+  ModalSteps,
+  StepFooter,
+  StepPanel,
+  useStepper,
+} from '@/components/ui/Stepper';
 
 export interface CreateArticleModalProps {
   onClose: () => void;
@@ -41,6 +47,8 @@ const ACCESS_ITEMS = [
   { value: 'PUBLIC', label: 'Público' },
   { value: 'CONFIDENTIAL', label: 'Confidencial' },
 ];
+
+const CREATE_ARTICLE_MODAL_STEPS = ['Conteúdo', 'Classificação'] as const;
 
 export function CreateArticleModal({ onClose }: CreateArticleModalProps) {
   const notify = useToast();
@@ -110,6 +118,11 @@ export function CreateArticleModal({ onClose }: CreateArticleModalProps) {
     });
   };
 
+  const validateStep = (s: number): string => {
+    if (s === 0 && !title.trim()) return 'Indique o título.';
+    return '';
+  };
+  const stepper = useStepper(CREATE_ARTICLE_MODAL_STEPS, validateStep);
   return (
     <Modal open onOpenChange={(open) => !open && onClose()}>
       <ModalContent
@@ -117,6 +130,7 @@ export function CreateArticleModal({ onClose }: CreateArticleModalProps) {
         description="Cria um artigo na base de conhecimento. Fica em rascunho até ser publicado."
         className="max-w-lg max-h-[90vh] overflow-y-auto"
       >
+        <ModalSteps stepper={stepper} />
         <div className="mt-5 space-y-4">
           {submitError && (
             <div className="flex items-center gap-2 rounded-card bg-danger-subtle p-3 text-sm text-danger-ink">
@@ -125,95 +139,95 @@ export function CreateArticleModal({ onClose }: CreateArticleModalProps) {
             </div>
           )}
 
-          <FormField label="Título *" htmlFor="ka-title">
-            <Input
-              id="ka-title"
-              value={title}
-              onChange={(e) => setTitle(e.target.value)}
-              placeholder="Ex.: Política de Férias — Angola 2026"
-              maxLength={300}
-            />
-          </FormField>
+          <StepPanel stepper={stepper} index={0}>
+            <FormField label="Título *" htmlFor="ka-title">
+              <Input
+                id="ka-title"
+                value={title}
+                onChange={(e) => setTitle(e.target.value)}
+                placeholder="Ex.: Política de Férias — Angola 2026"
+                maxLength={300}
+              />
+            </FormField>
 
-          <FormField label="Resumo" htmlFor="ka-summary">
-            <Textarea
-              id="ka-summary"
-              value={summary}
-              onChange={(e) => setSummary(e.target.value)}
-              placeholder="Opcional — uma ou duas frases sobre o artigo."
-              rows={2}
-              maxLength={500}
-              className="w-full"
-            />
-          </FormField>
-
-          <FormField
-            label="Conteúdo *"
-            htmlFor="ka-content"
-            hint="Aceita Markdown ou HTML."
-          >
-            <Textarea
-              id="ka-content"
-              value={content}
-              onChange={(e) => setContent(e.target.value)}
-              placeholder="Escreve o conteúdo do artigo…"
-              rows={8}
-              className="w-full"
-            />
-          </FormField>
-
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            <FormField label="Categoria" htmlFor="ka-category">
-              <Select
-                items={categoryItems}
-                value={categoryId}
-                onValueChange={setCategoryId}
+            <FormField label="Resumo" htmlFor="ka-summary">
+              <Textarea
+                id="ka-summary"
+                value={summary}
+                onChange={(e) => setSummary(e.target.value)}
+                placeholder="Opcional — uma ou duas frases sobre o artigo."
+                rows={2}
+                maxLength={500}
                 className="w-full"
               />
             </FormField>
 
-            <FormField label="Nível de acesso" htmlFor="ka-access">
-              <Select
-                items={ACCESS_ITEMS}
-                value={accessLevel}
-                onValueChange={setAccessLevel}
+            <FormField
+              label="Conteúdo *"
+              htmlFor="ka-content"
+              hint="Aceita Markdown ou HTML."
+            >
+              <Textarea
+                id="ka-content"
+                value={content}
+                onChange={(e) => setContent(e.target.value)}
+                placeholder="Escreve o conteúdo do artigo…"
+                rows={8}
                 className="w-full"
               />
             </FormField>
-          </div>
+          </StepPanel>
+          <StepPanel stepper={stepper} index={1}>
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <FormField label="Categoria" htmlFor="ka-category">
+                <Select
+                  items={categoryItems}
+                  value={categoryId}
+                  onValueChange={setCategoryId}
+                  className="w-full"
+                />
+              </FormField>
 
-          <FormField
-            label="Tags"
-            htmlFor="ka-tags"
-            hint="Separadas por vírgula."
-          >
-            <Input
-              id="ka-tags"
-              value={tagsRaw}
-              onChange={(e) => setTagsRaw(e.target.value)}
-              placeholder="férias, rh, políticas"
-            />
-          </FormField>
+              <FormField label="Nível de acesso" htmlFor="ka-access">
+                <Select
+                  items={ACCESS_ITEMS}
+                  value={accessLevel}
+                  onValueChange={setAccessLevel}
+                  className="w-full"
+                />
+              </FormField>
+            </div>
 
-          <button
-            type="button"
-            aria-pressed={mandatory}
-            onClick={() => setMandatory((v) => !v)}
-            className={cn(
-              'rounded-control border px-3 py-1.5 font-body text-xs transition-colors',
-              mandatory
-                ? 'border-primary bg-primary-subtle text-primary'
-                : 'border-border-strong bg-surface text-ink-muted',
-            )}
-          >
-            Leitura obrigatória
-          </button>
+            <FormField
+              label="Tags"
+              htmlFor="ka-tags"
+              hint="Separadas por vírgula."
+            >
+              <Input
+                id="ka-tags"
+                value={tagsRaw}
+                onChange={(e) => setTagsRaw(e.target.value)}
+                placeholder="férias, rh, políticas"
+              />
+            </FormField>
+
+            <button
+              type="button"
+              aria-pressed={mandatory}
+              onClick={() => setMandatory((v) => !v)}
+              className={cn(
+                'rounded-control border px-3 py-1.5 font-body text-xs transition-colors',
+                mandatory
+                  ? 'border-primary bg-primary-subtle text-primary'
+                  : 'border-border-strong bg-surface text-ink-muted',
+              )}
+            >
+              Leitura obrigatória
+            </button>
+          </StepPanel>
         </div>
 
-        <div className="mt-6 flex justify-end gap-3">
-          <Button intent="ghost" onClick={onClose} disabled={loading}>
-            Cancelar
-          </Button>
+        <StepFooter stepper={stepper} onCancel={onClose}>
           <Button
             onClick={handleSubmit}
             disabled={!canSubmit}
@@ -221,7 +235,7 @@ export function CreateArticleModal({ onClose }: CreateArticleModalProps) {
           >
             Criar artigo
           </Button>
-        </div>
+        </StepFooter>
       </ModalContent>
     </Modal>
   );

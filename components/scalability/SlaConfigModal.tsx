@@ -19,6 +19,12 @@ import { FormField } from '@/components/ui/FormField';
 import { Input } from '@/components/ui/Input';
 import { Modal, ModalContent } from '@/components/ui/Modal';
 import { useToast } from '@/providers/ToastProvider';
+import {
+  ModalSteps,
+  StepFooter,
+  StepPanel,
+  useStepper,
+} from '@/components/ui/Stepper';
 
 export interface SlaConfigModalProps {
   tenantId: string;
@@ -73,6 +79,8 @@ interface SlaConfigModalFormValues {
   rpoMinutes: string;
   rtoMinutes: string;
 }
+
+const SLA_CONFIG_MODAL_STEPS = ['Contrato', 'Objetivos'] as const;
 
 export function SlaConfigModal({ tenantId, onClose }: SlaConfigModalProps) {
   const notify = useToast();
@@ -180,6 +188,7 @@ export function SlaConfigModal({ tenantId, onClose }: SlaConfigModalProps) {
     );
   };
 
+  const stepper = useStepper(SLA_CONFIG_MODAL_STEPS);
   return (
     <Modal open onOpenChange={(open) => !open && onClose()}>
       <ModalContent
@@ -187,175 +196,178 @@ export function SlaConfigModal({ tenantId, onClose }: SlaConfigModalProps) {
         description="Define metas de uptime, latência e resposta a incidentes para este tenant."
         className="max-h-[85vh] max-w-lg overflow-y-auto"
       >
+        <ModalSteps stepper={stepper} />
         <div className="mt-5 flex flex-col gap-4">
-          <FormField label="Nome do contrato *" htmlFor="sla-name">
-            <Input
-              id="sla-name"
-              value={name}
-              onChange={(e) => setField('name', e.target.value)}
-              placeholder="Ex.: SLA Enterprise 2026"
-            />
-          </FormField>
-
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            <FormField
-              label="Uptime mínimo (%) *"
-              htmlFor="sla-uptime"
-              hint="90 a 100"
-              error={
-                uptime === null && uptimePercent.trim() !== ''
-                  ? 'Valor entre 90 e 100.'
-                  : undefined
-              }
-            >
+          <StepPanel stepper={stepper} index={0}>
+            <FormField label="Nome do contrato *" htmlFor="sla-name">
               <Input
-                id="sla-uptime"
-                inputMode="decimal"
-                value={uptimePercent}
-                onChange={(e) => setField('uptimePercent', e.target.value)}
-                placeholder="99.9"
+                id="sla-name"
+                value={name}
+                onChange={(e) => setField('name', e.target.value)}
+                placeholder="Ex.: SLA Enterprise 2026"
               />
             </FormField>
-
-            <FormField
-              label="Latência máxima (ms) *"
-              htmlFor="sla-latency"
-              hint="≥ 100"
-              error={
-                latency === null && maxLatencyMs.trim() !== ''
-                  ? 'Valor a partir de 100.'
-                  : undefined
-              }
-            >
-              <Input
-                id="sla-latency"
-                inputMode="numeric"
-                value={maxLatencyMs}
-                onChange={(e) => setField('maxLatencyMs', e.target.value)}
-                placeholder="500"
-              />
-            </FormField>
-
-            <FormField
-              label="Taxa de erro máxima (%) *"
-              htmlFor="sla-errorrate"
-              hint="0 a 100"
-              error={
-                errorRatePct === null && maxErrorRatePercent.trim() !== ''
-                  ? 'Valor entre 0 e 100.'
-                  : undefined
-              }
-            >
-              <Input
-                id="sla-errorrate"
-                inputMode="decimal"
-                value={maxErrorRatePercent}
-                onChange={(e) =>
-                  setField('maxErrorRatePercent', e.target.value)
+          </StepPanel>
+          <StepPanel stepper={stepper} index={1}>
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <FormField
+                label="Uptime mínimo (%) *"
+                htmlFor="sla-uptime"
+                hint="90 a 100"
+                error={
+                  uptime === null && uptimePercent.trim() !== ''
+                    ? 'Valor entre 90 e 100.'
+                    : undefined
                 }
-                placeholder="1"
-              />
-            </FormField>
+              >
+                <Input
+                  id="sla-uptime"
+                  inputMode="decimal"
+                  value={uptimePercent}
+                  onChange={(e) => setField('uptimePercent', e.target.value)}
+                  placeholder="99.9"
+                />
+              </FormField>
 
-            <FormField
-              label="Resposta a incidentes (min) *"
-              htmlFor="sla-incident"
-              hint="≥ 1"
-              error={
-                response === null && incidentResponse.trim() !== ''
-                  ? 'Valor a partir de 1.'
-                  : undefined
-              }
-            >
-              <Input
-                id="sla-incident"
-                inputMode="numeric"
-                value={incidentResponse}
-                onChange={(e) => setField('incidentResponse', e.target.value)}
-                placeholder="60"
-              />
-            </FormField>
+              <FormField
+                label="Latência máxima (ms) *"
+                htmlFor="sla-latency"
+                hint="≥ 100"
+                error={
+                  latency === null && maxLatencyMs.trim() !== ''
+                    ? 'Valor a partir de 100.'
+                    : undefined
+                }
+              >
+                <Input
+                  id="sla-latency"
+                  inputMode="numeric"
+                  value={maxLatencyMs}
+                  onChange={(e) => setField('maxLatencyMs', e.target.value)}
+                  placeholder="500"
+                />
+              </FormField>
 
-            <FormField
-              label="Retenção de dados (dias)"
-              htmlFor="sla-retention"
-              hint="Opcional"
-              error={
-                retention === null && dataRetentionDays.trim() !== ''
-                  ? 'Número inteiro ≥ 1.'
-                  : undefined
-              }
-            >
-              <Input
-                id="sla-retention"
-                inputMode="numeric"
-                value={dataRetentionDays}
-                onChange={(e) => setField('dataRetentionDays', e.target.value)}
-                placeholder="365"
-              />
-            </FormField>
+              <FormField
+                label="Taxa de erro máxima (%) *"
+                htmlFor="sla-errorrate"
+                hint="0 a 100"
+                error={
+                  errorRatePct === null && maxErrorRatePercent.trim() !== ''
+                    ? 'Valor entre 0 e 100.'
+                    : undefined
+                }
+              >
+                <Input
+                  id="sla-errorrate"
+                  inputMode="decimal"
+                  value={maxErrorRatePercent}
+                  onChange={(e) =>
+                    setField('maxErrorRatePercent', e.target.value)
+                  }
+                  placeholder="1"
+                />
+              </FormField>
 
-            <FormField
-              label="Frequência de backup"
-              htmlFor="sla-backup"
-              hint="Opcional"
-            >
-              <Input
-                id="sla-backup"
-                value={backupFrequency}
-                onChange={(e) => setField('backupFrequency', e.target.value)}
-                placeholder="Ex.: Diário"
-              />
-            </FormField>
+              <FormField
+                label="Resposta a incidentes (min) *"
+                htmlFor="sla-incident"
+                hint="≥ 1"
+                error={
+                  response === null && incidentResponse.trim() !== ''
+                    ? 'Valor a partir de 1.'
+                    : undefined
+                }
+              >
+                <Input
+                  id="sla-incident"
+                  inputMode="numeric"
+                  value={incidentResponse}
+                  onChange={(e) => setField('incidentResponse', e.target.value)}
+                  placeholder="60"
+                />
+              </FormField>
 
-            <FormField
-              label="RPO (min)"
-              htmlFor="sla-rpo"
-              hint="Objectivo de ponto de recuperação"
-              error={
-                rpo === null && rpoMinutes.trim() !== ''
-                  ? 'Número inteiro ≥ 1.'
-                  : undefined
-              }
-            >
-              <Input
-                id="sla-rpo"
-                inputMode="numeric"
-                value={rpoMinutes}
-                onChange={(e) => setField('rpoMinutes', e.target.value)}
-                placeholder="15"
-              />
-            </FormField>
+              <FormField
+                label="Retenção de dados (dias)"
+                htmlFor="sla-retention"
+                hint="Opcional"
+                error={
+                  retention === null && dataRetentionDays.trim() !== ''
+                    ? 'Número inteiro ≥ 1.'
+                    : undefined
+                }
+              >
+                <Input
+                  id="sla-retention"
+                  inputMode="numeric"
+                  value={dataRetentionDays}
+                  onChange={(e) =>
+                    setField('dataRetentionDays', e.target.value)
+                  }
+                  placeholder="365"
+                />
+              </FormField>
 
-            <FormField
-              label="RTO (min)"
-              htmlFor="sla-rto"
-              hint="Objectivo de tempo de recuperação"
-              error={
-                rto === null && rtoMinutes.trim() !== ''
-                  ? 'Número inteiro ≥ 1.'
-                  : undefined
-              }
-            >
-              <Input
-                id="sla-rto"
-                inputMode="numeric"
-                value={rtoMinutes}
-                onChange={(e) => setField('rtoMinutes', e.target.value)}
-                placeholder="60"
-              />
-            </FormField>
-          </div>
+              <FormField
+                label="Frequência de backup"
+                htmlFor="sla-backup"
+                hint="Opcional"
+              >
+                <Input
+                  id="sla-backup"
+                  value={backupFrequency}
+                  onChange={(e) => setField('backupFrequency', e.target.value)}
+                  placeholder="Ex.: Diário"
+                />
+              </FormField>
+
+              <FormField
+                label="RPO (min)"
+                htmlFor="sla-rpo"
+                hint="Objectivo de ponto de recuperação"
+                error={
+                  rpo === null && rpoMinutes.trim() !== ''
+                    ? 'Número inteiro ≥ 1.'
+                    : undefined
+                }
+              >
+                <Input
+                  id="sla-rpo"
+                  inputMode="numeric"
+                  value={rpoMinutes}
+                  onChange={(e) => setField('rpoMinutes', e.target.value)}
+                  placeholder="15"
+                />
+              </FormField>
+
+              <FormField
+                label="RTO (min)"
+                htmlFor="sla-rto"
+                hint="Objectivo de tempo de recuperação"
+                error={
+                  rto === null && rtoMinutes.trim() !== ''
+                    ? 'Número inteiro ≥ 1.'
+                    : undefined
+                }
+              >
+                <Input
+                  id="sla-rto"
+                  inputMode="numeric"
+                  value={rtoMinutes}
+                  onChange={(e) => setField('rtoMinutes', e.target.value)}
+                  placeholder="60"
+                />
+              </FormField>
+            </div>
+          </StepPanel>
         </div>
 
-        <div className="mt-6 flex justify-end gap-3">
-          <Button intent="ghost" onClick={onClose}>
-            Cancelar
-          </Button>
+        <StepFooter stepper={stepper} onCancel={onClose}>
           <Button onClick={handleSubmit} disabled={!canSubmit}>
             {createMutation.isPending ? 'A criar…' : 'Criar SLA'}
           </Button>
-        </div>
+        </StepFooter>
       </ModalContent>
     </Modal>
   );

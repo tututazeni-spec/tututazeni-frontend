@@ -93,6 +93,7 @@ export interface RequisitionInput {
   deadline?: string;
   priority?: string;
   justification?: string;
+  desiredSkills?: string[];
 }
 
 export function useSaveRequisition(id?: string) {
@@ -169,6 +170,44 @@ export interface VacancyInput {
   education?: string;
   experience?: string;
   benefits?: string;
+  professionalArea?: string;
+  professionalCategory?: string;
+  educationField?: string;
+  minExperienceYears?: number;
+  desiredExperienceYears?: number;
+  summary?: string;
+  dailyActivities?: string;
+  expectedResults?: string;
+  challenges?: string;
+  teamInfo?: string;
+  companyOffer?: string;
+  careerProgression?: string;
+  preferredTechnicalSkills?: string[];
+  preferredBehavioralSkills?: string[];
+  preferredLanguages?: string[];
+  certifications?: string[];
+  preferredCertifications?: string[];
+  subsidies?: string[];
+  additionalBenefits?: string[];
+  departmentId?: number;
+  hiringReason?: string;
+  priority?: string;
+  specificKnowledge?: string[];
+  country?: string;
+  province?: string;
+  municipality?: string;
+  workAddress?: string;
+  workSchedule?: string;
+  workRegime?: string;
+  travelAvailability?: boolean;
+  commuteAvailability?: boolean;
+  relocationAvailability?: boolean;
+  salaryPeriod?: string;
+  salaryNegotiable?: boolean;
+  compensationRegime?: string;
+  recruiterId?: number;
+  hiringManagerId?: number;
+  currency?: string;
   salaryMin?: number;
   salaryMax?: number;
   salaryVisible?: boolean;
@@ -272,18 +311,83 @@ export interface CandidateInput {
   headline?: string;
   summary?: string;
   skills?: string[];
+  languages?: string[];
   tags?: string[];
   expectedSalary?: number;
   availability?: string;
   mobility?: string;
   source?: string;
   sourceDetail?: string;
+  photoUrl?: string;
+  country?: string;
+  linkedinUrl?: string;
+  portfolioUrl?: string;
+  currentCompany?: string;
+  professionalArea?: string;
+  experienceLevel?: string;
+  yearsOfExperience?: number;
+  academicLevel?: string;
+  academicBackground?: string;
+  initialRating?: number;
+  // Candidatura (opcional): só com vaga escolhida
+  vacancyId?: string;
+  stageId?: string;
+  recruiterId?: number;
+  priority?: string;
+  internalNote?: string;
+  cv?: string;
+  cvFileName?: string;
   consentObtained: boolean;
 }
 
+export interface CvPrefill {
+  fullName?: string;
+  email?: string;
+  phone?: string;
+  linkedinUrl?: string;
+  portfolioUrl?: string;
+  residence?: string;
+  headline?: string;
+  yearsOfExperience?: number;
+  academicLevel?: string;
+  skills: string[];
+  languages: string[];
+}
+
+export function useParseCv() {
+  return useApiMutation<CvPrefill, { cv: string }>((body) =>
+    apiClient.post<CvPrefill>(`${BASE}/candidates/parse-cv`, body),
+  );
+}
+
+export interface CandidateDuplicateCheck {
+  duplicate: { id: string; fullName: string; field: 'email' | 'phone' } | null;
+}
+
+export function checkCandidateDuplicate(email: string, phone: string) {
+  return apiClient.get<CandidateDuplicateCheck>(
+    `${BASE}/candidates/check-duplicate`,
+    { params: { email: email || undefined, phone: phone || undefined } },
+  );
+}
+
+export function addCandidateDocument(
+  candidateId: string,
+  body: { type: string; fileName: string; fileUrl: string; mimeType?: string },
+) {
+  return apiClient.post(`${BASE}/candidates/${candidateId}/documents`, body);
+}
+
 export function useCreateCandidate() {
-  return useApiMutation<CandidateDetail, CandidateInput>(
-    (body) => apiClient.post<CandidateDetail>(`${BASE}/candidates`, body),
+  return useApiMutation<
+    CandidateDetail & { applicationId?: string },
+    CandidateInput
+  >(
+    (body) =>
+      apiClient.post<CandidateDetail & { applicationId?: string }>(
+        `${BASE}/candidates`,
+        body,
+      ),
     { invalidateKeys: INVALIDATE },
   );
 }
@@ -295,9 +399,14 @@ export function useCandidateAction(id: string) {
     | { action: 'merge'; sourceId: string }
     | { action: 'revoke-consent'; consentId: string }
     | { action: 'renew-consent'; purpose: string }
+    | { action: 'photo'; photoUrl: string }
   >(
     (v) => {
       switch (v.action) {
+        case 'photo':
+          return apiClient.patch(`${BASE}/candidates/${id}`, {
+            photoUrl: v.photoUrl,
+          });
         case 'anonymize':
           return apiClient.post(`${BASE}/candidates/${id}/anonymize`, {
             reason: v.reason,
@@ -681,6 +790,7 @@ export interface OfferInput {
   positionTitle: string;
   departmentId?: number;
   salary: number;
+  currency?: string;
   allowances?: { name: string; amount: number }[];
   benefits?: string[];
   contractType?: string;
@@ -798,6 +908,14 @@ export function usePoolMembers(poolId: string, params: MemberListParams) {
       enabled: Boolean(poolId),
       staleTime: STALE_TIME.DYNAMIC,
     },
+  );
+}
+
+export function usePoolSkills(poolId: string) {
+  return useApiQuery<string[]>(
+    queryKeys.recruitment.poolSkills(poolId),
+    `${BASE}/talent-pool/${poolId}/skills`,
+    { enabled: Boolean(poolId), staleTime: STALE_TIME.DYNAMIC },
   );
 }
 

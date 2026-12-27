@@ -51,6 +51,7 @@ import {
   timeLabel,
 } from './shared';
 import type { BiometricDevice } from './types';
+import { StepPanel, useStepper } from '@/components/ui/Stepper';
 
 const STATUS_INTENT = {
   ONLINE: 'success',
@@ -130,8 +131,10 @@ function NewDeviceModal({
   });
   const [error, setError] = useState('');
   const set = (k: keyof typeof f, v: string) => setF((p) => ({ ...p, [k]: v }));
+  const stepper = useStepper([t('Dispositivo'), t('Ligação')]);
   return (
     <FormModal
+      stepper={stepper}
       title={t('Novo relógio de ponto')}
       onClose={onClose}
       pending={create.isPending}
@@ -146,57 +149,63 @@ function NewDeviceModal({
         });
       }}
     >
-      <FormGrid>
-        <FormField label={`${t('Nome')} *`} htmlFor="bd-name">
-          <Input
-            id="bd-name"
-            value={f.name}
-            onChange={(e) => set('name', e.target.value)}
-          />
-        </FormField>
-        <FormField label={`${t('Número de série')} *`} htmlFor="bd-sn">
-          <Input
-            id="bd-sn"
-            value={f.serialNumber}
-            onChange={(e) => set('serialNumber', e.target.value)}
-          />
-        </FormField>
-        <FormField label={t('Marca')} htmlFor="bd-brand">
-          <NativeSelect
-            id="bd-brand"
-            className="w-full"
-            value={f.brand}
-            onChange={(e) => set('brand', e.target.value)}
-          >
-            {BRANDS.map((b) => (
-              <option key={b} value={b}>
-                {t(BRAND_LABEL[b])}
-              </option>
-            ))}
-          </NativeSelect>
-        </FormField>
-        <FormField label={t('Modo de ligação')} htmlFor="bd-mode">
-          <NativeSelect
-            id="bd-mode"
-            className="w-full"
-            value={f.mode}
-            onChange={(e) => set('mode', e.target.value)}
-          >
-            {Object.entries(MODE_LABEL).map(([v, l]) => (
-              <option key={v} value={v}>
-                {t(l)}
-              </option>
-            ))}
-          </NativeSelect>
-        </FormField>
-        <FormField label={t('Fuso horário do relógio')} htmlFor="bd-tz">
-          <Input
-            id="bd-tz"
-            value={f.timezone}
-            onChange={(e) => set('timezone', e.target.value)}
-          />
-        </FormField>
-      </FormGrid>
+      <StepPanel stepper={stepper} index={0}>
+        <FormGrid>
+          <FormField label={`${t('Nome')} *`} htmlFor="bd-name">
+            <Input
+              id="bd-name"
+              value={f.name}
+              onChange={(e) => set('name', e.target.value)}
+            />
+          </FormField>
+          <FormField label={`${t('Número de série')} *`} htmlFor="bd-sn">
+            <Input
+              id="bd-sn"
+              value={f.serialNumber}
+              onChange={(e) => set('serialNumber', e.target.value)}
+            />
+          </FormField>
+        </FormGrid>
+      </StepPanel>
+      <StepPanel stepper={stepper} index={1}>
+        <FormGrid>
+          <FormField label={t('Marca')} htmlFor="bd-brand">
+            <NativeSelect
+              id="bd-brand"
+              className="w-full"
+              value={f.brand}
+              onChange={(e) => set('brand', e.target.value)}
+            >
+              {BRANDS.map((b) => (
+                <option key={b} value={b}>
+                  {t(BRAND_LABEL[b])}
+                </option>
+              ))}
+            </NativeSelect>
+          </FormField>
+          <FormField label={t('Modo de ligação')} htmlFor="bd-mode">
+            <NativeSelect
+              id="bd-mode"
+              className="w-full"
+              value={f.mode}
+              onChange={(e) => set('mode', e.target.value)}
+            >
+              {Object.entries(MODE_LABEL).map(([v, l]) => (
+                <option key={v} value={v}>
+                  {t(l)}
+                </option>
+              ))}
+            </NativeSelect>
+          </FormField>
+          <FormField label={t('Fuso horário do relógio')} htmlFor="bd-tz">
+            <Input
+              id="bd-tz"
+              value={f.timezone}
+              onChange={(e) => set('timezone', e.target.value)}
+            />
+          </FormField>
+        </FormGrid>
+      </StepPanel>
     </FormModal>
   );
 }

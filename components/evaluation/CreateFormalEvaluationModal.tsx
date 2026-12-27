@@ -30,6 +30,12 @@ import type {
   FormalQuestionType,
 } from './formalEvaluationTypes';
 import { Checkbox } from '@/components/ui/Checkbox';
+import {
+  ModalSteps,
+  StepFooter,
+  StepPanel,
+  useStepper,
+} from '@/components/ui/Stepper';
 
 export interface CreateFormalEvaluationModalProps {
   onClose: () => void;
@@ -93,6 +99,13 @@ interface CreateFormalEvaluationModalFormValues {
   questions: DraftQuestion[];
   submitError: string;
 }
+
+const CREATE_FORMAL_EVALUATION_MODAL_STEPS = [
+  'Identificação',
+  'Disponibilidade e nota',
+  'Departamentos',
+  'Perguntas',
+] as const;
 
 export function CreateFormalEvaluationModal({
   onClose,
@@ -327,6 +340,14 @@ export function CreateFormalEvaluationModal({
     });
   };
 
+  const validateStep = (s: number): string => {
+    if (s === 0 && !title.trim()) return 'Indique o título da avaliação.';
+    return '';
+  };
+  const stepper = useStepper(
+    CREATE_FORMAL_EVALUATION_MODAL_STEPS,
+    validateStep,
+  );
   return (
     <Modal open onOpenChange={(open) => !open && onClose()}>
       <ModalContent
@@ -338,6 +359,7 @@ export function CreateFormalEvaluationModal({
         }
         className="max-w-2xl max-h-[90vh] overflow-y-auto"
       >
+        <ModalSteps stepper={stepper} />
         <div className="mt-5 space-y-6">
           {loadingDetail && (
             <p className="text-sm text-ink-muted">A carregar a avaliação…</p>
@@ -356,268 +378,270 @@ export function CreateFormalEvaluationModal({
             </div>
           )}
 
-          {/* Identificação */}
-          <div className="space-y-4">
-            <h3 className="font-display text-xs font-bold uppercase tracking-wide text-ink-label">
-              Identificação
-            </h3>
-            <FormField label="Título *" htmlFor="fe-title">
-              <Input
-                id="fe-title"
-                value={title}
-                onChange={(e) => setField('title', e.target.value)}
-                placeholder="Ex.: Avaliação Final — Compliance 2026"
-              />
-            </FormField>
-            <FormField
-              label="Descrição"
-              htmlFor="fe-description"
-              hint="Opcional."
-            >
-              <Textarea
-                id="fe-description"
-                rows={2}
-                value={description}
-                onChange={(e) => setField('description', e.target.value)}
-              />
-            </FormField>
-            <FormField label="Imagem da avaliação" htmlFor="fe-image">
-              <CourseImageField
-                value={imageUrl || null}
-                onChange={(v) => setField('imageUrl', v ?? '')}
-                alt="Pré-visualização da imagem da avaliação"
-              />
-            </FormField>
-            <FormField
-              label="Formação associada"
-              htmlFor="fe-course"
-              hint="Opcional — deixa em «Geral» para uma avaliação sem curso associado."
-            >
-              <Select
-                items={[
-                  { value: '', label: 'Geral (sem curso)' },
-                  ...courses.map((c: Course) => ({
-                    value: String(c.id),
-                    label: c.title,
-                  })),
-                ]}
-                value={courseId}
-                onValueChange={(v) => setField('courseId', v)}
-              />
-            </FormField>
-          </div>
-
-          {/* Disponibilidade e nota */}
-          <div className="space-y-4">
-            <h3 className="font-display text-xs font-bold uppercase tracking-wide text-ink-label">
-              Disponibilidade e nota
-            </h3>
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-              <FormField label="Início" htmlFor="fe-start" hint="Opcional.">
-                <Input
-                  id="fe-start"
-                  type="datetime-local"
-                  value={availableFrom}
-                  onChange={(e) => setField('availableFrom', e.target.value)}
-                />
-              </FormField>
-              <FormField label="Fim" htmlFor="fe-end" hint="Opcional.">
-                <Input
-                  id="fe-end"
-                  type="datetime-local"
-                  value={availableUntil}
-                  onChange={(e) => setField('availableUntil', e.target.value)}
-                  invalid={!datesOk}
-                />
-              </FormField>
-            </div>
-            {!datesOk && (
-              <p className="text-xs text-danger-ink">
-                A data/hora de fim tem de ser posterior à de início.
-              </p>
-            )}
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-              <FormField
-                label="Nota máxima"
-                htmlFor="fe-maxgrade"
-                hint="Ex.: 20, 10 ou 100."
-              >
-                <Input
-                  id="fe-maxgrade"
-                  type="number"
-                  min={1}
-                  value={maxGrade}
-                  onChange={(e) => setField('maxGrade', e.target.value)}
-                />
-              </FormField>
-              <FormField label="Nota de aprovação (%)" htmlFor="fe-passing">
-                <Input
-                  id="fe-passing"
-                  type="number"
-                  min={0}
-                  max={100}
-                  value={passingScore}
-                  onChange={(e) => setField('passingScore', e.target.value)}
-                />
-              </FormField>
-            </div>
-          </div>
-
-          {/* Departamentos */}
-          <div className="space-y-3">
-            <h3 className="font-display text-xs font-bold uppercase tracking-wide text-ink-label">
-              Departamentos
-            </h3>
-            <label className="flex items-center gap-2 text-sm text-ink">
-              <Checkbox
-                checked={allDepartments}
-                onChange={(e) => setField('allDepartments', e.target.checked)}
-              />
-              Todos os departamentos
-            </label>
-            {!allDepartments && (
-              <div className="grid max-h-40 grid-cols-2 gap-2 overflow-y-auto rounded-card border border-border p-3">
-                {departments.map((d) => (
-                  <label
-                    key={d.id}
-                    className="flex items-center gap-2 text-sm text-ink"
-                  >
-                    <Checkbox
-                      checked={targetDepartmentIds.includes(d.id)}
-                      onChange={() => toggleDepartment(d.id)}
-                    />
-                    {d.name}
-                  </label>
-                ))}
-                {departments.length === 0 && (
-                  <span className="text-xs text-ink-faint">
-                    A carregar departamentos…
-                  </span>
-                )}
-              </div>
-            )}
-          </div>
-
-          {/* Perguntas */}
-          {!importedFromAi && (
+          <StepPanel stepper={stepper} index={0}>
+            {/* Identificação */}
             <div className="space-y-4">
-              <div className="flex items-center justify-between">
-                <h3 className="font-display text-xs font-bold uppercase tracking-wide text-ink-label">
-                  Perguntas
-                </h3>
-                <Button intent="ghost" size="sm" onClick={addQuestion}>
-                  <Plus size={14} strokeWidth={1.75} />
-                  Adicionar pergunta
-                </Button>
+              <h3 className="font-display text-xs font-bold uppercase tracking-wide text-ink-label">
+                Identificação
+              </h3>
+              <FormField label="Título *" htmlFor="fe-title">
+                <Input
+                  id="fe-title"
+                  value={title}
+                  onChange={(e) => setField('title', e.target.value)}
+                  placeholder="Ex.: Avaliação Final — Compliance 2026"
+                />
+              </FormField>
+              <FormField
+                label="Descrição"
+                htmlFor="fe-description"
+                hint="Opcional."
+              >
+                <Textarea
+                  id="fe-description"
+                  rows={2}
+                  value={description}
+                  onChange={(e) => setField('description', e.target.value)}
+                />
+              </FormField>
+              <FormField label="Imagem da avaliação" htmlFor="fe-image">
+                <CourseImageField
+                  value={imageUrl || null}
+                  onChange={(v) => setField('imageUrl', v ?? '')}
+                  alt="Pré-visualização da imagem da avaliação"
+                />
+              </FormField>
+              <FormField
+                label="Formação associada"
+                htmlFor="fe-course"
+                hint="Opcional — deixa em «Geral» para uma avaliação sem curso associado."
+              >
+                <Select
+                  items={[
+                    { value: '', label: 'Geral (sem curso)' },
+                    ...courses.map((c: Course) => ({
+                      value: String(c.id),
+                      label: c.title,
+                    })),
+                  ]}
+                  value={courseId}
+                  onValueChange={(v) => setField('courseId', v)}
+                />
+              </FormField>
+            </div>
+          </StepPanel>
+          <StepPanel stepper={stepper} index={1}>
+            {/* Disponibilidade e nota */}
+            <div className="space-y-4">
+              <h3 className="font-display text-xs font-bold uppercase tracking-wide text-ink-label">
+                Disponibilidade e nota
+              </h3>
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                <FormField label="Início" htmlFor="fe-start" hint="Opcional.">
+                  <Input
+                    id="fe-start"
+                    type="datetime-local"
+                    value={availableFrom}
+                    onChange={(e) => setField('availableFrom', e.target.value)}
+                  />
+                </FormField>
+                <FormField label="Fim" htmlFor="fe-end" hint="Opcional.">
+                  <Input
+                    id="fe-end"
+                    type="datetime-local"
+                    value={availableUntil}
+                    onChange={(e) => setField('availableUntil', e.target.value)}
+                    invalid={!datesOk}
+                  />
+                </FormField>
               </div>
-
-              {questions.map((q, qIndex) => (
-                <div
-                  key={qIndex}
-                  className="space-y-3 rounded-card border border-border p-4"
+              {!datesOk && (
+                <p className="text-xs text-danger-ink">
+                  A data/hora de fim tem de ser posterior à de início.
+                </p>
+              )}
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                <FormField
+                  label="Nota máxima"
+                  htmlFor="fe-maxgrade"
+                  hint="Ex.: 20, 10 ou 100."
                 >
-                  <div className="flex items-start gap-3">
-                    <div className="flex-1 space-y-3">
-                      <Select
-                        items={QUESTION_TYPE_ITEMS}
-                        value={q.type}
-                        onValueChange={(v) =>
-                          updateQuestion(qIndex, {
-                            type: v as FormalQuestionType,
-                            options:
-                              v === 'OPEN_TEXT'
-                                ? []
-                                : q.options.length
-                                  ? q.options
-                                  : blankQuestion().options,
-                          })
-                        }
+                  <Input
+                    id="fe-maxgrade"
+                    type="number"
+                    min={1}
+                    value={maxGrade}
+                    onChange={(e) => setField('maxGrade', e.target.value)}
+                  />
+                </FormField>
+                <FormField label="Nota de aprovação (%)" htmlFor="fe-passing">
+                  <Input
+                    id="fe-passing"
+                    type="number"
+                    min={0}
+                    max={100}
+                    value={passingScore}
+                    onChange={(e) => setField('passingScore', e.target.value)}
+                  />
+                </FormField>
+              </div>
+            </div>
+          </StepPanel>
+          <StepPanel stepper={stepper} index={2}>
+            {/* Departamentos */}
+            <div className="space-y-3">
+              <h3 className="font-display text-xs font-bold uppercase tracking-wide text-ink-label">
+                Departamentos
+              </h3>
+              <label className="flex items-center gap-2 text-sm text-ink">
+                <Checkbox
+                  checked={allDepartments}
+                  onChange={(e) => setField('allDepartments', e.target.checked)}
+                />
+                Todos os departamentos
+              </label>
+              {!allDepartments && (
+                <div className="grid max-h-40 grid-cols-2 gap-2 overflow-y-auto rounded-card border border-border p-3">
+                  {departments.map((d) => (
+                    <label
+                      key={d.id}
+                      className="flex items-center gap-2 text-sm text-ink"
+                    >
+                      <Checkbox
+                        checked={targetDepartmentIds.includes(d.id)}
+                        onChange={() => toggleDepartment(d.id)}
                       />
-                      <Textarea
-                        rows={2}
-                        value={q.questionText}
-                        onChange={(e) =>
-                          updateQuestion(qIndex, {
-                            questionText: e.target.value,
-                          })
-                        }
-                        placeholder={`Pergunta ${qIndex + 1}`}
-                      />
-                    </div>
-                    {questions.length > 1 && (
-                      <IconButton
-                        icon={Trash2}
-                        label="Remover pergunta"
-                        intent="ghostDanger"
-                        size="compact"
-                        className="mt-1"
-                        type="button"
-                        onClick={() => removeQuestion(qIndex)}
-                      />
-                    )}
-                  </div>
-
-                  {q.type !== 'OPEN_TEXT' && (
-                    <div className="space-y-2 pl-1">
-                      {q.options.map((o, oIndex) => (
-                        <div key={oIndex} className="flex items-center gap-2">
-                          <input
-                            type={
-                              q.type === 'MULTIPLE_CHOICE_SINGLE'
-                                ? 'radio'
-                                : 'checkbox'
-                            }
-                            name={`fe-correct-${qIndex}`}
-                            checked={o.isCorrect}
-                            onChange={(e) =>
-                              updateOption(qIndex, oIndex, {
-                                isCorrect: e.target.checked,
-                              })
-                            }
-                            className="h-4 w-4"
-                          />
-                          <Input
-                            value={o.text}
-                            onChange={(e) =>
-                              updateOption(qIndex, oIndex, {
-                                text: e.target.value,
-                              })
-                            }
-                            placeholder={`Opção ${oIndex + 1}`}
-                            className="flex-1"
-                          />
-                          {q.options.length > 2 && (
-                            <IconButton
-                              icon={Trash2}
-                              label="Remover opção"
-                              intent="ghostDanger"
-                              size="xs"
-                              type="button"
-                              onClick={() => removeOption(qIndex, oIndex)}
-                            />
-                          )}
-                        </div>
-                      ))}
-                      <Button
-                        intent="ghost"
-                        size="sm"
-                        onClick={() => addOption(qIndex)}
-                      >
-                        <Plus size={12} strokeWidth={1.75} />
-                        Adicionar opção
-                      </Button>
-                    </div>
+                      {d.name}
+                    </label>
+                  ))}
+                  {departments.length === 0 && (
+                    <span className="text-xs text-ink-faint">
+                      A carregar departamentos…
+                    </span>
                   )}
                 </div>
-              ))}
+              )}
             </div>
-          )}
+          </StepPanel>
+          <StepPanel stepper={stepper} index={3}>
+            {/* Perguntas */}
+            {!importedFromAi && (
+              <div className="space-y-4">
+                <div className="flex items-center justify-between">
+                  <h3 className="font-display text-xs font-bold uppercase tracking-wide text-ink-label">
+                    Perguntas
+                  </h3>
+                  <Button intent="ghost" size="sm" onClick={addQuestion}>
+                    <Plus size={14} strokeWidth={1.75} />
+                    Adicionar pergunta
+                  </Button>
+                </div>
+
+                {questions.map((q, qIndex) => (
+                  <div
+                    key={qIndex}
+                    className="space-y-3 rounded-card border border-border p-4"
+                  >
+                    <div className="flex items-start gap-3">
+                      <div className="flex-1 space-y-3">
+                        <Select
+                          items={QUESTION_TYPE_ITEMS}
+                          value={q.type}
+                          onValueChange={(v) =>
+                            updateQuestion(qIndex, {
+                              type: v as FormalQuestionType,
+                              options:
+                                v === 'OPEN_TEXT'
+                                  ? []
+                                  : q.options.length
+                                    ? q.options
+                                    : blankQuestion().options,
+                            })
+                          }
+                        />
+                        <Textarea
+                          rows={2}
+                          value={q.questionText}
+                          onChange={(e) =>
+                            updateQuestion(qIndex, {
+                              questionText: e.target.value,
+                            })
+                          }
+                          placeholder={`Pergunta ${qIndex + 1}`}
+                        />
+                      </div>
+                      {questions.length > 1 && (
+                        <IconButton
+                          icon={Trash2}
+                          label="Remover pergunta"
+                          intent="ghostDanger"
+                          size="compact"
+                          className="mt-1"
+                          type="button"
+                          onClick={() => removeQuestion(qIndex)}
+                        />
+                      )}
+                    </div>
+
+                    {q.type !== 'OPEN_TEXT' && (
+                      <div className="space-y-2 pl-1">
+                        {q.options.map((o, oIndex) => (
+                          <div key={oIndex} className="flex items-center gap-2">
+                            <input
+                              type={
+                                q.type === 'MULTIPLE_CHOICE_SINGLE'
+                                  ? 'radio'
+                                  : 'checkbox'
+                              }
+                              name={`fe-correct-${qIndex}`}
+                              checked={o.isCorrect}
+                              onChange={(e) =>
+                                updateOption(qIndex, oIndex, {
+                                  isCorrect: e.target.checked,
+                                })
+                              }
+                              className="h-4 w-4"
+                            />
+                            <Input
+                              value={o.text}
+                              onChange={(e) =>
+                                updateOption(qIndex, oIndex, {
+                                  text: e.target.value,
+                                })
+                              }
+                              placeholder={`Opção ${oIndex + 1}`}
+                              className="flex-1"
+                            />
+                            {q.options.length > 2 && (
+                              <IconButton
+                                icon={Trash2}
+                                label="Remover opção"
+                                intent="ghostDanger"
+                                size="xs"
+                                type="button"
+                                onClick={() => removeOption(qIndex, oIndex)}
+                              />
+                            )}
+                          </div>
+                        ))}
+                        <Button
+                          intent="ghost"
+                          size="sm"
+                          onClick={() => addOption(qIndex)}
+                        >
+                          <Plus size={12} strokeWidth={1.75} />
+                          Adicionar opção
+                        </Button>
+                      </div>
+                    )}
+                  </div>
+                ))}
+              </div>
+            )}
+          </StepPanel>
         </div>
 
-        <div className="mt-6 flex justify-end gap-3">
-          <Button intent="ghost" onClick={onClose} disabled={loading}>
-            Cancelar
-          </Button>
+        <StepFooter stepper={stepper} onCancel={onClose}>
           <Button
             onClick={handleSubmit}
             disabled={!canSubmit}
@@ -625,7 +649,7 @@ export function CreateFormalEvaluationModal({
           >
             {editing ? 'Guardar alterações' : 'Criar avaliação'}
           </Button>
-        </div>
+        </StepFooter>
       </ModalContent>
     </Modal>
   );

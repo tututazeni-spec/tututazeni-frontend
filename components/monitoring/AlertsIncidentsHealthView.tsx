@@ -52,6 +52,12 @@ import type {
   IncidentsData,
   UpdateIncidentPayload,
 } from './coreMonitoringTypes';
+import {
+  ModalSteps,
+  StepFooter,
+  StepPanel,
+  useStepper,
+} from '@/components/ui/Stepper';
 
 const fmtMin = (m: number | null) => {
   if (m === null) return '—';
@@ -422,6 +428,8 @@ interface NewIncidentModalProps {
   onClose: () => void;
 }
 
+const NEW_INCIDENT_MODAL_STEPS = ['Incidente', 'Impacto'] as const;
+
 function NewIncidentModal({ busy, onCreate, onClose }: NewIncidentModalProps) {
   const [form, setForm] = useState<CreateIncidentPayload>({
     title: '',
@@ -434,78 +442,81 @@ function NewIncidentModal({ busy, onCreate, onClose }: NewIncidentModalProps) {
     k: K,
     v: CreateIncidentPayload[K],
   ) => setForm((f) => ({ ...f, [k]: v }));
+  const stepper = useStepper(NEW_INCIDENT_MODAL_STEPS);
   return (
     <Modal open onOpenChange={(o) => !o && onClose()}>
       <ModalContent title="Novo incidente" className="max-w-lg">
+        <ModalSteps stepper={stepper} />
         <div className="mt-4 space-y-4">
-          <FormField label="Título" htmlFor="inc-title">
-            <Input
-              id="inc-title"
-              maxLength={200}
-              value={form.title}
-              onChange={(e) => set('title', e.target.value)}
-            />
-          </FormField>
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-            <FormField label="Categoria" htmlFor="inc-cat">
-              <select
-                id="inc-cat"
-                className={selectCls}
-                value={form.category}
-                onChange={(e) => set('category', e.target.value)}
-              >
-                {INCIDENT_CATEGORIES.map((c) => (
-                  <option key={c} value={c}>
-                    {INCIDENT_CATEGORY_LABEL[c]}
-                  </option>
-                ))}
-              </select>
+          <StepPanel stepper={stepper} index={0}>
+            <FormField label="Título" htmlFor="inc-title">
+              <Input
+                id="inc-title"
+                maxLength={200}
+                value={form.title}
+                onChange={(e) => set('title', e.target.value)}
+              />
             </FormField>
-            <FormField label="Serviço afectado" htmlFor="inc-comp">
-              <select
-                id="inc-comp"
-                className={selectCls}
-                value={form.component}
-                onChange={(e) => set('component', e.target.value)}
-              >
-                {INCIDENT_COMPONENTS.map((c) => (
-                  <option key={c} value={c}>
-                    {INCIDENT_COMPONENT_LABEL[c]}
-                  </option>
-                ))}
-              </select>
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+              <FormField label="Categoria" htmlFor="inc-cat">
+                <select
+                  id="inc-cat"
+                  className={selectCls}
+                  value={form.category}
+                  onChange={(e) => set('category', e.target.value)}
+                >
+                  {INCIDENT_CATEGORIES.map((c) => (
+                    <option key={c} value={c}>
+                      {INCIDENT_CATEGORY_LABEL[c]}
+                    </option>
+                  ))}
+                </select>
+              </FormField>
+              <FormField label="Serviço afectado" htmlFor="inc-comp">
+                <select
+                  id="inc-comp"
+                  className={selectCls}
+                  value={form.component}
+                  onChange={(e) => set('component', e.target.value)}
+                >
+                  {INCIDENT_COMPONENTS.map((c) => (
+                    <option key={c} value={c}>
+                      {INCIDENT_COMPONENT_LABEL[c]}
+                    </option>
+                  ))}
+                </select>
+              </FormField>
+              <FormField label="Severidade" htmlFor="inc-sev">
+                <select
+                  id="inc-sev"
+                  className={selectCls}
+                  value={form.severity}
+                  onChange={(e) =>
+                    set(
+                      'severity',
+                      e.target.value as CreateIncidentPayload['severity'],
+                    )
+                  }
+                >
+                  <option value="INFO">Baixa</option>
+                  <option value="WARNING">Média</option>
+                  <option value="CRITICAL">Crítica</option>
+                </select>
+              </FormField>
+            </div>
+          </StepPanel>
+          <StepPanel stepper={stepper} index={1}>
+            <FormField label="Impacto" htmlFor="inc-impact">
+              <Textarea
+                id="inc-impact"
+                rows={3}
+                maxLength={4000}
+                value={form.impact ?? ''}
+                onChange={(e) => set('impact', e.target.value)}
+              />
             </FormField>
-            <FormField label="Severidade" htmlFor="inc-sev">
-              <select
-                id="inc-sev"
-                className={selectCls}
-                value={form.severity}
-                onChange={(e) =>
-                  set(
-                    'severity',
-                    e.target.value as CreateIncidentPayload['severity'],
-                  )
-                }
-              >
-                <option value="INFO">Baixa</option>
-                <option value="WARNING">Média</option>
-                <option value="CRITICAL">Crítica</option>
-              </select>
-            </FormField>
-          </div>
-          <FormField label="Impacto" htmlFor="inc-impact">
-            <Textarea
-              id="inc-impact"
-              rows={3}
-              maxLength={4000}
-              value={form.impact ?? ''}
-              onChange={(e) => set('impact', e.target.value)}
-            />
-          </FormField>
-          <div className="flex justify-end gap-2">
-            <Button intent="ghost" onClick={onClose}>
-              Cancelar
-            </Button>
+          </StepPanel>
+          <StepFooter stepper={stepper} onCancel={onClose}>
             <Button
               loading={busy}
               disabled={form.title.trim().length === 0}
@@ -519,7 +530,7 @@ function NewIncidentModal({ busy, onCreate, onClose }: NewIncidentModalProps) {
             >
               Criar incidente
             </Button>
-          </div>
+          </StepFooter>
         </div>
       </ModalContent>
     </Modal>

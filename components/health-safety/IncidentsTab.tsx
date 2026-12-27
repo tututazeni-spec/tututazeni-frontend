@@ -55,8 +55,15 @@ import {
 } from './HsParts';
 import { PayrollExportForm } from './PayrollExportForm';
 import type { HsIncidentKind, HsRiskLevel, IncidentSummary } from './types';
+import { StepPanel, useStepper } from '@/components/ui/Stepper';
 
 type View = 'LIST' | 'BOARD' | 'MINE';
+
+const REPORT_FORM_STEPS = [
+  'Ocorrência',
+  'Descrição',
+  'Sinistrado e anexos',
+] as const;
 
 function ReportForm({ onClose }: { onClose: () => void }) {
   const notify = useToast();
@@ -114,8 +121,17 @@ function ReportForm({ onClose }: { onClose: () => void }) {
     );
   };
 
+  const validateStep = (s: number): string => {
+    if (s === 0 && !when) return 'Indique a data e hora.';
+    if (s === 1 && description.trim().length < 10) {
+      return 'Descreva o que aconteceu (mínimo 10 caracteres).';
+    }
+    return '';
+  };
+  const stepper = useStepper(REPORT_FORM_STEPS, validateStep);
   return (
     <FormModal
+      stepper={stepper}
       title="Reportar ocorrência"
       description="Registe só os factos. Qualquer pessoa pode reportar; a equipa de SST trata do seguimento."
       onClose={onClose}
@@ -125,91 +141,97 @@ function ReportForm({ onClose }: { onClose: () => void }) {
       submitLabel="Reportar"
       wide
     >
-      <div className="grid gap-4 sm:grid-cols-2">
-        <FormField label="Tipo" htmlFor="inc-kind">
-          <NativeSelect
-            id="inc-kind"
-            className="w-full"
-            value={kind}
-            onChange={(e) => setKind(e.target.value as HsIncidentKind)}
-          >
-            {Object.entries(INCIDENT_KIND).map(([v, l]) => (
-              <option key={v} value={v}>
-                {l}
-              </option>
-            ))}
-          </NativeSelect>
-        </FormField>
-        <FormField label="Gravidade" htmlFor="inc-sev">
-          <NativeSelect
-            id="inc-sev"
-            className="w-full"
-            value={severity}
-            onChange={(e) => setSeverity(e.target.value as HsRiskLevel)}
-          >
-            {Object.entries(RISK_LEVEL).map(([v, b]) => (
-              <option key={v} value={v}>
-                {b.label}
-              </option>
-            ))}
-          </NativeSelect>
-        </FormField>
-        <FormField label="Data e hora" htmlFor="inc-when">
-          <Input
-            id="inc-when"
-            type="datetime-local"
-            value={when}
-            onChange={(e) => setWhen(e.target.value)}
+      <StepPanel stepper={stepper} index={0}>
+        <div className="grid gap-4 sm:grid-cols-2">
+          <FormField label="Tipo" htmlFor="inc-kind">
+            <NativeSelect
+              id="inc-kind"
+              className="w-full"
+              value={kind}
+              onChange={(e) => setKind(e.target.value as HsIncidentKind)}
+            >
+              {Object.entries(INCIDENT_KIND).map(([v, l]) => (
+                <option key={v} value={v}>
+                  {l}
+                </option>
+              ))}
+            </NativeSelect>
+          </FormField>
+          <FormField label="Gravidade" htmlFor="inc-sev">
+            <NativeSelect
+              id="inc-sev"
+              className="w-full"
+              value={severity}
+              onChange={(e) => setSeverity(e.target.value as HsRiskLevel)}
+            >
+              {Object.entries(RISK_LEVEL).map(([v, b]) => (
+                <option key={v} value={v}>
+                  {b.label}
+                </option>
+              ))}
+            </NativeSelect>
+          </FormField>
+          <FormField label="Data e hora" htmlFor="inc-when">
+            <Input
+              id="inc-when"
+              type="datetime-local"
+              value={when}
+              onChange={(e) => setWhen(e.target.value)}
+            />
+          </FormField>
+          <FormField label="Local" htmlFor="inc-loc">
+            <Input
+              id="inc-loc"
+              value={location}
+              onChange={(e) => setLocation(e.target.value)}
+            />
+          </FormField>
+        </div>
+      </StepPanel>
+      <StepPanel stepper={stepper} index={1}>
+        <FormField label="O que aconteceu" htmlFor="inc-desc">
+          <Textarea
+            id="inc-desc"
+            rows={4}
+            value={description}
+            onChange={(e) => setDescription(e.target.value)}
           />
         </FormField>
-        <FormField label="Local" htmlFor="inc-loc">
-          <Input
-            id="inc-loc"
-            value={location}
-            onChange={(e) => setLocation(e.target.value)}
+        <FormField label="Medidas imediatas" htmlFor="inc-meas">
+          <Textarea
+            id="inc-meas"
+            rows={2}
+            value={measures}
+            onChange={(e) => setMeasures(e.target.value)}
           />
         </FormField>
-      </div>
-      <FormField label="O que aconteceu" htmlFor="inc-desc">
-        <Textarea
-          id="inc-desc"
-          rows={4}
-          value={description}
-          onChange={(e) => setDescription(e.target.value)}
+      </StepPanel>
+      <StepPanel stepper={stepper} index={2}>
+        <UserField
+          label="Colaborador sinistrado (se aplicável)"
+          htmlFor="inc-injured"
+          value={injured}
+          onChange={setInjured}
         />
-      </FormField>
-      <FormField label="Medidas imediatas" htmlFor="inc-meas">
-        <Textarea
-          id="inc-meas"
-          rows={2}
-          value={measures}
-          onChange={(e) => setMeasures(e.target.value)}
+        <FileAttach
+          label="Fotografias (até 5)"
+          purpose="HS_EVIDENCE"
+          value={photos}
+          onChange={setPhotos}
+          max={5}
+          camera
         />
-      </FormField>
-      <UserField
-        label="Colaborador sinistrado (se aplicável)"
-        htmlFor="inc-injured"
-        value={injured}
-        onChange={setInjured}
-      />
-      <FileAttach
-        label="Fotografias (até 5)"
-        purpose="HS_EVIDENCE"
-        value={photos}
-        onChange={setPhotos}
-        max={5}
-        camera
-      />
-      <div className="flex items-center gap-3">
-        <Button intent="secondary" size="sm" type="button" onClick={locate}>
-          Usar a minha localização
-        </Button>
-        {coords && (
-          <span className="font-body text-xs text-ink-muted">
-            {coords.lat.toFixed(5)}, {coords.lng.toFixed(5)}
-          </span>
-        )}
-      </div>
+        <div className="flex items-center gap-3">
+          <Button intent="secondary" size="sm" type="button" onClick={locate}>
+            Usar a minha localização
+          </Button>
+          {coords && (
+            <span className="font-body text-xs text-ink-muted">
+              {coords.lat.toFixed(5)}, {coords.lng.toFixed(5)}
+            </span>
+          )}
+        </div>
+      </StepPanel>
     </FormModal>
   );
 }

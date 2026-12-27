@@ -18,6 +18,9 @@ export default defineConfig({
   plugins: [react(), tsconfigPaths()],
   test: {
     environment: 'jsdom',
+    // Os modais com stepper montam todas as etapas; 5 s não chega com a
+    // suite inteira em paralelo.
+    testTimeout: 20000,
     setupFiles: ['./vitest.setup.ts'],
     exclude: [...configDefaults.exclude, '.claude/**'],
   },

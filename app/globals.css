@@ -499,13 +499,15 @@ button:not([class*='focus-visible']):focus-visible {
   transform: none !important;
 }
 
-/* <select> nativos: mesmo contorno e texto dos Select/Combobox partilhados */
-select {
+/* <select> nativos: mesmo contorno e texto dos Select/Combobox partilhados.
+   Esta regra está fora de @layer e ganha às utilitárias do Tailwind, por isso
+   tem de excluir a variante underline (senão o contorno nunca desaparece). */
+select:not([data-variant='underline']) {
   border: 1.5px solid var(--color-field);
   border-radius: var(--radius-control);
   color: var(--color-field-ink);
 }
-select:focus {
+select:not([data-variant='underline']):focus {
   outline: none;
   box-shadow: 0 0 0 3px var(--color-field-soft);
 }

@@ -40,6 +40,38 @@ export interface PublicVacancyDetail extends PublicVacancyItem {
   education: string | null;
   experience: string | null;
   benefits: string | null;
+  professionalArea: string | null;
+  professionalCategory: string | null;
+  educationField: string | null;
+  summary: string | null;
+  dailyActivities: string | null;
+  expectedResults: string | null;
+  challenges: string | null;
+  teamInfo: string | null;
+  companyOffer: string | null;
+  careerProgression: string | null;
+  minExperienceYears: number | null;
+  desiredExperienceYears: number | null;
+  preferredTechnicalSkills: string[] | null;
+  preferredBehavioralSkills: string[] | null;
+  preferredLanguages: string[] | null;
+  certifications: string[] | null;
+  preferredCertifications: string[] | null;
+  subsidies: string[] | null;
+  additionalBenefits: string[] | null;
+  specificKnowledge: string[] | null;
+  country: string | null;
+  province: string | null;
+  municipality: string | null;
+  workAddress: string | null;
+  workSchedule: string | null;
+  workRegime: string | null;
+  travelAvailability: boolean | null;
+  commuteAvailability: boolean | null;
+  relocationAvailability: boolean | null;
+  salaryPeriod: string | null;
+  salaryNegotiable: boolean;
+  compensationRegime: string | null;
   questions: { question: string; type: 'YES_NO' | 'NUMBER' | 'TEXT' }[];
 }
 

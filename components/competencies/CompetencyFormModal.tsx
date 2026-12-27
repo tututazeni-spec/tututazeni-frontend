@@ -41,6 +41,12 @@ import type { CompetencyCategory } from './types';
 import type { CompetencyDetail } from './types';
 import { Checkbox } from '@/components/ui/Checkbox';
 import { Skeleton } from '@/components/ui/Skeleton';
+import {
+  ModalSteps,
+  StepFooter,
+  StepPanel,
+  useStepper,
+} from '@/components/ui/Stepper';
 
 /** Famílias de competências sugeridas; o Combobox também aceita outra escrita à mão. */
 const FAMILY_OPTIONS = [
@@ -144,6 +150,12 @@ interface CompetencyFormProps {
   onClose: () => void;
   onSuccess: () => void;
 }
+
+const COMPETENCY_FORM_STEPS = [
+  'Identificação',
+  'Classificação',
+  'Responsável e regras',
+] as const;
 
 function CompetencyForm({
   competencyId,
@@ -257,8 +269,14 @@ function CompetencyForm({
     save.mutate(body);
   };
 
+  const validateStep = (s: number): string => {
+    if (s === 0 && !name.trim()) return 'Indique o nome da competência.';
+    return '';
+  };
+  const stepper = useStepper(COMPETENCY_FORM_STEPS, validateStep);
   return (
     <>
+      <ModalSteps stepper={stepper} />
       <div className="mt-5 space-y-4">
         {submitError && (
           <div className="flex items-center gap-2 rounded-card bg-danger-subtle p-3 text-sm text-danger-ink">
@@ -267,173 +285,178 @@ function CompetencyForm({
           </div>
         )}
 
-        <FormField label="Nome *" htmlFor="cf-name">
-          <Input
-            id="cf-name"
-            value={name}
-            onChange={(e) => setField('name', e.target.value)}
-            placeholder="Ex.: Comunicação Eficaz"
-            maxLength={120}
-            className="w-full"
-          />
-        </FormField>
-
-        <FormField label="Categoria *" htmlFor="cf-category">
-          <Select
-            items={CATEGORY_ITEMS}
-            value={category || undefined}
-            onValueChange={(v) => setField('category', v)}
-            placeholder="Selecionar categoria"
-            className="w-full"
-          />
-        </FormField>
-
-        <FormField label="Descrição" htmlFor="cf-description">
-          <Textarea
-            id="cf-description"
-            value={description}
-            onChange={(e) => setField('description', e.target.value)}
-            rows={3}
-            placeholder="Opcional — o que esta competência representa."
-            className="w-full"
-          />
-        </FormField>
-
-        <FormField label="Tags" htmlFor="cf-tags" hint="Separadas por vírgula.">
-          <Input
-            id="cf-tags"
-            value={tagsRaw}
-            onChange={(e) => setField('tagsRaw', e.target.value)}
-            placeholder="liderança, feedback, comunicação"
-            className="w-full"
-          />
-        </FormField>
-
-        <div className="grid grid-cols-2 gap-4">
-          <FormField label="Código" htmlFor="cf-code">
+        <StepPanel stepper={stepper} index={0}>
+          <FormField label="Nome *" htmlFor="cf-name">
             <Input
-              id="cf-code"
-              value={code}
-              onChange={(e) => setField('code', e.target.value)}
-              placeholder="Ex.: COMP-014"
-              maxLength={60}
+              id="cf-name"
+              value={name}
+              onChange={(e) => setField('name', e.target.value)}
+              placeholder="Ex.: Comunicação Eficaz"
+              maxLength={120}
               className="w-full"
             />
           </FormField>
-          <FormField label="Família" htmlFor="cf-family">
-            <Combobox
-              items={FAMILY_OPTIONS}
-              value={family || undefined}
-              onValueChange={(v) => setField('family', v)}
-              placeholder="Selecionar família"
-              searchPlaceholder="Escreva para filtrar ou indicar outra…"
-              allowCustom
-            />
-          </FormField>
-        </div>
 
-        <FormField
-          label="Objetivo"
-          htmlFor="cf-objective"
-          hint="Escolha uma sugestão da categoria ou escreva o seu."
-        >
-          {manualObjective ? (
-            <Textarea
-              id="cf-objective"
-              value={objective}
-              onChange={(e) => setField('objective', e.target.value)}
-              placeholder="Escreva o objetivo da competência"
-              rows={2}
-              className="w-full"
-            />
-          ) : (
-            <Combobox
-              items={objectiveItems}
-              value={objective || undefined}
-              onValueChange={(v) => setField('objective', v)}
-              placeholder={
-                category
-                  ? 'Selecionar ou escrever o objetivo'
-                  : 'Escolha primeiro a categoria ou escreva o objetivo'
-              }
-              searchPlaceholder="Escreva para filtrar ou indicar outro…"
-              allowCustom
-            />
-          )}
-          <button
-            type="button"
-            onClick={() => setManualObjective((m) => !m)}
-            className="mt-1 text-xs font-medium text-[#0F1F3D] underline underline-offset-2"
-          >
-            {manualObjective ? 'Escolher da lista' : 'Escrever manualmente'}
-          </button>
-        </FormField>
-
-        <DepartmentUserPicker
-          label="Responsável pela competência"
-          htmlFor="cf-owner"
-          value={owner}
-          onChange={(v) => setField('owner', v)}
-        />
-
-        <div className="grid grid-cols-2 gap-y-2">
-          <label className="flex items-center gap-2 text-sm text-ink-muted">
-            <Checkbox
-              checked={isCritical}
-              onChange={(e) => setField('isCritical', e.target.checked)}
-            />
-            Competência crítica
-          </label>
-          <label className="flex items-center gap-2 text-sm text-ink-muted">
-            <Checkbox
-              checked={isStrategic}
-              onChange={(e) => setField('isStrategic', e.target.checked)}
-            />
-            Competência estratégica
-          </label>
-          <label className="flex items-center gap-2 text-sm text-ink-muted">
-            <Checkbox
-              checked={isMandatory}
-              onChange={(e) => setField('isMandatory', e.target.checked)}
-            />
-            Obrigatória
-          </label>
-          <label className="flex items-center gap-2 text-sm text-ink-muted">
-            <Checkbox
-              checked={isAssessable}
-              onChange={(e) => setField('isAssessable', e.target.checked)}
-            />
-            Avaliável
-          </label>
-          <label className="flex items-center gap-2 text-sm text-ink-muted">
-            <Checkbox
-              checked={isDevelopable}
-              onChange={(e) => setField('isDevelopable', e.target.checked)}
-            />
-            Desenvolvível
-          </label>
-        </div>
-
-        {editing && (
-          <FormField label="Estado" htmlFor="cf-status">
+          <FormField label="Categoria *" htmlFor="cf-category">
             <Select
-              items={STATUS_ITEMS}
-              value={status}
-              onValueChange={(v) => setField('status', v)}
+              items={CATEGORY_ITEMS}
+              value={category || undefined}
+              onValueChange={(v) => setField('category', v)}
+              placeholder="Selecionar categoria"
               className="w-full"
             />
           </FormField>
-        )}
+
+          <FormField label="Descrição" htmlFor="cf-description">
+            <Textarea
+              id="cf-description"
+              value={description}
+              onChange={(e) => setField('description', e.target.value)}
+              rows={3}
+              placeholder="Opcional — o que esta competência representa."
+              className="w-full"
+            />
+          </FormField>
+
+          <FormField
+            label="Tags"
+            htmlFor="cf-tags"
+            hint="Separadas por vírgula."
+          >
+            <Input
+              id="cf-tags"
+              value={tagsRaw}
+              onChange={(e) => setField('tagsRaw', e.target.value)}
+              placeholder="liderança, feedback, comunicação"
+              className="w-full"
+            />
+          </FormField>
+        </StepPanel>
+        <StepPanel stepper={stepper} index={1}>
+          <div className="grid grid-cols-2 gap-4">
+            <FormField label="Código" htmlFor="cf-code">
+              <Input
+                id="cf-code"
+                value={code}
+                onChange={(e) => setField('code', e.target.value)}
+                placeholder="Ex.: COMP-014"
+                maxLength={60}
+                className="w-full"
+              />
+            </FormField>
+            <FormField label="Família" htmlFor="cf-family">
+              <Combobox
+                items={FAMILY_OPTIONS}
+                value={family || undefined}
+                onValueChange={(v) => setField('family', v)}
+                placeholder="Selecionar família"
+                searchPlaceholder="Escreva para filtrar ou indicar outra…"
+                allowCustom
+              />
+            </FormField>
+          </div>
+
+          <FormField
+            label="Objetivo"
+            htmlFor="cf-objective"
+            hint="Escolha uma sugestão da categoria ou escreva o seu."
+          >
+            {manualObjective ? (
+              <Textarea
+                id="cf-objective"
+                value={objective}
+                onChange={(e) => setField('objective', e.target.value)}
+                placeholder="Escreva o objetivo da competência"
+                rows={2}
+                className="w-full"
+              />
+            ) : (
+              <Combobox
+                items={objectiveItems}
+                value={objective || undefined}
+                onValueChange={(v) => setField('objective', v)}
+                placeholder={
+                  category
+                    ? 'Selecionar ou escrever o objetivo'
+                    : 'Escolha primeiro a categoria ou escreva o objetivo'
+                }
+                searchPlaceholder="Escreva para filtrar ou indicar outro…"
+                allowCustom
+              />
+            )}
+            <button
+              type="button"
+              onClick={() => setManualObjective((m) => !m)}
+              className="mt-1 text-xs font-medium text-[#0F1F3D] underline underline-offset-2"
+            >
+              {manualObjective ? 'Escolher da lista' : 'Escrever manualmente'}
+            </button>
+          </FormField>
+        </StepPanel>
+        <StepPanel stepper={stepper} index={2}>
+          <DepartmentUserPicker
+            label="Responsável pela competência"
+            htmlFor="cf-owner"
+            value={owner}
+            onChange={(v) => setField('owner', v)}
+          />
+
+          <div className="grid grid-cols-2 gap-y-2">
+            <label className="flex items-center gap-2 text-sm text-ink-muted">
+              <Checkbox
+                checked={isCritical}
+                onChange={(e) => setField('isCritical', e.target.checked)}
+              />
+              Competência crítica
+            </label>
+            <label className="flex items-center gap-2 text-sm text-ink-muted">
+              <Checkbox
+                checked={isStrategic}
+                onChange={(e) => setField('isStrategic', e.target.checked)}
+              />
+              Competência estratégica
+            </label>
+            <label className="flex items-center gap-2 text-sm text-ink-muted">
+              <Checkbox
+                checked={isMandatory}
+                onChange={(e) => setField('isMandatory', e.target.checked)}
+              />
+              Obrigatória
+            </label>
+            <label className="flex items-center gap-2 text-sm text-ink-muted">
+              <Checkbox
+                checked={isAssessable}
+                onChange={(e) => setField('isAssessable', e.target.checked)}
+              />
+              Avaliável
+            </label>
+            <label className="flex items-center gap-2 text-sm text-ink-muted">
+              <Checkbox
+                checked={isDevelopable}
+                onChange={(e) => setField('isDevelopable', e.target.checked)}
+              />
+              Desenvolvível
+            </label>
+          </div>
+
+          {editing && (
+            <FormField label="Estado" htmlFor="cf-status">
+              <Select
+                items={STATUS_ITEMS}
+                value={status}
+                onValueChange={(v) => setField('status', v)}
+                className="w-full"
+              />
+            </FormField>
+          )}
+        </StepPanel>
       </div>
 
-      <div className="mt-6 flex justify-end gap-3">
-        <Button intent="ghost" onClick={onClose} disabled={loading}>
-          Cancelar
-        </Button>
+      <StepFooter stepper={stepper} onCancel={onClose}>
         <Button onClick={handleSubmit} disabled={!canSubmit} loading={loading}>
           {editing ? 'Guardar' : 'Criar'}
         </Button>
-      </div>
+      </StepFooter>
     </>
   );
 }

@@ -1,5 +1,15 @@
 import { describe, expect, test, vi, beforeEach } from 'vitest';
-import { render, screen, fireEvent, waitFor } from '@testing-library/react';
+import {
+  render,
+  screen,
+  fireEvent,
+  waitFor,
+  configure,
+} from '@testing-library/react';
+import { goToLastStep } from '@/components/ui/stepperTestUtils';
+
+// Os painéis das outras etapas ficam escondidos mas montados.
+configure({ defaultHidden: true });
 
 const post = vi.fn().mockResolvedValue({ id: 11 });
 const put = vi.fn().mockResolvedValue({ id: 5 });
@@ -96,7 +106,14 @@ describe('CompetencyFormModal — modo criação', () => {
   test('mostra o título "Nova competência" e "Criar" desativado sem nome', () => {
     render(<CompetencyFormModal onClose={vi.fn()} onSuccess={vi.fn()} />);
     expect(screen.getByText('Nova competência')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Criar' })).toBeDisabled();
+    goToLastStep();
+    expect(
+      screen.getByText('Indique o nome da competência.'),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByRole('button', { name: 'Criar' }),
+    ).not.toBeInTheDocument();
+    expect(post).not.toHaveBeenCalled();
   });
 
   test('preencher nome + categoria e Criar envia POST /competencies', async () => {
@@ -112,6 +129,7 @@ describe('CompetencyFormModal — modo criação', () => {
       target: { value: 'vendas, , persuasão' },
     });
 
+    goToLastStep();
     const criar = screen.getByRole('button', { name: 'Criar' });
     expect(criar).toBeEnabled();
     fireEvent.click(criar);
@@ -145,6 +163,7 @@ describe('CompetencyFormModal — modo criação', () => {
     fireEvent.change(screen.getByTestId('select'), {
       target: { value: 'SOFT_SKILL' },
     });
+    goToLastStep();
     fireEvent.click(screen.getByRole('button', { name: 'Criar' }));
 
     expect(
@@ -189,6 +208,7 @@ describe('CompetencyFormModal — modo edição', () => {
       />,
     );
 
+    goToLastStep();
     fireEvent.click(screen.getByRole('button', { name: 'Guardar' }));
 
     await waitFor(() => expect(put).toHaveBeenCalledTimes(1));
@@ -221,6 +241,7 @@ describe('CompetencyFormModal — modo edição', () => {
       />,
     );
     expect(screen.getByText('A carregar…')).toBeInTheDocument();
+    goToLastStep();
     expect(
       screen.queryByRole('button', { name: 'Guardar' }),
     ).not.toBeInTheDocument();

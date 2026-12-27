@@ -50,8 +50,11 @@ import {
 import { PpeInspectForm } from './PpeInspectForm';
 import { EMPTY_RULE, RuleFields, type RuleValue } from './RuleFields';
 import type { HsPpeCategory } from './types';
+import { StepPanel, useStepper } from '@/components/ui/Stepper';
 
 type View = 'MINE' | 'ASSIGNED' | 'MISSING' | 'STOCK' | 'CATALOG';
+
+const ASSIGN_FORM_STEPS = ['Colaborador', 'Equipamento'] as const;
 
 function AssignForm({ onClose }: { onClose: () => void }) {
   const notify = useToast();
@@ -63,8 +66,10 @@ function AssignForm({ onClose }: { onClose: () => void }) {
   const [qty, setQty] = useState('1');
   const [location, setLocation] = useState('');
   const [error, setError] = useState('');
+  const stepper = useStepper(ASSIGN_FORM_STEPS);
   return (
     <FormModal
+      stepper={stepper}
       title="Entregar EPI"
       description="O colaborador aceita depois o termo de responsabilidade."
       onClose={onClose}
@@ -92,61 +97,67 @@ function AssignForm({ onClose }: { onClose: () => void }) {
         );
       }}
     >
-      <UserField
-        label="Colaborador"
-        htmlFor="pa-user"
-        value={user}
-        onChange={setUser}
-      />
-      <div className="grid gap-4 sm:grid-cols-2">
-        <FormField label="EPI" htmlFor="pa-type">
-          <NativeSelect
-            id="pa-type"
-            className="w-full"
-            value={typeId}
-            onChange={(e) => setTypeId(e.target.value)}
+      <StepPanel stepper={stepper} index={0}>
+        <UserField
+          label="Colaborador"
+          htmlFor="pa-user"
+          value={user}
+          onChange={setUser}
+        />
+      </StepPanel>
+      <StepPanel stepper={stepper} index={1}>
+        <div className="grid gap-4 sm:grid-cols-2">
+          <FormField label="EPI" htmlFor="pa-type">
+            <NativeSelect
+              id="pa-type"
+              className="w-full"
+              value={typeId}
+              onChange={(e) => setTypeId(e.target.value)}
+            >
+              <option value="">Selecione…</option>
+              {(types.data ?? [])
+                .filter((t) => t.isActive)
+                .map((t) => (
+                  <option key={t.id} value={t.id}>
+                    {t.name}
+                  </option>
+                ))}
+            </NativeSelect>
+          </FormField>
+          <FormField label="Tamanho" htmlFor="pa-size">
+            <Input
+              id="pa-size"
+              value={size}
+              onChange={(e) => setSize(e.target.value)}
+            />
+          </FormField>
+          <FormField label="Quantidade" htmlFor="pa-qty">
+            <Input
+              id="pa-qty"
+              type="number"
+              min={1}
+              value={qty}
+              onChange={(e) => setQty(e.target.value)}
+            />
+          </FormField>
+          <FormField
+            label="Dar baixa no stock de"
+            htmlFor="pa-loc"
+            hint="Local de stock (opcional)."
           >
-            <option value="">Selecione…</option>
-            {(types.data ?? [])
-              .filter((t) => t.isActive)
-              .map((t) => (
-                <option key={t.id} value={t.id}>
-                  {t.name}
-                </option>
-              ))}
-          </NativeSelect>
-        </FormField>
-        <FormField label="Tamanho" htmlFor="pa-size">
-          <Input
-            id="pa-size"
-            value={size}
-            onChange={(e) => setSize(e.target.value)}
-          />
-        </FormField>
-        <FormField label="Quantidade" htmlFor="pa-qty">
-          <Input
-            id="pa-qty"
-            type="number"
-            min={1}
-            value={qty}
-            onChange={(e) => setQty(e.target.value)}
-          />
-        </FormField>
-        <FormField
-          label="Dar baixa no stock de"
-          htmlFor="pa-loc"
-          hint="Local de stock (opcional)."
-        >
-          <Input
-            id="pa-loc"
-            value={location}
-            onChange={(e) => setLocation(e.target.value)}
-          />
-        </FormField>
-      </div>
+            <Input
+              id="pa-loc"
+              value={location}
+              onChange={(e) => setLocation(e.target.value)}
+            />
+          </FormField>
+        </div>
+      </StepPanel>
     </FormModal>
   );
 }
+
+const TYPE_FORM_STEPS = ['Equipamento', 'Aplicabilidade'] as const;
 
 function TypeForm({ onClose }: { onClose: () => void }) {
   const notify = useToast();
@@ -158,8 +169,10 @@ function TypeForm({ onClose }: { onClose: () => void }) {
   const [cost, setCost] = useState('');
   const [rule, setRule] = useState<RuleValue>(EMPTY_RULE);
   const [error, setError] = useState('');
+  const stepper = useStepper(TYPE_FORM_STEPS);
   return (
     <FormModal
+      stepper={stepper}
       title="Novo EPI"
       onClose={onClose}
       pending={create.isPending}
@@ -190,61 +203,67 @@ function TypeForm({ onClose }: { onClose: () => void }) {
         );
       }}
     >
-      <div className="grid gap-4 sm:grid-cols-2">
-        <FormField label="Código" htmlFor="pt-code">
-          <Input
-            id="pt-code"
-            value={code}
-            onChange={(e) => setCode(e.target.value.toUpperCase())}
-          />
-        </FormField>
-        <FormField label="Nome" htmlFor="pt-name">
-          <Input
-            id="pt-name"
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-          />
-        </FormField>
-        <FormField label="Categoria" htmlFor="pt-cat">
-          <NativeSelect
-            id="pt-cat"
-            className="w-full"
-            value={category}
-            onChange={(e) => setCategory(e.target.value as HsPpeCategory)}
-          >
-            {Object.entries(PPE_CATEGORY).map(([v, l]) => (
-              <option key={v} value={v}>
-                {l}
-              </option>
-            ))}
-          </NativeSelect>
-        </FormField>
-        <FormField label="Vida útil (meses)" htmlFor="pt-life">
-          <Input
-            id="pt-life"
-            type="number"
-            min={1}
-            value={life}
-            onChange={(e) => setLife(e.target.value)}
-          />
-        </FormField>
-        <FormField label="Custo unitário" htmlFor="pt-cost">
-          <Input
-            id="pt-cost"
-            inputMode="decimal"
-            value={cost}
-            onChange={(e) => setCost(e.target.value)}
-          />
-        </FormField>
-      </div>
-      <RuleFields
-        value={rule}
-        onChange={setRule}
-        hint="Os cargos e riscos que exigem este EPI (alimenta «EPI em falta»)."
-      />
+      <StepPanel stepper={stepper} index={0}>
+        <div className="grid gap-4 sm:grid-cols-2">
+          <FormField label="Código" htmlFor="pt-code">
+            <Input
+              id="pt-code"
+              value={code}
+              onChange={(e) => setCode(e.target.value.toUpperCase())}
+            />
+          </FormField>
+          <FormField label="Nome" htmlFor="pt-name">
+            <Input
+              id="pt-name"
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+            />
+          </FormField>
+          <FormField label="Categoria" htmlFor="pt-cat">
+            <NativeSelect
+              id="pt-cat"
+              className="w-full"
+              value={category}
+              onChange={(e) => setCategory(e.target.value as HsPpeCategory)}
+            >
+              {Object.entries(PPE_CATEGORY).map(([v, l]) => (
+                <option key={v} value={v}>
+                  {l}
+                </option>
+              ))}
+            </NativeSelect>
+          </FormField>
+          <FormField label="Vida útil (meses)" htmlFor="pt-life">
+            <Input
+              id="pt-life"
+              type="number"
+              min={1}
+              value={life}
+              onChange={(e) => setLife(e.target.value)}
+            />
+          </FormField>
+          <FormField label="Custo unitário" htmlFor="pt-cost">
+            <Input
+              id="pt-cost"
+              inputMode="decimal"
+              value={cost}
+              onChange={(e) => setCost(e.target.value)}
+            />
+          </FormField>
+        </div>
+      </StepPanel>
+      <StepPanel stepper={stepper} index={1}>
+        <RuleFields
+          value={rule}
+          onChange={setRule}
+          hint="Os cargos e riscos que exigem este EPI (alimenta «EPI em falta»)."
+        />
+      </StepPanel>
     </FormModal>
   );
 }
+
+const STOCK_FORM_STEPS = ['Stock', 'Motivo'] as const;
 
 function StockForm({ onClose }: { onClose: () => void }) {
   const notify = useToast();
@@ -256,8 +275,10 @@ function StockForm({ onClose }: { onClose: () => void }) {
   const [reason, setReason] = useState('Entrada de stock');
   const [min, setMin] = useState('');
   const [error, setError] = useState('');
+  const stepper = useStepper(STOCK_FORM_STEPS);
   return (
     <FormModal
+      stepper={stepper}
       title="Movimento de stock"
       description="Positivo = entrada; negativo = saída."
       onClose={onClose}
@@ -287,54 +308,58 @@ function StockForm({ onClose }: { onClose: () => void }) {
         );
       }}
     >
-      <div className="grid gap-4 sm:grid-cols-2">
-        <FormField label="EPI" htmlFor="sk-type">
-          <NativeSelect
-            id="sk-type"
-            className="w-full"
-            value={typeId}
-            onChange={(e) => setTypeId(e.target.value)}
-          >
-            <option value="">Selecione…</option>
-            {(types.data ?? []).map((t) => (
-              <option key={t.id} value={t.id}>
-                {t.name}
-              </option>
-            ))}
-          </NativeSelect>
-        </FormField>
-        <FormField label="Local / armazém" htmlFor="sk-loc">
+      <StepPanel stepper={stepper} index={0}>
+        <div className="grid gap-4 sm:grid-cols-2">
+          <FormField label="EPI" htmlFor="sk-type">
+            <NativeSelect
+              id="sk-type"
+              className="w-full"
+              value={typeId}
+              onChange={(e) => setTypeId(e.target.value)}
+            >
+              <option value="">Selecione…</option>
+              {(types.data ?? []).map((t) => (
+                <option key={t.id} value={t.id}>
+                  {t.name}
+                </option>
+              ))}
+            </NativeSelect>
+          </FormField>
+          <FormField label="Local / armazém" htmlFor="sk-loc">
+            <Input
+              id="sk-loc"
+              value={location}
+              onChange={(e) => setLocation(e.target.value)}
+            />
+          </FormField>
+          <FormField label="Quantidade" htmlFor="sk-delta">
+            <Input
+              id="sk-delta"
+              type="number"
+              value={delta}
+              onChange={(e) => setDelta(e.target.value)}
+            />
+          </FormField>
+          <FormField label="Stock mínimo" htmlFor="sk-min">
+            <Input
+              id="sk-min"
+              type="number"
+              min={0}
+              value={min}
+              onChange={(e) => setMin(e.target.value)}
+            />
+          </FormField>
+        </div>
+      </StepPanel>
+      <StepPanel stepper={stepper} index={1}>
+        <FormField label="Motivo" htmlFor="sk-reason">
           <Input
-            id="sk-loc"
-            value={location}
-            onChange={(e) => setLocation(e.target.value)}
+            id="sk-reason"
+            value={reason}
+            onChange={(e) => setReason(e.target.value)}
           />
         </FormField>
-        <FormField label="Quantidade" htmlFor="sk-delta">
-          <Input
-            id="sk-delta"
-            type="number"
-            value={delta}
-            onChange={(e) => setDelta(e.target.value)}
-          />
-        </FormField>
-        <FormField label="Stock mínimo" htmlFor="sk-min">
-          <Input
-            id="sk-min"
-            type="number"
-            min={0}
-            value={min}
-            onChange={(e) => setMin(e.target.value)}
-          />
-        </FormField>
-      </div>
-      <FormField label="Motivo" htmlFor="sk-reason">
-        <Input
-          id="sk-reason"
-          value={reason}
-          onChange={(e) => setReason(e.target.value)}
-        />
-      </FormField>
+      </StepPanel>
     </FormModal>
   );
 }

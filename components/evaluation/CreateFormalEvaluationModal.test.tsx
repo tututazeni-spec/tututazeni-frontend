@@ -1,5 +1,15 @@
 import { describe, expect, test, vi, beforeEach } from 'vitest';
-import { render, screen, fireEvent, waitFor } from '@testing-library/react';
+import {
+  render,
+  screen,
+  fireEvent,
+  waitFor,
+  configure,
+} from '@testing-library/react';
+import { goToLastStep } from '@/components/ui/stepperTestUtils';
+
+// Os painéis das outras etapas ficam escondidos mas montados.
+configure({ defaultHidden: true });
 
 const post = vi.fn().mockResolvedValue({ id: 1 });
 vi.mock('@/lib/apiClient', () => ({
@@ -65,6 +75,7 @@ describe('CreateFormalEvaluationModal', () => {
       target: { value: 'Avaliação Final' },
     });
     fillMinimalQuestion();
+    goToLastStep();
     fireEvent.click(screen.getByRole('button', { name: 'Criar avaliação' }));
 
     await waitFor(() => expect(post).toHaveBeenCalledTimes(1));
@@ -97,7 +108,13 @@ describe('CreateFormalEvaluationModal', () => {
   test('não submete sem título', () => {
     render(<CreateFormalEvaluationModal onClose={vi.fn()} />);
     fillMinimalQuestion();
-    fireEvent.click(screen.getByRole('button', { name: 'Criar avaliação' }));
+    goToLastStep();
+    expect(
+      screen.getByText('Indique o título da avaliação.'),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByRole('button', { name: 'Criar avaliação' }),
+    ).not.toBeInTheDocument();
     expect(post).not.toHaveBeenCalled();
   });
 
@@ -113,6 +130,7 @@ describe('CreateFormalEvaluationModal', () => {
     fireEvent.change(screen.getByLabelText('Fim'), {
       target: { value: '2026-01-01T10:00' },
     });
+    goToLastStep();
     fireEvent.click(screen.getByRole('button', { name: 'Criar avaliação' }));
     expect(post).not.toHaveBeenCalled();
   });

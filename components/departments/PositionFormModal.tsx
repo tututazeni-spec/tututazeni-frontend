@@ -35,6 +35,12 @@ import {
   JOB_FUNCTION_NAMES,
   findJobFunction,
 } from './positionCatalog';
+import {
+  ModalSteps,
+  StepFooter,
+  StepPanel,
+  useStepper,
+} from '@/components/ui/Stepper';
 
 export interface PositionFormModalProps {
   onClose: () => void;
@@ -101,6 +107,13 @@ interface PositionFormModalFormValues {
   active: string;
   submitError: string;
 }
+
+const POSITION_FORM_MODAL_STEPS = [
+  'Identificação',
+  'Hierarquia',
+  'Requisitos',
+  'Posições e salários',
+] as const;
 
 export function PositionFormModal({ onClose }: PositionFormModalProps) {
   const notify = useToast();
@@ -264,6 +277,11 @@ export function PositionFormModal({ onClose }: PositionFormModalProps) {
     });
   };
 
+  const validateStep = (s: number): string => {
+    if (s === 0 && !name.trim()) return 'Indique o cargo.';
+    return '';
+  };
+  const stepper = useStepper(POSITION_FORM_MODAL_STEPS, validateStep);
   return (
     <Modal open onOpenChange={(open) => !open && onClose()}>
       <ModalContent
@@ -271,6 +289,7 @@ export function PositionFormModal({ onClose }: PositionFormModalProps) {
         description="Cria um cargo dentro de um departamento, com função, requisitos e posição na hierarquia."
         className="max-w-2xl max-h-[90vh] overflow-y-auto"
       >
+        <ModalSteps stepper={stepper} />
         <div className="mt-5 space-y-6">
           {submitError && (
             <div className="flex items-center gap-2 rounded-card bg-danger-subtle p-3 text-sm text-danger-ink">
@@ -279,210 +298,217 @@ export function PositionFormModal({ onClose }: PositionFormModalProps) {
             </div>
           )}
 
-          <Section title="Identificação">
-            <FormField label="Cargo *" htmlFor="pf-name">
-              <Input
-                id="pf-name"
-                value={name}
-                onChange={(e) => setField('name', e.target.value)}
-                placeholder="Ex.: Analista de Recursos Humanos"
-                maxLength={120}
-              />
-            </FormField>
+          <StepPanel stepper={stepper} index={0}>
+            <Section title="Identificação">
+              <FormField label="Cargo *" htmlFor="pf-name">
+                <Input
+                  id="pf-name"
+                  value={name}
+                  onChange={(e) => setField('name', e.target.value)}
+                  placeholder="Ex.: Analista de Recursos Humanos"
+                  maxLength={120}
+                />
+              </FormField>
 
-            <FormField label="Código do cargo" htmlFor="pf-code">
-              <Input
-                id="pf-code"
-                value={code}
-                onChange={(e) => setField('code', e.target.value)}
-                placeholder="Ex.: RH-AN-01"
-                maxLength={30}
-              />
-            </FormField>
+              <FormField label="Código do cargo" htmlFor="pf-code">
+                <Input
+                  id="pf-code"
+                  value={code}
+                  onChange={(e) => setField('code', e.target.value)}
+                  placeholder="Ex.: RH-AN-01"
+                  maxLength={30}
+                />
+              </FormField>
 
-            <FormField
-              label="Funções"
-              htmlFor="pf-function"
-              hint="Podes escolher várias."
-            >
-              <MultiCombobox
-                items={JOB_FUNCTION_NAMES.map((n) => ({ value: n, label: n }))}
-                value={jobFunctions}
-                onValueChange={handleFunctionsChange}
-                label="Seleccionar funções"
-                searchPlaceholder="Escreva para filtrar…"
-              />
-            </FormField>
+              <FormField
+                label="Funções"
+                htmlFor="pf-function"
+                hint="Podes escolher várias."
+              >
+                <MultiCombobox
+                  items={JOB_FUNCTION_NAMES.map((n) => ({
+                    value: n,
+                    label: n,
+                  }))}
+                  value={jobFunctions}
+                  onValueChange={handleFunctionsChange}
+                  label="Seleccionar funções"
+                  searchPlaceholder="Escreva para filtrar…"
+                />
+              </FormField>
 
-            <FormField label="Família profissional" htmlFor="pf-family">
-              <ChoiceOrManualField
-                id="pf-family"
-                options={JOB_FAMILIES}
-                value={jobFamily}
-                onChange={(v) => setField('jobFamily', v)}
-                placeholder="Seleccionar família…"
-                manualPlaceholder="Ex.: Recursos Humanos"
-                maxLength={100}
-              />
-            </FormField>
+              <FormField label="Família profissional" htmlFor="pf-family">
+                <ChoiceOrManualField
+                  id="pf-family"
+                  options={JOB_FAMILIES}
+                  value={jobFamily}
+                  onChange={(v) => setField('jobFamily', v)}
+                  placeholder="Seleccionar família…"
+                  manualPlaceholder="Ex.: Recursos Humanos"
+                  maxLength={100}
+                />
+              </FormField>
 
-            <div className="sm:col-span-2">
-              <FormField label="Descrição da função" htmlFor="pf-description">
-                <Textarea
-                  id="pf-description"
-                  value={description}
-                  onChange={(e) => setField('description', e.target.value)}
-                  placeholder="Opcional — resumo do propósito do cargo."
-                  rows={2}
+              <div className="sm:col-span-2">
+                <FormField label="Descrição da função" htmlFor="pf-description">
+                  <Textarea
+                    id="pf-description"
+                    value={description}
+                    onChange={(e) => setField('description', e.target.value)}
+                    placeholder="Opcional — resumo do propósito do cargo."
+                    rows={2}
+                    className="w-full"
+                  />
+                </FormField>
+              </div>
+            </Section>
+          </StepPanel>
+          <StepPanel stepper={stepper} index={1}>
+            <Section title="Hierarquia e departamento">
+              <FormField label="Departamento" htmlFor="pf-dept">
+                <Select
+                  items={deptItems}
+                  value={departmentId}
+                  onValueChange={(v) => setField('departmentId', v)}
                   className="w-full"
                 />
               </FormField>
-            </div>
-          </Section>
 
-          <Section title="Hierarquia e departamento">
-            <FormField label="Departamento" htmlFor="pf-dept">
-              <Select
-                items={deptItems}
-                value={departmentId}
-                onValueChange={(v) => setField('departmentId', v)}
-                className="w-full"
-              />
-            </FormField>
+              <FormField label="Nível hierárquico" htmlFor="pf-level">
+                <Select
+                  items={LEVEL_ITEMS}
+                  value={level || undefined}
+                  onValueChange={(v) => setField('level', v as PosLevel)}
+                  placeholder="Seleccionar…"
+                  className="w-full"
+                />
+              </FormField>
 
-            <FormField label="Nível hierárquico" htmlFor="pf-level">
-              <Select
-                items={LEVEL_ITEMS}
-                value={level || undefined}
-                onValueChange={(v) => setField('level', v as PosLevel)}
-                placeholder="Seleccionar…"
-                className="w-full"
-              />
-            </FormField>
+              <FormField
+                label="Responsável hierárquico (reporta a)"
+                htmlFor="pf-reports-to"
+              >
+                <Select
+                  items={reportsToItems}
+                  value={reportsToPositionId}
+                  onValueChange={(v) => setField('reportsToPositionId', v)}
+                  className="w-full"
+                />
+              </FormField>
 
-            <FormField
-              label="Responsável hierárquico (reporta a)"
-              htmlFor="pf-reports-to"
-            >
-              <Select
-                items={reportsToItems}
-                value={reportsToPositionId}
-                onValueChange={(v) => setField('reportsToPositionId', v)}
-                className="w-full"
-              />
-            </FormField>
-
-            <FormField label="Estado" htmlFor="pf-active">
-              <Select
-                items={ACTIVE_ITEMS}
-                value={active}
-                onValueChange={(v) => setField('active', v)}
-                className="w-full"
-              />
-            </FormField>
-          </Section>
-
-          <Section title="Responsabilidades e requisitos">
-            {jobFunctions.length === 0 && (
-              <p className="text-xs text-ink-faint sm:col-span-2">
-                Escolha primeiro as funções para ver as responsabilidades e os
-                requisitos sugeridos de cada uma.
-              </p>
-            )}
-            {jobFunctions.map((fn) => {
-              const template = findJobFunction(fn);
-              return (
-                <div
-                  key={fn}
-                  className="flex flex-col gap-4 rounded-card border border-border p-4 sm:col-span-2"
-                >
-                  <h4 className="font-body text-sm font-semibold text-ink">
-                    {fn}
-                  </h4>
-                  <FormField
-                    label="Responsabilidades"
-                    htmlFor={`pf-resp-${fn}`}
+              <FormField label="Estado" htmlFor="pf-active">
+                <Select
+                  items={ACTIVE_ITEMS}
+                  value={active}
+                  onValueChange={(v) => setField('active', v)}
+                  className="w-full"
+                />
+              </FormField>
+            </Section>
+          </StepPanel>
+          <StepPanel stepper={stepper} index={2}>
+            <Section title="Responsabilidades e requisitos">
+              {jobFunctions.length === 0 && (
+                <p className="text-xs text-ink-faint sm:col-span-2">
+                  Escolha primeiro as funções para ver as responsabilidades e os
+                  requisitos sugeridos de cada uma.
+                </p>
+              )}
+              {jobFunctions.map((fn) => {
+                const template = findJobFunction(fn);
+                return (
+                  <div
+                    key={fn}
+                    className="flex flex-col gap-4 rounded-card border border-border p-4 sm:col-span-2"
                   >
-                    <ItemListPicker
-                      suggestions={template?.responsibilities ?? []}
-                      value={responsibilityItems[fn] ?? []}
-                      onChange={(v) => setItems('responsibilityItems', fn, v)}
-                      addPlaceholder="Escrever uma responsabilidade e adicionar"
-                      emptyHint="Sem sugestões para esta função — escreva as suas."
-                    />
-                  </FormField>
-                  <FormField label="Requisitos" htmlFor={`pf-req-${fn}`}>
-                    <ItemListPicker
-                      suggestions={template?.requirements ?? []}
-                      value={requirementItems[fn] ?? []}
-                      onChange={(v) => setItems('requirementItems', fn, v)}
-                      addPlaceholder="Escrever um requisito e adicionar"
-                      emptyHint="Sem sugestões para esta função — escreva os seus."
-                    />
-                  </FormField>
-                </div>
-              );
-            })}
-            <FormField label="Formação necessária" htmlFor="pf-training">
-              <Input
-                id="pf-training"
-                value={requiredTraining}
-                onChange={(e) => setField('requiredTraining', e.target.value)}
-                placeholder="Ex.: Licenciatura em Gestão de RH"
-              />
-            </FormField>
-            <FormField label="Experiência necessária" htmlFor="pf-experience">
-              <Input
-                id="pf-experience"
-                value={requiredExperience}
-                onChange={(e) => setField('requiredExperience', e.target.value)}
-                placeholder="Ex.: 2 anos em função semelhante"
-              />
-            </FormField>
-          </Section>
-
-          <Section title="Posições e estrutura salarial">
-            <FormField label="Nº de posições planeado" htmlFor="pf-headcount">
-              <Input
-                id="pf-headcount"
-                type="number"
-                min={0}
-                value={headcountPlanned}
-                onChange={(e) => setField('headcountPlanned', e.target.value)}
-                placeholder="1"
-              />
-            </FormField>
-            <div />
-            <FormField
-              label="Salário mín. (AOA)"
-              htmlFor="pf-salary-min"
-              error={salaryInvalid ? 'Deve ser ≤ ao máx.' : undefined}
-            >
-              <Input
-                id="pf-salary-min"
-                type="number"
-                min={0}
-                value={salaryMin}
-                onChange={(e) => setField('salaryMin', e.target.value)}
-                invalid={salaryInvalid}
-              />
-            </FormField>
-            <FormField label="Salário máx. (AOA)" htmlFor="pf-salary-max">
-              <Input
-                id="pf-salary-max"
-                type="number"
-                min={0}
-                value={salaryMax}
-                onChange={(e) => setField('salaryMax', e.target.value)}
-              />
-            </FormField>
-          </Section>
+                    <h4 className="font-body text-sm font-semibold text-ink">
+                      {fn}
+                    </h4>
+                    <FormField
+                      label="Responsabilidades"
+                      htmlFor={`pf-resp-${fn}`}
+                    >
+                      <ItemListPicker
+                        suggestions={template?.responsibilities ?? []}
+                        value={responsibilityItems[fn] ?? []}
+                        onChange={(v) => setItems('responsibilityItems', fn, v)}
+                        addPlaceholder="Escrever uma responsabilidade e adicionar"
+                        emptyHint="Sem sugestões para esta função — escreva as suas."
+                      />
+                    </FormField>
+                    <FormField label="Requisitos" htmlFor={`pf-req-${fn}`}>
+                      <ItemListPicker
+                        suggestions={template?.requirements ?? []}
+                        value={requirementItems[fn] ?? []}
+                        onChange={(v) => setItems('requirementItems', fn, v)}
+                        addPlaceholder="Escrever um requisito e adicionar"
+                        emptyHint="Sem sugestões para esta função — escreva os seus."
+                      />
+                    </FormField>
+                  </div>
+                );
+              })}
+              <FormField label="Formação necessária" htmlFor="pf-training">
+                <Input
+                  id="pf-training"
+                  value={requiredTraining}
+                  onChange={(e) => setField('requiredTraining', e.target.value)}
+                  placeholder="Ex.: Licenciatura em Gestão de RH"
+                />
+              </FormField>
+              <FormField label="Experiência necessária" htmlFor="pf-experience">
+                <Input
+                  id="pf-experience"
+                  value={requiredExperience}
+                  onChange={(e) =>
+                    setField('requiredExperience', e.target.value)
+                  }
+                  placeholder="Ex.: 2 anos em função semelhante"
+                />
+              </FormField>
+            </Section>
+          </StepPanel>
+          <StepPanel stepper={stepper} index={3}>
+            <Section title="Posições e estrutura salarial">
+              <FormField label="Nº de posições planeado" htmlFor="pf-headcount">
+                <Input
+                  id="pf-headcount"
+                  type="number"
+                  min={0}
+                  value={headcountPlanned}
+                  onChange={(e) => setField('headcountPlanned', e.target.value)}
+                  placeholder="1"
+                />
+              </FormField>
+              <div />
+              <FormField
+                label="Salário mín. (AOA)"
+                htmlFor="pf-salary-min"
+                error={salaryInvalid ? 'Deve ser ≤ ao máx.' : undefined}
+              >
+                <Input
+                  id="pf-salary-min"
+                  type="number"
+                  min={0}
+                  value={salaryMin}
+                  onChange={(e) => setField('salaryMin', e.target.value)}
+                  invalid={salaryInvalid}
+                />
+              </FormField>
+              <FormField label="Salário máx. (AOA)" htmlFor="pf-salary-max">
+                <Input
+                  id="pf-salary-max"
+                  type="number"
+                  min={0}
+                  value={salaryMax}
+                  onChange={(e) => setField('salaryMax', e.target.value)}
+                />
+              </FormField>
+            </Section>
+          </StepPanel>
         </div>
 
-        <div className="mt-6 flex justify-end gap-3">
-          <Button intent="ghost" onClick={onClose} disabled={loading}>
-            Cancelar
-          </Button>
+        <StepFooter stepper={stepper} onCancel={onClose}>
           <Button
             onClick={handleSubmit}
             disabled={!canSubmit}
@@ -490,7 +516,7 @@ export function PositionFormModal({ onClose }: PositionFormModalProps) {
           >
             Criar cargo
           </Button>
-        </div>
+        </StepFooter>
       </ModalContent>
     </Modal>
   );

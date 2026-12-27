@@ -26,6 +26,12 @@ import { MultiPickField } from '@/components/trainings/plans/MultiPickField';
 import type { Role as CareerPlansRole } from './plans/types';
 import type { CareerPath } from './types';
 import { Checkbox } from '@/components/ui/Checkbox';
+import {
+  ModalSteps,
+  StepFooter,
+  StepPanel,
+  useStepper,
+} from '@/components/ui/Stepper';
 
 const OBJECTIVE_OTHER = '__other__';
 
@@ -60,6 +66,12 @@ export interface NewCareerPlanModalProps {
   onClose: () => void;
   onSuccess: () => void;
 }
+
+const NEW_CAREER_PLAN_MODAL_STEPS = [
+  'Colaborador e objetivo',
+  'Cargos e prazo',
+  'Mentoria e notas',
+] as const;
 
 export function NewCareerPlanModal({
   onClose,
@@ -164,12 +176,18 @@ export function NewCareerPlanModal({
   });
   const error = validationError || submitError;
 
+  const validateStep = (s: number): string => {
+    if (s === 0 && !colaborador) return 'Escolha o colaborador.';
+    return '';
+  };
+  const stepper = useStepper(NEW_CAREER_PLAN_MODAL_STEPS, validateStep);
   return (
     <Modal open onOpenChange={(open) => !open && onClose()}>
       <ModalContent
         title="Novo Plano de Carreira"
         className="max-h-[90vh] max-w-lg overflow-y-auto"
       >
+        <ModalSteps stepper={stepper} />
         <div className="mt-4 space-y-4">
           {error && (
             <div className="flex items-center gap-2 rounded-card bg-danger-subtle p-3 text-sm text-danger-ink">
@@ -178,150 +196,152 @@ export function NewCareerPlanModal({
             </div>
           )}
 
-          <DepartmentUserPicker
-            label="Colaborador *"
-            htmlFor="plan-colaborador"
-            value={colaborador}
-            onChange={setColaborador}
-          />
+          <StepPanel stepper={stepper} index={0}>
+            <DepartmentUserPicker
+              label="Colaborador *"
+              htmlFor="plan-colaborador"
+              value={colaborador}
+              onChange={setColaborador}
+            />
 
-          <FormField label="Objetivo de carreira *" htmlFor="plan-title">
-            <div className="space-y-2">
-              <Select
-                items={objectiveOptions}
-                value={objectiveChoice}
-                onValueChange={(v) => {
-                  setObjectiveChoice(v);
-                  setForm((f) => ({
-                    ...f,
-                    title: v === OBJECTIVE_OTHER ? '' : v,
-                  }));
-                }}
-                placeholder="Seleccionar objectivo…"
-                className="w-full"
-              />
-              {objectiveChoice === OBJECTIVE_OTHER && (
-                <Input
-                  id="plan-title"
-                  value={form.title}
-                  onChange={(e) =>
-                    setForm((f) => ({ ...f, title: e.target.value }))
-                  }
-                  placeholder="Escrever o objectivo (ex.: Tornar-se Tech Lead até 2027)"
+            <FormField label="Objetivo de carreira *" htmlFor="plan-title">
+              <div className="space-y-2">
+                <Select
+                  items={objectiveOptions}
+                  value={objectiveChoice}
+                  onValueChange={(v) => {
+                    setObjectiveChoice(v);
+                    setForm((f) => ({
+                      ...f,
+                      title: v === OBJECTIVE_OTHER ? '' : v,
+                    }));
+                  }}
+                  placeholder="Seleccionar objectivo…"
                   className="w-full"
                 />
-              )}
-            </div>
-          </FormField>
-
-          <FormField label="Percurso de carreira" htmlFor="plan-path">
-            <Select
-              items={pathOptions}
-              value={form.careerPathId}
-              onValueChange={(v) => setForm((f) => ({ ...f, careerPathId: v }))}
-              placeholder="Seleccionar…"
-              className="w-full"
-            />
-          </FormField>
-
-          <div className="grid grid-cols-2 gap-3">
-            <FormField label="Cargo atual" htmlFor="plan-current-role">
-              <Input
-                id="plan-current-role"
-                value={currentRoleLabel}
-                readOnly
-                disabled
-                placeholder="Definido pelo colaborador"
-                className="w-full"
-              />
+                {objectiveChoice === OBJECTIVE_OTHER && (
+                  <Input
+                    id="plan-title"
+                    value={form.title}
+                    onChange={(e) =>
+                      setForm((f) => ({ ...f, title: e.target.value }))
+                    }
+                    placeholder="Escrever o objectivo (ex.: Tornar-se Tech Lead até 2027)"
+                    className="w-full"
+                  />
+                )}
+              </div>
             </FormField>
-            <FormField label="Cargo pretendido" htmlFor="plan-target-role">
+
+            <FormField label="Percurso de carreira" htmlFor="plan-path">
               <Select
-                items={roleOptions}
-                value={form.targetRoleId}
+                items={pathOptions}
+                value={form.careerPathId}
                 onValueChange={(v) =>
-                  setForm((f) => ({ ...f, targetRoleId: v }))
+                  setForm((f) => ({ ...f, careerPathId: v }))
                 }
                 placeholder="Seleccionar…"
                 className="w-full"
               />
             </FormField>
-          </div>
+          </StepPanel>
+          <StepPanel stepper={stepper} index={1}>
+            <div className="grid grid-cols-2 gap-3">
+              <FormField label="Cargo atual" htmlFor="plan-current-role">
+                <Input
+                  id="plan-current-role"
+                  value={currentRoleLabel}
+                  readOnly
+                  disabled
+                  placeholder="Definido pelo colaborador"
+                  className="w-full"
+                />
+              </FormField>
+              <FormField label="Cargo pretendido" htmlFor="plan-target-role">
+                <Select
+                  items={roleOptions}
+                  value={form.targetRoleId}
+                  onValueChange={(v) =>
+                    setForm((f) => ({ ...f, targetRoleId: v }))
+                  }
+                  placeholder="Seleccionar…"
+                  className="w-full"
+                />
+              </FormField>
+            </div>
 
-          <FormField label="Prazo" htmlFor="plan-date">
-            <Input
-              id="plan-date"
-              type="date"
-              value={form.targetDate}
-              onChange={(e) =>
-                setForm((f) => ({ ...f, targetDate: e.target.value }))
-              }
-              className="w-full"
+            <FormField label="Prazo" htmlFor="plan-date">
+              <Input
+                id="plan-date"
+                type="date"
+                value={form.targetDate}
+                onChange={(e) =>
+                  setForm((f) => ({ ...f, targetDate: e.target.value }))
+                }
+                className="w-full"
+              />
+            </FormField>
+          </StepPanel>
+          <StepPanel stepper={stepper} index={2}>
+            <DepartmentUserPicker
+              label="Responsável (mentor)"
+              htmlFor="plan-mentor"
+              value={mentor}
+              onChange={setMentor}
             />
-          </FormField>
 
-          <DepartmentUserPicker
-            label="Responsável (mentor)"
-            htmlFor="plan-mentor"
-            value={mentor}
-            onChange={setMentor}
-          />
+            <FormField label="Mentoria" htmlFor="plan-mentoring">
+              <MultiPickField
+                id="plan-mentoring"
+                options={MENTORING_OPTIONS}
+                value={form.mentoringNotes}
+                onChange={(v) => setForm((f) => ({ ...f, mentoringNotes: v }))}
+                allowManual
+                manualPlaceholder="Escrever outra forma de mentoria"
+              />
+            </FormField>
 
-          <FormField label="Mentoria" htmlFor="plan-mentoring">
-            <MultiPickField
-              id="plan-mentoring"
-              options={MENTORING_OPTIONS}
-              value={form.mentoringNotes}
-              onChange={(v) => setForm((f) => ({ ...f, mentoringNotes: v }))}
-              allowManual
-              manualPlaceholder="Escrever outra forma de mentoria"
-            />
-          </FormField>
+            <FormField
+              label="Acompanhamento personalizado"
+              htmlFor="plan-coaching"
+            >
+              <MultiPickField
+                id="plan-coaching"
+                options={COACHING_OPTIONS}
+                value={form.coachingNotes}
+                onChange={(v) => setForm((f) => ({ ...f, coachingNotes: v }))}
+                allowManual
+                manualPlaceholder="Escrever outro tipo de acompanhamento"
+              />
+            </FormField>
 
-          <FormField
-            label="Acompanhamento personalizado"
-            htmlFor="plan-coaching"
-          >
-            <MultiPickField
-              id="plan-coaching"
-              options={COACHING_OPTIONS}
-              value={form.coachingNotes}
-              onChange={(v) => setForm((f) => ({ ...f, coachingNotes: v }))}
-              allowManual
-              manualPlaceholder="Escrever outro tipo de acompanhamento"
-            />
-          </FormField>
+            <label className="flex items-center gap-2 text-sm text-ink-muted">
+              <Checkbox
+                checked={openToMobility}
+                onChange={(e) => setOpenToMobility(e.target.checked)}
+              />
+              Aberto a mobilidade interna
+            </label>
 
-          <label className="flex items-center gap-2 text-sm text-ink-muted">
-            <Checkbox
-              checked={openToMobility}
-              onChange={(e) => setOpenToMobility(e.target.checked)}
-            />
-            Aberto a mobilidade interna
-          </label>
-
-          <FormField label="Observações" htmlFor="plan-description">
-            <Textarea
-              id="plan-description"
-              value={form.description}
-              onChange={(e) =>
-                setForm((f) => ({ ...f, description: e.target.value }))
-              }
-              rows={2}
-              className="w-full resize-none"
-            />
-          </FormField>
+            <FormField label="Observações" htmlFor="plan-description">
+              <Textarea
+                id="plan-description"
+                value={form.description}
+                onChange={(e) =>
+                  setForm((f) => ({ ...f, description: e.target.value }))
+                }
+                rows={2}
+                className="w-full resize-none"
+              />
+            </FormField>
+          </StepPanel>
         </div>
 
-        <div className="mt-6 flex gap-3 border-t border-border pt-4">
-          <Button intent="ghost" onClick={onClose}>
-            Cancelar
-          </Button>
-          <div className="flex-1" />
+        <StepFooter stepper={stepper} onCancel={onClose}>
           <Button onClick={handleSubmit} loading={create.isPending}>
             Criar Plano
           </Button>
-        </div>
+        </StepFooter>
       </ModalContent>
     </Modal>
   );

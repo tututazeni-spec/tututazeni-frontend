@@ -143,11 +143,11 @@ export const TABS: RecruitmentTab[] = [
   },
 ];
 
-const OK = 'bg-success-subtle text-success-ink';
-const WARN = 'bg-warning-subtle text-warning-ink';
-const BAD = 'bg-danger-subtle text-danger-ink';
-const INFO = 'bg-info-subtle text-info-ink';
-const NEUTRAL = 'bg-surface-sunken text-ink-muted';
+const OK = 'bg-success text-white';
+const WARN = 'bg-warning text-white';
+const BAD = 'bg-danger text-white';
+const INFO = 'bg-info text-white';
+const NEUTRAL = 'bg-ink-faint text-white';
 
 export const REQUISITION_STATUS: StatusBadgeMap<RequisitionStatus> = {
   DRAFT: { label: 'Rascunho', cls: NEUTRAL },
@@ -302,6 +302,15 @@ export const APPLICATION_FILTERS: {
   { value: 'WITHDRAWN', label: 'Desistências' },
   { value: 'TALENT_POOL', label: 'Banco de talentos' },
 ];
+
+/** Finalidades de consentimento gravadas pelo backend como código; texto livre passa igual. */
+const CONSENT_PURPOSE_LABEL: Record<string, string> = {
+  RECRUITMENT_PROCESS: 'Processo de recrutamento',
+  REFERENCE_CHECK: 'Verificação de referências',
+};
+
+export const consentPurposeLabel = (purpose: string): string =>
+  CONSENT_PURPOSE_LABEL[purpose] ?? purpose;
 
 export const SOURCE_LABEL: Record<CandidateSource, string> = {
   PORTAL: 'Portal de carreiras',

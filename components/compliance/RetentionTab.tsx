@@ -57,6 +57,7 @@ import {
   optStr,
 } from './shared';
 import type { RetentionRule } from './types';
+import { StepPanel, useStepper } from '@/components/ui/Stepper';
 
 const SECTIONS = [
   { value: 'rules', label: 'Regras' },
@@ -328,6 +329,8 @@ function PreviewModal({ id, onClose }: { id: string; onClose: () => void }) {
   );
 }
 
+const RULE_FORM_STEPS = ['Regra', 'Base legal'] as const;
+
 function RuleForm({
   rule: r,
   onClose,
@@ -377,8 +380,20 @@ function RuleForm({
     );
   };
 
+  const validateStep = (s: number): string => {
+    if (s === 0 && !name.trim()) return 'Indique o nome da regra.';
+    if (s === 0) {
+      const m = Number(months);
+      if (!Number.isInteger(m) || m < 1 || m > 1200) {
+        return 'O prazo tem de ser entre 1 e 1200 meses.';
+      }
+    }
+    return '';
+  };
+  const stepper = useStepper(RULE_FORM_STEPS, validateStep);
   return (
     <FormModal
+      stepper={stepper}
       title={r ? 'Editar regra' : 'Nova regra de retenção'}
       description="Os recibos de vencimento seguem a lei fiscal e os dados pessoais de ex-colaboradores têm a sua própria retenção em Definições › Privacidade."
       onClose={onClose}
@@ -386,88 +401,92 @@ function RuleForm({
       pending={save.isPending}
       error={error}
     >
-      <FormField label="Nome *" htmlFor="rr-name">
-        <Input
-          id="rr-name"
-          value={name}
-          maxLength={200}
-          onChange={(e) => setName(e.target.value)}
-        />
-      </FormField>
-      <div className="grid gap-4 sm:grid-cols-2">
-        <FormField label="Aplica-se a" htmlFor="rr-target">
-          <NativeSelect
-            id="rr-target"
-            className="w-full"
-            value={target}
-            onChange={(e) => setTarget(e.target.value)}
-          >
-            {Object.entries(RETENTION_TARGET).map(([v, l]) => (
-              <option key={v} value={v}>
-                {l}
-              </option>
-            ))}
-          </NativeSelect>
-        </FormField>
-        <FormField
-          label="Categoria"
-          htmlFor="rr-cat"
-          hint="Vazio = todas as categorias."
-        >
-          <NativeSelect
-            id="rr-cat"
-            className="w-full"
-            value={category}
-            onChange={(e) => setCategory(e.target.value)}
-          >
-            <option value="">— Todas —</option>
-            {Object.entries(DOC_CATEGORY).map(([v, l]) => (
-              <option key={v} value={v}>
-                {l}
-              </option>
-            ))}
-          </NativeSelect>
-        </FormField>
-        <FormField label="Conservar durante (meses) *" htmlFor="rr-months">
+      <StepPanel stepper={stepper} index={0}>
+        <FormField label="Nome *" htmlFor="rr-name">
           <Input
-            id="rr-months"
-            type="number"
-            min={1}
-            max={1200}
-            value={months}
-            onChange={(e) => setMonths(e.target.value)}
+            id="rr-name"
+            value={name}
+            maxLength={200}
+            onChange={(e) => setName(e.target.value)}
           />
         </FormField>
-        <FormField label="Depois do prazo" htmlFor="rr-action">
-          <NativeSelect
-            id="rr-action"
-            className="w-full"
-            value={action}
-            onChange={(e) => setAction(e.target.value)}
+        <div className="grid gap-4 sm:grid-cols-2">
+          <FormField label="Aplica-se a" htmlFor="rr-target">
+            <NativeSelect
+              id="rr-target"
+              className="w-full"
+              value={target}
+              onChange={(e) => setTarget(e.target.value)}
+            >
+              {Object.entries(RETENTION_TARGET).map(([v, l]) => (
+                <option key={v} value={v}>
+                  {l}
+                </option>
+              ))}
+            </NativeSelect>
+          </FormField>
+          <FormField
+            label="Categoria"
+            htmlFor="rr-cat"
+            hint="Vazio = todas as categorias."
           >
-            {Object.entries(RETENTION_ACTION).map(([v, l]) => (
-              <option key={v} value={v}>
-                {l}
-              </option>
-            ))}
-          </NativeSelect>
+            <NativeSelect
+              id="rr-cat"
+              className="w-full"
+              value={category}
+              onChange={(e) => setCategory(e.target.value)}
+            >
+              <option value="">— Todas —</option>
+              {Object.entries(DOC_CATEGORY).map(([v, l]) => (
+                <option key={v} value={v}>
+                  {l}
+                </option>
+              ))}
+            </NativeSelect>
+          </FormField>
+          <FormField label="Conservar durante (meses) *" htmlFor="rr-months">
+            <Input
+              id="rr-months"
+              type="number"
+              min={1}
+              max={1200}
+              value={months}
+              onChange={(e) => setMonths(e.target.value)}
+            />
+          </FormField>
+          <FormField label="Depois do prazo" htmlFor="rr-action">
+            <NativeSelect
+              id="rr-action"
+              className="w-full"
+              value={action}
+              onChange={(e) => setAction(e.target.value)}
+            >
+              {Object.entries(RETENTION_ACTION).map(([v, l]) => (
+                <option key={v} value={v}>
+                  {l}
+                </option>
+              ))}
+            </NativeSelect>
+          </FormField>
+        </div>
+      </StepPanel>
+      <StepPanel stepper={stepper} index={1}>
+        <FormField label="Base legal do prazo" htmlFor="rr-basis">
+          <Input
+            id="rr-basis"
+            value={basis}
+            maxLength={300}
+            onChange={(e) => setBasis(e.target.value)}
+          />
         </FormField>
-      </div>
-      <FormField label="Base legal do prazo" htmlFor="rr-basis">
-        <Input
-          id="rr-basis"
-          value={basis}
-          maxLength={300}
-          onChange={(e) => setBasis(e.target.value)}
-        />
-      </FormField>
-      <label className="flex items-center gap-2 font-body text-sm text-ink">
-        <Checkbox
-          checked={active}
-          onChange={(e) => setActive(e.target.checked)}
-        />
-        Regra ativa (corre todas as noites)
-      </label>
+        <label className="flex items-center gap-2 font-body text-sm text-ink">
+          <Checkbox
+            checked={active}
+            onChange={(e) => setActive(e.target.checked)}
+          />
+          Regra ativa (corre todas as noites)
+        </label>
+      </StepPanel>
     </FormModal>
   );
 }

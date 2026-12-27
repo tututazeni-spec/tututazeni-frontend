@@ -48,6 +48,12 @@ import type {
   ScheduleType,
 } from './types';
 import { formatDateTimeNumeric } from '@/lib/format';
+import {
+  ModalSteps,
+  StepFooter,
+  StepPanel,
+  useStepper,
+} from '@/components/ui/Stepper';
 
 const ALL = '__all__';
 
@@ -82,8 +88,7 @@ const MISSED_ITEMS = [
 ];
 const DAYS = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
 
-const fmt = (iso?: string | null) =>
-  iso ? formatDateTimeNumeric(iso) : '–';
+const fmt = (iso?: string | null) => (iso ? formatDateTimeNumeric(iso) : '–');
 
 function describe(s: AutomationSchedule) {
   switch (s.type) {
@@ -365,6 +370,12 @@ export function SchedulesTab() {
   );
 }
 
+const SCHEDULE_MODAL_STEPS = [
+  'Agendamento',
+  'Recorrência',
+  'Execução',
+] as const;
+
 function ScheduleModal({
   schedule,
   onClose,
@@ -453,6 +464,7 @@ function ScheduleModal({
 
   const canSave = name.trim() && ruleId && time && startDate;
 
+  const stepper = useStepper(SCHEDULE_MODAL_STEPS);
   return (
     <Modal open onOpenChange={(open) => !open && onClose()}>
       <ModalContent
@@ -460,6 +472,7 @@ function ScheduleModal({
         description="Define quando a automação deve correr. A hora é interpretada no fuso horário escolhido."
         className="max-h-[90vh] max-w-2xl overflow-y-auto"
       >
+        <ModalSteps stepper={stepper} />
         <div className="mt-5 flex flex-col gap-4">
           {error && (
             <div
@@ -470,191 +483,200 @@ function ScheduleModal({
               {error}
             </div>
           )}
-          <FormField label="Nome *" htmlFor="sc-name">
-            <Input
-              id="sc-name"
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              placeholder="Ex.: Alerta semanal de PDI atrasados"
-            />
-          </FormField>
-          <FormField label="Automação *" htmlFor="sc-rule">
-            <Select
-              items={rules.map((r) => ({ value: String(r.id), label: r.name }))}
-              value={ruleId || undefined}
-              onValueChange={setRuleId}
-              placeholder="Escolher automação"
-              className="w-full"
-            />
-          </FormField>
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-            <FormField label="Tipo" htmlFor="sc-type">
+          <StepPanel stepper={stepper} index={0}>
+            <FormField label="Nome *" htmlFor="sc-name">
+              <Input
+                id="sc-name"
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                placeholder="Ex.: Alerta semanal de PDI atrasados"
+              />
+            </FormField>
+            <FormField label="Automação *" htmlFor="sc-rule">
               <Select
-                items={TYPE_ITEMS}
-                value={type}
-                onValueChange={(v) => setType(v as ScheduleType)}
+                items={rules.map((r) => ({
+                  value: String(r.id),
+                  label: r.name,
+                }))}
+                value={ruleId || undefined}
+                onValueChange={setRuleId}
+                placeholder="Escolher automação"
                 className="w-full"
               />
             </FormField>
-            <FormField label="Hora *" htmlFor="sc-time">
-              <Input
-                id="sc-time"
-                type="time"
-                value={time}
-                onChange={(e) => setTime(e.target.value)}
-              />
-            </FormField>
-            <FormField
-              label="Fuso horário"
-              htmlFor="sc-tz"
-              hint="Ex.: Africa/Luanda, Europe/Lisbon"
-            >
-              <Input
-                id="sc-tz"
-                value={timezone}
-                onChange={(e) => setTimezone(e.target.value)}
-              />
-            </FormField>
-          </div>
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            <FormField
-              label={
-                type === 'ONCE' ? 'Data da execução *' : 'Data de início *'
-              }
-              htmlFor="sc-start"
-            >
-              <Input
-                id="sc-start"
-                type="date"
-                value={startDate}
-                onChange={(e) => setStartDate(e.target.value)}
-              />
-            </FormField>
-            {type !== 'ONCE' && (
-              <FormField label="Data de fim" htmlFor="sc-end" hint="Opcional.">
+          </StepPanel>
+          <StepPanel stepper={stepper} index={1}>
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+              <FormField label="Tipo" htmlFor="sc-type">
+                <Select
+                  items={TYPE_ITEMS}
+                  value={type}
+                  onValueChange={(v) => setType(v as ScheduleType)}
+                  className="w-full"
+                />
+              </FormField>
+              <FormField label="Hora *" htmlFor="sc-time">
                 <Input
-                  id="sc-end"
+                  id="sc-time"
+                  type="time"
+                  value={time}
+                  onChange={(e) => setTime(e.target.value)}
+                />
+              </FormField>
+              <FormField
+                label="Fuso horário"
+                htmlFor="sc-tz"
+                hint="Ex.: Africa/Luanda, Europe/Lisbon"
+              >
+                <Input
+                  id="sc-tz"
+                  value={timezone}
+                  onChange={(e) => setTimezone(e.target.value)}
+                />
+              </FormField>
+            </div>
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <FormField
+                label={
+                  type === 'ONCE' ? 'Data da execução *' : 'Data de início *'
+                }
+                htmlFor="sc-start"
+              >
+                <Input
+                  id="sc-start"
                   type="date"
-                  value={endDate}
-                  onChange={(e) => setEndDate(e.target.value)}
+                  value={startDate}
+                  onChange={(e) => setStartDate(e.target.value)}
+                />
+              </FormField>
+              {type !== 'ONCE' && (
+                <FormField
+                  label="Data de fim"
+                  htmlFor="sc-end"
+                  hint="Opcional."
+                >
+                  <Input
+                    id="sc-end"
+                    type="date"
+                    value={endDate}
+                    onChange={(e) => setEndDate(e.target.value)}
+                  />
+                </FormField>
+              )}
+            </div>
+
+            {type === 'WEEKLY' && (
+              <FormField label="Dias da semana" htmlFor="sc-days">
+                <div id="sc-days" className="flex flex-wrap gap-1.5">
+                  {DAYS.map((label, d) => (
+                    <button
+                      key={label}
+                      type="button"
+                      aria-pressed={days.includes(d)}
+                      onClick={() =>
+                        setDays((cur) =>
+                          cur.includes(d)
+                            ? cur.filter((x) => x !== d)
+                            : [...cur, d],
+                        )
+                      }
+                      className={cn(
+                        'rounded-control border-[1.5px] px-2.5 py-1 font-body text-xs font-semibold transition-colors',
+                        days.includes(d)
+                          ? 'border-primary bg-primary text-canvas'
+                          : 'border-border-strong bg-surface text-ink-muted hover:bg-surface-sunken',
+                      )}
+                    >
+                      {label}
+                    </button>
+                  ))}
+                </div>
+              </FormField>
+            )}
+            {type === 'MONTHLY' && (
+              <FormField
+                label="Dia do mês"
+                htmlFor="sc-dom"
+                hint="Em meses mais curtos corre no último dia."
+              >
+                <Input
+                  id="sc-dom"
+                  type="number"
+                  min={1}
+                  max={31}
+                  value={dayOfMonth}
+                  onChange={(e) => setDayOfMonth(e.target.value)}
+                  className="max-w-[120px]"
                 />
               </FormField>
             )}
-          </div>
-
-          {type === 'WEEKLY' && (
-            <FormField label="Dias da semana" htmlFor="sc-days">
-              <div id="sc-days" className="flex flex-wrap gap-1.5">
-                {DAYS.map((label, d) => (
-                  <button
-                    key={label}
-                    type="button"
-                    aria-pressed={days.includes(d)}
-                    onClick={() =>
-                      setDays((cur) =>
-                        cur.includes(d)
-                          ? cur.filter((x) => x !== d)
-                          : [...cur, d],
-                      )
-                    }
-                    className={cn(
-                      'rounded-control border-[1.5px] px-2.5 py-1 font-body text-xs font-semibold transition-colors',
-                      days.includes(d)
-                        ? 'border-primary bg-primary text-canvas'
-                        : 'border-border-strong bg-surface text-ink-muted hover:bg-surface-sunken',
-                    )}
-                  >
-                    {label}
-                  </button>
-                ))}
-              </div>
-            </FormField>
-          )}
-          {type === 'MONTHLY' && (
-            <FormField
-              label="Dia do mês"
-              htmlFor="sc-dom"
-              hint="Em meses mais curtos corre no último dia."
-            >
-              <Input
-                id="sc-dom"
-                type="number"
-                min={1}
-                max={31}
-                value={dayOfMonth}
-                onChange={(e) => setDayOfMonth(e.target.value)}
-                className="max-w-[120px]"
-              />
-            </FormField>
-          )}
-          {type === 'CUSTOM' && (
-            <FormField
-              label="Expressão cron *"
-              htmlFor="sc-cron"
-              hint="5 campos: minuto hora dia-do-mês mês dia-da-semana — ex.: 0 8 * * 1-5 (dias úteis às 08:00). A hora acima é ignorada."
-            >
-              <Input
-                id="sc-cron"
-                value={cron}
-                onChange={(e) => setCron(e.target.value)}
-                className="font-data"
-              />
-            </FormField>
-          )}
-
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            <FormField
-              label="Execuções perdidas"
-              htmlFor="sc-missed"
-              hint="O que fazer se o sistema estiver indisponível à hora marcada."
-            >
-              <Select
-                items={MISSED_ITEMS}
-                value={missed}
-                onValueChange={(v) =>
-                  setMissed(v as 'RUN_ONCE' | 'RUN_ALL' | 'SKIP')
-                }
-                className="w-full"
-              />
-            </FormField>
-            <FormField
-              label="Responsável"
-              htmlFor="sc-owner"
-              hint="userId — por omissão, quem cria."
-            >
-              <Input
-                id="sc-owner"
-                value={ownerId}
-                onChange={(e) => setOwnerId(e.target.value)}
-              />
-            </FormField>
-          </div>
-
-          <div className="rounded-card border border-border p-3">
-            <Button
-              size="sm"
-              intent="secondary"
-              onClick={() => previewMut.mutate(undefined)}
-              loading={previewMut.isPending}
-              disabled={!canSave}
-            >
-              Ver próximas execuções
-            </Button>
-            {preview && (
-              <ol className="mt-2 list-decimal pl-5 text-sm">
-                {preview.length === 0 && <li>Sem execuções futuras.</li>}
-                {preview.map((r) => (
-                  <li key={r}>{fmt(r)}</li>
-                ))}
-              </ol>
+            {type === 'CUSTOM' && (
+              <FormField
+                label="Expressão cron *"
+                htmlFor="sc-cron"
+                hint="5 campos: minuto hora dia-do-mês mês dia-da-semana — ex.: 0 8 * * 1-5 (dias úteis às 08:00). A hora acima é ignorada."
+              >
+                <Input
+                  id="sc-cron"
+                  value={cron}
+                  onChange={(e) => setCron(e.target.value)}
+                  className="font-data"
+                />
+              </FormField>
             )}
-          </div>
+          </StepPanel>
+          <StepPanel stepper={stepper} index={2}>
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <FormField
+                label="Execuções perdidas"
+                htmlFor="sc-missed"
+                hint="O que fazer se o sistema estiver indisponível à hora marcada."
+              >
+                <Select
+                  items={MISSED_ITEMS}
+                  value={missed}
+                  onValueChange={(v) =>
+                    setMissed(v as 'RUN_ONCE' | 'RUN_ALL' | 'SKIP')
+                  }
+                  className="w-full"
+                />
+              </FormField>
+              <FormField
+                label="Responsável"
+                htmlFor="sc-owner"
+                hint="userId — por omissão, quem cria."
+              >
+                <Input
+                  id="sc-owner"
+                  value={ownerId}
+                  onChange={(e) => setOwnerId(e.target.value)}
+                />
+              </FormField>
+            </div>
+
+            <div className="rounded-card border border-border p-3">
+              <Button
+                size="sm"
+                intent="secondary"
+                onClick={() => previewMut.mutate(undefined)}
+                loading={previewMut.isPending}
+                disabled={!canSave}
+              >
+                Ver próximas execuções
+              </Button>
+              {preview && (
+                <ol className="mt-2 list-decimal pl-5 text-sm">
+                  {preview.length === 0 && <li>Sem execuções futuras.</li>}
+                  {preview.map((r) => (
+                    <li key={r}>{fmt(r)}</li>
+                  ))}
+                </ol>
+              )}
+            </div>
+          </StepPanel>
         </div>
 
-        <div className="mt-6 flex justify-end gap-3">
-          <Button intent="ghost" onClick={onClose} disabled={save.isPending}>
-            Cancelar
-          </Button>
+        <StepFooter stepper={stepper} onCancel={onClose}>
           <Button
             onClick={() => {
               setError('');
@@ -665,7 +687,7 @@ function ScheduleModal({
           >
             {schedule ? 'Guardar' : 'Criar agendamento'}
           </Button>
-        </div>
+        </StepFooter>
       </ModalContent>
     </Modal>
   );

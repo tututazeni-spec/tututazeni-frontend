@@ -42,6 +42,12 @@ import { MODALITY_CFG, TYPE_CFG, VISIBILITY_CFG } from './constants';
 import { useDepartmentOptions } from './eventFormData';
 import type { EventModalidade, EventType, EventVisibility } from './types';
 import { Checkbox } from '@/components/ui/Checkbox';
+import {
+  ModalSteps,
+  StepFooter,
+  StepPanel,
+  useStepper,
+} from '@/components/ui/Stepper';
 
 export interface CreateEventModalProps {
   onClose: () => void;
@@ -209,6 +215,12 @@ const INITIAL_FORM: EventForm = {
   notificationsEnabled: true,
 };
 
+const CREATE_EVENT_MODAL_STEPS = [
+  'Informações gerais',
+  'Data e local',
+  'Inscrições e configurações',
+] as const;
+
 export function CreateEventModal({ onClose }: CreateEventModalProps) {
   const notify = useToast();
 
@@ -341,6 +353,12 @@ export function CreateEventModal({ onClose }: CreateEventModalProps) {
     });
   };
 
+  const validateStep = (s: number): string => {
+    if (s === 0 && !title.trim()) return 'Indique o nome do evento.';
+    if (s === 1 && !datesOk) return 'Confirme as datas de início e de fim.';
+    return '';
+  };
+  const stepper = useStepper(CREATE_EVENT_MODAL_STEPS, validateStep);
   return (
     <Modal open onOpenChange={(open) => !open && onClose()}>
       <ModalContent
@@ -348,6 +366,7 @@ export function CreateEventModal({ onClose }: CreateEventModalProps) {
         description="O evento fica como rascunho até ser publicado."
         className="max-w-lg max-h-[90vh] overflow-y-auto"
       >
+        <ModalSteps stepper={stepper} />
         <div className="mt-5 space-y-6">
           {submitError && (
             <div className="flex items-center gap-2 rounded-card bg-danger-subtle p-3 text-sm text-danger-ink">
@@ -356,417 +375,427 @@ export function CreateEventModal({ onClose }: CreateEventModalProps) {
             </div>
           )}
 
-          {/* Informações gerais */}
-          <section className="space-y-4">
-            <h3 className="m-0 text-xs font-bold uppercase tracking-wide text-ink-muted">
-              Informações gerais
-            </h3>
+          <StepPanel stepper={stepper} index={0}>
+            {/* Informações gerais */}
+            <section className="space-y-4">
+              <h3 className="m-0 text-xs font-bold uppercase tracking-wide text-ink-muted">
+                Informações gerais
+              </h3>
 
-            <FormField
-              label="Imagem do evento"
-              htmlFor="ev-banner"
-              hint="Opcional — aparece no topo do cartão do evento."
-            >
-              <CourseImageField
-                value={bannerUrl}
-                onChange={(v) => set('bannerUrl', v)}
-                alt="Pré-visualização da imagem do evento"
-              />
-            </FormField>
-
-            <FormField label="Nome *" htmlFor="ev-title">
-              <Input
-                id="ev-title"
-                value={title}
-                onChange={(e) => set('title', e.target.value)}
-                placeholder="Ex.: Workshop de Inovação Q1"
-              />
-            </FormField>
-
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <FormField
-                label="Código"
-                htmlFor="ev-code"
-                hint="Opcional — código interno do evento."
+                label="Imagem do evento"
+                htmlFor="ev-banner"
+                hint="Opcional — aparece no topo do cartão do evento."
               >
-                <Input
-                  id="ev-code"
-                  value={code}
-                  onChange={(e) => set('code', e.target.value)}
-                  placeholder="Ex.: EVT-2026-001"
+                <CourseImageField
+                  value={bannerUrl}
+                  onChange={(v) => set('bannerUrl', v)}
+                  alt="Pré-visualização da imagem do evento"
                 />
               </FormField>
 
+              <FormField label="Nome *" htmlFor="ev-title">
+                <Input
+                  id="ev-title"
+                  value={title}
+                  onChange={(e) => set('title', e.target.value)}
+                  placeholder="Ex.: Workshop de Inovação Q1"
+                />
+              </FormField>
+
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                <FormField
+                  label="Código"
+                  htmlFor="ev-code"
+                  hint="Opcional — código interno do evento."
+                >
+                  <Input
+                    id="ev-code"
+                    value={code}
+                    onChange={(e) => set('code', e.target.value)}
+                    placeholder="Ex.: EVT-2026-001"
+                  />
+                </FormField>
+
+                <FormField
+                  label="Categoria"
+                  htmlFor="ev-category"
+                  hint="Opcional."
+                >
+                  <Select
+                    items={withCurrent(CATEGORY_ITEMS, category)}
+                    value={category}
+                    onValueChange={(v) => set('category', v)}
+                    placeholder="Seleciona…"
+                  />
+                </FormField>
+              </div>
+
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                <FormField label="Tipo *" htmlFor="ev-type">
+                  <Select
+                    items={TYPE_ITEMS}
+                    value={type}
+                    onValueChange={(v) => set('type', v as EventType)}
+                  />
+                </FormField>
+
+                <FormField
+                  label="Departamento"
+                  htmlFor="ev-department"
+                  hint="Opcional — departamento dono do evento."
+                >
+                  <Select
+                    items={[
+                      {
+                        value: ALL_DEPARTMENTS,
+                        label: 'Todos os departamentos',
+                      },
+                      ...departmentOptions,
+                    ]}
+                    value={departmentId}
+                    onValueChange={(v) => set('departmentId', v)}
+                    placeholder={
+                      departmentsLoading ? 'A carregar…' : 'Seleciona…'
+                    }
+                  />
+                </FormField>
+              </div>
+
+              <DepartmentUserPicker
+                label="Responsável"
+                htmlFor="ev-responsible"
+                value={responsible}
+                onChange={(v) => set('responsible', v)}
+              />
+
               <FormField
-                label="Categoria"
-                htmlFor="ev-category"
+                label="Objetivo"
+                htmlFor="ev-objective"
                 hint="Opcional."
               >
                 <Select
-                  items={withCurrent(CATEGORY_ITEMS, category)}
-                  value={category}
-                  onValueChange={(v) => set('category', v)}
+                  items={OBJECTIVE_ITEMS}
+                  value={objectiveManual ? OTHER_VALUE : objective}
+                  onValueChange={(v) => {
+                    if (v === OTHER_VALUE) {
+                      setObjectiveManual(true);
+                      if (OBJECTIVE_LABELS.includes(objective))
+                        set('objective', '');
+                    } else {
+                      setObjectiveManual(false);
+                      set('objective', v);
+                    }
+                  }}
                   placeholder="Seleciona…"
                 />
+                {objectiveManual && (
+                  <Textarea
+                    id="ev-objective"
+                    rows={2}
+                    className="mt-3"
+                    value={objective}
+                    onChange={(e) => set('objective', e.target.value)}
+                    placeholder="Escreve o objetivo do evento…"
+                  />
+                )}
               </FormField>
-            </div>
 
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-              <FormField label="Tipo *" htmlFor="ev-type">
+              <FormField
+                label="Descrição"
+                htmlFor="ev-description"
+                hint="Opcional."
+              >
+                <Textarea
+                  id="ev-description"
+                  rows={3}
+                  value={description}
+                  onChange={(e) => set('description', e.target.value)}
+                  placeholder="Agenda, oradores, pré-requisitos…"
+                />
+              </FormField>
+            </section>
+          </StepPanel>
+          <StepPanel stepper={stepper} index={1}>
+            {/* Data & horário */}
+            <section className="space-y-4">
+              <h3 className="m-0 text-xs font-bold uppercase tracking-wide text-ink-muted">
+                Data & horário
+              </h3>
+
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                <FormField label="Início *" htmlFor="ev-start">
+                  <Input
+                    id="ev-start"
+                    type="datetime-local"
+                    value={startAt}
+                    onChange={(e) => set('startAt', e.target.value)}
+                  />
+                </FormField>
+
+                <FormField label="Fim *" htmlFor="ev-end">
+                  <Input
+                    id="ev-end"
+                    type="datetime-local"
+                    value={endAt}
+                    onChange={(e) => set('endAt', e.target.value)}
+                  />
+                </FormField>
+              </div>
+
+              <FormField
+                label="Fuso horário"
+                htmlFor="ev-timezone"
+                hint="Nome IANA. Ex.: Africa/Luanda, Europe/Lisbon."
+              >
+                <Input
+                  id="ev-timezone"
+                  value={timezone}
+                  onChange={(e) => set('timezone', e.target.value)}
+                  placeholder="Africa/Luanda"
+                />
+              </FormField>
+            </section>
+
+            {/* Local */}
+            <section className="space-y-4">
+              <h3 className="m-0 text-xs font-bold uppercase tracking-wide text-ink-muted">
+                Local
+              </h3>
+
+              <FormField label="Modalidade *" htmlFor="ev-modalidade">
                 <Select
-                  items={TYPE_ITEMS}
-                  value={type}
-                  onValueChange={(v) => set('type', v as EventType)}
+                  items={MODALITY_ITEMS}
+                  value={modalidade}
+                  onValueChange={(v) => set('modalidade', v as EventModalidade)}
+                />
+              </FormField>
+
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                <FormField
+                  label="Local"
+                  htmlFor="ev-location"
+                  hint="Opcional — nome do local para eventos presenciais."
+                >
+                  <Input
+                    id="ev-location"
+                    value={location}
+                    onChange={(e) => set('location', e.target.value)}
+                    placeholder="Ex.: Auditório, Piso 3"
+                  />
+                </FormField>
+
+                <FormField label="Sala" htmlFor="ev-room" hint="Opcional.">
+                  <Input
+                    id="ev-room"
+                    value={room}
+                    onChange={(e) => set('room', e.target.value)}
+                    placeholder="Ex.: Sala 2A"
+                  />
+                </FormField>
+              </div>
+
+              <FormField label="Endereço" htmlFor="ev-address" hint="Opcional.">
+                <Input
+                  id="ev-address"
+                  value={address}
+                  onChange={(e) => set('address', e.target.value)}
+                  placeholder="Morada completa"
                 />
               </FormField>
 
               <FormField
-                label="Departamento"
-                htmlFor="ev-department"
-                hint="Opcional — departamento dono do evento."
+                label="Link da reunião"
+                htmlFor="ev-meeting"
+                hint="Opcional — escolhe a plataforma e cola o link (Jitsi: o link é gerado)."
               >
                 <Select
                   items={[
-                    { value: ALL_DEPARTMENTS, label: 'Todos os departamentos' },
-                    ...departmentOptions,
+                    { value: '', label: 'Nenhuma (opcional)' },
+                    ...MEETING_ITEMS,
                   ]}
-                  value={departmentId}
-                  onValueChange={(v) => set('departmentId', v)}
-                  placeholder={
-                    departmentsLoading ? 'A carregar…' : 'Seleciona…'
-                  }
+                  value={provider}
+                  onValueChange={(v) => {
+                    setMeetingProvider(v);
+                    if (v === 'JITSI') {
+                      if (!meetingUrl || providerOf(meetingUrl) !== 'JITSI')
+                        set('meetingUrl', jitsiLink(title));
+                    } else if (providerOf(meetingUrl) === 'JITSI') {
+                      set('meetingUrl', '');
+                    }
+                  }}
+                  placeholder="Plataforma…"
                 />
+                {provider && (
+                  <Input
+                    id="ev-meeting"
+                    className="mt-3"
+                    value={meetingUrl}
+                    onChange={(e) => set('meetingUrl', e.target.value)}
+                    placeholder={
+                      MEETING_PROVIDERS.find((m) => m.value === provider)
+                        ?.placeholder ?? 'https://…'
+                    }
+                  />
+                )}
               </FormField>
-            </div>
 
-            <DepartmentUserPicker
-              label="Responsável"
-              htmlFor="ev-responsible"
-              value={responsible}
-              onChange={(v) => set('responsible', v)}
-            />
-
-            <FormField label="Objetivo" htmlFor="ev-objective" hint="Opcional.">
-              <Select
-                items={OBJECTIVE_ITEMS}
-                value={objectiveManual ? OTHER_VALUE : objective}
-                onValueChange={(v) => {
-                  if (v === OTHER_VALUE) {
-                    setObjectiveManual(true);
-                    if (OBJECTIVE_LABELS.includes(objective))
-                      set('objective', '');
-                  } else {
-                    setObjectiveManual(false);
-                    set('objective', v);
-                  }
-                }}
-                placeholder="Seleciona…"
-              />
-              {objectiveManual && (
-                <Textarea
-                  id="ev-objective"
-                  rows={2}
-                  className="mt-3"
-                  value={objective}
-                  onChange={(e) => set('objective', e.target.value)}
-                  placeholder="Escreve o objetivo do evento…"
-                />
-              )}
-            </FormField>
-
-            <FormField
-              label="Descrição"
-              htmlFor="ev-description"
-              hint="Opcional."
-            >
-              <Textarea
-                id="ev-description"
-                rows={3}
-                value={description}
-                onChange={(e) => set('description', e.target.value)}
-                placeholder="Agenda, oradores, pré-requisitos…"
-              />
-            </FormField>
-          </section>
-
-          {/* Data & horário */}
-          <section className="space-y-4">
-            <h3 className="m-0 text-xs font-bold uppercase tracking-wide text-ink-muted">
-              Data & horário
-            </h3>
-
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-              <FormField label="Início *" htmlFor="ev-start">
+              <FormField label="Capacidade máxima *" htmlFor="ev-capacity">
                 <Input
-                  id="ev-start"
-                  type="datetime-local"
-                  value={startAt}
-                  onChange={(e) => set('startAt', e.target.value)}
+                  id="ev-capacity"
+                  type="number"
+                  min={1}
+                  value={maxCapacity}
+                  onChange={(e) => set('maxCapacity', e.target.value)}
                 />
               </FormField>
+            </section>
+          </StepPanel>
+          <StepPanel stepper={stepper} index={2}>
+            {/* Inscrições */}
+            <section className="space-y-4">
+              <h3 className="m-0 text-xs font-bold uppercase tracking-wide text-ink-muted">
+                Inscrições
+              </h3>
 
-              <FormField label="Fim *" htmlFor="ev-end">
-                <Input
-                  id="ev-end"
-                  type="datetime-local"
-                  value={endAt}
-                  onChange={(e) => set('endAt', e.target.value)}
-                />
-              </FormField>
-            </div>
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                <FormField
+                  label="Início das inscrições"
+                  htmlFor="ev-reg-start"
+                  hint="Opcional."
+                >
+                  <Input
+                    id="ev-reg-start"
+                    type="datetime-local"
+                    value={registrationStartAt}
+                    onChange={(e) => set('registrationStartAt', e.target.value)}
+                  />
+                </FormField>
 
-            <FormField
-              label="Fuso horário"
-              htmlFor="ev-timezone"
-              hint="Nome IANA. Ex.: Africa/Luanda, Europe/Lisbon."
-            >
-              <Input
-                id="ev-timezone"
-                value={timezone}
-                onChange={(e) => set('timezone', e.target.value)}
-                placeholder="Africa/Luanda"
-              />
-            </FormField>
-          </section>
+                <FormField
+                  label="Fim das inscrições"
+                  htmlFor="ev-reg-end"
+                  hint="Opcional."
+                >
+                  <Input
+                    id="ev-reg-end"
+                    type="datetime-local"
+                    value={registrationEndAt}
+                    onChange={(e) => set('registrationEndAt', e.target.value)}
+                  />
+                </FormField>
+              </div>
 
-          {/* Local */}
-          <section className="space-y-4">
-            <h3 className="m-0 text-xs font-bold uppercase tracking-wide text-ink-muted">
-              Local
-            </h3>
-
-            <FormField label="Modalidade *" htmlFor="ev-modalidade">
-              <Select
-                items={MODALITY_ITEMS}
-                value={modalidade}
-                onValueChange={(v) => set('modalidade', v as EventModalidade)}
-              />
-            </FormField>
-
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <FormField
-                label="Local"
-                htmlFor="ev-location"
-                hint="Opcional — nome do local para eventos presenciais."
-              >
-                <Input
-                  id="ev-location"
-                  value={location}
-                  onChange={(e) => set('location', e.target.value)}
-                  placeholder="Ex.: Auditório, Piso 3"
-                />
-              </FormField>
-
-              <FormField label="Sala" htmlFor="ev-room" hint="Opcional.">
-                <Input
-                  id="ev-room"
-                  value={room}
-                  onChange={(e) => set('room', e.target.value)}
-                  placeholder="Ex.: Sala 2A"
-                />
-              </FormField>
-            </div>
-
-            <FormField label="Endereço" htmlFor="ev-address" hint="Opcional.">
-              <Input
-                id="ev-address"
-                value={address}
-                onChange={(e) => set('address', e.target.value)}
-                placeholder="Morada completa"
-              />
-            </FormField>
-
-            <FormField
-              label="Link da reunião"
-              htmlFor="ev-meeting"
-              hint="Opcional — escolhe a plataforma e cola o link (Jitsi: o link é gerado)."
-            >
-              <Select
-                items={[
-                  { value: '', label: 'Nenhuma (opcional)' },
-                  ...MEETING_ITEMS,
-                ]}
-                value={provider}
-                onValueChange={(v) => {
-                  setMeetingProvider(v);
-                  if (v === 'JITSI') {
-                    if (!meetingUrl || providerOf(meetingUrl) !== 'JITSI')
-                      set('meetingUrl', jitsiLink(title));
-                  } else if (providerOf(meetingUrl) === 'JITSI') {
-                    set('meetingUrl', '');
-                  }
-                }}
-                placeholder="Plataforma…"
-              />
-              {provider && (
-                <Input
-                  id="ev-meeting"
-                  className="mt-3"
-                  value={meetingUrl}
-                  onChange={(e) => set('meetingUrl', e.target.value)}
-                  placeholder={
-                    MEETING_PROVIDERS.find((m) => m.value === provider)
-                      ?.placeholder ?? 'https://…'
-                  }
-                />
-              )}
-            </FormField>
-
-            <FormField label="Capacidade máxima *" htmlFor="ev-capacity">
-              <Input
-                id="ev-capacity"
-                type="number"
-                min={1}
-                value={maxCapacity}
-                onChange={(e) => set('maxCapacity', e.target.value)}
-              />
-            </FormField>
-          </section>
-
-          {/* Inscrições */}
-          <section className="space-y-4">
-            <h3 className="m-0 text-xs font-bold uppercase tracking-wide text-ink-muted">
-              Inscrições
-            </h3>
-
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-              <FormField
-                label="Início das inscrições"
-                htmlFor="ev-reg-start"
+                label="Público-alvo"
+                htmlFor="ev-target-audience"
                 hint="Opcional."
               >
-                <Input
-                  id="ev-reg-start"
-                  type="datetime-local"
-                  value={registrationStartAt}
-                  onChange={(e) => set('registrationStartAt', e.target.value)}
+                <Select
+                  items={withCurrent(AUDIENCE_ITEMS, targetAudience)}
+                  value={targetAudience}
+                  onValueChange={(v) => set('targetAudience', v)}
+                  placeholder="Seleciona…"
                 />
               </FormField>
+
+              <div className="flex flex-wrap gap-4">
+                <label className="flex items-center gap-2 text-xs text-ink-muted">
+                  <Checkbox
+                    checked={mandatory}
+                    onChange={(e) => set('mandatory', e.target.checked)}
+                    size="sm"
+                  />
+                  Inscrição obrigatória
+                </label>
+                <label className="flex items-center gap-2 text-xs text-ink-muted">
+                  <Checkbox
+                    checked={waitlistEnabled}
+                    onChange={(e) => set('waitlistEnabled', e.target.checked)}
+                    size="sm"
+                  />
+                  Lista de espera
+                </label>
+                <label className="flex items-center gap-2 text-xs text-ink-muted">
+                  <Checkbox
+                    checked={requiresApproval}
+                    onChange={(e) => set('requiresApproval', e.target.checked)}
+                    size="sm"
+                  />
+                  Aprovação de inscrição
+                </label>
+              </div>
+            </section>
+
+            {/* Configurações */}
+            <section className="space-y-4">
+              <h3 className="m-0 text-xs font-bold uppercase tracking-wide text-ink-muted">
+                Configurações
+              </h3>
 
               <FormField
-                label="Fim das inscrições"
-                htmlFor="ev-reg-end"
-                hint="Opcional."
+                label="Visibilidade"
+                htmlFor="ev-visibility"
+                hint="Quem pode ver e inscrever-se no evento."
               >
-                <Input
-                  id="ev-reg-end"
-                  type="datetime-local"
-                  value={registrationEndAt}
-                  onChange={(e) => set('registrationEndAt', e.target.value)}
+                <Select
+                  items={VISIBILITY_ITEMS}
+                  value={visibility}
+                  onValueChange={(v) => set('visibility', v as EventVisibility)}
                 />
               </FormField>
-            </div>
 
-            <FormField
-              label="Público-alvo"
-              htmlFor="ev-target-audience"
-              hint="Opcional."
-            >
-              <Select
-                items={withCurrent(AUDIENCE_ITEMS, targetAudience)}
-                value={targetAudience}
-                onValueChange={(v) => set('targetAudience', v)}
-                placeholder="Seleciona…"
-              />
-            </FormField>
-
-            <div className="flex flex-wrap gap-4">
-              <label className="flex items-center gap-2 text-xs text-ink-muted">
-                <Checkbox
-                  checked={mandatory}
-                  onChange={(e) => set('mandatory', e.target.checked)}
-                  size="sm"
-                />
-                Inscrição obrigatória
-              </label>
-              <label className="flex items-center gap-2 text-xs text-ink-muted">
-                <Checkbox
-                  checked={waitlistEnabled}
-                  onChange={(e) => set('waitlistEnabled', e.target.checked)}
-                  size="sm"
-                />
-                Lista de espera
-              </label>
-              <label className="flex items-center gap-2 text-xs text-ink-muted">
-                <Checkbox
-                  checked={requiresApproval}
-                  onChange={(e) => set('requiresApproval', e.target.checked)}
-                  size="sm"
-                />
-                Aprovação de inscrição
-              </label>
-            </div>
-          </section>
-
-          {/* Configurações */}
-          <section className="space-y-4">
-            <h3 className="m-0 text-xs font-bold uppercase tracking-wide text-ink-muted">
-              Configurações
-            </h3>
-
-            <FormField
-              label="Visibilidade"
-              htmlFor="ev-visibility"
-              hint="Quem pode ver e inscrever-se no evento."
-            >
-              <Select
-                items={VISIBILITY_ITEMS}
-                value={visibility}
-                onValueChange={(v) => set('visibility', v as EventVisibility)}
-              />
-            </FormField>
-
-            <div className="flex flex-wrap gap-4">
-              <label className="flex items-center gap-2 text-xs text-ink-muted">
-                <Checkbox
-                  checked={allowGuest}
-                  onChange={(e) => set('allowGuest', e.target.checked)}
-                  size="sm"
-                />
-                Permitir acompanhante
-              </label>
-              <label className="flex items-center gap-2 text-xs text-ink-muted">
-                <Checkbox
-                  checked={certificateEnabled}
-                  onChange={(e) => set('certificateEnabled', e.target.checked)}
-                  size="sm"
-                />
-                Certificado
-              </label>
-              <label className="flex items-center gap-2 text-xs text-ink-muted">
-                <Checkbox
-                  checked={evaluationEnabled}
-                  onChange={(e) => set('evaluationEnabled', e.target.checked)}
-                  size="sm"
-                />
-                Avaliação
-              </label>
-              <label className="flex items-center gap-2 text-xs text-ink-muted">
-                <Checkbox
-                  checked={checkinEnabled}
-                  onChange={(e) => set('checkinEnabled', e.target.checked)}
-                  size="sm"
-                />
-                Check-in
-              </label>
-              <label className="flex items-center gap-2 text-xs text-ink-muted">
-                <Checkbox
-                  checked={notificationsEnabled}
-                  onChange={(e) =>
-                    set('notificationsEnabled', e.target.checked)
-                  }
-                  size="sm"
-                />
-                Notificações
-              </label>
-            </div>
-          </section>
+              <div className="flex flex-wrap gap-4">
+                <label className="flex items-center gap-2 text-xs text-ink-muted">
+                  <Checkbox
+                    checked={allowGuest}
+                    onChange={(e) => set('allowGuest', e.target.checked)}
+                    size="sm"
+                  />
+                  Permitir acompanhante
+                </label>
+                <label className="flex items-center gap-2 text-xs text-ink-muted">
+                  <Checkbox
+                    checked={certificateEnabled}
+                    onChange={(e) =>
+                      set('certificateEnabled', e.target.checked)
+                    }
+                    size="sm"
+                  />
+                  Certificado
+                </label>
+                <label className="flex items-center gap-2 text-xs text-ink-muted">
+                  <Checkbox
+                    checked={evaluationEnabled}
+                    onChange={(e) => set('evaluationEnabled', e.target.checked)}
+                    size="sm"
+                  />
+                  Avaliação
+                </label>
+                <label className="flex items-center gap-2 text-xs text-ink-muted">
+                  <Checkbox
+                    checked={checkinEnabled}
+                    onChange={(e) => set('checkinEnabled', e.target.checked)}
+                    size="sm"
+                  />
+                  Check-in
+                </label>
+                <label className="flex items-center gap-2 text-xs text-ink-muted">
+                  <Checkbox
+                    checked={notificationsEnabled}
+                    onChange={(e) =>
+                      set('notificationsEnabled', e.target.checked)
+                    }
+                    size="sm"
+                  />
+                  Notificações
+                </label>
+              </div>
+            </section>
+          </StepPanel>
         </div>
 
-        <div className="mt-6 flex justify-end gap-3">
-          <Button intent="ghost" onClick={onClose} disabled={loading}>
-            Cancelar
-          </Button>
+        <StepFooter stepper={stepper} onCancel={onClose}>
           <Button
             onClick={handleSubmit}
             disabled={!canSubmit}
@@ -774,7 +803,7 @@ export function CreateEventModal({ onClose }: CreateEventModalProps) {
           >
             Criar evento
           </Button>
-        </div>
+        </StepFooter>
       </ModalContent>
     </Modal>
   );

@@ -1,5 +1,15 @@
 import { describe, expect, test, vi, beforeEach } from 'vitest';
-import { render, screen, fireEvent, waitFor } from '@testing-library/react';
+import {
+  render,
+  screen,
+  fireEvent,
+  waitFor,
+  configure,
+} from '@testing-library/react';
+import { goToLastStep } from '@/components/ui/stepperTestUtils';
+
+// Os painéis das outras etapas ficam escondidos mas montados.
+configure({ defaultHidden: true });
 
 const post = vi.fn().mockResolvedValue({ id: 1 });
 
@@ -78,8 +88,10 @@ const fillName = (value: string) =>
   fireEvent.change(screen.getByLabelText('Nome da regra *'), {
     target: { value },
   });
-const submit = () =>
+const submit = () => {
+  goToLastStep();
   fireEvent.click(screen.getByRole('button', { name: 'Criar regra' }));
+};
 
 describe('CreateRuleModal', () => {
   test('payload mínimo — nome trim + defaults de gatilho/acção/canal/ambiente/estado', async () => {
@@ -194,6 +206,7 @@ describe('CreateRuleModal', () => {
     render(<CreateRuleModal onClose={vi.fn()} />);
     submit();
     expect(post).not.toHaveBeenCalled();
+    goToLastStep();
     expect(screen.getByRole('button', { name: 'Criar regra' })).toBeDisabled();
   });
 

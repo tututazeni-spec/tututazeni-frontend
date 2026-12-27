@@ -30,6 +30,7 @@ export const NativeSelect = forwardRef<HTMLSelectElement, NativeSelectProps>(
     <div className={cn('relative inline-block max-w-full', className)}>
       <select
         ref={ref}
+        data-variant={variant}
         aria-invalid={invalid || undefined}
         className={cn(
           variant === 'underline'

@@ -38,6 +38,12 @@ import type {
   LoadTestsData,
 } from './types';
 import { formatDateTimeShort } from '@/lib/format';
+import {
+  ModalSteps,
+  StepFooter,
+  StepPanel,
+  useStepper,
+} from '@/components/ui/Stepper';
 
 type Intent = 'danger' | 'warning' | 'info' | 'success' | 'neutral';
 
@@ -165,6 +171,12 @@ interface LoadTestModalProps {
   onCreate: (v: LoadTestCreate) => void;
   onUpdate: (id: string, v: LoadTestUpdate) => void;
 }
+
+const LOAD_TEST_MODAL_STEPS = [
+  'Teste',
+  'Carga',
+  'Cenário e resultados',
+] as const;
 
 function LoadTestModal({
   test,
@@ -295,6 +307,7 @@ function LoadTestModal({
     </FormField>
   );
 
+  const stepper = useStepper(LOAD_TEST_MODAL_STEPS);
   return (
     <Modal open onOpenChange={(open) => !open && onClose()}>
       <ModalContent
@@ -306,154 +319,173 @@ function LoadTestModal({
         }
         className="max-h-[90vh] max-w-3xl overflow-y-auto"
       >
-        <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-3">
-          <div className="sm:col-span-3">
-            <FormField label="Nome *" htmlFor="lt-name">
-              <Input
-                id="lt-name"
-                value={f.name}
-                maxLength={200}
-                disabled={readOnly}
-                onChange={(e) => set('name', e.target.value)}
-              />
-            </FormField>
-          </div>
-          <FormField label="Tipo" htmlFor="lt-type">
-            <Select
-              items={TYPES}
-              value={f.type}
-              disabled={readOnly}
-              onValueChange={(v) => set('type', v as LoadTestType)}
-              className="w-full"
-            />
-          </FormField>
-          <FormField label="Ambiente" htmlFor="lt-env">
-            <Select
-              items={ENVIRONMENTS}
-              value={f.environment}
-              disabled={readOnly}
-              onValueChange={(v) =>
-                set('environment', v as LoadTestEnvironment)
-              }
-              className="w-full"
-            />
-          </FormField>
-          <FormField label="Versão da aplicação" htmlFor="lt-version">
-            <Input
-              id="lt-version"
-              value={f.appVersion}
-              maxLength={60}
-              disabled={readOnly}
-              onChange={(e) => set('appVersion', e.target.value)}
-            />
-          </FormField>
-          {numField('Utilizadores simulados', 'simulatedUsers')}
-          {numField('Pedidos/seg', 'targetRps', 'alvo')}
-          {numField('Duração', 'durationSec', 's')}
-          <div className="sm:col-span-3">
-            <FormField label="Cenário" htmlFor="lt-scenario">
-              <Textarea
-                id="lt-scenario"
-                rows={2}
-                value={f.scenario}
-                maxLength={4000}
-                disabled={readOnly}
-                onChange={(e) => set('scenario', e.target.value)}
-                className="w-full"
-              />
-            </FormField>
-          </div>
-          <div className="sm:col-span-3">
-            <p className="mb-1.5 font-body text-xs font-medium text-ink-muted">
-              Módulos envolvidos
-            </p>
-            <div className="flex flex-wrap gap-2">
-              {MODULE_OPTIONS.map((m) => (
-                <Button
-                  key={m}
-                  size="sm"
-                  intent={f.modules.includes(m) ? 'primary' : 'ghost'}
-                  disabled={readOnly}
-                  onClick={() => toggleModule(m)}
-                >
-                  {m}
-                </Button>
-              ))}
-            </div>
-          </div>
-
-          {test && (
-            <>
+        <ModalSteps stepper={stepper} />
+        <div className="mt-5">
+          <StepPanel stepper={stepper} index={0}>
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
               <div className="sm:col-span-3">
-                <FormField label="Estado" htmlFor="lt-status">
-                  <Select
-                    items={STATUS_ITEMS}
-                    value={f.status}
+                <FormField label="Nome *" htmlFor="lt-name">
+                  <Input
+                    id="lt-name"
+                    value={f.name}
+                    maxLength={200}
                     disabled={readOnly}
-                    onValueChange={(v) => set('status', v as LoadTestStatus)}
-                    className="w-full sm:w-64"
+                    onChange={(e) => set('name', e.target.value)}
                   />
                 </FormField>
               </div>
-              <p className="font-body text-sm font-semibold text-ink sm:col-span-3">
-                Resultados{completed ? ' *' : ''}
-              </p>
-              {numField('Throughput', 'throughputRps', 'req/s')}
-              {numField('P95', 'p95Ms', 'ms')}
-              {numField('P99', 'p99Ms', 'ms')}
-              {numField('Erros', 'errorRate', '%')}
-              {numField('CPU máx.', 'cpuPeak', '%')}
-              {numField('RAM máx.', 'ramPeak', '%')}
-              {numField('Ligações à BD (pico)', 'dbPeakConn')}
-              {numField('Fila (pico)', 'queuePeak', 'jobs')}
-              {numField('Utilizadores simultâneos (pico)', 'peakConcurrent')}
-              <p className="font-body text-xs text-ink-faint sm:col-span-3">
-                Limiares: P95 &lt; {thresholds.p95Ms} ms · P99 &lt;{' '}
-                {thresholds.p99Ms} ms · erros &lt; {thresholds.errorRatePercent}
-                %
-              </p>
-              {completed && (
-                <div className="sm:col-span-3">
-                  <FormField label="Resultado" htmlFor="lt-verdict">
-                    <Select
-                      items={VERDICT_ITEMS}
-                      value={f.verdict}
-                      disabled={readOnly}
-                      onValueChange={(v) =>
-                        set('verdict', v as LoadTestVerdict | '')
-                      }
-                      className="w-full sm:w-72"
-                    />
-                  </FormField>
-                  {test.suggestedVerdict && (
-                    <p className="mt-1 font-body text-xs text-ink-faint">
-                      Sugestão pelos limiares:{' '}
-                      {VERDICT[test.suggestedVerdict].label}
-                      {test.breaches.length > 0 &&
-                        ` (${test.breaches
-                          .map(
-                            (b) => `${b.metric} ${fmt(b.value)} > ${b.limit}`,
-                          )
-                          .join('; ')})`}
-                    </p>
-                  )}
-                </div>
-              )}
+              <FormField label="Tipo" htmlFor="lt-type">
+                <Select
+                  items={TYPES}
+                  value={f.type}
+                  disabled={readOnly}
+                  onValueChange={(v) => set('type', v as LoadTestType)}
+                  className="w-full"
+                />
+              </FormField>
+              <FormField label="Ambiente" htmlFor="lt-env">
+                <Select
+                  items={ENVIRONMENTS}
+                  value={f.environment}
+                  disabled={readOnly}
+                  onValueChange={(v) =>
+                    set('environment', v as LoadTestEnvironment)
+                  }
+                  className="w-full"
+                />
+              </FormField>
+              <FormField label="Versão da aplicação" htmlFor="lt-version">
+                <Input
+                  id="lt-version"
+                  value={f.appVersion}
+                  maxLength={60}
+                  disabled={readOnly}
+                  onChange={(e) => set('appVersion', e.target.value)}
+                />
+              </FormField>
+            </div>
+          </StepPanel>
+          <StepPanel stepper={stepper} index={1}>
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+              {numField('Utilizadores simulados', 'simulatedUsers')}
+              {numField('Pedidos/seg', 'targetRps', 'alvo')}
+              {numField('Duração', 'durationSec', 's')}
+            </div>
+          </StepPanel>
+          <StepPanel stepper={stepper} index={2}>
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
               <div className="sm:col-span-3">
-                <FormField label="Observações" htmlFor="lt-notes">
+                <FormField label="Cenário" htmlFor="lt-scenario">
                   <Textarea
-                    id="lt-notes"
-                    rows={3}
-                    value={f.observations}
+                    id="lt-scenario"
+                    rows={2}
+                    value={f.scenario}
                     maxLength={4000}
                     disabled={readOnly}
-                    onChange={(e) => set('observations', e.target.value)}
+                    onChange={(e) => set('scenario', e.target.value)}
                     className="w-full"
                   />
                 </FormField>
               </div>
-            </>
-          )}
+              <div className="sm:col-span-3">
+                <p className="mb-1.5 font-body text-xs font-medium text-ink-muted">
+                  Módulos envolvidos
+                </p>
+                <div className="flex flex-wrap gap-2">
+                  {MODULE_OPTIONS.map((m) => (
+                    <Button
+                      key={m}
+                      size="sm"
+                      intent={f.modules.includes(m) ? 'primary' : 'ghost'}
+                      disabled={readOnly}
+                      onClick={() => toggleModule(m)}
+                    >
+                      {m}
+                    </Button>
+                  ))}
+                </div>
+              </div>
+
+              {test && (
+                <>
+                  <div className="sm:col-span-3">
+                    <FormField label="Estado" htmlFor="lt-status">
+                      <Select
+                        items={STATUS_ITEMS}
+                        value={f.status}
+                        disabled={readOnly}
+                        onValueChange={(v) =>
+                          set('status', v as LoadTestStatus)
+                        }
+                        className="w-full sm:w-64"
+                      />
+                    </FormField>
+                  </div>
+                  <p className="font-body text-sm font-semibold text-ink sm:col-span-3">
+                    Resultados{completed ? ' *' : ''}
+                  </p>
+                  {numField('Throughput', 'throughputRps', 'req/s')}
+                  {numField('P95', 'p95Ms', 'ms')}
+                  {numField('P99', 'p99Ms', 'ms')}
+                  {numField('Erros', 'errorRate', '%')}
+                  {numField('CPU máx.', 'cpuPeak', '%')}
+                  {numField('RAM máx.', 'ramPeak', '%')}
+                  {numField('Ligações à BD (pico)', 'dbPeakConn')}
+                  {numField('Fila (pico)', 'queuePeak', 'jobs')}
+                  {numField(
+                    'Utilizadores simultâneos (pico)',
+                    'peakConcurrent',
+                  )}
+                  <p className="font-body text-xs text-ink-faint sm:col-span-3">
+                    Limiares: P95 &lt; {thresholds.p95Ms} ms · P99 &lt;{' '}
+                    {thresholds.p99Ms} ms · erros &lt;{' '}
+                    {thresholds.errorRatePercent}%
+                  </p>
+                  {completed && (
+                    <div className="sm:col-span-3">
+                      <FormField label="Resultado" htmlFor="lt-verdict">
+                        <Select
+                          items={VERDICT_ITEMS}
+                          value={f.verdict}
+                          disabled={readOnly}
+                          onValueChange={(v) =>
+                            set('verdict', v as LoadTestVerdict | '')
+                          }
+                          className="w-full sm:w-72"
+                        />
+                      </FormField>
+                      {test.suggestedVerdict && (
+                        <p className="mt-1 font-body text-xs text-ink-faint">
+                          Sugestão pelos limiares:{' '}
+                          {VERDICT[test.suggestedVerdict].label}
+                          {test.breaches.length > 0 &&
+                            ` (${test.breaches
+                              .map(
+                                (b) =>
+                                  `${b.metric} ${fmt(b.value)} > ${b.limit}`,
+                              )
+                              .join('; ')})`}
+                        </p>
+                      )}
+                    </div>
+                  )}
+                  <div className="sm:col-span-3">
+                    <FormField label="Observações" htmlFor="lt-notes">
+                      <Textarea
+                        id="lt-notes"
+                        rows={3}
+                        value={f.observations}
+                        maxLength={4000}
+                        disabled={readOnly}
+                        onChange={(e) => set('observations', e.target.value)}
+                        className="w-full"
+                      />
+                    </FormField>
+                  </div>
+                </>
+              )}
+            </div>
+          </StepPanel>
         </div>
 
         {canEdit && problems.length > 0 && (
@@ -461,16 +493,17 @@ function LoadTestModal({
             {problems[0]}
           </p>
         )}
-        <div className="mt-6 flex justify-end gap-3">
-          <Button intent="ghost" onClick={onClose}>
-            {canEdit ? 'Cancelar' : 'Fechar'}
-          </Button>
+        <StepFooter
+          stepper={stepper}
+          onCancel={onClose}
+          cancelLabel={canEdit ? 'Cancelar' : 'Fechar'}
+        >
           {canEdit && (
             <Button onClick={submit} disabled={problems.length > 0 || saving}>
               {saving ? 'A guardar…' : test ? 'Guardar' : 'Registar'}
             </Button>
           )}
-        </div>
+        </StepFooter>
       </ModalContent>
     </Modal>
   );

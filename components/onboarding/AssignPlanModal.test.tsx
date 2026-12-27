@@ -1,5 +1,15 @@
 import { describe, expect, test, vi, beforeEach } from 'vitest';
-import { render, screen, fireEvent, waitFor } from '@testing-library/react';
+import {
+  render,
+  screen,
+  fireEvent,
+  waitFor,
+  configure,
+} from '@testing-library/react';
+import { goToLastStep } from '@/components/ui/stepperTestUtils';
+
+// Os painéis das outras etapas ficam escondidos mas montados.
+configure({ defaultHidden: true });
 
 const post = vi.fn().mockResolvedValue({ id: 1 });
 
@@ -110,6 +120,7 @@ function pickUser() {
 describe('AssignPlanModal', () => {
   test('sem colaborador o botão está desactivado', () => {
     render(<AssignPlanModal onClose={vi.fn()} />);
+    goToLastStep();
     expect(
       screen.getByRole('button', { name: 'Atribuir plano' }),
     ).toBeDisabled();
@@ -119,6 +130,7 @@ describe('AssignPlanModal', () => {
     render(<AssignPlanModal onClose={vi.fn()} />);
     pickUser();
     fireEvent.click(screen.getByRole('button', { name: 'tpl-Onboarding TI' }));
+    goToLastStep();
     fireEvent.click(screen.getByRole('button', { name: 'Atribuir plano' }));
 
     await waitFor(() => expect(post).toHaveBeenCalledTimes(1));
@@ -140,6 +152,7 @@ describe('AssignPlanModal', () => {
     expect(
       screen.queryByRole('button', { name: 'tpl-Onboarding TI' }),
     ).not.toBeInTheDocument();
+    goToLastStep();
     fireEvent.click(screen.getByRole('button', { name: 'Atribuir plano' }));
 
     await waitFor(() => expect(post).toHaveBeenCalledTimes(1));
@@ -151,6 +164,7 @@ describe('AssignPlanModal', () => {
     render(<AssignPlanModal onClose={vi.fn()} />);
     pickUser();
     fireEvent.click(screen.getByRole('button', { name: 'tpl-Onboarding TI' }));
+    goToLastStep();
     fireEvent.click(screen.getByRole('button', { name: 'Atribuir plano' }));
 
     expect(

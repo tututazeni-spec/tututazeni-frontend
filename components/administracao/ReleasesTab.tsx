@@ -38,6 +38,7 @@ import { dayLabel, errMsg, FormGrid, FormModal, SectionTitle } from './shared';
 import type { Release } from './types';
 
 import { t } from './i18n';
+import { StepPanel, useStepper } from '@/components/ui/Stepper';
 const SEMVER = /^\d+\.\d+\.\d+$/;
 const STATUS_INTENT = {
   PLANNED: 'info',
@@ -97,8 +98,10 @@ function ReleaseModal({ onClose }: { onClose: () => void }) {
       },
     );
   };
+  const stepper = useStepper([t('Versão'), t('Manutenção'), t('Notas')]);
   return (
     <FormModal
+      stepper={stepper}
       title={t('Nova versão')}
       onClose={onClose}
       onSubmit={submit}
@@ -106,78 +109,86 @@ function ReleaseModal({ onClose }: { onClose: () => void }) {
       error={error}
       wide
     >
-      <FormGrid>
-        <FormField label={t('Versão')} htmlFor="r-ver" hint={t('Ex.: 1.4.0')}>
-          <Input
-            id="r-ver"
-            value={f.version}
-            onChange={(e) => set('version', e.target.value)}
-          />
-        </FormField>
-        <FormField label={t('Canal')} htmlFor="r-ch">
-          <NativeSelect
-            id="r-ch"
-            className="w-full"
-            value={f.channel}
-            onChange={(e) => set('channel', e.target.value)}
+      <StepPanel stepper={stepper} index={0}>
+        <FormGrid>
+          <FormField label={t('Versão')} htmlFor="r-ver" hint={t('Ex.: 1.4.0')}>
+            <Input
+              id="r-ver"
+              value={f.version}
+              onChange={(e) => set('version', e.target.value)}
+            />
+          </FormField>
+          <FormField label={t('Canal')} htmlFor="r-ch">
+            <NativeSelect
+              id="r-ch"
+              className="w-full"
+              value={f.channel}
+              onChange={(e) => set('channel', e.target.value)}
+            >
+              <option value="STABLE">{t('Estável')}</option>
+              <option value="BETA">{t('Beta')}</option>
+            </NativeSelect>
+          </FormField>
+          <FormField
+            label={t('Versão mínima da app móvel')}
+            htmlFor="r-min"
+            hint={t('Quem tiver menos é obrigado a atualizar')}
           >
-            <option value="STABLE">{t('Estável')}</option>
-            <option value="BETA">{t('Beta')}</option>
-          </NativeSelect>
-        </FormField>
-        <FormField
-          label={t('Versão mínima da app móvel')}
-          htmlFor="r-min"
-          hint={t('Quem tiver menos é obrigado a atualizar')}
-        >
-          <Input
-            id="r-min"
-            value={f.minAppVersion}
-            onChange={(e) => set('minAppVersion', e.target.value)}
+            <Input
+              id="r-min"
+              value={f.minAppVersion}
+              onChange={(e) => set('minAppVersion', e.target.value)}
+            />
+          </FormField>
+          <span />
+        </FormGrid>
+      </StepPanel>
+      <StepPanel stepper={stepper} index={1}>
+        <FormGrid>
+          <FormField label={t('Início da manutenção')} htmlFor="r-ms">
+            <Input
+              id="r-ms"
+              type="datetime-local"
+              value={f.maintenanceStart}
+              onChange={(e) => set('maintenanceStart', e.target.value)}
+            />
+          </FormField>
+          <FormField label={t('Fim da manutenção')} htmlFor="r-me">
+            <Input
+              id="r-me"
+              type="datetime-local"
+              value={f.maintenanceEnd}
+              onChange={(e) => set('maintenanceEnd', e.target.value)}
+            />
+          </FormField>
+        </FormGrid>
+      </StepPanel>
+      <StepPanel stepper={stepper} index={2}>
+        <FormField label={t('Notas — Português')} htmlFor="r-pt">
+          <Textarea
+            id="r-pt"
+            rows={3}
+            value={f.pt}
+            onChange={(e) => set('pt', e.target.value)}
           />
         </FormField>
-        <span />
-        <FormField label={t('Início da manutenção')} htmlFor="r-ms">
-          <Input
-            id="r-ms"
-            type="datetime-local"
-            value={f.maintenanceStart}
-            onChange={(e) => set('maintenanceStart', e.target.value)}
+        <FormField label={t('Notas — English')} htmlFor="r-en">
+          <Textarea
+            id="r-en"
+            rows={2}
+            value={f.en}
+            onChange={(e) => set('en', e.target.value)}
           />
         </FormField>
-        <FormField label={t('Fim da manutenção')} htmlFor="r-me">
-          <Input
-            id="r-me"
-            type="datetime-local"
-            value={f.maintenanceEnd}
-            onChange={(e) => set('maintenanceEnd', e.target.value)}
+        <FormField label={t('Notas — Français')} htmlFor="r-fr">
+          <Textarea
+            id="r-fr"
+            rows={2}
+            value={f.fr}
+            onChange={(e) => set('fr', e.target.value)}
           />
         </FormField>
-      </FormGrid>
-      <FormField label={t('Notas — Português')} htmlFor="r-pt">
-        <Textarea
-          id="r-pt"
-          rows={3}
-          value={f.pt}
-          onChange={(e) => set('pt', e.target.value)}
-        />
-      </FormField>
-      <FormField label={t('Notas — English')} htmlFor="r-en">
-        <Textarea
-          id="r-en"
-          rows={2}
-          value={f.en}
-          onChange={(e) => set('en', e.target.value)}
-        />
-      </FormField>
-      <FormField label={t('Notas — Français')} htmlFor="r-fr">
-        <Textarea
-          id="r-fr"
-          rows={2}
-          value={f.fr}
-          onChange={(e) => set('fr', e.target.value)}
-        />
-      </FormField>
+      </StepPanel>
     </FormModal>
   );
 }

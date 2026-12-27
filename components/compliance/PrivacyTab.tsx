@@ -47,6 +47,7 @@ import {
 import { DSR_STATUS, DSR_TYPE, LEGAL_BASIS } from './constants';
 import { ErrorNote, FormModal, PlainText, StatusPill, optStr } from './shared';
 import type { DataSubjectRequest, PrivacyActivity } from './types';
+import { StepPanel, useStepper } from '@/components/ui/Stepper';
 
 const SECTIONS = [
   { value: 'activities', label: 'Registo de tratamentos' },
@@ -368,6 +369,12 @@ const splitList = (v: string): string[] =>
     .map((s) => s.trim())
     .filter(Boolean);
 
+const ACTIVITY_FORM_STEPS = [
+  'Tratamento',
+  'Dados e conservação',
+  'Transferência e segurança',
+] as const;
+
 function ActivityForm({
   activity: a,
   onClose,
@@ -441,8 +448,22 @@ function ActivityForm({
     );
   };
 
+  const validateStep = (step: number): string => {
+    if (step === 0 && (!name.trim() || !purpose.trim())) {
+      return 'Indique o nome e a finalidade.';
+    }
+    if (
+      step === 1 &&
+      (!subjects.trim() || splitList(categories).length === 0)
+    ) {
+      return 'Indique os titulares e pelo menos uma categoria de dados.';
+    }
+    return '';
+  };
+  const stepper = useStepper(ACTIVITY_FORM_STEPS, validateStep);
   return (
     <FormModal
+      stepper={stepper}
       title={a ? 'Editar tratamento' : 'Registar tratamento'}
       description="Uma linha do registo de actividades de tratamento de dados pessoais."
       onClose={onClose}
@@ -451,123 +472,132 @@ function ActivityForm({
       error={error}
       wide
     >
-      <div className="grid gap-4 sm:grid-cols-2">
-        <FormField label="Nome *" htmlFor="pa-name">
-          <Input
-            id="pa-name"
-            value={name}
-            maxLength={200}
-            onChange={(e) => setName(e.target.value)}
-          />
-        </FormField>
-        <FormField
-          label="Base legal *"
-          htmlFor="pa-basis"
-          hint="Consentimento só onde o dado não é necessário ao contrato."
-        >
-          <NativeSelect
-            id="pa-basis"
-            className="w-full"
-            value={legalBasis}
-            onChange={(e) => setLegalBasis(e.target.value)}
-          >
-            {Object.entries(LEGAL_BASIS).map(([v, l]) => (
-              <option key={v} value={v}>
-                {l}
-              </option>
-            ))}
-          </NativeSelect>
-        </FormField>
-      </div>
-      <FormField label="Finalidade *" htmlFor="pa-purpose">
-        <Textarea
-          id="pa-purpose"
-          rows={3}
-          maxLength={2000}
-          className="w-full"
-          value={purpose}
-          onChange={(e) => setPurpose(e.target.value)}
-        />
-      </FormField>
-      <div className="grid gap-4 sm:grid-cols-2">
-        <FormField
-          label="Categorias de dados * (separadas por vírgula)"
-          htmlFor="pa-cats"
-        >
-          <Input
-            id="pa-cats"
-            value={categories}
-            onChange={(e) => setCategories(e.target.value)}
-          />
-        </FormField>
-        <FormField label="Titulares *" htmlFor="pa-subjects">
-          <Input
-            id="pa-subjects"
-            value={subjects}
-            maxLength={300}
-            onChange={(e) => setSubjects(e.target.value)}
-          />
-        </FormField>
-        <FormField
-          label="Destinatários (separados por vírgula)"
-          htmlFor="pa-rec"
-        >
-          <Input
-            id="pa-rec"
-            value={recipients}
-            onChange={(e) => setRecipients(e.target.value)}
-          />
-        </FormField>
-        <FormField label="Prazo de conservação" htmlFor="pa-ret">
-          <Input
-            id="pa-ret"
-            value={retention}
-            maxLength={200}
-            onChange={(e) => setRetention(e.target.value)}
-          />
-        </FormField>
-      </div>
-      <label className="flex items-center gap-2 font-body text-sm text-ink">
-        <Checkbox checked={intl} onChange={(e) => setIntl(e.target.checked)} />
-        Há transferência internacional de dados
-      </label>
-      {intl && (
+      <StepPanel stepper={stepper} index={0}>
         <div className="grid gap-4 sm:grid-cols-2">
-          <FormField label="País de destino *" htmlFor="pa-country">
+          <FormField label="Nome *" htmlFor="pa-name">
             <Input
-              id="pa-country"
-              value={country}
-              maxLength={100}
-              onChange={(e) => setCountry(e.target.value)}
+              id="pa-name"
+              value={name}
+              maxLength={200}
+              onChange={(e) => setName(e.target.value)}
             />
           </FormField>
-          <FormField label="Garantias" htmlFor="pa-safe">
+          <FormField
+            label="Base legal *"
+            htmlFor="pa-basis"
+            hint="Consentimento só onde o dado não é necessário ao contrato."
+          >
+            <NativeSelect
+              id="pa-basis"
+              className="w-full"
+              value={legalBasis}
+              onChange={(e) => setLegalBasis(e.target.value)}
+            >
+              {Object.entries(LEGAL_BASIS).map(([v, l]) => (
+                <option key={v} value={v}>
+                  {l}
+                </option>
+              ))}
+            </NativeSelect>
+          </FormField>
+        </div>
+        <FormField label="Finalidade *" htmlFor="pa-purpose">
+          <Textarea
+            id="pa-purpose"
+            rows={3}
+            maxLength={2000}
+            className="w-full"
+            value={purpose}
+            onChange={(e) => setPurpose(e.target.value)}
+          />
+        </FormField>
+      </StepPanel>
+      <StepPanel stepper={stepper} index={1}>
+        <div className="grid gap-4 sm:grid-cols-2">
+          <FormField
+            label="Categorias de dados * (separadas por vírgula)"
+            htmlFor="pa-cats"
+          >
             <Input
-              id="pa-safe"
-              value={safeguards}
-              maxLength={2000}
-              onChange={(e) => setSafeguards(e.target.value)}
+              id="pa-cats"
+              value={categories}
+              onChange={(e) => setCategories(e.target.value)}
+            />
+          </FormField>
+          <FormField label="Titulares *" htmlFor="pa-subjects">
+            <Input
+              id="pa-subjects"
+              value={subjects}
+              maxLength={300}
+              onChange={(e) => setSubjects(e.target.value)}
+            />
+          </FormField>
+          <FormField
+            label="Destinatários (separados por vírgula)"
+            htmlFor="pa-rec"
+          >
+            <Input
+              id="pa-rec"
+              value={recipients}
+              onChange={(e) => setRecipients(e.target.value)}
+            />
+          </FormField>
+          <FormField label="Prazo de conservação" htmlFor="pa-ret">
+            <Input
+              id="pa-ret"
+              value={retention}
+              maxLength={200}
+              onChange={(e) => setRetention(e.target.value)}
             />
           </FormField>
         </div>
-      )}
-      <FormField label="Medidas de segurança" htmlFor="pa-sec">
-        <Textarea
-          id="pa-sec"
-          rows={2}
-          maxLength={2000}
-          className="w-full"
-          value={security}
-          onChange={(e) => setSecurity(e.target.value)}
-        />
-      </FormField>
-      <label className="flex items-center gap-2 font-body text-sm text-ink">
-        <Checkbox
-          checked={active}
-          onChange={(e) => setActive(e.target.checked)}
-        />
-        Tratamento ativo
-      </label>
+      </StepPanel>
+      <StepPanel stepper={stepper} index={2}>
+        <label className="flex items-center gap-2 font-body text-sm text-ink">
+          <Checkbox
+            checked={intl}
+            onChange={(e) => setIntl(e.target.checked)}
+          />
+          Há transferência internacional de dados
+        </label>
+        {intl && (
+          <div className="grid gap-4 sm:grid-cols-2">
+            <FormField label="País de destino *" htmlFor="pa-country">
+              <Input
+                id="pa-country"
+                value={country}
+                maxLength={100}
+                onChange={(e) => setCountry(e.target.value)}
+              />
+            </FormField>
+            <FormField label="Garantias" htmlFor="pa-safe">
+              <Input
+                id="pa-safe"
+                value={safeguards}
+                maxLength={2000}
+                onChange={(e) => setSafeguards(e.target.value)}
+              />
+            </FormField>
+          </div>
+        )}
+        <FormField label="Medidas de segurança" htmlFor="pa-sec">
+          <Textarea
+            id="pa-sec"
+            rows={2}
+            maxLength={2000}
+            className="w-full"
+            value={security}
+            onChange={(e) => setSecurity(e.target.value)}
+          />
+        </FormField>
+        <label className="flex items-center gap-2 font-body text-sm text-ink">
+          <Checkbox
+            checked={active}
+            onChange={(e) => setActive(e.target.checked)}
+          />
+          Tratamento ativo
+        </label>
+      </StepPanel>
     </FormModal>
   );
 }

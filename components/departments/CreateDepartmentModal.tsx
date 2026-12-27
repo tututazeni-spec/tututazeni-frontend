@@ -35,6 +35,12 @@ import {
   RESPONSIBILITIES_BY_AREA,
 } from './departmentOptions';
 import { useUnits, type DirectoryUser } from './departmentFormData';
+import {
+  ModalSteps,
+  StepFooter,
+  StepPanel,
+  useStepper,
+} from '@/components/ui/Stepper';
 
 export interface CreateDepartmentModalProps {
   onClose: () => void;
@@ -122,6 +128,13 @@ interface CreateDepartmentModalFormValues {
   color: string;
   submitError: string;
 }
+
+const CREATE_DEPARTMENT_MODAL_STEPS = [
+  'Identificação',
+  'Hierarquia e responsáveis',
+  'Orçamento e capacidade',
+  'Contacto e outros',
+] as const;
 
 export function CreateDepartmentModal({
   onClose,
@@ -296,6 +309,11 @@ export function CreateDepartmentModal({
     });
   };
 
+  const validateStep = (s: number): string => {
+    if (s === 0 && !name.trim()) return 'Indique o nome do departamento.';
+    return '';
+  };
+  const stepper = useStepper(CREATE_DEPARTMENT_MODAL_STEPS, validateStep);
   return (
     <Modal open onOpenChange={(open) => !open && onClose()}>
       <ModalContent
@@ -307,6 +325,7 @@ export function CreateDepartmentModal({
         }
         className="max-w-2xl max-h-[90vh] overflow-y-auto"
       >
+        <ModalSteps stepper={stepper} />
         <div className="mt-5 space-y-6">
           {submitError && (
             <div className="flex items-center gap-2 rounded-card bg-danger-subtle p-3 text-sm text-danger-ink">
@@ -315,352 +334,361 @@ export function CreateDepartmentModal({
             </div>
           )}
 
-          <Section title="Identificação">
-            <FormField label="Nome *" htmlFor="cd-name">
-              <Input
-                id="cd-name"
-                value={name}
-                onChange={(e) => setField('name', e.target.value)}
-                placeholder="Ex.: Recursos Humanos"
-                maxLength={120}
-              />
-            </FormField>
-
-            <FormField label="Código *" htmlFor="cd-code" hint="Único.">
-              <Input
-                id="cd-code"
-                value={code}
-                onChange={(e) => setField('code', e.target.value)}
-                placeholder="Ex.: RH-001"
-                maxLength={20}
-              />
-            </FormField>
-
-            <FormField
-              label="Áreas funcionais"
-              htmlFor="cd-functional-area"
-              hint="Podes escolher várias."
-            >
-              <MultiCombobox
-                items={FUNCTIONAL_AREA_OPTIONS}
-                value={functionalAreas}
-                onValueChange={(v) => setField('functionalAreas', v)}
-                label="Selecionar áreas funcionais"
-                searchPlaceholder="Escreva para filtrar…"
-              />
-            </FormField>
-
-            <FormField label="Departamento estratégico" htmlFor="cd-strategic">
-              <Select
-                items={STRATEGIC_ITEMS}
-                value={isStrategic}
-                onValueChange={(v) => setField('isStrategic', v)}
-                className="w-full"
-              />
-            </FormField>
-
-            <div className="sm:col-span-2">
-              <FormField label="Descrição" htmlFor="cd-description">
-                <Textarea
-                  id="cd-description"
-                  value={description}
-                  onChange={(e) => setField('description', e.target.value)}
-                  placeholder="Opcional — uma ou duas frases sobre o departamento."
-                  rows={2}
-                  className="w-full"
-                />
-              </FormField>
-            </div>
-
-            <div className="sm:col-span-2">
-              <FormField
-                label="Objectivo do departamento"
-                htmlFor="cd-objective"
-                hint={
-                  functionalAreas.length === 0
-                    ? 'Selecciona primeiro as áreas funcionais para ver a lista de cada uma.'
-                    : 'Uma lista por área funcional; podes acrescentar texto manual.'
-                }
-              >
-                <div className="flex flex-col gap-2">
-                  {functionalAreas.map((area) => (
-                    <MultiCombobox
-                      key={area}
-                      items={(OBJECTIVES_BY_AREA[area] ?? []).map((o) => ({
-                        value: o,
-                        label: o,
-                      }))}
-                      value={objectivePicks[area] ?? []}
-                      onValueChange={(v) =>
-                        setField('objectivePicks', {
-                          ...objectivePicks,
-                          [area]: v,
-                        })
-                      }
-                      label={`Objectivos — ${area}`}
-                      searchPlaceholder="Escreva para filtrar…"
-                    />
-                  ))}
-                  <Textarea
-                    id="cd-objective"
-                    value={objective}
-                    onChange={(e) => setField('objective', e.target.value)}
-                    placeholder="Opcional — outro objectivo, escrito à mão."
-                    rows={2}
-                    className="w-full"
-                  />
-                </div>
-              </FormField>
-            </div>
-
-            <div className="sm:col-span-2">
-              <FormField
-                label="Principais responsabilidades"
-                htmlFor="cd-responsibilities"
-                hint={
-                  functionalAreas.length === 0
-                    ? 'Selecciona primeiro as áreas funcionais para ver a lista de cada uma.'
-                    : 'Uma lista por área funcional; podes acrescentar texto manual.'
-                }
-              >
-                <div className="flex flex-col gap-2">
-                  {functionalAreas.map((area) => (
-                    <MultiCombobox
-                      key={area}
-                      items={(RESPONSIBILITIES_BY_AREA[area] ?? []).map(
-                        (r) => ({ value: r, label: r }),
-                      )}
-                      value={responsibilityPicks[area] ?? []}
-                      onValueChange={(v) =>
-                        setField('responsibilityPicks', {
-                          ...responsibilityPicks,
-                          [area]: v,
-                        })
-                      }
-                      label={`Responsabilidades — ${area}`}
-                      searchPlaceholder="Escreva para filtrar…"
-                    />
-                  ))}
-                  <Textarea
-                    id="cd-responsibilities"
-                    value={mainResponsibilities}
-                    onChange={(e) =>
-                      setField('mainResponsibilities', e.target.value)
-                    }
-                    placeholder="Opcional — outras responsabilidades, escritas à mão."
-                    rows={2}
-                    className="w-full"
-                  />
-                </div>
-              </FormField>
-            </div>
-          </Section>
-
-          <Section title="Hierarquia e responsáveis">
-            <FormField
-              label="Departamento pai"
-              htmlFor="cd-parent"
-              hint={
-                parentLocked
-                  ? asSector
-                    ? 'Fixo — o novo setor é criado dentro deste sub-departamento.'
-                    : 'Fixo — o novo departamento é criado como sub-departamento deste.'
-                  : undefined
-              }
-            >
-              <Select
-                items={parentItems}
-                value={parentId}
-                onValueChange={(v) => setField('parentId', v)}
-                disabled={parentLocked}
-                className="w-full"
-              />
-            </FormField>
-
-            <FormField label="Unidade/empresa" htmlFor="cd-unit">
-              <Select
-                items={unitItems}
-                value={unitId}
-                onValueChange={(v) => setField('unitId', v)}
-                className="w-full"
-              />
-            </FormField>
-
-            <DepartmentUserPicker
-              label="Responsável pelo departamento"
-              htmlFor="cd-head"
-              value={head}
-              onChange={(v) => setField('head', v)}
-              excludeId={directManager?.id}
-            />
-
-            <DepartmentUserPicker
-              label="Gestor directo"
-              htmlFor="cd-direct-manager"
-              value={directManager}
-              onChange={(v) => setField('directManager', v)}
-              excludeId={head?.id}
-            />
-          </Section>
-
-          <Section title="Orçamento e capacidade">
-            <FormField label="Centro de custo" htmlFor="cd-cost-center">
-              <Combobox
-                items={COST_CENTER_OPTIONS}
-                value={costCenter || undefined}
-                onValueChange={(v) => setField('costCenter', v)}
-                placeholder="Selecionar centro de custo"
-                searchPlaceholder="Escreva para filtrar ou indicar outro…"
-                allowCustom
-              />
-            </FormField>
-
-            <FormField label="Orçamento anual (AOA)" htmlFor="cd-budget">
-              <Input
-                id="cd-budget"
-                type="number"
-                min={0}
-                value={annualBudget}
-                onChange={(e) => setField('annualBudget', e.target.value)}
-                placeholder="0"
-              />
-            </FormField>
-
-            <FormField
-              label="Número máximo de colaboradores"
-              htmlFor="cd-max-employees"
-            >
-              <Input
-                id="cd-max-employees"
-                type="number"
-                min={0}
-                value={maxEmployees}
-                onChange={(e) => setField('maxEmployees', e.target.value)}
-                placeholder="Ex.: 25"
-              />
-            </FormField>
-
-            <FormField
-              label="Número de colaboradores previsto"
-              htmlFor="cd-expected-employees"
-            >
-              <Input
-                id="cd-expected-employees"
-                type="number"
-                min={0}
-                value={expectedEmployees}
-                onChange={(e) => setField('expectedEmployees', e.target.value)}
-                placeholder="Ex.: 20"
-              />
-            </FormField>
-
-            <FormField label="Estado" htmlFor="cd-status">
-              <Select
-                items={STATUS_ITEMS}
-                value={status}
-                onValueChange={(v) => setField('status', v)}
-                className="w-full"
-              />
-            </FormField>
-
-            <FormField
-              label="Data de início de funcionamento"
-              htmlFor="cd-start-date"
-            >
-              <Input
-                id="cd-start-date"
-                type="date"
-                value={operationalStartDate}
-                onChange={(e) =>
-                  setField('operationalStartDate', e.target.value)
-                }
-                className="w-full"
-              />
-            </FormField>
-          </Section>
-
-          <Section title="Contacto e localização">
-            <FormField label="E-mail institucional" htmlFor="cd-email">
-              <Input
-                id="cd-email"
-                type="email"
-                value={institutionalEmail}
-                onChange={(e) => setField('institutionalEmail', e.target.value)}
-                placeholder="rh@empresa.com"
-              />
-            </FormField>
-
-            <FormField label="Telefone/ramal" htmlFor="cd-phone">
-              <Input
-                id="cd-phone"
-                value={phoneExtension}
-                onChange={(e) => setField('phoneExtension', e.target.value)}
-                placeholder="Ex.: 1234"
-                maxLength={30}
-              />
-            </FormField>
-
-            <FormField label="Localização" htmlFor="cd-location">
-              <Input
-                id="cd-location"
-                value={location}
-                onChange={(e) => setField('location', e.target.value)}
-                placeholder="Ex.: Sede — Luanda"
-                maxLength={150}
-              />
-            </FormField>
-
-            <FormField
-              label="Localização física"
-              htmlFor="cd-physical-location"
-            >
-              <Input
-                id="cd-physical-location"
-                value={physicalLocation}
-                onChange={(e) => setField('physicalLocation', e.target.value)}
-                placeholder="Ex.: Edifício A, Piso 3, Sala 12"
-              />
-            </FormField>
-          </Section>
-
-          <Section title="Outros">
-            <FormField label="Cor" htmlFor="cd-color">
-              <div className="flex items-center gap-3">
-                <input
-                  id="cd-color"
-                  type="color"
-                  value={color}
-                  onChange={(e) => setField('color', e.target.value)}
-                  className="h-9 w-14 cursor-pointer rounded-control border border-border-strong bg-surface"
-                />
+          <StepPanel stepper={stepper} index={0}>
+            <Section title="Identificação">
+              <FormField label="Nome *" htmlFor="cd-name">
                 <Input
-                  value={color}
-                  onChange={(e) => setField('color', e.target.value)}
-                  placeholder="#1a4bb5"
-                  className="max-w-[140px]"
+                  id="cd-name"
+                  value={name}
+                  onChange={(e) => setField('name', e.target.value)}
+                  placeholder="Ex.: Recursos Humanos"
+                  maxLength={120}
                 />
-              </div>
-            </FormField>
+              </FormField>
 
-            <div className="sm:col-span-2">
-              <FormField label="Observações" htmlFor="cd-notes">
-                <Textarea
-                  id="cd-notes"
-                  value={notes}
-                  onChange={(e) => setField('notes', e.target.value)}
-                  placeholder="Opcional."
-                  rows={2}
+              <FormField label="Código *" htmlFor="cd-code" hint="Único.">
+                <Input
+                  id="cd-code"
+                  value={code}
+                  onChange={(e) => setField('code', e.target.value)}
+                  placeholder="Ex.: RH-001"
+                  maxLength={20}
+                />
+              </FormField>
+
+              <FormField
+                label="Áreas funcionais"
+                htmlFor="cd-functional-area"
+                hint="Podes escolher várias."
+              >
+                <MultiCombobox
+                  items={FUNCTIONAL_AREA_OPTIONS}
+                  value={functionalAreas}
+                  onValueChange={(v) => setField('functionalAreas', v)}
+                  label="Selecionar áreas funcionais"
+                  searchPlaceholder="Escreva para filtrar…"
+                />
+              </FormField>
+
+              <FormField
+                label="Departamento estratégico"
+                htmlFor="cd-strategic"
+              >
+                <Select
+                  items={STRATEGIC_ITEMS}
+                  value={isStrategic}
+                  onValueChange={(v) => setField('isStrategic', v)}
                   className="w-full"
                 />
               </FormField>
-            </div>
-          </Section>
+
+              <div className="sm:col-span-2">
+                <FormField label="Descrição" htmlFor="cd-description">
+                  <Textarea
+                    id="cd-description"
+                    value={description}
+                    onChange={(e) => setField('description', e.target.value)}
+                    placeholder="Opcional — uma ou duas frases sobre o departamento."
+                    rows={2}
+                    className="w-full"
+                  />
+                </FormField>
+              </div>
+
+              <div className="sm:col-span-2">
+                <FormField
+                  label="Objectivo do departamento"
+                  htmlFor="cd-objective"
+                  hint={
+                    functionalAreas.length === 0
+                      ? 'Selecciona primeiro as áreas funcionais para ver a lista de cada uma.'
+                      : 'Uma lista por área funcional; podes acrescentar texto manual.'
+                  }
+                >
+                  <div className="flex flex-col gap-2">
+                    {functionalAreas.map((area) => (
+                      <MultiCombobox
+                        key={area}
+                        items={(OBJECTIVES_BY_AREA[area] ?? []).map((o) => ({
+                          value: o,
+                          label: o,
+                        }))}
+                        value={objectivePicks[area] ?? []}
+                        onValueChange={(v) =>
+                          setField('objectivePicks', {
+                            ...objectivePicks,
+                            [area]: v,
+                          })
+                        }
+                        label={`Objectivos — ${area}`}
+                        searchPlaceholder="Escreva para filtrar…"
+                      />
+                    ))}
+                    <Textarea
+                      id="cd-objective"
+                      value={objective}
+                      onChange={(e) => setField('objective', e.target.value)}
+                      placeholder="Opcional — outro objectivo, escrito à mão."
+                      rows={2}
+                      className="w-full"
+                    />
+                  </div>
+                </FormField>
+              </div>
+
+              <div className="sm:col-span-2">
+                <FormField
+                  label="Principais responsabilidades"
+                  htmlFor="cd-responsibilities"
+                  hint={
+                    functionalAreas.length === 0
+                      ? 'Selecciona primeiro as áreas funcionais para ver a lista de cada uma.'
+                      : 'Uma lista por área funcional; podes acrescentar texto manual.'
+                  }
+                >
+                  <div className="flex flex-col gap-2">
+                    {functionalAreas.map((area) => (
+                      <MultiCombobox
+                        key={area}
+                        items={(RESPONSIBILITIES_BY_AREA[area] ?? []).map(
+                          (r) => ({ value: r, label: r }),
+                        )}
+                        value={responsibilityPicks[area] ?? []}
+                        onValueChange={(v) =>
+                          setField('responsibilityPicks', {
+                            ...responsibilityPicks,
+                            [area]: v,
+                          })
+                        }
+                        label={`Responsabilidades — ${area}`}
+                        searchPlaceholder="Escreva para filtrar…"
+                      />
+                    ))}
+                    <Textarea
+                      id="cd-responsibilities"
+                      value={mainResponsibilities}
+                      onChange={(e) =>
+                        setField('mainResponsibilities', e.target.value)
+                      }
+                      placeholder="Opcional — outras responsabilidades, escritas à mão."
+                      rows={2}
+                      className="w-full"
+                    />
+                  </div>
+                </FormField>
+              </div>
+            </Section>
+          </StepPanel>
+          <StepPanel stepper={stepper} index={1}>
+            <Section title="Hierarquia e responsáveis">
+              <FormField
+                label="Departamento pai"
+                htmlFor="cd-parent"
+                hint={
+                  parentLocked
+                    ? asSector
+                      ? 'Fixo — o novo setor é criado dentro deste sub-departamento.'
+                      : 'Fixo — o novo departamento é criado como sub-departamento deste.'
+                    : undefined
+                }
+              >
+                <Select
+                  items={parentItems}
+                  value={parentId}
+                  onValueChange={(v) => setField('parentId', v)}
+                  disabled={parentLocked}
+                  className="w-full"
+                />
+              </FormField>
+
+              <FormField label="Unidade/empresa" htmlFor="cd-unit">
+                <Select
+                  items={unitItems}
+                  value={unitId}
+                  onValueChange={(v) => setField('unitId', v)}
+                  className="w-full"
+                />
+              </FormField>
+
+              <DepartmentUserPicker
+                label="Responsável pelo departamento"
+                htmlFor="cd-head"
+                value={head}
+                onChange={(v) => setField('head', v)}
+                excludeId={directManager?.id}
+              />
+
+              <DepartmentUserPicker
+                label="Gestor directo"
+                htmlFor="cd-direct-manager"
+                value={directManager}
+                onChange={(v) => setField('directManager', v)}
+                excludeId={head?.id}
+              />
+            </Section>
+          </StepPanel>
+          <StepPanel stepper={stepper} index={2}>
+            <Section title="Orçamento e capacidade">
+              <FormField label="Centro de custo" htmlFor="cd-cost-center">
+                <Combobox
+                  items={COST_CENTER_OPTIONS}
+                  value={costCenter || undefined}
+                  onValueChange={(v) => setField('costCenter', v)}
+                  placeholder="Selecionar centro de custo"
+                  searchPlaceholder="Escreva para filtrar ou indicar outro…"
+                  allowCustom
+                />
+              </FormField>
+
+              <FormField label="Orçamento anual (AOA)" htmlFor="cd-budget">
+                <Input
+                  id="cd-budget"
+                  type="number"
+                  min={0}
+                  value={annualBudget}
+                  onChange={(e) => setField('annualBudget', e.target.value)}
+                  placeholder="0"
+                />
+              </FormField>
+
+              <FormField
+                label="Número máximo de colaboradores"
+                htmlFor="cd-max-employees"
+              >
+                <Input
+                  id="cd-max-employees"
+                  type="number"
+                  min={0}
+                  value={maxEmployees}
+                  onChange={(e) => setField('maxEmployees', e.target.value)}
+                  placeholder="Ex.: 25"
+                />
+              </FormField>
+
+              <FormField
+                label="Número de colaboradores previsto"
+                htmlFor="cd-expected-employees"
+              >
+                <Input
+                  id="cd-expected-employees"
+                  type="number"
+                  min={0}
+                  value={expectedEmployees}
+                  onChange={(e) =>
+                    setField('expectedEmployees', e.target.value)
+                  }
+                  placeholder="Ex.: 20"
+                />
+              </FormField>
+
+              <FormField label="Estado" htmlFor="cd-status">
+                <Select
+                  items={STATUS_ITEMS}
+                  value={status}
+                  onValueChange={(v) => setField('status', v)}
+                  className="w-full"
+                />
+              </FormField>
+
+              <FormField
+                label="Data de início de funcionamento"
+                htmlFor="cd-start-date"
+              >
+                <Input
+                  id="cd-start-date"
+                  type="date"
+                  value={operationalStartDate}
+                  onChange={(e) =>
+                    setField('operationalStartDate', e.target.value)
+                  }
+                  className="w-full"
+                />
+              </FormField>
+            </Section>
+          </StepPanel>
+          <StepPanel stepper={stepper} index={3}>
+            <Section title="Contacto e localização">
+              <FormField label="E-mail institucional" htmlFor="cd-email">
+                <Input
+                  id="cd-email"
+                  type="email"
+                  value={institutionalEmail}
+                  onChange={(e) =>
+                    setField('institutionalEmail', e.target.value)
+                  }
+                  placeholder="rh@empresa.com"
+                />
+              </FormField>
+
+              <FormField label="Telefone/ramal" htmlFor="cd-phone">
+                <Input
+                  id="cd-phone"
+                  value={phoneExtension}
+                  onChange={(e) => setField('phoneExtension', e.target.value)}
+                  placeholder="Ex.: 1234"
+                  maxLength={30}
+                />
+              </FormField>
+
+              <FormField label="Localização" htmlFor="cd-location">
+                <Input
+                  id="cd-location"
+                  value={location}
+                  onChange={(e) => setField('location', e.target.value)}
+                  placeholder="Ex.: Sede — Luanda"
+                  maxLength={150}
+                />
+              </FormField>
+
+              <FormField
+                label="Localização física"
+                htmlFor="cd-physical-location"
+              >
+                <Input
+                  id="cd-physical-location"
+                  value={physicalLocation}
+                  onChange={(e) => setField('physicalLocation', e.target.value)}
+                  placeholder="Ex.: Edifício A, Piso 3, Sala 12"
+                />
+              </FormField>
+            </Section>
+
+            <Section title="Outros">
+              <FormField label="Cor" htmlFor="cd-color">
+                <div className="flex items-center gap-3">
+                  <input
+                    id="cd-color"
+                    type="color"
+                    value={color}
+                    onChange={(e) => setField('color', e.target.value)}
+                    className="h-9 w-14 cursor-pointer rounded-control border border-border-strong bg-surface"
+                  />
+                  <Input
+                    value={color}
+                    onChange={(e) => setField('color', e.target.value)}
+                    placeholder="#1a4bb5"
+                    className="max-w-[140px]"
+                  />
+                </div>
+              </FormField>
+
+              <div className="sm:col-span-2">
+                <FormField label="Observações" htmlFor="cd-notes">
+                  <Textarea
+                    id="cd-notes"
+                    value={notes}
+                    onChange={(e) => setField('notes', e.target.value)}
+                    placeholder="Opcional."
+                    rows={2}
+                    className="w-full"
+                  />
+                </FormField>
+              </div>
+            </Section>
+          </StepPanel>
         </div>
 
-        <div className="mt-6 flex justify-end gap-3">
-          <Button intent="ghost" onClick={onClose} disabled={loading}>
-            Cancelar
-          </Button>
+        <StepFooter stepper={stepper} onCancel={onClose}>
           <Button
             onClick={handleSubmit}
             disabled={!canSubmit}
@@ -668,7 +696,7 @@ export function CreateDepartmentModal({
           >
             Criar departamento
           </Button>
-        </div>
+        </StepFooter>
       </ModalContent>
     </Modal>
   );

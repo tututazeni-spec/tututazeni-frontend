@@ -9,6 +9,7 @@ import { AlertCircle } from 'lucide-react';
 import { resolveBadge, type StatusBadgeMap } from '@/lib/statusBadge';
 import { Button } from '@/components/ui/Button';
 import { Modal, ModalContent } from '@/components/ui/Modal';
+import { ModalSteps, StepFooter, type Stepper } from '@/components/ui/Stepper';
 
 /** Pílula de estado a partir de um mapa label+cor (com fallback seguro). */
 export function StatusPill<S extends string>({
@@ -54,6 +55,8 @@ export interface FormModalProps {
   /** Botão de guardar visível mas inactivo (ex.: falta marcar «li e compreendi»). */
   submitDisabled?: boolean;
   wide?: boolean;
+  /** Formulário por etapas: os filhos são `StepPanel` deste stepper. */
+  stepper?: Stepper;
   children: ReactNode;
 }
 
@@ -69,8 +72,17 @@ export function FormModal({
   readOnly,
   submitDisabled,
   wide,
+  stepper,
   children,
 }: FormModalProps) {
+  const submit = () => {
+    if (!readOnly) onSubmit();
+  };
+  const submitButton = !readOnly && (
+    <Button type="submit" loading={pending} disabled={submitDisabled}>
+      {pending ? 'A guardar…' : submitLabel}
+    </Button>
+  );
   return (
     <Modal open onOpenChange={(open) => !open && onClose()}>
       <ModalContent
@@ -78,25 +90,36 @@ export function FormModal({
         description={description}
         className={`max-h-[90vh] overflow-y-auto ${wide ? 'max-w-3xl' : 'max-w-2xl'}`}
       >
+        {stepper && <ModalSteps stepper={stepper} />}
         <form
           className="mt-5 space-y-4"
-          onSubmit={(e) => {
-            e.preventDefault();
-            if (!readOnly) onSubmit();
-          }}
+          onSubmit={
+            stepper
+              ? stepper.onSubmit(submit)
+              : (e) => {
+                  e.preventDefault();
+                  submit();
+                }
+          }
         >
           <ErrorNote message={error} />
           {children}
-          <div className="flex justify-end gap-2 pt-2">
-            <Button intent="ghost" type="button" onClick={onClose}>
-              {readOnly ? 'Fechar' : 'Cancelar'}
-            </Button>
-            {!readOnly && (
-              <Button type="submit" loading={pending} disabled={submitDisabled}>
-                {pending ? 'A guardar…' : submitLabel}
+          {stepper ? (
+            <StepFooter
+              stepper={stepper}
+              onCancel={onClose}
+              cancelLabel={readOnly ? 'Fechar' : 'Cancelar'}
+            >
+              {submitButton}
+            </StepFooter>
+          ) : (
+            <div className="flex justify-end gap-2 pt-2">
+              <Button intent="ghost" type="button" onClick={onClose}>
+                {readOnly ? 'Fechar' : 'Cancelar'}
               </Button>
-            )}
-          </div>
+              {submitButton}
+            </div>
+          )}
         </form>
       </ModalContent>
     </Modal>

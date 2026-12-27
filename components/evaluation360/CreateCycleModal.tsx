@@ -55,6 +55,12 @@ import { Textarea } from '@/components/ui/Textarea';
 import { Checkbox } from '@/components/ui/Checkbox';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { EmptyState } from '@/components/ui/EmptyState';
+import {
+  ModalSteps,
+  StepFooter,
+  StepPanel,
+  useStepper,
+} from '@/components/ui/Stepper';
 
 export interface CreateCycleModalProps {
   onClose: () => void;
@@ -145,6 +151,13 @@ interface CompetencyOption {
 interface CreatedCycle {
   id: string;
 }
+
+const CREATE_CYCLE_MODAL_STEPS = [
+  'Ciclo',
+  'Participantes',
+  'Questionário',
+  'Regras',
+] as const;
 
 export function CreateCycleModal({
   onClose,
@@ -369,6 +382,11 @@ export function CreateCycleModal({
     createAndDistribute.mutate(undefined);
   });
 
+  const validateStep = (s: number): string => {
+    if (s === 0 && !form.name.trim()) return 'Indique o nome do ciclo.';
+    return '';
+  };
+  const stepper = useStepper(CREATE_CYCLE_MODAL_STEPS, validateStep);
   return (
     <Modal open onOpenChange={(open) => !open && onClose()}>
       <ModalContent
@@ -376,6 +394,7 @@ export function CreateCycleModal({
         description="Cria o ciclo com as 8 competências-padrão da INNOVA e distribui os avaliadores automaticamente."
         className="max-w-lg max-h-[90vh] overflow-y-auto"
       >
+        <ModalSteps stepper={stepper} />
         <div className="mt-5 space-y-4">
           {error && (
             <div className="flex items-center gap-2 p-3 bg-danger-subtle text-danger-ink rounded-card text-sm">
@@ -384,308 +403,308 @@ export function CreateCycleModal({
             </div>
           )}
 
-          <FormField label="Nome *" htmlFor="cyc-name">
-            <Input
-              id="cyc-name"
-              value={form.name}
-              onChange={(e) => setField('name', e.target.value)}
-              className="w-full"
-              placeholder="Ex.: Avaliação 360° Semestral 2026 — S1"
-            />
-          </FormField>
-
-          <FormField label="Periodicidade *" htmlFor="cyc-type">
-            <Select
-              items={TYPE_ITEMS}
-              value={form.type || undefined}
-              onValueChange={(v) => {
-                setField('type', v);
-                const end = computeEndDate(form.startDate, v);
-                if (end) setField('endDate', end);
-              }}
-              className="w-full"
-              placeholder="Selecionar periodicidade"
-            />
-          </FormField>
-
-          <div className="grid grid-cols-2 gap-3">
-            <FormField label="Início *" htmlFor="cyc-start">
+          <StepPanel stepper={stepper} index={0}>
+            <FormField label="Nome *" htmlFor="cyc-name">
               <Input
-                id="cyc-start"
-                type="date"
-                value={form.startDate}
-                onChange={(e) => {
-                  setField('startDate', e.target.value);
-                  const end = computeEndDate(e.target.value, form.type);
+                id="cyc-name"
+                value={form.name}
+                onChange={(e) => setField('name', e.target.value)}
+                className="w-full"
+                placeholder="Ex.: Avaliação 360° Semestral 2026 — S1"
+              />
+            </FormField>
+
+            <FormField label="Periodicidade *" htmlFor="cyc-type">
+              <Select
+                items={TYPE_ITEMS}
+                value={form.type || undefined}
+                onValueChange={(v) => {
+                  setField('type', v);
+                  const end = computeEndDate(form.startDate, v);
                   if (end) setField('endDate', end);
                 }}
                 className="w-full"
+                placeholder="Selecionar periodicidade"
               />
             </FormField>
-            <FormField label="Fim *" htmlFor="cyc-end">
-              <Input
-                id="cyc-end"
-                type="date"
-                value={form.endDate}
-                onChange={(e) => setField('endDate', e.target.value)}
-                className="w-full"
-              />
-            </FormField>
-          </div>
 
-          <FormField label="Descrição" htmlFor="cyc-description">
-            <Textarea
-              id="cyc-description"
-              value={form.description}
-              onChange={(e) => setField('description', e.target.value)}
-              className="w-full"
-              rows={2}
-              placeholder="Âmbito, objectivos, notas para os participantes…"
-            />
-          </FormField>
-
-          <div>
-            <span className="font-body text-sm font-medium text-ink">
-              Departamentos a avaliar *
-            </span>
-            <p className="mt-1 mb-2 font-body text-xs text-ink-muted">
-              Todos os colaboradores activos destes departamentos entram como
-              participantes; cada um é avaliado pelos colegas do mesmo
-              departamento, pelo gestor directo e pela sua equipa.
-            </p>
-            <div className="max-h-40 overflow-y-auto rounded-card border border-border p-2 space-y-1">
-              {departmentsLoading && <Skeleton rows={3} />}
-              {!departmentsLoading && departmentOptions.length === 0 && (
-                <EmptyState
-                  variant="inline"
-                  title="Nenhum departamento encontrado"
+            <div className="grid grid-cols-2 gap-3">
+              <FormField label="Início *" htmlFor="cyc-start">
+                <Input
+                  id="cyc-start"
+                  type="date"
+                  value={form.startDate}
+                  onChange={(e) => {
+                    setField('startDate', e.target.value);
+                    const end = computeEndDate(e.target.value, form.type);
+                    if (end) setField('endDate', end);
+                  }}
+                  className="w-full"
                 />
-              )}
-              {departmentOptions.map((d) => (
-                <label
-                  key={d.value}
-                  className="flex items-center gap-2 rounded-control px-1 py-1 font-body text-sm text-ink hover:bg-surface-sunken"
-                >
-                  <Checkbox
-                    checked={departmentIds.includes(d.value)}
-                    onChange={() => toggleDepartment(d.value)}
-                  />
-                  {d.label}
-                </label>
-              ))}
+              </FormField>
+              <FormField label="Fim *" htmlFor="cyc-end">
+                <Input
+                  id="cyc-end"
+                  type="date"
+                  value={form.endDate}
+                  onChange={(e) => setField('endDate', e.target.value)}
+                  className="w-full"
+                />
+              </FormField>
             </div>
-          </div>
 
-          <div>
-            <div className="flex items-baseline justify-between">
-              <span className="font-body text-sm font-medium text-ink">
-                Pesos por papel do avaliador
-              </span>
-              <span
-                className={
-                  weightTotal === 100
-                    ? 'font-body text-xs text-success-ink'
-                    : 'font-body text-xs text-danger-ink'
-                }
-              >
-                Total: {weightTotal} / 100
-              </span>
-            </div>
-            <p className="mt-1 mb-2 font-body text-xs text-ink-muted">
-              A soma tem de dar 100. Valores por omissão: 10% autoavaliação, 30%
-              gestor directo, 20% pares, 40% equipa/subordinados.
-            </p>
-            <div className="space-y-2">
-              {WEIGHT_TYPES.map((type) => (
-                <div key={type} className="flex items-center gap-3">
-                  <label
-                    htmlFor={`cyc-w-${type}`}
-                    className="flex-1 font-body text-sm text-ink-muted"
-                  >
-                    {WEIGHT_LABEL[type]}
-                  </label>
-                  <Input
-                    id={`cyc-w-${type}`}
-                    type="number"
-                    min={0}
-                    max={100}
-                    value={weights[type]}
-                    onChange={(e) =>
-                      setWeights((w) => ({ ...w, [type]: e.target.value }))
-                    }
-                    className="w-24"
-                  />
-                </div>
-              ))}
-            </div>
-          </div>
-
-          <FormField
-            label="Questionário"
-            htmlFor="cyc-questionnaire"
-            hint="Usa um questionário publicado para definir as competências e perguntas do ciclo. Cria-os no separador Questionários."
-          >
-            <Select
-              items={questionnaireItems}
-              value={questionnaireId}
-              onValueChange={setQuestionnaireId}
-              className="w-full"
-            />
-          </FormField>
-
-          {!usingQuestionnaire && (
+            <FormField label="Descrição" htmlFor="cyc-description">
+              <Textarea
+                id="cyc-description"
+                value={form.description}
+                onChange={(e) => setField('description', e.target.value)}
+                className="w-full"
+                rows={2}
+                placeholder="Âmbito, objectivos, notas para os participantes…"
+              />
+            </FormField>
+          </StepPanel>
+          <StepPanel stepper={stepper} index={1}>
             <div>
-              <label className="flex items-center gap-2 font-body text-sm font-medium text-ink">
-                <Checkbox
-                  checked={useCustomCompetencies}
-                  onChange={(e) => setUseCustomCompetencies(e.target.checked)}
-                />
-                Escolher competências específicas do catálogo
-              </label>
+              <span className="font-body text-sm font-medium text-ink">
+                Departamentos a avaliar *
+              </span>
               <p className="mt-1 mb-2 font-body text-xs text-ink-muted">
-                Por omissão o ciclo usa as 8 competências-padrão da INNOVA. Aqui
-                podes escolher outras do módulo Competências e ajustar o peso e
-                se são obrigatórias.
+                Todos os colaboradores activos destes departamentos entram como
+                participantes; cada um é avaliado pelos colegas do mesmo
+                departamento, pelo gestor directo e pela sua equipa.
               </p>
-              {useCustomCompetencies && (
-                <div className="max-h-48 overflow-y-auto rounded-card border border-border p-2 space-y-1">
-                  {competenciesLoading && <Skeleton rows={3} />}
-                  {!competenciesLoading &&
-                    (competencyCatalogue ?? []).length === 0 && (
-                      <EmptyState
-                        variant="inline"
-                        title="Nenhuma competência encontrada no catálogo"
-                      />
-                    )}
-                  {(competencyCatalogue ?? []).map((c) => {
-                    const selection = competencySelection[c.id];
-                    return (
-                      <div
-                        key={c.id}
-                        className="rounded-control px-1 py-1 hover:bg-surface-sunken"
-                      >
-                        <label className="flex items-center gap-2 font-body text-sm text-ink">
-                          <Checkbox
-                            checked={!!selection}
-                            onChange={() => toggleCompetency(c.id)}
-                          />
-                          {c.name}
-                        </label>
-                        {selection && (
-                          <div className="mt-1 ml-6 flex items-center gap-3">
-                            <label
-                              htmlFor={`cyc-comp-w-${c.id}`}
-                              className="font-body text-xs text-ink-muted"
-                            >
-                              Peso
-                            </label>
-                            <Input
-                              id={`cyc-comp-w-${c.id}`}
-                              type="number"
-                              min={0}
-                              value={selection.weight}
-                              onChange={(e) =>
-                                setCompetencyWeight(c.id, e.target.value)
-                              }
-                              className="w-20"
+              <div className="max-h-40 overflow-y-auto rounded-card border border-border p-2 space-y-1">
+                {departmentsLoading && <Skeleton rows={3} />}
+                {!departmentsLoading && departmentOptions.length === 0 && (
+                  <EmptyState
+                    variant="inline"
+                    title="Nenhum departamento encontrado"
+                  />
+                )}
+                {departmentOptions.map((d) => (
+                  <label
+                    key={d.value}
+                    className="flex items-center gap-2 rounded-control px-1 py-1 font-body text-sm text-ink hover:bg-surface-sunken"
+                  >
+                    <Checkbox
+                      checked={departmentIds.includes(d.value)}
+                      onChange={() => toggleDepartment(d.value)}
+                    />
+                    {d.label}
+                  </label>
+                ))}
+              </div>
+            </div>
+
+            <div>
+              <div className="flex items-baseline justify-between">
+                <span className="font-body text-sm font-medium text-ink">
+                  Pesos por papel do avaliador
+                </span>
+                <span
+                  className={
+                    weightTotal === 100
+                      ? 'font-body text-xs text-success-ink'
+                      : 'font-body text-xs text-danger-ink'
+                  }
+                >
+                  Total: {weightTotal} / 100
+                </span>
+              </div>
+              <p className="mt-1 mb-2 font-body text-xs text-ink-muted">
+                A soma tem de dar 100. Valores por omissão: 10% autoavaliação,
+                30% gestor directo, 20% pares, 40% equipa/subordinados.
+              </p>
+              <div className="space-y-2">
+                {WEIGHT_TYPES.map((type) => (
+                  <div key={type} className="flex items-center gap-3">
+                    <label
+                      htmlFor={`cyc-w-${type}`}
+                      className="flex-1 font-body text-sm text-ink-muted"
+                    >
+                      {WEIGHT_LABEL[type]}
+                    </label>
+                    <Input
+                      id={`cyc-w-${type}`}
+                      type="number"
+                      min={0}
+                      max={100}
+                      value={weights[type]}
+                      onChange={(e) =>
+                        setWeights((w) => ({ ...w, [type]: e.target.value }))
+                      }
+                      className="w-24"
+                    />
+                  </div>
+                ))}
+              </div>
+            </div>
+          </StepPanel>
+          <StepPanel stepper={stepper} index={2}>
+            <FormField
+              label="Questionário"
+              htmlFor="cyc-questionnaire"
+              hint="Usa um questionário publicado para definir as competências e perguntas do ciclo. Cria-os no separador Questionários."
+            >
+              <Select
+                items={questionnaireItems}
+                value={questionnaireId}
+                onValueChange={setQuestionnaireId}
+                className="w-full"
+              />
+            </FormField>
+
+            {!usingQuestionnaire && (
+              <div>
+                <label className="flex items-center gap-2 font-body text-sm font-medium text-ink">
+                  <Checkbox
+                    checked={useCustomCompetencies}
+                    onChange={(e) => setUseCustomCompetencies(e.target.checked)}
+                  />
+                  Escolher competências específicas do catálogo
+                </label>
+                <p className="mt-1 mb-2 font-body text-xs text-ink-muted">
+                  Por omissão o ciclo usa as 8 competências-padrão da INNOVA.
+                  Aqui podes escolher outras do módulo Competências e ajustar o
+                  peso e se são obrigatórias.
+                </p>
+                {useCustomCompetencies && (
+                  <div className="max-h-48 overflow-y-auto rounded-card border border-border p-2 space-y-1">
+                    {competenciesLoading && <Skeleton rows={3} />}
+                    {!competenciesLoading &&
+                      (competencyCatalogue ?? []).length === 0 && (
+                        <EmptyState
+                          variant="inline"
+                          title="Nenhuma competência encontrada no catálogo"
+                        />
+                      )}
+                    {(competencyCatalogue ?? []).map((c) => {
+                      const selection = competencySelection[c.id];
+                      return (
+                        <div
+                          key={c.id}
+                          className="rounded-control px-1 py-1 hover:bg-surface-sunken"
+                        >
+                          <label className="flex items-center gap-2 font-body text-sm text-ink">
+                            <Checkbox
+                              checked={!!selection}
+                              onChange={() => toggleCompetency(c.id)}
                             />
-                            <label className="flex items-center gap-2 font-body text-xs text-ink-muted">
-                              <Checkbox
-                                checked={selection.isRequired}
-                                onChange={() => toggleCompetencyRequired(c.id)}
+                            {c.name}
+                          </label>
+                          {selection && (
+                            <div className="mt-1 ml-6 flex items-center gap-3">
+                              <label
+                                htmlFor={`cyc-comp-w-${c.id}`}
+                                className="font-body text-xs text-ink-muted"
+                              >
+                                Peso
+                              </label>
+                              <Input
+                                id={`cyc-comp-w-${c.id}`}
+                                type="number"
+                                min={0}
+                                value={selection.weight}
+                                onChange={(e) =>
+                                  setCompetencyWeight(c.id, e.target.value)
+                                }
+                                className="w-20"
                               />
-                              Obrigatória
-                            </label>
-                          </div>
-                        )}
-                      </div>
-                    );
-                  })}
-                </div>
-              )}
-            </div>
-          )}
-
-          <FormField label="Modo de anonimato" htmlFor="cyc-anonymity">
-            <Select
-              items={ANONYMITY_ITEMS}
-              value={anonymityMode}
-              onValueChange={setAnonymityMode}
-              className="w-full"
-            />
-          </FormField>
-
-          <div className="grid grid-cols-2 gap-3">
-            <FormField
-              label="Nº mínimo p/ mostrar resultados"
-              htmlFor="cyc-quorum"
-              hint="Abaixo deste nº de respostas, os scores desse grupo ficam ocultos (protege o anonimato)."
-            >
-              <Input
-                id="cyc-quorum"
-                type="number"
-                min={1}
-                value={quorumMinimum}
-                onChange={(e) => setQuorumMinimum(e.target.value)}
+                              <label className="flex items-center gap-2 font-body text-xs text-ink-muted">
+                                <Checkbox
+                                  checked={selection.isRequired}
+                                  onChange={() =>
+                                    toggleCompetencyRequired(c.id)
+                                  }
+                                />
+                                Obrigatória
+                              </label>
+                            </div>
+                          )}
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
+            )}
+          </StepPanel>
+          <StepPanel stepper={stepper} index={3}>
+            <FormField label="Modo de anonimato" htmlFor="cyc-anonymity">
+              <Select
+                items={ANONYMITY_ITEMS}
+                value={anonymityMode}
+                onValueChange={setAnonymityMode}
                 className="w-full"
               />
             </FormField>
-            <FormField
-              label="Dias de tolerância após o prazo"
-              htmlFor="cyc-grace"
-            >
-              <Input
-                id="cyc-grace"
-                type="number"
-                min={0}
-                value={gracePeriodDays}
-                onChange={(e) => setGracePeriodDays(e.target.value)}
-                className="w-full"
-              />
-            </FormField>
-          </div>
 
-          <div>
-            <span className="font-body text-sm font-medium text-ink">
-              Ligações
-            </span>
-            <p className="mt-1 mb-2 font-body text-xs text-ink-muted">
-              Os resultados deste ciclo podem alimentar outros módulos.
-            </p>
-            <div className="space-y-1">
-              <label className="flex items-center gap-2 font-body text-sm text-ink">
-                <Checkbox
-                  checked={linkedToPdi}
-                  onChange={(e) => setLinkedToPdi(e.target.checked)}
+            <div className="grid grid-cols-2 gap-3">
+              <FormField
+                label="Nº mínimo p/ mostrar resultados"
+                htmlFor="cyc-quorum"
+                hint="Abaixo deste nº de respostas, os scores desse grupo ficam ocultos (protege o anonimato)."
+              >
+                <Input
+                  id="cyc-quorum"
+                  type="number"
+                  min={1}
+                  value={quorumMinimum}
+                  onChange={(e) => setQuorumMinimum(e.target.value)}
+                  className="w-full"
                 />
-                Gera lacunas de competência no PDI
-              </label>
-              <label className="flex items-center gap-2 font-body text-sm text-ink">
-                <Checkbox
-                  checked={linkedToBonus}
-                  onChange={(e) => setLinkedToBonus(e.target.checked)}
+              </FormField>
+              <FormField
+                label="Dias de tolerância após o prazo"
+                htmlFor="cyc-grace"
+              >
+                <Input
+                  id="cyc-grace"
+                  type="number"
+                  min={0}
+                  value={gracePeriodDays}
+                  onChange={(e) => setGracePeriodDays(e.target.value)}
+                  className="w-full"
                 />
-                Resultado conta para bónus
-              </label>
-              <label className="flex items-center gap-2 font-body text-sm text-ink">
-                <Checkbox
-                  checked={linkedToOkrs}
-                  onChange={(e) => setLinkedToOkrs(e.target.checked)}
-                />
-                Resultado conta para OKRs
-              </label>
+              </FormField>
             </div>
-          </div>
+
+            <div>
+              <span className="font-body text-sm font-medium text-ink">
+                Ligações
+              </span>
+              <p className="mt-1 mb-2 font-body text-xs text-ink-muted">
+                Os resultados deste ciclo podem alimentar outros módulos.
+              </p>
+              <div className="space-y-1">
+                <label className="flex items-center gap-2 font-body text-sm text-ink">
+                  <Checkbox
+                    checked={linkedToPdi}
+                    onChange={(e) => setLinkedToPdi(e.target.checked)}
+                  />
+                  Gera lacunas de competência no PDI
+                </label>
+                <label className="flex items-center gap-2 font-body text-sm text-ink">
+                  <Checkbox
+                    checked={linkedToBonus}
+                    onChange={(e) => setLinkedToBonus(e.target.checked)}
+                  />
+                  Resultado conta para bónus
+                </label>
+                <label className="flex items-center gap-2 font-body text-sm text-ink">
+                  <Checkbox
+                    checked={linkedToOkrs}
+                    onChange={(e) => setLinkedToOkrs(e.target.checked)}
+                  />
+                  Resultado conta para OKRs
+                </label>
+              </div>
+            </div>
+          </StepPanel>
         </div>
 
-        <div className="mt-6 flex gap-3 border-t border-border pt-4">
-          <Button
-            intent="secondary"
-            className="flex-1 justify-center"
-            onClick={onClose}
-          >
-            Cancelar
-          </Button>
+        <StepFooter stepper={stepper} onCancel={onClose}>
           <Button
             className="flex-1 justify-center"
             onClick={handleSubmit}
@@ -693,7 +712,7 @@ export function CreateCycleModal({
           >
             {loading ? 'A criar e distribuir...' : 'Criar e Distribuir'}
           </Button>
-        </div>
+        </StepFooter>
       </ModalContent>
     </Modal>
   );

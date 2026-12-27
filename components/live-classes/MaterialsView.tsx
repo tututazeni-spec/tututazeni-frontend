@@ -161,6 +161,7 @@ function AddMaterialModal({ onClose }: { onClose: () => void }) {
             htmlFor="mat-doc"
           >
             <Input
+              variant="underline"
               id="mat-doc"
               placeholder="Pesquisar por título…"
               value={selectedDoc ? selectedDoc.title : docSearch}

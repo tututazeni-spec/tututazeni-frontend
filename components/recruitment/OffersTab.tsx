@@ -78,14 +78,8 @@ export function OffersTab({ canManage }: OffersTabProps) {
         {({ data, meta }) =>
           data.length === 0 ? (
             <EmptyState
-              icon={FileSignature}
               title="Sem propostas"
               description="As propostas de emprego criadas aparecem aqui."
-              action={
-                canManage
-                  ? { label: 'Nova proposta', onClick: () => setForm({}) }
-                  : undefined
-              }
             />
           ) : (
             <>
@@ -105,7 +99,7 @@ export function OffersTab({ canManage }: OffersTabProps) {
                     return (
                       <TableRow
                         key={o.id}
-                        className="cursor-pointer"
+                        className="cursor-pointer hover:bg-transparent"
                         tabIndex={0}
                         onClick={() => setDetailId(o.id)}
                         onKeyDown={(e) => {

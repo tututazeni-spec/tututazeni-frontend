@@ -22,6 +22,12 @@ import { SinglePickField } from '@/components/trainings/SinglePickField';
 import { usePositionOptions } from '../careerFormData';
 import { BUSINESS_IMPACT_OPTIONS, REPLACEMENT_TIME_OPTIONS } from './constants';
 import { Checkbox } from '@/components/ui/Checkbox';
+import {
+  ModalSteps,
+  StepFooter,
+  StepPanel,
+  useStepper,
+} from '@/components/ui/Stepper';
 
 const CRITICAL_REASON_OPTIONS = [
   'Conhecimento técnico único ou especializado',
@@ -37,6 +43,8 @@ export interface NewCriticalPositionModalProps {
   onClose: () => void;
   onSuccess: () => void;
 }
+
+const NEW_CRITICAL_POSITION_MODAL_STEPS = ['Cargo', 'Sucessão'] as const;
 
 export function NewCriticalPositionModal({
   onClose,
@@ -98,12 +106,14 @@ export function NewCriticalPositionModal({
   });
   const error = validationError || submitError;
 
+  const stepper = useStepper(NEW_CRITICAL_POSITION_MODAL_STEPS);
   return (
     <Modal open onOpenChange={(open) => !open && onClose()}>
       <ModalContent
         title="Nova Posição Crítica"
         className="max-h-[90vh] max-w-lg overflow-y-auto"
       >
+        <ModalSteps stepper={stepper} />
         <div className="mt-4 space-y-4">
           {error && (
             <div className="flex items-center gap-2 rounded-card bg-danger-subtle p-3 text-sm text-danger-ink">
@@ -112,112 +122,117 @@ export function NewCriticalPositionModal({
             </div>
           )}
 
-          <FormField label="Cargo *" htmlFor="cp-position">
-            <Select
-              items={positionOptions}
-              value={form.positionId}
-              onValueChange={(v) => setForm((f) => ({ ...f, positionId: v }))}
-              placeholder="Seleccionar…"
-              className="w-full"
-            />
-          </FormField>
-
-          <div className="grid grid-cols-2 gap-3">
-            <FormField label="Impacto no negócio *" htmlFor="cp-impact">
+          <StepPanel stepper={stepper} index={0}>
+            <FormField label="Cargo *" htmlFor="cp-position">
               <Select
-                items={BUSINESS_IMPACT_OPTIONS}
-                value={form.businessImpact}
-                onValueChange={(v) =>
-                  setForm((f) => ({ ...f, businessImpact: v }))
-                }
+                items={positionOptions}
+                value={form.positionId}
+                onValueChange={(v) => setForm((f) => ({ ...f, positionId: v }))}
                 placeholder="Seleccionar…"
                 className="w-full"
               />
             </FormField>
-            <FormField label="Tempo de substituição *" htmlFor="cp-replacement">
-              <Select
-                items={REPLACEMENT_TIME_OPTIONS}
-                value={form.replacementTime}
-                onValueChange={(v) =>
-                  setForm((f) => ({ ...f, replacementTime: v }))
-                }
-                placeholder="Seleccionar…"
-                className="w-full"
+
+            <div className="grid grid-cols-2 gap-3">
+              <FormField label="Impacto no negócio *" htmlFor="cp-impact">
+                <Select
+                  items={BUSINESS_IMPACT_OPTIONS}
+                  value={form.businessImpact}
+                  onValueChange={(v) =>
+                    setForm((f) => ({ ...f, businessImpact: v }))
+                  }
+                  placeholder="Seleccionar…"
+                  className="w-full"
+                />
+              </FormField>
+              <FormField
+                label="Tempo de substituição *"
+                htmlFor="cp-replacement"
+              >
+                <Select
+                  items={REPLACEMENT_TIME_OPTIONS}
+                  value={form.replacementTime}
+                  onValueChange={(v) =>
+                    setForm((f) => ({ ...f, replacementTime: v }))
+                  }
+                  placeholder="Seleccionar…"
+                  className="w-full"
+                />
+              </FormField>
+            </div>
+
+            <p className="font-body text-xs text-ink-faint">
+              O risco de saída é calculado automaticamente a partir do impacto,
+              do tempo de substituição e da cobertura de sucessores — não é
+              definido manualmente aqui.
+            </p>
+          </StepPanel>
+          <StepPanel stepper={stepper} index={1}>
+            <div className="grid grid-cols-2 gap-3">
+              <FormField label="Data de saída prevista" htmlFor="cp-exit-date">
+                <Input
+                  id="cp-exit-date"
+                  type="date"
+                  value={form.expectedExitDate}
+                  onChange={(e) =>
+                    setForm((f) => ({ ...f, expectedExitDate: e.target.value }))
+                  }
+                  className="w-full"
+                />
+              </FormField>
+              <FormField
+                label="Mínimo de sucessores"
+                htmlFor="cp-min-successors"
+              >
+                <Input
+                  id="cp-min-successors"
+                  type="number"
+                  min={1}
+                  value={form.minSuccessorsRequired}
+                  onChange={(e) =>
+                    setForm((f) => ({
+                      ...f,
+                      minSuccessorsRequired: e.target.value,
+                    }))
+                  }
+                  className="w-full"
+                />
+              </FormField>
+            </div>
+
+            <FormField label="Motivo da classificação" htmlFor="cp-reason">
+              <SinglePickField
+                id="cp-reason"
+                options={CRITICAL_REASON_OPTIONS}
+                value={form.criticalReason}
+                onChange={(v) => setForm((f) => ({ ...f, criticalReason: v }))}
+                manualPlaceholder="Escrever outro motivo"
               />
             </FormField>
-          </div>
 
-          <p className="font-body text-xs text-ink-faint">
-            O risco de saída é calculado automaticamente a partir do impacto, do
-            tempo de substituição e da cobertura de sucessores — não é definido
-            manualmente aqui.
-          </p>
-
-          <div className="grid grid-cols-2 gap-3">
-            <FormField label="Data de saída prevista" htmlFor="cp-exit-date">
-              <Input
-                id="cp-exit-date"
-                type="date"
-                value={form.expectedExitDate}
-                onChange={(e) =>
-                  setForm((f) => ({ ...f, expectedExitDate: e.target.value }))
-                }
-                className="w-full"
+            <label className="flex items-center gap-2 text-sm text-ink-muted">
+              <Checkbox
+                checked={keyPersonRisk}
+                onChange={(e) => setKeyPersonRisk(e.target.checked)}
               />
-            </FormField>
-            <FormField label="Mínimo de sucessores" htmlFor="cp-min-successors">
-              <Input
-                id="cp-min-successors"
-                type="number"
-                min={1}
-                value={form.minSuccessorsRequired}
-                onChange={(e) =>
-                  setForm((f) => ({
-                    ...f,
-                    minSuccessorsRequired: e.target.value,
-                  }))
-                }
-                className="w-full"
+              Risco de pessoa-chave — detentor de conhecimento único
+            </label>
+
+            <label className="flex items-center gap-2 text-sm text-ink-muted">
+              <Checkbox
+                checked={requiresDocumentation}
+                onChange={(e) => setRequiresDocumentation(e.target.checked)}
               />
-            </FormField>
-          </div>
-
-          <FormField label="Motivo da classificação" htmlFor="cp-reason">
-            <SinglePickField
-              id="cp-reason"
-              options={CRITICAL_REASON_OPTIONS}
-              value={form.criticalReason}
-              onChange={(v) => setForm((f) => ({ ...f, criticalReason: v }))}
-              manualPlaceholder="Escrever outro motivo"
-            />
-          </FormField>
-
-          <label className="flex items-center gap-2 text-sm text-ink-muted">
-            <Checkbox
-              checked={keyPersonRisk}
-              onChange={(e) => setKeyPersonRisk(e.target.checked)}
-            />
-            Risco de pessoa-chave — detentor de conhecimento único
-          </label>
-
-          <label className="flex items-center gap-2 text-sm text-ink-muted">
-            <Checkbox
-              checked={requiresDocumentation}
-              onChange={(e) => setRequiresDocumentation(e.target.checked)}
-            />
-            Requer documentação de conhecimento
-          </label>
+              Requer documentação de conhecimento
+            </label>
+          </StepPanel>
         </div>
 
-        <div className="mt-6 flex gap-3 border-t border-border pt-4">
-          <Button intent="ghost" onClick={onClose}>
-            Cancelar
-          </Button>
-          <div className="flex-1" />
+        <StepFooter stepper={stepper} onCancel={onClose}>
           <Button onClick={handleSubmit} loading={create.isPending}>
             Classificar como Crítico
           </Button>
-        </div>
+        </StepFooter>
       </ModalContent>
     </Modal>
   );

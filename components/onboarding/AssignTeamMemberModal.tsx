@@ -100,6 +100,7 @@ export function AssignTeamMemberModal({
             </div>
           )}
           <Input
+            variant="underline"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             className="w-full"

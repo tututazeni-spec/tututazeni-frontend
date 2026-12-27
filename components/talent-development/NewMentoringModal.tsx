@@ -21,6 +21,12 @@ import { Textarea } from '@/components/ui/Textarea';
 import { useDirectoryUsers } from '@/components/competencies/modelFormData';
 import type { DirectoryUser } from '@/components/users/types';
 import type { MentoringPair } from './types';
+import {
+  ModalSteps,
+  StepFooter,
+  StepPanel,
+  useStepper,
+} from '@/components/ui/Stepper';
 
 interface PersonPickerProps {
   id: string;
@@ -149,6 +155,8 @@ function splitObjective(text?: string | null) {
   return { known, custom: parts.filter((x) => !known.includes(x)).join('; ') };
 }
 
+const NEW_MENTORING_MODAL_STEPS = ['Pessoas', 'Objetivos', 'Plano'] as const;
+
 export function NewMentoringModal({
   onClose,
   editing,
@@ -209,6 +217,7 @@ export function NewMentoringModal({
   const canSave =
     sessionsValid && !!mentor && !!mentee && monthsValid && !create.isPending;
 
+  const stepper = useStepper(NEW_MENTORING_MODAL_STEPS);
   return (
     <Modal open onOpenChange={(open) => !open && onClose()}>
       <ModalContent
@@ -220,6 +229,7 @@ export function NewMentoringModal({
         }
         className="max-h-[90vh] max-w-lg overflow-y-auto"
       >
+        <ModalSteps stepper={stepper} />
         <div className="mt-5 space-y-4">
           {error && (
             <div className="flex items-center gap-2 rounded-card bg-danger-subtle p-3 text-sm text-danger-ink">
@@ -227,105 +237,108 @@ export function NewMentoringModal({
               {error}
             </div>
           )}
-          <PersonPicker
-            id="mentoring-mentor"
-            label="Mentor"
-            selected={mentor}
-            excludeId={mentee?.id}
-            onSelect={setMentor}
-          />
-          <PersonPicker
-            id="mentoring-mentee"
-            label="Mentorado"
-            selected={mentee}
-            excludeId={mentor?.id}
-            onSelect={setMentee}
-          />
-          <fieldset>
-            <legend className="mb-2 text-sm font-medium text-ink">
-              Objectivos
-            </legend>
-            <div className="space-y-1.5 rounded-card border border-border bg-surface p-3">
-              {MENTORING_OBJECTIVES.map((o) => (
-                <label
-                  key={o}
-                  className="flex items-start gap-2 text-sm text-ink"
-                >
-                  <Checkbox
-                    className="mt-0.5"
-                    checked={picked.includes(o)}
-                    onChange={(e) =>
-                      setPicked((prev) =>
-                        e.target.checked
-                          ? [...prev, o]
-                          : prev.filter((x) => x !== o),
-                      )
-                    }
-                  />
-                  {o}
-                </label>
-              ))}
-            </div>
-          </fieldset>
-          <FormField
-            label="Outro objectivo (opcional)"
-            htmlFor="mentoring-objective"
-          >
-            <Textarea
-              id="mentoring-objective"
-              value={objective}
-              onChange={(e) => setObjective(e.target.value)}
-              rows={3}
-              placeholder="Escreva aqui outro objectivo, se quiser"
+          <StepPanel stepper={stepper} index={0}>
+            <PersonPicker
+              id="mentoring-mentor"
+              label="Mentor"
+              selected={mentor}
+              excludeId={mentee?.id}
+              onSelect={setMentor}
             />
-          </FormField>
-          <FormField
-            label="Duração (meses)"
-            htmlFor="mentoring-months"
-            hint="Entre 1 e 24 meses."
-            error={monthsValid ? undefined : 'Indique um valor entre 1 e 24.'}
-          >
-            <Input
-              id="mentoring-months"
-              type="number"
-              min={1}
-              max={24}
-              value={months}
-              onChange={(e) => setMonths(e.target.value)}
-              className="w-32"
+            <PersonPicker
+              id="mentoring-mentee"
+              label="Mentorado"
+              selected={mentee}
+              excludeId={mentor?.id}
+              onSelect={setMentee}
             />
-          </FormField>
-          <FormField
-            label="Número de sessões"
-            htmlFor="mentoring-sessions"
-            hint="Obrigatório para publicar. Entre 1 e 100."
-            error={
-              sessionsValid ? undefined : 'Indique um valor entre 1 e 100.'
-            }
-          >
-            <Input
-              id="mentoring-sessions"
-              type="number"
-              min={1}
-              max={100}
-              value={sessions}
-              onChange={(e) => setSessions(e.target.value)}
-              className="w-32"
-            />
-          </FormField>
-          <label className="flex items-center gap-2 text-sm text-ink">
-            <Checkbox
-              checked={reverse}
-              onChange={(e) => setReverse(e.target.checked)}
-            />
-            Mentoria reversa
-          </label>
+          </StepPanel>
+          <StepPanel stepper={stepper} index={1}>
+            <fieldset>
+              <legend className="mb-2 text-sm font-medium text-ink">
+                Objectivos
+              </legend>
+              <div className="space-y-1.5 rounded-card border border-border bg-surface p-3">
+                {MENTORING_OBJECTIVES.map((o) => (
+                  <label
+                    key={o}
+                    className="flex items-start gap-2 text-sm text-ink"
+                  >
+                    <Checkbox
+                      className="mt-0.5"
+                      checked={picked.includes(o)}
+                      onChange={(e) =>
+                        setPicked((prev) =>
+                          e.target.checked
+                            ? [...prev, o]
+                            : prev.filter((x) => x !== o),
+                        )
+                      }
+                    />
+                    {o}
+                  </label>
+                ))}
+              </div>
+            </fieldset>
+            <FormField
+              label="Outro objectivo (opcional)"
+              htmlFor="mentoring-objective"
+            >
+              <Textarea
+                id="mentoring-objective"
+                value={objective}
+                onChange={(e) => setObjective(e.target.value)}
+                rows={3}
+                placeholder="Escreva aqui outro objectivo, se quiser"
+              />
+            </FormField>
+          </StepPanel>
+          <StepPanel stepper={stepper} index={2}>
+            <FormField
+              label="Duração (meses)"
+              htmlFor="mentoring-months"
+              hint="Entre 1 e 24 meses."
+              error={monthsValid ? undefined : 'Indique um valor entre 1 e 24.'}
+            >
+              <Input
+                id="mentoring-months"
+                type="number"
+                min={1}
+                max={24}
+                value={months}
+                onChange={(e) => setMonths(e.target.value)}
+                className="w-32"
+              />
+            </FormField>
+            <FormField
+              label="Número de sessões"
+              htmlFor="mentoring-sessions"
+              hint="Obrigatório para publicar. Entre 1 e 100."
+              error={
+                sessionsValid ? undefined : 'Indique um valor entre 1 e 100.'
+              }
+            >
+              <Input
+                id="mentoring-sessions"
+                type="number"
+                min={1}
+                max={100}
+                value={sessions}
+                onChange={(e) => setSessions(e.target.value)}
+                className="w-32"
+              />
+            </FormField>
+            <label className="flex items-center gap-2 text-sm text-ink">
+              <Checkbox
+                checked={reverse}
+                onChange={(e) => setReverse(e.target.checked)}
+              />
+              Mentoria reversa
+            </label>
+          </StepPanel>
         </div>
 
-        <div className="mt-6 flex items-center justify-end gap-3 border-t border-border pt-4">
-          <Button intent="ghost" onClick={onClose}>
-            Cancelar
-          </Button>
+        <StepFooter stepper={stepper} onCancel={onClose}>
           <Button
             disabled={!canSave}
             onClick={() => {
@@ -349,7 +362,7 @@ export function NewMentoringModal({
                 ? 'Guardar alterações'
                 : 'Criar rascunho'}
           </Button>
-        </div>
+        </StepFooter>
       </ModalContent>
     </Modal>
   );

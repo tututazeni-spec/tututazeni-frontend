@@ -550,6 +550,7 @@ function SessionAttendanceModal({
           ) : (
             <>
               <Combobox
+                variant="underline"
                 items={sessionOptions}
                 value={sessionId ? String(sessionId) : undefined}
                 onValueChange={(v) => setSessionId(Number(v))}

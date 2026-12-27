@@ -50,6 +50,7 @@ function Row({ vacancyId, stage }: { vacancyId: string; stage: VacancyStage }) {
         {stage.name}
       </span>
       <Input
+        variant="underline"
         aria-label={`SLA em dias — ${stage.name}`}
         type="number"
         min={1}
@@ -59,6 +60,7 @@ function Row({ vacancyId, stage }: { vacancyId: string; stage: VacancyStage }) {
         onChange={(e) => setSla(e.target.value)}
       />
       <NativeSelect
+        variant="underline"
         aria-label={`Teste automático — ${stage.name}`}
         className="w-full"
         density="sm"

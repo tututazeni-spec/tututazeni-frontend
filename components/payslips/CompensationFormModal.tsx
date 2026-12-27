@@ -22,6 +22,12 @@ import { useToast } from '@/providers/ToastProvider';
 import { useDirectoryUsers, type DirectoryUser } from './compensationData';
 import type { EmployeeCompensation } from './types';
 import { EmptyState } from '@/components/ui/EmptyState';
+import {
+  ModalSteps,
+  StepFooter,
+  StepPanel,
+  useStepper,
+} from '@/components/ui/Stepper';
 
 export interface CompensationFormModalProps {
   mode: 'create' | 'edit';
@@ -46,6 +52,11 @@ interface CompensationFormModalFormValues {
   effectiveFrom: string;
   submitError: string;
 }
+
+const COMPENSATION_FORM_MODAL_STEPS = [
+  'Salário e subsídios',
+  'Dados bancários',
+] as const;
 
 export function CompensationFormModal({
   mode,
@@ -149,6 +160,7 @@ export function CompensationFormModal({
     save.mutate(body);
   };
 
+  const stepper = useStepper(COMPENSATION_FORM_MODAL_STEPS);
   return (
     <Modal open onOpenChange={(open) => !open && onClose()}>
       <ModalContent
@@ -160,6 +172,7 @@ export function CompensationFormModal({
         }
         className="max-w-lg max-h-[90vh] overflow-y-auto"
       >
+        <ModalSteps stepper={stepper} />
         <div className="mt-5 space-y-4">
           {editing && (
             <div className="flex items-start gap-2 rounded-card bg-warning-subtle p-3 text-sm text-warning-ink">
@@ -178,185 +191,191 @@ export function CompensationFormModal({
             </div>
           )}
 
-          {!editing && (
-            <FormField label="Colaborador *" htmlFor="cfm-user">
-              {userId != null || picked ? (
-                <div className="flex items-center gap-2 rounded-control border-[1.5px] border-border-strong bg-surface px-2 py-1.5">
-                  <span className="flex-1 truncate text-sm text-ink">
-                    {picked?.fullName ?? fixedName ?? `#${userId}`}
-                  </span>
-                  {picked && userId == null && (
-                    <IconButton
-                      icon={X}
-                      label="Remover colaborador"
-                      intent="ghost"
-                      size="compact"
-                      type="button"
-                      onClick={() => setField('picked', null)}
+          <StepPanel stepper={stepper} index={0}>
+            {!editing && (
+              <FormField label="Colaborador *" htmlFor="cfm-user">
+                {userId != null || picked ? (
+                  <div className="flex items-center gap-2 rounded-control border-[1.5px] border-border-strong bg-surface px-2 py-1.5">
+                    <span className="flex-1 truncate text-sm text-ink">
+                      {picked?.fullName ?? fixedName ?? `#${userId}`}
+                    </span>
+                    {picked && userId == null && (
+                      <IconButton
+                        icon={X}
+                        label="Remover colaborador"
+                        intent="ghost"
+                        size="compact"
+                        type="button"
+                        onClick={() => setField('picked', null)}
+                      />
+                    )}
+                  </div>
+                ) : (
+                  <div className="relative">
+                    <Input
+                      variant="underline"
+                      id="cfm-user"
+                      value={rawSearch}
+                      onChange={(e) => setField('rawSearch', e.target.value)}
+                      placeholder="Pesquisar colaborador por nome ou email…"
+                      className="w-full"
+                      autoComplete="off"
                     />
-                  )}
-                </div>
-              ) : (
-                <div className="relative">
-                  <Input
-                    id="cfm-user"
-                    value={rawSearch}
-                    onChange={(e) => setField('rawSearch', e.target.value)}
-                    placeholder="Pesquisar colaborador por nome ou email…"
-                    className="w-full"
-                    autoComplete="off"
-                  />
-                  {rawSearch.trim().length > 0 && (
-                    <div className="absolute z-10 mt-1 max-h-56 w-full overflow-y-auto rounded-card border border-border bg-surface shadow-elevated">
-                      {usersLoading && (
-                        <div className="px-3 py-2 text-sm text-ink-muted">
-                          A pesquisar…
-                        </div>
-                      )}
-                      {!usersLoading && users.length === 0 && (
-                        <EmptyState
-                          variant="inline"
-                          title="Nenhum colaborador encontrado"
-                        />
-                      )}
-                      {users.map((u) => (
-                        <button
-                          key={u.id}
-                          type="button"
-                          onClick={() => {
-                            setField('picked', u);
-                            setField('rawSearch', '');
-                          }}
-                          className="flex w-full items-center gap-2 px-3 py-2 text-left hover:bg-primary-subtle"
-                        >
-                          <span className="truncate text-sm text-ink">
-                            {u.fullName}
-                          </span>
-                          <span className="ml-auto truncate text-xs text-ink-faint">
-                            {u.department?.name ?? u.email ?? ''}
-                          </span>
-                        </button>
-                      ))}
-                    </div>
-                  )}
-                </div>
-              )}
-            </FormField>
-          )}
+                    {rawSearch.trim().length > 0 && (
+                      <div className="absolute z-10 mt-1 max-h-56 w-full overflow-y-auto rounded-card border border-border bg-surface shadow-elevated">
+                        {usersLoading && (
+                          <div className="px-3 py-2 text-sm text-ink-muted">
+                            A pesquisar…
+                          </div>
+                        )}
+                        {!usersLoading && users.length === 0 && (
+                          <EmptyState
+                            variant="inline"
+                            title="Nenhum colaborador encontrado"
+                          />
+                        )}
+                        {users.map((u) => (
+                          <button
+                            key={u.id}
+                            type="button"
+                            onClick={() => {
+                              setField('picked', u);
+                              setField('rawSearch', '');
+                            }}
+                            className="flex w-full items-center gap-2 px-3 py-2 text-left hover:bg-primary-subtle"
+                          >
+                            <span className="truncate text-sm text-ink">
+                              {u.fullName}
+                            </span>
+                            <span className="ml-auto truncate text-xs text-ink-faint">
+                              {u.department?.name ?? u.email ?? ''}
+                            </span>
+                          </button>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                )}
+              </FormField>
+            )}
 
-          <div className="grid grid-cols-2 gap-3">
-            <FormField label="Salário base (AOA) *" htmlFor="cfm-base">
-              <Input
-                id="cfm-base"
-                type="number"
-                step="any"
-                value={baseSalary}
-                onChange={(e) => setField('baseSalary', e.target.value)}
-                className="w-full"
-              />
-            </FormField>
-            <FormField
-              label="Em vigor desde"
-              htmlFor="cfm-eff"
-              hint={
-                editing
-                  ? undefined
-                  : 'A versão anterior é fechada automaticamente.'
-              }
-            >
-              <Input
-                id="cfm-eff"
-                type="date"
-                value={effectiveFrom}
-                onChange={(e) => setField('effectiveFrom', e.target.value)}
-                className="w-full"
-              />
-            </FormField>
-            <FormField label="Subsídio de alimentação" htmlFor="cfm-food">
-              <Input
-                id="cfm-food"
-                type="number"
-                step="any"
-                value={foodAllowance}
-                onChange={(e) => setField('foodAllowance', e.target.value)}
-                className="w-full"
-              />
-            </FormField>
-            <FormField label="Subsídio de transporte" htmlFor="cfm-transport">
-              <Input
-                id="cfm-transport"
-                type="number"
-                step="any"
-                value={transportAllowance}
-                onChange={(e) => setField('transportAllowance', e.target.value)}
-                className="w-full"
-              />
-            </FormField>
-            <FormField label="Banco" htmlFor="cfm-bank">
-              <Combobox
-                items={BANK_OPTIONS}
-                value={bankName || undefined}
-                onValueChange={(v) => setField('bankName', v)}
-                placeholder="Selecionar…"
-                searchPlaceholder="Escreva para filtrar ou indicar outro…"
-                allowCustom
-              />
-            </FormField>
-            <FormField
-              label="IBAN"
-              htmlFor="cfm-iban"
-              hint="Só os 21 dígitos; o AO06 já está preenchido"
-            >
-              <div className="relative">
-                <span
-                  aria-hidden
-                  className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 font-body text-sm font-semibold text-ink"
-                >
-                  AO06
-                </span>
+            <div className="grid grid-cols-2 gap-3">
+              <FormField label="Salário base (AOA) *" htmlFor="cfm-base">
                 <Input
-                  id="cfm-iban"
-                  inputMode="numeric"
-                  maxLength={21}
-                  placeholder="21 dígitos"
-                  value={iban.replace(/^AO06/i, '')}
-                  onChange={(e) => {
-                    const digits = e.target.value
-                      .replace(/\s+/g, '')
-                      .replace(/^AO06/i, '')
-                      .replace(/\D/g, '')
-                      .slice(0, 21);
-                    setField('iban', digits ? `AO06${digits}` : '');
-                  }}
-                  className="w-full pl-14 font-body"
+                  id="cfm-base"
+                  type="number"
+                  step="any"
+                  value={baseSalary}
+                  onChange={(e) => setField('baseSalary', e.target.value)}
+                  className="w-full"
                 />
-              </div>
-            </FormField>
-            <FormField label="Nº de conta" htmlFor="cfm-acc">
-              <Input
-                id="cfm-acc"
-                value={accountNumber}
-                onChange={(e) => setField('accountNumber', e.target.value)}
-                className="w-full"
-              />
-            </FormField>
-            <FormField label="País" htmlFor="cfm-country">
-              <Input
-                id="cfm-country"
-                value={countryCode}
-                onChange={(e) =>
-                  setField('countryCode', e.target.value.toUpperCase())
+              </FormField>
+              <FormField
+                label="Em vigor desde"
+                htmlFor="cfm-eff"
+                hint={
+                  editing
+                    ? undefined
+                    : 'A versão anterior é fechada automaticamente.'
                 }
-                className="w-full"
-              />
-            </FormField>
-          </div>
+              >
+                <Input
+                  id="cfm-eff"
+                  type="date"
+                  value={effectiveFrom}
+                  onChange={(e) => setField('effectiveFrom', e.target.value)}
+                  className="w-full"
+                />
+              </FormField>
+              <FormField label="Subsídio de alimentação" htmlFor="cfm-food">
+                <Input
+                  id="cfm-food"
+                  type="number"
+                  step="any"
+                  value={foodAllowance}
+                  onChange={(e) => setField('foodAllowance', e.target.value)}
+                  className="w-full"
+                />
+              </FormField>
+              <FormField label="Subsídio de transporte" htmlFor="cfm-transport">
+                <Input
+                  id="cfm-transport"
+                  type="number"
+                  step="any"
+                  value={transportAllowance}
+                  onChange={(e) =>
+                    setField('transportAllowance', e.target.value)
+                  }
+                  className="w-full"
+                />
+              </FormField>
+            </div>
+          </StepPanel>
+          <StepPanel stepper={stepper} index={1}>
+            <div className="grid grid-cols-2 gap-3">
+              <FormField label="Banco" htmlFor="cfm-bank">
+                <Combobox
+                  items={BANK_OPTIONS}
+                  value={bankName || undefined}
+                  onValueChange={(v) => setField('bankName', v)}
+                  placeholder="Selecionar…"
+                  searchPlaceholder="Escreva para filtrar ou indicar outro…"
+                  allowCustom
+                />
+              </FormField>
+              <FormField
+                label="IBAN"
+                htmlFor="cfm-iban"
+                hint="Só os 21 dígitos; o AO06 já está preenchido"
+              >
+                <div className="relative">
+                  <span
+                    aria-hidden
+                    className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 font-body text-sm font-semibold text-ink"
+                  >
+                    AO06
+                  </span>
+                  <Input
+                    id="cfm-iban"
+                    inputMode="numeric"
+                    maxLength={21}
+                    placeholder="21 dígitos"
+                    value={iban.replace(/^AO06/i, '')}
+                    onChange={(e) => {
+                      const digits = e.target.value
+                        .replace(/\s+/g, '')
+                        .replace(/^AO06/i, '')
+                        .replace(/\D/g, '')
+                        .slice(0, 21);
+                      setField('iban', digits ? `AO06${digits}` : '');
+                    }}
+                    className="w-full pl-14 font-body"
+                  />
+                </div>
+              </FormField>
+              <FormField label="Nº de conta" htmlFor="cfm-acc">
+                <Input
+                  id="cfm-acc"
+                  value={accountNumber}
+                  onChange={(e) => setField('accountNumber', e.target.value)}
+                  className="w-full"
+                />
+              </FormField>
+              <FormField label="País" htmlFor="cfm-country">
+                <Input
+                  id="cfm-country"
+                  value={countryCode}
+                  onChange={(e) =>
+                    setField('countryCode', e.target.value.toUpperCase())
+                  }
+                  className="w-full"
+                />
+              </FormField>
+            </div>
+          </StepPanel>
         </div>
 
-        <div className="mt-6 flex justify-end gap-3">
-          <Button intent="ghost" onClick={onClose} disabled={loading}>
-            Cancelar
-          </Button>
+        <StepFooter stepper={stepper} onCancel={onClose}>
           <Button
             onClick={handleSubmit}
             disabled={!baseValid}
@@ -364,7 +383,7 @@ export function CompensationFormModal({
           >
             {editing ? 'Guardar' : 'Criar'}
           </Button>
-        </div>
+        </StepFooter>
       </ModalContent>
     </Modal>
   );

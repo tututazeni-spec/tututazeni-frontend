@@ -1,5 +1,15 @@
 import { describe, expect, test, vi, beforeEach } from 'vitest';
-import { render, screen, fireEvent, waitFor } from '@testing-library/react';
+import {
+  render,
+  screen,
+  fireEvent,
+  waitFor,
+  configure,
+} from '@testing-library/react';
+import { goToLastStep } from '@/components/ui/stepperTestUtils';
+
+// Os painéis das outras etapas ficam escondidos mas montados.
+configure({ defaultHidden: true });
 
 const post = vi.fn().mockResolvedValue({ id: 1 });
 const put = vi.fn().mockResolvedValue({ id: 9 });
@@ -114,7 +124,11 @@ beforeEach(() => {
 describe('TemplateTaskFormModal — criar', () => {
   test('sem título o botão "Adicionar" está desactivado', () => {
     renderModal();
-    expect(screen.getByRole('button', { name: 'Adicionar' })).toBeDisabled();
+    goToLastStep();
+    expect(screen.getByText('Indique o título.')).toBeInTheDocument();
+    expect(
+      screen.queryByRole('button', { name: 'Adicionar' }),
+    ).not.toBeInTheDocument();
   });
 
   test('payload mínimo — título trim, defaults, templateId e seq', async () => {
@@ -126,6 +140,7 @@ describe('TemplateTaskFormModal — criar', () => {
     fireEvent.change(screen.getAllByTestId('select')[0], {
       target: { value: 'DOCUMENTS' },
     });
+    goToLastStep();
     fireEvent.click(screen.getByRole('button', { name: 'Adicionar' }));
 
     await waitFor(() => expect(post).toHaveBeenCalledTimes(1));
@@ -162,6 +177,7 @@ describe('TemplateTaskFormModal — criar', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Requer aprovação' }));
     fireEvent.click(screen.getByRole('button', { name: 'Requer evidência' }));
     fireEvent.click(screen.getByRole('button', { name: 'Obrigatória' }));
+    goToLastStep();
     fireEvent.click(screen.getByRole('button', { name: 'Adicionar' }));
 
     await waitFor(() => expect(post).toHaveBeenCalledTimes(1));
@@ -191,6 +207,7 @@ describe('TemplateTaskFormModal — criar', () => {
     fireEvent.change(screen.getAllByTestId('select')[0], {
       target: { value: 'ADMIN' },
     });
+    goToLastStep();
     fireEvent.click(screen.getByRole('button', { name: 'Adicionar' }));
 
     expect(await screen.findByText('Boom')).toBeInTheDocument();
@@ -202,6 +219,7 @@ describe('TemplateTaskFormModal — editar', () => {
     renderModal({ task: existing });
     expect(screen.getByLabelText('Título *')).toHaveValue('Configurar acessos');
 
+    goToLastStep();
     fireEvent.click(screen.getByRole('button', { name: 'Guardar' }));
 
     await waitFor(() => expect(put).toHaveBeenCalledTimes(1));

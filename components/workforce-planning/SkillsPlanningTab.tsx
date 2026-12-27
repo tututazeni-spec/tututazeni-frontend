@@ -43,6 +43,7 @@ import {
   StatGrid,
 } from './shared';
 import type { SkillScope, SkillStrategy, SkillTrend } from './types';
+import { StepPanel, useStepper } from '@/components/ui/Stepper';
 
 const TREND_INTENT: Record<
   SkillTrend,
@@ -249,6 +250,12 @@ export function SkillsPlanningTab() {
   );
 }
 
+const NEW_REQUIREMENT_MODAL_STEPS = [
+  'Competência e âmbito',
+  'Necessidade',
+  'Notas',
+] as const;
+
 function NewRequirementModal({ onClose }: { onClose: () => void }) {
   const toast = useToast();
   const create = useCreateSkillRequirement();
@@ -301,8 +308,16 @@ function NewRequirementModal({ onClose }: { onClose: () => void }) {
     );
   };
 
+  const validateStep = (s: number): string => {
+    if (s === 0 && !optNum(competencyId)) {
+      return 'Escolha a competência.';
+    }
+    return '';
+  };
+  const stepper = useStepper(NEW_REQUIREMENT_MODAL_STEPS, validateStep);
   return (
     <FormModal
+      stepper={stepper}
       title="Novo requisito de competência"
       onClose={onClose}
       onSubmit={submit}
@@ -310,156 +325,169 @@ function NewRequirementModal({ onClose }: { onClose: () => void }) {
       error={error}
       wide
     >
-      <FormField
-        label="Competência (catálogo do módulo Competências)"
-        htmlFor="wfp-sk-comp"
-      >
-        <NativeSelect
-          id="wfp-sk-comp"
-          className="w-full"
-          value={competencyId}
-          onChange={(e) => setCompetencyId(e.target.value)}
+      <StepPanel stepper={stepper} index={0}>
+        <FormField
+          label="Competência (catálogo do módulo Competências)"
+          htmlFor="wfp-sk-comp"
         >
-          <option value="">Selecione…</option>
-          {(lookups?.competencies ?? []).map((c) => (
-            <option key={c.id} value={c.id}>
-              {c.name}
-            </option>
-          ))}
-        </NativeSelect>
-      </FormField>
-      <div className="grid gap-4 sm:grid-cols-2">
-        <FormField label="Âmbito" htmlFor="wfp-sk-scope">
           <NativeSelect
-            id="wfp-sk-scope"
+            id="wfp-sk-comp"
             className="w-full"
-            value={scope}
-            onChange={(e) => setScope(e.target.value as SkillScope)}
+            value={competencyId}
+            onChange={(e) => setCompetencyId(e.target.value)}
           >
-            <option value="DEPARTMENT">Departamento / equipa</option>
-            <option value="POSITION">Cargo</option>
-            <option value="INITIATIVE">Iniciativa estratégica</option>
+            <option value="">Selecione…</option>
+            {(lookups?.competencies ?? []).map((c) => (
+              <option key={c.id} value={c.id}>
+                {c.name}
+              </option>
+            ))}
           </NativeSelect>
         </FormField>
-        <FormField label="Departamento" htmlFor="wfp-sk-dept">
-          <DepartmentSelect
-            id="wfp-sk-dept"
-            value={dept}
-            onChange={setDept}
-            allLabel="Toda a organização"
-          />
-        </FormField>
-        {scope === 'POSITION' && (
-          <FormField label="Cargo" htmlFor="wfp-sk-pos">
+        <div className="grid gap-4 sm:grid-cols-2">
+          <FormField label="Âmbito" htmlFor="wfp-sk-scope">
             <NativeSelect
-              id="wfp-sk-pos"
+              id="wfp-sk-scope"
               className="w-full"
-              value={positionId}
-              onChange={(e) => setPositionId(e.target.value)}
+              value={scope}
+              onChange={(e) => setScope(e.target.value as SkillScope)}
             >
-              <option value="">Selecione…</option>
-              {(lookups?.positions ?? []).map((p) => (
-                <option key={p.id} value={p.id}>
-                  {p.name}
+              <option value="DEPARTMENT">Departamento / equipa</option>
+              <option value="POSITION">Cargo</option>
+              <option value="INITIATIVE">Iniciativa estratégica</option>
+            </NativeSelect>
+          </FormField>
+          <FormField label="Departamento" htmlFor="wfp-sk-dept">
+            <DepartmentSelect
+              id="wfp-sk-dept"
+              value={dept}
+              onChange={setDept}
+              allLabel="Toda a organização"
+            />
+          </FormField>
+          {scope === 'POSITION' && (
+            <FormField label="Cargo" htmlFor="wfp-sk-pos">
+              <NativeSelect
+                id="wfp-sk-pos"
+                className="w-full"
+                value={positionId}
+                onChange={(e) => setPositionId(e.target.value)}
+              >
+                <option value="">Selecione…</option>
+                {(lookups?.positions ?? []).map((p) => (
+                  <option key={p.id} value={p.id}>
+                    {p.name}
+                  </option>
+                ))}
+              </NativeSelect>
+            </FormField>
+          )}
+          {scope === 'INITIATIVE' && (
+            <FormField label="Iniciativa" htmlFor="wfp-sk-init">
+              <Input
+                id="wfp-sk-init"
+                value={initiative}
+                onChange={(e) => setInitiative(e.target.value)}
+              />
+            </FormField>
+          )}
+        </div>
+      </StepPanel>
+      <StepPanel stepper={stepper} index={1}>
+        <div className="grid gap-4 sm:grid-cols-2">
+          <FormField label="Nível necessário" htmlFor="wfp-sk-level">
+            <Input
+              id="wfp-sk-level"
+              type="number"
+              min={1}
+              max={10}
+              value={level}
+              onChange={(e) => setLevel(e.target.value)}
+            />
+          </FormField>
+          <FormField label="Quantas pessoas" htmlFor="wfp-sk-count">
+            <Input
+              id="wfp-sk-count"
+              type="number"
+              min={1}
+              value={count}
+              onChange={(e) => setCount(e.target.value)}
+            />
+          </FormField>
+          <FormField label="Necessário até" htmlFor="wfp-sk-horizon">
+            <Input
+              id="wfp-sk-horizon"
+              type="date"
+              value={horizon}
+              onChange={(e) => setHorizon(e.target.value)}
+            />
+          </FormField>
+          <FormField label="Tendência" htmlFor="wfp-sk-trend">
+            <NativeSelect
+              id="wfp-sk-trend"
+              className="w-full"
+              value={trend}
+              onChange={(e) => setTrend(e.target.value as SkillTrend)}
+            >
+              {Object.entries(SKILL_TREND).map(([k, v]) => (
+                <option key={k} value={k}>
+                  {v}
                 </option>
               ))}
             </NativeSelect>
           </FormField>
-        )}
-        {scope === 'INITIATIVE' && (
-          <FormField label="Iniciativa" htmlFor="wfp-sk-init">
+          <FormField label="Como obter" htmlFor="wfp-sk-strategy">
+            <NativeSelect
+              id="wfp-sk-strategy"
+              className="w-full"
+              value={strategy}
+              onChange={(e) =>
+                setStrategy(e.target.value as SkillStrategy | '')
+              }
+            >
+              <option value="">Por definir</option>
+              {Object.entries(SKILL_STRATEGY).map(([k, v]) => (
+                <option key={k} value={k}>
+                  {v}
+                </option>
+              ))}
+            </NativeSelect>
+          </FormField>
+          <FormField label="Impacto estratégico (1–5)" htmlFor="wfp-sk-impact">
             <Input
-              id="wfp-sk-init"
-              value={initiative}
-              onChange={(e) => setInitiative(e.target.value)}
+              id="wfp-sk-impact"
+              type="number"
+              min={1}
+              max={5}
+              value={impact}
+              onChange={(e) => setImpact(e.target.value)}
             />
           </FormField>
-        )}
-        <FormField label="Nível necessário" htmlFor="wfp-sk-level">
-          <Input
-            id="wfp-sk-level"
-            type="number"
-            min={1}
-            max={10}
-            value={level}
-            onChange={(e) => setLevel(e.target.value)}
-          />
-        </FormField>
-        <FormField label="Quantas pessoas" htmlFor="wfp-sk-count">
-          <Input
-            id="wfp-sk-count"
-            type="number"
-            min={1}
-            value={count}
-            onChange={(e) => setCount(e.target.value)}
-          />
-        </FormField>
-        <FormField label="Necessário até" htmlFor="wfp-sk-horizon">
-          <Input
-            id="wfp-sk-horizon"
-            type="date"
-            value={horizon}
-            onChange={(e) => setHorizon(e.target.value)}
-          />
-        </FormField>
-        <FormField label="Tendência" htmlFor="wfp-sk-trend">
-          <NativeSelect
-            id="wfp-sk-trend"
-            className="w-full"
-            value={trend}
-            onChange={(e) => setTrend(e.target.value as SkillTrend)}
+          <FormField
+            label="Dificuldade de obtenção (1–5)"
+            htmlFor="wfp-sk-hard"
           >
-            {Object.entries(SKILL_TREND).map(([k, v]) => (
-              <option key={k} value={k}>
-                {v}
-              </option>
-            ))}
-          </NativeSelect>
-        </FormField>
-        <FormField label="Como obter" htmlFor="wfp-sk-strategy">
-          <NativeSelect
-            id="wfp-sk-strategy"
-            className="w-full"
-            value={strategy}
-            onChange={(e) => setStrategy(e.target.value as SkillStrategy | '')}
-          >
-            <option value="">Por definir</option>
-            {Object.entries(SKILL_STRATEGY).map(([k, v]) => (
-              <option key={k} value={k}>
-                {v}
-              </option>
-            ))}
-          </NativeSelect>
-        </FormField>
-        <FormField label="Impacto estratégico (1–5)" htmlFor="wfp-sk-impact">
-          <Input
-            id="wfp-sk-impact"
-            type="number"
-            min={1}
-            max={5}
-            value={impact}
-            onChange={(e) => setImpact(e.target.value)}
+            <Input
+              id="wfp-sk-hard"
+              type="number"
+              min={1}
+              max={5}
+              value={hard}
+              onChange={(e) => setHard(e.target.value)}
+            />
+          </FormField>
+        </div>
+      </StepPanel>
+      <StepPanel stepper={stepper} index={2}>
+        <FormField label="Notas" htmlFor="wfp-sk-notes">
+          <Textarea
+            id="wfp-sk-notes"
+            rows={2}
+            value={notes}
+            onChange={(e) => setNotes(e.target.value)}
           />
         </FormField>
-        <FormField label="Dificuldade de obtenção (1–5)" htmlFor="wfp-sk-hard">
-          <Input
-            id="wfp-sk-hard"
-            type="number"
-            min={1}
-            max={5}
-            value={hard}
-            onChange={(e) => setHard(e.target.value)}
-          />
-        </FormField>
-      </div>
-      <FormField label="Notas" htmlFor="wfp-sk-notes">
-        <Textarea
-          id="wfp-sk-notes"
-          rows={2}
-          value={notes}
-          onChange={(e) => setNotes(e.target.value)}
-        />
-      </FormField>
+      </StepPanel>
     </FormModal>
   );
 }

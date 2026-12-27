@@ -50,6 +50,7 @@ import { errMsg, FormGrid, FormModal, Panel, SectionTitle } from './shared';
 import type { TemplateKind, TemplateRow } from './types';
 
 import { t } from './i18n';
+import { StepPanel, useStepper } from '@/components/ui/Stepper';
 type Locale = 'pt' | 'en' | 'fr';
 
 function Editor({ id, onClose }: { id: string | null; onClose: () => void }) {
@@ -135,8 +136,10 @@ function Editor({ id, onClose }: { id: string | null; onClose: () => void }) {
         done,
       );
   };
+  const stepper = useStepper([t('Identificação'), t('Conteúdo')]);
   return (
     <FormModal
+      stepper={stepper}
       title={id ? t('Modelo — {code}', { code: f.code }) : t('Novo modelo')}
       onClose={onClose}
       onSubmit={submit}
@@ -150,178 +153,185 @@ function Editor({ id, onClose }: { id: string | null; onClose: () => void }) {
           : undefined
       }
     >
-      <FormGrid>
-        <FormField label={t('Tipo')} htmlFor="t-kind">
-          <NativeSelect
-            id="t-kind"
-            className="w-full"
-            value={f.kind}
-            disabled={!!id}
-            onChange={(e) => set('kind', e.target.value as TemplateKind)}
+      <StepPanel stepper={stepper} index={0}>
+        <FormGrid>
+          <FormField label={t('Tipo')} htmlFor="t-kind">
+            <NativeSelect
+              id="t-kind"
+              className="w-full"
+              value={f.kind}
+              disabled={!!id}
+              onChange={(e) => set('kind', e.target.value as TemplateKind)}
+            >
+              {Object.entries(TEMPLATE_KIND_LABEL).map(([v, l]) => (
+                <option key={v} value={v}>
+                  {l}
+                </option>
+              ))}
+            </NativeSelect>
+          </FormField>
+          <FormField label={t('Idioma')} htmlFor="t-loc">
+            <NativeSelect
+              id="t-loc"
+              className="w-full"
+              value={f.locale}
+              disabled={!!id}
+              onChange={(e) => set('locale', e.target.value as Locale)}
+            >
+              {Object.entries(LOCALE_LABEL).map(([v, l]) => (
+                <option key={v} value={v}>
+                  {l}
+                </option>
+              ))}
+            </NativeSelect>
+          </FormField>
+          <FormField
+            label={t('Código')}
+            htmlFor="t-code"
+            hint={t('Ex.: CERT_CONCLUSAO_CURSO')}
           >
-            {Object.entries(TEMPLATE_KIND_LABEL).map(([v, l]) => (
-              <option key={v} value={v}>
-                {l}
-              </option>
-            ))}
-          </NativeSelect>
-        </FormField>
-        <FormField label={t('Idioma')} htmlFor="t-loc">
-          <NativeSelect
-            id="t-loc"
-            className="w-full"
-            value={f.locale}
-            disabled={!!id}
-            onChange={(e) => set('locale', e.target.value as Locale)}
-          >
-            {Object.entries(LOCALE_LABEL).map(([v, l]) => (
-              <option key={v} value={v}>
-                {l}
-              </option>
-            ))}
-          </NativeSelect>
-        </FormField>
-        <FormField
-          label={t('Código')}
-          htmlFor="t-code"
-          hint={t('Ex.: CERT_CONCLUSAO_CURSO')}
-        >
-          <Input
-            id="t-code"
-            value={f.code}
-            disabled={!!id}
-            onChange={(e) => set('code', e.target.value.toUpperCase())}
-          />
-        </FormField>
-        <FormField label={t('Nome')} htmlFor="t-name">
-          <Input
-            id="t-name"
-            value={f.name}
-            disabled={lockedGlobal}
-            onChange={(e) => set('name', e.target.value)}
-          />
-        </FormField>
-      </FormGrid>
-      {f.kind === 'EMAIL' && (
-        <FormField label={t('Assunto')} htmlFor="t-subj">
-          <Input
-            id="t-subj"
-            value={f.subject}
-            disabled={lockedGlobal}
-            onChange={(e) => set('subject', e.target.value)}
-          />
-        </FormField>
-      )}
-      <div className="grid gap-4 lg:grid-cols-2">
-        <div className="space-y-2">
-          <FormField label="Conteúdo (HTML com {{variáveis}})" htmlFor="t-body">
-            <Textarea
-              id="t-body"
-              rows={12}
-              value={f.body}
-              disabled={lockedGlobal}
-              onChange={(e) => set('body', e.target.value)}
+            <Input
+              id="t-code"
+              value={f.code}
+              disabled={!!id}
+              onChange={(e) => set('code', e.target.value.toUpperCase())}
             />
           </FormField>
-          {!lockedGlobal && (
-            <div
-              className="flex flex-wrap gap-1.5"
-              aria-label={t('Variáveis disponíveis')}
+          <FormField label={t('Nome')} htmlFor="t-name">
+            <Input
+              id="t-name"
+              value={f.name}
+              disabled={lockedGlobal}
+              onChange={(e) => set('name', e.target.value)}
+            />
+          </FormField>
+        </FormGrid>
+      </StepPanel>
+      <StepPanel stepper={stepper} index={1}>
+        {f.kind === 'EMAIL' && (
+          <FormField label={t('Assunto')} htmlFor="t-subj">
+            <Input
+              id="t-subj"
+              value={f.subject}
+              disabled={lockedGlobal}
+              onChange={(e) => set('subject', e.target.value)}
+            />
+          </FormField>
+        )}
+        <div className="grid gap-4 lg:grid-cols-2">
+          <div className="space-y-2">
+            <FormField
+              label="Conteúdo (HTML com {{variáveis}})"
+              htmlFor="t-body"
             >
-              {(vars.data?.data ?? []).map((v) => (
-                <Button
-                  type="button"
-                  key={v.key}
-                  intent="ghost"
-                  size="xs"
-                  title={v.label}
-                  onClick={() => insert(v.key)}
-                  className="font-mono"
-                >{`{{${v.key}}}`}</Button>
-              ))}
-            </div>
-          )}
-          {me.data?.isSuperAdmin && !id && (
-            <label className="flex items-center gap-2 font-body text-sm">
-              <Checkbox
-                checked={f.global}
-                onChange={(e) => set('global', e.target.checked)}
-              />{' '}
-              Modelo global da INNOVA (visível a todas as empresas)
-            </label>
-          )}
-        </div>
-        <Panel className="space-y-2">
-          <div className="flex items-center justify-between">
-            <h3 className="flex items-center gap-2 font-display text-sm font-bold text-ink">
-              <Eye size={14} aria-hidden /> {t('Pré-visualização')}
-            </h3>
-            <Button
-              type="button"
-              intent="secondary"
-              size="sm"
-              loading={preview.isPending}
-              onClick={doPreview}
-            >
-              {t('Atualizar')}
-            </Button>
-          </div>
-          {html ? (
-            <SafeHtml html={html} />
-          ) : (
-            <p className="font-body text-xs text-ink-muted">
-              {t(
-                'Carregue em «Atualizar» para ver o resultado com dados de exemplo.',
-              )}
-            </p>
-          )}
-        </Panel>
-      </div>
-      {existing.data && existing.data.versions.length > 1 && (
-        <div className="space-y-1">
-          <h3 className="flex items-center gap-2 font-display text-sm font-bold text-ink">
-            <History size={14} aria-hidden /> {t('Versões')}
-          </h3>
-          <ul className="space-y-1">
-            {existing.data.versions.map((v) => (
-              <li
-                key={v.version}
-                className="flex items-center gap-2 font-body text-xs text-ink-muted"
+              <Textarea
+                id="t-body"
+                rows={12}
+                value={f.body}
+                disabled={lockedGlobal}
+                onChange={(e) => set('body', e.target.value)}
+              />
+            </FormField>
+            {!lockedGlobal && (
+              <div
+                className="flex flex-wrap gap-1.5"
+                aria-label={t('Variáveis disponíveis')}
               >
-                v{v.version} · {dayLabel(v.createdAt)}
-                {v.version !== existing.data!.version && !lockedGlobal && (
+                {(vars.data?.data ?? []).map((v) => (
                   <Button
                     type="button"
+                    key={v.key}
                     intent="ghost"
                     size="xs"
-                    loading={restore.isPending}
-                    onClick={() =>
-                      restore.mutate(
-                        { id: id!, version: v.version },
-                        {
-                          onSuccess: () => {
-                            toast({
-                              title: t(
-                                'Versão {v} restaurada como nova versão',
-                                { v: v.version },
-                              ),
-                              intent: 'success',
-                            });
-                            onClose();
-                          },
-                          onError: (e) => setError(errMsg(e)),
-                        },
-                      )
-                    }
-                  >
-                    {t('Restaurar')}
-                  </Button>
+                    title={v.label}
+                    onClick={() => insert(v.key)}
+                    className="font-mono"
+                  >{`{{${v.key}}}`}</Button>
+                ))}
+              </div>
+            )}
+            {me.data?.isSuperAdmin && !id && (
+              <label className="flex items-center gap-2 font-body text-sm">
+                <Checkbox
+                  checked={f.global}
+                  onChange={(e) => set('global', e.target.checked)}
+                />{' '}
+                Modelo global da INNOVA (visível a todas as empresas)
+              </label>
+            )}
+          </div>
+          <Panel className="space-y-2">
+            <div className="flex items-center justify-between">
+              <h3 className="flex items-center gap-2 font-display text-sm font-bold text-ink">
+                <Eye size={14} aria-hidden /> {t('Pré-visualização')}
+              </h3>
+              <Button
+                type="button"
+                intent="secondary"
+                size="sm"
+                loading={preview.isPending}
+                onClick={doPreview}
+              >
+                {t('Atualizar')}
+              </Button>
+            </div>
+            {html ? (
+              <SafeHtml html={html} />
+            ) : (
+              <p className="font-body text-xs text-ink-muted">
+                {t(
+                  'Carregue em «Atualizar» para ver o resultado com dados de exemplo.',
                 )}
-              </li>
-            ))}
-          </ul>
+              </p>
+            )}
+          </Panel>
         </div>
-      )}
+        {existing.data && existing.data.versions.length > 1 && (
+          <div className="space-y-1">
+            <h3 className="flex items-center gap-2 font-display text-sm font-bold text-ink">
+              <History size={14} aria-hidden /> {t('Versões')}
+            </h3>
+            <ul className="space-y-1">
+              {existing.data.versions.map((v) => (
+                <li
+                  key={v.version}
+                  className="flex items-center gap-2 font-body text-xs text-ink-muted"
+                >
+                  v{v.version} · {dayLabel(v.createdAt)}
+                  {v.version !== existing.data!.version && !lockedGlobal && (
+                    <Button
+                      type="button"
+                      intent="ghost"
+                      size="xs"
+                      loading={restore.isPending}
+                      onClick={() =>
+                        restore.mutate(
+                          { id: id!, version: v.version },
+                          {
+                            onSuccess: () => {
+                              toast({
+                                title: t(
+                                  'Versão {v} restaurada como nova versão',
+                                  { v: v.version },
+                                ),
+                                intent: 'success',
+                              });
+                              onClose();
+                            },
+                            onError: (e) => setError(errMsg(e)),
+                          },
+                        )
+                      }
+                    >
+                      {t('Restaurar')}
+                    </Button>
+                  )}
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+      </StepPanel>
     </FormModal>
   );
 }
