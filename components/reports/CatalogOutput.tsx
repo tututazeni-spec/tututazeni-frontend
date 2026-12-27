@@ -120,10 +120,10 @@ export function CatalogOutput({ report }: { report: CatalogReport }) {
           <h4 className="font-display text-sm font-semibold text-ink">
             {section.title}
           </h4>
-          <Table>
+          {/* Tabela de leitura: sem realce nem cursor de texto. */}
+          <Table className="cursor-default">
             <TableHead>
-              {/* Cabeçalho fixo: sem destaque ao passar o cursor. */}
-              <TableRow className="cursor-default select-none hover:bg-transparent">
+              <TableRow className="select-none hover:bg-transparent">
                 {section.columns.map((c) => (
                   <TableHeaderCell key={c.key}>{c.label}</TableHeaderCell>
                 ))}
@@ -131,7 +131,7 @@ export function CatalogOutput({ report }: { report: CatalogReport }) {
             </TableHead>
             <TableBody>
               {section.rows.slice(0, MAX_ROWS).map((row, i) => (
-                <TableRow key={i}>
+                <TableRow key={i} className="hover:bg-transparent">
                   {section.columns.map((c) => (
                     <TableCell key={c.key}>{row[c.key] ?? '—'}</TableCell>
                   ))}
