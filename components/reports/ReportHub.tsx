@@ -18,7 +18,7 @@ import { Skeleton } from '@/components/ui/Skeleton';
 import { CAT_CONFIG } from './constants';
 import { TemplateCard } from './TemplateCard';
 import type { Template } from './types';
-import { LayoutGrid } from 'lucide-react';
+import { FileText, LayoutGrid } from 'lucide-react';
 
 interface ReportHubProps {
   onRun: (t: Template) => void;
@@ -34,6 +34,7 @@ const CATEGORY_ITEMS = [
 export function ReportHub({ onRun }: ReportHubProps) {
   const [search, setSearch] = useState('');
   const [category, setCategory] = useState('');
+  const [model, setModel] = useState('');
 
   const {
     data: templates = [],
@@ -46,8 +47,16 @@ export function ReportHub({ onRun }: ReportHubProps) {
     { staleTime: STALE_TIME.STATIC },
   );
 
+  const modelItems = [
+    { value: 'ALL', label: 'Todos os modelos' },
+    ...templates
+      .map((t) => ({ value: t.id, label: t.name }))
+      .sort((a, b) => a.label.localeCompare(b.label, 'pt')),
+  ];
+
   const filtered = templates.filter(
     (t) =>
+      (!model || t.id === model) &&
       (!category || t.category === category) &&
       (!search || t.name.toLowerCase().includes(search.toLowerCase())),
   );
@@ -66,16 +75,33 @@ export function ReportHub({ onRun }: ReportHubProps) {
               className="w-full"
             />
           </div>
+          {/* Escolher um modelo e escolher uma categoria limpam-se um ao
+              outro, para a combinação nunca dar uma grelha vazia. */}
+          <Select
+            variant="underline"
+            icon={FileText}
+            items={modelItems}
+            value={model || 'ALL'}
+            onValueChange={(v) => {
+              setModel(v === 'ALL' ? '' : v);
+              setCategory('');
+            }}
+            className="w-64"
+          />
           <Select
             variant="underline"
             icon={LayoutGrid}
             items={CATEGORY_ITEMS}
             value={category || 'ALL'}
-            onValueChange={(v) => setCategory(v === 'ALL' ? '' : v)}
+            onValueChange={(v) => {
+              setCategory(v === 'ALL' ? '' : v);
+              setModel('');
+            }}
             className="w-56"
           />
           <span className="self-center font-body text-xs text-ink-faint">
-            {error ? '—' : filtered.length} modelos
+            {error ? '—' : filtered.length}{' '}
+            {filtered.length === 1 ? 'modelo' : 'modelos'}
           </span>
         </CardBody>
       </Card>

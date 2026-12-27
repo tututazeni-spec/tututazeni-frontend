@@ -1,4 +1,4 @@
-import { BarChart2 } from 'lucide-react';
+import { BarChart2, Wallet } from 'lucide-react';
 import { describe, expect, it } from 'vitest';
 import { kpiStyle } from './kpiStyle';
 
@@ -194,6 +194,18 @@ describe('kpiStyle', () => {
   it('dá um ícone próprio a todos os indicadores conhecidos', () => {
     const semRegra = LABELS.filter((l) => kpiStyle(l).icon === BarChart2);
     expect(semRegra).toEqual([]);
+  });
+
+  it('usa a carteira nos montantes, a vermelho nos descontos', () => {
+    for (const l of ['Total de descontos', 'Segurança Social (INSS)', 'IRT'])
+      expect(kpiStyle(l)).toEqual({ icon: Wallet, tone: 'red' });
+    for (const l of [
+      'Total ilíquido',
+      'Total líquido',
+      'Custo para a empresa',
+      'Valor total',
+    ])
+      expect(kpiStyle(l).icon).toBe(Wallet);
   });
 
   it('distingue o bom do mau', () => {
