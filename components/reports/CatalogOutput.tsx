@@ -27,12 +27,12 @@ const MAX_ROWS = 100;
 
 /**
  * Montantes salariais: desenho de carteira do payroll (WalletStat), com a
- * carteira vermelha nos descontos.
+ * carteira vermelha nos descontos e no custo para a empresa.
  */
 const WALLETS: Record<string, { deduction: boolean }> = {
   'Total ilíquido': { deduction: false },
   'Total líquido': { deduction: false },
-  'Custo para a empresa': { deduction: false },
+  'Custo para a empresa': { deduction: true },
   'Valor total': { deduction: false },
   'Total de descontos': { deduction: true },
   'Segurança Social (INSS)': { deduction: true },
