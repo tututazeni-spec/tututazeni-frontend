@@ -19,3 +19,40 @@ export function formatAmount(value: number): string {
   const [int, frac] = value.toFixed(2).split('.');
   return `${int.replace(/\B(?=(\d{3})+(?!\d))/g, '\u00a0')},${frac}`;
 }
+
+// Colunas e indicadores em dinheiro, pelo nome que vem no CSV salarial.
+const MONEY_HEADERS = new Set([
+  'Total ilíquido',
+  'Total de descontos',
+  'Total líquido',
+  'Custo para a empresa',
+  'Salário base',
+  'Subsídios',
+  'Horas extra',
+  'Bónus',
+  'Total de proventos',
+  'INSS',
+  'IRT',
+  'Outros',
+  'Valor total',
+  'Segurança Social (INSS)',
+]);
+
+/**
+ * Formata os montantes do CSV salarial para o PDF. Nas linhas de resumo o
+ * nome está na coluna «Indicador» e o montante na coluna «Valor».
+ */
+export function formatPayrollRows(
+  headers: string[],
+  rows: string[][],
+): string[][] {
+  const indicator = headers.indexOf('Indicador');
+  return rows.map((row) =>
+    row.map((cell, i) => {
+      const name = headers[i] === 'Valor' ? row[indicator] : headers[i];
+      return MONEY_HEADERS.has(name) && /^-?\d+(\.\d+)?$/.test(cell)
+        ? formatAmount(Number(cell))
+        : cell;
+    }),
+  );
+}

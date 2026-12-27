@@ -22,7 +22,7 @@ import { Input } from '@/components/ui/Input';
 import { Select } from '@/components/ui/Select';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { REPORT_PATHS } from './constants';
-import { defaultRange } from './utils';
+import { defaultRange, formatPayrollRows } from './utils';
 import { CatalogOutput } from './CatalogOutput';
 import { ReportOutput } from './ReportOutput';
 import type { CatalogReport, ReportData, ReportRange, Template } from './types';
@@ -96,6 +96,9 @@ export function ReportViewer({ template, onBack }: ReportViewerProps) {
         await downloadCsvAsPdf(exportPath('csv'), {
           params: exportParams,
           title: template.name,
+          formatRows: template.reportKey.startsWith('payroll-')
+            ? formatPayrollRows
+            : undefined,
           filename: template.name
             .normalize('NFD')
             .replace(/\p{Diacritic}/gu, '')

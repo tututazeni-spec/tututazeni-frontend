@@ -1,6 +1,7 @@
 import { BarChart2 } from 'lucide-react';
 import { describe, expect, it } from 'vitest';
 import { kpiStyle } from './kpiStyle';
+import { formatPayrollRows } from './utils';
 
 const LABELS = [
   'A decorrer',
@@ -201,5 +202,22 @@ describe('kpiStyle', () => {
     expect(kpiStyle('Inactivos').tone).toBe('red');
     expect(kpiStyle('Participantes — Não concluídos').tone).toBe('red');
     expect(kpiStyle('Concluídos').tone).toBe('green');
+  });
+});
+
+describe('PDF salarial', () => {
+  it('formata os montantes no resumo e nas tabelas, não as contagens', () => {
+    const headers = ['Secção', 'Indicador', 'Valor', 'Total líquido'];
+    expect(
+      formatPayrollRows(headers, [
+        ['Resumo', 'Total líquido', '986355', ''],
+        ['Resumo', 'Recibos', '1500', ''],
+        ['Detalhe', '', '', '-1234.5'],
+      ]),
+    ).toEqual([
+      ['Resumo', 'Total líquido', '986\u00a0355,00', ''],
+      ['Resumo', 'Recibos', '1500', ''],
+      ['Detalhe', '', '', '-1\u00a0234,50'],
+    ]);
   });
 });

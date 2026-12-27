@@ -210,9 +210,16 @@ export async function csvTextToPdf(
   csv: string,
   title: string,
   filename?: string,
+  /** Formata as células antes de desenhar o PDF (ex.: montantes). */
+  formatRows?: (headers: string[], rows: string[][]) => string[][],
 ): Promise<void> {
   const [headers = [], ...rows] = parseCsv(csv);
-  await exportTable('pdf', { title, headers, rows, filename });
+  await exportTable('pdf', {
+    title,
+    headers,
+    rows: formatRows ? formatRows(headers, rows) : rows,
+    filename,
+  });
 }
 
 /** Grava um CSV já pronto (`filename` + `content`) como CSV ou converte-o em PDF. */
