@@ -28,6 +28,26 @@ describe('Central de Relatórios', () => {
     expect(screen.getByText('—')).toBeInTheDocument();
   });
 
+  it('mostra os montantes salariais em carteira, vermelha nos descontos', () => {
+    render(
+      <CatalogOutput
+        report={{
+          title: 'Folha',
+          summary: [
+            { label: 'Total líquido', value: 1234567.5 },
+            { label: 'IRT', value: 1000 },
+          ],
+          sections: [],
+        }}
+      />,
+    );
+    const src = (name: string) =>
+      screen.getByRole('img', { name }).getAttribute('src');
+    expect(src('Total líquido')).toContain('carteira.png');
+    expect(src('IRT')).toContain('carteira-vermelha.png');
+    expect(screen.getByText(/1\s234\s567,50/)).toBeInTheDocument();
+  });
+
   it('lista os conteúdos no relatório de utilização (antes aparecia vazio)', () => {
     render(
       <ReportOutput

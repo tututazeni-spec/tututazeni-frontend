@@ -32,6 +32,7 @@ import {
   HeartPulse,
   Hourglass,
   Info,
+  Landmark,
   Layers,
   LifeBuoy,
   ListChecks,
@@ -111,15 +112,14 @@ const RULES: Rule[] = [
 
   // Dinheiro.
   [/recibos/, Receipt, 'blue'],
-  [/total ilíquido/, Wallet, 'blue'],
+  [/total ilíquido/, Banknote, 'blue'],
   [/total líquido/, Wallet, 'green'],
-  [/descontos/, Wallet, 'red'],
-  [/segurança social|^irt$/, Wallet, 'red'],
+  [/descontos/, Coins, 'red'],
+  [/segurança social|irt/, Landmark, 'orange'],
   [/benefício/, PiggyBank, 'green'],
   [/orçamento total realizado|custo real/, Banknote, 'orange'],
   [/orçamento/, PiggyBank, 'blue'],
-  [/custo para a empresa|valor total/, Wallet, 'orange'],
-  [/custo/, Coins, 'orange'],
+  [/custo|valor total/, Coins, 'orange'],
   [/pagamentos/, Wallet, 'blue'],
   [/pagos/, CircleCheck, 'green'],
 

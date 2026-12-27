@@ -4,9 +4,10 @@
 
 'use client';
 
-import { BarChart2, Wallet } from 'lucide-react';
+import { BarChart2 } from 'lucide-react';
 import { AlertCard } from '@/components/ui/AlertCard';
 import { EmptyState } from '@/components/ui/EmptyState';
+import { WalletStat } from '@/components/roi-impact/WalletStat';
 import { NavyStatCard } from '@/components/ui/NavyStatCard';
 import {
   Table,
@@ -24,21 +25,43 @@ import type { CatalogReport } from './types';
 /** Linhas mostradas no ecrã por tabela; a exportação leva todas. */
 const MAX_ROWS = 100;
 
-/** Cartão de um indicador; os montantes (carteira) vão com 2 casas. */
-function SummaryCard({ label, value }: CatalogReport['summary'][number]) {
-  const style = kpiStyle(label);
-  const money = style.icon === Wallet && typeof value === 'number';
+/**
+ * Montantes salariais: desenho de carteira do payroll (WalletStat), com a
+ * carteira vermelha nos descontos.
+ */
+const WALLETS: Record<string, { deduction: boolean }> = {
+  'Total ilíquido': { deduction: false },
+  'Total líquido': { deduction: false },
+  'Custo para a empresa': { deduction: false },
+  'Valor total': { deduction: false },
+  'Total de descontos': { deduction: true },
+  'Segurança Social (INSS)': { deduction: true },
+  IRT: { deduction: true },
+};
+
+type Kpi = CatalogReport['summary'][number];
+
+function MoneyWallet({ label, value }: Kpi) {
+  const { deduction } = WALLETS[label];
   return (
-    <NavyStatCard
-      {...style}
+    <WalletStat
+      zoom
+      tight
+      image={
+        deduction ? '/images/carteira-vermelha.png' : '/images/carteira.png'
+      }
+      money="bills"
+      tone={deduction ? 'red' : 'blue'}
       label={label}
-      value={money ? formatAmount(value) : (value ?? '—')}
+      value={typeof value === 'number' ? formatAmount(value) : (value ?? '—')}
     />
   );
 }
 
 export function CatalogOutput({ report }: { report: CatalogReport }) {
   const empty = !report.summary.length && !report.sections.length;
+  const wallets = report.summary.filter((k) => k.label in WALLETS);
+  const cards = report.summary.filter((k) => !(k.label in WALLETS));
 
   return (
     <div className="space-y-4">
@@ -59,9 +82,9 @@ export function CatalogOutput({ report }: { report: CatalogReport }) {
         />
       )}
 
-      {report.summary.length > 0 && (
+      {cards.length > 0 && (
         <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
-          {report.summary.map((kpi) =>
+          {cards.map((kpi) =>
             // Sem valor não há ponteiro a mostrar: fica o cartão com «—».
             kpi.label.includes('%') && typeof kpi.value === 'number' ? (
               <PercentGauge
@@ -73,9 +96,22 @@ export function CatalogOutput({ report }: { report: CatalogReport }) {
                 }
               />
             ) : (
-              <SummaryCard key={kpi.label} {...kpi} />
+              <NavyStatCard
+                key={kpi.label}
+                {...kpiStyle(kpi.label)}
+                label={kpi.label}
+                value={kpi.value ?? '—'}
+              />
             ),
           )}
+        </div>
+      )}
+
+      {wallets.length > 0 && (
+        <div className="grid grid-cols-1 items-start gap-x-10 gap-y-10 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
+          {wallets.map((kpi) => (
+            <MoneyWallet key={kpi.label} {...kpi} />
+          ))}
         </div>
       )}
 
