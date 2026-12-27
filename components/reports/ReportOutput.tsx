@@ -8,21 +8,12 @@
 
 'use client';
 
-import type { LucideIcon } from 'lucide-react';
-import {
-  BarChart2,
-  TrendingUp,
-  UserCheck,
-  UserPlus,
-  Users,
-  UserX,
-} from 'lucide-react';
 import { AlertCard } from '@/components/ui/AlertCard';
 import { Card, CardBody } from '@/components/ui/Card';
 import { Lift } from '@/components/ui/Lift';
 import { NavyStatCard } from '@/components/ui/NavyStatCard';
-import type { NavyStatTone } from '@/components/ui/NavyStatCard';
 import { ProgressBar } from '@/components/ui/ProgressBar';
+import { kpiStyle } from './kpiStyle';
 import { PercentGauge } from './PercentGauge';
 import type { ReportData } from './types';
 
@@ -115,18 +106,6 @@ const SUMMARY_LABELS: Record<string, string> = {
   passRate: 'Taxa de Aprovação',
 };
 
-const KEY_STYLE: Record<string, { icon: LucideIcon; tone: NavyStatTone }> = {
-  total: { icon: Users, tone: 'blue' },
-  active: { icon: UserCheck, tone: 'green' },
-  inactive: { icon: UserX, tone: 'red' },
-  newHires: { icon: UserPlus, tone: 'green' },
-  newHiresTrend: { icon: TrendingUp, tone: 'orange' },
-};
-
-const DEFAULT_KEY_STYLE: { icon: LucideIcon; tone: NavyStatTone } = {
-  icon: BarChart2,
-  tone: 'blue',
-};
 export function ReportOutput({ data }: ReportOutputProps) {
   const summary = data.summary ?? {};
 
@@ -171,7 +150,7 @@ export function ReportOutput({ data }: ReportOutputProps) {
                 />
               );
             }
-            const style = KEY_STYLE[k] ?? DEFAULT_KEY_STYLE;
+            const style = kpiStyle(label);
             return (
               <NavyStatCard
                 key={k}

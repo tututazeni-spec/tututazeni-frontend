@@ -16,6 +16,7 @@ import {
   TableHeaderCell,
   TableRow,
 } from '@/components/ui/Table';
+import { kpiStyle } from './kpiStyle';
 import { PercentGauge } from './PercentGauge';
 import type { CatalogReport } from './types';
 
@@ -60,8 +61,7 @@ export function CatalogOutput({ report }: { report: CatalogReport }) {
             ) : (
               <NavyStatCard
                 key={kpi.label}
-                icon={BarChart2}
-                tone="blue"
+                {...kpiStyle(kpi.label)}
                 label={kpi.label}
                 value={kpi.value ?? '—'}
               />
