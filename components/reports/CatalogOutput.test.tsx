@@ -89,6 +89,20 @@ describe('Central de Relatórios', () => {
     ]);
   });
 
+  it('mostra velocímetro também nas percentagens sem dados', () => {
+    render(
+      <CatalogOutput
+        report={{
+          title: 'Recrutamento',
+          summary: [{ label: 'Aceitação de propostas (%)', value: null }],
+          sections: [],
+        }}
+      />,
+    );
+    expect(screen.getByText('Aceitação de propostas')).toBeInTheDocument();
+    expect(screen.getByText('Sem dados')).toBeInTheDocument();
+  });
+
   it('lista os conteúdos no relatório de utilização (antes aparecia vazio)', () => {
     render(
       <ReportOutput

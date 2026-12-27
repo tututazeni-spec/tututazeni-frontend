@@ -130,8 +130,7 @@ export function CatalogOutput({ report }: { report: CatalogReport }) {
       {(cards.length > 0 || topWallets.length > 0) && (
         <div className="grid grid-cols-2 items-start gap-4 md:grid-cols-4">
           {cards.map((kpi) =>
-            // Sem valor não há ponteiro a mostrar: fica o cartão com «—».
-            kpi.label.includes('%') && typeof kpi.value === 'number' ? (
+            kpi.label.includes('%') && typeof kpi.value !== 'string' ? (
               <PercentGauge
                 key={kpi.label}
                 label={kpi.label.replace(/\s*\(%\)/, '')}

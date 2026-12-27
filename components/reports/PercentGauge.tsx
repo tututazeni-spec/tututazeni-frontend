@@ -11,7 +11,8 @@ import {
 
 export interface PercentGaugeProps {
   label: string;
-  value: number;
+  /** `null` = sem dados: ponteiro no início, «—» e a legenda «Sem dados». */
+  value: number | null;
   /** `turnover` usa a escala 0–30%; `lower` = quanto mais baixo, melhor. */
   scale?: 'higher' | 'lower' | 'turnover';
 }
@@ -26,7 +27,7 @@ export function PercentGauge({
     <SpeedometerStatCard
       label={label}
       labelClassName="text-black text-center"
-      value={value}
+      value={value ?? 0}
       max={turnover ? TURNOVER_MAX : 100}
       bands={
         turnover
@@ -35,7 +36,8 @@ export function PercentGauge({
             ? INVERSE_RATE_BANDS
             : RATE_BANDS
       }
-      display={`${value}%`}
+      display={value === null ? '—' : `${value}%`}
+      caption={value === null ? 'Sem dados' : undefined}
     />
   );
 }
