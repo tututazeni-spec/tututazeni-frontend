@@ -6,13 +6,17 @@
 
 import { useState } from 'react';
 import { EmptyState } from '@/components/ui/EmptyState';
-import { ArrowLeft, BarChart2, Download, RefreshCw } from 'lucide-react';
+import { ArrowLeft, BarChart2, RefreshCw } from 'lucide-react';
 import { useApiQuery } from '@/hooks/useApiQuery';
 import { queryKeys } from '@/lib/queryKeys';
 import { STALE_TIME } from '@/lib/queryClient';
-import { friendlyMessage } from '@/lib/errorReporting';
+import { friendlyMessage, reportError } from '@/lib/errorReporting';
+import { downloadCsvAsPdf, downloadFromApi } from '@/lib/download';
+import type { ExportFormat } from '@/lib/tableExport';
+import { useToast } from '@/providers/ToastProvider';
 import { AlertCard } from '@/components/ui/AlertCard';
-import { Button, buttonVariants } from '@/components/ui/Button';
+import { Button } from '@/components/ui/Button';
+import { ExportMenu } from '@/components/ui/ExportMenu';
 import { Card, CardBody } from '@/components/ui/Card';
 import { Input } from '@/components/ui/Input';
 import { Select } from '@/components/ui/Select';
@@ -72,15 +76,44 @@ export function ReportViewer({ template, onBack }: ReportViewerProps) {
     })),
   ];
 
-  const exportQuery = new URLSearchParams({
+  const [exporting, setExporting] = useState(false);
+  const notify = useToast();
+  const exportParams = {
     from: range.from,
     to: range.to,
-    ...(range.deptId ? { departmentId: range.deptId } : {}),
-  }).toString();
-  const exportHref = (format: 'csv' | 'xlsx') =>
+    departmentId: range.deptId || undefined,
+  };
+  const exportPath = (format: 'csv' | 'xlsx') =>
     isCatalog
-      ? `/api/reports/catalog/${template.reportKey}/export/${format}?${exportQuery}`
-      : `/api/reports/export/${template.reportKey}-${format}?${exportQuery}`;
+      ? `/reports/catalog/${template.reportKey}/export/${format}`
+      : `/reports/export/${template.reportKey}-${format}`;
+
+  async function handleExport(format: ExportFormat) {
+    setExporting(true);
+    try {
+      // O PDF é feito no browser a partir do CSV: mesmos filtros e permissões.
+      if (format === 'pdf')
+        await downloadCsvAsPdf(exportPath('csv'), {
+          params: exportParams,
+          title: template.name,
+          filename: template.name
+            .normalize('NFD')
+            .replace(/\p{Diacritic}/gu, '')
+            .replace(/[^a-zA-Z0-9]+/g, '-')
+            .toLowerCase(),
+        });
+      else
+        await downloadFromApi(exportPath(format), {
+          params: exportParams,
+          fallbackName: `relatorio.${format}`,
+        });
+    } catch (e) {
+      reportError(e, { source: 'ReportViewer.export' });
+      notify({ title: friendlyMessage(e), intent: 'danger' });
+    } finally {
+      setExporting(false);
+    }
+  }
 
   function run() {
     const unchanged =
@@ -132,20 +165,7 @@ export function ReportViewer({ template, onBack }: ReportViewerProps) {
             <RefreshCw size={14} strokeWidth={1.75} />
             Executar
           </Button>
-          <a
-            href={exportHref('csv')}
-            className={buttonVariants({ intent: 'secondary', size: 'sm' })}
-          >
-            <Download size={14} strokeWidth={1.75} />
-            CSV
-          </a>
-          <a
-            href={exportHref('xlsx')}
-            className={buttonVariants({ intent: 'secondary', size: 'sm' })}
-          >
-            <Download size={14} strokeWidth={1.75} />
-            XLSX
-          </a>
+          <ExportMenu onExport={handleExport} loading={exporting} />
         </CardBody>
       </Card>
 
