@@ -9,6 +9,8 @@ import { useState } from 'react';
 import { useApiQuery } from '@/hooks/useApiQuery';
 import { queryKeys } from '@/lib/queryKeys';
 import { STALE_TIME } from '@/lib/queryClient';
+import { friendlyMessage } from '@/lib/errorReporting';
+import { AlertCard } from '@/components/ui/AlertCard';
 import { Card, CardBody } from '@/components/ui/Card';
 import { Input } from '@/components/ui/Input';
 import { Select } from '@/components/ui/Select';
@@ -33,7 +35,12 @@ export function ReportHub({ onRun }: ReportHubProps) {
   const [search, setSearch] = useState('');
   const [category, setCategory] = useState('');
 
-  const { data: templates = [], isLoading: loading } = useApiQuery<Template[]>(
+  const {
+    data: templates = [],
+    error,
+    isLoading: loading,
+    refetch,
+  } = useApiQuery<Template[]>(
     queryKeys.reports.templates(),
     '/reports/templates',
     { staleTime: STALE_TIME.STATIC },
@@ -68,7 +75,7 @@ export function ReportHub({ onRun }: ReportHubProps) {
             className="w-56"
           />
           <span className="self-center font-body text-xs text-ink-faint">
-            {filtered.length} modelos
+            {error ? '—' : filtered.length} modelos
           </span>
         </CardBody>
       </Card>
@@ -78,6 +85,14 @@ export function ReportHub({ onRun }: ReportHubProps) {
           rows={6}
           wrapperClassName="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-4"
           itemClassName="skeleton-shimmer h-44 rounded-panel"
+        />
+      ) : error ? (
+        <AlertCard
+          variant="danger"
+          title="Não foi possível carregar os modelos"
+          message={friendlyMessage(error)}
+          onAction={() => refetch()}
+          actionLabel="Tentar novamente"
         />
       ) : (
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
