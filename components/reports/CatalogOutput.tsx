@@ -122,7 +122,8 @@ export function CatalogOutput({ report }: { report: CatalogReport }) {
           </h4>
           <Table>
             <TableHead>
-              <TableRow>
+              {/* Cabeçalho fixo: sem destaque ao passar o cursor. */}
+              <TableRow className="cursor-default select-none hover:bg-transparent">
                 {section.columns.map((c) => (
                   <TableHeaderCell key={c.key}>{c.label}</TableHeaderCell>
                 ))}
