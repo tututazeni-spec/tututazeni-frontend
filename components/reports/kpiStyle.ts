@@ -123,6 +123,9 @@ const RULES: Rule[] = [
   [/pagamentos/, Wallet, 'blue'],
   [/pagos/, CircleCheck, 'green'],
 
+  // Antes de «Tempo»: «FTE (Equivalente a Tempo Inteiro)» conta pessoas.
+  [/^fte\b/, Users, 'blue'],
+
   // Tempo.
   [/antiguidade/, CalendarDays, 'blue'],
   [/tempo|duração/, Timer, 'orange'],
@@ -172,7 +175,7 @@ const RULES: Rule[] = [
   [/responsável/, Users, 'blue'],
   [/estado|síntese|fonte|valor|confiança/, Info, 'gray'],
   [
-    /colaboradores|participantes|participação|efetivo|headcount|utilizadores|^fte$|^total$|total$/,
+    /colaboradores|participantes|participação|efetivo|headcount|utilizadores|^total$|total$/,
     Users,
     'blue',
   ],

@@ -167,7 +167,7 @@ export function ProductivityTab() {
                   label="Resultado por FTE"
                   value={fmt(d.ratios?.resultPerFte ?? null)}
                   tone="blue"
-                  sub={`${fmt(d.factors.fte)} FTE · ${d.factors.headcount} pessoas`}
+                  sub={`${fmt(d.factors.fte)} FTE (Equivalente a Tempo Inteiro) · ${d.factors.headcount} pessoas`}
                 />
                 <StatCard
                   icon={Clock}

@@ -495,7 +495,7 @@ function NewNeedModal({ onClose }: { onClose: () => void }) {
         {check.data?.exceeds && (
           <AlertCard
             variant="warning"
-            title="Ultrapassa o headcount aprovado"
+            title="Ultrapassa o efetivo aprovado"
             message={`Com ${check.data.occupied} ocupados e ${check.data.pipeline} em curso, esta contratação passa o aprovado (${check.data.approved}). A requisição vai exigir uma exceção justificada.`}
           />
         )}
@@ -662,7 +662,7 @@ function RequisitionModal({
         <AlertCard
           variant="warning"
           title="Sem posição aprovada suficiente"
-          message="Esta contratação ultrapassa o headcount aprovado. Justifique a exceção para continuar."
+          message="Esta contratação ultrapassa o efetivo aprovado. Justifique a exceção para continuar."
         />
       )}
       <FormField label="Local" htmlFor="wfp-req-loc">

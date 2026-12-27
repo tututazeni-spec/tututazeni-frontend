@@ -9,6 +9,7 @@ import { AlertCard } from '@/components/ui/AlertCard';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { WalletStat } from '@/components/roi-impact/WalletStat';
 import { NavyStatCard } from '@/components/ui/NavyStatCard';
+import { DonutStatCard } from '@/components/ui/charts/DonutStatCard';
 import {
   Table,
   TableBody,
@@ -37,7 +38,44 @@ const WALLETS: Record<string, { deduction: boolean }> = {
   'Total de descontos': { deduction: true },
   'Segurança Social (INSS)': { deduction: true },
   IRT: { deduction: true },
+  'Indicadores reativos — Custo': { deduction: true },
+  'Orçamento total previsto': { deduction: false },
+  'Orçamento total realizado': { deduction: true },
+  'Principais indicadores — Benefício total': { deduction: false },
+  'Principais indicadores — Custo total': { deduction: true },
+  'Principais indicadores — Custo por formando': { deduction: true },
+  'Principais indicadores — Custo por hora': { deduction: true },
+  'Custos — Total': { deduction: true },
+  'Custos — Custo por participante': { deduction: true },
+  'Custos — Custo por hora': { deduction: true },
+  'Custos — Orçamento previsto': { deduction: false },
 };
+
+/** Carteiras que não tornam o relatório salarial. */
+const NON_PAYROLL_WALLETS = new Set([
+  'Indicadores reativos — Custo',
+  'Orçamento total previsto',
+  'Orçamento total realizado',
+  'Principais indicadores — Benefício total',
+  'Principais indicadores — Custo total',
+  'Principais indicadores — Custo por formando',
+  'Principais indicadores — Custo por hora',
+  'Custos — Total',
+  'Custos — Custo por participante',
+  'Custos — Custo por hora',
+  'Custos — Orçamento previsto',
+]);
+
+/** Colunas de orçamento e ROI: são dinheiro em qualquer relatório. */
+const BUDGET_COLUMNS = new Set([
+  'plannedBudget',
+  'realizedBudget',
+  'variance',
+  'computedBenefit',
+  'computedCost',
+  'totalBenefit',
+  'totalCost',
+]);
 
 // Colunas em dinheiro das tabelas salariais (chaves do backend). Só valem nos
 // relatórios com carteiras: noutros, «overtime» são horas.
@@ -59,9 +97,67 @@ const MONEY_COLUMNS = new Set([
 
 type Kpi = CatalogReport['summary'][number];
 
+/** O semáforo do ROI chega como bola de cor: mostrar em palavras. */
+const ROI_STATUS: Record<
+  string,
+  { value: string; sub: string; tone: 'green' | 'orange' | 'red' }
+> = {
+  '🟢': {
+    value: 'Lucro elevado',
+    sub: 'O benefício é pelo menos o dobro do custo',
+    tone: 'green',
+  },
+  '🟡': {
+    value: 'Lucro moderado',
+    sub: 'O benefício cobre o custo, mas não chega ao dobro',
+    tone: 'orange',
+  },
+  '🔴': {
+    value: 'Prejuízo',
+    sub: 'O benefício é menor do que o custo',
+    tone: 'red',
+  },
+};
+
+const STATUS_LABEL = 'Principais indicadores — Estado';
+const SUMMARY_LABEL = 'Principais indicadores — Síntese';
+const ALERT_BY_TONE = {
+  green: 'success',
+  orange: 'warning',
+  red: 'danger',
+  info: 'info',
+} as const;
+
+/** Percentagens do planeamento desenhadas em rosca. */
+const DONUTS = new Set(['Taxa de ocupação', 'Rotatividade (12 meses)']);
+
+/** «12,5 %» → 12.5; «—» → null (sem dados). */
+function toPercent(value: Kpi['value']) {
+  if (value == null) return null;
+  const n = Number(String(value).replace('%', '').replace(',', '.').trim());
+  return Number.isNaN(n) ? null : n;
+}
+
 // Disposição da folha: estas carteiras sobem para a linha de Colaboradores e
 // Recibos; as restantes ficam em baixo por esta ordem.
-const TOP_WALLETS = ['Total líquido', 'Total ilíquido'];
+const TOP_WALLETS = [
+  'Total líquido',
+  'Total ilíquido',
+  'Indicadores reativos — Custo',
+  'Orçamento total previsto',
+  'Orçamento total realizado',
+];
+// Os montantes de ROI e de custos ocupam uma linha própria, de ponta a ponta.
+const ROW_WALLETS = [
+  'Principais indicadores — Benefício total',
+  'Principais indicadores — Custo total',
+  'Principais indicadores — Custo por formando',
+  'Principais indicadores — Custo por hora',
+  'Custos — Total',
+  'Custos — Custo por participante',
+  'Custos — Custo por hora',
+  'Custos — Orçamento previsto',
+];
 const BOTTOM_WALLETS = [
   'IRT',
   'Custo para a empresa',
@@ -73,6 +169,13 @@ const BOTTOM_WALLETS = [
 /** Carteiras presentes no resumo, pela ordem pedida. */
 const pickWallets = (summary: Kpi[], order: string[]) =>
   order.flatMap((label) => summary.filter((k) => k.label === label));
+
+/** O custo dos acidentes chega como texto («1234.00»). */
+function toAmount(value: Kpi['value']) {
+  if (value == null) return '—';
+  const n = Number(value);
+  return Number.isNaN(n) ? value : formatAmount(n);
+}
 
 function MoneyWallet({ label, value }: Kpi) {
   const { deduction } = WALLETS[label];
@@ -86,7 +189,7 @@ function MoneyWallet({ label, value }: Kpi) {
       money="bills"
       tone={deduction ? 'red' : 'blue'}
       label={label}
-      value={typeof value === 'number' ? formatAmount(value) : (value ?? '—')}
+      value={toAmount(value)}
     />
   );
 }
@@ -96,8 +199,8 @@ function formatCell(
   value: string | number | null | undefined,
   payroll: boolean,
 ) {
-  if (payroll && MONEY_COLUMNS.has(key) && typeof value === 'number')
-    return formatAmount(value);
+  const money = BUDGET_COLUMNS.has(key) || (payroll && MONEY_COLUMNS.has(key));
+  if (money && typeof value === 'number') return formatAmount(value);
   return value ?? '—';
 }
 
@@ -105,8 +208,18 @@ export function CatalogOutput({ report }: { report: CatalogReport }) {
   const empty = !report.summary.length && !report.sections.length;
   const topWallets = pickWallets(report.summary, TOP_WALLETS);
   const wallets = pickWallets(report.summary, BOTTOM_WALLETS);
-  const payroll = topWallets.length > 0 || wallets.length > 0;
-  const cards = report.summary.filter((k) => !(k.label in WALLETS));
+  const rowWallets = pickWallets(report.summary, ROW_WALLETS);
+  const payroll = [...topWallets, ...rowWallets, ...wallets].some(
+    (k) => !NON_PAYROLL_WALLETS.has(k.label),
+  );
+  const cards = report.summary.filter(
+    (k) => !(k.label in WALLETS) && k.label !== SUMMARY_LABEL,
+  );
+  // A síntese é uma frase: vai num aviso a toda a largura, não num cartão.
+  const narrative = report.summary.find((k) => k.label === SUMMARY_LABEL);
+  const status = report.summary.find((k) => k.label === STATUS_LABEL);
+  const variant =
+    ALERT_BY_TONE[ROI_STATUS[String(status?.value)]?.tone ?? 'info'];
 
   return (
     <div className="space-y-4">
@@ -120,6 +233,14 @@ export function CatalogOutput({ report }: { report: CatalogReport }) {
         />
       ))}
 
+      {narrative?.value != null && (
+        <AlertCard
+          variant={variant}
+          title="Resumo do investimento"
+          message={String(narrative.value)}
+        />
+      )}
+
       {empty && (
         <EmptyState
           icon={BarChart2}
@@ -130,7 +251,20 @@ export function CatalogOutput({ report }: { report: CatalogReport }) {
       {(cards.length > 0 || topWallets.length > 0) && (
         <div className="grid grid-cols-2 items-start gap-4 md:grid-cols-4">
           {cards.map((kpi) =>
-            kpi.label.includes('%') && typeof kpi.value !== 'string' ? (
+            kpi.label === STATUS_LABEL && ROI_STATUS[String(kpi.value)] ? (
+              <NavyStatCard
+                key={kpi.label}
+                {...kpiStyle(kpi.label)}
+                {...ROI_STATUS[String(kpi.value)]}
+                label="Resultado do investimento"
+              />
+            ) : DONUTS.has(kpi.label) ? (
+              <DonutStatCard
+                key={kpi.label}
+                label={kpi.label}
+                value={toPercent(kpi.value)}
+              />
+            ) : kpi.label.includes('%') && typeof kpi.value !== 'string' ? (
               <PercentGauge
                 key={kpi.label}
                 label={kpi.label.replace(/\s*\(%\)/, '')}
@@ -149,6 +283,14 @@ export function CatalogOutput({ report }: { report: CatalogReport }) {
             ),
           )}
           {topWallets.map((kpi) => (
+            <MoneyWallet key={kpi.label} {...kpi} />
+          ))}
+        </div>
+      )}
+
+      {rowWallets.length > 0 && (
+        <div className="grid grid-cols-2 items-end gap-4 md:grid-cols-4">
+          {rowWallets.map((kpi) => (
             <MoneyWallet key={kpi.label} {...kpi} />
           ))}
         </div>

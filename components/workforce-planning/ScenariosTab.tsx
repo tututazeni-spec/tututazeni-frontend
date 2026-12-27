@@ -324,7 +324,7 @@ export function ScenariosTab() {
                                 />
                                 <StatCard
                                   icon={Users}
-                                  label="Headcount no fim"
+                                  label="Efetivo no fim"
                                   value={int(Math.round(s.endHeadcount))}
                                   sub={`${signed(Math.round(s.headcountVariation))} vs. hoje`}
                                   tone="blue"
@@ -359,13 +359,11 @@ export function ScenariosTab() {
                               <div className="grid gap-5 lg:grid-cols-2">
                                 <div>
                                   <p className="mb-2 font-body text-sm font-semibold text-ink">
-                                    Headcount por mês
+                                    Efetivo por mês
                                   </p>
                                   <AreaLineChart
                                     height={180}
-                                    series={[
-                                      { label: 'Headcount', points: hc },
-                                    ]}
+                                    series={[{ label: 'Efetivo', points: hc }]}
                                   />
                                 </div>
                                 <div>
@@ -515,14 +513,14 @@ export function ScenariosTab() {
                                       : '—',
                                 ],
                                 [
-                                  'Headcount no fim',
+                                  'Efetivo no fim',
                                   (s: (typeof c.scenarios)[number]) =>
                                     s.summary
                                       ? int(Math.round(s.summary.endHeadcount))
                                       : '—',
                                 ],
                                 [
-                                  'Variação de headcount',
+                                  'Variação do efetivo',
                                   (s: (typeof c.scenarios)[number]) =>
                                     s.summary
                                       ? signed(
