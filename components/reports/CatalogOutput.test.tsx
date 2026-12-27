@@ -37,7 +37,16 @@ describe('Central de Relatórios', () => {
             { label: 'Total líquido', value: 1234567.5 },
             { label: 'IRT', value: 1000 },
           ],
-          sections: [],
+          sections: [
+            {
+              title: 'Detalhe',
+              columns: [
+                { key: 'totalNet', label: 'Líquido' },
+                { key: 'employees', label: 'Colaboradores' },
+              ],
+              rows: [{ totalNet: 98765.4, employees: 1500 }],
+            },
+          ],
         }}
       />,
     );
@@ -46,6 +55,8 @@ describe('Central de Relatórios', () => {
     expect(src('Total líquido')).toContain('carteira.png');
     expect(src('IRT')).toContain('carteira-vermelha.png');
     expect(screen.getByText(/1\s234\s567,50/)).toBeInTheDocument();
+    expect(screen.getByText(/98\s765,40/)).toBeInTheDocument();
+    expect(screen.getByText('1500')).toBeInTheDocument();
   });
 
   it('lista os conteúdos no relatório de utilização (antes aparecia vazio)', () => {

@@ -39,6 +39,24 @@ const WALLETS: Record<string, { deduction: boolean }> = {
   IRT: { deduction: true },
 };
 
+// Colunas em dinheiro das tabelas salariais (chaves do backend). Só valem nos
+// relatórios com carteiras: noutros, «overtime» são horas.
+const MONEY_COLUMNS = new Set([
+  'totalGross',
+  'totalDeductions',
+  'totalNet',
+  'totalEmployerCost',
+  'baseSalary',
+  'allowances',
+  'overtime',
+  'bonuses',
+  'totalEarnings',
+  'inss',
+  'irt',
+  'other',
+  'totalAmount',
+]);
+
 type Kpi = CatalogReport['summary'][number];
 
 function MoneyWallet({ label, value }: Kpi) {
@@ -56,6 +74,16 @@ function MoneyWallet({ label, value }: Kpi) {
       value={typeof value === 'number' ? formatAmount(value) : (value ?? '—')}
     />
   );
+}
+
+function formatCell(
+  key: string,
+  value: string | number | null | undefined,
+  payroll: boolean,
+) {
+  if (payroll && MONEY_COLUMNS.has(key) && typeof value === 'number')
+    return formatAmount(value);
+  return value ?? '—';
 }
 
 export function CatalogOutput({ report }: { report: CatalogReport }) {
@@ -133,7 +161,9 @@ export function CatalogOutput({ report }: { report: CatalogReport }) {
               {section.rows.slice(0, MAX_ROWS).map((row, i) => (
                 <TableRow key={i} className="hover:bg-transparent">
                   {section.columns.map((c) => (
-                    <TableCell key={c.key}>{row[c.key] ?? '—'}</TableCell>
+                    <TableCell key={c.key}>
+                      {formatCell(c.key, row[c.key], wallets.length > 0)}
+                    </TableCell>
                   ))}
                 </TableRow>
               ))}
