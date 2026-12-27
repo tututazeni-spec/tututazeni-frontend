@@ -16,6 +16,7 @@ import {
   TableHeaderCell,
   TableRow,
 } from '@/components/ui/Table';
+import { PercentGauge } from './PercentGauge';
 import type { CatalogReport } from './types';
 
 /** Linhas mostradas no ecrã por tabela; a exportação leva todas. */
@@ -45,15 +46,27 @@ export function CatalogOutput({ report }: { report: CatalogReport }) {
 
       {report.summary.length > 0 && (
         <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
-          {report.summary.map((kpi) => (
-            <NavyStatCard
-              key={kpi.label}
-              icon={BarChart2}
-              tone="blue"
-              label={kpi.label}
-              value={kpi.value ?? '—'}
-            />
-          ))}
+          {report.summary.map((kpi) =>
+            // Sem valor não há ponteiro a mostrar: fica o cartão com «—».
+            kpi.label.includes('%') && typeof kpi.value === 'number' ? (
+              <PercentGauge
+                key={kpi.label}
+                label={kpi.label.replace(/\s*\(%\)/, '')}
+                value={kpi.value}
+                scale={
+                  /abandono|rotatividade/i.test(kpi.label) ? 'lower' : 'higher'
+                }
+              />
+            ) : (
+              <NavyStatCard
+                key={kpi.label}
+                icon={BarChart2}
+                tone="blue"
+                label={kpi.label}
+                value={kpi.value ?? '—'}
+              />
+            ),
+          )}
         </div>
       )}
 

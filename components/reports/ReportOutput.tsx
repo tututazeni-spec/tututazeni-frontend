@@ -23,11 +23,7 @@ import { Lift } from '@/components/ui/Lift';
 import { NavyStatCard } from '@/components/ui/NavyStatCard';
 import type { NavyStatTone } from '@/components/ui/NavyStatCard';
 import { ProgressBar } from '@/components/ui/ProgressBar';
-import {
-  SpeedometerStatCard,
-  TURNOVER_BANDS,
-  TURNOVER_MAX,
-} from '@/components/ui/charts/SpeedometerStatCard';
+import { PercentGauge } from './PercentGauge';
 import type { ReportData } from './types';
 
 const DEPARTMENT_COLORS = [
@@ -40,6 +36,9 @@ const DEPARTMENT_COLORS = [
   '#A41C9E',
   '#DC1A24',
 ];
+
+// Percentagens cujo nome não contém rate/pct/ratio.
+const PERCENT_KEYS = new Set(['abandonment', 'pdpCoverage']);
 
 interface ReportOutputProps {
   data: ReportData;
@@ -144,19 +143,20 @@ export function ReportOutput({ data }: ReportOutputProps) {
               k
                 .replace(/([A-Z])/g, ' $1')
                 .replace(/^./, (c) => c.toUpperCase());
-            const isRate =
-              k.toLowerCase().includes('rate') ||
-              k.toLowerCase().includes('pct') ||
-              k.toLowerCase().includes('ratio');
-            if (k === 'turnoverRate') {
+            const isPercent = PERCENT_KEYS.has(k) || /rate|pct|ratio/i.test(k);
+            if (isPercent) {
               return (
-                <SpeedometerStatCard
+                <PercentGauge
                   key={k}
                   label={label}
                   value={Number(v)}
-                  max={TURNOVER_MAX}
-                  bands={TURNOVER_BANDS}
-                  display={`${v}%`}
+                  scale={
+                    k === 'turnoverRate'
+                      ? 'turnover'
+                      : k === 'abandonment'
+                        ? 'lower'
+                        : 'higher'
+                  }
                 />
               );
             }
@@ -167,9 +167,7 @@ export function ReportOutput({ data }: ReportOutputProps) {
                 icon={style.icon}
                 tone={style.tone}
                 label={label}
-                value={
-                  typeof v === 'number' ? (isRate ? `${v}%` : v) : String(v)
-                }
+                value={typeof v === 'number' ? v : String(v)}
               />
             );
           })}
