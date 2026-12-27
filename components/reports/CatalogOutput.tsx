@@ -5,6 +5,7 @@
 'use client';
 
 import { BarChart2 } from 'lucide-react';
+import { AlertCard } from '@/components/ui/AlertCard';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { NavyStatCard } from '@/components/ui/NavyStatCard';
 import {
@@ -26,9 +27,13 @@ export function CatalogOutput({ report }: { report: CatalogReport }) {
   return (
     <div className="space-y-4">
       {(report.notes ?? []).map((note) => (
-        <p key={note} className="font-body text-xs text-ink-muted">
-          {note}
-        </p>
+        <AlertCard
+          key={note}
+          compact
+          variant="info"
+          title="Nota"
+          message={note}
+        />
       ))}
 
       {empty && (

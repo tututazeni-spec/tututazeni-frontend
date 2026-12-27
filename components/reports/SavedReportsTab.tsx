@@ -15,13 +15,14 @@ import { useApiMutation, useApiQuery } from '@/hooks/useApiQuery';
 import { apiClient } from '@/lib/apiClient';
 import { queryKeys } from '@/lib/queryKeys';
 import { STALE_TIME } from '@/lib/queryClient';
+import { friendlyMessage } from '@/lib/errorReporting';
 import { formatDate } from '@/lib/format';
 import { useConfirm } from '@/providers/ConfirmProvider';
 import { useToast } from '@/providers/ToastProvider';
+import { AlertCard } from '@/components/ui/AlertCard';
 import { Button } from '@/components/ui/Button';
 import { Card, CardBody } from '@/components/ui/Card';
 import { EmptyState } from '@/components/ui/EmptyState';
-import { QueryError } from '@/components/ui/QueryError';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { CAT_CONFIG } from './constants';
 import type { SavedReport, Template } from './types';
@@ -84,7 +85,15 @@ export function SavedReportsTab({ onOpen, onCreate }: SavedReportsTabProps) {
   }
 
   if (error) {
-    return <QueryError error={error} onRetry={() => refetch()} />;
+    return (
+      <AlertCard
+        variant="danger"
+        title="Não foi possível carregar os relatórios"
+        message={friendlyMessage(error)}
+        onAction={() => refetch()}
+        actionLabel="Tentar novamente"
+      />
+    );
   }
 
   if (!reports.length) {

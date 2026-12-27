@@ -10,10 +10,11 @@ import { ArrowLeft, BarChart2, Download, RefreshCw } from 'lucide-react';
 import { useApiQuery } from '@/hooks/useApiQuery';
 import { queryKeys } from '@/lib/queryKeys';
 import { STALE_TIME } from '@/lib/queryClient';
+import { friendlyMessage } from '@/lib/errorReporting';
+import { AlertCard } from '@/components/ui/AlertCard';
 import { Button, buttonVariants } from '@/components/ui/Button';
 import { Card, CardBody } from '@/components/ui/Card';
 import { Input } from '@/components/ui/Input';
-import { QueryError } from '@/components/ui/QueryError';
 import { Select } from '@/components/ui/Select';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { REPORT_PATHS } from './constants';
@@ -155,7 +156,13 @@ export function ReportViewer({ template, onBack }: ReportViewerProps) {
           itemClassName="skeleton-shimmer h-20 rounded-card"
         />
       ) : error ? (
-        <QueryError error={error} onRetry={() => refetch()} />
+        <AlertCard
+          variant="danger"
+          title="Não foi possível executar o relatório"
+          message={friendlyMessage(error)}
+          onAction={() => refetch()}
+          actionLabel="Tentar novamente"
+        />
       ) : data ? (
         isCatalog ? (
           <CatalogOutput report={data as CatalogReport} />

@@ -11,13 +11,13 @@
 'use client';
 
 import { useState } from 'react';
-import { AlertCircle } from 'lucide-react';
 import { useApiMutation, useApiQuery } from '@/hooks/useApiQuery';
 import { STALE_TIME } from '@/lib/queryClient';
 import { apiClient } from '@/lib/apiClient';
 import { queryKeys } from '@/lib/queryKeys';
 import { useFormValidation } from '@/hooks/useFormValidation';
 import { required } from '@/lib/validation';
+import { AlertCard } from '@/components/ui/AlertCard';
 import { Button } from '@/components/ui/Button';
 import { FormField } from '@/components/ui/FormField';
 import { Input } from '@/components/ui/Input';
@@ -113,10 +113,12 @@ export function SaveReportModal({ onClose, onSuccess }: SaveReportModalProps) {
         <ModalSteps stepper={stepper} />
         <div className="mt-5 space-y-4">
           {error && (
-            <div className="flex items-center gap-2 rounded-card bg-danger-subtle p-3 text-sm text-danger-ink">
-              <AlertCircle size={16} strokeWidth={1.75} />
-              {error}
-            </div>
+            <AlertCard
+              compact
+              variant="danger"
+              title="Não foi possível guardar"
+              message={error}
+            />
           )}
 
           <StepPanel stepper={stepper} index={0}>

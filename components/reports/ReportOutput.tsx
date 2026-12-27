@@ -11,13 +11,13 @@
 import type { LucideIcon } from 'lucide-react';
 import {
   BarChart2,
-  Brain,
   TrendingUp,
   UserCheck,
   UserPlus,
   Users,
   UserX,
 } from 'lucide-react';
+import { AlertCard } from '@/components/ui/AlertCard';
 import { Card, CardBody } from '@/components/ui/Card';
 import { Lift } from '@/components/ui/Lift';
 import { NavyStatCard } from '@/components/ui/NavyStatCard';
@@ -123,19 +123,15 @@ export function ReportOutput({ data }: ReportOutputProps) {
   return (
     <div className="space-y-4">
       {/* Insights */}
-      {(data.insights ?? []).length > 0 && (
-        <div className="rounded-card border border-accent-subtle bg-accent-subtle p-4">
-          <h4 className="mb-2 flex items-center gap-1 font-body text-xs font-semibold uppercase tracking-wide text-accent">
-            <Brain size={12} strokeWidth={1.75} />
-            Análises
-          </h4>
-          {(data.insights ?? []).map((ins, i) => (
-            <p key={i} className="mb-1 font-body text-xs text-accent">
-              {ins}
-            </p>
-          ))}
-        </div>
-      )}
+      {(data.insights ?? []).map((ins, i) => (
+        <AlertCard
+          key={i}
+          compact
+          variant="info"
+          title="Análise"
+          message={ins}
+        />
+      ))}
 
       {/* Summary KPIs */}
       <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
