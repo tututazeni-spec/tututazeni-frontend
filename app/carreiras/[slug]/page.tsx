@@ -25,6 +25,7 @@ import { NativeSelect } from '@/components/ui/NativeSelect';
 import { Pagination } from '@/components/ui/Pagination';
 import { SearchInput } from '@/components/ui/SearchInput';
 import { Skeleton } from '@/components/ui/Skeleton';
+import { MoreFilters } from '@/components/ui/MoreFilters';
 
 const PAGE_SIZE = 10;
 
@@ -135,7 +136,8 @@ export default function CareersPortalPage() {
                 </option>
               ))}
             </NativeSelect>
-            <NativeSelect
+            <MoreFilters values={[contract]}>
+<NativeSelect
               aria-label="Tipo de contrato"
               className="w-full"
               density="sm"
@@ -152,6 +154,7 @@ export default function CareersPortalPage() {
                 </option>
               ))}
             </NativeSelect>
+</MoreFilters>
           </div>
 
           <section className="mt-6" aria-live="polite">
