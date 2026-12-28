@@ -25,6 +25,14 @@ describe('faixa de alerta', () => {
       screen.getByRole('button', { name: 'Mostrar informação' }),
     ).toHaveAttribute('aria-expanded', 'false');
     expect(onToggle).not.toHaveBeenCalled();
+    // Só o detalhe é ocultado; o título fica sempre visível.
+    const hidden = document.getElementById(
+      screen
+        .getByRole('button', { name: 'Mostrar informação' })
+        .getAttribute('aria-controls') as string,
+    );
+    expect(hidden).toHaveTextContent('1 tarefa em atraso');
+    expect(hidden).not.toHaveTextContent('Alertas executivos');
 
     fireEvent.click(screen.getByRole('button', { name: /abrir detalhe/ }));
     expect(onToggle).toHaveBeenCalledOnce();

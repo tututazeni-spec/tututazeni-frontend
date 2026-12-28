@@ -118,24 +118,26 @@ export function AlertBanner({
         style={{ background: '#12e07f' }}
       />
 
-      {/* Oculto mantém o espaço, para o resto da faixa não saltar. */}
-      <motion.span
-        id={infoId}
-        className="relative block min-w-[14rem] flex-1"
-        initial={false}
-        animate={
-          showInfo
-            ? { opacity: 1, x: 0, visibility: 'visible' }
-            : { opacity: 0, x: -12, transitionEnd: { visibility: 'hidden' } }
-        }
-        transition={{ duration: reduceMotion ? 0 : 0.25 }}
-      >
+      <span className="relative block min-w-[14rem] flex-1">
         <span className="block text-lg font-bold leading-6">
           Alertas executivos
         </span>
-        <span className="block text-sm leading-5">{description}</span>
-        <span className="block text-xs text-white/70">Origem: {origin}</span>
-      </motion.span>
+        {/* Oculto mantém o espaço, para o resto da faixa não saltar. */}
+        <motion.span
+          id={infoId}
+          className="block"
+          initial={false}
+          animate={
+            showInfo
+              ? { opacity: 1, x: 0, visibility: 'visible' }
+              : { opacity: 0, x: -12, transitionEnd: { visibility: 'hidden' } }
+          }
+          transition={{ duration: reduceMotion ? 0 : 0.25 }}
+        >
+          <span className="block text-sm leading-5">{description}</span>
+          <span className="block text-xs text-white/70">Origem: {origin}</span>
+        </motion.span>
+      </span>
 
       {counts.map((c) => (
         <span
