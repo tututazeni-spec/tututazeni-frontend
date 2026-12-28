@@ -49,6 +49,7 @@ import type {
   Paginated,
 } from './types';
 import { EmptyState } from '@/components/ui/EmptyState';
+import { MoreFilters } from '@/components/ui/MoreFilters';
 
 const PERIODS = [7, 30, 90];
 
@@ -294,13 +295,15 @@ export function AccessView() {
             onChange={(e) => set({ search: e.target.value })}
             className="w-52"
           />
-          <Input
-            type="text"
-            placeholder="IP"
-            value={filters.ip}
-            onChange={(e) => set({ ip: e.target.value })}
-            className="w-36"
-          />
+          <MoreFilters values={[filters.ip]}>
+            <Input
+              type="text"
+              placeholder="IP"
+              value={filters.ip}
+              onChange={(e) => set({ ip: e.target.value })}
+              className="w-36"
+            />
+          </MoreFilters>
           <Input
             type="date"
             value={filters.from}
