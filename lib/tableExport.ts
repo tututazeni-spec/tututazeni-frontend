@@ -15,6 +15,17 @@ export interface TableExportInput {
   rows: (string | number | null | undefined)[][];
   /** Nome sem extensão; por omissão deriva do título + data. */
   filename?: string;
+  /**
+   * Quadros separados, cada um com as suas colunas. Só o PDF os usa: numa folha
+   * A4 a tabela única (união das colunas) fica ilegível.
+   */
+  sections?: TableExportSection[];
+}
+
+export interface TableExportSection {
+  title: string;
+  headers: string[];
+  rows: (string | number | null | undefined)[][];
 }
 
 const text = (v: string | number | null | undefined): string =>
@@ -98,7 +109,7 @@ function loadExportLogo(): Promise<ExportLogo | null> {
 
 export async function exportTable(
   format: ExportFormat,
-  { title, headers, rows, filename }: TableExportInput,
+  { title, headers, rows, filename, sections }: TableExportInput,
 ): Promise<void> {
   const base = `${filename ?? (slugify(title) || 'exportacao')}-${new Date()
     .toISOString()
@@ -155,17 +166,43 @@ export async function exportTable(
   doc.setFontSize(8);
   doc.setTextColor(100);
   doc.text(`Gerado em ${new Date().toLocaleString('pt-PT')}`, 40, 56);
-  autoTable(doc, {
-    startY: 68,
-    head: [headers],
-    body: rows.map((r) => headers.map((_, i) => text(r[i]))),
-    styles: { fontSize: 8, cellPadding: 3 },
-    headStyles: { fillColor: [15, 31, 61] },
-    margin: { left: 40, right: 40 },
-    didDrawPage: (data) => {
-      if (data.pageNumber > 1) drawLogo();
-    },
-  });
+
+  // Páginas que já têm logo (a primeira já o recebeu acima).
+  const branded = new Set([1]);
+  let y = 68;
+  const blocks = sections?.length ? sections : [{ title: '', headers, rows }];
+  for (const block of blocks) {
+    if (block.title) {
+      // Sem espaço para o título e as primeiras linhas: passa de página.
+      if (y > doc.internal.pageSize.getHeight() - 90) {
+        doc.addPage();
+        branded.add(doc.getCurrentPageInfo().pageNumber);
+        drawLogo();
+        y = 68;
+      }
+      doc.setFontSize(10);
+      doc.setTextColor(15, 31, 61);
+      doc.text(block.title, 40, y + 10);
+      y += 18;
+    }
+    autoTable(doc, {
+      startY: y,
+      head: [block.headers],
+      body: block.rows.map((r) => block.headers.map((_, i) => text(r[i]))),
+      styles: { fontSize: 8, cellPadding: 3 },
+      headStyles: { fillColor: [15, 31, 61] },
+      margin: { left: 40, right: 40, top: 68 },
+      didDrawPage: () => {
+        const page = doc.getCurrentPageInfo().pageNumber;
+        if (branded.has(page)) return;
+        branded.add(page);
+        drawLogo();
+      },
+    });
+    y =
+      (doc as unknown as { lastAutoTable: { finalY: number } }).lastAutoTable
+        .finalY + 16;
+  }
   doc.save(`${base}.pdf`);
 }
 

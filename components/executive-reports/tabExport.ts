@@ -4,12 +4,13 @@
 // pedido), achatados numa tabela para lib/tableExport.
 
 import { formatAmount } from '@/lib/format';
-import { availableMetrics } from './departmentMetrics';
+import { availableMetrics, formatMetric } from './departmentMetrics';
 import { apiClient } from '@/lib/apiClient';
 import type { TableExportInput } from '@/lib/tableExport';
 import { STATUS_CFG, TYPE_CFG } from './constants';
 import type {
   DepartmentChartsResponse,
+  DepartmentRow,
   DomainResponse,
   ExecutiveFilters,
   ExecutiveKpi,
@@ -56,10 +57,15 @@ const DOMAIN_PATH: Partial<Record<ExecutiveTabId, string>> = {
 /** Junta vários quadros numa só tabela: coluna «Secção» + união das colunas. */
 export function mergeBlocks(
   blocks: ExportBlock[],
-): Pick<TableExportInput, 'headers' | 'rows'> {
+): Pick<TableExportInput, 'headers' | 'rows' | 'sections'> {
   const filled = blocks.filter((b) => b.rows.length > 0);
   const columns = [...new Set(filled.flatMap((b) => b.columns))];
   return {
+    sections: filled.map((b) => ({
+      title: b.title,
+      headers: b.columns,
+      rows: b.rows,
+    })),
     headers: ['Secção', ...columns],
     rows: filled.flatMap((b) =>
       b.rows.map((row) => [
@@ -182,6 +188,42 @@ async function strategicBlocks(
   ];
 }
 
+/** O cartão de detalhe do ecrã: um indicador por linha, para caber na folha. */
+function departmentDetailBlocks(
+  department: DepartmentRow,
+  d: DepartmentChartsResponse,
+): ExportBlock[] {
+  const targets: Partial<Record<keyof DepartmentRow, number | null>> =
+    d.targets;
+  const i = d.composition.categories.indexOf(department.name);
+  return [
+    {
+      title: department.name,
+      columns: ['Indicador', 'Resultado', 'Meta'],
+      rows: availableMetrics([department]).map((m) => {
+        const value = department[m.key];
+        const target = targets[m.key];
+        return [
+          m.label,
+          value == null ? 'Sem dados' : formatMetric(value, m.unit),
+          target == null ? '—' : formatMetric(target, m.unit),
+        ];
+      }),
+    },
+    {
+      title: 'Composição por tipo de vínculo',
+      columns: ['Tipo de vínculo', 'Colaboradores'],
+      rows:
+        i < 0
+          ? []
+          : d.composition.series.map((s) => [
+              CONTRACT_LABEL[s.key] ?? s.key,
+              s.values[i],
+            ]),
+    },
+  ];
+}
+
 async function departmentBlocks(
   params: Record<string, string | number>,
 ): Promise<ExportBlock[]> {
@@ -189,6 +231,8 @@ async function departmentBlocks(
     '/executive-reports/charts/departments',
     { params },
   );
+  const selected = d.departments.find((r) => r.id === params.departmentId);
+  if (selected) return departmentDetailBlocks(selected, d);
   const metrics = availableMetrics(d.departments);
   return [
     // Em blocos, para o PDF continuar legível.

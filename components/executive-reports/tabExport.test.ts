@@ -62,4 +62,29 @@ describe('exportação por separador', () => {
 
     expect(blocks.map((b) => b.rows.length)).toEqual([0, 0]);
   });
+
+  it('com um departamento seleccionado, exporta o detalhe em lista vertical', async () => {
+    get.mockResolvedValue({
+      departments: [
+        { id: 3, name: 'Finanças', headcount: 12, turnover: 8, hires: 2 },
+      ],
+      targets: { turnover: 10 },
+      composition: {
+        categories: ['Finanças'],
+        series: [{ key: 'PERMANENT', values: [12] }],
+      },
+    });
+
+    const blocks = await loadTabBlocks('departments', {
+      period: 'year',
+      compareWith: 'previous',
+      departmentId: 3,
+    });
+
+    expect(blocks[0].title).toBe('Finanças');
+    expect(blocks[0].columns).toEqual(['Indicador', 'Resultado', 'Meta']);
+    expect(blocks[0].rows).toContainEqual(['Rotatividade', '8%', '10%']);
+    expect(blocks[0].rows).toContainEqual(['Colaboradores', '12', '—']);
+    expect(blocks[1].columns).toEqual(['Tipo de vínculo', 'Colaboradores']);
+  });
 });
