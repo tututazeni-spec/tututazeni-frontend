@@ -29,6 +29,7 @@ import { EmptyState } from '@/components/ui/EmptyState';
 import { Input } from '@/components/ui/Input';
 import { QueryError } from '@/components/ui/QueryError';
 import { Skeleton } from '@/components/ui/Skeleton';
+import { AlertBanner, type AlertBannerCount } from './AlertBanner';
 import { moduleLabel } from './kpiFormat';
 import type {
   AlertEvent,
@@ -83,6 +84,13 @@ const SEVERITY_COLOR: Record<AlertSeverity, string> = {
   HIGH: '#F87171',
   MEDIUM: '#FBBF24',
   LOW: '#7CC4FF',
+};
+
+const SEVERITY_DOT: Record<AlertSeverity, string> = {
+  CRITICAL: '#b91c1c',
+  HIGH: '#f5103c',
+  MEDIUM: '#fbbf24',
+  LOW: '#7cc4ff',
 };
 
 // A % actual vem na descrição do alerta ("… em 0% (limiar …)").
@@ -141,7 +149,13 @@ function HeroRing({ percent, label }: { percent: number; label: string }) {
   );
 }
 
-function AlertRow({ alert }: { alert: ExecutiveAlert }) {
+interface AlertRowProps {
+  alert: ExecutiveAlert;
+  /** Totais de alertas activos por gravidade, mostrados na faixa. */
+  counts: AlertBannerCount[];
+}
+
+function AlertRow({ alert, counts }: AlertRowProps) {
   const notify = useToast();
   const role = useCurrentRole();
   const canManage = role === 'ADMIN' || role === 'RH' || role === 'DIRECTOR';
@@ -330,47 +344,33 @@ function AlertRow({ alert }: { alert: ExecutiveAlert }) {
   }
 
   return (
-    <Card className="p-4">
+    <div>
       <button
         type="button"
         onClick={() => setOpen((o) => !o)}
-        className="flex w-full items-start gap-3 text-left"
+        className="block w-full cursor-pointer rounded-card text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
         aria-expanded={open}
       >
-        {open ? (
-          <ChevronDown size={16} className="mt-1 text-ink-muted" />
-        ) : (
-          <ChevronRight size={16} className="mt-1 text-ink-muted" />
-        )}
-        <div className="flex-1">
-          <div className="flex flex-wrap items-center gap-2">
-            <Badge intent={sev.intent}>{sev.label}</Badge>
-            <span className="font-body text-sm font-semibold text-ink">
-              {alert.title}
-            </span>
-            <Badge intent="neutral" dot={false}>
-              {STATUS_LABEL[alert.status]}
-            </Badge>
-            {alert.overdue && (
-              <Badge intent="danger" dot={false}>
-                Prazo ultrapassado
-              </Badge>
-            )}
-          </div>
-          <p className="mt-1 font-body text-xs text-ink-muted">
-            {alert.description}
-          </p>
-          <p className="mt-0.5 font-body text-xs text-ink-faint">
-            Origem: {moduleLabel(alert.sourceModule)} · Detectado em{' '}
-            {day(alert.detectedAt)} · Responsável:{' '}
-            {alert.owner?.fullName ?? 'Por atribuir'} · Prazo:{' '}
-            {day(alert.dueDate)}
-          </p>
-        </div>
+        <AlertBanner
+          counts={counts}
+          title={alert.title}
+          description={alert.description}
+          origin={moduleLabel(alert.sourceModule)}
+          tags={[
+            sev.label,
+            STATUS_LABEL[alert.status],
+            ...(alert.overdue ? ['Prazo ultrapassado'] : []),
+          ]}
+          detectedAt={day(alert.detectedAt)}
+          owner={alert.owner?.fullName ?? 'Por atribuir'}
+          dueDate={day(alert.dueDate)}
+        />
       </button>
 
-      <Collapse open={open}>{expandedContent}</Collapse>
-    </Card>
+      <Collapse open={open}>
+        <Card className="mt-2 px-4 pb-4">{expandedContent}</Card>
+      </Collapse>
+    </div>
   );
 }
 
@@ -504,6 +504,13 @@ export function AlertsPanel() {
     return <QueryError error={q.error} onRetry={() => q.refetch()} />;
 
   const bySeverity = q.data.summary.activeBySeverity;
+  const counts = (Object.keys(SEVERITY) as AlertSeverity[])
+    .filter((s) => bySeverity[s])
+    .map((s) => ({
+      label: SEVERITY[s].label,
+      value: bySeverity[s] as number,
+      color: SEVERITY_DOT[s],
+    }));
 
   return (
     <section className="space-y-4">
@@ -553,7 +560,7 @@ export function AlertsPanel() {
       ) : (
         <div className="space-y-3">
           {q.data.data.map((a) => (
-            <AlertRow key={a.id} alert={a} />
+            <AlertRow key={a.id} alert={a} counts={counts} />
           ))}
         </div>
       )}
