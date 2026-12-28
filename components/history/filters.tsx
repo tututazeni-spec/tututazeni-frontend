@@ -26,6 +26,7 @@ import {
   PERIOD_PRESET_LABEL,
 } from './constants';
 import type { HistoryFilters, PeriodPreset, PersonRef, Tab } from './types';
+import { MoreFilters } from '@/components/ui/MoreFilters';
 
 const ALL = 'ALL';
 
@@ -263,17 +264,6 @@ export function HistoryFilterBar() {
           onChange={(e) => setFilters({ search: e.target.value })}
           className="w-52"
         />
-        <Button intent="ghost" size="sm" onClick={reset}>
-          Limpar filtros
-        </Button>
-      </div>
-
-      <div className="flex flex-wrap items-center gap-2">
-        <PersonPicker
-          label="Utilizador"
-          value={f.actor}
-          onChange={(p) => setFilters({ actor: p })}
-        />
         <Select
           variant="underline"
           icon={Layers}
@@ -283,30 +273,40 @@ export function HistoryFilterBar() {
           onValueChange={(v) => setFilters({ module: sel(v) })}
           items={toItems(MODULE_LABEL, 'Todos os módulos')}
         />
-        <Select
-          variant="underline"
-          icon={Building2}
-          className="w-44"
-          placeholder="Departamento"
-          value={f.departmentId || ALL}
-          onValueChange={(v) => setFilters({ departmentId: sel(v) })}
-          items={[
-            { value: ALL, label: 'Todos os departamentos' },
-            ...(depts.data?.data ?? []).map((d) => ({
-              value: String(d.id),
-              label: d.name,
-            })),
-          ]}
-        />
-        <Select
-          variant="underline"
-          icon={Filter}
-          className="w-44"
-          placeholder="Tipo de evento"
-          value={f.eventType || ALL}
-          onValueChange={(v) => setFilters({ eventType: sel(v) })}
-          items={toItems(EVENT_TYPE_LABEL, 'Todos os tipos')}
-        />
+        <MoreFilters values={[f.actor, f.departmentId, f.eventType]} size="sm">
+          <PersonPicker
+            label="Utilizador"
+            value={f.actor}
+            onChange={(p) => setFilters({ actor: p })}
+          />
+          <Select
+            variant="underline"
+            icon={Building2}
+            className="w-44"
+            placeholder="Departamento"
+            value={f.departmentId || ALL}
+            onValueChange={(v) => setFilters({ departmentId: sel(v) })}
+            items={[
+              { value: ALL, label: 'Todos os departamentos' },
+              ...(depts.data?.data ?? []).map((d) => ({
+                value: String(d.id),
+                label: d.name,
+              })),
+            ]}
+          />
+          <Select
+            variant="underline"
+            icon={Filter}
+            className="w-44"
+            placeholder="Tipo de evento"
+            value={f.eventType || ALL}
+            onValueChange={(v) => setFilters({ eventType: sel(v) })}
+            items={toItems(EVENT_TYPE_LABEL, 'Todos os tipos')}
+          />
+        </MoreFilters>
+        <Button intent="ghost" size="sm" onClick={reset}>
+          Limpar filtros
+        </Button>
       </div>
     </div>
   );
