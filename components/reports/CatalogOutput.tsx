@@ -49,6 +49,8 @@ const WALLETS: Record<string, { deduction: boolean }> = {
   'Custos — Custo por participante': { deduction: true },
   'Custos — Custo por hora': { deduction: true },
   'Custos — Orçamento previsto': { deduction: false },
+  'Custos — Orçamento': { deduction: false },
+  'Custos — Custo real': { deduction: true },
 };
 
 /** Carteiras que não tornam o relatório salarial. */
@@ -64,6 +66,8 @@ const NON_PAYROLL_WALLETS = new Set([
   'Custos — Custo por participante',
   'Custos — Custo por hora',
   'Custos — Orçamento previsto',
+  'Custos — Orçamento',
+  'Custos — Custo real',
 ]);
 
 /** Colunas de orçamento e ROI: são dinheiro em qualquer relatório. */
@@ -75,6 +79,8 @@ const BUDGET_COLUMNS = new Set([
   'computedCost',
   'totalBenefit',
   'totalCost',
+  'budget',
+  'actualCost',
 ]);
 
 // Colunas em dinheiro das tabelas salariais (chaves do backend). Só valem nos
@@ -157,6 +163,8 @@ const ROW_WALLETS = [
   'Custos — Custo por participante',
   'Custos — Custo por hora',
   'Custos — Orçamento previsto',
+  'Custos — Orçamento',
+  'Custos — Custo real',
 ];
 const BOTTOM_WALLETS = [
   'IRT',
