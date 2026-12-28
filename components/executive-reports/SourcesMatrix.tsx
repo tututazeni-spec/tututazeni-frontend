@@ -11,6 +11,7 @@ import { queryKeys } from '@/lib/queryKeys';
 import { STALE_TIME } from '@/lib/queryClient';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { QueryError } from '@/components/ui/QueryError';
+import { Badge, type BadgeProps } from '@/components/ui/Badge';
 import type {
   ExecutiveFilters,
   SourceStatus,
@@ -26,11 +27,11 @@ const STATUS_LABEL: Record<SourceStatus, string> = {
   REPLACED: 'Substituído',
 };
 
-const STATUS_BADGE: Record<SourceStatus, string> = {
-  INTEGRATED: 'bg-success-subtle text-success-ink',
-  PLANNED: 'bg-surface-sunken text-ink-muted',
-  CONTEXT: 'bg-info-subtle text-info-ink',
-  REPLACED: 'bg-warning-subtle text-warning-ink',
+const STATUS_INTENT: Record<SourceStatus, BadgeProps['intent']> = {
+  INTEGRATED: 'success',
+  PLANNED: 'neutral',
+  CONTEXT: 'info',
+  REPLACED: 'warning',
 };
 
 export function SourcesMatrix({ filters }: { filters: ExecutiveFilters }) {
@@ -88,11 +89,9 @@ export function SourcesMatrix({ filters }: { filters: ExecutiveFilters }) {
                     {moduleLabel(s.module)}
                   </td>
                   <td className="py-2 pr-3">
-                    <span
-                      className={`rounded-full px-2 py-0.5 font-medium ${STATUS_BADGE[s.status]}`}
-                    >
+                    <Badge intent={STATUS_INTENT[s.status]} solid dot={false}>
                       {STATUS_LABEL[s.status]}
-                    </span>
+                    </Badge>
                   </td>
                   <td className="py-2 pr-3 text-ink">
                     {s.recordCount === null

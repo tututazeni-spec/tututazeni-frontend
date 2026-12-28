@@ -12,7 +12,6 @@ import {
   Clock,
   GraduationCap,
   Rocket,
-  Star,
   Target,
   TrendingDown,
   UserMinus,
@@ -30,7 +29,7 @@ import { NavyStatCard } from '@/components/ui/NavyStatCard';
 import { BarChart } from '@/components/ui/charts/BarChart';
 import { DonutChart } from '@/components/ui/charts/DonutChart';
 import { AlertStrip } from '@/components/dashboard-rh/AlertStrip';
-import { ExecutiveKpiCard } from './ExecutiveKpiCard';
+import { ExecutiveKpiCard, kpiSummary } from './ExecutiveKpiCard';
 import { deptColor } from './deptColor';
 import { DonutStatCard } from './DonutStatCard';
 import { SpeedometerRateCard } from './SpeedometerRateCard';
@@ -39,7 +38,6 @@ import { filtersToParams } from './filtersToParams';
 
 const KPI_ICONS: Record<string, LucideIcon> = {
   HEADCOUNT: Users,
-  PERFORMANCE: Star,
   TRAINING_COMPLETION: BookOpen,
   ATTENDANCE: Clock,
   TURNOVER: TrendingDown,
@@ -91,6 +89,11 @@ export function OverviewPanel({ filters }: OverviewPanelProps) {
     message: a.message,
   }));
   const deptRows = d.workforce.byDepartment;
+  // Largura para os nomes completos (~6,5 unidades do SVG por carácter)
+  const deptLabelWidth = Math.min(
+    420,
+    Math.max(120, ...deptRows.map((r) => r.label.length * 6.5 + 16)),
+  );
   const contracts = d.workforce.byContractType.map((c) => ({
     label: CONTRACT_LABEL[c.label] ?? c.label,
     value: c.value,
@@ -112,6 +115,14 @@ export function OverviewPanel({ filters }: OverviewPanelProps) {
                 percent={k.value}
                 color="#EF4657"
                 sub={k.target !== null ? `Meta ${k.target}%` : undefined}
+              />
+            ) : k.code === 'PERFORMANCE' ? (
+              <DonutStatCard
+                key={k.code}
+                label={k.name}
+                percent={k.value}
+                color="#1877F2"
+                sub={kpiSummary(k, showComparison)}
               />
             ) : (
               <ExecutiveKpiCard
@@ -284,7 +295,7 @@ export function OverviewPanel({ filters }: OverviewPanelProps) {
                     barColors: deptRows.map((_, i) => deptColor(i)),
                   },
                 ]}
-                height={Math.max(160, deptRows.length * 34)}
+                labelWidth={deptLabelWidth}
               />
             )}
           </div>

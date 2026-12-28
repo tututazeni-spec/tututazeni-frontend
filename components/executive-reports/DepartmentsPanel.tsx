@@ -49,7 +49,7 @@ const METRICS: Record<MetricKey, MetricDef> = {
     value: (r) => r.trainingCompletion,
   },
   performance: {
-    label: 'Desempenho — metas alcançadas',
+    label: 'Desempenho — progresso médio das metas',
     unit: '%',
     direction: 'HIGHER_IS_BETTER',
     value: (r) => r.performance,
