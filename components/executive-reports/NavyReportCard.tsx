@@ -32,7 +32,7 @@ const BADGE_STYLE: Record<KpiState, CSSProperties> = {
   NO_DATA: { background: '#2474d4', color: '#fff' },
 };
 
-const BAR_HEIGHTS = [26, 44, 62, 88];
+const BAR_HEIGHTS = [10, 18, 26, 36];
 
 export interface NavyReportCardProps {
   title: string;
@@ -75,32 +75,32 @@ export function NavyReportCard({
 
       <div
         aria-hidden
-        className="pointer-events-none absolute bottom-5 right-6 hidden items-end gap-2.5 sm:flex"
+        className="pointer-events-none absolute bottom-4 right-4 hidden items-end gap-1 sm:flex"
       >
         {BAR_HEIGHTS.map((height) => (
           <span
             key={height}
-            className="w-[22px] rounded-md"
+            className="w-2 rounded-sm"
             style={{ height, background: '#1f93ff', opacity: 0.9 }}
           />
         ))}
       </div>
 
-      <div className="relative px-5 py-5 sm:px-8 sm:py-6">
+      <div className="relative px-5 pb-5 pt-3">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="min-w-0">
-            <h4 className="text-xl font-bold leading-tight text-white sm:text-[28px]">
+            <h4 className="text-base font-bold leading-6 text-white">
               {title}
             </h4>
             <span
               aria-hidden
-              className="mt-2 block h-1.5 w-64 max-w-full rounded-full"
+              className="mt-1 block h-1 w-40 max-w-full rounded-full"
               style={UNDERLINE}
             />
           </div>
           {state && (
             <span
-              className="rounded-pill px-4 py-1.5 text-sm font-semibold"
+              className="rounded-pill px-2.5 py-1 text-xs font-semibold"
               style={BADGE_STYLE[state]}
             >
               {STATE_LABEL[state]}

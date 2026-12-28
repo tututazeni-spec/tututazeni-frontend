@@ -102,9 +102,9 @@ function KpiStrategicCard({ kpi: k }: { kpi: ExecutiveKpi }) {
 
   return (
     <NavyReportCard title={k.name} state={k.state}>
-      <p className="mt-3 text-sm text-white sm:text-base">{k.description}</p>
+      <p className="mt-5 text-xs leading-6 text-white">{k.description}</p>
 
-      <dl className="mt-5 grid grid-cols-2 gap-y-4 sm:pr-4 md:grid-cols-5 md:divide-x md:divide-white/60">
+      <dl className="mt-4 grid grid-cols-2 gap-4 md:gap-x-0 md:grid-cols-5 md:divide-x md:divide-white/60">
         <Stat label="Resultado" value={formatKpiValue(k.value, k.unit)} first />
         <Stat
           label="Comparação"
@@ -131,16 +131,16 @@ function KpiStrategicCard({ kpi: k }: { kpi: ExecutiveKpi }) {
       </dl>
 
       <div
-        className="mt-5 border-t pt-4 sm:pr-36"
+        className="mt-4 border-t pt-3 sm:pr-16"
         style={{ borderColor: 'rgba(96,165,250,0.65)' }}
       >
-        <div className="flex gap-4">
+        <div className="flex gap-3">
           <span
             aria-hidden
-            className="w-1.5 shrink-0 rounded-full"
+            className="w-1 shrink-0 rounded-full"
             style={{ background: '#12e07f' }}
           />
-          <div className="min-w-0 space-y-1 break-words text-xs text-white sm:text-[13px]">
+          <div className="min-w-0 space-y-1 break-words text-xs text-white">
             <p>
               <span className="font-bold">Fórmula: </span>
               {k.formula}
@@ -182,9 +182,9 @@ function Stat({ label, value, tone, first }: StatProps) {
       }
     >
       <div className={first ? 'flex flex-col items-start' : 'contents'}>
-        <dt className="text-sm font-medium text-white sm:text-base">{label}</dt>
+        <dt className="text-xs font-medium text-white">{label}</dt>
         <dd
-          className="mt-1 min-w-full text-center text-2xl font-bold leading-tight sm:text-3xl"
+          className="mt-0.5 min-w-full text-center text-lg font-bold"
           style={{ color }}
         >
           {value}

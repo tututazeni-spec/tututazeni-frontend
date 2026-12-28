@@ -26,7 +26,7 @@ const fmt = (n: number) =>
 
 export function ProgressBars({ rows }: { rows: ProgressRow[] }) {
   return (
-    <ul className="mt-5 space-y-5 pb-2 sm:pb-24">
+    <ul className="mt-5 space-y-4 sm:pr-14">
       {rows.map((r) => {
         const scale = Math.max(100, r.actual ?? 0, r.target ?? 0);
         const hasTarget = r.target !== null && r.target !== undefined;
@@ -50,9 +50,7 @@ export function ProgressBars({ rows }: { rows: ProgressRow[] }) {
             className="flex flex-wrap items-center gap-x-5 gap-y-2 sm:flex-nowrap"
           >
             <div className="w-full min-w-0 sm:flex-1">
-              <p className="mb-2 text-sm font-medium text-white sm:text-base">
-                {r.label}
-              </p>
+              <p className="mb-1 text-sm font-medium text-white">{r.label}</p>
               <div
                 className="relative h-3 rounded-full"
                 style={{ background: 'rgba(96,165,250,0.25)' }}
@@ -75,15 +73,15 @@ export function ProgressBars({ rows }: { rows: ProgressRow[] }) {
                 )}
               </div>
             </div>
-            <span className="w-28 shrink-0 border-l border-white/50 py-2 text-center text-xl font-bold sm:text-2xl">
+            <span className="w-24 shrink-0 border-l border-white/50 text-center text-base font-bold leading-9">
               {r.actual === null ? 'Sem dados' : `${fmt(r.actual)}${suffix}`}
             </span>
-            <span className="w-28 shrink-0 border-l border-white/50 py-2 text-center text-base font-semibold">
+            <span className="flex min-h-9 w-24 shrink-0 flex-col justify-center border-l border-white/50 text-center text-xs font-semibold leading-4">
               {r.detail}
               {hasTarget && `Meta ${fmt(r.target as number)}${suffix}`}
               {deviation !== null && (
                 <span
-                  className="block text-xs font-medium"
+                  className="font-medium"
                   style={{
                     color:
                       good === null ? '#c7d4e8' : good ? '#6ee7b7' : '#fda4b4',
