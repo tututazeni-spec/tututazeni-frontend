@@ -49,6 +49,7 @@ import { PendingPhasePanel } from '@/components/executive-reports/PendingPhasePa
 import { RisksPanel } from '@/components/executive-reports/RisksPanel';
 import { SchedulesPanel } from '@/components/executive-reports/SchedulesPanel';
 import { StrategicPanel } from '@/components/executive-reports/StrategicPanel';
+import { TabExportMenu } from '@/components/executive-reports/TabExportMenu';
 import type {
   ExecutiveFilters,
   ExecutiveTab,
@@ -171,6 +172,14 @@ export default function ExecutiveReportsPage() {
                 restrictedScope={restrictedScope}
               />
             )}
+
+            <div className="flex justify-end">
+              <TabExportMenu
+                tab={active.id}
+                label={active.label}
+                filters={filters}
+              />
+            </div>
 
             <TabsContent value="overview">
               <OverviewPanel filters={filters} />
