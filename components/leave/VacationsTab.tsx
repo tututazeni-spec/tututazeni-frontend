@@ -41,6 +41,7 @@ import { PLAN_STATE_CFG, PLAN_STATE_SOLID } from './constants';
 import { NewVacationModal } from './NewVacationModal';
 import { VacationDetailModal } from './VacationDetailModal';
 import type { VacationRow, VacationsResponse } from './types';
+import { MoreFilters } from '@/components/ui/MoreFilters';
 
 const ALL = 'ALL';
 
@@ -237,34 +238,39 @@ export function VacationsTab({ onSelectUser }: VacationsTabProps = {}) {
           />
           <Select
             variant="underline"
-            icon={Landmark}
-            className="w-full"
-            value={filters.unitId || ALL}
-            onValueChange={(v) => set({ unitId: pick(v) })}
-            items={withAll(units.options, 'Todas as unidades')}
-          />
-          <Select
-            variant="underline"
             icon={Building2}
             className="w-full"
             value={filters.departmentId || ALL}
             onValueChange={(v) => set({ departmentId: pick(v) })}
             items={withAll(departments.options, 'Todos os departamentos')}
           />
-          <Select
-            variant="underline"
-            icon={MapPin}
-            className="w-full"
-            value={filters.planState || ALL}
-            onValueChange={(v) => set({ planState: pick(v) })}
-            items={withAll(
-              Object.entries(PLAN_STATE_CFG).map(([value, c]) => ({
-                value,
-                label: c.label,
-              })),
-              'Todos os estados',
-            )}
-          />
+          <MoreFilters
+            values={[filters.unitId, filters.planState]}
+            panelClassName="grid grid-cols-2 md:grid-cols-5"
+          >
+            <Select
+              variant="underline"
+              icon={Landmark}
+              className="w-full"
+              value={filters.unitId || ALL}
+              onValueChange={(v) => set({ unitId: pick(v) })}
+              items={withAll(units.options, 'Todas as unidades')}
+            />
+            <Select
+              variant="underline"
+              icon={MapPin}
+              className="w-full"
+              value={filters.planState || ALL}
+              onValueChange={(v) => set({ planState: pick(v) })}
+              items={withAll(
+                Object.entries(PLAN_STATE_CFG).map(([value, c]) => ({
+                  value,
+                  label: c.label,
+                })),
+                'Todos os estados',
+              )}
+            />
+          </MoreFilters>
         </div>
       </Card>
 

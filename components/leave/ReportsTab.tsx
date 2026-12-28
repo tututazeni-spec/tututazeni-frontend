@@ -50,6 +50,7 @@ import type {
   ReportColumn,
 } from './types';
 import { Checkbox } from '@/components/ui/Checkbox';
+import { MoreFilters } from '@/components/ui/MoreFilters';
 
 const ALL = 'ALL';
 const ABSENTEEISM: LeaveReportKind = 'MONTHLY_ABSENTEEISM';
@@ -142,6 +143,25 @@ export function ReportsTab({ leaveTypes }: ReportsTabProps) {
   const numeric = (c: ReportColumn) =>
     c.type === 'number' || c.type === 'percent';
 
+  const typeSelect = (kind === 'ABSENCES_BY_DEPARTMENT' ||
+    kind === 'LICENSES_BY_TYPE' ||
+    kind === 'PAYROLL_IMPACT') && (
+    <Select
+      variant="underline"
+      icon={Filter}
+      className={cn(pillCls, 'w-44 px-2')}
+      value={filters.leaveTypeCode || ALL}
+      onValueChange={(v) => set({ leaveTypeCode: pick(v) })}
+      items={[
+        { value: ALL, label: 'Todos os tipos' },
+        ...leaveTypes.map((t) => ({
+          value: t.code,
+          label: t.name,
+        })),
+      ]}
+    />
+  );
+
   return (
     <div className="overflow-hidden rounded-card border border-[#0F1F3D]/30 bg-surface shadow-sm">
       <div className="bg-gradient-to-r from-[#0B1730] via-[#0F1F3D] to-[#1D4ED8] px-5 py-4 text-white">
@@ -199,7 +219,24 @@ export function ReportsTab({ leaveTypes }: ReportsTabProps) {
               className={cn(pillCls, 'w-24')}
             />
             {usesDepartment && (
-              <>
+              <Select
+                variant="underline"
+                icon={Building2}
+                className={cn(pillCls, 'w-52 px-2')}
+                value={filters.departmentId || ALL}
+                onValueChange={(v) => set({ departmentId: pick(v) })}
+                items={[
+                  { value: ALL, label: 'Todos os departamentos' },
+                  ...departments.options,
+                ]}
+              />
+            )}
+            {usesDepartment ? (
+              <MoreFilters
+                values={[filters.unitId, filters.leaveTypeCode]}
+                intent="onDarkGhost"
+                panelClassName="border-white/15"
+              >
                 <Select
                   variant="underline"
                   icon={Landmark}
@@ -211,33 +248,10 @@ export function ReportsTab({ leaveTypes }: ReportsTabProps) {
                     ...units.options,
                   ]}
                 />
-                <Select
-                  variant="underline"
-                  icon={Building2}
-                  className={cn(pillCls, 'w-52 px-2')}
-                  value={filters.departmentId || ALL}
-                  onValueChange={(v) => set({ departmentId: pick(v) })}
-                  items={[
-                    { value: ALL, label: 'Todos os departamentos' },
-                    ...departments.options,
-                  ]}
-                />
-              </>
-            )}
-            {(kind === 'ABSENCES_BY_DEPARTMENT' ||
-              kind === 'LICENSES_BY_TYPE' ||
-              kind === 'PAYROLL_IMPACT') && (
-              <Select
-                variant="underline"
-                icon={Filter}
-                className={cn(pillCls, 'w-44 px-2')}
-                value={filters.leaveTypeCode || ALL}
-                onValueChange={(v) => set({ leaveTypeCode: pick(v) })}
-                items={[
-                  { value: ALL, label: 'Todos os tipos' },
-                  ...leaveTypes.map((t) => ({ value: t.code, label: t.name })),
-                ]}
-              />
+                {typeSelect}
+              </MoreFilters>
+            ) : (
+              typeSelect
             )}
             <ExportMenu
               formats={['csv', 'pdf']}
