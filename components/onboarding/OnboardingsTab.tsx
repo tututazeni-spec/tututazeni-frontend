@@ -43,6 +43,7 @@ import {
   ListFilter,
   MapPin,
 } from 'lucide-react';
+import { MoreFilters } from '@/components/ui/MoreFilters';
 
 interface Paginated {
   data: OnboardingPlanListItem[];
@@ -175,54 +176,66 @@ export function OnboardingsTab({
           value={filters.departmentId}
           onValueChange={(v) => updateFilters({ departmentId: v })}
         />
-        <Select
-          variant="underline"
-          icon={Landmark}
-          items={[{ value: 'ALL', label: 'Todas as unidades' }, ...unitOptions]}
-          value={filters.unitId}
-          onValueChange={(v) => updateFilters({ unitId: v })}
-        />
-        <Select
-          variant="underline"
-          icon={Briefcase}
-          items={[
-            { value: 'ALL', label: 'Todos os cargos' },
-            ...positionOptions,
+        <MoreFilters
+          values={[
+            filters.unitId,
+            filters.positionId,
+            filters.progress,
+            filters.from || filters.to,
           ]}
-          value={filters.positionId}
-          onValueChange={(v) => updateFilters({ positionId: v })}
-        />
-        <Select
-          variant="underline"
-          icon={ListFilter}
-          items={PROGRESS_ITEMS}
-          value={filters.progress}
-          onValueChange={(v) => updateFilters({ progress: v })}
-        />
-        <div className="flex items-end gap-2">
-          <div>
-            <label className="mb-1 block font-body text-xs text-ink-faint">
-              De
-            </label>
-            <Input
-              variant="underline"
-              type="date"
-              value={filters.from}
-              onChange={(e) => updateFilters({ from: e.target.value })}
-            />
+        >
+          <Select
+            variant="underline"
+            icon={Landmark}
+            items={[
+              { value: 'ALL', label: 'Todas as unidades' },
+              ...unitOptions,
+            ]}
+            value={filters.unitId}
+            onValueChange={(v) => updateFilters({ unitId: v })}
+          />
+          <Select
+            variant="underline"
+            icon={Briefcase}
+            items={[
+              { value: 'ALL', label: 'Todos os cargos' },
+              ...positionOptions,
+            ]}
+            value={filters.positionId}
+            onValueChange={(v) => updateFilters({ positionId: v })}
+          />
+          <Select
+            variant="underline"
+            icon={ListFilter}
+            items={PROGRESS_ITEMS}
+            value={filters.progress}
+            onValueChange={(v) => updateFilters({ progress: v })}
+          />
+          <div className="flex items-end gap-2">
+            <div>
+              <label className="mb-1 block font-body text-xs text-ink-faint">
+                De
+              </label>
+              <Input
+                variant="underline"
+                type="date"
+                value={filters.from}
+                onChange={(e) => updateFilters({ from: e.target.value })}
+              />
+            </div>
+            <div>
+              <label className="mb-1 block font-body text-xs text-ink-faint">
+                Até
+              </label>
+              <Input
+                variant="underline"
+                type="date"
+                value={filters.to}
+                onChange={(e) => updateFilters({ to: e.target.value })}
+              />
+            </div>
           </div>
-          <div>
-            <label className="mb-1 block font-body text-xs text-ink-faint">
-              Até
-            </label>
-            <Input
-              variant="underline"
-              type="date"
-              value={filters.to}
-              onChange={(e) => updateFilters({ to: e.target.value })}
-            />
-          </div>
-        </div>
+        </MoreFilters>
       </div>
 
       {hasFilter && isLoading ? (
