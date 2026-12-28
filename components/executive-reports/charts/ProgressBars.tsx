@@ -20,6 +20,8 @@ export interface ProgressRow {
 const GREEN = '#12d97c';
 const ROSE = '#f4667f';
 const BLUE = '#3aa0ff';
+// Linhas sem meta (execução de planos): uma cor por linha.
+const ROW_COLORS = [GREEN, '#ffb020', '#c084fc', '#22d3ee', '#f472b6', BLUE];
 
 const fmt = (n: number) =>
   n.toLocaleString('pt-PT', { maximumFractionDigits: 1 });
@@ -27,7 +29,7 @@ const fmt = (n: number) =>
 export function ProgressBars({ rows }: { rows: ProgressRow[] }) {
   return (
     <ul className="mt-5 space-y-4 sm:pr-14">
-      {rows.map((r) => {
+      {rows.map((r, i) => {
         const scale = Math.max(100, r.actual ?? 0, r.target ?? 0);
         const hasTarget = r.target !== null && r.target !== undefined;
         const deviation =
@@ -41,8 +43,14 @@ export function ProgressBars({ rows }: { rows: ProgressRow[] }) {
               ? deviation >= 0
               : deviation <= 0;
         const suffix = r.suffix ?? '%';
-        const fill =
-          good === false ? ROSE : good === null && hasTarget ? BLUE : GREEN;
+        const rowColor = ROW_COLORS[i % ROW_COLORS.length];
+        const fill = !hasTarget
+          ? rowColor
+          : good === false
+            ? ROSE
+            : good === null
+              ? BLUE
+              : GREEN;
 
         return (
           <li
@@ -59,7 +67,8 @@ export function ProgressBars({ rows }: { rows: ProgressRow[] }) {
                   <BarFill
                     className="absolute inset-y-0 left-0 rounded-full"
                     color={fill}
-                    percent={(r.actual / scale) * 100}
+                    // mínimo visível: a 0% mostra um ponto na cor da linha
+                    percent={Math.max(1.5, (r.actual / scale) * 100)}
                   />
                 )}
                 {hasTarget && (
