@@ -39,6 +39,7 @@ import type {
   SessionModality,
 } from './types';
 import { Button } from '@/components/ui/Button';
+import { MoreFilters } from '@/components/ui/MoreFilters';
 
 // Valor do item "Todos os cursos" (o Select não aceita valor vazio).
 const ALL_COURSES = 'ALL';
@@ -229,16 +230,6 @@ export function LiveClassesView({
           </button>
           <Select
             variant="underline"
-            icon={Filter}
-            items={TYPE_ITEMS}
-            value={filters.type}
-            onValueChange={(v) =>
-              onFiltersChange({ type: v as Filters['type'] })
-            }
-            className="w-44"
-          />
-          <Select
-            variant="underline"
             icon={MapPin}
             items={STATUS_ITEMS}
             value={filters.status}
@@ -247,16 +238,28 @@ export function LiveClassesView({
             }
             className="w-44"
           />
-          <Select
-            variant="underline"
-            icon={List}
-            items={MODALITY_ITEMS}
-            value={filters.modality}
-            onValueChange={(v) =>
-              onFiltersChange({ modality: v as Filters['modality'] })
-            }
-            className="w-56"
-          />
+          <MoreFilters values={[filters.type, filters.modality]}>
+            <Select
+              variant="underline"
+              icon={Filter}
+              items={TYPE_ITEMS}
+              value={filters.type}
+              onValueChange={(v) =>
+                onFiltersChange({ type: v as Filters['type'] })
+              }
+              className="w-44"
+            />
+            <Select
+              variant="underline"
+              icon={List}
+              items={MODALITY_ITEMS}
+              value={filters.modality}
+              onValueChange={(v) =>
+                onFiltersChange({ modality: v as Filters['modality'] })
+              }
+              className="w-56"
+            />
+          </MoreFilters>
           {(search ||
             filters.courseId ||
             filters.type ||
