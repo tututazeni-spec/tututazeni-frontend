@@ -3,6 +3,8 @@
 // endpoints e filtros do ecrã (o backend revalida as permissões em cada
 // pedido), achatados numa tabela para lib/tableExport.
 
+import { formatAmount } from '@/lib/format';
+import { availableMetrics } from './departmentMetrics';
 import { apiClient } from '@/lib/apiClient';
 import type { TableExportInput } from '@/lib/tableExport';
 import { STATUS_CFG, TYPE_CFG } from './constants';
@@ -187,30 +189,23 @@ async function departmentBlocks(
     '/executive-reports/charts/departments',
     { params },
   );
+  const metrics = availableMetrics(d.departments);
   return [
-    {
-      title: 'Comparação entre departamentos',
-      columns: [
-        'Departamento',
-        'Colaboradores',
-        'Formação (%)',
-        'Desempenho (%)',
-        'Absentismo (%)',
-        'Rotatividade (%)',
-        'PDI em atraso',
-        'Formações obrigatórias em atraso',
-      ],
-      rows: d.departments.map((r) => [
-        r.name,
-        r.headcount,
-        r.trainingCompletion,
-        r.performance,
-        r.absenteeism,
-        r.turnover,
-        r.overduePdi,
-        r.overdueMandatory,
-      ]),
-    },
+    // Em blocos, para o PDF continuar legível.
+    ...Array.from({ length: Math.ceil(metrics.length / 8) }, (_, i) => {
+      const chunk = metrics.slice(i * 8, i * 8 + 8);
+      return {
+        title: `Comparação entre departamentos (${i + 1})`,
+        columns: ['Departamento', ...chunk.map((m) => m.label)],
+        rows: d.departments.map((r) => [
+          r.name,
+          ...chunk.map((m) => {
+            const v = r[m.key] ?? null;
+            return m.unit === 'money' && v !== null ? formatAmount(v) : v;
+          }),
+        ]),
+      };
+    }),
     {
       title: 'Composição por tipo de vínculo',
       columns: [

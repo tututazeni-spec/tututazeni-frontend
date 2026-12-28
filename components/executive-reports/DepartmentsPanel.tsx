@@ -16,62 +16,19 @@ import { EmptyState } from '@/components/ui/EmptyState';
 import { Select } from '@/components/ui/Select';
 import { Building2 } from 'lucide-react';
 import { deptColor } from './deptColor';
+import {
+  availableMetrics,
+  formatMetric,
+  type DepartmentMetric,
+} from './departmentMetrics';
 import { RankedBars } from './charts/RankedBars';
 import { StackedBars } from './charts/StackedBars';
 import type {
   DepartmentChartsResponse,
-  DepartmentRow,
   ExecutiveFilters,
 } from './dashboardTypes';
 import { filtersToParams } from './filtersToParams';
 import { CONTRACT_LABEL } from './kpiFormat';
-
-type MetricKey =
-  | 'headcount'
-  | 'trainingCompletion'
-  | 'performance'
-  | 'absenteeism'
-  | 'turnover';
-
-interface MetricDef {
-  label: string;
-  unit: '%' | '';
-  direction?: 'HIGHER_IS_BETTER' | 'LOWER_IS_BETTER';
-  value: (r: DepartmentRow) => number | null;
-}
-
-const METRICS: Record<MetricKey, MetricDef> = {
-  headcount: { label: 'Colaboradores', unit: '', value: (r) => r.headcount },
-  trainingCompletion: {
-    label: 'Formação — taxa de conclusão',
-    unit: '%',
-    direction: 'HIGHER_IS_BETTER',
-    value: (r) => r.trainingCompletion,
-  },
-  performance: {
-    label: 'Desempenho — progresso médio das metas',
-    unit: '%',
-    direction: 'HIGHER_IS_BETTER',
-    value: (r) => r.performance,
-  },
-  absenteeism: {
-    label: 'Absentismo',
-    unit: '%',
-    direction: 'LOWER_IS_BETTER',
-    value: (r) => r.absenteeism,
-  },
-  turnover: {
-    label: 'Rotatividade',
-    unit: '%',
-    direction: 'LOWER_IS_BETTER',
-    value: (r) => r.turnover,
-  },
-};
-
-const METRIC_ITEMS = (Object.keys(METRICS) as MetricKey[]).map((k) => ({
-  value: k,
-  label: METRICS[k].label,
-}));
 
 export interface DepartmentsPanelProps {
   filters: ExecutiveFilters;
@@ -82,7 +39,7 @@ export function DepartmentsPanel({
   filters,
   onFiltersChange,
 }: DepartmentsPanelProps) {
-  const [metric, setMetric] = useState<MetricKey>('headcount');
+  const [metric, setMetric] = useState<DepartmentMetric['key']>('headcount');
   const params = filtersToParams(filters);
   const q = useApiQuery<DepartmentChartsResponse>(
     queryKeys.executiveReports.chartsDepartments(params),
@@ -111,9 +68,13 @@ export function DepartmentsPanel({
       />
     );
 
-  const def = METRICS[metric];
-  const target = metric === 'headcount' ? null : (d.targets[metric] ?? null);
-  const fmt = (v: number) => `${v.toLocaleString('pt-PT')}${def.unit}`;
+  const metrics = availableMetrics(d.departments);
+  const def = metrics.find((x) => x.key === metric) ?? metrics[0];
+  const target =
+    (d.targets as Partial<Record<DepartmentMetric['key'], number | null>>)[
+      def.key
+    ] ?? null;
+  const fmt = (v: number) => formatMetric(v, def.unit);
 
   return (
     <div className="space-y-5">
@@ -125,16 +86,16 @@ export function DepartmentsPanel({
           <div className="mb-4 flex flex-wrap items-center justify-end gap-3">
             <Select
               className="min-w-[15rem]"
-              items={METRIC_ITEMS}
-              value={metric}
-              onValueChange={(v) => setMetric(v as MetricKey)}
+              items={metrics.map((x) => ({ value: x.key, label: x.label }))}
+              value={def.key}
+              onValueChange={(v) => setMetric(v as DepartmentMetric['key'])}
             />
           </div>
           <RankedBars
             rows={d.departments.map((r) => ({
               id: r.id,
               label: r.name,
-              value: def.value(r),
+              value: r[def.key] ?? null,
             }))}
             format={fmt}
             target={target}
