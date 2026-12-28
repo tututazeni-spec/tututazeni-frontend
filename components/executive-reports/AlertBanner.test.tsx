@@ -34,6 +34,13 @@ describe('faixa de alerta', () => {
     expect(hidden).toHaveTextContent('1 tarefa em atraso');
     expect(hidden).not.toHaveTextContent('Alertas executivos');
 
+    expect(screen.queryByText('Detectado em')).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Expandir datas' }));
+    expect(screen.getByText('Detectado em')).toBeInTheDocument();
+    expect(screen.getByText('Por atribuir')).toBeInTheDocument();
+    expect(screen.getByText('05/12/2026')).toBeInTheDocument();
+    expect(onToggle).not.toHaveBeenCalled();
+
     fireEvent.click(screen.getByRole('button', { name: /abrir detalhe/ }));
     expect(onToggle).toHaveBeenCalledOnce();
   });

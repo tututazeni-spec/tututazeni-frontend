@@ -1,12 +1,13 @@
 // components/executive-reports/AlertBanner.tsx
 // Faixa azul-marinho de um alerta executivo (public/images/regras2.jpeg):
 // sino com contador, título, totais por gravidade, caixa do alerta e datas.
-// O sino toca e mostra/oculta o texto; o resto da faixa abre o alerta.
+// O sino toca e mostra/oculta o texto; o ponto de exclamação expande as datas
+// e o responsável; o resto da faixa abre o alerta.
 
 'use client';
 
 import { useId, useState } from 'react';
-import { motion, useReducedMotion } from 'framer-motion';
+import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 
 import {
   Bell,
@@ -54,6 +55,8 @@ export function AlertBanner({
   const [showInfo, setShowInfo] = useState(true);
   const reduceMotion = useReducedMotion();
   const infoId = useId();
+  const [showDates, setShowDates] = useState(false);
+  const datesId = useId();
   const total = counts.reduce((sum, c) => sum + c.value, 0);
 
   return (
@@ -158,16 +161,49 @@ export function AlertBanner({
       ))}
 
       <span className="relative flex shrink-0 items-center gap-3 rounded-card border border-white/25 bg-white/10 px-4 py-3">
-        <CircleAlert aria-hidden size={30} className="shrink-0" />
+        <button
+          type="button"
+          onClick={() => setShowDates((v) => !v)}
+          aria-expanded={showDates}
+          aria-controls={datesId}
+          aria-label={showDates ? 'Recolher datas' : 'Expandir datas'}
+          className="relative z-20 flex shrink-0 cursor-pointer rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+        >
+          <motion.span
+            className="flex"
+            animate={reduceMotion ? undefined : { scale: [1, 1.18, 1] }}
+            transition={{ duration: 0.9, repeat: Infinity, repeatDelay: 1.2 }}
+          >
+            <CircleAlert aria-hidden size={30} />
+          </motion.span>
+        </button>
         <span className="block">
           <span className="block text-sm font-bold">{title}</span>
           <span className="block text-xs">{tags.join(' • ')}</span>
         </span>
       </span>
 
-      <Column icon={CalendarDays} label="Detectado em" value={detectedAt} />
-      <Column icon={UserRound} label="Responsável" value={owner} />
-      <Column icon={Clock} label="Prazo" value={dueDate} />
+      <span id={datesId} className="contents">
+        <AnimatePresence initial={false}>
+          {showDates && (
+            <motion.span
+              className="relative flex shrink-0 gap-4 overflow-hidden whitespace-nowrap"
+              initial={{ width: 0, opacity: 0 }}
+              animate={{ width: 'auto', opacity: 1 }}
+              exit={{ width: 0, opacity: 0 }}
+              transition={{ duration: reduceMotion ? 0 : 0.3 }}
+            >
+              <Column
+                icon={CalendarDays}
+                label="Detectado em"
+                value={detectedAt}
+              />
+              <Column icon={UserRound} label="Responsável" value={owner} />
+              <Column icon={Clock} label="Prazo" value={dueDate} />
+            </motion.span>
+          )}
+        </AnimatePresence>
+      </span>
     </div>
   );
 }
