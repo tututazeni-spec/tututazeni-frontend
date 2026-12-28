@@ -55,6 +55,7 @@ import { SubmitEvaluationModal } from './SubmitEvaluationModal';
 import { PURPOSE_LABEL, REQUEST_STATUS_MAP } from './constants';
 import type { Cycle, EvaluationRequestRow } from './types';
 import { formatDateNumeric } from '@/lib/format';
+import { MoreFilters } from '@/components/ui/MoreFilters';
 
 const NewEvaluationWizard = dynamic(() =>
   import('./NewEvaluationWizard').then((m) => m.NewEvaluationWizard),
@@ -382,19 +383,6 @@ export function EvaluationsTab() {
         />
         <Select
           variant="underline"
-          icon={Landmark}
-          items={[
-            { value: ALL, label: 'Todas as unidades' },
-            ...units.map((u) => ({ value: String(u.id), label: u.name })),
-          ]}
-          value={unitId}
-          onValueChange={(v) => {
-            setUnitId(v);
-            setPage(1);
-          }}
-        />
-        <Select
-          variant="underline"
           icon={MapPin}
           items={STATUS_ITEMS}
           value={status}
@@ -403,16 +391,31 @@ export function EvaluationsTab() {
             setPage(1);
           }}
         />
-        <Select
-          variant="underline"
-          icon={Filter}
-          items={PURPOSE_ITEMS}
-          value={purpose}
-          onValueChange={(v) => {
-            setPurpose(v);
-            setPage(1);
-          }}
-        />
+        <MoreFilters values={[unitId, purpose]}>
+          <Select
+            variant="underline"
+            icon={Landmark}
+            items={[
+              { value: ALL, label: 'Todas as unidades' },
+              ...units.map((u) => ({ value: String(u.id), label: u.name })),
+            ]}
+            value={unitId}
+            onValueChange={(v) => {
+              setUnitId(v);
+              setPage(1);
+            }}
+          />
+          <Select
+            variant="underline"
+            icon={Filter}
+            items={PURPOSE_ITEMS}
+            value={purpose}
+            onValueChange={(v) => {
+              setPurpose(v);
+              setPage(1);
+            }}
+          />
+        </MoreFilters>
       </div>
 
       {pendingCycles.length > 0 && (
