@@ -7,7 +7,9 @@ vi.mock('@/lib/apiClient', () => ({ apiClient: { get: vi.fn() } }));
 const get = vi.mocked(apiClient.get);
 
 describe('exportação por separador', () => {
-  beforeEach(() => get.mockReset());
+  beforeEach(() => {
+    get.mockReset();
+  });
 
   it('junta os quadros numa tabela, alinhando as colunas pelo nome', () => {
     const table = mergeBlocks([
