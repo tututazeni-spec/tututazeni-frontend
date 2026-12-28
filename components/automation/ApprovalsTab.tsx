@@ -52,6 +52,7 @@ import type {
 } from './types';
 import { Checkbox } from '@/components/ui/Checkbox';
 import { formatDateTimeNumeric } from '@/lib/format';
+import { MoreFilters } from '@/components/ui/MoreFilters';
 
 const ALL = '__all__';
 
@@ -223,34 +224,37 @@ export function ApprovalsTab() {
           onValueChange={setKind}
           className="min-w-[160px]"
         />
-        <Select
-          variant="underline"
-          icon={Flag}
-          items={[
-            { value: ALL, label: 'Todas as prioridades' },
-            ...Object.entries(PRIORITY_META).map(([value, m]) => ({
-              value,
-              label: m.label,
-            })),
-          ]}
-          value={priority}
-          onValueChange={setPriority}
-          className="min-w-[190px]"
-        />
-        <label className="flex items-center gap-1.5 font-body text-sm text-ink">
-          <Checkbox
-            checked={onlyMine}
-            onChange={(e) => setOnlyMine(e.target.checked)}
+        <MoreFilters values={[priority, onlyMine, onlyOverdue]}>
+          <Select
+            variant="underline"
+            icon={Flag}
+            items={[
+              { value: ALL, label: 'Todas as prioridades' },
+              ...Object.entries(PRIORITY_META).map(([value, m]) => ({
+                value,
+                label: m.label,
+              })),
+            ]}
+            value={priority}
+            onValueChange={setPriority}
+            className="min-w-[190px]"
           />
-          Só as minhas
-        </label>
-        <label className="flex items-center gap-1.5 font-body text-sm text-ink">
-          <Checkbox
-            checked={onlyOverdue}
-            onChange={(e) => setOnlyOverdue(e.target.checked)}
-          />
-          Só em atraso
-        </label>
+          <label className="flex items-center gap-1.5 font-body text-sm text-ink">
+            <Checkbox
+              checked={onlyMine}
+              onChange={(e) => setOnlyMine(e.target.checked)}
+            />
+            Só as minhas
+          </label>
+          <label className="flex items-center gap-1.5 font-body text-sm text-ink">
+            <Checkbox
+              checked={onlyOverdue}
+              onChange={(e) => setOnlyOverdue(e.target.checked)}
+            />
+            Só em atraso
+          </label>
+        </MoreFilters>
+
         <div className="ml-auto">
           <ExportMenu
             formats={['csv', 'pdf']}

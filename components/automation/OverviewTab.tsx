@@ -30,6 +30,7 @@ import { BarChart } from '@/components/ui/charts/BarChart';
 import { DonutChart } from '@/components/ui/charts/DonutChart';
 import { CATEGORY_LABEL } from './constants';
 import type { OverviewData } from './types';
+import { MoreFilters } from '@/components/ui/MoreFilters';
 
 const ALL = '__all__';
 
@@ -141,12 +142,7 @@ export function OverviewTab() {
                 onChange={(e) => setTo(e.target.value)}
               />
             </label>
-            <Select
-              items={GRANULARITY_ITEMS}
-              value={granularity}
-              onValueChange={setGranularity}
-              className="min-w-[130px]"
-            />
+
             <Select
               variant="underline"
               icon={Layers}
@@ -155,14 +151,7 @@ export function OverviewTab() {
               onValueChange={setModule}
               className="min-w-[170px]"
             />
-            <Select
-              variant="underline"
-              icon={LayoutGrid}
-              items={CATEGORY_ITEMS}
-              value={category}
-              onValueChange={setCategory}
-              className="min-w-[170px]"
-            />
+
             <Select
               variant="underline"
               icon={MapPin}
@@ -171,6 +160,22 @@ export function OverviewTab() {
               onValueChange={setStatus}
               className="min-w-[160px]"
             />
+            <MoreFilters values={[category]}>
+              <Select
+                items={GRANULARITY_ITEMS}
+                value={granularity}
+                onValueChange={setGranularity}
+                className="min-w-[130px]"
+              />
+              <Select
+                variant="underline"
+                icon={LayoutGrid}
+                items={CATEGORY_ITEMS}
+                value={category}
+                onValueChange={setCategory}
+                className="min-w-[170px]"
+              />
+            </MoreFilters>
           </div>
           <p className="mt-2 font-body text-micro text-ink-faint">
             Filtros por unidade e departamento ficam disponíveis quando as

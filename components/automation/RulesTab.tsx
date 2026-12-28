@@ -66,6 +66,7 @@ const CreateRuleModal = dynamic(() =>
 );
 import { Checkbox } from '@/components/ui/Checkbox';
 import { formatDateNumeric, formatDateTimeNumeric } from '@/lib/format';
+import { MoreFilters } from '@/components/ui/MoreFilters';
 
 const ALL = '__all__';
 
@@ -387,61 +388,68 @@ export function RulesTab({
           />
           <Select
             variant="underline"
-            icon={LayoutGrid}
-            items={CATEGORY_ITEMS}
-            value={category}
-            onValueChange={setCategory}
-            className="min-w-[160px]"
-          />
-          <Select
-            variant="underline"
             icon={MapPin}
             items={STATUS_ITEMS}
             value={status}
             onValueChange={setStatus}
             className="min-w-[150px]"
           />
-        </div>
-        <div className="flex flex-wrap items-end gap-3">
-          <label className="flex flex-col gap-1 font-body text-xs text-ink-muted">
-            Criada de
-            <Input
-              type="date"
-              value={createdFrom}
-              onChange={(e) => setCreatedFrom(e.target.value)}
+          <MoreFilters
+            values={[
+              category,
+              createdFrom || createdTo,
+              lastRunFrom || lastRunTo,
+              withFailures,
+            ]}
+          >
+            <Select
+              variant="underline"
+              icon={LayoutGrid}
+              items={CATEGORY_ITEMS}
+              value={category}
+              onValueChange={setCategory}
+              className="min-w-[160px]"
             />
-          </label>
-          <label className="flex flex-col gap-1 font-body text-xs text-ink-muted">
-            Criada até
-            <Input
-              type="date"
-              value={createdTo}
-              onChange={(e) => setCreatedTo(e.target.value)}
-            />
-          </label>
-          <label className="flex flex-col gap-1 font-body text-xs text-ink-muted">
-            Última execução de
-            <Input
-              type="date"
-              value={lastRunFrom}
-              onChange={(e) => setLastRunFrom(e.target.value)}
-            />
-          </label>
-          <label className="flex flex-col gap-1 font-body text-xs text-ink-muted">
-            Última execução até
-            <Input
-              type="date"
-              value={lastRunTo}
-              onChange={(e) => setLastRunTo(e.target.value)}
-            />
-          </label>
-          <label className="flex items-center gap-2 pb-2 font-body text-sm text-ink">
-            <Checkbox
-              checked={withFailures}
-              onChange={(e) => setWithFailures(e.target.checked)}
-            />
-            Com falhas
-          </label>
+            <label className="flex flex-col gap-1 font-body text-xs text-ink-muted">
+              Criada de
+              <Input
+                type="date"
+                value={createdFrom}
+                onChange={(e) => setCreatedFrom(e.target.value)}
+              />
+            </label>
+            <label className="flex flex-col gap-1 font-body text-xs text-ink-muted">
+              Criada até
+              <Input
+                type="date"
+                value={createdTo}
+                onChange={(e) => setCreatedTo(e.target.value)}
+              />
+            </label>
+            <label className="flex flex-col gap-1 font-body text-xs text-ink-muted">
+              Última execução de
+              <Input
+                type="date"
+                value={lastRunFrom}
+                onChange={(e) => setLastRunFrom(e.target.value)}
+              />
+            </label>
+            <label className="flex flex-col gap-1 font-body text-xs text-ink-muted">
+              Última execução até
+              <Input
+                type="date"
+                value={lastRunTo}
+                onChange={(e) => setLastRunTo(e.target.value)}
+              />
+            </label>
+            <label className="flex items-center gap-2 pb-2 font-body text-sm text-ink">
+              <Checkbox
+                checked={withFailures}
+                onChange={(e) => setWithFailures(e.target.checked)}
+              />
+              Com falhas
+            </label>
+          </MoreFilters>
           {hasFilters && (
             <Button size="sm" intent="ghost" onClick={clearFilters}>
               Limpar filtros
