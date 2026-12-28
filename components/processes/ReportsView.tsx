@@ -56,6 +56,7 @@ import type {
 } from './types';
 import { LinkButton } from '@/components/ui/LinkButton';
 import { formatDateNumeric } from '@/lib/format';
+import { MoreFilters } from '@/components/ui/MoreFilters';
 
 export interface ReportsViewProps {
   canExport: boolean;
@@ -308,20 +309,6 @@ export function ReportsView({ canExport, onOpenInstance }: ReportsViewProps) {
         />
         <Select
           variant="underline"
-          icon={LayoutTemplate}
-          items={[
-            { value: ALL, label: 'Todos os modelos' },
-            ...(options?.templates ?? []).map((t) => ({
-              value: String(t.id),
-              label: `${t.code} — ${t.title}`,
-            })),
-          ]}
-          value={filters.templateId}
-          onValueChange={(v) => set({ templateId: v })}
-          className="w-52"
-        />
-        <Select
-          variant="underline"
           icon={Filter}
           items={[
             { value: ALL, label: 'Todos os tipos' },
@@ -331,20 +318,36 @@ export function ReportsView({ canExport, onOpenInstance }: ReportsViewProps) {
           onValueChange={(v) => set({ category: v })}
           className="w-44"
         />
-        <Select
-          variant="underline"
-          icon={Layers}
-          items={[
-            { value: ALL, label: 'Todos os módulos' },
-            ...(options?.sourceModules ?? []).map((m) => ({
-              value: m,
-              label: moduleLabel(m),
-            })),
-          ]}
-          value={filters.sourceModule}
-          onValueChange={(v) => set({ sourceModule: v })}
-          className="w-44"
-        />
+        <MoreFilters values={[filters.templateId, filters.sourceModule]}>
+          <Select
+            variant="underline"
+            icon={LayoutTemplate}
+            items={[
+              { value: ALL, label: 'Todos os modelos' },
+              ...(options?.templates ?? []).map((t) => ({
+                value: String(t.id),
+                label: `${t.code} — ${t.title}`,
+              })),
+            ]}
+            value={filters.templateId}
+            onValueChange={(v) => set({ templateId: v })}
+            className="w-52"
+          />
+          <Select
+            variant="underline"
+            icon={Layers}
+            items={[
+              { value: ALL, label: 'Todos os módulos' },
+              ...(options?.sourceModules ?? []).map((m) => ({
+                value: m,
+                label: moduleLabel(m),
+              })),
+            ]}
+            value={filters.sourceModule}
+            onValueChange={(v) => set({ sourceModule: v })}
+            className="w-44"
+          />
+        </MoreFilters>
         {hasFilters && (
           <LinkButton
             type="button"

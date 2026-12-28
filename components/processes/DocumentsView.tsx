@@ -59,6 +59,7 @@ import type {
 } from './types';
 import { LinkButton } from '@/components/ui/LinkButton';
 import { Checkbox } from '@/components/ui/Checkbox';
+import { MoreFilters } from '@/components/ui/MoreFilters';
 
 export interface DocumentsViewProps {
   canManage: boolean;
@@ -271,58 +272,60 @@ export function DocumentsView({
             }}
             className="w-full"
           />
-          <Select
-            variant="underline"
-            icon={ListFilter}
-            items={ASSIGNED_ITEMS}
-            value={assigned}
-            onValueChange={(v) => {
-              setAssigned(v);
-              reset();
-            }}
-            className="w-full"
-          />
-          <div>
-            <Combobox
-              items={[
-                { value: ALL, label: 'Todos os processos' },
-                ...(instances?.data ?? []).map((i) => ({
-                  value: String(i.id),
-                  label: `${i.code} — ${i.name}`,
-                })),
-              ]}
-              value={instanceId || ALL}
+          <MoreFilters values={[assigned, instanceId, required, archived]}>
+            <Select
+              variant="underline"
+              icon={ListFilter}
+              items={ASSIGNED_ITEMS}
+              value={assigned}
               onValueChange={(v) => {
-                setInstanceId(v === ALL ? '' : v);
+                setAssigned(v);
                 reset();
               }}
-              placeholder="Todos os processos"
-              searchPlaceholder="Pesquisar processo…"
-              emptyText="Sem resultados"
+              className="w-full"
             />
-          </div>
-          <div className="flex items-center gap-4">
-            <label className="flex items-center gap-2 font-body text-sm text-ink-muted">
-              <Checkbox
-                checked={required}
-                onChange={(e) => {
-                  setRequired(e.target.checked);
+            <div>
+              <Combobox
+                items={[
+                  { value: ALL, label: 'Todos os processos' },
+                  ...(instances?.data ?? []).map((i) => ({
+                    value: String(i.id),
+                    label: `${i.code} — ${i.name}`,
+                  })),
+                ]}
+                value={instanceId || ALL}
+                onValueChange={(v) => {
+                  setInstanceId(v === ALL ? '' : v);
                   reset();
                 }}
+                placeholder="Todos os processos"
+                searchPlaceholder="Pesquisar processo…"
+                emptyText="Sem resultados"
               />
-              Obrigatórios
-            </label>
-            <label className="flex items-center gap-2 font-body text-sm text-ink-muted">
-              <Checkbox
-                checked={archived}
-                onChange={(e) => {
-                  setArchived(e.target.checked);
-                  reset();
-                }}
-              />
-              Arquivados
-            </label>
-          </div>
+            </div>
+            <div className="flex items-center gap-4">
+              <label className="flex items-center gap-2 font-body text-sm text-ink-muted">
+                <Checkbox
+                  checked={required}
+                  onChange={(e) => {
+                    setRequired(e.target.checked);
+                    reset();
+                  }}
+                />
+                Obrigatórios
+              </label>
+              <label className="flex items-center gap-2 font-body text-sm text-ink-muted">
+                <Checkbox
+                  checked={archived}
+                  onChange={(e) => {
+                    setArchived(e.target.checked);
+                    reset();
+                  }}
+                />
+                Arquivados
+              </label>
+            </div>
+          </MoreFilters>
         </div>
         <div className="flex flex-wrap justify-end gap-2">
           <Button

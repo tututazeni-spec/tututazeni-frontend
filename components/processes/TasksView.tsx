@@ -23,6 +23,7 @@ import { TaskPanel } from './TaskPanel';
 import type { PaginatedTasks, TaskState } from './types';
 import { Checkbox } from '@/components/ui/Checkbox';
 import { ListChecks, MapPin } from 'lucide-react';
+import { MoreFilters } from '@/components/ui/MoreFilters';
 
 export interface TasksViewProps {
   canManage: boolean;
@@ -114,16 +115,18 @@ export function TasksView({ canManage }: TasksViewProps) {
           }}
           className="w-full"
         />
-        <label className="flex items-center gap-2 font-body text-sm text-ink-muted">
-          <Checkbox
-            checked={overdue}
-            onChange={(e) => {
-              setOverdue(e.target.checked);
-              reset();
-            }}
-          />
-          Em atraso
-        </label>
+        <MoreFilters values={[overdue]}>
+          <label className="flex items-center gap-2 font-body text-sm text-ink-muted">
+            <Checkbox
+              checked={overdue}
+              onChange={(e) => {
+                setOverdue(e.target.checked);
+                reset();
+              }}
+            />
+            Em atraso
+          </label>
+        </MoreFilters>
         <span className="font-body text-sm text-ink-faint">
           {data?.total ?? 0} tarefas
         </span>
