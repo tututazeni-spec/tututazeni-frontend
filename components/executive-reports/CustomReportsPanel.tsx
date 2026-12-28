@@ -13,13 +13,14 @@ import { apiClient } from '@/lib/apiClient';
 import { queryKeys } from '@/lib/queryKeys';
 import { STALE_TIME } from '@/lib/queryClient';
 import { cn } from '@/lib/cn';
-import { Badge } from '@/components/ui/Badge';
+import { NineBoxPanel } from '@/components/development-plans/NineBoxPanel';
 import { Button, IconButton } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { Input } from '@/components/ui/Input';
 import { QueryError } from '@/components/ui/QueryError';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { ExportButtons } from './ExportButtons';
+import { ReportTemplateCard } from './ReportTemplateCard';
 import { SectionTables } from './SectionTable';
 import { filtersToParams } from './filtersToParams';
 import type { ExecutiveFilters } from './dashboardTypes';
@@ -163,43 +164,31 @@ export function CustomReportsPanel({ filters }: CustomReportsPanelProps) {
 
   return (
     <div className="space-y-6">
-      <section>
-        <h2 className="mb-3 font-display text-lg font-semibold text-ink">
-          Modelos predefinidos
-        </h2>
-        <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
-          {predefined.map((t) => (
-            <Card key={t.code} className="flex flex-col justify-between p-4">
-              <div>
-                <div className="flex items-start justify-between gap-2">
-                  <div className="font-body text-sm font-semibold text-ink">
-                    {t.name}
-                  </div>
-                  <Badge intent="neutral" dot={false}>
-                    v{t.version}
-                  </Badge>
-                </div>
-                <p className="mt-1 font-body text-xs text-ink-muted">
-                  {t.description}
-                </p>
-              </div>
-              <Button
-                size="sm"
-                className="mt-3 self-start"
+      <NineBoxPanel>
+        <section className="flex flex-col gap-4">
+          <div className="flex items-stretch gap-4">
+            <span aria-hidden="true" className="w-1 rounded-full bg-success" />
+            <h2 className="m-0 font-body text-2xl font-extrabold">
+              Modelos predefinidos
+            </h2>
+          </div>
+          <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
+            {predefined.map((t, i) => (
+              <ReportTemplateCard
+                key={t.code}
+                template={t}
+                index={i}
                 loading={
                   generateTemplate.isPending &&
                   generateTemplate.variables === t.code
                 }
                 disabled={generateTemplate.isPending}
-                onClick={() => generateTemplate.mutate(t.code)}
-              >
-                <FilePlus2 size={14} strokeWidth={1.75} />
-                Gerar com os filtros actuais
-              </Button>
-            </Card>
-          ))}
-        </div>
-      </section>
+                onGenerate={(code) => generateTemplate.mutate(code)}
+              />
+            ))}
+          </div>
+        </section>
+      </NineBoxPanel>
 
       <section className="overflow-hidden rounded-card border border-border">
         <h2 className="bg-brand-dark px-5 py-3 font-display text-lg font-semibold text-white">

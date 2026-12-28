@@ -514,13 +514,6 @@ export function AlertsPanel() {
           <h2 className="font-display text-lg font-semibold text-ink">
             Alertas executivos
           </h2>
-          {(Object.keys(SEVERITY) as AlertSeverity[]).map((s) =>
-            bySeverity[s] ? (
-              <Badge key={s} intent={SEVERITY[s].intent}>
-                {SEVERITY[s].label}: {bySeverity[s]}
-              </Badge>
-            ) : null,
-          )}
         </div>
         <div className="flex items-center gap-2">
           {STATUS_FILTERS.map((f) => (
