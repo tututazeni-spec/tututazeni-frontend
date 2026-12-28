@@ -12,6 +12,7 @@ import { Skeleton } from '@/components/ui/Skeleton';
 import { QueryError } from '@/components/ui/QueryError';
 import { ProgressBars } from './charts/ProgressBars';
 import { NavyReportCard } from './NavyReportCard';
+import { NavyStat } from './NavyStat';
 import { SourcesMatrix } from './SourcesMatrix';
 import type {
   ExecutiveFilters,
@@ -105,12 +106,16 @@ function KpiStrategicCard({ kpi: k }: { kpi: ExecutiveKpi }) {
       <p className="mt-5 text-xs leading-6 text-white">{k.description}</p>
 
       <dl className="mt-4 grid grid-cols-2 gap-4 md:gap-x-0 md:grid-cols-5 md:divide-x md:divide-white/60">
-        <Stat label="Resultado" value={formatKpiValue(k.value, k.unit)} first />
-        <Stat
+        <NavyStat
+          label="Resultado"
+          value={formatKpiValue(k.value, k.unit)}
+          first
+        />
+        <NavyStat
           label="Comparação"
           value={formatKpiValue(k.previousValue, k.unit)}
         />
-        <Stat
+        <NavyStat
           label="Variação"
           value={
             k.change === null
@@ -119,8 +124,8 @@ function KpiStrategicCard({ kpi: k }: { kpi: ExecutiveKpi }) {
           }
           tone={good === null ? undefined : good ? 'good' : 'bad'}
         />
-        <Stat label="Meta" value={formatKpiValue(k.target, k.unit)} />
-        <Stat
+        <NavyStat label="Meta" value={formatKpiValue(k.target, k.unit)} />
+        <NavyStat
           label="Desvio"
           value={
             k.deviation === null
@@ -161,35 +166,5 @@ function KpiStrategicCard({ kpi: k }: { kpi: ExecutiveKpi }) {
         </div>
       </div>
     </NavyReportCard>
-  );
-}
-
-interface StatProps {
-  label: string;
-  value: string;
-  tone?: 'good' | 'bad';
-  /** Primeira coluna: encostada à esquerda, valor centrado sob o rótulo. */
-  first?: boolean;
-}
-
-function Stat({ label, value, tone, first }: StatProps) {
-  const color =
-    tone === 'good' ? '#6ee7b7' : tone === 'bad' ? '#fda4b4' : '#fff';
-  return (
-    <div
-      className={
-        first ? 'flex flex-col items-start' : 'flex flex-col items-center px-2'
-      }
-    >
-      <div className={first ? 'flex flex-col items-start' : 'contents'}>
-        <dt className="text-xs font-medium text-white">{label}</dt>
-        <dd
-          className="mt-0.5 min-w-full text-center text-lg font-bold"
-          style={{ color }}
-        >
-          {value}
-        </dd>
-      </div>
-    </div>
   );
 }
