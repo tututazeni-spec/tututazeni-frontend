@@ -146,7 +146,7 @@ const RULES: Rule[] = [
   [/capacidade|taxa de ocupação/, Gauge, 'blue'],
 
   // Aprendizagem e avaliação.
-  [/nps|satisfação — avaliação|avaliação média|feedback/, ThumbsUp, 'green'],
+  [/nps|satisfação — avaliação|avaliação média|apreciação|feedback/, ThumbsUp, 'green'],
   [/avaliações — tentativas|tentativas/, ListChecks, 'blue'],
   [
     /pontuação|média global|média ponderada|performance|desempenho/,
@@ -165,7 +165,7 @@ const RULES: Rule[] = [
   // Restantes.
   [/conteúdo|visualizações/, Eye, 'blue'],
   [/auditoria/, ShieldCheck, 'blue'],
-  [/eventos|check-ins|presença nas sessões/, CalendarDays, 'blue'],
+  [/eventos|registos de entrada|presença nas sessões/, CalendarDays, 'blue'],
   [/pdi/, ListChecks, 'blue'],
   [/sucessão/, Network, 'blue'],
   [/pedidos/, LifeBuoy, 'blue'],
