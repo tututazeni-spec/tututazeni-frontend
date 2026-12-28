@@ -21,7 +21,10 @@ const text = (v: string | number | null | undefined): string =>
   v === null || v === undefined ? '' : String(v);
 
 // Uma célula que começa por = + - @ seria executada como fórmula no Excel.
-const safe = (v: string): string => (/^[=+\-@\t\r]/.test(v) ? `'${v}` : v);
+// Um montante negativo ("-45 200,00") é um número, não uma fórmula.
+const AMOUNT = /^-\d{1,3}(\u00a0\d{3})*,\d{2}( [A-Za-z]{2,3})?$/;
+const safe = (v: string): string =>
+  /^[=+\-@\t\r]/.test(v) && !AMOUNT.test(v) ? `'${v}` : v;
 
 const csvCell = (v: string): string =>
   /[",\r\n;]/.test(v) ? `"${v.replace(/"/g, '""')}"` : v;

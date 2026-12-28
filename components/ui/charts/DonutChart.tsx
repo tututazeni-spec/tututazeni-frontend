@@ -5,7 +5,8 @@
 
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
+import { HoverFx } from '../HoverFx';
+import { useEffect, useMemo, useContext, useState } from 'react';
 import { AnimatePresence, animate } from 'framer-motion';
 import { cn } from '@/lib/cn';
 import { ChartTooltip } from './ChartTooltip';
@@ -76,6 +77,7 @@ export function DonutChart({
   className,
 }: DonutChartProps) {
   const [hover, setHover] = useState<number | null>(null);
+  const hoverFx = useContext(HoverFx);
   const { ref, seen, reduce } = useChartReveal();
   // Efeito "fatias a desenhar-se": varredura de 0 a 360° ao entrar no ecrã.
   const [sweep, setSweep] = useState(reduce ? 1 : 0);
@@ -166,7 +168,7 @@ export function DonutChart({
                 fill={d.color}
                 style={{
                   transformOrigin: `${cx}px ${cy}px`,
-                  transform: hover === i ? 'scale(1.04)' : undefined,
+                  transform: hoverFx && hover === i ? 'scale(1.04)' : undefined,
                   transition: 'transform 0.15s ease-out',
                 }}
                 onMouseEnter={() => setHover(i)}

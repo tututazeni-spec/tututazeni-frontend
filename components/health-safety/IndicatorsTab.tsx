@@ -4,6 +4,7 @@
 // pirâmide de segurança, quebras e exportações. Só dados agregados; nunca dados clínicos.
 'use client';
 
+import { formatKz } from '@/lib/format';
 import { useMemo, useState } from 'react';
 import { Activity, AlertOctagon, CalendarX2, Wallet } from 'lucide-react';
 import { StatusPill } from '@/components/compliance/shared';
@@ -247,7 +248,11 @@ export function IndicatorsTab() {
                 <KpiCard
                   icon={Wallet}
                   label="Custo de acidentes"
-                  value={d.reactive.cost}
+                  value={
+                    d.reactive.cost == null
+                      ? d.reactive.cost
+                      : formatKz(Number(d.reactive.cost))
+                  }
                 />
               </KpiGrid>
               <p className="font-body text-xs text-ink-muted">

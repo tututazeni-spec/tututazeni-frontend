@@ -4,6 +4,7 @@
 
 'use client';
 
+import { formatAmount } from '@/lib/format';
 import { useState } from 'react';
 import { Input } from '@/components/ui/Input';
 
@@ -16,8 +17,6 @@ export interface MoneyInputProps {
   variant?: 'capsule' | 'underline';
 }
 
-const SUFFIX = ',00';
-
 /** Converte o valor vindo da API ("150000.00") em algarismos inteiros. */
 export function toDigits(v: string | number | null | undefined): string {
   if (v === null || v === undefined) return '';
@@ -26,7 +25,7 @@ export function toDigits(v: string | number | null | undefined): string {
 
 export function MoneyInput({ id, value, onChange, variant }: MoneyInputProps) {
   const [focused, setFocused] = useState(false);
-  const display = focused || !value ? value : `${value}${SUFFIX}`;
+  const display = focused || !value ? value : formatAmount(Number(value));
 
   return (
     <Input

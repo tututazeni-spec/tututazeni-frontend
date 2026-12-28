@@ -5,6 +5,7 @@
 
 'use client';
 
+import { formatAmount } from '@/lib/format';
 import Link from 'next/link';
 import { useState } from 'react';
 import { useApiQuery } from '@/hooks/useApiQuery';
@@ -21,8 +22,7 @@ function currentPeriod(): string {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
 }
 
-const money = (v?: number) =>
-  new Intl.NumberFormat('pt-PT', { maximumFractionDigits: 0 }).format(v ?? 0);
+const money = (v?: number) => formatAmount(v ?? 0);
 
 export function PayrollPanel() {
   const [period, setPeriod] = useState(currentPeriod());

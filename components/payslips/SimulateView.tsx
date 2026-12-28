@@ -30,7 +30,7 @@ import { Button } from '@/components/ui/Button';
 import { EditTaxRulesModal } from '@/components/payroll/EditTaxRulesModal';
 import type { TaxConfig } from '@/components/payroll/insightTypes';
 import { apiClient } from '@/lib/apiClient';
-import { formatKz as fmtKz } from '@/lib/format';
+import { formatAmount, formatKz as fmtKz } from '@/lib/format';
 import { cn } from '@/lib/cn';
 import {
   Table,
@@ -358,16 +358,16 @@ export function SimulateView() {
                 >
                   <TableCell className="py-1.5 text-xs">{i + 1}</TableCell>
                   <TableCell className="py-1.5 text-right font-body text-xs tabular-nums">
-                    {b.min.toLocaleString('pt-AO')}
+                    {formatAmount(b.min)}
                   </TableCell>
                   <TableCell className="py-1.5 text-right font-body text-xs tabular-nums">
-                    {b.max == null ? '—' : b.max.toLocaleString('pt-AO')}
+                    {b.max == null ? '—' : formatAmount(b.max)}
                   </TableCell>
                   <TableCell className="py-1.5 text-right text-xs tabular-nums">
                     {b.rate === 0 ? 'Isento' : pct(b.rate)}
                   </TableCell>
                   <TableCell className="py-1.5 text-right font-body text-xs tabular-nums">
-                    {(b.deduction ?? 0).toLocaleString('pt-AO')}
+                    {formatAmount(b.deduction ?? 0)}
                   </TableCell>
                 </TableRow>
               ))}

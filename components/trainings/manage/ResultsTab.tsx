@@ -5,6 +5,7 @@
 
 'use client';
 
+import { formatKz } from '@/lib/format';
 import { useApiQuery } from '@/hooks/useApiQuery';
 import { queryKeys } from '@/lib/queryKeys';
 import { STALE_TIME } from '@/lib/queryClient';
@@ -24,10 +25,7 @@ import { Skeleton } from '@/components/ui/Skeleton';
 import type { TrainingResults } from '../types';
 
 function kz(value: number): string {
-  return (
-    new Intl.NumberFormat('pt-PT', { maximumFractionDigits: 2 }).format(value) +
-    ' AOA'
-  );
+  return formatKz(value);
 }
 
 interface ResultsTabProps {

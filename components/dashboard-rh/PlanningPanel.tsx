@@ -10,7 +10,7 @@ import { EmptyState } from '@/components/ui/EmptyState';
 import { DonutStatCard } from '@/components/ui/charts/DonutStatCard';
 import { NavyStatCard } from '@/components/ui/NavyStatCard';
 import { Skeleton } from '@/components/ui/Skeleton';
-import { compact, int, pct } from '@/components/workforce-planning/format';
+import { money, int, pct } from '@/components/workforce-planning/format';
 import { useWfpOverview } from '@/hooks/useWorkforcePlanning';
 
 export function PlanningPanel() {
@@ -81,7 +81,7 @@ export function PlanningPanel() {
           href={href}
           icon={Wallet}
           label={`Orçamento de RH ${data.budget.fiscalYear}`}
-          value={compact(data.budget.total)}
+          value={money(data.budget.total)}
           sub="Versão vigente"
           tone="blue"
         />

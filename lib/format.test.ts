@@ -88,12 +88,12 @@ describe('getInitials', () => {
 describe('formatKz', () => {
   // Nota: o separador de milhar do CLDR pt-AO é um espaço (não-quebrável),
   // não um ponto — verificado directamente com Intl, não assumido.
-  test('formata com separador de milhar e sufixo AOA, sem casas decimais', () => {
-    expect(formatKz(150000)).toBe('150 000 AOA');
+  test('formata com separador de milhar e sufixo AOA, com duas casas decimais', () => {
+    expect(formatKz(150000)).toBe('150\u00a0000,00 AOA');
   });
 
   test('trata 0 como valor válido, não como ausência de valor', () => {
-    expect(formatKz(0)).toBe('0 AOA');
+    expect(formatKz(0)).toBe('0,00 AOA');
   });
 
   test('devolve — para null', () => {
@@ -133,7 +133,8 @@ describe('timeAgo', () => {
 });
 
 describe('daysAgo', () => {
-  const ago = (days: number) => new Date(Date.now() - days * 86_400_000 - 1000).toISOString();
+  const ago = (days: number) =>
+    new Date(Date.now() - days * 86_400_000 - 1000).toISOString();
 
   test('hoje / ontem / há N dias', () => {
     expect(daysAgo(new Date().toISOString())).toBe('hoje');
@@ -172,14 +173,19 @@ describe('getInitials (fallback)', () => {
 describe('formatDateTime com dateStyle/timeStyle', () => {
   test('não mistura com os campos por omissão', () => {
     expect(() =>
-      formatDateTime('2024-03-05T12:00:00Z', { dateStyle: 'short', timeStyle: 'short' }),
+      formatDateTime('2024-03-05T12:00:00Z', {
+        dateStyle: 'short',
+        timeStyle: 'short',
+      }),
     ).not.toThrow();
   });
 });
 
 describe('formatDateTimeNumeric', () => {
   test('formata dd/mm/aaaa, hh:mm', () => {
-    expect(formatDateTimeNumeric('2024-03-05T12:00:00Z')).toMatch(/^05\/03\/2024,? \d{2}:\d{2}$/);
+    expect(formatDateTimeNumeric('2024-03-05T12:00:00Z')).toMatch(
+      /^05\/03\/2024,? \d{2}:\d{2}$/,
+    );
   });
   test('devolve — para vazio', () => {
     expect(formatDateTimeNumeric(null)).toBe('—');
@@ -198,8 +204,8 @@ describe('formatIsoDay', () => {
 
 describe('formatMoney', () => {
   test('junta o número agrupado e a moeda', () => {
-    expect(formatMoney(1500, 'USD')).toMatch(/^1.500 USD$/);
-    expect(formatMoney(0)).toBe('0 AOA');
+    expect(formatMoney(1500, 'USD')).toBe('1\u00a0500,00 USD');
+    expect(formatMoney(0)).toBe('0,00 AOA');
   });
   test('devolve — para null', () => {
     expect(formatMoney(null)).toBe('—');

@@ -17,6 +17,8 @@ import {
 } from 'react';
 import { motion, useDragControls, useReducedMotion } from 'framer-motion';
 
+import { HoverFx } from './HoverFx';
+
 const InsideLift = createContext(false);
 
 export interface LiftProps {
@@ -34,6 +36,7 @@ const NO_DRAG =
 
 export function Lift({ children, i, className, draggable = true }: LiftProps) {
   const reduce = useReducedMotion();
+  const hoverFx = useContext(HoverFx);
   const controls = useDragControls();
   const moved = useRef(false);
   const ref = useRef<HTMLDivElement>(null);
@@ -62,7 +65,11 @@ export function Lift({ children, i, className, draggable = true }: LiftProps) {
           },
         }}
         viewport={{ amount: 0.15 }}
-        whileHover={{ y: -5, transition: { duration: 0.2, delay: 0 } }}
+        whileHover={
+          hoverFx
+            ? { y: -5, transition: { duration: 0.2, delay: 0 } }
+            : undefined
+        }
       >
         <motion.div
           className="h-full"

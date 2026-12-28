@@ -5,6 +5,7 @@
 
 'use client';
 
+import { formatKz } from '@/lib/format';
 import { useState } from 'react';
 import { X } from 'lucide-react';
 import { useApiMutation, useApiQuery } from '@/hooks/useApiQuery';
@@ -34,10 +35,16 @@ export interface PositionDetailModalProps {
 }
 
 function fmtMoney(value: number | null) {
-  return value != null ? `${value.toLocaleString('pt-AO')} AOA` : '—';
+  return formatKz(value);
 }
 
-function Field({ label, children }: { label: string; children: React.ReactNode }) {
+function Field({
+  label,
+  children,
+}: {
+  label: string;
+  children: React.ReactNode;
+}) {
   return (
     <div>
       <dt className="text-xs font-semibold uppercase tracking-wide text-black">
@@ -49,7 +56,13 @@ function Field({ label, children }: { label: string; children: React.ReactNode }
 }
 
 /** Secção com título e filete, para separar blocos do cartão. */
-function Section({ title, children }: { title: string; children: React.ReactNode }) {
+function Section({
+  title,
+  children,
+}: {
+  title: string;
+  children: React.ReactNode;
+}) {
   return (
     <section className="border-t border-brand-line pt-4">
       <h4 className="mb-2 text-xs font-bold uppercase tracking-wide text-black">
@@ -78,10 +91,16 @@ function toLines(text: string): string[] {
     .filter(Boolean);
 }
 
-export function PositionDetailModal({ positionId, onClose }: PositionDetailModalProps) {
+export function PositionDetailModal({
+  positionId,
+  onClose,
+}: PositionDetailModalProps) {
   const { data: me } = useCurrentUser();
   // Escrita do mapeamento de competências é ADMIN/RH (backend); evita 403 a GESTOR.
-  const canManage = isRoleAllowed(ADMIN_ROLES, me?.role?.name as Role | undefined);
+  const canManage = isRoleAllowed(
+    ADMIN_ROLES,
+    me?.role?.name as Role | undefined,
+  );
   const notify = useToast();
   const confirm = useConfirm();
   const [picked, setPicked] = useState<DirectoryUser | null>(null);
@@ -93,7 +112,8 @@ export function PositionDetailModal({ positionId, onClose }: PositionDetailModal
 
   const invalidateKeys = [queryKeys.departments.all];
   const assign = useApiMutation(
-    (userId: number) => apiClient.post(`/positions/${positionId}/assign`, { userId }),
+    (userId: number) =>
+      apiClient.post(`/positions/${positionId}/assign`, { userId }),
     {
       invalidateKeys,
       onSuccess: () => {
@@ -101,16 +121,25 @@ export function PositionDetailModal({ positionId, onClose }: PositionDetailModal
         notify({ title: 'Cargo atribuído', intent: 'success' });
       },
       onError: (e) =>
-        notify({ title: 'Não foi possível atribuir o cargo', description: e.message, intent: 'danger' }),
+        notify({
+          title: 'Não foi possível atribuir o cargo',
+          description: e.message,
+          intent: 'danger',
+        }),
     },
   );
   const unassign = useApiMutation(
-    (userId: number) => apiClient.delete(`/positions/${positionId}/users/${userId}`),
+    (userId: number) =>
+      apiClient.delete(`/positions/${positionId}/users/${userId}`),
     {
       invalidateKeys,
       onSuccess: () => notify({ title: 'Cargo retirado', intent: 'success' }),
       onError: (e) =>
-        notify({ title: 'Não foi possível retirar o cargo', description: e.message, intent: 'danger' }),
+        notify({
+          title: 'Não foi possível retirar o cargo',
+          description: e.message,
+          intent: 'danger',
+        }),
     },
   );
   const removeUser = async (userId: number, name: string) => {
@@ -160,7 +189,8 @@ export function PositionDetailModal({ positionId, onClose }: PositionDetailModal
                 {new Date(p.createdAt).toLocaleDateString('pt-AO')}
               </Field>
               <Field label="Posições (planeado / ocupadas / vagas)">
-                {p.headcountPlanned ?? 0} / {p.headcountOccupied} / {p.vacancies}
+                {p.headcountPlanned ?? 0} / {p.headcountOccupied} /{' '}
+                {p.vacancies}
               </Field>
               <Field label="Estrutura salarial">
                 {fmtMoney(p.salaryMin)} – {fmtMoney(p.salaryMax)}
@@ -187,7 +217,9 @@ export function PositionDetailModal({ positionId, onClose }: PositionDetailModal
             {(p.requiredTraining || p.requiredExperience) && (
               <div className="grid grid-cols-2 gap-x-6 gap-y-4 border-t border-brand-line pt-4">
                 {p.requiredTraining && (
-                  <Field label="Formação necessária">{p.requiredTraining}</Field>
+                  <Field label="Formação necessária">
+                    {p.requiredTraining}
+                  </Field>
                 )}
                 {p.requiredExperience && (
                   <Field label="Experiência necessária">
@@ -199,7 +231,9 @@ export function PositionDetailModal({ positionId, onClose }: PositionDetailModal
 
             {p.competencies.length > 0 && (
               <Section title="Competências">
-                <BulletList items={p.competencies.map((c) => c.competency.name)} />
+                <BulletList
+                  items={p.competencies.map((c) => c.competency.name)}
+                />
               </Section>
             )}
 
@@ -217,7 +251,10 @@ export function PositionDetailModal({ positionId, onClose }: PositionDetailModal
 
             <Section title={`Colaboradores neste cargo (${p.users.length})`}>
               {p.users.length === 0 ? (
-                <EmptyState variant="inline" title="Sem colaboradores atribuídos" />
+                <EmptyState
+                  variant="inline"
+                  title="Sem colaboradores atribuídos"
+                />
               ) : (
                 <div className="space-y-2">
                   {p.users.map((u) => (

@@ -20,7 +20,7 @@ import {
 } from '@/components/ui/Table';
 import { kpiStyle } from './kpiStyle';
 import { PercentGauge } from './PercentGauge';
-import { formatAmount } from './utils';
+import { formatAmount } from '@/lib/format';
 import type { CatalogReport } from './types';
 
 /** Linhas mostradas no ecrã por tabela; a exportação leva todas. */
@@ -81,7 +81,11 @@ const BUDGET_COLUMNS = new Set([
   'totalCost',
   'budget',
   'actualCost',
+  'cost',
 ]);
+
+/** Indicadores em dinheiro que não usam carteira. */
+const MONEY_CARDS = new Set(['Custo por contratação', 'Custo total']);
 
 // Colunas em dinheiro das tabelas salariais (chaves do backend). Só valem nos
 // relatórios com carteiras: noutros, «overtime» são horas.
@@ -286,7 +290,11 @@ export function CatalogOutput({ report }: { report: CatalogReport }) {
                 key={kpi.label}
                 {...kpiStyle(kpi.label)}
                 label={kpi.label}
-                value={kpi.value ?? '—'}
+                value={
+                  MONEY_CARDS.has(kpi.label)
+                    ? toAmount(kpi.value)
+                    : (kpi.value ?? '—')
+                }
               />
             ),
           )}

@@ -3,6 +3,7 @@
 // aprovação (quem prepara ≠ quem aprova), ficheiro de transferências, envio e importação do retorno.
 'use client';
 
+import { formatAmount, formatMoney } from '@/lib/format';
 import { useState } from 'react';
 import { Banknote, Download, FileUp, Plus } from 'lucide-react';
 import { AlertCard } from '@/components/ui/AlertCard';
@@ -151,7 +152,7 @@ function BatchModal({ id, onClose }: { id: string; onClose: () => void }) {
                 <StateBadge map={BATCH_STATUS} value={b.status} />
                 <strong>{b.reference}</strong>
                 <span>
-                  {b.totalAmount} {b.currency} ·{' '}
+                  {formatMoney(Number(b.totalAmount), b.currency)} ·{' '}
                   {t('{n} pagamento(s)', { n: b.totalLines })}
                 </span>
               </div>
@@ -188,7 +189,7 @@ function BatchModal({ id, onClose }: { id: string; onClose: () => void }) {
                     <TableRow key={l.id}>
                       <TableCell>{l.fullName ?? '—'}</TableCell>
                       <TableCell>{l.iban}</TableCell>
-                      <TableCell>{l.amount}</TableCell>
+                      <TableCell>{formatAmount(Number(l.amount))}</TableCell>
                       <TableCell>
                         {l.status === 'PAID'
                           ? t('Pago')
@@ -414,7 +415,7 @@ export function BankTab({ goTo }: { goTo: (tab: IntTabId) => void }) {
                               </Button>
                             </TableCell>
                             <TableCell>
-                              {b.totalAmount} {b.currency}
+                              {formatMoney(Number(b.totalAmount), b.currency)}
                             </TableCell>
                             <TableCell>{b.totalLines}</TableCell>
                             <TableCell>

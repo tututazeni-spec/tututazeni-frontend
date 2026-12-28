@@ -1,12 +1,12 @@
 // components/roi-impact/utils.ts
-// Formatação de valores monetários abreviados (AOA 1.2M, AOA 340K, ...) e
+// Formatação de valores monetários (1 200 000,00 AOA) e
 // mapa de nível de confiança (HIGH/MEDIUM/LOW) para label + intent do Badge
 // da fundação de design. Extraído de app/(platform)/roi-impact/page.tsx.
 
+import { formatKz } from '@/lib/format';
+
 export function fmt$(val: number): string {
-  if (val >= 1000000) return `AOA ${(val / 1000000).toFixed(1)}M`;
-  if (val >= 1000) return `AOA ${(val / 1000).toFixed(0)}K`;
-  return `AOA ${val.toLocaleString()}`;
+  return formatKz(val);
 }
 
 // Normaliza texto livre vindo do backend (insights, narrativas, alertas):
