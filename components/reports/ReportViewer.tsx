@@ -34,7 +34,9 @@ interface ReportViewerProps {
 
 export function ReportViewer({ template, onBack }: ReportViewerProps) {
   const [range, setRange] = useState<ReportRange>(() => ({
-    ...defaultRange(1),
+    // A retenção precisa de admissões antigas: com 1 mês nenhuma coorte chega
+    // aos 6 meses (o backend usa 3 anos, mas as datas enviadas anulam-no).
+    ...defaultRange(template.reportKey === 'retention' ? 36 : 1),
     deptId: '',
   }));
   const [submitted, setSubmitted] = useState<ReportRange>(range);

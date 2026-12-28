@@ -51,3 +51,20 @@ describe('ReportViewer: exportar', () => {
     expect(vi.mocked(downloadCsvAsPdf).mock.lastCall?.[0]).toBe(`${base}csv`);
   });
 });
+
+describe('ReportViewer: período por omissão', () => {
+  const days = (key: string) => {
+    const { container, unmount } = open(key);
+    const [from, to] = [
+      ...container.querySelectorAll<HTMLInputElement>('input[type="date"]'),
+    ].map((i) => Date.parse(i.value));
+    unmount();
+    return (to - from) / 86_400_000;
+  };
+
+  // Só há retenção a mostrar em coortes com 6, 12 ou 24 meses.
+  it('recua 3 anos na retenção por coorte e 1 mês nos restantes', () => {
+    expect(days('retention')).toBeGreaterThan(730);
+    expect(days('payroll-earnings')).toBe(30);
+  });
+});
