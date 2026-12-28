@@ -317,8 +317,15 @@ export function CatalogOutput({ report }: { report: CatalogReport }) {
           <h4 className="font-display text-sm font-semibold text-ink">
             {section.title}
           </h4>
-          {/* Tabela de leitura: sem realce nem cursor de texto. */}
-          <Table className="cursor-default">
+          {/* Tabela de leitura: sem realce nem cursor de texto. Com duas
+              colunas, largura fixa a meio: a 2.ª fica alinhada entre tabelas. */}
+          <Table
+            className={
+              section.columns.length === 2
+                ? 'table-fixed cursor-default'
+                : 'cursor-default'
+            }
+          >
             <TableHead>
               <TableRow className="select-none hover:bg-transparent">
                 {section.columns.map((c) => (
