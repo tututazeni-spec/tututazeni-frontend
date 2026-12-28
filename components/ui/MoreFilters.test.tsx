@@ -26,9 +26,9 @@ describe('MoreFilters', () => {
   });
 
   it('ignora valores vazios', () => {
-    expect(
-      countActiveFilters([undefined, null, '', false, 'ALL', 'all']),
-    ).toBe(0);
+    expect(countActiveFilters([undefined, null, '', false, 'ALL', 'all'])).toBe(
+      0,
+    );
     expect(countActiveFilters([0, 'a'])).toBe(2);
   });
 });
