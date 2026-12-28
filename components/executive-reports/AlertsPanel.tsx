@@ -14,7 +14,6 @@ import {
   ChevronDown,
   ChevronRight,
   ExternalLink,
-  GraduationCap,
   Info,
 } from 'lucide-react';
 import { useApiMutation, useApiQuery } from '@/hooks/useApiQuery';
@@ -253,15 +252,14 @@ function AlertRow({ alert }: { alert: ExecutiveAlert }) {
     const pct = percentFromDescription(alert.description);
     const color = SEVERITY_COLOR[alert.severity];
     return (
-      <div className="overflow-hidden rounded-panel bg-gradient-to-br from-brand via-brand-mid to-brand-dark p-4 text-white shadow-[0_8px_24px_rgba(15,31,61,0.25)]">
+      <div className="overflow-hidden rounded-panel bg-gradient-to-br from-brand via-brand-mid to-brand-dark text-white shadow-[0_8px_24px_rgba(15,31,61,0.25)]">
         <button
           type="button"
           onClick={() => setOpen((o) => !o)}
-          className="block w-full text-left"
+          className="block w-full cursor-pointer p-4 text-left"
           aria-expanded={open}
         >
           <div className="mb-2 flex items-center gap-3">
-            <GraduationCap className="h-6 w-6" strokeWidth={1.8} aria-hidden />
             <h3 className="font-display text-base font-bold uppercase tracking-wide">
               {alert.title}
             </h3>
@@ -323,7 +321,7 @@ function AlertRow({ alert }: { alert: ExecutiveAlert }) {
           </div>
         </button>
         <Collapse open={open}>
-          <div className="mt-3 rounded-card bg-surface p-3 text-ink">
+          <div className="mx-4 mb-4 rounded-card bg-surface p-3 text-ink">
             {expandedContent}
           </div>
         </Collapse>
