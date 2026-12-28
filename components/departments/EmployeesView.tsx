@@ -44,6 +44,7 @@ import { DepartmentExportMenu, fetchAllRows } from './DepartmentExportMenu';
 import { EmployeePreviewPanel } from './EmployeePreviewPanel';
 import { BreakdownCard } from './BreakdownCard';
 import { formatDateNumeric } from '@/lib/format';
+import { MoreFilters } from '@/components/ui/MoreFilters';
 
 function flattenTree(
   nodes: DepartmentNode[],
@@ -195,24 +196,26 @@ export function EmployeesView() {
             }}
           />
         </div>
-        <div className="min-w-[170px]">
-          <Select
-            variant="underline"
-            icon={FileText}
-            items={[
-              { value: 'ALL', label: 'Todos os vínculos' },
-              ...Object.entries(CONTRACT_LABELS).map(([value, label]) => ({
-                value,
-                label,
-              })),
-            ]}
-            value={contractType || 'ALL'}
-            onValueChange={(v) => {
-              setContractType(v === 'ALL' ? '' : v);
-              setPage(1);
-            }}
-          />
-        </div>
+        <MoreFilters values={[contractType]}>
+          <div className="min-w-[170px]">
+            <Select
+              variant="underline"
+              icon={FileText}
+              items={[
+                { value: 'ALL', label: 'Todos os vínculos' },
+                ...Object.entries(CONTRACT_LABELS).map(([value, label]) => ({
+                  value,
+                  label,
+                })),
+              ]}
+              value={contractType || 'ALL'}
+              onValueChange={(v) => {
+                setContractType(v === 'ALL' ? '' : v);
+                setPage(1);
+              }}
+            />
+          </div>
+        </MoreFilters>
         <div className="min-w-[160px]">
           <Select
             variant="underline"
