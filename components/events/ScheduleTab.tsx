@@ -67,6 +67,7 @@ import {
   StepPanel,
   useStepper,
 } from '@/components/ui/Stepper';
+import { MoreFilters } from '@/components/ui/MoreFilters';
 
 interface Paginated<T> {
   data: T[];
@@ -256,23 +257,6 @@ export function ScheduleTab() {
             }}
             className="w-56"
           />
-          <Combobox
-            variant="underline"
-            icon={CalendarDays}
-            items={[
-              { value: 'ALL', label: 'Todos os eventos' },
-              ...eventOptions,
-            ]}
-            value={eventFilter}
-            onValueChange={(v) => {
-              setEventFilter(v);
-              setPage(1);
-            }}
-            placeholder="Filtrar por evento"
-            searchPlaceholder="Pesquisar evento…"
-            emptyText="Nenhum evento encontrado"
-            className="w-64"
-          />
           <Select
             variant="underline"
             icon={MapPin}
@@ -296,30 +280,49 @@ export function ScheduleTab() {
               setPage(1);
             }}
           />
-          <Select
-            variant="underline"
-            icon={Landmark}
-            items={[
-              { value: 'ALL', label: 'Todas as unidades' },
-              ...unitOptions,
-            ]}
-            value={unitId}
-            onValueChange={(v) => {
-              setUnitId(v);
-              setPage(1);
-            }}
-          />
-          <div className="w-56">
-            <DepartmentUserPicker
-              label="Responsável"
-              htmlFor="sched-responsible"
-              value={responsible}
-              onChange={(u) => {
-                setResponsible(u);
+          <MoreFilters values={[eventFilter, unitId, responsible]}>
+            <Combobox
+              variant="underline"
+              icon={CalendarDays}
+              items={[
+                { value: 'ALL', label: 'Todos os eventos' },
+                ...eventOptions,
+              ]}
+              value={eventFilter}
+              onValueChange={(v) => {
+                setEventFilter(v);
+                setPage(1);
+              }}
+              placeholder="Filtrar por evento"
+              searchPlaceholder="Pesquisar evento…"
+              emptyText="Nenhum evento encontrado"
+              className="w-64"
+            />
+            <Select
+              variant="underline"
+              icon={Landmark}
+              items={[
+                { value: 'ALL', label: 'Todas as unidades' },
+                ...unitOptions,
+              ]}
+              value={unitId}
+              onValueChange={(v) => {
+                setUnitId(v);
                 setPage(1);
               }}
             />
-          </div>
+            <div className="w-56">
+              <DepartmentUserPicker
+                label="Responsável"
+                htmlFor="sched-responsible"
+                value={responsible}
+                onChange={(u) => {
+                  setResponsible(u);
+                  setPage(1);
+                }}
+              />
+            </div>
+          </MoreFilters>
         </div>
         {canManage && (
           <Button size="sm" className="ml-auto shrink-0" onClick={openNew}>

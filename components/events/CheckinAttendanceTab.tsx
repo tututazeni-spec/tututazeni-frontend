@@ -72,6 +72,7 @@ import type {
   EventSession,
   EventSessionAttendanceRow,
 } from './types';
+import { MoreFilters } from '@/components/ui/MoreFilters';
 
 interface Paginated<T> {
   data: T[];
@@ -193,33 +194,37 @@ export function CheckinAttendanceTab() {
             value={filters.status}
             onValueChange={(v) => updateFilters({ status: v })}
           />
-          <Select
-            variant="underline"
-            icon={Compass}
-            items={METHOD_ITEMS}
-            value={filters.method}
-            onValueChange={(v) => updateFilters({ method: v })}
-          />
-          <Select
-            variant="underline"
-            icon={Building2}
-            items={[
-              { value: 'ALL', label: 'Todos os departamentos' },
-              ...departmentOptions,
-            ]}
-            value={filters.departmentId}
-            onValueChange={(v) => updateFilters({ departmentId: v })}
-          />
-          <Select
-            variant="underline"
-            icon={Landmark}
-            items={[
-              { value: 'ALL', label: 'Todas as unidades' },
-              ...unitOptions,
-            ]}
-            value={filters.unitId}
-            onValueChange={(v) => updateFilters({ unitId: v })}
-          />
+          <MoreFilters
+            values={[filters.method, filters.departmentId, filters.unitId]}
+          >
+            <Select
+              variant="underline"
+              icon={Compass}
+              items={METHOD_ITEMS}
+              value={filters.method}
+              onValueChange={(v) => updateFilters({ method: v })}
+            />
+            <Select
+              variant="underline"
+              icon={Building2}
+              items={[
+                { value: 'ALL', label: 'Todos os departamentos' },
+                ...departmentOptions,
+              ]}
+              value={filters.departmentId}
+              onValueChange={(v) => updateFilters({ departmentId: v })}
+            />
+            <Select
+              variant="underline"
+              icon={Landmark}
+              items={[
+                { value: 'ALL', label: 'Todas as unidades' },
+                ...unitOptions,
+              ]}
+              value={filters.unitId}
+              onValueChange={(v) => updateFilters({ unitId: v })}
+            />
+          </MoreFilters>
         </div>
         <div className="flex gap-2">
           {filters.eventId !== 'ALL' && (

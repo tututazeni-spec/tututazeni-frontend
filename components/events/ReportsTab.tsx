@@ -52,6 +52,7 @@ import {
   useUnitOptions,
 } from './eventFormData';
 import type { EventReport } from './types';
+import { MoreFilters } from '@/components/ui/MoreFilters';
 
 const CURRENT_YEAR = new Date().getFullYear();
 const YEAR_ITEMS = [
@@ -200,13 +201,6 @@ export function ReportsTab() {
           />
           <Select
             variant="underline"
-            icon={Filter}
-            items={TYPE_ITEMS}
-            value={filters.type}
-            onValueChange={(v) => setFilters((f) => ({ ...f, type: v }))}
-          />
-          <Select
-            variant="underline"
             icon={Building2}
             items={[
               { value: 'ALL', label: 'Todos os departamentos' },
@@ -217,23 +211,32 @@ export function ReportsTab() {
               setFilters((f) => ({ ...f, departmentId: v }))
             }
           />
-          <Select
-            variant="underline"
-            icon={Landmark}
-            items={[
-              { value: 'ALL', label: 'Todas as unidades' },
-              ...unitOptions,
-            ]}
-            value={filters.unitId}
-            onValueChange={(v) => setFilters((f) => ({ ...f, unitId: v }))}
-          />
-          <Select
-            variant="underline"
-            icon={MapPin}
-            items={STATUS_ITEMS}
-            value={filters.status}
-            onValueChange={(v) => setFilters((f) => ({ ...f, status: v }))}
-          />
+          <MoreFilters values={[filters.type, filters.unitId, filters.status]}>
+            <Select
+              variant="underline"
+              icon={Filter}
+              items={TYPE_ITEMS}
+              value={filters.type}
+              onValueChange={(v) => setFilters((f) => ({ ...f, type: v }))}
+            />
+            <Select
+              variant="underline"
+              icon={Landmark}
+              items={[
+                { value: 'ALL', label: 'Todas as unidades' },
+                ...unitOptions,
+              ]}
+              value={filters.unitId}
+              onValueChange={(v) => setFilters((f) => ({ ...f, unitId: v }))}
+            />
+            <Select
+              variant="underline"
+              icon={MapPin}
+              items={STATUS_ITEMS}
+              value={filters.status}
+              onValueChange={(v) => setFilters((f) => ({ ...f, status: v }))}
+            />
+          </MoreFilters>
         </div>
         <div className="ml-auto flex items-center gap-2">
           <PdfFromCsvButton
