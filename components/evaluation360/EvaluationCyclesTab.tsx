@@ -47,6 +47,7 @@ import {
 import { cn } from '@/lib/cn';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { CompetencyExportMenu } from '@/components/competencies/CompetencyExportMenu';
+import { MoreFilters } from '@/components/ui/MoreFilters';
 
 interface RawCycleRow {
   id: string;
@@ -287,56 +288,60 @@ export function EvaluationCyclesTab() {
             onValueChange={setDepartmentId}
           />
         </div>
-        <div>
-          <div className="text-xs font-semibold text-ink-muted mb-1">
-            Unidade
+        <MoreFilters values={[unitId, positionId, createdBy, from || to]}>
+          <div>
+            <div className="text-xs font-semibold text-ink-muted mb-1">
+              Unidade
+            </div>
+            <Select
+              variant="underline"
+              icon={Landmark}
+              items={unitOptions}
+              value={unitId}
+              onValueChange={setUnitId}
+            />
           </div>
-          <Select
-            variant="underline"
-            icon={Landmark}
-            items={unitOptions}
-            value={unitId}
-            onValueChange={setUnitId}
-          />
-        </div>
-        <div>
-          <div className="text-xs font-semibold text-ink-muted mb-1">Cargo</div>
-          <Select
-            variant="underline"
-            icon={Briefcase}
-            items={positionOptions}
-            value={positionId}
-            onValueChange={setPositionId}
-          />
-        </div>
-        <div>
-          <div className="text-xs font-semibold text-ink-muted mb-1">
-            Responsável
+          <div>
+            <div className="text-xs font-semibold text-ink-muted mb-1">
+              Cargo
+            </div>
+            <Select
+              variant="underline"
+              icon={Briefcase}
+              items={positionOptions}
+              value={positionId}
+              onValueChange={setPositionId}
+            />
           </div>
-          <Select
-            variant="underline"
-            icon={User}
-            items={creatorOptions}
-            value={createdBy}
-            onValueChange={setCreatedBy}
-          />
-        </div>
-        <div>
-          <div className="text-xs font-semibold text-ink-muted mb-1">De</div>
-          <Input
-            type="date"
-            value={from}
-            onChange={(e) => setFrom(e.target.value)}
-          />
-        </div>
-        <div>
-          <div className="text-xs font-semibold text-ink-muted mb-1">Até</div>
-          <Input
-            type="date"
-            value={to}
-            onChange={(e) => setTo(e.target.value)}
-          />
-        </div>
+          <div>
+            <div className="text-xs font-semibold text-ink-muted mb-1">
+              Responsável
+            </div>
+            <Select
+              variant="underline"
+              icon={User}
+              items={creatorOptions}
+              value={createdBy}
+              onValueChange={setCreatedBy}
+            />
+          </div>
+          <div>
+            <div className="text-xs font-semibold text-ink-muted mb-1">De</div>
+            <Input
+              type="date"
+              value={from}
+              onChange={(e) => setFrom(e.target.value)}
+            />
+          </div>
+          <div>
+            <div className="text-xs font-semibold text-ink-muted mb-1">Até</div>
+            <Input
+              type="date"
+              value={to}
+              onChange={(e) => setTo(e.target.value)}
+            />
+          </div>
+        </MoreFilters>
       </FilterPanelCard>
 
       {isLoading && <Skeleton rows={3} />}
