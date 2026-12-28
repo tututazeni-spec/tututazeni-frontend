@@ -345,27 +345,22 @@ function AlertRow({ alert, counts }: AlertRowProps) {
 
   return (
     <div>
-      <button
-        type="button"
-        onClick={() => setOpen((o) => !o)}
-        className="block w-full cursor-pointer rounded-card text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
-        aria-expanded={open}
-      >
-        <AlertBanner
-          counts={counts}
-          title={alert.title}
-          description={alert.description}
-          origin={moduleLabel(alert.sourceModule)}
-          tags={[
-            sev.label,
-            STATUS_LABEL[alert.status],
-            ...(alert.overdue ? ['Prazo ultrapassado'] : []),
-          ]}
-          detectedAt={day(alert.detectedAt)}
-          owner={alert.owner?.fullName ?? 'Por atribuir'}
-          dueDate={day(alert.dueDate)}
-        />
-      </button>
+      <AlertBanner
+        counts={counts}
+        title={alert.title}
+        description={alert.description}
+        origin={moduleLabel(alert.sourceModule)}
+        tags={[
+          sev.label,
+          STATUS_LABEL[alert.status],
+          ...(alert.overdue ? ['Prazo ultrapassado'] : []),
+        ]}
+        detectedAt={day(alert.detectedAt)}
+        owner={alert.owner?.fullName ?? 'Por atribuir'}
+        dueDate={day(alert.dueDate)}
+        expanded={open}
+        onToggle={() => setOpen((o) => !o)}
+      />
 
       <Collapse open={open}>
         <Card className="mt-2 px-4 pb-4">{expandedContent}</Card>

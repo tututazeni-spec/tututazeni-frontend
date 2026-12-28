@@ -1,6 +1,12 @@
 // components/executive-reports/AlertBanner.tsx
 // Faixa azul-marinho de um alerta executivo (public/images/regras2.jpeg):
 // sino com contador, título, totais por gravidade, caixa do alerta e datas.
+// O sino toca e mostra/oculta o texto; o resto da faixa abre o alerta.
+
+'use client';
+
+import { useId, useState } from 'react';
+import { motion, useReducedMotion } from 'framer-motion';
 
 import {
   Bell,
@@ -27,6 +33,8 @@ export interface AlertBannerProps {
   detectedAt: string;
   owner: string;
   dueDate: string;
+  expanded: boolean;
+  onToggle: () => void;
 }
 
 const RULE = 'rgba(255,255,255,0.45)';
@@ -40,11 +48,16 @@ export function AlertBanner({
   detectedAt,
   owner,
   dueDate,
+  expanded,
+  onToggle,
 }: AlertBannerProps) {
+  const [showInfo, setShowInfo] = useState(true);
+  const reduceMotion = useReducedMotion();
+  const infoId = useId();
   const total = counts.reduce((sum, c) => sum + c.value, 0);
 
   return (
-    <span
+    <div
       className="relative flex flex-wrap items-center gap-x-4 gap-y-3 overflow-hidden rounded-card px-4 py-3 font-body text-white xl:flex-nowrap"
       style={{
         background:
@@ -63,8 +76,33 @@ export function AlertBanner({
         <path d="M955 100L1000 45V100Z" fill="#12c98a" />
       </svg>
 
-      <span className="relative flex h-16 w-16 shrink-0 items-center justify-center rounded-card border border-white/20 bg-white/10">
-        <Bell aria-hidden size={38} className="fill-white text-white" />
+      {/* Cobre a faixa toda: o sino fica por cima, com o seu próprio clique. */}
+      <button
+        type="button"
+        onClick={onToggle}
+        aria-expanded={expanded}
+        aria-label={`${title}: ${expanded ? 'fechar' : 'abrir'} detalhe`}
+        className="absolute inset-0 z-10 cursor-pointer rounded-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-white"
+      />
+
+      <button
+        type="button"
+        onClick={() => setShowInfo((v) => !v)}
+        aria-expanded={showInfo}
+        aria-controls={infoId}
+        aria-label={showInfo ? 'Ocultar informação' : 'Mostrar informação'}
+        className="relative z-20 flex h-16 w-16 shrink-0 cursor-pointer items-center justify-center rounded-card border border-white/20 bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+      >
+        <motion.span
+          className="flex"
+          style={{ originY: 0 }}
+          animate={
+            reduceMotion ? undefined : { rotate: [0, 18, -15, 11, -7, 3, 0] }
+          }
+          transition={{ duration: 1.1, repeat: Infinity, repeatDelay: 2 }}
+        >
+          <Bell aria-hidden size={38} className="fill-white text-white" />
+        </motion.span>
         {total > 0 && (
           <span
             className="absolute -right-1.5 -top-1.5 flex h-6 min-w-6 items-center justify-center rounded-full px-1 text-xs font-bold"
@@ -73,20 +111,31 @@ export function AlertBanner({
             {total}
           </span>
         )}
-      </span>
+      </button>
       <span
         aria-hidden
         className="relative hidden w-0.5 self-stretch rounded-full sm:block"
         style={{ background: '#12e07f' }}
       />
 
-      <span className="relative block min-w-[14rem] flex-1">
+      {/* Oculto mantém o espaço, para o resto da faixa não saltar. */}
+      <motion.span
+        id={infoId}
+        className="relative block min-w-[14rem] flex-1"
+        initial={false}
+        animate={
+          showInfo
+            ? { opacity: 1, x: 0, visibility: 'visible' }
+            : { opacity: 0, x: -12, transitionEnd: { visibility: 'hidden' } }
+        }
+        transition={{ duration: reduceMotion ? 0 : 0.25 }}
+      >
         <span className="block text-lg font-bold leading-6">
           Alertas executivos
         </span>
         <span className="block text-sm leading-5">{description}</span>
         <span className="block text-xs text-white/70">Origem: {origin}</span>
-      </span>
+      </motion.span>
 
       {counts.map((c) => (
         <span
@@ -117,7 +166,7 @@ export function AlertBanner({
       <Column icon={CalendarDays} label="Detectado em" value={detectedAt} />
       <Column icon={UserRound} label="Responsável" value={owner} />
       <Column icon={Clock} label="Prazo" value={dueDate} />
-    </span>
+    </div>
   );
 }
 
