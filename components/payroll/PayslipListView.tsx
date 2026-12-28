@@ -32,6 +32,7 @@ import { CalendarDays, Download, Eye, MapPin } from 'lucide-react';
 import { useConfirm } from '@/providers/ConfirmProvider';
 import { useToast } from '@/providers/ToastProvider';
 import type { Paginated } from './types';
+import { MoreFilters } from '@/components/ui/MoreFilters';
 
 export interface AdminPayslipRow {
   id: number;
@@ -165,18 +166,20 @@ export function PayslipListView({ onSelect, onCreate }: PayslipListViewProps) {
           aria-label="Período (mês e ano)"
           className="w-44"
         />
-        <Select
-          variant="underline"
-          icon={CalendarDays}
-          items={YEAR_ITEMS}
-          value={year || 'all'}
-          onValueChange={(v) => {
-            setYear(v === 'all' ? '' : v);
-            setFiltered(true);
-            setPage(1);
-          }}
-          className="w-40"
-        />
+        <MoreFilters values={[year]}>
+          <Select
+            variant="underline"
+            icon={CalendarDays}
+            items={YEAR_ITEMS}
+            value={year || 'all'}
+            onValueChange={(v) => {
+              setYear(v === 'all' ? '' : v);
+              setFiltered(true);
+              setPage(1);
+            }}
+            className="w-40"
+          />
+        </MoreFilters>
         <Button className="ml-auto" onClick={onCreate}>
           + Novo recibo
         </Button>
