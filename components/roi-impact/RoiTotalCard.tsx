@@ -1,11 +1,13 @@
 // components/roi-impact/RoiTotalCard.tsx
-// Card hero "ROI Total": anel de progresso, rácio benefício-custo, estado e
+// Card hero "ROI Total do Investimento em Pessoas": anel de progresso, rácio benefício-custo, estado e
 // narrativa. Desenho baseado em public/images/roi total.jpeg.
 
 'use client';
 
+import { CountUp } from '@/components/ui/CountUp';
 import { RingArc } from '@/components/ui/RingArc';
-import { BarChart3, Info } from 'lucide-react';
+import { motion, useReducedMotion } from 'framer-motion';
+import { Info } from 'lucide-react';
 import { useId } from 'react';
 import { fmt$, ptInsight } from './utils';
 
@@ -30,6 +32,7 @@ export function RoiTotalCard({
   narrative,
 }: RoiTotalCardProps) {
   const gid = useId();
+  const reduce = useReducedMotion();
   const status = roiStatus(roi, totalBenefit > 0);
   const ratio = totalCost > 0 ? (totalBenefit / totalCost).toFixed(2) : '–';
 
@@ -43,17 +46,19 @@ export function RoiTotalCard({
 
   return (
     <div className="overflow-hidden rounded-panel bg-gradient-to-br from-brand via-brand-mid to-brand-dark p-4 text-white shadow-[0_8px_24px_rgba(15,31,61,0.25)]">
-      <div className="mb-2 flex items-center gap-3">
-        <BarChart3 className="h-6 w-6" strokeWidth={1.8} aria-hidden />
-        <h3 className="font-display text-base font-bold uppercase tracking-wide">
-          ROI Total
-        </h3>
-      </div>
+      <h3 className="mb-2 font-display text-base font-bold uppercase tracking-wide">
+        ROI Total do Investimento em Pessoas
+      </h3>
 
       <div className="flex flex-col items-center gap-4 md:flex-row md:gap-8">
-        <div
+        <motion.div
           className="relative shrink-0"
           style={{ width: size, height: size }}
+          initial={reduce ? false : { opacity: 0, scale: 0.6 }}
+          whileInView={{ opacity: 1, scale: 1 }}
+          whileHover={reduce ? undefined : { scale: 1.08 }}
+          viewport={{ once: true }}
+          transition={{ type: 'spring', stiffness: 180, damping: 16 }}
         >
           <svg
             width={size}
@@ -91,14 +96,11 @@ export function RoiTotalCard({
             />
           </svg>
           <span className="absolute inset-0 flex items-center justify-center font-display text-2xl font-bold">
-            {Math.round(roi)}%
+            <CountUp value={`${Math.round(roi)}%`} />
           </span>
-        </div>
+        </motion.div>
 
         <div className="min-w-0 flex-1">
-          <p className="mb-2 font-display text-xl font-bold leading-snug">
-            ROI Total do Investimento em Pessoas
-          </p>
           <div className="flex flex-wrap items-stretch gap-x-8 gap-y-2">
             <div>
               <p className="font-body text-sm text-white/70">
