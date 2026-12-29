@@ -6,15 +6,13 @@
 
 'use client';
 
+import { formatKz } from '@/lib/format';
 import { Card } from '@/components/ui/Card';
 import type { Training } from '../types';
 
 function kz(value: number | null | undefined): string {
   if (value == null) return '—';
-  return (
-    new Intl.NumberFormat('pt-PT', { maximumFractionDigits: 2 }).format(value) +
-    ' AOA'
-  );
+  return formatKz(value);
 }
 
 const ROWS: { key: keyof Training; label: string }[] = [

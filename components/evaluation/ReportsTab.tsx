@@ -41,6 +41,7 @@ import { RECOMMENDATION_STATUS_LABELS } from './performance/apiTypes';
 import { AlertCard } from '@/components/ui/AlertCard';
 import { useHasRole } from '@/hooks/useCurrentRole';
 import { ADMIN_ROLES } from '@/lib/roles';
+import { MoreFilters } from '@/components/ui/MoreFilters';
 
 function GroupTable({
   title,
@@ -190,74 +191,85 @@ export function ReportsTab() {
             <Select
               variant="underline"
               icon={Filter}
-              items={unitItems}
-              value={filters.unitId || ALL}
-              onValueChange={(v) =>
-                setFilters((f) => ({ ...f, unitId: v === ALL ? '' : v }))
-              }
-            />
-            <Select
-              variant="underline"
-              icon={Filter}
-              items={positionItems}
-              value={filters.positionId || ALL}
-              onValueChange={(v) =>
-                setFilters((f) => ({ ...f, positionId: v === ALL ? '' : v }))
-              }
-            />
-            <Select
-              variant="underline"
-              icon={Filter}
               items={TYPE_ITEMS}
               value={filters.type || ALL}
               onValueChange={(v) =>
                 setFilters((f) => ({ ...f, type: v === ALL ? '' : v }))
               }
             />
-            <Select
-              variant="underline"
-              icon={Filter}
-              items={ACTION_STATUS_ITEMS}
-              value={filters.recommendationStatus || ALL}
-              onValueChange={(v) =>
-                setFilters((f) => ({
-                  ...f,
-                  recommendationStatus: v === ALL ? '' : v,
-                }))
-              }
-            />
-            <div className="flex min-h-[44px] items-center gap-3 border-b border-brand-line bg-transparent px-1 pb-2.5 pt-3 transition-colors focus-within:border-brand hover:border-brand-muted">
-              <CalendarDays
-                size={20}
-                strokeWidth={1.5}
-                className="shrink-0 text-brand-muted"
-                aria-hidden
-              />
-              <input
-                type="text"
-                aria-label="Período"
-                value={filters.period}
-                onChange={(e) =>
-                  setFilters((f) => ({ ...f, period: e.target.value }))
+            <MoreFilters
+              values={[
+                filters.unitId,
+                filters.positionId,
+                filters.recommendationStatus,
+                filters.period,
+                filters.managerId,
+              ]}
+              panelClassName="grid grid-cols-1 gap-x-8 sm:grid-cols-3"
+            >
+              <Select
+                variant="underline"
+                icon={Filter}
+                items={unitItems}
+                value={filters.unitId || ALL}
+                onValueChange={(v) =>
+                  setFilters((f) => ({ ...f, unitId: v === ALL ? '' : v }))
                 }
-                placeholder="Período (2026 ou 2026-03)"
-                className="min-w-0 flex-1 bg-transparent font-body text-sm text-brand outline-none placeholder:text-brand-muted"
               />
-            </div>
-            {isOrgWide && (
-              <DepartmentUserPicker
-                label="Gestor"
-                htmlFor="rep-manager"
-                value={manager}
-                onChange={(u) => {
-                  setManager(u);
+              <Select
+                variant="underline"
+                icon={Filter}
+                items={positionItems}
+                value={filters.positionId || ALL}
+                onValueChange={(v) =>
+                  setFilters((f) => ({ ...f, positionId: v === ALL ? '' : v }))
+                }
+              />
+              <Select
+                variant="underline"
+                icon={Filter}
+                items={ACTION_STATUS_ITEMS}
+                value={filters.recommendationStatus || ALL}
+                onValueChange={(v) =>
                   setFilters((f) => ({
                     ...f,
-                    managerId: u ? String(u.id) : '',
-                  }));
-                }}
+                    recommendationStatus: v === ALL ? '' : v,
+                  }))
+                }
               />
-            )}
+              <div className="flex min-h-[44px] items-center gap-3 border-b border-brand-line bg-transparent px-1 pb-2.5 pt-3 transition-colors focus-within:border-brand hover:border-brand-muted">
+                <CalendarDays
+                  size={20}
+                  strokeWidth={1.5}
+                  className="shrink-0 text-brand-muted"
+                  aria-hidden
+                />
+                <input
+                  type="text"
+                  aria-label="Período"
+                  value={filters.period}
+                  onChange={(e) =>
+                    setFilters((f) => ({ ...f, period: e.target.value }))
+                  }
+                  placeholder="Período (2026 ou 2026-03)"
+                  className="min-w-0 flex-1 bg-transparent font-body text-sm text-brand outline-none placeholder:text-brand-muted"
+                />
+              </div>
+              {isOrgWide && (
+                <DepartmentUserPicker
+                  label="Gestor"
+                  htmlFor="rep-manager"
+                  value={manager}
+                  onChange={(u) => {
+                    setManager(u);
+                    setFilters((f) => ({
+                      ...f,
+                      managerId: u ? String(u.id) : '',
+                    }));
+                  }}
+                />
+              )}
+            </MoreFilters>
           </div>
           <div className="flex flex-wrap items-center gap-3">
             <Button onClick={run} loading={load.isPending}>

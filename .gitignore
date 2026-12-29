@@ -11,6 +11,7 @@ Build files
 dist/
 build/
 .next/
+.next-smoke/
 out/
 tsconfig.tsbuildinfo
 

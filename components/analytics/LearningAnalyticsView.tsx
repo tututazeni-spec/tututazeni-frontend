@@ -63,12 +63,11 @@ export function LearningAnalyticsView() {
       </div>
 
       {/* Estado das matrículas */}
-      <div className="overflow-hidden rounded-panel border border-border bg-surface shadow-resting">
-        <div className="h-1.5 w-full bg-brand" />
-        <div className="p-5">
-          <div className="mb-3 font-body text-sm font-semibold text-ink-muted">
-            Matrículas por estado
-          </div>
+      <Card className="overflow-hidden">
+        <div className="border-b border-border bg-brand-dark px-4 py-3 font-body text-xs font-medium uppercase tracking-wide text-white">
+          Matrículas por estado
+        </div>
+        <CardBody>
           <div className="flex flex-wrap gap-2">
             {Object.entries(data.byStatus).map(([status, count]) => (
               <div
@@ -79,14 +78,14 @@ export function LearningAnalyticsView() {
                   {ENROLLMENT_STATUS_CFG[status as EnrollmentStatus]?.label ??
                     status}
                 </span>
-                <span className="font-data text-sm font-bold text-white">
+                <span className="font-body text-sm font-bold tabular-nums text-white">
                   {count}
                 </span>
               </div>
             ))}
           </div>
-        </div>
-      </div>
+        </CardBody>
+      </Card>
 
       {/* Tendência mensal */}
       <Card className="overflow-hidden">
@@ -99,11 +98,11 @@ export function LearningAnalyticsView() {
       </Card>
 
       {/* Top cursos */}
-      <div className="overflow-hidden rounded-panel border border-border bg-surface shadow-resting">
-        <div className="p-5">
-          <div className="mb-3 font-body text-sm font-semibold text-ink-muted">
-            Top cursos por conclusões
-          </div>
+      <Card className="overflow-hidden">
+        <div className="border-b border-border bg-brand-dark px-4 py-3 font-body text-xs font-medium uppercase tracking-wide text-white">
+          Top cursos por conclusões
+        </div>
+        <CardBody>
           <Table>
             <TableHead className="bg-brand-dark">
               <TableRow className="hover:bg-transparent">
@@ -148,8 +147,8 @@ export function LearningAnalyticsView() {
               )}
             </TableBody>
           </Table>
-        </div>
-      </div>
+        </CardBody>
+      </Card>
     </div>
   );
 }

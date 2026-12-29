@@ -42,6 +42,7 @@ import {
 import { Skeleton } from './Skeleton';
 import type { Dashboard } from './types';
 import { LinkButton } from '@/components/ui/LinkButton';
+import { MoreFilters } from '@/components/ui/MoreFilters';
 
 export interface DashboardViewProps {
   onOpenInstance: (id: number) => void;
@@ -160,21 +161,23 @@ export function DashboardView({ onOpenInstance }: DashboardViewProps) {
         />
         <Select
           variant="underline"
-          icon={Filter}
-          items={[
-            { value: ALL, label: 'Todos os tipos' },
-            ...(opts?.categories ?? []).map((c) => ({ value: c, label: c })),
-          ]}
-          value={filters.category}
-          onValueChange={(v) => set({ category: v })}
-        />
-        <Select
-          variant="underline"
           icon={MapPin}
           items={STATUS_ITEMS}
           value={filters.status}
           onValueChange={(v) => set({ status: v })}
         />
+        <MoreFilters values={[filters.category]}>
+          <Select
+            variant="underline"
+            icon={Filter}
+            items={[
+              { value: ALL, label: 'Todos os tipos' },
+              ...(opts?.categories ?? []).map((c) => ({ value: c, label: c })),
+            ]}
+            value={filters.category}
+            onValueChange={(v) => set({ category: v })}
+          />
+        </MoreFilters>
         {hasFilters && (
           <LinkButton
             onClick={() => setFilters(EMPTY_FILTERS)}

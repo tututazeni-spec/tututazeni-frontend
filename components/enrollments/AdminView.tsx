@@ -53,6 +53,7 @@ import { RunsModal } from './RunsModal';
 import type { Enrollment } from './types';
 import { Checkbox } from '@/components/ui/Checkbox';
 import { formatDateNumeric } from '@/lib/format';
+import { MoreFilters } from '@/components/ui/MoreFilters';
 
 const STATUS_ITEMS = [
   { value: 'ALL', label: 'Todos os estados' },
@@ -274,7 +275,7 @@ export function AdminView({ initialCourseId }: AdminViewProps) {
             onValueChange={(v) =>
               updateFilters({ courseId: v === 'ALL' ? '' : v })
             }
-            className="w-full lg:col-span-2"
+            className="w-full"
           />
           <Select
             variant="underline"
@@ -289,25 +290,27 @@ export function AdminView({ initialCourseId }: AdminViewProps) {
             }
             className="w-full"
           />
-          <Select
-            variant="underline"
-            icon={ListFilter}
-            items={MANDATORY_ITEMS}
-            value={filters.mandatory || 'ALL'}
-            onValueChange={(v) =>
-              updateFilters({ mandatory: v === 'ALL' ? '' : v })
-            }
-            className="w-full"
-          />
-          <label className="flex w-full cursor-pointer items-center gap-2 rounded-control border-[1.5px] border-border-strong bg-surface px-3 py-[9px] text-sm text-ink">
-            <Checkbox
-              checked={!!filters.overdue}
-              onChange={(e) =>
-                updateFilters({ overdue: e.target.checked ? 'true' : '' })
+          <MoreFilters values={[filters.mandatory, filters.overdue]}>
+            <Select
+              variant="underline"
+              icon={ListFilter}
+              items={MANDATORY_ITEMS}
+              value={filters.mandatory || 'ALL'}
+              onValueChange={(v) =>
+                updateFilters({ mandatory: v === 'ALL' ? '' : v })
               }
+              className="w-full"
             />
-            Apenas atrasados
-          </label>
+            <label className="flex w-full cursor-pointer items-center gap-2 rounded-control border-[1.5px] border-border-strong bg-surface px-3 py-[9px] text-sm text-ink">
+              <Checkbox
+                checked={!!filters.overdue}
+                onChange={(e) =>
+                  updateFilters({ overdue: e.target.checked ? 'true' : '' })
+                }
+              />
+              Apenas atrasados
+            </label>
+          </MoreFilters>
         </div>
         <div className="flex justify-end">
           <span className="text-sm text-ink">

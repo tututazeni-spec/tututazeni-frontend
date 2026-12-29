@@ -7,6 +7,7 @@
 
 'use client';
 
+import { formatAmount } from '@/lib/format';
 import type { ReactNode } from 'react';
 import { useApiMutation, useApiQuery } from '@/hooks/useApiQuery';
 import { apiClient } from '@/lib/apiClient';
@@ -159,7 +160,7 @@ export function ResourceDetailModal({
 
         <div className="grid auto-rows-fr gap-3 px-6 pt-2 md:grid-cols-3 [&>div]:min-h-[120px]">
           <InfoPanel label="Custo (AOA)">
-            {r.cost != null ? r.cost.toLocaleString('pt-PT') : '—'}
+            {r.cost != null ? formatAmount(r.cost) : '—'}
           </InfoPanel>
           <InfoPanel label="Responsável">
             {r.responsible?.fullName ?? '—'}

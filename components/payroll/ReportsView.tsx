@@ -40,6 +40,7 @@ import { useDepartmentOptions } from './runData';
 import { thisMonth } from './periodOptions';
 import type { ReportResult } from './insightTypes';
 import { saveBlob } from '@/lib/download';
+import { MoreFilters } from '@/components/ui/MoreFilters';
 
 const REPORT_ITEMS = [
   { value: 'monthly-payroll', label: 'Folha salarial mensal' },
@@ -258,14 +259,6 @@ export function ReportsView() {
         />
         <Select
           variant="underline"
-          icon={MapPin}
-          items={STATUS_ITEMS}
-          value={status}
-          onValueChange={setStatus}
-          className="w-44"
-        />
-        <Select
-          variant="underline"
           icon={Building2}
           items={[
             { value: 'all', label: 'Todos os departamentos' },
@@ -278,6 +271,16 @@ export function ReportsView() {
           onValueChange={setDepartmentId}
           className="w-56"
         />
+        <MoreFilters values={[status]}>
+          <Select
+            variant="underline"
+            icon={MapPin}
+            items={STATUS_ITEMS}
+            value={status}
+            onValueChange={setStatus}
+            className="w-44"
+          />
+        </MoreFilters>
         {data && data.rows.length > 0 && (
           <div className="ml-auto">
             <ExportMenu

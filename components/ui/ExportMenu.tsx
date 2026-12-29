@@ -28,6 +28,8 @@ export interface ExportMenuProps {
   label?: string;
   /** Formatos oferecidos (por omissão os três). */
   formats?: ExportFormat[];
+  /** Classes extra do botão. */
+  className?: string;
 }
 
 export function ExportMenu({
@@ -37,6 +39,7 @@ export function ExportMenu({
   intent = 'secondary',
   label = 'Exportar',
   formats,
+  className,
 }: ExportMenuProps) {
   return (
     <DropdownMenu>
@@ -47,6 +50,7 @@ export function ExportMenu({
           intent={intent}
           loading={loading}
           disabled={disabled}
+          className={className}
         >
           <Download size={14} strokeWidth={1.75} />
           {label}

@@ -60,6 +60,7 @@ import {
   StepPanel,
   useStepper,
 } from '@/components/ui/Stepper';
+import { MoreFilters } from '@/components/ui/MoreFilters';
 
 export const INCIDENT_STATUS: Record<
   IncidentStatus,
@@ -679,14 +680,7 @@ export function SecurityView() {
             onValueChange={(v) => set({ severity: v === 'ALL' ? '' : v })}
             className="w-48"
           />
-          <Select
-            variant="underline"
-            icon={LayoutGrid}
-            items={catItems}
-            value={filters.category || 'ALL'}
-            onValueChange={(v) => set({ category: v === 'ALL' ? '' : v })}
-            className="w-48"
-          />
+
           <Input
             type="text"
             placeholder="Código ou título"
@@ -694,6 +688,16 @@ export function SecurityView() {
             onChange={(e) => set({ search: e.target.value })}
             className="w-48"
           />
+          <MoreFilters values={[filters.category]}>
+            <Select
+              variant="underline"
+              icon={LayoutGrid}
+              items={catItems}
+              value={filters.category || 'ALL'}
+              onValueChange={(v) => set({ category: v === 'ALL' ? '' : v })}
+              className="w-48"
+            />
+          </MoreFilters>
           <Button
             className="ml-auto"
             size="sm"

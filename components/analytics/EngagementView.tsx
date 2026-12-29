@@ -86,7 +86,7 @@ export function EngagementView() {
             key={u.userId}
             className="flex items-center gap-3 px-4 py-3 border-b border-border last:border-0"
           >
-            <div className="w-5 text-right font-data text-xs font-bold text-ink-faint">
+            <div className="w-5 text-right font-body text-xs font-bold tabular-nums text-ink-faint">
               {i + 1}
             </div>
             <Avatar
@@ -95,7 +95,7 @@ export function EngagementView() {
               size="sm"
             />
             <div className="flex-1 text-sm text-ink">{u.fullName}</div>
-            <div className="text-sm font-data font-bold text-ink">
+            <div className="font-body text-sm font-bold tabular-nums text-ink">
               {u.points} XP
             </div>
           </div>

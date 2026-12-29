@@ -55,6 +55,7 @@ import { pillClass } from '@/components/ui/Pills';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { CompetencyExportMenu } from '@/components/competencies/CompetencyExportMenu';
 import type { TableExportInput } from '@/lib/tableExport';
+import { MoreFilters } from '@/components/ui/MoreFilters';
 
 const ALL = 'ALL';
 
@@ -295,18 +296,6 @@ export function RelatoriosTab() {
           />
         </div>
         <div>
-          <div className="text-xs font-semibold text-ink-muted mb-1">
-            Unidade
-          </div>
-          <Select
-            variant="underline"
-            icon={Landmark}
-            items={unitOptions}
-            value={unitId}
-            onValueChange={setUnitId}
-          />
-        </div>
-        <div>
           <div className="text-xs font-semibold text-ink-muted mb-1">Cargo</div>
           <Select
             variant="underline"
@@ -316,18 +305,32 @@ export function RelatoriosTab() {
             onValueChange={setPositionId}
           />
         </div>
-        <div>
-          <div className="text-xs font-semibold text-ink-muted mb-1">
-            Grupo de avaliador
+        <MoreFilters values={[unitId, evaluatorRole]}>
+          <div>
+            <div className="text-xs font-semibold text-ink-muted mb-1">
+              Unidade
+            </div>
+            <Select
+              variant="underline"
+              icon={Landmark}
+              items={unitOptions}
+              value={unitId}
+              onValueChange={setUnitId}
+            />
           </div>
-          <Select
-            variant="underline"
-            icon={Filter}
-            items={roleOptions}
-            value={evaluatorRole}
-            onValueChange={setEvaluatorRole}
-          />
-        </div>
+          <div>
+            <div className="text-xs font-semibold text-ink-muted mb-1">
+              Grupo de avaliador
+            </div>
+            <Select
+              variant="underline"
+              icon={Filter}
+              items={roleOptions}
+              value={evaluatorRole}
+              onValueChange={setEvaluatorRole}
+            />
+          </div>
+        </MoreFilters>
       </FilterPanelCard>
 
       {!cycleId && !cyclesLoading && (

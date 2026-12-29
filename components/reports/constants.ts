@@ -15,23 +15,52 @@ import {
   BarChart2,
   Brain,
   BookOpen,
+  Calendar,
+  Clock,
+  HeartPulse,
+  Landmark,
+  LifeBuoy,
   Save,
+  Scale,
   Shield,
   Star,
+  Target,
   TrendingUp,
+  UserPlus,
   Users,
+  Wallet,
 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import type { Tab } from './types';
 
 const TOKEN = {
-  primary: { color: 'text-primary', bg: 'bg-primary-subtle', bar: 'bg-primary' },
+  primary: {
+    color: 'text-primary',
+    bg: 'bg-primary-subtle',
+    bar: 'bg-primary',
+  },
   accent: { color: 'text-accent', bg: 'bg-accent-subtle', bar: 'bg-accent' },
-  success: { color: 'text-success-ink', bg: 'bg-success-subtle', bar: 'bg-success' },
-  warning: { color: 'text-warning-ink', bg: 'bg-warning-subtle', bar: 'bg-warning' },
-  danger: { color: 'text-danger-ink', bg: 'bg-danger-subtle', bar: 'bg-danger' },
+  success: {
+    color: 'text-success-ink',
+    bg: 'bg-success-subtle',
+    bar: 'bg-success',
+  },
+  warning: {
+    color: 'text-warning-ink',
+    bg: 'bg-warning-subtle',
+    bar: 'bg-warning',
+  },
+  danger: {
+    color: 'text-danger-ink',
+    bg: 'bg-danger-subtle',
+    bar: 'bg-danger',
+  },
   info: { color: 'text-info-ink', bg: 'bg-info-subtle', bar: 'bg-info' },
-  neutral: { color: 'text-ink-muted', bg: 'bg-surface-sunken', bar: 'bg-ink-faint' },
+  neutral: {
+    color: 'text-ink-muted',
+    bg: 'bg-surface-sunken',
+    bar: 'bg-ink-faint',
+  },
 } as const;
 
 export const CAT_CONFIG: Record<
@@ -40,12 +69,26 @@ export const CAT_CONFIG: Record<
 > = {
   HR: { label: 'RH & Pessoas', icon: Users, ...TOKEN.primary },
   LEARNING: { label: 'Aprendizagem', icon: BookOpen, ...TOKEN.info },
-  PERFORMANCE: { label: 'Performance', icon: Star, ...TOKEN.warning },
+  PERFORMANCE: { label: 'Desempenho', icon: Star, ...TOKEN.warning },
   TALENT: { label: 'Talento', icon: TrendingUp, ...TOKEN.success },
   ENGAGEMENT: { label: 'Envolvimento', icon: Activity, ...TOKEN.accent },
-  COMPLIANCE: { label: 'Compliance', icon: Shield, ...TOKEN.danger },
+  COMPLIANCE: { label: 'Conformidade', icon: Shield, ...TOKEN.danger },
   OPERATIONAL: { label: 'Operacional', icon: BarChart2, ...TOKEN.neutral },
   FINANCIAL: { label: 'Financeiro', icon: BarChart2, ...TOKEN.neutral },
+  PAYROLL: { label: 'Remuneração', icon: Wallet, ...TOKEN.success },
+  ATTENDANCE: { label: 'Assiduidade', icon: Clock, ...TOKEN.info },
+  LEAVE: { label: 'Férias e Licenças', icon: Calendar, ...TOKEN.accent },
+  RECRUITMENT: { label: 'Recrutamento', icon: UserPlus, ...TOKEN.primary },
+  HEALTH_SAFETY: {
+    label: 'Saúde e Segurança',
+    icon: HeartPulse,
+    ...TOKEN.danger,
+  },
+  LABOUR: { label: 'Relações Laborais', icon: Scale, ...TOKEN.neutral },
+  SERVICE_DESK: { label: 'Atendimento', icon: LifeBuoy, ...TOKEN.info },
+  PLANNING: { label: 'Planeamento', icon: Target, ...TOKEN.primary },
+  ROI: { label: 'ROI e Impacto', icon: TrendingUp, ...TOKEN.success },
+  REGULATORY: { label: 'Regulamentares', icon: Landmark, ...TOKEN.warning },
 };
 
 export const REPORT_PATHS: Record<string, string> = {
@@ -65,57 +108,4 @@ export const TABS: { id: Tab; label: string; icon: LucideIcon }[] = [
   { id: 'hub', label: 'Central de Relatórios', icon: BarChart2 },
   { id: 'saved', label: 'Meus Relatórios', icon: Save },
   { id: 'insights', label: 'Análises de IA', icon: Brain },
-];
-
-// Templates base para o formulário "Criar Relatório" — espelha os 10
-// templates built-in do backend (reports.service.ts#getBuiltInTemplates).
-// Cada um traz o `reportKey` (rota em REPORT_PATHS) e a `category`
-// (ReportCategory) para o POST /reports/saved.
-export const REPORT_TEMPLATES: {
-  reportKey: string;
-  name: string;
-  category: string;
-}[] = [
-  {
-    reportKey: 'headcount',
-    name: 'Relatório de Colaboradores',
-    category: 'HR',
-  },
-  { reportKey: 'turnover', name: 'Análise da Rotatividade', category: 'HR' },
-  {
-    reportKey: 'training',
-    name: 'Relatório de Formação',
-    category: 'LEARNING',
-  },
-  {
-    reportKey: 'skill-gap',
-    name: 'Lacunas de Competências',
-    category: 'LEARNING',
-  },
-  {
-    reportKey: 'performance',
-    name: 'Relatório de Desempenho',
-    category: 'PERFORMANCE',
-  },
-  {
-    reportKey: 'evaluations',
-    name: 'Relatório de Avaliações',
-    category: 'PERFORMANCE',
-  },
-  { reportKey: 'talent', name: 'Inteligência de Talentos', category: 'TALENT' },
-  {
-    reportKey: 'engagement',
-    name: 'Envolvimento dos Colaboradores',
-    category: 'ENGAGEMENT',
-  },
-  {
-    reportKey: 'compliance',
-    name: 'Relatório de Compliance',
-    category: 'COMPLIANCE',
-  },
-  {
-    reportKey: 'usage',
-    name: 'Utilização da Plataforma',
-    category: 'OPERATIONAL',
-  },
 ];

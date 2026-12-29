@@ -160,9 +160,13 @@ export async function downloadCsvAsPdf(
     title,
     filename,
     errorMessage = 'Não foi possível exportar o PDF',
-  }: Omit<DownloadOptions, 'fallbackName'> & { title: string },
+    formatRows,
+  }: Omit<DownloadOptions, 'fallbackName'> & {
+    title: string;
+    formatRows?: (headers: string[], rows: string[][]) => string[][];
+  },
 ): Promise<void> {
   const res = await apiClient.getRaw(path, { params, errorMessage });
   const { csvTextToPdf } = await import('@/lib/tableExport');
-  await csvTextToPdf(await res.text(), title, filename);
+  await csvTextToPdf(await res.text(), title, filename, formatRows);
 }

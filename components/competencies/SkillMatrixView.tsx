@@ -48,6 +48,7 @@ import { CompetencyExportMenu } from './CompetencyExportMenu';
 
 import type { SkillMatrix } from './types';
 import { EmptyState } from '@/components/ui/EmptyState';
+import { MoreFilters } from '@/components/ui/MoreFilters';
 
 const LEGEND = [
   { level: 0, label: '0 — Sem registo' },
@@ -159,17 +160,6 @@ export function SkillMatrixView() {
         />
         <Select
           variant="underline"
-          icon={Briefcase}
-          items={[
-            { value: 'ALL', label: 'Todos os cargos' },
-            ...positionOptions,
-          ]}
-          value={positionId}
-          onValueChange={setPositionId}
-          className="w-[180px]"
-        />
-        <Select
-          variant="underline"
           icon={Layers}
           items={[
             { value: 'ALL', label: 'Todas as competências' },
@@ -179,33 +169,46 @@ export function SkillMatrixView() {
           onValueChange={setCompetencyId}
           className="w-[200px]"
         />
-        <Select
-          variant="underline"
-          icon={ListFilter}
-          items={[
-            { value: 'ALL', label: 'Todos os níveis hierárquicos' },
-            ...HIERARCHY_LEVEL_OPTIONS,
-          ]}
-          value={hierarchyLevel}
-          onValueChange={setHierarchyLevel}
-          className="w-[200px]"
-        />
-        <Select
-          variant="underline"
-          icon={ListFilter}
-          items={[
-            { value: 'ALL', label: 'Todos os níveis actuais' },
-            ...CURRENT_LEVEL_OPTIONS,
-          ]}
-          value={currentLevel}
-          onValueChange={setCurrentLevel}
-          className="w-[190px]"
-        />
         <UserFilterSearch
           selected={user}
           onChange={setUser}
           className="w-[220px]"
         />
+        <MoreFilters values={[positionId, hierarchyLevel, currentLevel]}>
+          <Select
+            variant="underline"
+            icon={Briefcase}
+            items={[
+              { value: 'ALL', label: 'Todos os cargos' },
+              ...positionOptions,
+            ]}
+            value={positionId}
+            onValueChange={setPositionId}
+            className="w-[180px]"
+          />
+          <Select
+            variant="underline"
+            icon={ListFilter}
+            items={[
+              { value: 'ALL', label: 'Todos os níveis hierárquicos' },
+              ...HIERARCHY_LEVEL_OPTIONS,
+            ]}
+            value={hierarchyLevel}
+            onValueChange={setHierarchyLevel}
+            className="w-[200px]"
+          />
+          <Select
+            variant="underline"
+            icon={ListFilter}
+            items={[
+              { value: 'ALL', label: 'Todos os níveis actuais' },
+              ...CURRENT_LEVEL_OPTIONS,
+            ]}
+            value={currentLevel}
+            onValueChange={setCurrentLevel}
+            className="w-[190px]"
+          />
+        </MoreFilters>
         <CompetencyExportMenu
           className="ml-auto"
           build={buildExport}

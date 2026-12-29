@@ -21,6 +21,8 @@ import {
   TableHeaderCell,
   TableRow,
 } from '@/components/ui/Table';
+import { COURSE_LEVEL_MAP } from '@/components/courses/shared';
+import type { CourseLevel } from '@/components/courses/types';
 import type { CoursePerformance } from './types';
 
 function CourseDetail({ courseId }: { courseId: number }) {
@@ -86,14 +88,19 @@ export function CoursesPerformanceView() {
           {data.analytics.map((c) => (
             <TableRow
               key={c.id}
-              className="cursor-pointer"
+              className="cursor-pointer hover:bg-transparent"
               onClick={() => setOpenCourseId(c.courseId)}
             >
               <TableCell className="font-medium text-ink">
                 {c.course.title}
               </TableCell>
               <TableCell>{c.course.category ?? '—'}</TableCell>
-              <TableCell>{c.course.level ?? '—'}</TableCell>
+              <TableCell>
+                {c.course.level
+                  ? (COURSE_LEVEL_MAP[c.course.level as CourseLevel]?.label ??
+                    c.course.level)
+                  : '—'}
+              </TableCell>
               <TableCell>{c.totalEnrollments}</TableCell>
               <TableCell>{c.totalCompleted}</TableCell>
               <TableCell>
@@ -102,7 +109,7 @@ export function CoursesPerformanceView() {
             </TableRow>
           ))}
           {data.analytics.length === 0 && (
-            <TableRow>
+            <TableRow className="hover:bg-transparent">
               <TableCell
                 colSpan={6}
                 className="text-center text-ink-faint py-6"

@@ -89,7 +89,7 @@ export function RankedBars({
           const rowClass = cn(
             'grid w-full grid-cols-[9rem_1fr_4.5rem] items-center gap-3 rounded-control px-2 py-1 text-left',
             onSelect &&
-              'hover:bg-surface-sunken focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40',
+              'cursor-pointer hover:bg-surface-sunken focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40',
           );
           const content = (
             <>

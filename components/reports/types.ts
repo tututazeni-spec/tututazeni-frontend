@@ -38,6 +38,23 @@ export interface Template {
   category: string;
   reportKey: string;
   description: string;
+  /** 'catalog' = relatório de outro módulo (formato tabular comum). */
+  source?: 'catalog';
+  /** O relatório aceita filtrar por departamento. */
+  byDepartment?: boolean;
+  /** Categoria gravada em /reports/saved (enum do backend). */
+  saveCategory?: string;
+}
+
+export interface CatalogReport {
+  title: string;
+  summary: { label: string; value: string | number | null }[];
+  sections: {
+    title: string;
+    columns: { key: string; label: string }[];
+    rows: Record<string, string | number | null>[];
+  }[];
+  notes?: string[];
 }
 
 export interface ReportDeptEntry {

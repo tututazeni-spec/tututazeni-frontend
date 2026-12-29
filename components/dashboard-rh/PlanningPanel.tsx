@@ -4,11 +4,13 @@
 // módulo. Sem acesso ao módulo, o painel mostra um aviso em vez de falhar.
 'use client';
 
-import { Briefcase, Crown, Target, Users, Wallet } from 'lucide-react';
+import Link from 'next/link';
+import { Briefcase, Target, Users, Wallet } from 'lucide-react';
 import { EmptyState } from '@/components/ui/EmptyState';
+import { DonutStatCard } from '@/components/ui/charts/DonutStatCard';
 import { NavyStatCard } from '@/components/ui/NavyStatCard';
 import { Skeleton } from '@/components/ui/Skeleton';
-import { compact, int, pct } from '@/components/workforce-planning/format';
+import { money, int, pct } from '@/components/workforce-planning/format';
 import { useWfpOverview } from '@/hooks/useWorkforcePlanning';
 
 export function PlanningPanel() {
@@ -37,7 +39,7 @@ export function PlanningPanel() {
       <NavyStatCard
         href={href}
         icon={Users}
-        label="Headcount atual"
+        label="Colaboradores atuais"
         value={data.headcount ? int(data.headcount.headcount) : '—'}
         sub={
           data.headcount
@@ -61,21 +63,25 @@ export function PlanningPanel() {
         value={data.skills ? int(data.skills.criticalMapped) : '—'}
         tone="red"
       />
-      <NavyStatCard
+      <Link
         href={href}
-        icon={Crown}
-        label="Posições críticas com sucessor pronto"
-        value={
-          data.succession ? pct(data.succession.withReadySuccessorPct) : '—'
-        }
-        tone="green"
-      />
+        title="Ver detalhes"
+        className="rounded-panel focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+      >
+        <DonutStatCard
+          label="Posições críticas com sucessor pronto"
+          value={data.succession?.withReadySuccessorPct ?? null}
+          draggable={false}
+          spin
+          bare
+        />
+      </Link>
       {data.budget && (
         <NavyStatCard
           href={href}
           icon={Wallet}
           label={`Orçamento de RH ${data.budget.fiscalYear}`}
-          value={compact(data.budget.total)}
+          value={money(data.budget.total)}
           sub="Versão vigente"
           tone="blue"
         />

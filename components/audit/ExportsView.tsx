@@ -54,6 +54,7 @@ import type {
   Paginated,
 } from './types';
 import { EmptyState } from '@/components/ui/EmptyState';
+import { MoreFilters } from '@/components/ui/MoreFilters';
 
 const MAX_EVIDENCE_BYTES = 5 * 1024 * 1024;
 
@@ -552,14 +553,7 @@ export function ExportsView() {
             onValueChange={pick('format')}
             className="w-44"
           />
-          <Select
-            variant="underline"
-            icon={ListFilter}
-            items={CONF_FILTER}
-            value={filters.confidentiality || 'ALL'}
-            onValueChange={pick('confidentiality')}
-            className="w-52"
-          />
+
           <Select
             variant="underline"
             icon={MapPin}
@@ -568,6 +562,16 @@ export function ExportsView() {
             onValueChange={pick('status')}
             className="w-44"
           />
+          <MoreFilters values={[filters.confidentiality]}>
+            <Select
+              variant="underline"
+              icon={ListFilter}
+              items={CONF_FILTER}
+              value={filters.confidentiality || 'ALL'}
+              onValueChange={pick('confidentiality')}
+              className="w-52"
+            />
+          </MoreFilters>
           <div className="ml-auto flex gap-2">
             <Button intent="secondary" onClick={() => setAttach(true)}>
               <Paperclip size={14} strokeWidth={1.75} className="mr-1.5" />

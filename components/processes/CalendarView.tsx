@@ -66,6 +66,7 @@ import type {
 } from './types';
 import { LinkButton } from '@/components/ui/LinkButton';
 import { Checkbox } from '@/components/ui/Checkbox';
+import { MoreFilters } from '@/components/ui/MoreFilters';
 
 export interface CalendarViewProps {
   canManage: boolean;
@@ -342,47 +343,12 @@ export function CalendarView({ canManage, onOpenInstance }: CalendarViewProps) {
           onChange={(e) => setSearch(e.target.value)}
           className="min-w-[160px] flex-1"
         />
-        {canManage && (
-          <Select
-            variant="underline"
-            icon={Clock}
-            items={[
-              { value: 'all', label: 'Todos os prazos' },
-              { value: 'mine', label: 'Os meus prazos' },
-            ]}
-            value={scope}
-            onValueChange={(v) => setScope(v as 'mine' | 'all')}
-            className="w-44"
-          />
-        )}
-        <Select
-          variant="underline"
-          icon={ListFilter}
-          items={KIND_ITEMS}
-          value={kind}
-          onValueChange={setKind}
-          className="w-48"
-        />
         <Select
           variant="underline"
           icon={MapPin}
           items={STATUS_ITEMS}
           value={status}
           onValueChange={setStatus}
-          className="w-44"
-        />
-        <Select
-          variant="underline"
-          icon={Landmark}
-          items={[
-            { value: ALL, label: 'Todas as unidades' },
-            ...(options?.units ?? []).map((u) => ({
-              value: String(u.id),
-              label: u.name,
-            })),
-          ]}
-          value={unitId}
-          onValueChange={setUnitId}
           className="w-44"
         />
         <Select
@@ -399,32 +365,77 @@ export function CalendarView({ canManage, onOpenInstance }: CalendarViewProps) {
           onValueChange={setDepartmentId}
           className="w-52"
         />
-        {canManage && (
-          <div className="flex items-center gap-1">
-            <UserPicker
-              value={responsibleId}
-              onChange={setResponsibleId}
-              placeholder="Responsável"
-              className="w-48"
+        <MoreFilters
+          values={[
+            canManage && scope === 'mine',
+            kind,
+            unitId,
+            responsibleId,
+            overdue,
+          ]}
+        >
+          {canManage && (
+            <Select
+              variant="underline"
+              icon={Clock}
+              items={[
+                { value: 'all', label: 'Todos os prazos' },
+                { value: 'mine', label: 'Os meus prazos' },
+              ]}
+              value={scope}
+              onValueChange={(v) => setScope(v as 'mine' | 'all')}
+              className="w-44"
             />
-            {responsibleId && (
-              <LinkButton
-                type="button"
-                onClick={() => setResponsibleId('')}
-                className="font-body text-xs"
-              >
-                Limpar
-              </LinkButton>
-            )}
-          </div>
-        )}
-        <label className="flex items-center gap-2 font-body text-sm text-ink-muted">
-          <Checkbox
-            checked={overdue}
-            onChange={(e) => setOverdue(e.target.checked)}
+          )}
+          <Select
+            variant="underline"
+            icon={ListFilter}
+            items={KIND_ITEMS}
+            value={kind}
+            onValueChange={setKind}
+            className="w-48"
           />
-          Em atraso
-        </label>
+          <Select
+            variant="underline"
+            icon={Landmark}
+            items={[
+              { value: ALL, label: 'Todas as unidades' },
+              ...(options?.units ?? []).map((u) => ({
+                value: String(u.id),
+                label: u.name,
+              })),
+            ]}
+            value={unitId}
+            onValueChange={setUnitId}
+            className="w-44"
+          />
+          {canManage && (
+            <div className="flex items-center gap-1">
+              <UserPicker
+                value={responsibleId}
+                onChange={setResponsibleId}
+                placeholder="Responsável"
+                className="w-48"
+              />
+              {responsibleId && (
+                <LinkButton
+                  type="button"
+                  onClick={() => setResponsibleId('')}
+                  className="font-body text-xs"
+                >
+                  Limpar
+                </LinkButton>
+              )}
+            </div>
+          )}
+          <label className="flex items-center gap-2 font-body text-sm text-ink-muted">
+            <Checkbox
+              checked={overdue}
+              onChange={(e) => setOverdue(e.target.checked)}
+            />
+            Em atraso
+          </label>
+        </MoreFilters>
       </div>
 
       {/* Alertas de prazos */}

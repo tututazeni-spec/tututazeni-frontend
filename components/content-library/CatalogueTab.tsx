@@ -8,7 +8,13 @@
 
 import { useState } from 'react';
 import { keepPreviousData } from '@tanstack/react-query';
-import { ArrowUpDown, FileText, ListFilter, TrendingUp, Zap } from 'lucide-react';
+import {
+  ArrowUpDown,
+  FileText,
+  ListFilter,
+  TrendingUp,
+  Zap,
+} from 'lucide-react';
 import { useApiQuery } from '@/hooks/useApiQuery';
 import { useDebounce } from '@/hooks/useDebounce';
 import { queryKeys } from '@/lib/queryKeys';
@@ -26,6 +32,7 @@ import { useHasRole } from '@/hooks/useCurrentRole';
 import { LibraryItemCard } from '@/components/library/LibraryListView';
 import type { Item } from '@/components/library/types';
 import type { Content } from './types';
+import { MoreFilters } from '@/components/ui/MoreFilters';
 
 // value = ContentFormat/ContentAssetLevel (Prisma enum, validado por
 // @IsEnum no backend) — nunca traduzir. label = texto apresentado.
@@ -196,13 +203,15 @@ export function CatalogueTab() {
               value={level}
               onValueChange={(v) => updateFilters({ level: v })}
             />
-            <Select
-              variant="underline"
-              icon={ArrowUpDown}
-              items={SORT_ITEMS}
-              value={sortBy}
-              onValueChange={(v) => updateFilters({ sortBy: v })}
-            />
+            <MoreFilters values={[sortBy !== 'newest' && sortBy]}>
+              <Select
+                variant="underline"
+                icon={ArrowUpDown}
+                items={SORT_ITEMS}
+                value={sortBy}
+                onValueChange={(v) => updateFilters({ sortBy: v })}
+              />
+            </MoreFilters>
 
             <span className="ml-auto font-body text-xs text-ink-faint">
               {hasQuery ? (data?.meta.total ?? 0) : 0} conteúdos

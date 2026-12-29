@@ -2,6 +2,7 @@
 // Apresenta as secções (tabelas normalizadas) de um relatório gerado ou
 // pré-visualizado, com o aviso das secções omitidas por permissões.
 
+import { formatAmount } from '@/lib/format';
 import { Card } from '@/components/ui/Card';
 import {
   Table,
@@ -12,6 +13,23 @@ import {
   TableRow,
 } from '@/components/ui/Table';
 import type { OmittedSection, ReportSection } from './reportTypes';
+
+// Colunas em dinheiro da secção de custos de pessoal.
+const MONEY_COLUMNS = new Set(['gross', 'net', 'employerCost']);
+
+function formatSectionCell(
+  section: string,
+  column: string,
+  value: string | number | null | undefined,
+) {
+  if (
+    section === 'costs' &&
+    MONEY_COLUMNS.has(column) &&
+    typeof value === 'number'
+  )
+    return formatAmount(value);
+  return value ?? '';
+}
 
 export interface SectionTablesProps {
   sections: ReportSection[];
@@ -45,7 +63,9 @@ export function SectionTables({ sections, omitted = [] }: SectionTablesProps) {
                     {s.rows.map((r, i) => (
                       <TableRow key={i}>
                         {s.columns.map((c) => (
-                          <TableCell key={c.key}>{r[c.key] ?? ''}</TableCell>
+                          <TableCell key={c.key}>
+                            {formatSectionCell(s.key, c.key, r[c.key])}
+                          </TableCell>
                         ))}
                       </TableRow>
                     ))}

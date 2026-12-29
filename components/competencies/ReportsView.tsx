@@ -53,6 +53,7 @@ import type {
   CompetencyReportGapGroup,
   CompetencyReportGroup,
 } from './types';
+import { MoreFilters } from '@/components/ui/MoreFilters';
 
 const ALL = 'ALL';
 
@@ -214,13 +215,6 @@ export function ReportsView() {
           />
           <Select
             variant="underline"
-            icon={Landmark}
-            items={[{ value: ALL, label: 'Todas as unidades' }, ...unitOptions]}
-            value={unitId}
-            onValueChange={setUnitId}
-          />
-          <Select
-            variant="underline"
             icon={Building2}
             items={[
               { value: ALL, label: 'Todos os departamentos' },
@@ -234,26 +228,6 @@ export function ReportsView() {
           />
           <Select
             variant="underline"
-            icon={Building2}
-            items={[
-              { value: ALL, label: 'Todos os subdepartamentos' },
-              ...subDepartmentOptions,
-            ]}
-            value={subDepartmentId}
-            onValueChange={setSubDepartmentId}
-          />
-          <Select
-            variant="underline"
-            icon={Briefcase}
-            items={[
-              { value: ALL, label: 'Todos os cargos' },
-              ...positionOptions,
-            ]}
-            value={positionId}
-            onValueChange={setPositionId}
-          />
-          <Select
-            variant="underline"
             icon={Layers}
             items={[
               { value: ALL, label: 'Todas as competências' },
@@ -262,45 +236,86 @@ export function ReportsView() {
             value={competencyId}
             onValueChange={setCompetencyId}
           />
-          <Select
-            variant="underline"
-            icon={LayoutGrid}
-            items={[
-              { value: ALL, label: 'Todas as categorias' },
-              ...Object.entries(CATEGORY_CFG).map(([value, cfg]) => ({
-                value,
-                label: cfg.label,
-              })),
+          <MoreFilters
+            values={[
+              unitId,
+              subDepartmentId,
+              positionId,
+              category,
+              hierarchyLevel,
+              status,
             ]}
-            value={category}
-            onValueChange={setCategory}
-          />
-          <Select
-            variant="underline"
-            icon={ListFilter}
-            items={[
-              { value: ALL, label: 'Todos os níveis hierárquicos' },
-              ...Object.entries(POSITION_LEVEL_CFG).map(([value, cfg]) => ({
-                value,
-                label: cfg.label,
-              })),
-            ]}
-            value={hierarchyLevel}
-            onValueChange={setHierarchyLevel}
-          />
-          <Select
-            variant="underline"
-            icon={MapPin}
-            items={[
-              { value: ALL, label: 'Todos os estados' },
-              ...Object.entries(STATUS_CFG).map(([value, cfg]) => ({
-                value,
-                label: cfg.label,
-              })),
-            ]}
-            value={status}
-            onValueChange={setStatus}
-          />
+          >
+            <Select
+              variant="underline"
+              icon={Landmark}
+              items={[
+                { value: ALL, label: 'Todas as unidades' },
+                ...unitOptions,
+              ]}
+              value={unitId}
+              onValueChange={setUnitId}
+            />
+            <Select
+              variant="underline"
+              icon={Building2}
+              items={[
+                { value: ALL, label: 'Todos os subdepartamentos' },
+                ...subDepartmentOptions,
+              ]}
+              value={subDepartmentId}
+              onValueChange={setSubDepartmentId}
+            />
+            <Select
+              variant="underline"
+              icon={Briefcase}
+              items={[
+                { value: ALL, label: 'Todos os cargos' },
+                ...positionOptions,
+              ]}
+              value={positionId}
+              onValueChange={setPositionId}
+            />
+            <Select
+              variant="underline"
+              icon={LayoutGrid}
+              items={[
+                { value: ALL, label: 'Todas as categorias' },
+                ...Object.entries(CATEGORY_CFG).map(([value, cfg]) => ({
+                  value,
+                  label: cfg.label,
+                })),
+              ]}
+              value={category}
+              onValueChange={setCategory}
+            />
+            <Select
+              variant="underline"
+              icon={ListFilter}
+              items={[
+                { value: ALL, label: 'Todos os níveis hierárquicos' },
+                ...Object.entries(POSITION_LEVEL_CFG).map(([value, cfg]) => ({
+                  value,
+                  label: cfg.label,
+                })),
+              ]}
+              value={hierarchyLevel}
+              onValueChange={setHierarchyLevel}
+            />
+            <Select
+              variant="underline"
+              icon={MapPin}
+              items={[
+                { value: ALL, label: 'Todos os estados' },
+                ...Object.entries(STATUS_CFG).map(([value, cfg]) => ({
+                  value,
+                  label: cfg.label,
+                })),
+              ]}
+              value={status}
+              onValueChange={setStatus}
+            />
+          </MoreFilters>
         </div>
         <div className="ml-auto">
           <ExportMenu

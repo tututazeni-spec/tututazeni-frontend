@@ -26,6 +26,7 @@ import { useHasRole } from '@/hooks/useCurrentRole';
 import { ADMIN_RH_GESTOR_ROLES } from '@/lib/roles';
 import { DevelopmentDetailModal } from './DevelopmentDetailModal';
 import { DevelopmentPlanFormModal } from './DevelopmentPlanFormModal';
+import { MoreFilters } from '@/components/ui/MoreFilters';
 
 // Mesmo RBAC de POST /development-plans (ADMIN, RH, GESTOR).
 
@@ -110,13 +111,6 @@ export function DevelopmentView() {
         />
         <Select
           variant="underline"
-          icon={Filter}
-          items={TYPE_ITEMS}
-          value={type}
-          onValueChange={setType}
-        />
-        <Select
-          variant="underline"
           icon={MapPin}
           items={STATUS_ITEMS}
           value={status}
@@ -127,6 +121,15 @@ export function DevelopmentView() {
           onChange={setUser}
           className="w-[220px]"
         />
+        <MoreFilters values={[type]}>
+          <Select
+            variant="underline"
+            icon={Filter}
+            items={TYPE_ITEMS}
+            value={type}
+            onValueChange={setType}
+          />
+        </MoreFilters>
         {canCreate && (
           <Button className="ml-auto" onClick={() => setCreating(true)}>
             <Plus size={16} strokeWidth={1.75} className="mr-1.5" />

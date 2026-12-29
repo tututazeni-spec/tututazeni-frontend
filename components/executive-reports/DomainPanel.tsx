@@ -50,6 +50,7 @@ const KPI_ICONS: Record<string, LucideIcon> = {
 const DONUT_COLOR: Record<string, string> = {
   TURNOVER: '#EF4657',
   TRAINING_COMPLETION: '#1877F2',
+  PERFORMANCE: '#2F9E63',
 };
 
 export interface DomainPanelProps {

@@ -45,7 +45,10 @@ export function formatDateTime(
   const date = value instanceof Date ? value : new Date(value);
   // dateStyle/timeStyle não podem misturar-se com campos individuais (o Intl rejeita).
   const styled = opts?.dateStyle !== undefined || opts?.timeStyle !== undefined;
-  return date.toLocaleString(LOCALE, styled ? opts : { ...DEFAULT_DATETIME_OPTS, ...opts });
+  return date.toLocaleString(
+    LOCALE,
+    styled ? opts : { ...DEFAULT_DATETIME_OPTS, ...opts },
+  );
 }
 
 /** Formata só a hora (ex: "14:30"). Valores nulos/vazios devolvem '—'. */
@@ -74,20 +77,22 @@ export function getInitials(name: string, fallback = ''): string {
 }
 
 /**
- * Formata um valor em Kwanza — ex: 150000 → "150.000 AOA". Sem casas decimais
- * (padrão usado em toda a app). `null`/`undefined` devolvem '—'; 0 é um valor
- * válido e mostra "0 AOA" (não é tratado como ausência de valor).
+ * Montante em dinheiro no formato da plataforma: "1 234 567,00". Espaço não
+ * separável, para o valor não partir a meio (e o CountUp o reconhecer). O Intl
+ * não serve: em pt-PT não separa os milhares de números com 4 dígitos.
+ */
+export function formatAmount(value: number): string {
+  const [int, frac] = value.toFixed(2).split('.');
+  return `${int.replace(/\B(?=(\d{3})+(?!\d))/g, '\u00a0')},${frac}`;
+}
+
+/**
+ * Formata um valor em Kwanza — ex: 150000 → "150 000,00 AOA". `null`/`undefined`
+ * devolvem '—'; 0 é um valor válido e mostra "0,00 AOA".
  */
 export function formatKz(value: number | null | undefined): string {
   if (value === null || value === undefined) return '—';
-  return new Intl.NumberFormat(LOCALE, {
-    style: 'currency',
-    currency: 'AOA',
-    maximumFractionDigits: 0,
-  })
-    .format(value)
-    .replace('Kz', 'AOA')
-    .trim();
+  return `${formatAmount(value)} AOA`;
 }
 
 /**
@@ -125,8 +130,11 @@ export function daysAgo(
   opts: { maxDays?: number } = {},
 ): string {
   if (!value) return '—';
-  const days = Math.floor((Date.now() - new Date(value).getTime()) / 86_400_000);
-  if (opts.maxDays !== undefined && days >= opts.maxDays) return formatDate(value);
+  const days = Math.floor(
+    (Date.now() - new Date(value).getTime()) / 86_400_000,
+  );
+  if (opts.maxDays !== undefined && days >= opts.maxDays)
+    return formatDate(value);
   if (days <= 0) return 'hoje';
   if (days === 1) return 'ontem';
   return `há ${days} dias`;
@@ -145,7 +153,9 @@ export function formatBytes(bytes: number | null | undefined): string {
 }
 
 /** Data+hora numérica (ex: "05/03/2024, 14:30"). Valores nulos/vazios devolvem '—'. */
-export function formatDateTimeNumeric(value: string | Date | null | undefined): string {
+export function formatDateTimeNumeric(
+  value: string | Date | null | undefined,
+): string {
   return formatDateTime(value, {
     month: '2-digit',
     year: 'numeric',
@@ -163,16 +173,21 @@ export function formatIsoDay(iso: string | null | undefined): string {
 }
 
 /**
- * Valor monetário numa moeda arbitrária — ex: (1500, 'USD') → "1 500 USD".
+ * Valor monetário numa moeda arbitrária — ex: (1500, 'USD') → "1 500,00 USD".
  * Em Kwanza (omissão) segue o mesmo formato de {@link formatKz}.
  * `null`/`undefined` devolvem '—'.
  */
-export function formatMoney(value: number | null | undefined, currency = 'AOA'): string {
+export function formatMoney(
+  value: number | null | undefined,
+  currency = 'AOA',
+): string {
   if (value === null || value === undefined) return '—';
-  return `${new Intl.NumberFormat(LOCALE, { maximumFractionDigits: 2 }).format(value)} ${currency}`;
+  return `${formatAmount(value)} ${currency}`;
 }
 
 /** Data+hora no estilo curto do locale (ex: "05/03/2024, 14:30"). Nulos devolvem '—'. */
-export function formatDateTimeShort(value: string | Date | null | undefined): string {
+export function formatDateTimeShort(
+  value: string | Date | null | undefined,
+): string {
   return formatDateTime(value, { dateStyle: 'short', timeStyle: 'short' });
 }

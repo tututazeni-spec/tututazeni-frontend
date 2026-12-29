@@ -49,6 +49,18 @@ export const STATUS_CFG: StatusBadgeMap<ReportStatus> = {
   ARCHIVED: { label: 'Arquivado', cls: 'bg-surface-sunken text-ink-faint' },
 };
 
+// Cor do badge cheio (letras brancas) de cada estado, nos cartões.
+export const STATUS_INTENT: Record<
+  ReportStatus,
+  'success' | 'warning' | 'danger' | 'info' | 'neutral'
+> = {
+  DRAFT: 'neutral',
+  IN_REVIEW: 'warning',
+  APPROVED: 'info',
+  PUBLISHED: 'success',
+  ARCHIVED: 'danger',
+};
+
 export const KPI_STATUS: Record<
   KpiStatus,
   { color: string; bg: string; icon: LucideIcon; dot: string }
@@ -82,3 +94,8 @@ export const TITLES: Record<View, string> = {
   detail: 'Detalhe do Relatório',
   generate: 'Gerar Relatório',
 };
+
+// Os títulos gerados trazem o intervalo ("… — 2025-12-31 a 2026-12-31"), mas a
+// data já aparece por baixo: retira-se só na apresentação.
+export const reportTitle = (title: string) =>
+  title.replace(/\s+—\s+\d{4}-\d{2}-\d{2} a \d{4}-\d{2}-\d{2}$/, '');

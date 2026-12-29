@@ -61,6 +61,7 @@ import type {
   EffectiveStatus,
   Paginated,
 } from './types';
+import { MoreFilters } from '@/components/ui/MoreFilters';
 
 const ALL = '__all__';
 
@@ -392,13 +393,6 @@ export function CertificatesTab({
             value={searchDraft}
             onChange={(e) => setSearchDraft(e.target.value)}
           />
-          <Input
-            type="text"
-            placeholder="Código de verificação"
-            aria-label="Código de verificação"
-            value={filters.code}
-            onChange={(e) => set({ code: e.target.value })}
-          />
           <Select
             variant="underline"
             icon={MapPin}
@@ -408,37 +402,54 @@ export function CertificatesTab({
           />
           <Select
             variant="underline"
-            icon={Filter}
-            items={KIND_ITEMS}
-            value={filters.activityKind || ALL}
-            onValueChange={(v) => set({ activityKind: v === ALL ? '' : v })}
-          />
-          <Select
-            variant="underline"
             icon={Building2}
             items={deptItems}
             value={filters.departmentId || ALL}
             onValueChange={(v) => set({ departmentId: v === ALL ? '' : v })}
           />
-          <Input
-            type="date"
-            aria-label="Emitidos desde"
-            value={filters.issuedFrom}
-            onChange={(e) => set({ issuedFrom: e.target.value })}
-          />
-          <Input
-            type="date"
-            aria-label="Emitidos até"
-            value={filters.issuedTo}
-            onChange={(e) => set({ issuedTo: e.target.value })}
-          />
-          <Select
-            variant="underline"
-            icon={ArrowUpDown}
-            items={SORT_ITEMS}
-            value={filters.sort}
-            onValueChange={(v) => set({ sort: v })}
-          />
+          <MoreFilters
+            values={[
+              filters.code,
+              filters.activityKind,
+              filters.issuedFrom || filters.issuedTo,
+              filters.sort !== 'issuedAt:desc' && filters.sort,
+            ]}
+            panelClassName="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4"
+          >
+            <Input
+              type="text"
+              placeholder="Código de verificação"
+              aria-label="Código de verificação"
+              value={filters.code}
+              onChange={(e) => set({ code: e.target.value })}
+            />
+            <Select
+              variant="underline"
+              icon={Filter}
+              items={KIND_ITEMS}
+              value={filters.activityKind || ALL}
+              onValueChange={(v) => set({ activityKind: v === ALL ? '' : v })}
+            />
+            <Input
+              type="date"
+              aria-label="Emitidos desde"
+              value={filters.issuedFrom}
+              onChange={(e) => set({ issuedFrom: e.target.value })}
+            />
+            <Input
+              type="date"
+              aria-label="Emitidos até"
+              value={filters.issuedTo}
+              onChange={(e) => set({ issuedTo: e.target.value })}
+            />
+            <Select
+              variant="underline"
+              icon={ArrowUpDown}
+              items={SORT_ITEMS}
+              value={filters.sort}
+              onValueChange={(v) => set({ sort: v })}
+            />
+          </MoreFilters>
         </div>
       </Card>
 

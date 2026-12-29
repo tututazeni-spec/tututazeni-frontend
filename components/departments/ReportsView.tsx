@@ -35,6 +35,7 @@ import type { DepartmentNode, ReportsData } from './types';
 import { DepartmentExportMenu } from './DepartmentExportMenu';
 
 import { EmptyState } from '@/components/ui/EmptyState';
+import { MoreFilters } from '@/components/ui/MoreFilters';
 
 function flattenTree(
   nodes: DepartmentNode[],
@@ -271,14 +272,6 @@ export function ReportsView() {
           onValueChange={(v) => setUnitId(v === 'ALL' ? '' : v)}
           className="w-full"
         />
-        <Select
-          variant="underline"
-          icon={MapPin}
-          items={ACTIVE_ITEMS}
-          value={active || 'ALL'}
-          onValueChange={(v) => setActive(v === 'ALL' ? '' : v)}
-          className="w-full"
-        />
         <Input
           type="date"
           value={from}
@@ -293,6 +286,16 @@ export function ReportsView() {
           className="w-full"
           aria-label="Admissões/saídas até"
         />
+        <MoreFilters values={[active]}>
+          <Select
+            variant="underline"
+            icon={MapPin}
+            items={ACTIVE_ITEMS}
+            value={active || 'ALL'}
+            onValueChange={(v) => setActive(v === 'ALL' ? '' : v)}
+            className="w-full"
+          />
+        </MoreFilters>
       </div>
 
       {isLoading && <Skeleton rows={5} />}

@@ -43,6 +43,7 @@ import {
 } from './constants';
 import type { CsvExport } from './types';
 import { EVAL_CREATOR_ROLES } from '@/lib/roles';
+import { MoreFilters } from '@/components/ui/MoreFilters';
 
 const ALL = 'ALL';
 const REVIEWER_ROLES = EVAL_CREATOR_ROLES;
@@ -212,50 +213,59 @@ export function AbsencesTab() {
               })),
             ]}
           />
-          <Select
-            variant="underline"
-            icon={Compass}
-            className="w-full"
-            value={filters.source || ALL}
-            onValueChange={(v) => set({ source: pick(v) })}
-            items={[
-              { value: ALL, label: 'Todas as origens' },
-              ...Object.entries(ABSENCE_SOURCE_LABELS).map(
-                ([value, label]) => ({
-                  value,
-                  label,
-                }),
-              ),
+          <MoreFilters
+            values={[
+              filters.source,
+              filters.departmentId,
+              filters.from || filters.to,
             ]}
-          />
-          <Select
-            variant="underline"
-            icon={Building2}
-            className="w-full"
-            value={filters.departmentId || ALL}
-            onValueChange={(v) => set({ departmentId: pick(v) })}
-            items={[
-              { value: ALL, label: 'Todos os departamentos' },
-              ...departments.options,
-            ]}
-          />
-          <Input
-            variant="underline"
-            type="date"
-            aria-label="Desde"
-            value={filters.from}
-            onChange={(e) => set({ from: e.target.value })}
-            className="w-full"
-          />
-          <Input
-            variant="underline"
-            type="date"
-            aria-label="Até"
-            min={filters.from}
-            value={filters.to}
-            onChange={(e) => set({ to: e.target.value })}
-            className="w-full"
-          />
+            panelClassName="grid grid-cols-2 md:grid-cols-6"
+          >
+            <Select
+              variant="underline"
+              icon={Compass}
+              className="w-full"
+              value={filters.source || ALL}
+              onValueChange={(v) => set({ source: pick(v) })}
+              items={[
+                { value: ALL, label: 'Todas as origens' },
+                ...Object.entries(ABSENCE_SOURCE_LABELS).map(
+                  ([value, label]) => ({
+                    value,
+                    label,
+                  }),
+                ),
+              ]}
+            />
+            <Select
+              variant="underline"
+              icon={Building2}
+              className="w-full"
+              value={filters.departmentId || ALL}
+              onValueChange={(v) => set({ departmentId: pick(v) })}
+              items={[
+                { value: ALL, label: 'Todos os departamentos' },
+                ...departments.options,
+              ]}
+            />
+            <Input
+              variant="underline"
+              type="date"
+              aria-label="Desde"
+              value={filters.from}
+              onChange={(e) => set({ from: e.target.value })}
+              className="w-full"
+            />
+            <Input
+              variant="underline"
+              type="date"
+              aria-label="Até"
+              min={filters.from}
+              value={filters.to}
+              onChange={(e) => set({ to: e.target.value })}
+              className="w-full"
+            />
+          </MoreFilters>
         </div>
       </Card>
 

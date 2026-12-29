@@ -35,6 +35,7 @@ import { DetailView } from './DetailView';
 import { useDepartmentOptions, useUnitOptions } from './eventFormData';
 import type { Event } from './types';
 import { Building2, Filter, Landmark, List, ListFilter } from 'lucide-react';
+import { MoreFilters } from '@/components/ui/MoreFilters';
 
 interface Paginated {
   data: Event[];
@@ -186,24 +187,10 @@ export function EventsTab({ initialStatus }: { initialStatus?: string }) {
         />
         <Select
           variant="underline"
-          icon={Filter}
-          items={TYPE_ITEMS}
-          value={filters.type}
-          onValueChange={(v) => updateFilters({ type: v })}
-        />
-        <Select
-          variant="underline"
           icon={ListFilter}
           items={STATUS_ITEMS}
           value={filters.status}
           onValueChange={(v) => updateFilters({ status: v })}
-        />
-        <Select
-          variant="underline"
-          icon={List}
-          items={MODALITY_ITEMS}
-          value={filters.modalidade}
-          onValueChange={(v) => updateFilters({ modalidade: v })}
         />
         <Select
           variant="underline"
@@ -215,13 +202,34 @@ export function EventsTab({ initialStatus }: { initialStatus?: string }) {
           value={filters.departmentId}
           onValueChange={(v) => updateFilters({ departmentId: v })}
         />
-        <Select
-          variant="underline"
-          icon={Landmark}
-          items={[{ value: 'ALL', label: 'Todas as unidades' }, ...unitOptions]}
-          value={filters.unitId}
-          onValueChange={(v) => updateFilters({ unitId: v })}
-        />
+        <MoreFilters
+          values={[filters.type, filters.modalidade, filters.unitId]}
+        >
+          <Select
+            variant="underline"
+            icon={Filter}
+            items={TYPE_ITEMS}
+            value={filters.type}
+            onValueChange={(v) => updateFilters({ type: v })}
+          />
+          <Select
+            variant="underline"
+            icon={List}
+            items={MODALITY_ITEMS}
+            value={filters.modalidade}
+            onValueChange={(v) => updateFilters({ modalidade: v })}
+          />
+          <Select
+            variant="underline"
+            icon={Landmark}
+            items={[
+              { value: 'ALL', label: 'Todas as unidades' },
+              ...unitOptions,
+            ]}
+            value={filters.unitId}
+            onValueChange={(v) => updateFilters({ unitId: v })}
+          />
+        </MoreFilters>
         <span className="ml-auto font-body text-sm text-ink-faint">
           {data?.meta.total ?? 0} eventos
         </span>

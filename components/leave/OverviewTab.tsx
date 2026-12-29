@@ -33,6 +33,7 @@ import {
 import { useLeaveOverview } from '@/hooks/useLeave';
 import { DEPT_COLORS, STATUS_CFG, monthLabel } from './constants';
 import type { LeaveScope, LeaveType, OverviewFilters } from './types';
+import { MoreFilters } from '@/components/ui/MoreFilters';
 
 const ALL = 'ALL';
 
@@ -130,17 +131,6 @@ export function OverviewTab({ leaveTypes }: OverviewTabProps) {
           />
         </label>
         <div className="text-xs text-ink-muted space-y-1">
-          <span>Unidade</span>
-          <Select
-            variant="underline"
-            icon={ListFilter}
-            className="w-full"
-            value={filters.unitId || ALL}
-            onValueChange={(v) => set({ unitId: pick(v) })}
-            items={withAll(units.options, 'Todas')}
-          />
-        </div>
-        <div className="text-xs text-ink-muted space-y-1">
           <span>Departamento</span>
           <Select
             variant="underline"
@@ -165,22 +155,38 @@ export function OverviewTab({ leaveTypes }: OverviewTabProps) {
             )}
           />
         </div>
-        <div className="text-xs text-ink-muted space-y-1">
-          <span>Estado</span>
-          <Select
-            variant="underline"
-            icon={ListFilter}
-            className="w-full"
-            value={filters.status || ALL}
-            onValueChange={(v) => set({ status: pick(v) })}
-            items={withAll(
-              Object.entries(STATUS_CFG)
-                .filter(([k]) => k !== 'DRAFT')
-                .map(([value, c]) => ({ value, label: c.label })),
-              'Todos',
-            )}
-          />
-        </div>
+        <MoreFilters
+          values={[filters.unitId, filters.status]}
+          panelClassName="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6"
+        >
+          <div className="text-xs text-ink-muted space-y-1">
+            <span>Unidade</span>
+            <Select
+              variant="underline"
+              icon={ListFilter}
+              className="w-full"
+              value={filters.unitId || ALL}
+              onValueChange={(v) => set({ unitId: pick(v) })}
+              items={withAll(units.options, 'Todas')}
+            />
+          </div>
+          <div className="text-xs text-ink-muted space-y-1">
+            <span>Estado</span>
+            <Select
+              variant="underline"
+              icon={ListFilter}
+              className="w-full"
+              value={filters.status || ALL}
+              onValueChange={(v) => set({ status: pick(v) })}
+              items={withAll(
+                Object.entries(STATUS_CFG)
+                  .filter(([k]) => k !== 'DRAFT')
+                  .map(([value, c]) => ({ value, label: c.label })),
+                'Todos',
+              )}
+            />
+          </div>
+        </MoreFilters>
       </div>
     </Card>
   );

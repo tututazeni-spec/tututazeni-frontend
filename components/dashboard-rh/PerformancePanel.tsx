@@ -1,11 +1,8 @@
 // components/dashboard-rh/PerformancePanel.tsx
 // Painel "Performance" — KPIs, distribuição, score por departamento e
 // insights. Dados próprios (useApiQuery) + apresentação. Extraído de
-// app/(platform)/dashboard-rh/page.tsx. Migrado para a fundação de design
-// — a cor da distribuição já era comunicada pelo emoji do rótulo; a cor
-// do score por departamento já era comunicada pelo texto do valor, por
-// isso ambas as barras passam a mono-cor (ProgressBar da fundação não tem
-// prop `color`), sem perda de informação.
+// app/(platform)/dashboard-rh/page.tsx. Na distribuição e no score por departamento
+// a cor só distingue as linhas; o valor está sempre em texto.
 
 'use client';
 
@@ -14,9 +11,26 @@ import { useApiQuery } from '@/hooks/useApiQuery';
 import { queryKeys } from '@/lib/queryKeys';
 import { STALE_TIME } from '@/lib/queryClient';
 import { Skeleton } from '@/components/ui/Skeleton';
-import { BarChart } from '@/components/ui/charts/BarChart';
 import { NavyStatCard } from '@/components/ui/NavyStatCard';
+import { ProgressBar } from '@/components/ui/ProgressBar';
 import type { PerformanceData } from './types';
+
+const DEPT_COLORS = [
+  '#2B6CC4',
+  '#2f9e63',
+  '#e67e22',
+  '#7c3aed',
+  '#0891b2',
+  '#c2416b',
+];
+
+const DIST_LEVELS = [
+  { key: 'exceptional', label: 'Excepcional', color: '#2f9e63' },
+  { key: 'above', label: 'Acima', color: '#2B6CC4' },
+  { key: 'expected', label: 'Esperado', color: '#d4a017' },
+  { key: 'below', label: 'Abaixo', color: '#e67e22' },
+  { key: 'critical', label: 'Crítico', color: '#c0392b' },
+];
 
 export function PerformancePanel() {
   const { data, isLoading: loading } = useApiQuery<PerformanceData>(
@@ -33,6 +47,7 @@ export function PerformancePanel() {
       />
     );
   const dist = data?.distribution ?? {};
+  const distTotal = DIST_LEVELS.reduce((n, l) => n + (dist[l.key] ?? 0), 0);
 
   return (
     <div className="space-y-5">
@@ -74,27 +89,24 @@ export function PerformancePanel() {
           <h4 className="-mx-5 -mt-5 mb-4 bg-brand-dark px-5 py-3 font-body font-semibold text-white">
             Distribuição de Performance
           </h4>
-          <BarChart
-            categories={[
-              'Excepcional',
-              'Acima',
-              'Esperado',
-              'Abaixo',
-              'Crítico',
-            ]}
-            series={[
-              {
-                label: 'Colaboradores',
-                values: [
-                  'exceptional',
-                  'above',
-                  'expected',
-                  'below',
-                  'critical',
-                ].map((key) => dist[key] ?? 0),
-              },
-            ]}
-          />
+          <ul className="space-y-3">
+            {DIST_LEVELS.map((level) => {
+              const count = dist[level.key] ?? 0;
+              return (
+                <li key={level.key}>
+                  <div className="mb-1 flex justify-between gap-3 font-body text-sm">
+                    <span className="text-ink">{level.label}</span>
+                    <span className="font-bold text-ink">{count}</span>
+                  </div>
+                  <ProgressBar
+                    value={distTotal > 0 ? (count / distTotal) * 100 : 0}
+                    color={level.color}
+                    className="h-2.5"
+                  />
+                </li>
+              );
+            })}
+          </ul>
         </div>
 
         {/* By dept */}
@@ -103,21 +115,25 @@ export function PerformancePanel() {
             Pontuação por Departamento
           </h4>
           {(data?.byDepartment ?? []).length > 0 ? (
-            <BarChart
-              orientation="horizontal"
-              categories={(data?.byDepartment ?? [])
-                .slice(0, 6)
-                .map((d) => d.department)}
-              series={[
-                {
-                  label: 'Pontuação média',
-                  values: (data?.byDepartment ?? [])
-                    .slice(0, 6)
-                    .map((d) => d.avgScore),
-                },
-              ]}
-              yFormat={(v) => v.toFixed(1)}
-            />
+            <ul className="space-y-3">
+              {(data?.byDepartment ?? []).slice(0, 6).map((d, i) => (
+                <li key={d.department}>
+                  <div className="mb-1 flex justify-between gap-3 font-body text-sm">
+                    <span className="min-w-0 break-words text-ink">
+                      {d.department}
+                    </span>
+                    <span className="font-bold text-ink">
+                      {d.avgScore.toFixed(1)}/5
+                    </span>
+                  </div>
+                  <ProgressBar
+                    value={(d.avgScore / 5) * 100}
+                    color={DEPT_COLORS[i % DEPT_COLORS.length]}
+                    className="h-2.5"
+                  />
+                </li>
+              ))}
+            </ul>
           ) : (
             <p className="font-body text-xs text-ink-faint">
               Sem dados suficientes.

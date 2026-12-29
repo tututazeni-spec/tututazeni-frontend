@@ -12,13 +12,13 @@ import { Avatar } from '@/components/ui/Avatar';
 import { Badge } from '@/components/ui/Badge';
 import { NavyStatCard } from '@/components/ui/NavyStatCard';
 import {
+  RATE_BANDS,
   SpeedometerStatCard,
   TURNOVER_BANDS,
   TURNOVER_MAX,
 } from '@/components/ui/charts/SpeedometerStatCard';
 import { Skeleton } from '@/components/ui/Skeleton';
-import { AlertTriangle, Clock, UserCheck } from 'lucide-react';
-import { rateTone } from './rateTone';
+import { AlertTriangle, Clock } from 'lucide-react';
 import type { TurnoverData } from './types';
 
 export function TurnoverPanel() {
@@ -46,11 +46,11 @@ export function TurnoverPanel() {
           bands={TURNOVER_BANDS}
           display={`${Math.round(data?.turnoverRate ?? 0)}%`}
         />
-        <NavyStatCard
-          icon={UserCheck}
-          tone={rateTone(data?.retentionRate ?? 0, { warning: 70, danger: 50 })}
+        <SpeedometerStatCard
           label="Taxa de Retenção"
-          value={`${Math.round(data?.retentionRate ?? 0)}%`}
+          value={data?.retentionRate ?? 0}
+          bands={RATE_BANDS}
+          display={`${Math.round(data?.retentionRate ?? 0)}%`}
         />
         <NavyStatCard
           href="/history?tab=movements"

@@ -30,6 +30,7 @@ import { Skeleton } from '@/components/ui/Skeleton';
 import { NineBoxConfigModal } from './NineBoxConfigModal';
 import { NineBoxEmployeeRow } from './NineBoxEmployeeRow';
 import { NineBoxGrid } from './NineBoxGrid';
+import { NineBoxPanel } from './NineBoxPanel';
 import type { NineBoxCardData } from './types';
 
 const LATEST = 'LATEST';
@@ -50,7 +51,12 @@ function periodFilters(value: string): NineBoxFilters {
   return {};
 }
 
-export function NineBoxTab() {
+export interface NineBoxTabProps {
+  /** Só a matriz: sem cabeçalho, filtros, acções nem notas (análises). */
+  gridOnly?: boolean;
+}
+
+export function NineBoxTab({ gridOnly = false }: NineBoxTabProps) {
   const [period, setPeriod] = useState(LATEST);
   const [department, setDepartment] = useState(ALL_DEPARTMENTS);
   const [from, setFrom] = useState('');
@@ -135,167 +141,142 @@ export function NineBoxTab() {
   const insufficient = matrix?.totals.insufficient ?? 0;
 
   return (
-    <div className="relative overflow-hidden rounded-[22px] bg-[#071433] p-6 text-white shadow-[0_8px_24px_rgba(15,31,61,0.25)]">
-      {/* Fundo azul-marinho (matriz.png) */}
-      <div
-        aria-hidden="true"
-        className="absolute inset-0 bg-gradient-to-br from-[#0A1B3F] via-[#0B2352] to-[#071433]"
-      />
-      <div className="relative flex flex-col gap-5">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-stretch gap-4">
-            <span
-              aria-hidden="true"
-              className="w-1 rounded-full bg-[#34D14F]"
-            />
-            <div>
-              <h2 className="m-0 font-body text-3xl font-extrabold">
-                Matriz 9 Box
-              </h2>
-              <p className="m-0 mt-1 font-body text-base text-white/75">
-                Performance vs Potencial
-              </p>
-            </div>
-          </div>
-          <span className="rounded-full border-2 border-[#1D6FE8]/70 px-5 py-2 font-body text-sm font-semibold">
-            {classified} colaboradores
-          </span>
-        </div>
-
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-          <Select
-            variant="dark"
-            items={periodItems}
-            value={period}
-            label="Período"
-            onValueChange={setPeriod}
-          />
-          <Select
-            variant="dark"
-            items={departmentItems}
-            value={department}
-            label="Departamento"
-            onValueChange={setDepartment}
-          />
-        </div>
-
-        {period === CUSTOM && (
+    <NineBoxPanel classified={gridOnly ? undefined : classified}>
+      {!gridOnly && (
+        <>
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            <label className="flex flex-col gap-1 font-body text-xs text-white/80">
-              De
-              <input
-                type="date"
-                value={from}
-                max={to || undefined}
-                onChange={(e) => setFrom(e.target.value)}
-                className="rounded-control border border-white/30 bg-white/10 px-3 py-2 text-sm text-white [color-scheme:dark] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
-              />
-            </label>
-            <label className="flex flex-col gap-1 font-body text-xs text-white/80">
-              Até
-              <input
-                type="date"
-                value={to}
-                min={from || undefined}
-                onChange={(e) => setTo(e.target.value)}
-                className="rounded-control border border-white/30 bg-white/10 px-3 py-2 text-sm text-white [color-scheme:dark] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
-              />
-            </label>
-          </div>
-        )}
-
-        <div className="flex flex-wrap items-center gap-3">
-          <Button
-            intent="onDark"
-            size="sm"
-            loading={saveSnapshot.isPending}
-            onClick={() => saveSnapshot.mutate(filters)}
-          >
-            Guardar no histórico
-          </Button>
-          {isAdmin && configQuery.data && (
-            <Button
-              intent="onDarkGhost"
-              size="sm"
-              onClick={() => setConfigOpen(true)}
-            >
-              Configurar pesos e limites
-            </Button>
-          )}
-          {matrix && (
-            <span className="font-body text-xs text-white/70">
-              Pesos:{' '}
-              {matrix.config.version === 0
-                ? 'predefinidos'
-                : `versão ${matrix.config.version}`}
-              {' · '}Baixo &lt; {matrix.thresholds.mid} · Médio{' '}
-              {matrix.thresholds.mid}–{matrix.thresholds.high - 1} · Alto ≥{' '}
-              {matrix.thresholds.high}
-            </span>
-          )}
-        </div>
-
-        {matrix && matrix.period.cycleNames.length > 0 && (
-          <p className="m-0 font-body text-xs text-white/70">
-            Período: {matrix.period.cycleNames.join(', ')}
-            {matrix.period.previousCycleName
-              ? ` · variação face a ${matrix.period.previousCycleName}`
-              : ''}
-            {matrix.lastUpdated
-              ? ` · última actualização ${formatDateTime(matrix.lastUpdated)}`
-              : ''}
-          </p>
-        )}
-
-        {insufficient > 0 && matrix && (
-          <AlertCard
-            variant="warning"
-            title="Há colaboradores fora da matriz"
-            message={`${insufficient} ${
-              insufficient === 1
-                ? 'colaborador não tem'
-                : 'colaboradores não têm'
-            } dados suficientes para ser classificados. Ver quem são e porquê.`}
-            detail={matrix.insufficientByReason
-              .map((r) => `${r.label}: ${r.count}`)
-              .join(' · ')}
-            actionLabel="Ver colaboradores"
-            onAction={() => setDrill(INSUFFICIENT)}
-          />
-        )}
-
-        {loading && !matrix ? (
-          <Skeleton
-            rows={1}
-            wrapperClassName="space-y-4"
-            itemClassName="skeleton-shimmer h-80 rounded-card"
-          />
-        ) : error ? (
-          <AlertCard
-            variant="danger"
-            title="Não foi possível carregar a matriz"
-            message="Tenta novamente dentro de instantes."
-          />
-        ) : matrix && matrix.period.cycleIds.length === 0 ? (
-          <EmptyState
-            title="Sem ciclos de avaliação neste período"
-            description="Escolhe outro período ou aguarda o início de um ciclo de avaliação de desempenho."
-          />
-        ) : matrix && classified === 0 ? (
-          <EmptyState
-            title="Ainda não há colaboradores classificados"
-            description="A matriz só usa avaliações de desempenho aprovadas, com dados de potencial."
-          />
-        ) : matrix ? (
-          <ErrorBoundary source="development-plans.NineBoxGrid">
-            <NineBoxGrid
-              cards={matrix.cards}
-              thresholds={matrix.thresholds}
-              onSelect={setDrill}
+            <Select
+              variant="dark"
+              items={periodItems}
+              value={period}
+              label="Período"
+              onValueChange={setPeriod}
             />
-          </ErrorBoundary>
-        ) : null}
-      </div>
+            <Select
+              variant="dark"
+              items={departmentItems}
+              value={department}
+              label="Departamento"
+              onValueChange={setDepartment}
+            />
+          </div>
+
+          {period === CUSTOM && (
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <label className="flex flex-col gap-1 font-body text-xs text-white/80">
+                De
+                <input
+                  type="date"
+                  value={from}
+                  max={to || undefined}
+                  onChange={(e) => setFrom(e.target.value)}
+                  className="rounded-control border border-white/30 bg-white/10 px-3 py-2 text-sm text-white [color-scheme:dark] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+                />
+              </label>
+              <label className="flex flex-col gap-1 font-body text-xs text-white/80">
+                Até
+                <input
+                  type="date"
+                  value={to}
+                  min={from || undefined}
+                  onChange={(e) => setTo(e.target.value)}
+                  className="rounded-control border border-white/30 bg-white/10 px-3 py-2 text-sm text-white [color-scheme:dark] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+                />
+              </label>
+            </div>
+          )}
+
+          <div className="flex flex-wrap items-center gap-3">
+            <Button
+              intent="onDark"
+              size="sm"
+              loading={saveSnapshot.isPending}
+              onClick={() => saveSnapshot.mutate(filters)}
+            >
+              Guardar no histórico
+            </Button>
+            {isAdmin && configQuery.data && (
+              <Button
+                intent="onDarkGhost"
+                size="sm"
+                onClick={() => setConfigOpen(true)}
+              >
+                Configurar pesos e limites
+              </Button>
+            )}
+            {matrix && (
+              <span className="font-body text-xs text-white/70">
+                Pesos:{' '}
+                {matrix.config.version === 0
+                  ? 'predefinidos'
+                  : `versão ${matrix.config.version}`}
+                {' · '}Baixo &lt; {matrix.thresholds.mid} · Médio{' '}
+                {matrix.thresholds.mid}–{matrix.thresholds.high - 1} · Alto ≥{' '}
+                {matrix.thresholds.high}
+              </span>
+            )}
+          </div>
+
+          {matrix && matrix.period.cycleNames.length > 0 && (
+            <p className="m-0 font-body text-xs text-white/70">
+              Período: {matrix.period.cycleNames.join(', ')}
+              {matrix.period.previousCycleName
+                ? ` · variação face a ${matrix.period.previousCycleName}`
+                : ''}
+              {matrix.lastUpdated
+                ? ` · última actualização ${formatDateTime(matrix.lastUpdated)}`
+                : ''}
+            </p>
+          )}
+        </>
+      )}
+
+      {insufficient > 0 && matrix && (
+        <AlertCard
+          variant="warning"
+          title="Há colaboradores fora da matriz"
+          message={`${insufficient} ${
+            insufficient === 1 ? 'colaborador não tem' : 'colaboradores não têm'
+          } dados suficientes para ser classificados. Ver quem são e porquê.`}
+          detail={matrix.insufficientByReason
+            .map((r) => `${r.label}: ${r.count}`)
+            .join(' · ')}
+          actionLabel="Ver colaboradores"
+          onAction={() => setDrill(INSUFFICIENT)}
+        />
+      )}
+
+      {loading && !matrix ? (
+        <Skeleton
+          rows={1}
+          wrapperClassName="space-y-4"
+          itemClassName="skeleton-shimmer h-80 rounded-card"
+        />
+      ) : error ? (
+        <AlertCard
+          variant="danger"
+          title="Não foi possível carregar a matriz"
+          message="Tenta novamente dentro de instantes."
+        />
+      ) : matrix && matrix.period.cycleIds.length === 0 ? (
+        <EmptyState
+          title="Sem ciclos de avaliação neste período"
+          description="Escolhe outro período ou aguarda o início de um ciclo de avaliação de desempenho."
+        />
+      ) : matrix && classified === 0 ? (
+        <EmptyState
+          title="Ainda não há colaboradores classificados"
+          description="A matriz só usa avaliações de desempenho aprovadas, com dados de potencial."
+        />
+      ) : matrix ? (
+        <ErrorBoundary source="development-plans.NineBoxGrid">
+          <NineBoxGrid
+            cards={matrix.cards}
+            thresholds={matrix.thresholds}
+            onSelect={setDrill}
+          />
+        </ErrorBoundary>
+      ) : null}
 
       {isAdmin && configQuery.data && (
         <NineBoxConfigModal
@@ -337,6 +318,6 @@ export function NineBoxTab() {
           )}
         </ModalContent>
       </Modal>
-    </div>
+    </NineBoxPanel>
   );
 }

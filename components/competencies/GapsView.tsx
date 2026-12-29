@@ -41,6 +41,7 @@ import { CompetencyExportMenu } from './CompetencyExportMenu';
 
 import type { CompetencyGap } from './types';
 import { getInitials, formatDateNumeric } from '@/lib/format';
+import { MoreFilters } from '@/components/ui/MoreFilters';
 
 const ALL = '';
 
@@ -191,38 +192,6 @@ export function GapsView() {
         />
         <Select
           variant="underline"
-          icon={Briefcase}
-          items={[{ value: ALL, label: 'Cargo' }, ...positionOptions]}
-          value={positionId}
-          onValueChange={setPositionId}
-          className="w-[160px]"
-        />
-        <Select
-          variant="underline"
-          icon={Target}
-          items={[{ value: ALL, label: 'Competência' }, ...competencyOptions]}
-          value={competencyId}
-          onValueChange={setCompetencyId}
-          className="w-[180px]"
-        />
-        <Select
-          variant="underline"
-          icon={Layers}
-          items={HIERARCHY_LEVEL_ITEMS}
-          value={hierarchyLevel}
-          onValueChange={setHierarchyLevel}
-          className="w-[180px]"
-        />
-        <Select
-          variant="underline"
-          icon={Flag}
-          items={PRIORITY_ITEMS}
-          value={priority}
-          onValueChange={setPriority}
-          className="w-[150px]"
-        />
-        <Select
-          variant="underline"
           icon={CalendarCheck}
           items={STATUS_ITEMS}
           value={status}
@@ -234,6 +203,42 @@ export function GapsView() {
           onChange={setUser}
           className="w-[240px]"
         />
+        <MoreFilters
+          values={[positionId, competencyId, hierarchyLevel, priority]}
+        >
+          <Select
+            variant="underline"
+            icon={Briefcase}
+            items={[{ value: ALL, label: 'Cargo' }, ...positionOptions]}
+            value={positionId}
+            onValueChange={setPositionId}
+            className="w-[160px]"
+          />
+          <Select
+            variant="underline"
+            icon={Target}
+            items={[{ value: ALL, label: 'Competência' }, ...competencyOptions]}
+            value={competencyId}
+            onValueChange={setCompetencyId}
+            className="w-[180px]"
+          />
+          <Select
+            variant="underline"
+            icon={Layers}
+            items={HIERARCHY_LEVEL_ITEMS}
+            value={hierarchyLevel}
+            onValueChange={setHierarchyLevel}
+            className="w-[180px]"
+          />
+          <Select
+            variant="underline"
+            icon={Flag}
+            items={PRIORITY_ITEMS}
+            value={priority}
+            onValueChange={setPriority}
+            className="w-[150px]"
+          />
+        </MoreFilters>
         <CompetencyExportMenu
           className="ml-auto"
           build={buildExport}

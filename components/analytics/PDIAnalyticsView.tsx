@@ -5,7 +5,7 @@
 
 'use client';
 
-import { BarFill } from '@/components/ui/BarFill';
+import { ProgressBar } from '@/components/ui/ProgressBar';
 import { useApiQuery } from '@/hooks/useApiQuery';
 import { queryKeys } from '@/lib/queryKeys';
 import { STALE_TIME } from '@/lib/queryClient';
@@ -36,6 +36,27 @@ const STATUS_ORDER: PlanStatus[] = [
   'CANCELLED',
 ];
 
+const STATUS_BAR_COLOR: Partial<Record<PlanStatus, string>> = {
+  DRAFT: '#64748b',
+  PENDING_APPROVAL: '#F28C28',
+  ACTIVE: '#16A765',
+  COMPLETED: '#1267B8',
+  CANCELLED: '#C23A52',
+};
+
+const ACTION_BAR_COLOR: Record<ActionType, string> = {
+  COURSE: '#1267B8',
+  MENTORING: '#7C3AED',
+  COACHING: '#F28C28',
+  READING: '#16A765',
+  PROJECT: '#C23A52',
+  JOB_ROTATION: '#0D9488',
+  MICROLEARNING: '#DB2777',
+  WORKSHOP: '#EAB308',
+  CERTIFICATION: '#0F1F3D',
+  OTHER: '#64748b',
+};
+
 export function PDIAnalyticsView() {
   const { data, isLoading } = useApiQuery<PDIAnalytics>(
     queryKeys.analyticsPage.pdi(),
@@ -51,6 +72,8 @@ export function PDIAnalyticsView() {
     (type) => ({ type, count: countByType.get(type) ?? 0 }),
   );
 
+  const totalActions = actionsByType.reduce((sum, a) => sum + a.count, 0);
+
   const statuses = STATUS_ORDER;
   const totalPlans = statuses.reduce(
     (sum, status) => sum + (data.byStatus[status] ?? 0),
@@ -63,11 +86,12 @@ export function PDIAnalyticsView() {
     <div className="space-y-5">
       {/* KPIs */}
       <div className="grid grid-cols-2 gap-4 md:grid-cols-3">
-        <SpeedometerStatCard
-          label="Progresso médio (PDIs activos)"
-          value={data.avgProgress}
-          bands={RATE_BANDS}
-          display={`${Math.round(data.avgProgress)}%`}
+        <NavyStatCard
+          href="/development-plans?tab=team"
+          icon={FileClock}
+          label="Rascunhos parados há mais de 30 dias"
+          value={data.staleDrafts}
+          tone="orange"
         />
         <NavyStatCard
           href="/development-plans?tab=team"
@@ -87,7 +111,15 @@ export function PDIAnalyticsView() {
           label="Taxa de conclusão (excl. rascunhos e cancelados)"
           value={data.completionRate}
           bands={RATE_BANDS}
+          labelClassName="text-black"
           display={`${Math.round(data.completionRate)}%`}
+        />
+        <SpeedometerStatCard
+          label="Progresso médio (PDIs activos)"
+          value={data.avgProgress}
+          bands={RATE_BANDS}
+          labelClassName="text-black"
+          display={`${Math.round(data.avgProgress)}%`}
         />
         <NavyStatCard
           href="/development-plans?tab=team"
@@ -96,82 +128,75 @@ export function PDIAnalyticsView() {
           value={data.overduePlans}
           tone="red"
         />
-        <NavyStatCard
-          href="/development-plans?tab=team"
-          icon={FileClock}
-          label="Rascunhos parados há mais de 30 dias"
-          value={data.staleDrafts}
-          tone="orange"
-        />
       </div>
 
       {/* Estado dos PDIs */}
-      <div className="overflow-hidden rounded-panel border border-border bg-surface shadow-resting">
-        <div className="h-1.5 w-full bg-brand" />
-        <div className="p-5">
-          <div className="mb-3 font-body text-sm font-semibold text-ink-muted">
-            PDIs por estado · {totalPlans} no total
-          </div>
-          {totalPlans > 0 && (
-            <div className="mb-4 flex h-2 w-full overflow-hidden rounded-full bg-surface-sunken">
-              {statuses.map((status) => {
-                const count = data.byStatus[status] ?? 0;
-                if (count === 0) return null;
-                return (
-                  <BarFill
-                    key={status}
-                    title={`${PLAN_STATUS_CFG[status]?.label ?? status}: ${count}`}
-                    className={`h-full ${PLAN_STATUS_CFG[status]?.cls ?? ''}`}
-                    percent={(count / totalPlans) * 100}
-                  />
-                );
-              })}
-            </div>
-          )}
-          <div className="flex flex-wrap gap-2">
-            {statuses.map((status) => {
+      <Card className="overflow-hidden">
+        <div className="border-b border-border bg-brand-dark px-4 py-3 font-body text-xs font-medium uppercase tracking-wide text-white">
+          PDIs por estado · {totalPlans} no total
+        </div>
+        <CardBody>
+          <div className="space-y-3">
+            {statuses.map((status, i) => {
               const count = data.byStatus[status] ?? 0;
               return (
-                <div
-                  key={status}
-                  className="flex items-center gap-2 rounded-full bg-brand px-3 py-1.5 opacity-70"
-                >
-                  <span className="text-xs font-medium text-white">
-                    {PLAN_STATUS_CFG[status]?.label ?? status}
-                  </span>
-                  <span className="font-data text-sm font-bold text-white">
-                    {count}
-                  </span>
-                  <span className="font-body text-xs text-white">
-                    {pct(count)}%
-                  </span>
+                <div key={status}>
+                  <div className="mb-1 flex items-center justify-between gap-2 text-xs text-ink">
+                    <span className="font-medium">
+                      {PLAN_STATUS_CFG[status]?.label ?? status}
+                    </span>
+                    <span className="flex shrink-0 gap-2 font-body tabular-nums">
+                      <span className="w-6 font-bold">{count}</span>
+                      <span className="w-9">{pct(count)}%</span>
+                    </span>
+                  </div>
+                  <ProgressBar
+                    value={pct(count)}
+                    color={STATUS_BAR_COLOR[status]}
+                    className="h-2"
+                    delay={0.2 + i * 0.15}
+                    replay
+                  />
                 </div>
               );
             })}
           </div>
-        </div>
-      </div>
+        </CardBody>
+      </Card>
 
       {/* Acções por tipo */}
-      <Card>
+      <Card className="overflow-hidden">
+        <div className="border-b border-border bg-brand-dark px-4 py-3 font-body text-xs font-medium uppercase tracking-wide text-white">
+          Acções por tipo · {totalActions} no total
+        </div>
         <CardBody>
-          <div className="mb-3 font-body text-xs font-medium uppercase tracking-wide text-ink-label">
-            Acções por tipo
-          </div>
-          <div className="flex flex-wrap gap-2">
-            {actionsByType.map((a) => (
-              <div
-                key={a.type}
-                className="flex items-center gap-2 rounded-card bg-brand px-3 py-2 opacity-70"
-              >
-                <span className="text-xs font-medium text-white">
-                  {ACTION_CFG[a.type].label}
-                </span>
-                <span className="font-data text-sm font-bold text-white">
-                  {a.count}
-                </span>
-              </div>
-            ))}
+          <div className="space-y-3">
+            {actionsByType.map((a, i) => {
+              const share =
+                totalActions > 0
+                  ? Math.round((a.count / totalActions) * 100)
+                  : 0;
+              return (
+                <div key={a.type}>
+                  <div className="mb-1 flex items-center justify-between gap-2 text-xs text-ink">
+                    <span className="font-medium">
+                      {ACTION_CFG[a.type].label}
+                    </span>
+                    <span className="flex shrink-0 gap-2 font-body tabular-nums">
+                      <span className="w-6 font-bold">{a.count}</span>
+                      <span className="w-9">{share}%</span>
+                    </span>
+                  </div>
+                  <ProgressBar
+                    value={share}
+                    color={ACTION_BAR_COLOR[a.type]}
+                    className="h-2"
+                    delay={0.2 + i * 0.15}
+                    replay
+                  />
+                </div>
+              );
+            })}
           </div>
         </CardBody>
       </Card>

@@ -3,27 +3,29 @@
 // POST /reports/saved. Segue o padrão de components/employees/CreateEmployeeModal
 // (Modal/ModalContent + useFormValidation + useApiMutation com invalidateKeys).
 //
-// O utilizador escolhe um template base (REPORT_TEMPLATES, espelho dos
-// built-in do backend) que fixa `reportKey` + `category`; o intervalo de
+// O utilizador escolhe um template base (os de GET /reports/templates, os
+// mesmos da Central) que fixa `reportKey` + `category`; o intervalo de
 // datas é serializado para `params` como JSON string. O resultado aparece
 // na aba "Meus Relatórios" (SavedReportsTab).
 
 'use client';
 
 import { useState } from 'react';
-import { AlertCircle } from 'lucide-react';
-import { useApiMutation } from '@/hooks/useApiQuery';
+import { useApiMutation, useApiQuery } from '@/hooks/useApiQuery';
+import { STALE_TIME } from '@/lib/queryClient';
 import { apiClient } from '@/lib/apiClient';
 import { queryKeys } from '@/lib/queryKeys';
 import { useFormValidation } from '@/hooks/useFormValidation';
 import { required } from '@/lib/validation';
+import { AlertCard } from '@/components/ui/AlertCard';
 import { Button } from '@/components/ui/Button';
 import { FormField } from '@/components/ui/FormField';
 import { Input } from '@/components/ui/Input';
 import { Modal, ModalContent } from '@/components/ui/Modal';
 import { Select } from '@/components/ui/Select';
 import { Textarea } from '@/components/ui/Textarea';
-import { CAT_CONFIG, REPORT_TEMPLATES } from './constants';
+import { CAT_CONFIG } from './constants';
+import type { Template } from './types';
 import { defaultRange } from './utils';
 import {
   ModalSteps,
@@ -37,15 +39,20 @@ export interface SaveReportModalProps {
   onSuccess: () => void;
 }
 
-const TEMPLATE_ITEMS = REPORT_TEMPLATES.map((t) => ({
-  value: t.reportKey,
-  label: `${t.name} · ${CAT_CONFIG[t.category]?.label ?? t.category}`,
-}));
-
 const SAVE_REPORT_MODAL_STEPS = ['Relatório', 'Período'] as const;
 
 export function SaveReportModal({ onClose, onSuccess }: SaveReportModalProps) {
   const range = defaultRange(1);
+  // Os mesmos modelos da Central (já filtrados pelo perfil no servidor).
+  const { data: templates = [] } = useApiQuery<Template[]>(
+    queryKeys.reports.templates(),
+    '/reports/templates',
+    { staleTime: STALE_TIME.STATIC },
+  );
+  const templateItems = templates.map((t) => ({
+    value: t.reportKey,
+    label: `${t.name} · ${CAT_CONFIG[t.category]?.label ?? t.category}`,
+  }));
   const {
     values: form,
     setField,
@@ -69,11 +76,11 @@ export function SaveReportModal({ onClose, onSuccess }: SaveReportModalProps) {
 
   const saveReport = useApiMutation(
     () => {
-      const tpl = REPORT_TEMPLATES.find((t) => t.reportKey === form.reportKey);
+      const tpl = templates.find((t) => t.reportKey === form.reportKey);
       return apiClient.post('/reports/saved', {
         name: form.name.trim(),
         description: form.description.trim() || undefined,
-        category: tpl?.category,
+        category: tpl?.saveCategory ?? tpl?.category,
         reportKey: form.reportKey,
         params: JSON.stringify({ from: form.from, to: form.to }),
       });
@@ -106,10 +113,12 @@ export function SaveReportModal({ onClose, onSuccess }: SaveReportModalProps) {
         <ModalSteps stepper={stepper} />
         <div className="mt-5 space-y-4">
           {error && (
-            <div className="flex items-center gap-2 rounded-card bg-danger-subtle p-3 text-sm text-danger-ink">
-              <AlertCircle size={16} strokeWidth={1.75} />
-              {error}
-            </div>
+            <AlertCard
+              compact
+              variant="danger"
+              title="Não foi possível guardar"
+              message={error}
+            />
           )}
 
           <StepPanel stepper={stepper} index={0}>
@@ -140,7 +149,7 @@ export function SaveReportModal({ onClose, onSuccess }: SaveReportModalProps) {
 
               <FormField label="Template base *" htmlFor="sr-reportKey">
                 <Select
-                  items={TEMPLATE_ITEMS}
+                  items={templateItems}
                   value={form.reportKey || undefined}
                   onValueChange={(v) => setField('reportKey', v)}
                   className="w-full"

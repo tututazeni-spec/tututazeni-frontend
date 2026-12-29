@@ -76,6 +76,7 @@ const LEVEL_BAR_COLOR: Record<string, string> = {
   Executivo: '#0F1F3D',
 };
 import { EmptyState } from '@/components/ui/EmptyState';
+import { MoreFilters } from '@/components/ui/MoreFilters';
 
 function flattenTree(
   nodes: DepartmentNode[],
@@ -208,24 +209,6 @@ export function PositionsView() {
         <div className="min-w-[160px]">
           <Select
             variant="underline"
-            icon={Layers}
-            items={[
-              { value: 'ALL', label: 'Todos os níveis' },
-              ...(Object.keys(LEVEL_CFG) as PosLevel[]).map((lvl) => ({
-                value: lvl,
-                label: LEVEL_CFG[lvl].label,
-              })),
-            ]}
-            value={level || 'ALL'}
-            onValueChange={(v) => {
-              setLevel(v === 'ALL' ? '' : v);
-              setPage(1);
-            }}
-          />
-        </div>
-        <div className="min-w-[160px]">
-          <Select
-            variant="underline"
             icon={Filter}
             items={[
               { value: 'ALL', label: 'Todos os estados' },
@@ -239,6 +222,26 @@ export function PositionsView() {
             }}
           />
         </div>
+        <MoreFilters values={[level]}>
+          <div className="min-w-[160px]">
+            <Select
+              variant="underline"
+              icon={Layers}
+              items={[
+                { value: 'ALL', label: 'Todos os níveis' },
+                ...(Object.keys(LEVEL_CFG) as PosLevel[]).map((lvl) => ({
+                  value: lvl,
+                  label: LEVEL_CFG[lvl].label,
+                })),
+              ]}
+              value={level || 'ALL'}
+              onValueChange={(v) => {
+                setLevel(v === 'ALL' ? '' : v);
+                setPage(1);
+              }}
+            />
+          </div>
+        </MoreFilters>
         <DepartmentExportMenu
           className="ml-auto"
           build={async () => {

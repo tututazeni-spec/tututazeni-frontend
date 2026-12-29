@@ -48,6 +48,7 @@ import { PROXIMITY_LEVELS, proximityLevel, relativeLabel } from './proximity';
 import { useDepartmentOptions, useUnitOptions } from './eventFormData';
 import type { EventCalendarItem } from './types';
 import { LinkButton } from '@/components/ui/LinkButton';
+import { MoreFilters } from '@/components/ui/MoreFilters';
 
 type View = 'month' | 'week' | 'day' | 'agenda';
 
@@ -223,13 +224,6 @@ export function CalendarTab() {
       <div className="flex flex-wrap items-end gap-3">
         <Select
           variant="underline"
-          icon={Filter}
-          items={TYPE_ITEMS}
-          value={type}
-          onValueChange={setType}
-        />
-        <Select
-          variant="underline"
           icon={MapPin}
           items={STATUS_ITEMS}
           value={status}
@@ -245,20 +239,6 @@ export function CalendarTab() {
           value={departmentId}
           onValueChange={setDepartmentId}
         />
-        <Select
-          variant="underline"
-          icon={Landmark}
-          items={[{ value: 'ALL', label: 'Todas as unidades' }, ...unitOptions]}
-          value={unitId}
-          onValueChange={setUnitId}
-        />
-        <Input
-          variant="underline"
-          placeholder="Local…"
-          value={location}
-          onChange={(e) => setLocation(e.target.value)}
-          className="w-44"
-        />
         <SearchInput
           variant="underline"
           placeholder="Pesquisar por nome…"
@@ -266,14 +246,40 @@ export function CalendarTab() {
           onChange={(e) => setSearch(e.target.value)}
           className="w-56"
         />
-        <div className="w-56">
-          <DepartmentUserPicker
-            label="Responsável"
-            htmlFor="cal-responsible"
-            value={responsible}
-            onChange={setResponsible}
+        <MoreFilters values={[type, unitId, location, responsible]}>
+          <Select
+            variant="underline"
+            icon={Filter}
+            items={TYPE_ITEMS}
+            value={type}
+            onValueChange={setType}
           />
-        </div>
+          <Select
+            variant="underline"
+            icon={Landmark}
+            items={[
+              { value: 'ALL', label: 'Todas as unidades' },
+              ...unitOptions,
+            ]}
+            value={unitId}
+            onValueChange={setUnitId}
+          />
+          <Input
+            variant="underline"
+            placeholder="Local…"
+            value={location}
+            onChange={(e) => setLocation(e.target.value)}
+            className="w-44"
+          />
+          <div className="w-56">
+            <DepartmentUserPicker
+              label="Responsável"
+              htmlFor="cal-responsible"
+              value={responsible}
+              onChange={setResponsible}
+            />
+          </div>
+        </MoreFilters>
       </div>
 
       <CalendarPanel

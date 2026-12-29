@@ -15,6 +15,23 @@ export interface ExecutiveKpiCardProps {
   showComparison: boolean;
 }
 
+/** Estado · variação face à comparação · meta. */
+export function kpiSummary(kpi: ExecutiveKpi, showComparison: boolean): string {
+  const parts: string[] =
+    kpi.state === 'NO_DATA' ? [] : [STATE_LABEL[kpi.state]];
+  if (showComparison && kpi.change !== null) {
+    parts.push(
+      `${kpi.change > 0 ? '+' : ''}${kpi.change.toLocaleString('pt-PT')}${
+        kpi.unit === '%' ? ' p.p.' : ''
+      } vs ${formatKpiValue(kpi.previousValue, kpi.unit)}`,
+    );
+  }
+  if (kpi.target !== null) {
+    parts.push(`Meta ${formatKpiValue(kpi.target, kpi.unit)}`);
+  }
+  return parts.join(' · ');
+}
+
 export function ExecutiveKpiCard(
   props: ComponentProps<typeof ExecutiveKpiCardBody>,
 ) {
@@ -30,26 +47,13 @@ function ExecutiveKpiCardBody({
   icon,
   showComparison,
 }: ExecutiveKpiCardProps) {
-  const parts: string[] =
-    kpi.state === 'NO_DATA' ? [] : [STATE_LABEL[kpi.state]];
-  if (showComparison && kpi.change !== null) {
-    parts.push(
-      `${kpi.change > 0 ? '+' : ''}${kpi.change.toLocaleString('pt-PT')}${
-        kpi.unit === '%' ? ' p.p.' : ''
-      } vs ${formatKpiValue(kpi.previousValue, kpi.unit)}`,
-    );
-  }
-  if (kpi.target !== null) {
-    parts.push(`Meta ${formatKpiValue(kpi.target, kpi.unit)}`);
-  }
-
   return (
     <NavyStatCard
       icon={icon}
       tone={STATE_TONE[kpi.state]}
       label={kpi.shortLabel}
       value={kpi.value === null ? '-' : formatKpiValue(kpi.value, kpi.unit)}
-      sub={parts.join(' · ')}
+      sub={kpiSummary(kpi, showComparison)}
     />
   );
 }

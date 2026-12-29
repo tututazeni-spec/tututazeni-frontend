@@ -199,7 +199,7 @@ export function HRDashboardView() {
                   />
                 </div>
               </div>
-              <div className="text-sm font-data font-bold text-ink w-8 text-right">
+              <div className="w-8 text-right font-body text-sm font-bold tabular-nums text-ink">
                 {d.count}
               </div>
             </div>

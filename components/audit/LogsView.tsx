@@ -10,7 +10,7 @@ import { ExportMenu } from '@/components/ui/ExportMenu';
 import { saveCsvContent, type ExportFormat } from '@/lib/tableExport';
 import { useState } from 'react';
 import { keepPreviousData } from '@tanstack/react-query';
-import { Building2, Layers, ListFilter, SlidersHorizontal } from 'lucide-react';
+import { Building2, Layers, ListFilter } from 'lucide-react';
 import { useApiQuery } from '@/hooks/useApiQuery';
 import { useCurrentRole } from '@/hooks/useCurrentRole';
 import { apiClient } from '@/lib/apiClient';
@@ -33,6 +33,7 @@ import { EventDetailModal } from './EventDetailModal';
 import { LogRow } from './LogRow';
 import type { AuditFilterOptions, AuditLog, Paginated } from './types';
 import { Checkbox } from '@/components/ui/Checkbox';
+import { MoreFilters } from '@/components/ui/MoreFilters';
 
 const EMPTY = {
   search: '',
@@ -94,15 +95,6 @@ export function LogsView() {
   const [filters, setFilters] = useState(EMPTY);
   const [openId, setOpenId] = useState<number | null>(null);
   const [exporting, setExporting] = useState(false);
-  const [advanced, setAdvanced] = useState(false);
-  // Filtros escondidos continuam a aplicar-se: o contador evita surpresas.
-  const advancedActive = [
-    filters.actorType,
-    filters.departmentId,
-    filters.from,
-    filters.to,
-    filters.criticalOnly,
-  ].filter(Boolean).length;
 
   // Datas inclusivas: «até» cobre o dia inteiro.
   const params = {
@@ -225,68 +217,67 @@ export function LogsView() {
           onValueChange={(v) => set({ action: v === 'ALL' ? '' : v })}
           className="w-48"
         />
-        <Select
-          variant="underline"
-          icon={ListFilter}
-          items={STATUS_ITEMS}
-          value={filters.status || 'ALL'}
-          onValueChange={(v) => set({ status: v === 'ALL' ? '' : v })}
-          className="w-36"
-        />
-        {advanced && (
-          <>
-            <Select
-              variant="underline"
-              icon={ListFilter}
-              items={ACTOR_ITEMS}
-              value={filters.actorType || 'ALL'}
-              onValueChange={(v) => set({ actorType: v === 'ALL' ? '' : v })}
-              className="w-52"
-            />
-            <Select
-              variant="underline"
-              icon={Building2}
-              items={departmentItems}
-              value={filters.departmentId || 'ALL'}
-              onValueChange={(v) => set({ departmentId: v === 'ALL' ? '' : v })}
-              className="w-52"
-            />
-            <label className="flex items-center gap-1 font-body text-xs text-ink-muted">
-              De
-              <Input
-                type="date"
-                value={filters.from}
-                onChange={(e) => set({ from: e.target.value })}
-                className="w-40"
-              />
-            </label>
-            <label className="flex items-center gap-1 font-body text-xs text-ink-muted">
-              Até
-              <Input
-                type="date"
-                value={filters.to}
-                onChange={(e) => set({ to: e.target.value })}
-                className="w-40"
-              />
-            </label>
-            <label className="flex cursor-pointer items-center gap-2 font-body text-sm text-ink-muted">
-              <Checkbox
-                checked={filters.criticalOnly}
-                onChange={(e) => set({ criticalOnly: e.target.checked })}
-              />
-              Só críticos
-            </label>
-          </>
-        )}
-        <Button
-          intent="secondary"
+        <MoreFilters
+          values={[
+            filters.status,
+            filters.actorType,
+            filters.departmentId,
+            filters.from || filters.to,
+            filters.criticalOnly,
+          ]}
           size="sm"
-          onClick={() => setAdvanced((v) => !v)}
         >
-          <SlidersHorizontal size={14} className="mr-1" />
-          Filtros avançados
-          {advancedActive > 0 && ` (${advancedActive})`}
-        </Button>
+          <Select
+            variant="underline"
+            icon={ListFilter}
+            items={STATUS_ITEMS}
+            value={filters.status || 'ALL'}
+            onValueChange={(v) => set({ status: v === 'ALL' ? '' : v })}
+            className="w-36"
+          />
+          <Select
+            variant="underline"
+            icon={ListFilter}
+            items={ACTOR_ITEMS}
+            value={filters.actorType || 'ALL'}
+            onValueChange={(v) => set({ actorType: v === 'ALL' ? '' : v })}
+            className="w-52"
+          />
+          <Select
+            variant="underline"
+            icon={Building2}
+            items={departmentItems}
+            value={filters.departmentId || 'ALL'}
+            onValueChange={(v) => set({ departmentId: v === 'ALL' ? '' : v })}
+            className="w-52"
+          />
+          <label className="flex items-center gap-1 font-body text-xs text-ink-muted">
+            De
+            <Input
+              type="date"
+              value={filters.from}
+              onChange={(e) => set({ from: e.target.value })}
+              className="w-40"
+            />
+          </label>
+          <label className="flex items-center gap-1 font-body text-xs text-ink-muted">
+            Até
+            <Input
+              type="date"
+              value={filters.to}
+              onChange={(e) => set({ to: e.target.value })}
+              className="w-40"
+            />
+          </label>
+          <label className="flex cursor-pointer items-center gap-2 font-body text-sm text-ink-muted">
+            <Checkbox
+              checked={filters.criticalOnly}
+              onChange={(e) => set({ criticalOnly: e.target.checked })}
+            />
+            Só críticos
+          </label>
+        </MoreFilters>
+
         <Button
           intent="secondary"
           size="sm"

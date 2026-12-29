@@ -2,6 +2,7 @@
 // Utilitários de apresentação do módulo 12. O backend serializa `Decimal` como string; a conversão
 // para número fica aqui, num único sítio, para que a apresentação seja consistente.
 
+import { formatAmount } from '@/lib/format';
 import type { DecimalString } from './types';
 
 /** Converte um Decimal serializado (string) ou número em `number`; vazio/inválido → 0. */
@@ -11,21 +12,12 @@ export function num(v: DecimalString | number | null | undefined): number {
   return Number.isFinite(n) ? n : 0;
 }
 
-/** Dinheiro na moeda indicada (AOA por omissão), sem casas decimais nos valores grandes. */
+/** Dinheiro na moeda indicada (AOA por omissão): "1 500 000,00 Kz". */
 export function money(
   v: DecimalString | number | null | undefined,
   currency = 'AOA',
 ): string {
-  const n = num(v);
-  try {
-    return new Intl.NumberFormat('pt-PT', {
-      style: 'currency',
-      currency,
-      maximumFractionDigits: Math.abs(n) >= 1000 ? 0 : 2,
-    }).format(n);
-  } catch {
-    return `${n.toLocaleString('pt-PT')} ${currency}`;
-  }
+  return `${formatAmount(num(v))} ${currency === 'AOA' ? 'Kz' : currency}`;
 }
 
 /** Valor abreviado para eixos/cartões densos (1,2 M, 340 mil). */

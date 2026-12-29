@@ -4,18 +4,12 @@
 'use client';
 
 import { useMemo, useState } from 'react';
-import {
-  Briefcase,
-  Camera,
-  Clock,
-  Download,
-  Percent,
-  Users,
-} from 'lucide-react';
+import { Briefcase, Camera, Download, Users } from 'lucide-react';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { Card, CardBody } from '@/components/ui/Card';
 import { AreaLineChart } from '@/components/ui/charts/AreaLineChart';
+import { DonutStatCard } from '@/components/ui/charts/DonutStatCard';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { PeriodPills } from '@/components/ui/Pills';
 import { QueryBoundary } from '@/components/ui/QueryBoundary';
@@ -82,7 +76,7 @@ export function HeadcountTab() {
   const series = useMemo(
     () => [
       {
-        label: 'Headcount',
+        label: 'Efetivo',
         points: (snaps.data?.rows ?? [])
           .filter((s) => s.scopeKey === 'ALL')
           .map((s, i) => ({
@@ -97,7 +91,7 @@ export function HeadcountTab() {
 
   const exportCsv = () => {
     const header =
-      'Departamento;Aprovado;Ocupado;FTE;Vagas abertas;Em curso;Diferença';
+      'Departamento;Aprovado;Ocupado;FTE (Equivalente a Tempo Inteiro);Vagas abertas;Em curso;Diferença';
     const lines = (avr.data?.rows ?? []).map((r) =>
       [
         r.department,
@@ -109,7 +103,7 @@ export function HeadcountTab() {
         r.delta,
       ].join(';'),
     );
-    downloadText('headcount.csv', `\uFEFF${[header, ...lines].join('\n')}`);
+    downloadText('efetivo.csv', `\uFEFF${[header, ...lines].join('\n')}`);
   };
 
   const maxCount = Math.max(
@@ -128,15 +122,13 @@ export function HeadcountTab() {
           <StatGrid>
             <StatCard
               icon={Users}
-              label="Headcount atual"
+              label="Efetivo atual"
               value={int(k.headcount)}
-              sub={`${k.fte.toLocaleString('pt-PT')} FTE`}
+              sub={`${k.fte.toLocaleString('pt-PT')} FTE (Equivalente a Tempo Inteiro)`}
             />
-            <StatCard
-              icon={Percent}
+            <DonutStatCard
               label="Taxa de ocupação de posições"
-              value={pct(k.occupancyPct)}
-              tone="green"
+              value={k.occupancyPct}
             />
             <StatCard
               icon={Briefcase}
@@ -144,12 +136,10 @@ export function HeadcountTab() {
               value={int(k.openVacancies)}
               tone="orange"
             />
-            <StatCard
-              icon={Clock}
+            <DonutStatCard
               label="Rotatividade (12 meses)"
-              value={pct(k.turnoverPct12m)}
+              value={k.turnoverPct12m}
               sub={`Tempo médio de casa: ${k.avgTenureYears.toLocaleString('pt-PT')} anos`}
-              tone="blue"
             />
           </StatGrid>
         )}
@@ -158,7 +148,7 @@ export function HeadcountTab() {
       <Card>
         <CardBody className="space-y-4">
           <SectionTitle
-            title="Headcount atual"
+            title="Efetivo atual"
             hint="Dados lidos dos Utilizadores e da Organização. Género e idade só aparecem agregados."
           />
           <PeriodPills
@@ -201,7 +191,7 @@ export function HeadcountTab() {
         <CardBody className="space-y-4">
           <SectionTitle
             title="Aprovado vs. real"
-            hint="O aprovado vem dos cargos da Organização (headcount planeado) ou do máximo do departamento."
+            hint="O aprovado vem dos cargos da Organização (efetivo planeado) ou do máximo do departamento."
             action={
               <Button size="sm" intent="secondary" onClick={exportCsv}>
                 <Download size={14} aria-hidden /> Exportar CSV
@@ -326,7 +316,7 @@ export function HeadcountTab() {
                       snapshot.mutate(undefined, {
                         onSuccess: () =>
                           toast({
-                            title: 'Fotografia do headcount guardada.',
+                            title: 'Fotografia do efetivo guardada.',
                             intent: 'success',
                           }),
                         onError: (e) =>
@@ -355,7 +345,7 @@ export function HeadcountTab() {
       <Card>
         <CardBody className="space-y-3">
           <SectionTitle
-            title="Exceções ao headcount aprovado"
+            title="Exceções ao efetivo aprovado"
             hint="Uma requisição que ultrapasse o aprovado exige exceção justificada."
           />
           <QueryBoundary query={exceptions}>

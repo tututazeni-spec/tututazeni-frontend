@@ -48,6 +48,7 @@ import {
 } from './eventFormData';
 import { EventEvaluationDetailModal } from './EventEvaluationDetailModal';
 import type { EventEvaluationRow } from './types';
+import { MoreFilters } from '@/components/ui/MoreFilters';
 
 interface Paginated<T> {
   data: T[];
@@ -164,16 +165,18 @@ export function EvaluationTab() {
             value={filters.departmentId}
             onValueChange={(v) => updateFilters({ departmentId: v })}
           />
-          <Select
-            variant="underline"
-            icon={Landmark}
-            items={[
-              { value: 'ALL', label: 'Todas as unidades' },
-              ...unitOptions,
-            ]}
-            value={filters.unitId}
-            onValueChange={(v) => updateFilters({ unitId: v })}
-          />
+          <MoreFilters values={[filters.unitId]}>
+            <Select
+              variant="underline"
+              icon={Landmark}
+              items={[
+                { value: 'ALL', label: 'Todas as unidades' },
+                ...unitOptions,
+              ]}
+              value={filters.unitId}
+              onValueChange={(v) => updateFilters({ unitId: v })}
+            />
+          </MoreFilters>
         </div>
         <a
           href={`/api/events/evaluations/export?${exportParams}`}

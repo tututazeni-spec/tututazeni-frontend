@@ -46,6 +46,7 @@ import type {
   PaginatedAuditEvents,
 } from './types';
 import { LinkButton } from '@/components/ui/LinkButton';
+import { MoreFilters } from '@/components/ui/MoreFilters';
 
 export interface HistoryViewProps {
   canExport: boolean;
@@ -216,20 +217,6 @@ export function HistoryView({ canExport, onOpenInstance }: HistoryViewProps) {
             />
             <Select
               variant="underline"
-              icon={User}
-              items={[
-                { value: ALL, label: 'Todos os utilizadores' },
-                ...(options?.users ?? []).map((u) => ({
-                  value: String(u.id),
-                  label: u.fullName,
-                })),
-              ]}
-              value={filters.userId}
-              onValueChange={(v) => set({ userId: v })}
-              className="w-52"
-            />
-            <Select
-              variant="underline"
               icon={Activity}
               items={[
                 { value: ALL, label: 'Todos os eventos' },
@@ -255,6 +242,22 @@ export function HistoryView({ canExport, onOpenInstance }: HistoryViewProps) {
                 onChange={(e) => set({ to: e.target.value })}
               />
             </label>
+            <MoreFilters values={[filters.userId]}>
+              <Select
+                variant="underline"
+                icon={User}
+                items={[
+                  { value: ALL, label: 'Todos os utilizadores' },
+                  ...(options?.users ?? []).map((u) => ({
+                    value: String(u.id),
+                    label: u.fullName,
+                  })),
+                ]}
+                value={filters.userId}
+                onValueChange={(v) => set({ userId: v })}
+                className="w-52"
+              />
+            </MoreFilters>
             {hasFilters && (
               <LinkButton
                 type="button"

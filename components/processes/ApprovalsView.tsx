@@ -39,6 +39,7 @@ import { Skeleton } from './Skeleton';
 import { SOURCE_MODULES } from './StartProcessModal';
 import type { PaginatedApprovals } from './approval-types';
 import { Checkbox } from '@/components/ui/Checkbox';
+import { MoreFilters } from '@/components/ui/MoreFilters';
 
 export interface ApprovalsViewProps {
   canManage: boolean;
@@ -147,18 +148,7 @@ export function ApprovalsView({ canManage }: ApprovalsViewProps) {
           }}
           className="w-full"
         />
-        <div className="grid w-full grid-cols-1 gap-3 sm:grid-cols-3">
-          <Select
-            variant="underline"
-            icon={Activity}
-            items={scopeItems}
-            value={scope}
-            onValueChange={(v) => {
-              setScope(v as Scope);
-              reset();
-            }}
-            className="w-full"
-          />
+        <div className="grid w-full grid-cols-1 gap-3 sm:grid-cols-2">
           <Select
             variant="underline"
             icon={ListFilter}
@@ -188,16 +178,31 @@ export function ApprovalsView({ canManage }: ApprovalsViewProps) {
             className="w-full"
           />
         </div>
-        <label className="flex items-center gap-2 font-body text-sm text-ink-muted">
-          <Checkbox
-            checked={overdue}
-            onChange={(e) => {
-              setOverdue(e.target.checked);
+        <MoreFilters
+          values={[scope !== scopeItems[0]?.value && scope, overdue]}
+        >
+          <Select
+            variant="underline"
+            icon={Activity}
+            items={scopeItems}
+            value={scope}
+            onValueChange={(v) => {
+              setScope(v as Scope);
               reset();
             }}
+            className="w-full"
           />
-          Em atraso
-        </label>
+          <label className="flex items-center gap-2 font-body text-sm text-ink-muted">
+            <Checkbox
+              checked={overdue}
+              onChange={(e) => {
+                setOverdue(e.target.checked);
+                reset();
+              }}
+            />
+            Em atraso
+          </label>
+        </MoreFilters>
         <span className="font-body text-sm text-ink-faint">
           {data?.total ?? 0} pedidos
         </span>

@@ -70,6 +70,9 @@ describe('ReportsTab — filtros e privacidade', () => {
     expect(
       screen.getAllByText('Todos os tipos de avaliação').length,
     ).toBeGreaterThan(0);
+    // O estado das ações é secundário: só aparece em «Mais filtros».
+    expect(screen.queryByText('Todos os estados das ações')).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Mais filtros' }));
     expect(
       screen.getAllByText('Todos os estados das ações').length,
     ).toBeGreaterThan(0);

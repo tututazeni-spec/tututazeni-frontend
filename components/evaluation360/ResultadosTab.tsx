@@ -31,6 +31,7 @@ import {
 } from '@/components/competencies/modelFormData';
 import { useCycleSelectorOptions } from './cycleData';
 import { Skeleton } from '@/components/ui/Skeleton';
+import { MoreFilters } from '@/components/ui/MoreFilters';
 
 const ALL = '__ALL__';
 const NONE = '—';
@@ -375,18 +376,6 @@ function CycleResultsMatrix() {
         </div>
         <div>
           <div className="text-xs font-semibold text-ink-muted mb-1">
-            Competência
-          </div>
-          <Select
-            items={competencyOptions}
-            value={competency || undefined}
-            onValueChange={setCompetency}
-            placeholder="Escolher competência"
-            className="min-w-[200px]"
-          />
-        </div>
-        <div>
-          <div className="text-xs font-semibold text-ink-muted mb-1">
             Função
           </div>
           <Select
@@ -397,6 +386,20 @@ function CycleResultsMatrix() {
             className="min-w-[200px]"
           />
         </div>
+        <MoreFilters values={[competency]}>
+          <div>
+            <div className="text-xs font-semibold text-ink-muted mb-1">
+              Competência
+            </div>
+            <Select
+              items={competencyOptions}
+              value={competency || undefined}
+              onValueChange={setCompetency}
+              placeholder="Escolher competência"
+              className="min-w-[200px]"
+            />
+          </div>
+        </MoreFilters>
       </FilterPanelCard>
 
       {!cycleId && !cyclesLoading && (

@@ -162,6 +162,25 @@ export interface DepartmentRow {
   turnover: number | null;
   overduePdi: number;
   overdueMandatory: number;
+  hires: number;
+  exits: number;
+  seniorityYears: number | null;
+  trainingHours: number | null;
+  trainingParticipation: number | null;
+  certificates: number;
+  competencyCoverage: number | null;
+  competencyGaps: number | null;
+  reviewCompletion: number | null;
+  reviewScore: number | null;
+  pdiCoverage: number | null;
+  onboardingInProgress: number;
+  pendingLeave: number;
+  leaveDays: number | null;
+  lateHours: number | null;
+  overtimeHours: number | null;
+  incidents: number;
+  /** Ausente para quem não pode ver dados salariais. */
+  avgCost?: number | null;
 }
 
 export interface DepartmentChartsResponse {
@@ -202,10 +221,7 @@ export interface GoalChartsResponse {
 
 export type RiskLevel = 'OK' | 'WARNING' | 'CRITICAL' | 'NO_DATA';
 export type RiskColumn =
-  | 'turnover'
-  | 'absenteeism'
-  | 'overduePdi'
-  | 'overdueMandatory';
+  'turnover' | 'absenteeism' | 'overduePdi' | 'overdueMandatory';
 
 export interface RiskCell {
   value: number | null;

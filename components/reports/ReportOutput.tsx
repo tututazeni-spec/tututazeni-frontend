@@ -3,28 +3,44 @@
 // KPIs de resumo, distribuição por departamento e lista top.
 // Extraído de app/(platform)/reports/page.tsx.
 //
-// O ProgressBar da fundação é mono-cor (usa sempre bg-accent) — a barra
-// "Por Departamento" perde a cor índigo original, sem substituto de
-// sentido necessário (era só decorativa, não comunicava estado).
+// As cores das barras "Por Departamento" são decorativas (distinguem linhas,
+// não comunicam estado).
 
 'use client';
 
-import type { LucideIcon } from 'lucide-react';
-import {
-  BarChart2,
-  Brain,
-  TrendingDown,
-  TrendingUp,
-  UserCheck,
-  UserPlus,
-  Users,
-  UserX,
-} from 'lucide-react';
+import { AlertCard } from '@/components/ui/AlertCard';
 import { Card, CardBody } from '@/components/ui/Card';
+import { Lift } from '@/components/ui/Lift';
 import { NavyStatCard } from '@/components/ui/NavyStatCard';
-import type { NavyStatTone } from '@/components/ui/NavyStatCard';
 import { ProgressBar } from '@/components/ui/ProgressBar';
+import { kpiStyle } from './kpiStyle';
+import { PercentGauge } from './PercentGauge';
 import type { ReportData } from './types';
+
+const DEPARTMENT_COLORS = [
+  '#2F7BF5',
+  '#16A34A',
+  '#F0A00A',
+  '#E01E6A',
+  '#0E9E92',
+  '#F96C0E',
+  '#A41C9E',
+  '#DC1A24',
+];
+
+// Percentagens cujo nome não contém rate/pct/ratio.
+const PERCENT_KEYS = new Set(['abandonment', 'pdpCoverage']);
+
+// Tipos de competência (enum da API) mostrados por baixo do nome.
+const COMPETENCY_TYPES: Record<string, string> = {
+  BEHAVIORAL: 'Comportamental',
+  HARD_SKILL: 'Competência técnica',
+  SOFT_SKILL: 'Competência comportamental',
+  CULTURE: 'Cultura',
+  LEADERSHIP: 'Liderança',
+  VITALITY: 'Vitalidade',
+  CUSTOM: 'Personalizado',
+};
 
 interface ReportOutputProps {
   data: ReportData;
@@ -69,7 +85,7 @@ const SUMMARY_LABELS: Record<string, string> = {
   pdpCoverage: 'Cobertura de PDI',
   succession: 'Planos de Sucessão',
   avgCompetency: 'Competência Média',
-  avgPerformance: 'Performance Média',
+  avgPerformance: 'Desempenho Médio',
   // compliance
   mandatoryTotal: 'Formações Obrigatórias',
   mandatoryCompleted: 'Obrigatórias Concluídas',
@@ -90,38 +106,21 @@ const SUMMARY_LABELS: Record<string, string> = {
   passRate: 'Taxa de Aprovação',
 };
 
-const KEY_STYLE: Record<string, { icon: LucideIcon; tone: NavyStatTone }> = {
-  total: { icon: Users, tone: 'blue' },
-  active: { icon: UserCheck, tone: 'green' },
-  inactive: { icon: UserX, tone: 'red' },
-  newHires: { icon: UserPlus, tone: 'green' },
-  newHiresTrend: { icon: TrendingUp, tone: 'orange' },
-  turnoverRate: { icon: TrendingDown, tone: 'red' },
-};
-
-const DEFAULT_KEY_STYLE: { icon: LucideIcon; tone: NavyStatTone } = {
-  icon: BarChart2,
-  tone: 'blue',
-};
 export function ReportOutput({ data }: ReportOutputProps) {
   const summary = data.summary ?? {};
 
   return (
     <div className="space-y-4">
       {/* Insights */}
-      {(data.insights ?? []).length > 0 && (
-        <div className="rounded-card border border-accent-subtle bg-accent-subtle p-4">
-          <h4 className="mb-2 flex items-center gap-1 font-body text-xs font-semibold uppercase tracking-wide text-accent">
-            <Brain size={12} strokeWidth={1.75} />
-            Análises
-          </h4>
-          {(data.insights ?? []).map((ins, i) => (
-            <p key={i} className="mb-1 font-body text-xs text-accent">
-              {ins}
-            </p>
-          ))}
-        </div>
-      )}
+      {(data.insights ?? []).map((ins, i) => (
+        <AlertCard
+          key={i}
+          compact
+          variant="info"
+          title="Análise"
+          message={ins}
+        />
+      ))}
 
       {/* Summary KPIs */}
       <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
@@ -134,20 +133,31 @@ export function ReportOutput({ data }: ReportOutputProps) {
               k
                 .replace(/([A-Z])/g, ' $1')
                 .replace(/^./, (c) => c.toUpperCase());
-            const isRate =
-              k.toLowerCase().includes('rate') ||
-              k.toLowerCase().includes('pct') ||
-              k.toLowerCase().includes('ratio');
-            const style = KEY_STYLE[k] ?? DEFAULT_KEY_STYLE;
+            const isPercent = PERCENT_KEYS.has(k) || /rate|pct|ratio/i.test(k);
+            if (isPercent) {
+              return (
+                <PercentGauge
+                  key={k}
+                  label={label}
+                  value={Number(v)}
+                  scale={
+                    k === 'turnoverRate'
+                      ? 'turnover'
+                      : k === 'abandonment'
+                        ? 'lower'
+                        : 'higher'
+                  }
+                />
+              );
+            }
+            const style = kpiStyle(label);
             return (
               <NavyStatCard
                 key={k}
                 icon={style.icon}
                 tone={style.tone}
                 label={label}
-                value={
-                  typeof v === 'number' ? (isRate ? `${v}%` : v) : String(v)
-                }
+                value={typeof v === 'number' ? v : String(v)}
               />
             );
           })}
@@ -169,7 +179,7 @@ export function ReportOutput({ data }: ReportOutputProps) {
                   ),
                 );
                 return (
-                  <div key={i}>
+                  <Lift key={i} i={i} draggable={false}>
                     <div className="mb-0.5 flex justify-between text-xs">
                       <span className="truncate font-body text-ink-muted">
                         {d.department ?? d.name}
@@ -182,8 +192,14 @@ export function ReportOutput({ data }: ReportOutputProps) {
                           : val}
                       </span>
                     </div>
-                    <ProgressBar value={max > 0 ? (val / max) * 100 : 0} />
-                  </div>
+                    <ProgressBar
+                      value={max > 0 ? (val / max) * 100 : 0}
+                      color={DEPARTMENT_COLORS[i % DEPARTMENT_COLORS.length]}
+                      delay={i * 0.1}
+                      className="h-2.5"
+                      replay
+                    />
+                  </Lift>
                 );
               })}
             </div>
@@ -202,7 +218,7 @@ export function ReportOutput({ data }: ReportOutputProps) {
         <Card className="overflow-hidden">
           <div className="px-4 py-3 border-b border-border bg-brand-dark text-xs font-medium text-white uppercase tracking-wide">
             {data.topPerformers
-              ? 'Top Performers'
+              ? 'Melhores Desempenhos'
               : data.topCourses
                 ? 'Top Cursos'
                 : data.skills
@@ -214,7 +230,7 @@ export function ReportOutput({ data }: ReportOutputProps) {
               {(
                 data.topPerformers ??
                 data.topCourses ??
-                (data.skills ?? []).slice(0, 8) ??
+                data.skills?.slice(0, 8) ??
                 data.topContent ??
                 []
               ).map((item, i) => {
@@ -235,7 +251,9 @@ export function ReportOutput({ data }: ReportOutputProps) {
                 const sub =
                   item.user?.department?.name ??
                   item.course?.category ??
-                  item.competency?.type ??
+                  (item.competency?.type &&
+                    (COMPETENCY_TYPES[item.competency.type] ??
+                      item.competency.type)) ??
                   '';
                 const isGap = !!data.skills;
                 const valueClass = isGap
@@ -268,7 +286,7 @@ export function ReportOutput({ data }: ReportOutputProps) {
                           ? val
                           : val.toFixed(1)
                         : val}
-                      {isGap ? ' gap' : ''}
+                      {isGap ? ' de lacuna' : ''}
                     </span>
                   </div>
                 );

@@ -61,6 +61,7 @@ import type {
   ProcessPriority,
 } from './types';
 import { Checkbox } from '@/components/ui/Checkbox';
+import { MoreFilters } from '@/components/ui/MoreFilters';
 
 export interface InstancesViewProps {
   /** ADMIN/RH/GESTOR: vê tudo e pode gerir. Os restantes só vêem os seus. */
@@ -305,20 +306,6 @@ export function InstancesView({
             className="w-full"
           />
           <Select
-            items={DEADLINE_ITEMS}
-            value={filters.deadline || ALL}
-            onValueChange={setSelect('deadline')}
-            className="w-full"
-          />
-          <Select
-            variant="underline"
-            icon={Filter}
-            items={categoryItems}
-            value={filters.category || ALL}
-            onValueChange={setSelect('category')}
-            className="w-full"
-          />
-          <Select
             variant="underline"
             icon={Building2}
             items={idItems('Todos os departamentos', options?.departments)}
@@ -326,15 +313,34 @@ export function InstancesView({
             onValueChange={setSelect('departmentId')}
             className="w-full"
           />
+          <MoreFilters
+            values={[filters.deadline, filters.category, filters.archived]}
+            panelClassName="grid grid-cols-[repeat(auto-fill,minmax(190px,1fr))] items-center"
+          >
+            <Select
+              items={DEADLINE_ITEMS}
+              value={filters.deadline || ALL}
+              onValueChange={setSelect('deadline')}
+              className="w-full"
+            />
+            <Select
+              variant="underline"
+              icon={Filter}
+              items={categoryItems}
+              value={filters.category || ALL}
+              onValueChange={setSelect('category')}
+              className="w-full"
+            />
+            <label className="flex items-center gap-2">
+              <Checkbox
+                checked={filters.archived}
+                onChange={(e) => set('archived', e.target.checked)}
+              />
+              Só arquivados
+            </label>
+          </MoreFilters>
         </div>
         <div className="flex flex-wrap items-center gap-3 font-body text-xs text-ink-muted">
-          <label className="flex items-center gap-2">
-            <Checkbox
-              checked={filters.archived}
-              onChange={(e) => set('archived', e.target.checked)}
-            />
-            Só arquivados
-          </label>
           {filtersActive && (
             <Button
               intent="ghost"

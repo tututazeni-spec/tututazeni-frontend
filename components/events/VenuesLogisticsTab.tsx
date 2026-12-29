@@ -10,6 +10,7 @@
 
 'use client';
 
+import { formatKz } from '@/lib/format';
 import { useEffect, useState } from 'react';
 import { Plus, X } from 'lucide-react';
 import { useApiMutation, useApiQuery } from '@/hooks/useApiQuery';
@@ -942,7 +943,7 @@ export function VenuesLogisticsTab() {
                   {Object.keys(form.serviceCosts).length > 0 && (
                     <div className="text-right font-body text-xs text-brand-muted">
                       Total dos serviços seleccionados:{' '}
-                      <b className="text-brand">{servicesTotal.toFixed(2)}</b>
+                      <b className="text-brand">{formatKz(servicesTotal)}</b>
                     </div>
                   )}
                 </div>

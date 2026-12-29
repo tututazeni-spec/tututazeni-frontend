@@ -49,6 +49,7 @@ import { RecycleBinView } from './RecycleBinView';
 import { Select } from '@/components/ui/Select';
 import { COURSE_MODALITY_LABELS, COURSE_TYPE_LABELS, Skeleton } from './shared';
 import type { Course, PaginatedCourses } from './types';
+import { MoreFilters } from '@/components/ui/MoreFilters';
 
 const STATUS_ITEMS = [
   { value: 'ALL', label: 'Todos os estados' },
@@ -272,44 +273,13 @@ export function GestaoView({
       {/* Painel de filtros: Card + CardBody (padrão do separador Relatórios do roi-impact) */}
       <Card className="mb-5">
         <CardBody>
-          {/* Design dos filtros: ícone + linha por baixo; 3 colunas na 1.ª linha,
-              modalidades (1/3) + estados (2/3) na 2.ª e departamentos na 3.ª. */}
+          {/* Design dos filtros: ícone + linha por baixo; 3 essenciais numa linha, os restantes em «Mais filtros». */}
           <div className="mb-4 grid grid-cols-1 gap-x-8 gap-y-5 sm:grid-cols-2 lg:grid-cols-6">
             <SearchInput
               variant="underline"
               placeholder="Pesquisar cursos…"
               value={filters.search}
               onChange={(e) => updateFilters({ search: e.target.value })}
-              className="lg:col-span-2"
-            />
-            <Select
-              variant="underline"
-              icon={LayoutGrid}
-              items={categoryItems}
-              value={filters.category || 'ALL'}
-              onValueChange={(v) =>
-                updateFilters({ category: v === 'ALL' ? '' : v })
-              }
-              className="lg:col-span-2"
-            />
-            <Select
-              variant="underline"
-              icon={Filter}
-              items={TYPE_ITEMS}
-              value={filters.type || 'ALL'}
-              onValueChange={(v) =>
-                updateFilters({ type: v === 'ALL' ? '' : v })
-              }
-              className="lg:col-span-2"
-            />
-            <Select
-              variant="underline"
-              icon={List}
-              items={MODALITY_ITEMS}
-              value={filters.modality || 'ALL'}
-              onValueChange={(v) =>
-                updateFilters({ modality: v === 'ALL' ? '' : v })
-              }
               className="lg:col-span-2"
             />
             <Select
@@ -322,7 +292,7 @@ export function GestaoView({
                 if (v === 'RECYCLE') setShowRecycle(true);
                 else updateFilters({ status: v === 'ALL' ? '' : v });
               }}
-              className="lg:col-span-4"
+              className="lg:col-span-2"
             />
             <Select
               variant="underline"
@@ -335,8 +305,42 @@ export function GestaoView({
               onValueChange={(v) =>
                 updateFilters({ departmentId: v === 'ALL' ? '' : v })
               }
-              className="sm:col-span-2 lg:col-span-6"
+              className="lg:col-span-2"
             />
+            <MoreFilters
+              values={[filters.category, filters.type, filters.modality]}
+            >
+              <Select
+                variant="underline"
+                icon={LayoutGrid}
+                items={categoryItems}
+                value={filters.category || 'ALL'}
+                onValueChange={(v) =>
+                  updateFilters({ category: v === 'ALL' ? '' : v })
+                }
+                className="w-60"
+              />
+              <Select
+                variant="underline"
+                icon={Filter}
+                items={TYPE_ITEMS}
+                value={filters.type || 'ALL'}
+                onValueChange={(v) =>
+                  updateFilters({ type: v === 'ALL' ? '' : v })
+                }
+                className="w-60"
+              />
+              <Select
+                variant="underline"
+                icon={List}
+                items={MODALITY_ITEMS}
+                value={filters.modality || 'ALL'}
+                onValueChange={(v) =>
+                  updateFilters({ modality: v === 'ALL' ? '' : v })
+                }
+                className="w-60"
+              />
+            </MoreFilters>
           </div>
           <div className="flex items-center justify-end gap-3">
             <span className="text-sm text-ink">{data?.total ?? 0} cursos</span>

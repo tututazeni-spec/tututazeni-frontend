@@ -13,14 +13,17 @@ import { apiClient } from '@/lib/apiClient';
 import { queryKeys } from '@/lib/queryKeys';
 import { STALE_TIME } from '@/lib/queryClient';
 import { cn } from '@/lib/cn';
-import { Badge } from '@/components/ui/Badge';
+import { NineBoxPanel } from '@/components/development-plans/NineBoxPanel';
 import { Button, IconButton } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { Input } from '@/components/ui/Input';
 import { QueryError } from '@/components/ui/QueryError';
 import { Skeleton } from '@/components/ui/Skeleton';
+import { reportTitle } from './constants';
 import { ExportButtons } from './ExportButtons';
+import { ReportTemplateCard } from './ReportTemplateCard';
 import { SectionTables } from './SectionTable';
+import { sortColumnOptions } from './sortColumns';
 import { filtersToParams } from './filtersToParams';
 import type { ExecutiveFilters } from './dashboardTypes';
 import type {
@@ -34,6 +37,12 @@ import { NativeSelect } from '@/components/ui/NativeSelect';
 export interface CustomReportsPanelProps {
   filters: ExecutiveFilters;
 }
+
+/** Botão avulso: fica navy com letra branca ao passar o cursor. */
+const NAVY_HOVER = 'hover:border-brand hover:bg-brand hover:!text-white';
+/** Desactivado (sem nome) também reage ao cursor; o clique continua sem efeito. */
+const SHOW_HOVER_WHEN_DISABLED =
+  'disabled:pointer-events-auto disabled:cursor-not-allowed hover:!opacity-100';
 
 export function CustomReportsPanel({ filters }: CustomReportsPanelProps) {
   const notify = useToast();
@@ -56,10 +65,17 @@ export function CustomReportsPanel({ filters }: CustomReportsPanelProps) {
     { staleTime: STALE_TIME.STATIC },
   );
 
+  const sortOptions = sortColumnOptions(
+    selected,
+    Object.fromEntries((catalogQ.data ?? []).map((s) => [s.key, s.title])),
+  );
+  // Se o módulo da coluna escolhida for desseleccionado, deixa de ordenar.
+  const sortColumn = sortOptions.some((o) => o.key === sortBy) ? sortBy : '';
+
   const config = {
     sections: selected,
-    sortBy: sortBy.trim() || undefined,
-    sortDir: sortBy.trim() ? sortDir : undefined,
+    sortBy: sortColumn || undefined,
+    sortDir: sortColumn ? sortDir : undefined,
   };
   const onError = (e: Error) => notify({ title: e.message, intent: 'danger' });
 
@@ -163,43 +179,31 @@ export function CustomReportsPanel({ filters }: CustomReportsPanelProps) {
 
   return (
     <div className="space-y-6">
-      <section>
-        <h2 className="mb-3 font-display text-lg font-semibold text-ink">
-          Modelos predefinidos
-        </h2>
-        <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
-          {predefined.map((t) => (
-            <Card key={t.code} className="flex flex-col justify-between p-4">
-              <div>
-                <div className="flex items-start justify-between gap-2">
-                  <div className="font-body text-sm font-semibold text-ink">
-                    {t.name}
-                  </div>
-                  <Badge intent="neutral" dot={false}>
-                    v{t.version}
-                  </Badge>
-                </div>
-                <p className="mt-1 font-body text-xs text-ink-muted">
-                  {t.description}
-                </p>
-              </div>
-              <Button
-                size="sm"
-                className="mt-3 self-start"
+      <NineBoxPanel>
+        <section className="flex flex-col gap-4">
+          <div className="flex items-stretch gap-4">
+            <span aria-hidden="true" className="w-1 rounded-full bg-success" />
+            <h2 className="m-0 font-body text-2xl font-extrabold">
+              Modelos predefinidos
+            </h2>
+          </div>
+          <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
+            {predefined.map((t, i) => (
+              <ReportTemplateCard
+                key={t.code}
+                template={t}
+                index={i}
                 loading={
                   generateTemplate.isPending &&
                   generateTemplate.variables === t.code
                 }
                 disabled={generateTemplate.isPending}
-                onClick={() => generateTemplate.mutate(t.code)}
-              >
-                <FilePlus2 size={14} strokeWidth={1.75} />
-                Gerar com os filtros actuais
-              </Button>
-            </Card>
-          ))}
-        </div>
-      </section>
+                onGenerate={(code) => generateTemplate.mutate(code)}
+              />
+            ))}
+          </div>
+        </section>
+      </NineBoxPanel>
 
       <section className="overflow-hidden rounded-card border border-border">
         <h2 className="bg-brand-dark px-5 py-3 font-display text-lg font-semibold text-white">
@@ -217,11 +221,13 @@ export function CustomReportsPanel({ filters }: CustomReportsPanelProps) {
                   type="button"
                   onClick={() => toggle(s.key)}
                   aria-pressed={selected.includes(s.key)}
+                  data-keep-hover
                   className={cn(
                     'rounded-pill border px-3 py-1 font-body text-xs transition-colors',
+                    'hover:border-brand hover:bg-brand hover:text-white',
                     selected.includes(s.key)
-                      ? 'border-primary bg-primary-subtle text-primary'
-                      : 'border-border text-ink-muted hover:border-border-strong',
+                      ? 'border-brand bg-brand text-white'
+                      : 'border-border text-ink',
                   )}
                 >
                   {s.title}
@@ -238,12 +244,20 @@ export function CustomReportsPanel({ filters }: CustomReportsPanelProps) {
               >
                 2. Ordenar por coluna (opcional)
               </label>
-              <Input
+              <NativeSelect
                 id="cr-sort"
-                value={sortBy}
+                variant="underline"
+                value={sortColumn}
                 onChange={(e) => setSortBy(e.target.value)}
-                placeholder="ex.: número de colaboradores"
-              />
+                className="w-full"
+              >
+                <option value="">Sem ordenação</option>
+                {sortOptions.map((o) => (
+                  <option key={o.key} value={o.key}>
+                    {o.label}
+                  </option>
+                ))}
+              </NativeSelect>
             </div>
             <div>
               <label
@@ -254,6 +268,7 @@ export function CustomReportsPanel({ filters }: CustomReportsPanelProps) {
               </label>
               <NativeSelect
                 id="cr-dir"
+                variant="underline"
                 value={sortDir}
                 onChange={(e) => setSortDir(e.target.value as 'asc' | 'desc')}
                 className="w-full"
@@ -272,6 +287,8 @@ export function CustomReportsPanel({ filters }: CustomReportsPanelProps) {
             <Button
               intent="secondary"
               size="sm"
+              className={NAVY_HOVER}
+              data-keep-hover
               loading={previewMutation.isPending}
               disabled={!canSubmit}
               onClick={() => previewMutation.mutate()}
@@ -298,6 +315,8 @@ export function CustomReportsPanel({ filters }: CustomReportsPanelProps) {
               <Button
                 intent="secondary"
                 size="sm"
+                className={cn(NAVY_HOVER, SHOW_HOVER_WHEN_DISABLED)}
+                data-keep-hover
                 loading={saveTemplate.isPending}
                 disabled={!canSubmit || templateName.trim().length < 3}
                 onClick={() => saveTemplate.mutate()}
@@ -350,7 +369,7 @@ export function CustomReportsPanel({ filters }: CustomReportsPanelProps) {
         <section>
           <div className="mb-3 flex items-center justify-between">
             <h2 className="font-display text-lg font-semibold text-ink">
-              {generated.title}
+              {reportTitle(generated.title)}
             </h2>
             <ExportButtons reportId={generated.id} />
           </div>

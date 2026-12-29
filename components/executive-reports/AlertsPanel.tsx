@@ -9,14 +9,7 @@
 import { RingArc } from '@/components/ui/RingArc';
 import { useId, useState } from 'react';
 import Link from 'next/link';
-import {
-  Bell,
-  ChevronDown,
-  ChevronRight,
-  ExternalLink,
-  GraduationCap,
-  Info,
-} from 'lucide-react';
+import { Bell, ChevronDown, ChevronRight, ExternalLink } from 'lucide-react';
 import { useApiMutation, useApiQuery } from '@/hooks/useApiQuery';
 import { useCurrentRole } from '@/hooks/useCurrentRole';
 import { useToast } from '@/providers/ToastProvider';
@@ -30,6 +23,7 @@ import { EmptyState } from '@/components/ui/EmptyState';
 import { Input } from '@/components/ui/Input';
 import { QueryError } from '@/components/ui/QueryError';
 import { Skeleton } from '@/components/ui/Skeleton';
+import { AlertBanner, type AlertBannerCount } from './AlertBanner';
 import { moduleLabel } from './kpiFormat';
 import type {
   AlertEvent,
@@ -41,6 +35,7 @@ import type {
 } from './reportTypes';
 import { safeHref } from '@/lib/safeHref';
 import { Collapse } from '@/components/ui/Collapse';
+import { RingingBell } from '@/components/ui/RingingBell';
 
 const SEVERITY: Record<
   AlertSeverity,
@@ -84,6 +79,13 @@ const SEVERITY_COLOR: Record<AlertSeverity, string> = {
   HIGH: '#F87171',
   MEDIUM: '#FBBF24',
   LOW: '#7CC4FF',
+};
+
+const SEVERITY_DOT: Record<AlertSeverity, string> = {
+  CRITICAL: '#b91c1c',
+  HIGH: '#f5103c',
+  MEDIUM: '#fbbf24',
+  LOW: '#7cc4ff',
 };
 
 // A % actual vem na descrição do alerta ("… em 0% (limiar …)").
@@ -142,7 +144,13 @@ function HeroRing({ percent, label }: { percent: number; label: string }) {
   );
 }
 
-function AlertRow({ alert }: { alert: ExecutiveAlert }) {
+interface AlertRowProps {
+  alert: ExecutiveAlert;
+  /** Totais de alertas activos por gravidade, mostrados na faixa. */
+  counts: AlertBannerCount[];
+}
+
+function AlertRow({ alert, counts }: AlertRowProps) {
   const notify = useToast();
   const role = useCurrentRole();
   const canManage = role === 'ADMIN' || role === 'RH' || role === 'DIRECTOR';
@@ -253,15 +261,14 @@ function AlertRow({ alert }: { alert: ExecutiveAlert }) {
     const pct = percentFromDescription(alert.description);
     const color = SEVERITY_COLOR[alert.severity];
     return (
-      <div className="overflow-hidden rounded-panel bg-gradient-to-br from-brand via-brand-mid to-brand-dark p-4 text-white shadow-[0_8px_24px_rgba(15,31,61,0.25)]">
+      <div className="overflow-hidden rounded-panel bg-gradient-to-br from-brand via-brand-mid to-brand-dark text-white shadow-[0_8px_24px_rgba(15,31,61,0.25)]">
         <button
           type="button"
           onClick={() => setOpen((o) => !o)}
-          className="block w-full text-left"
+          className="block w-full cursor-pointer p-4 text-left"
           aria-expanded={open}
         >
           <div className="mb-2 flex items-center gap-3">
-            <GraduationCap className="h-6 w-6" strokeWidth={1.8} aria-hidden />
             <h3 className="font-display text-base font-bold uppercase tracking-wide">
               {alert.title}
             </h3>
@@ -312,10 +319,7 @@ function AlertRow({ alert }: { alert: ExecutiveAlert }) {
             </div>
           </div>
           <div className="mt-3 flex items-center gap-3 rounded-card bg-white/10 px-4 py-2 font-body text-sm">
-            <Info
-              className="h-5 w-5 shrink-0 text-on-brand-accent"
-              aria-hidden
-            />
+            <RingingBell size={20} className="text-on-brand-accent" />
             <span>
               {alert.description} · Detectado em {day(alert.detectedAt)} ·
               Responsável: {alert.owner?.fullName ?? 'Por atribuir'}
@@ -323,7 +327,7 @@ function AlertRow({ alert }: { alert: ExecutiveAlert }) {
           </div>
         </button>
         <Collapse open={open}>
-          <div className="mt-3 rounded-card bg-surface p-3 text-ink">
+          <div className="mx-4 mb-4 rounded-card bg-surface p-3 text-ink">
             {expandedContent}
           </div>
         </Collapse>
@@ -332,47 +336,28 @@ function AlertRow({ alert }: { alert: ExecutiveAlert }) {
   }
 
   return (
-    <Card className="p-4">
-      <button
-        type="button"
-        onClick={() => setOpen((o) => !o)}
-        className="flex w-full items-start gap-3 text-left"
-        aria-expanded={open}
-      >
-        {open ? (
-          <ChevronDown size={16} className="mt-1 text-ink-muted" />
-        ) : (
-          <ChevronRight size={16} className="mt-1 text-ink-muted" />
-        )}
-        <div className="flex-1">
-          <div className="flex flex-wrap items-center gap-2">
-            <Badge intent={sev.intent}>{sev.label}</Badge>
-            <span className="font-body text-sm font-semibold text-ink">
-              {alert.title}
-            </span>
-            <Badge intent="neutral" dot={false}>
-              {STATUS_LABEL[alert.status]}
-            </Badge>
-            {alert.overdue && (
-              <Badge intent="danger" dot={false}>
-                Prazo ultrapassado
-              </Badge>
-            )}
-          </div>
-          <p className="mt-1 font-body text-xs text-ink-muted">
-            {alert.description}
-          </p>
-          <p className="mt-0.5 font-body text-xs text-ink-faint">
-            Origem: {moduleLabel(alert.sourceModule)} · Detectado em{' '}
-            {day(alert.detectedAt)} · Responsável:{' '}
-            {alert.owner?.fullName ?? 'Por atribuir'} · Prazo:{' '}
-            {day(alert.dueDate)}
-          </p>
-        </div>
-      </button>
+    <div>
+      <AlertBanner
+        counts={counts}
+        title={alert.title}
+        description={alert.description}
+        origin={moduleLabel(alert.sourceModule)}
+        tags={[
+          sev.label,
+          STATUS_LABEL[alert.status],
+          ...(alert.overdue ? ['Prazo ultrapassado'] : []),
+        ]}
+        detectedAt={day(alert.detectedAt)}
+        owner={alert.owner?.fullName ?? 'Por atribuir'}
+        dueDate={day(alert.dueDate)}
+        expanded={open}
+        onToggle={() => setOpen((o) => !o)}
+      />
 
-      <Collapse open={open}>{expandedContent}</Collapse>
-    </Card>
+      <Collapse open={open}>
+        <Card className="mt-2 px-4 pb-4">{expandedContent}</Card>
+      </Collapse>
+    </div>
   );
 }
 
@@ -506,6 +491,13 @@ export function AlertsPanel() {
     return <QueryError error={q.error} onRetry={() => q.refetch()} />;
 
   const bySeverity = q.data.summary.activeBySeverity;
+  const counts = (Object.keys(SEVERITY) as AlertSeverity[])
+    .filter((s) => bySeverity[s])
+    .map((s) => ({
+      label: SEVERITY[s].label,
+      value: bySeverity[s] as number,
+      color: SEVERITY_DOT[s],
+    }));
 
   return (
     <section className="space-y-4">
@@ -514,13 +506,6 @@ export function AlertsPanel() {
           <h2 className="font-display text-lg font-semibold text-ink">
             Alertas executivos
           </h2>
-          {(Object.keys(SEVERITY) as AlertSeverity[]).map((s) =>
-            bySeverity[s] ? (
-              <Badge key={s} intent={SEVERITY[s].intent}>
-                {SEVERITY[s].label}: {bySeverity[s]}
-              </Badge>
-            ) : null,
-          )}
         </div>
         <div className="flex items-center gap-2">
           {STATUS_FILTERS.map((f) => (
@@ -555,7 +540,7 @@ export function AlertsPanel() {
       ) : (
         <div className="space-y-3">
           {q.data.data.map((a) => (
-            <AlertRow key={a.id} alert={a} />
+            <AlertRow key={a.id} alert={a} counts={counts} />
           ))}
         </div>
       )}

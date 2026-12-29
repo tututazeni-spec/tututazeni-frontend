@@ -399,7 +399,7 @@ table > thead th {
     --color-brand-soft: #1c2a45;
     --color-brand-muted: #8aa6d6;
     --color-brand-line: #2a3a5c;
-  --color-brand-ink: #8aa6d6;
+    --color-brand-ink: #8aa6d6;
     --color-donut-track: #2f3a50;
 
     /* estado */
@@ -676,5 +676,16 @@ select:not([data-variant='underline']):focus {
   .modal-overlay[data-state],
   .modal-content[data-state] {
     animation-duration: 0.01ms;
+  }
+}
+
+/* Módulos sem efeito de cursor (ex.: Relatórios Executivos): redefine `hover:` e
+   `group-hover:` para não actuarem dentro de um contentor `data-no-hover`.
+   Excepção por elemento: `data-keep-hover` mantém o efeito desse elemento. */
+@custom-variant hover {
+  @media (hover: hover) {
+    &:hover:not(:where([data-no-hover] :not([data-keep-hover]))) {
+      @slot;
+    }
   }
 }

@@ -29,6 +29,18 @@ import { EmptyState } from '@/components/ui/EmptyState';
 
 type TabKey = 'succession' | 'hipo' | 'risk';
 
+// Nomes em português dos níveis de cargo (enum PositionLevel).
+const POSITION_LEVEL_LABEL: Record<string, string> = {
+  INTERN: 'Estagiário',
+  JUNIOR: 'Júnior',
+  MID: 'Pleno',
+  SENIOR: 'Sénior',
+  LEAD: 'Líder',
+  MANAGER: 'Gestor',
+  DIRECTOR: 'Director',
+  EXECUTIVE: 'Executivo',
+};
+
 export function TalentPanel() {
   const { data, isLoading: loading } = useApiQuery<TalentData>(
     queryKeys.dashboardRh.talent(),
@@ -151,8 +163,8 @@ export function TalentPanel() {
 
       {/* High potentials */}
       {tab === 'hipo' && (
-        <div className="rounded-card border border-border bg-surface p-5">
-          <h4 className="mb-3 font-body font-semibold text-ink-muted">
+        <div className="overflow-hidden rounded-card border border-border bg-surface p-5">
+          <h4 className="-mx-5 -mt-5 mb-3 bg-brand-dark px-5 py-3 font-body font-semibold text-white">
             Profissionais de Alto Potencial
           </h4>
           {hiPoList.length === 0 ? (
@@ -193,7 +205,10 @@ export function TalentPanel() {
 
       {/* Positions at risk */}
       {tab === 'risk' && (
-        <div className="rounded-card border border-border bg-surface p-5">
+        <div className="overflow-hidden rounded-card border border-border bg-surface p-5">
+          <h4 className="-mx-5 -mt-5 mb-3 bg-brand-dark px-5 py-3 font-body font-semibold text-white">
+            Posições em Risco
+          </h4>
           {positionsAtRisk.length === 0 ? (
             <EmptyState
               variant="inline"
@@ -206,7 +221,9 @@ export function TalentPanel() {
                   key={i}
                   className="border-b border-border py-2 font-body text-sm text-ink last:border-0"
                 >
-                  {p.name} (Nível {p.level})
+                  {p.name}
+                  {p.level &&
+                    ` (Nível ${POSITION_LEVEL_LABEL[p.level] ?? p.level})`}
                 </p>
               ))}
             </div>

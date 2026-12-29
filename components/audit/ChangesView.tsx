@@ -45,6 +45,7 @@ import type {
   Paginated,
 } from './types';
 import { LinkButton } from '@/components/ui/LinkButton';
+import { MoreFilters } from '@/components/ui/MoreFilters';
 
 const PERIODS = [7, 30, 90];
 
@@ -237,14 +238,7 @@ export function ChangesView() {
             onValueChange={(v) => set({ entity: v === 'ALL' ? '' : v })}
             className="w-52"
           />
-          <Select
-            variant="underline"
-            icon={ListFilter}
-            items={actionItems}
-            value={filters.action || 'ALL'}
-            onValueChange={(v) => set({ action: v === 'ALL' ? '' : v })}
-            className="w-48"
-          />
+
           <Input
             type="text"
             placeholder="Autor (nome, e-mail ou ID)"
@@ -252,13 +246,7 @@ export function ChangesView() {
             onChange={(e) => set({ search: e.target.value })}
             className="w-56"
           />
-          <Input
-            type="text"
-            placeholder="Campo alterado"
-            value={filters.field}
-            onChange={(e) => set({ field: e.target.value })}
-            className="w-40"
-          />
+
           <Input
             type="date"
             value={filters.from}
@@ -271,6 +259,23 @@ export function ChangesView() {
             onChange={(e) => set({ to: e.target.value })}
             className="w-40"
           />
+          <MoreFilters values={[filters.action, filters.field]}>
+            <Select
+              variant="underline"
+              icon={ListFilter}
+              items={actionItems}
+              value={filters.action || 'ALL'}
+              onValueChange={(v) => set({ action: v === 'ALL' ? '' : v })}
+              className="w-48"
+            />
+            <Input
+              type="text"
+              placeholder="Campo alterado"
+              value={filters.field}
+              onChange={(e) => set({ field: e.target.value })}
+              className="w-40"
+            />
+          </MoreFilters>
           <span className="ml-auto font-body text-xs text-ink-faint">
             {data?.total ?? 0} alterações
           </span>

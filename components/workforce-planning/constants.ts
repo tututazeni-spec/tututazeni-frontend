@@ -83,7 +83,7 @@ export const TABS: WfpTab[] = [
   },
   {
     id: 'headcount',
-    label: 'Gestão de headcount',
+    label: 'Gestão de efetivo',
     hint: 'Controlo do número de pessoas',
     icon: Users,
     roles: WFP_READ_ROLES,

@@ -15,13 +15,27 @@ export interface TableExportInput {
   rows: (string | number | null | undefined)[][];
   /** Nome sem extensão; por omissão deriva do título + data. */
   filename?: string;
+  /**
+   * Quadros separados, cada um com as suas colunas. Só o PDF os usa: numa folha
+   * A4 a tabela única (união das colunas) fica ilegível.
+   */
+  sections?: TableExportSection[];
+}
+
+export interface TableExportSection {
+  title: string;
+  headers: string[];
+  rows: (string | number | null | undefined)[][];
 }
 
 const text = (v: string | number | null | undefined): string =>
   v === null || v === undefined ? '' : String(v);
 
 // Uma célula que começa por = + - @ seria executada como fórmula no Excel.
-const safe = (v: string): string => (/^[=+\-@\t\r]/.test(v) ? `'${v}` : v);
+// Um montante negativo ("-45 200,00") é um número, não uma fórmula.
+const AMOUNT = /^-\d{1,3}(\u00a0\d{3})*,\d{2}( [A-Za-z]{2,3})?$/;
+const safe = (v: string): string =>
+  /^[=+\-@\t\r]/.test(v) && !AMOUNT.test(v) ? `'${v}` : v;
 
 const csvCell = (v: string): string =>
   /[",\r\n;]/.test(v) ? `"${v.replace(/"/g, '""')}"` : v;
@@ -95,7 +109,7 @@ function loadExportLogo(): Promise<ExportLogo | null> {
 
 export async function exportTable(
   format: ExportFormat,
-  { title, headers, rows, filename }: TableExportInput,
+  { title, headers, rows, filename, sections }: TableExportInput,
 ): Promise<void> {
   const base = `${filename ?? (slugify(title) || 'exportacao')}-${new Date()
     .toISOString()
@@ -152,17 +166,43 @@ export async function exportTable(
   doc.setFontSize(8);
   doc.setTextColor(100);
   doc.text(`Gerado em ${new Date().toLocaleString('pt-PT')}`, 40, 56);
-  autoTable(doc, {
-    startY: 68,
-    head: [headers],
-    body: rows.map((r) => headers.map((_, i) => text(r[i]))),
-    styles: { fontSize: 8, cellPadding: 3 },
-    headStyles: { fillColor: [15, 31, 61] },
-    margin: { left: 40, right: 40 },
-    didDrawPage: (data) => {
-      if (data.pageNumber > 1) drawLogo();
-    },
-  });
+
+  // Páginas que já têm logo (a primeira já o recebeu acima).
+  const branded = new Set([1]);
+  let y = 68;
+  const blocks = sections?.length ? sections : [{ title: '', headers, rows }];
+  for (const block of blocks) {
+    if (block.title) {
+      // Sem espaço para o título e as primeiras linhas: passa de página.
+      if (y > doc.internal.pageSize.getHeight() - 90) {
+        doc.addPage();
+        branded.add(doc.getCurrentPageInfo().pageNumber);
+        drawLogo();
+        y = 68;
+      }
+      doc.setFontSize(10);
+      doc.setTextColor(15, 31, 61);
+      doc.text(block.title, 40, y + 10);
+      y += 18;
+    }
+    autoTable(doc, {
+      startY: y,
+      head: [block.headers],
+      body: block.rows.map((r) => block.headers.map((_, i) => text(r[i]))),
+      styles: { fontSize: 8, cellPadding: 3 },
+      headStyles: { fillColor: [15, 31, 61] },
+      margin: { left: 40, right: 40, top: 68 },
+      didDrawPage: () => {
+        const page = doc.getCurrentPageInfo().pageNumber;
+        if (branded.has(page)) return;
+        branded.add(page);
+        drawLogo();
+      },
+    });
+    y =
+      (doc as unknown as { lastAutoTable: { finalY: number } }).lastAutoTable
+        .finalY + 16;
+  }
   doc.save(`${base}.pdf`);
 }
 
@@ -210,9 +250,16 @@ export async function csvTextToPdf(
   csv: string,
   title: string,
   filename?: string,
+  /** Formata as células antes de desenhar o PDF (ex.: montantes). */
+  formatRows?: (headers: string[], rows: string[][]) => string[][],
 ): Promise<void> {
   const [headers = [], ...rows] = parseCsv(csv);
-  await exportTable('pdf', { title, headers, rows, filename });
+  await exportTable('pdf', {
+    title,
+    headers,
+    rows: formatRows ? formatRows(headers, rows) : rows,
+    filename,
+  });
 }
 
 /** Grava um CSV já pronto (`filename` + `content`) como CSV ou converte-o em PDF. */

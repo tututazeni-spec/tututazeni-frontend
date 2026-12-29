@@ -22,7 +22,7 @@ import type { NineBoxCardData } from './types';
 export interface NineBoxGridProps {
   cards: NineBoxCardData[];
   /** Limites inferiores de Médio e Alto (0-100), para o tooltip de critérios. */
-  thresholds: { mid: number; high: number };
+  thresholds?: { mid: number; high: number };
   onSelect: (box: NineBoxCardData['box']) => void;
 }
 
@@ -60,7 +60,8 @@ const boxLabel: Record<string, string> = {
 };
 
 // Gradiente de cada cartão (chave = `${performance}_${potencial}`).
-const boxGradient: Record<string, string> = {
+// Reutilizado pelos cartões da Central de Relatórios.
+export const boxGradient: Record<string, string> = {
   LOW_HIGH: 'linear-gradient(135deg,#3DD64A 0%,#16A34A 55%,#0E8A45 100%)',
   MID_HIGH: 'linear-gradient(135deg,#10D9B8 0%,#0E9E92 55%,#0B7F80 100%)',
   HIGH_HIGH: 'linear-gradient(135deg,#17B26A 0%,#0F9158 55%,#0B7A55 100%)',
@@ -97,9 +98,10 @@ export function NineBoxGrid({ cards, thresholds, onSelect }: NineBoxGridProps) {
                   key={key}
                   content={
                     <span className="block max-w-56">
-                      Performance {LEVEL_LABEL[performance]} (
-                      {range(performance, thresholds)}) e potencial{' '}
-                      {LEVEL_LABEL[potential]} ({range(potential, thresholds)}).
+                      Performance {LEVEL_LABEL[performance]}
+                      {thresholds && ` (${range(performance, thresholds)})`} e
+                      potencial {LEVEL_LABEL[potential]}
+                      {thresholds && ` (${range(potential, thresholds)})`}.{' '}
                       Clica para ver os colaboradores.
                     </span>
                   }

@@ -65,6 +65,7 @@ import type {
   ParticipantStatus,
 } from './types';
 import { Checkbox } from '@/components/ui/Checkbox';
+import { MoreFilters } from '@/components/ui/MoreFilters';
 
 interface Paginated<T> {
   data: T[];
@@ -273,13 +274,18 @@ export function ParticipantsTab() {
           value={filters.departmentId}
           onValueChange={(v) => updateFilters({ departmentId: v })}
         />
-        <Select
-          variant="underline"
-          icon={Landmark}
-          items={[{ value: 'ALL', label: 'Todas as unidades' }, ...unitOptions]}
-          value={filters.unitId}
-          onValueChange={(v) => updateFilters({ unitId: v })}
-        />
+        <MoreFilters values={[filters.unitId]}>
+          <Select
+            variant="underline"
+            icon={Landmark}
+            items={[
+              { value: 'ALL', label: 'Todas as unidades' },
+              ...unitOptions,
+            ]}
+            value={filters.unitId}
+            onValueChange={(v) => updateFilters({ unitId: v })}
+          />
+        </MoreFilters>
         <span className="ml-auto font-body text-sm text-ink-faint">
           {data?.meta.total ?? 0} inscrições
         </span>

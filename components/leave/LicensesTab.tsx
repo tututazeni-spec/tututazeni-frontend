@@ -26,6 +26,7 @@ import { LicenseCard } from './LicenseCard';
 import { LicenseDetailModal } from './LicenseDetailModal';
 import { NewLicenseModal } from './NewLicenseModal';
 import type { LeaveType, LicenseRow } from './types';
+import { MoreFilters } from '@/components/ui/MoreFilters';
 
 const ALL = 'ALL';
 const VACATION_CODE = 'VACATION';
@@ -119,39 +120,44 @@ export function LicensesTab({ leaveTypes, onCancel }: LicensesTabProps) {
               })),
             ]}
           />
-          <Select
-            variant="underline"
-            icon={Building2}
-            className="w-full"
-            value={filters.departmentId || ALL}
-            onValueChange={(v) => set({ departmentId: pick(v) })}
-            items={[
-              { value: ALL, label: 'Todos os departamentos' },
-              ...departments.options,
-            ]}
-          />
-          <div className="col-span-2 flex min-w-0 items-center gap-2">
-            <Input
+          <MoreFilters
+            values={[filters.departmentId, filters.from || filters.to]}
+            panelClassName="grid grid-cols-2 md:grid-cols-4 xl:grid-cols-7"
+          >
+            <Select
               variant="underline"
-              type="date"
-              aria-label="Desde"
-              value={filters.from}
-              onChange={(e) => set({ from: e.target.value })}
-              className="w-full min-w-0"
+              icon={Building2}
+              className="w-full"
+              value={filters.departmentId || ALL}
+              onValueChange={(v) => set({ departmentId: pick(v) })}
+              items={[
+                { value: ALL, label: 'Todos os departamentos' },
+                ...departments.options,
+              ]}
             />
-            <span className="text-xs text-ink-faint" aria-hidden>
-              até
-            </span>
-            <Input
-              variant="underline"
-              type="date"
-              aria-label="Até"
-              min={filters.from}
-              value={filters.to}
-              onChange={(e) => set({ to: e.target.value })}
-              className="w-full min-w-0"
-            />
-          </div>
+            <div className="col-span-2 flex min-w-0 items-center gap-2">
+              <Input
+                variant="underline"
+                type="date"
+                aria-label="Desde"
+                value={filters.from}
+                onChange={(e) => set({ from: e.target.value })}
+                className="w-full min-w-0"
+              />
+              <span className="text-xs text-ink-faint" aria-hidden>
+                até
+              </span>
+              <Input
+                variant="underline"
+                type="date"
+                aria-label="Até"
+                min={filters.from}
+                value={filters.to}
+                onChange={(e) => set({ to: e.target.value })}
+                className="w-full min-w-0"
+              />
+            </div>
+          </MoreFilters>
         </div>
       </Card>
 

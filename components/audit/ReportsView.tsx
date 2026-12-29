@@ -41,6 +41,7 @@ import {
 } from '@/components/ui/Table';
 import { downloadAuditFile } from './downloadAuditFile';
 import type { AuditReportCatalogItem, AuditReportResult } from './types';
+import { MoreFilters } from '@/components/ui/MoreFilters';
 
 const MODULES = [
   { value: 'users', label: 'Utilizadores' },
@@ -306,112 +307,122 @@ export function ReportsView() {
             </div>
           </section>
 
-          <section
-            aria-labelledby="rep-sec-criteria"
-            className="space-y-3 border-t border-brand-line pt-5"
+          <MoreFilters
+            values={[
+              form.severity,
+              form.result,
+              form.state,
+              form.userId,
+              form.departmentId,
+              form.modules.length || '',
+              form.roles.length || '',
+            ]}
+            panelClassName="block"
           >
-            <h3
-              id="rep-sec-criteria"
-              className="pointer-events-none cursor-default select-none rounded-control bg-brand-dark px-4 py-2.5 font-body text-sm font-semibold text-white"
-            >
-              Critérios
-            </h3>
-            <div className="grid gap-3 md:grid-cols-3">
-              <FormField label="Gravidade" htmlFor="rep-sev">
-                <Select
-                  variant="underline"
-                  icon={Flag}
-                  items={SEVERITY_ITEMS}
-                  value={form.severity}
-                  onValueChange={(v) => set({ severity: v })}
-                />
-              </FormField>
-              <FormField label="Resultado" htmlFor="rep-res">
-                <Select
-                  variant="underline"
-                  icon={CircleCheck}
-                  items={RESULT_ITEMS}
-                  value={form.result}
-                  onValueChange={(v) => set({ result: v })}
-                />
-              </FormField>
-              {stateItems && (
-                <FormField label="Estado" htmlFor="rep-state">
+            <section aria-labelledby="rep-sec-criteria" className="space-y-3">
+              <h3
+                id="rep-sec-criteria"
+                className="pointer-events-none cursor-default select-none rounded-control bg-brand-dark px-4 py-2.5 font-body text-sm font-semibold text-white"
+              >
+                Critérios
+              </h3>
+              <div className="grid gap-3 md:grid-cols-3">
+                <FormField label="Gravidade" htmlFor="rep-sev">
                   <Select
-                    items={stateItems}
-                    value={form.state}
-                    onValueChange={(v) => set({ state: v })}
+                    variant="underline"
+                    icon={Flag}
+                    items={SEVERITY_ITEMS}
+                    value={form.severity}
+                    onValueChange={(v) => set({ severity: v })}
                   />
                 </FormField>
-              )}
-              <DepartmentUserPicker
-                label="Utilizador"
-                htmlFor="rep-user"
-                value={reportUser}
-                onChange={(u) => {
-                  setReportUser(u);
-                  set({ userId: u ? String(u.id) : '' });
-                }}
-              />
-              <FormField label="Unidade / departamento" htmlFor="rep-dep">
-                <Select
-                  items={departmentItems}
-                  value={form.departmentId || NO_FILTER}
-                  onValueChange={(v) =>
-                    set({ departmentId: v === NO_FILTER ? '' : v })
-                  }
+                <FormField label="Resultado" htmlFor="rep-res">
+                  <Select
+                    variant="underline"
+                    icon={CircleCheck}
+                    items={RESULT_ITEMS}
+                    value={form.result}
+                    onValueChange={(v) => set({ result: v })}
+                  />
+                </FormField>
+                {stateItems && (
+                  <FormField label="Estado" htmlFor="rep-state">
+                    <Select
+                      items={stateItems}
+                      value={form.state}
+                      onValueChange={(v) => set({ state: v })}
+                    />
+                  </FormField>
+                )}
+                <DepartmentUserPicker
+                  label="Utilizador"
+                  htmlFor="rep-user"
+                  value={reportUser}
+                  onChange={(u) => {
+                    setReportUser(u);
+                    set({ userId: u ? String(u.id) : '' });
+                  }}
                 />
-              </FormField>
-              <FormField
-                label="Confidencialidade da exportação"
-                htmlFor="rep-conf"
-              >
-                <Select
-                  items={CONFIDENTIALITY_ITEMS}
-                  value={form.confidentiality}
-                  onValueChange={(v) => set({ confidentiality: v })}
-                />
-              </FormField>
-            </div>
+                <FormField label="Unidade / departamento" htmlFor="rep-dep">
+                  <Select
+                    items={departmentItems}
+                    value={form.departmentId || NO_FILTER}
+                    onValueChange={(v) =>
+                      set({ departmentId: v === NO_FILTER ? '' : v })
+                    }
+                  />
+                </FormField>
+                <FormField
+                  label="Confidencialidade da exportação"
+                  htmlFor="rep-conf"
+                >
+                  <Select
+                    items={CONFIDENTIALITY_ITEMS}
+                    value={form.confidentiality}
+                    onValueChange={(v) => set({ confidentiality: v })}
+                  />
+                </FormField>
+              </div>
 
-            <div className="grid gap-4 pt-1 md:grid-cols-2">
-              <div>
-                <div className="mb-2 font-body text-xs text-brand-muted">
-                  Módulos (vazio = todos)
+              <div className="grid gap-4 pt-1 md:grid-cols-2">
+                <div>
+                  <div className="mb-2 font-body text-xs text-brand-muted">
+                    Módulos (vazio = todos)
+                  </div>
+                  <div className="flex flex-wrap gap-1.5">
+                    {MODULES.map((m) => (
+                      <Chip
+                        key={m.value}
+                        active={form.modules.includes(m.value)}
+                        onClick={() =>
+                          set({ modules: toggle(form.modules, m.value) })
+                        }
+                      >
+                        {m.label}
+                      </Chip>
+                    ))}
+                  </div>
                 </div>
-                <div className="flex flex-wrap gap-1.5">
-                  {MODULES.map((m) => (
-                    <Chip
-                      key={m.value}
-                      active={form.modules.includes(m.value)}
-                      onClick={() =>
-                        set({ modules: toggle(form.modules, m.value) })
-                      }
-                    >
-                      {m.label}
-                    </Chip>
-                  ))}
+                <div>
+                  <div className="mb-2 font-body text-xs text-brand-muted">
+                    Perfis (vazio = todos)
+                  </div>
+                  <div className="flex flex-wrap gap-1.5">
+                    {ROLES.map((r) => (
+                      <Chip
+                        key={r}
+                        color={ROLE_COLORS[r]}
+                        active={form.roles.includes(r)}
+                        onClick={() => set({ roles: toggle(form.roles, r) })}
+                      >
+                        {r}
+                      </Chip>
+                    ))}
+                  </div>
                 </div>
               </div>
-              <div>
-                <div className="mb-2 font-body text-xs text-brand-muted">
-                  Perfis (vazio = todos)
-                </div>
-                <div className="flex flex-wrap gap-1.5">
-                  {ROLES.map((r) => (
-                    <Chip
-                      key={r}
-                      color={ROLE_COLORS[r]}
-                      active={form.roles.includes(r)}
-                      onClick={() => set({ roles: toggle(form.roles, r) })}
-                    >
-                      {r}
-                    </Chip>
-                  ))}
-                </div>
-              </div>
-            </div>
-          </section>
+            </section>
+          </MoreFilters>
         </div>
 
         <div className="border-t border-brand-line bg-brand-soft px-6 py-4">

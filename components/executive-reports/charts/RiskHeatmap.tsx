@@ -17,10 +17,10 @@ const COLUMNS: { key: RiskColumn; label: string; unit: string }[] = [
 ];
 
 const LEVEL_CLASS: Record<RiskLevel, string> = {
-  OK: 'bg-success-subtle text-success-ink',
-  WARNING: 'bg-warning-subtle text-warning-ink',
-  CRITICAL: 'bg-danger-subtle text-danger-ink',
-  NO_DATA: 'bg-surface-sunken text-ink-faint',
+  OK: 'bg-success text-white',
+  WARNING: 'bg-warning text-white',
+  CRITICAL: 'bg-danger text-white',
+  NO_DATA: 'bg-ink-muted text-white',
 };
 
 const LEVEL_LABEL: Record<RiskLevel, string> = {

@@ -5,13 +5,14 @@
 
 'use client';
 
+import { formatAmount } from '@/lib/format';
+import Link from 'next/link';
 import { useState } from 'react';
 import { useApiQuery } from '@/hooks/useApiQuery';
 import { queryKeys } from '@/lib/queryKeys';
 import { STALE_TIME } from '@/lib/queryClient';
 import { Input } from '@/components/ui/Input';
-import { Banknote, FileText, Receipt, Wallet } from 'lucide-react';
-import { NavyStatCard } from '@/components/ui/NavyStatCard';
+import { WalletStat } from '@/components/roi-impact/WalletStat';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { DonutChart } from '@/components/ui/charts/DonutChart';
 import type { PayrollData } from './types';
@@ -21,8 +22,7 @@ function currentPeriod(): string {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
 }
 
-const money = (v?: number) =>
-  new Intl.NumberFormat('pt-PT', { maximumFractionDigits: 0 }).format(v ?? 0);
+const money = (v?: number) => formatAmount(v ?? 0);
 
 export function PayrollPanel() {
   const [period, setPeriod] = useState(currentPeriod());
@@ -63,42 +63,76 @@ export function PayrollPanel() {
         </p>
       ) : (
         <>
-          <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
-            <NavyStatCard
+          {/* Carteiras com as mesmas cores do fecho da folha (ClosureView) */}
+          <div className="grid grid-cols-2 items-start gap-4 md:grid-cols-4">
+            <Link
               href="/payroll?tab=payslips"
-              icon={FileText}
-              label="Recibos Processados"
-              value={data.headcount}
-              tone="blue"
-            />
-            <NavyStatCard
+              title="Ver detalhes"
+              className="rounded-panel focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+            >
+              <WalletStat
+                zoom
+                tight
+                image="/images/recibos-sem-texto.png"
+                money="mixed"
+                tone="blue"
+                label="Recibos Processados"
+                value={data.headcount}
+              />
+            </Link>
+            <Link
               href="/payroll"
-              icon={Wallet}
-              label="Massa Salarial Bruta"
-              value={money(data.totalGross)}
-              tone="blue"
-            />
-            <NavyStatCard
+              title="Ver detalhes"
+              className="rounded-panel focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+            >
+              <WalletStat
+                zoom
+                tight
+                image="/images/carteira.png"
+                money="bills"
+                tone="blue"
+                label="Massa Salarial Bruta"
+                value={money(data.totalGross)}
+              />
+            </Link>
+            <Link
               href="/payroll"
-              icon={Banknote}
-              label="Massa Salarial Líquida"
-              value={money(data.totalNet)}
-              tone="green"
-            />
-            <NavyStatCard
+              title="Ver detalhes"
+              className="rounded-panel focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+            >
+              <WalletStat
+                zoom
+                tight
+                image="/images/carteira.png"
+                money="stack"
+                tone="green"
+                label="Massa Salarial Líquida"
+                value={money(data.totalNet)}
+              />
+            </Link>
+            <Link
               href="/payroll"
-              icon={Receipt}
-              label="Deduções Totais"
-              value={money(data.totalDeductions)}
-              tone="orange"
-            />
+              title="Ver detalhes"
+              className="rounded-panel focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+            >
+              <WalletStat
+                zoom
+                tight
+                image="/images/carteira-vermelha.png"
+                money="coins"
+                tone="red"
+                label="Deduções Totais"
+                value={money(data.totalDeductions)}
+              />
+            </Link>
           </div>
           {((data.totalNet ?? 0) > 0 || (data.totalDeductions ?? 0) > 0) && (
-            <div className="rounded-card border border-border bg-surface p-5">
-              <h4 className="mb-4 font-body font-semibold text-ink-muted">
+            <div className="flex flex-col items-center pt-8">
+              <h4 className="mb-4 text-center font-body font-semibold text-brand-ink">
                 Composição da Massa Salarial Bruta
               </h4>
               <DonutChart
+                size={270}
                 centerLabel="Bruto"
                 valueFormat={money}
                 data={[

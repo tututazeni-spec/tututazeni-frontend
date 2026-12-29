@@ -47,6 +47,7 @@ import type {
   CsvExport,
 } from './types';
 import { EmptyState } from '@/components/ui/EmptyState';
+import { MoreFilters } from '@/components/ui/MoreFilters';
 
 const ALL = 'ALL';
 const VIEWS: Array<{ value: CalendarView; label: string }> = [
@@ -143,14 +144,6 @@ export function AbsenceCalendarTab() {
             <>
               <Select
                 variant="underline"
-                icon={Users}
-                className="w-full"
-                value={filters.managerId || ALL}
-                onValueChange={(v) => set({ managerId: pick(v) })}
-                items={[{ value: ALL, label: 'Todas as equipas' }, ...people]}
-              />
-              <Select
-                variant="underline"
                 icon={User}
                 className="w-full"
                 value={filters.userId || ALL}
@@ -176,6 +169,21 @@ export function AbsenceCalendarTab() {
               })),
             ]}
           />
+          {isReviewer && (
+            <MoreFilters
+              values={[filters.managerId]}
+              panelClassName="grid grid-cols-2 md:grid-cols-5"
+            >
+              <Select
+                variant="underline"
+                icon={Users}
+                className="w-full"
+                value={filters.managerId || ALL}
+                onValueChange={(v) => set({ managerId: pick(v) })}
+                items={[{ value: ALL, label: 'Todas as equipas' }, ...people]}
+              />
+            </MoreFilters>
+          )}
         </div>
       </Card>
 
