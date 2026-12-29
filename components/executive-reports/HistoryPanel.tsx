@@ -56,7 +56,8 @@ export function HistoryPanel() {
         <h2 className="font-display text-lg font-semibold text-ink">
           {TITLES[nav.view]}
         </h2>
-        {nav.view !== 'list' && (
+        {/* O detalhe já tem o seu próprio "Voltar" (DetailView). */}
+        {nav.view === 'generate' && (
           <Button intent="secondary" size="sm" onClick={handleBack}>
             <ArrowLeft size={14} strokeWidth={1.75} />
             Voltar
