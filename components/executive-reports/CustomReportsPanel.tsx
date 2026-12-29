@@ -22,6 +22,7 @@ import { Skeleton } from '@/components/ui/Skeleton';
 import { ExportButtons } from './ExportButtons';
 import { ReportTemplateCard } from './ReportTemplateCard';
 import { SectionTables } from './SectionTable';
+import { sortColumnOptions } from './sortColumns';
 import { filtersToParams } from './filtersToParams';
 import type { ExecutiveFilters } from './dashboardTypes';
 import type {
@@ -35,6 +36,12 @@ import { NativeSelect } from '@/components/ui/NativeSelect';
 export interface CustomReportsPanelProps {
   filters: ExecutiveFilters;
 }
+
+/** Botão avulso: fica navy com letra branca ao passar o cursor. */
+const NAVY_HOVER = 'hover:border-brand hover:bg-brand hover:!text-white';
+/** Desactivado (sem nome) também reage ao cursor; o clique continua sem efeito. */
+const SHOW_HOVER_WHEN_DISABLED =
+  'disabled:pointer-events-auto disabled:cursor-not-allowed hover:!opacity-100';
 
 export function CustomReportsPanel({ filters }: CustomReportsPanelProps) {
   const notify = useToast();
@@ -57,10 +64,17 @@ export function CustomReportsPanel({ filters }: CustomReportsPanelProps) {
     { staleTime: STALE_TIME.STATIC },
   );
 
+  const sortOptions = sortColumnOptions(
+    selected,
+    Object.fromEntries((catalogQ.data ?? []).map((s) => [s.key, s.title])),
+  );
+  // Se o módulo da coluna escolhida for desseleccionado, deixa de ordenar.
+  const sortColumn = sortOptions.some((o) => o.key === sortBy) ? sortBy : '';
+
   const config = {
     sections: selected,
-    sortBy: sortBy.trim() || undefined,
-    sortDir: sortBy.trim() ? sortDir : undefined,
+    sortBy: sortColumn || undefined,
+    sortDir: sortColumn ? sortDir : undefined,
   };
   const onError = (e: Error) => notify({ title: e.message, intent: 'danger' });
 
@@ -206,11 +220,13 @@ export function CustomReportsPanel({ filters }: CustomReportsPanelProps) {
                   type="button"
                   onClick={() => toggle(s.key)}
                   aria-pressed={selected.includes(s.key)}
+                  data-keep-hover
                   className={cn(
                     'rounded-pill border px-3 py-1 font-body text-xs transition-colors',
+                    'hover:border-brand hover:bg-brand hover:text-white',
                     selected.includes(s.key)
-                      ? 'border-primary bg-primary-subtle text-primary'
-                      : 'border-border text-ink-muted hover:border-border-strong',
+                      ? 'border-brand bg-brand text-white'
+                      : 'border-border text-ink',
                   )}
                 >
                   {s.title}
@@ -227,12 +243,20 @@ export function CustomReportsPanel({ filters }: CustomReportsPanelProps) {
               >
                 2. Ordenar por coluna (opcional)
               </label>
-              <Input
+              <NativeSelect
                 id="cr-sort"
-                value={sortBy}
+                variant="underline"
+                value={sortColumn}
                 onChange={(e) => setSortBy(e.target.value)}
-                placeholder="ex.: número de colaboradores"
-              />
+                className="w-full"
+              >
+                <option value="">Sem ordenação</option>
+                {sortOptions.map((o) => (
+                  <option key={o.key} value={o.key}>
+                    {o.label}
+                  </option>
+                ))}
+              </NativeSelect>
             </div>
             <div>
               <label
@@ -243,6 +267,7 @@ export function CustomReportsPanel({ filters }: CustomReportsPanelProps) {
               </label>
               <NativeSelect
                 id="cr-dir"
+                variant="underline"
                 value={sortDir}
                 onChange={(e) => setSortDir(e.target.value as 'asc' | 'desc')}
                 className="w-full"
@@ -261,6 +286,8 @@ export function CustomReportsPanel({ filters }: CustomReportsPanelProps) {
             <Button
               intent="secondary"
               size="sm"
+              className={NAVY_HOVER}
+              data-keep-hover
               loading={previewMutation.isPending}
               disabled={!canSubmit}
               onClick={() => previewMutation.mutate()}
@@ -287,6 +314,8 @@ export function CustomReportsPanel({ filters }: CustomReportsPanelProps) {
               <Button
                 intent="secondary"
                 size="sm"
+                className={cn(NAVY_HOVER, SHOW_HOVER_WHEN_DISABLED)}
+                data-keep-hover
                 loading={saveTemplate.isPending}
                 disabled={!canSubmit || templateName.trim().length < 3}
                 onClick={() => saveTemplate.mutate()}

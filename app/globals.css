@@ -680,10 +680,11 @@ select:not([data-variant='underline']):focus {
 }
 
 /* Módulos sem efeito de cursor (ex.: Relatórios Executivos): redefine `hover:` e
-   `group-hover:` para não actuarem dentro de um contentor `data-no-hover`. */
+   `group-hover:` para não actuarem dentro de um contentor `data-no-hover`.
+   Excepção por elemento: `data-keep-hover` mantém o efeito desse elemento. */
 @custom-variant hover {
   @media (hover: hover) {
-    &:hover:not(:where([data-no-hover] *)) {
+    &:hover:not(:where([data-no-hover] :not([data-keep-hover]))) {
       @slot;
     }
   }

@@ -58,6 +58,7 @@ export function ReportTemplateCard({
               size="sm"
               intent="secondary"
               className={actionPillClass}
+              data-keep-hover
               loading={loading}
               disabled={disabled}
               onClick={() => onGenerate(template.code)}
