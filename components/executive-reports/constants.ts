@@ -94,3 +94,8 @@ export const TITLES: Record<View, string> = {
   detail: 'Detalhe do Relatório',
   generate: 'Gerar Relatório',
 };
+
+// Os títulos gerados trazem o intervalo ("… — 2025-12-31 a 2026-12-31"), mas a
+// data já aparece por baixo: retira-se só na apresentação.
+export const reportTitle = (title: string) =>
+  title.replace(/\s+—\s+\d{4}-\d{2}-\d{2} a \d{4}-\d{2}-\d{2}$/, '');

@@ -22,7 +22,7 @@ import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/Tabs';
-import { STATUS_CFG, STATUS_INTENT } from './constants';
+import { STATUS_CFG, STATUS_INTENT, reportTitle } from './constants';
 import { KpiCard } from './KpiCard';
 import type { Report } from './types';
 
@@ -118,7 +118,6 @@ export function DetailView({ reportId, onBack, onDeleted }: DetailViewProps) {
       />
     );
 
-
   return (
     <div>
       <Button intent="ghost" size="sm" onClick={onBack} className="mb-5">
@@ -158,7 +157,7 @@ export function DetailView({ reportId, onBack, onDeleted }: DetailViewProps) {
               </span>
             </div>
             <h1 className="font-display text-xl font-bold text-brand-ink">
-              {report.title}
+              {reportTitle(report.title)}
             </h1>
             {report.subtitle && (
               <p className="mt-0.5 font-body text-sm text-brand-ink">
@@ -225,7 +224,6 @@ export function DetailView({ reportId, onBack, onDeleted }: DetailViewProps) {
             )}
           </div>
         </div>
-
       </Card>
 
       {/* Tabs */}

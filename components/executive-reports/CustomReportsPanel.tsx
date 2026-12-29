@@ -19,6 +19,7 @@ import { Card } from '@/components/ui/Card';
 import { Input } from '@/components/ui/Input';
 import { QueryError } from '@/components/ui/QueryError';
 import { Skeleton } from '@/components/ui/Skeleton';
+import { reportTitle } from './constants';
 import { ExportButtons } from './ExportButtons';
 import { ReportTemplateCard } from './ReportTemplateCard';
 import { SectionTables } from './SectionTable';
@@ -368,7 +369,7 @@ export function CustomReportsPanel({ filters }: CustomReportsPanelProps) {
         <section>
           <div className="mb-3 flex items-center justify-between">
             <h2 className="font-display text-lg font-semibold text-ink">
-              {generated.title}
+              {reportTitle(generated.title)}
             </h2>
             <ExportButtons reportId={generated.id} />
           </div>

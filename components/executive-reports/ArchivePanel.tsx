@@ -20,7 +20,7 @@ import { Skeleton } from '@/components/ui/Skeleton';
 import { DeleteReportButton } from './DeleteReportButton';
 import { ExportButtons } from './ExportButtons';
 import { SectionTables } from './SectionTable';
-import { STATUS_CFG, STATUS_INTENT } from './constants';
+import { STATUS_CFG, STATUS_INTENT, reportTitle } from './constants';
 import type { ReportStatus } from './types';
 import type {
   ArchiveResponse,
@@ -123,9 +123,7 @@ export function ArchivePanel() {
               aria-controls={`arquivo-detalhes-${r.id}`}
               aria-label={`${shown.has(r.id) ? 'Ocultar' : 'Mostrar'} informações de ${r.title}`}
               title={
-                shown.has(r.id)
-                  ? 'Ocultar informações'
-                  : 'Mostrar informações'
+                shown.has(r.id) ? 'Ocultar informações' : 'Mostrar informações'
               }
               onClick={() => toggleDetails(r.id)}
               className="absolute inset-y-0 left-0 hidden w-28 cursor-pointer rounded-none p-0 hover:bg-transparent focus-visible:ring-inset focus-visible:ring-offset-0 active:translate-y-0 sm:block"
@@ -150,7 +148,7 @@ export function ArchivePanel() {
             <div className="min-w-0 flex-1 border-l border-brand-muted pl-3">
               <div className="flex flex-wrap items-center gap-2 pr-24">
                 <span className="font-body text-sm font-semibold text-brand-ink">
-                  {r.title}
+                  {reportTitle(r.title)}
                 </span>
                 {r.schedule && (
                   <Badge intent="info" dot={false}>
@@ -169,8 +167,8 @@ export function ArchivePanel() {
               >
                 <p className="mt-1 font-body text-xs text-brand-ink">
                   Modelo {r.templateCode ?? 'n/d'}
-                  {r.templateVersion ? ` v${r.templateVersion}` : ''} · Fórmulas v
-                  {r.formulaVersion ?? 'n/d'} · Período {r.period ?? 'n/d'}
+                  {r.templateVersion ? ` v${r.templateVersion}` : ''} · Fórmulas
+                  v{r.formulaVersion ?? 'n/d'} · Período {r.period ?? 'n/d'}
                 </p>
                 <p className="mt-0.5 font-body text-xs text-brand-ink">
                   Filtros: {filtersSummary(r.filters)} · Gerado por{' '}

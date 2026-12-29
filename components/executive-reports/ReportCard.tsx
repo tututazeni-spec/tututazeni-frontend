@@ -16,7 +16,7 @@ import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { DeleteReportButton } from './DeleteReportButton';
-import { STATUS_CFG, STATUS_INTENT, TYPE_CFG } from './constants';
+import { reportTitle, STATUS_CFG, STATUS_INTENT, TYPE_CFG } from './constants';
 import type { Report } from './types';
 
 interface ReportCardProps {
@@ -59,7 +59,7 @@ function ReportCardBody({ report, onClick }: ReportCardProps) {
         intent="ghost"
         aria-expanded={shown}
         aria-controls={detailsId}
-        aria-label={`${shown ? 'Ocultar' : 'Mostrar'} informações de ${report.title}`}
+        aria-label={`${shown ? 'Ocultar' : 'Mostrar'} informações de ${reportTitle(report.title)}`}
         title={shown ? 'Ocultar informações' : 'Mostrar informações'}
         onClick={(e) => {
           e.stopPropagation();
@@ -85,7 +85,7 @@ function ReportCardBody({ report, onClick }: ReportCardProps) {
 
       <div className="min-w-0 flex-1 border-l border-brand-muted pl-3">
         <div className="line-clamp-1 pr-24 font-body text-sm font-semibold text-brand-ink">
-          {report.title}
+          {reportTitle(report.title)}
         </div>
         <p
           id={detailsId}
