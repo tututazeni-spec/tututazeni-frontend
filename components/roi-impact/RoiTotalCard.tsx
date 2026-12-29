@@ -4,11 +4,12 @@
 
 'use client';
 
+import { Collapse } from '@/components/ui/Collapse';
 import { CountUp } from '@/components/ui/CountUp';
 import { RingArc } from '@/components/ui/RingArc';
 import { motion, useReducedMotion } from 'framer-motion';
-import { Info } from 'lucide-react';
-import { useId } from 'react';
+import { CircleAlert } from 'lucide-react';
+import { useId, useState } from 'react';
 import { fmt$, ptInsight } from './utils';
 
 interface RoiTotalCardProps {
@@ -33,6 +34,8 @@ export function RoiTotalCard({
 }: RoiTotalCardProps) {
   const gid = useId();
   const reduce = useReducedMotion();
+  const [showInfo, setShowInfo] = useState(false);
+  const infoId = useId();
   const status = roiStatus(roi, totalBenefit > 0);
   const ratio = totalCost > 0 ? (totalBenefit / totalCost).toFixed(2) : '–';
 
@@ -138,14 +141,48 @@ export function RoiTotalCard({
         </div>
       </div>
 
-      <div className="mt-3 flex items-center gap-3 rounded-card bg-white/10 px-4 py-2 font-body text-sm">
-        <Info className="h-5 w-5 shrink-0 text-on-brand-accent" aria-hidden />
+      <button
+        type="button"
+        onClick={() => setShowInfo((v) => !v)}
+        aria-expanded={showInfo}
+        aria-controls={infoId}
+        className="mt-3 flex cursor-pointer items-center gap-3 rounded-full font-body text-sm text-white/80 transition-colors hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-white"
+      >
+        <span className="relative flex h-7 w-7 shrink-0 items-center justify-center">
+          {!reduce && !showInfo && (
+            <motion.span
+              aria-hidden
+              className="absolute inset-0 rounded-full bg-white/40"
+              animate={{ scale: [1, 1.8], opacity: [0.7, 0] }}
+              transition={{ duration: 1.4, repeat: Infinity, ease: 'easeOut' }}
+            />
+          )}
+          <motion.span
+            className="relative flex"
+            animate={
+              reduce || showInfo ? { scale: 1 } : { scale: [1, 1.18, 1] }
+            }
+            transition={
+              reduce || showInfo
+                ? { duration: 0.2 }
+                : { duration: 1.4, repeat: Infinity, ease: 'easeInOut' }
+            }
+          >
+            <CircleAlert className="h-7 w-7 text-on-brand-accent" aria-hidden />
+          </motion.span>
+        </span>
         <span>
+          {showInfo ? 'Ocultar informação' : 'Clique para mais informações'}
+        </span>
+      </button>
+
+      <Collapse open={showInfo} id={infoId}>
+        <p className="mt-2 rounded-card bg-white/10 px-4 py-2 font-body text-sm">
           {narrative
             ? ptInsight(narrative)
             : 'Dados insuficientes para gerar narrativa de impacto.'}
-        </span>
-      </div>
+        </p>
+      </Collapse>
     </div>
   );
 }
