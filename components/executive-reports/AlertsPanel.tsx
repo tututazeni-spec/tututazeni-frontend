@@ -9,13 +9,7 @@
 import { RingArc } from '@/components/ui/RingArc';
 import { useId, useState } from 'react';
 import Link from 'next/link';
-import {
-  Bell,
-  ChevronDown,
-  ChevronRight,
-  ExternalLink,
-  Info,
-} from 'lucide-react';
+import { Bell, ChevronDown, ChevronRight, ExternalLink } from 'lucide-react';
 import { useApiMutation, useApiQuery } from '@/hooks/useApiQuery';
 import { useCurrentRole } from '@/hooks/useCurrentRole';
 import { useToast } from '@/providers/ToastProvider';
@@ -41,6 +35,7 @@ import type {
 } from './reportTypes';
 import { safeHref } from '@/lib/safeHref';
 import { Collapse } from '@/components/ui/Collapse';
+import { RingingBell } from '@/components/ui/RingingBell';
 
 const SEVERITY: Record<
   AlertSeverity,
@@ -324,10 +319,7 @@ function AlertRow({ alert, counts }: AlertRowProps) {
             </div>
           </div>
           <div className="mt-3 flex items-center gap-3 rounded-card bg-white/10 px-4 py-2 font-body text-sm">
-            <Info
-              className="h-5 w-5 shrink-0 text-on-brand-accent"
-              aria-hidden
-            />
+            <RingingBell size={20} className="text-on-brand-accent" />
             <span>
               {alert.description} · Detectado em {day(alert.detectedAt)} ·
               Responsável: {alert.owner?.fullName ?? 'Por atribuir'}

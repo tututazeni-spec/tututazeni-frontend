@@ -12,6 +12,8 @@ export interface SelectItemOption {
 
 export interface SelectProps {
   items: SelectItemOption[];
+  /** id do botão, para ligar um `<label htmlFor>`. */
+  id?: string;
   value?: string;
   onValueChange?: (value: string) => void;
   placeholder?: string;
@@ -37,6 +39,7 @@ export interface SelectProps {
 
 export function Select({
   items,
+  id,
   value,
   onValueChange,
   placeholder = 'Selecionar…',
@@ -60,6 +63,7 @@ export function Select({
     >
       {variant !== 'box' ? (
         <RadixSelect.Trigger
+          id={id}
           aria-invalid={invalid || undefined}
           className={cn(
             'group flex min-h-[44px] min-w-[10rem] max-w-full items-center gap-3 text-left font-body text-sm',
@@ -110,6 +114,7 @@ export function Select({
         </RadixSelect.Trigger>
       ) : (
         <RadixSelect.Trigger
+          id={id}
           aria-invalid={invalid || undefined}
           className={cn(
             'group relative inline-flex min-h-[40px] max-w-full items-center justify-between gap-2 rounded-lg border border-gray-200',
