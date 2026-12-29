@@ -7,7 +7,7 @@
 
 'use client';
 
-import { formatKz } from '@/lib/format';
+import { fmt$ } from './utils';
 import { SlantedCover } from '@/components/ui/SlantedCover';
 import { useState } from 'react';
 import { ClipboardCheck, Plus } from 'lucide-react';
@@ -173,7 +173,7 @@ export function EvaluationModelsTab() {
                           .join(', '),
                         m.applicability.criticality?.join(', '),
                         m.applicability.minCost != null
-                          ? `custo ≥ ${formatKz(m.applicability.minCost)}`
+                          ? `custo ≥ ${fmt$(m.applicability.minCost)}`
                           : null,
                       ]
                         .filter(Boolean)

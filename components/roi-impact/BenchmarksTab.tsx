@@ -8,6 +8,7 @@
 
 'use client';
 
+import { benchmarkValue } from './utils';
 import { useState } from 'react';
 import { Plus, Trash2 } from 'lucide-react';
 import { useApiQuery, useApiMutation } from '@/hooks/useApiQuery';
@@ -195,8 +196,7 @@ export function BenchmarksTab() {
                       {b.name} ({b.referenceYear}) — {b.source}
                     </span>
                     <span className="font-semibold">
-                      {b.value}
-                      {b.unit}
+                      {benchmarkValue(b.value, b.unit)}
                     </span>
                   </li>
                 ))}
@@ -276,10 +276,7 @@ export function BenchmarksTab() {
                         </TableCell>
                         <TableCell className="text-xs">{b.source}</TableCell>
                         <TableCell>{b.referenceYear}</TableCell>
-                        <TableCell>
-                          {b.value}
-                          {b.unit}
-                        </TableCell>
+                        <TableCell>{benchmarkValue(b.value, b.unit)}</TableCell>
                         <TableCell className="text-xs text-ink-faint">
                           {b.indicatorName ?? '—'}
                         </TableCell>

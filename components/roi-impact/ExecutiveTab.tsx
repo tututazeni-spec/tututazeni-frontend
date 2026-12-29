@@ -4,6 +4,8 @@
 
 'use client';
 
+import { AlertCard } from '@/components/ui/AlertCard';
+import { WalletStat } from './WalletStat';
 import { useApiQuery } from '@/hooks/useApiQuery';
 import { queryKeys } from '@/lib/queryKeys';
 import { STALE_TIME } from '@/lib/queryClient';
@@ -22,7 +24,6 @@ import {
   Wallet,
   type LucideIcon,
 } from 'lucide-react';
-import { cn } from '@/lib/cn';
 import { DonutStatCard } from '@/components/ui/charts/DonutStatCard';
 import {
   SpeedometerStatCard,
@@ -43,17 +44,6 @@ import {
 import { RoiTotalCard } from './RoiTotalCard';
 import { NavyPanel, NavyPanelRow } from './NavyPanel';
 import type { ExecutiveData } from './types';
-
-const ALERT_INTENT_CLASSES = {
-  danger: {
-    card: 'border-danger bg-danger-subtle',
-    text: 'text-ink',
-  },
-  warning: {
-    card: 'border-warning bg-warning-subtle',
-    text: 'text-ink',
-  },
-} as const;
 
 // Cor do ponto de confiança, na mesma paleta do estado do ROI Total.
 const CONFIDENCE_DOT: Record<string, string> = {
@@ -87,7 +77,9 @@ export function ExecutiveTab() {
     icon: LucideIcon;
     tone: NavyStatTone;
     /** Cards com gráfico próprio em vez do NavyStatCard. */
-    chart?: 'donut' | 'speedometer';
+    chart?: 'donut' | 'speedometer' | 'wallet';
+    /** Imagem da carteira (chart 'wallet'). */
+    image?: string;
     rate?: number;
   }[] = [
     {
@@ -120,12 +112,16 @@ export function ExecutiveTab() {
       value: h.costPerLearner != null ? fmt$(h.costPerLearner) : '—',
       icon: Wallet,
       tone: 'blue',
+      chart: 'wallet',
+      image: '/images/carteira-vermelha.png',
     },
     {
       label: 'Custo por hora de formação',
       value: h.costPerHour != null ? fmt$(h.costPerHour) : '—',
       icon: Clock,
       tone: 'blue',
+      chart: 'wallet',
+      image: '/images/carteira-vermelha.png',
     },
     {
       label: 'Colaboradores impactados',
@@ -155,6 +151,20 @@ export function ExecutiveTab() {
 
   return (
     <div className="space-y-6">
+      {(data?.alerts ?? []).length > 0 && (
+        <div className="space-y-2">
+          {(data?.alerts ?? []).map((a, i) => (
+            <AlertCard
+              key={i}
+              compact
+              variant={a.severity === 'HIGH' ? 'danger' : 'warning'}
+              title={a.severity === 'HIGH' ? 'Alerta crítico' : 'Atenção'}
+              message={ptInsight(a.message)}
+            />
+          ))}
+        </div>
+      )}
+
       <RoiTotalCard
         roi={h.overallRoi ?? 0}
         totalBenefit={h.totalBenefit ?? 0}
@@ -182,6 +192,20 @@ export function ExecutiveTab() {
               display={`${c.rate ?? 0}%`}
               caption={c.sub}
             />
+          ) : c.chart === 'wallet' ? (
+            // Carteira solta, sem caixa à volta.
+            <div key={c.label} className="flex items-center justify-center p-4">
+              <WalletStat
+                zoom
+                tight
+                plainValue
+                image={c.image}
+                money="bills"
+                tone="blue"
+                label={c.label}
+                value={c.value}
+              />
+            </div>
           ) : (
             <NavyStatCard
               key={c.label}
@@ -296,28 +320,6 @@ export function ExecutiveTab() {
         </Card>
       )}
 
-      {/* Alerts */}
-      {(data?.alerts ?? []).length > 0 && (
-        <div className="space-y-2">
-          {(data?.alerts ?? []).map((a, i) => {
-            const cfg =
-              a.severity === 'HIGH'
-                ? ALERT_INTENT_CLASSES.danger
-                : ALERT_INTENT_CLASSES.warning;
-            return (
-              <div
-                key={i}
-                className={cn('rounded-card border px-4 py-3', cfg.card)}
-              >
-                <p className={cn('font-body text-sm', cfg.text)}>
-                  {ptInsight(a.message)}
-                </p>
-              </div>
-            );
-          })}
-        </div>
-      )}
-
       {/* Top insights */}
       {(data?.topInsights ?? []).length > 0 && (
         <NavyPanel
@@ -345,7 +347,9 @@ export function ExecutiveTab() {
                 <NavyPanelRow
                   key={i}
                   icon={warn ? TriangleAlert : Info}
-                  iconClassName={warn ? 'text-[#FBBF24]' : 'text-on-brand-accent'}
+                  iconClassName={
+                    warn ? 'text-[#FBBF24]' : 'text-on-brand-accent'
+                  }
                 >
                   {ptInsight(ins).replace(/⚠️?\s*/g, '')}
                 </NavyPanelRow>

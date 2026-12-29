@@ -37,7 +37,7 @@ import { Select } from '@/components/ui/Select';
 import { Textarea } from '@/components/ui/Textarea';
 import { DepartmentUserPicker } from '@/components/departments/DepartmentUserPicker';
 import type { DirectoryUser } from '@/components/departments/departmentFormData';
-import { fmt$ } from './utils';
+import { fmt$, roiCurrency } from './utils';
 import {
   INITIATIVE_TYPE_LABELS,
   BENEFIT_TYPE_LABELS,
@@ -99,7 +99,7 @@ const PHILLIPS_MODEL_NAME = 'Phillips ROI';
 
 const ASSUMPTION_EXAMPLES = [
   'Os participantes mantêm a função durante todo o período de medição.',
-  'O custo por hora médio é de X AOA, segundo a tabela salarial vigente.',
+  'O custo por hora médio é de X Kz, segundo a tabela salarial vigente.',
   '30% da melhoria observada é atribuída à formação (restante a outros fatores).',
   'A produtividade medida antes da iniciativa mantém-se estável sem intervenção.',
   'O benefício estimado foi validado pela Direção Financeira.',
@@ -753,7 +753,7 @@ export function NewRoiAnalysisWizard({ onClose }: NewRoiAnalysisWizardProps) {
                 id="ra-benefit-override"
                 type="number"
                 min={0}
-                placeholder="Valor em AOA já convertido/validado com Finanças"
+                placeholder={`Valor em ${roiCurrency()} já convertido/validado com Finanças`}
                 value={monetaryBenefitOverride}
                 onChange={(e) => set('monetaryBenefitOverride', e.target.value)}
                 className="w-full"

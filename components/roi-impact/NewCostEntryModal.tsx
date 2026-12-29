@@ -28,6 +28,7 @@ import {
   COST_SUBCATEGORY_LABELS,
   CATEGORY_BY_COST_SUBCATEGORY,
   COST_CATEGORY_LABELS,
+  roiCurrency,
 } from './utils';
 import type {
   CostSubCategory,
@@ -295,7 +296,10 @@ export function NewCostEntryModal({ onClose }: NewCostEntryModalProps) {
             </FormField>
 
             <div className="grid grid-cols-2 gap-3 [&>*]:min-w-0">
-              <FormField label="Valor (AOA) *" htmlFor="ce-amount">
+              <FormField
+                label={`Valor (${roiCurrency()}) *`}
+                htmlFor="ce-amount"
+              >
                 <Input
                   id="ce-amount"
                   type="number"

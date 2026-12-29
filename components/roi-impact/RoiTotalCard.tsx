@@ -4,6 +4,8 @@
 
 'use client';
 
+import { formatAmount } from '@/lib/format';
+import { Button } from '@/components/ui/Button';
 import { Collapse } from '@/components/ui/Collapse';
 import { CountUp } from '@/components/ui/CountUp';
 import { RingArc } from '@/components/ui/RingArc';
@@ -37,7 +39,7 @@ export function RoiTotalCard({
   const [showInfo, setShowInfo] = useState(false);
   const infoId = useId();
   const status = roiStatus(roi, totalBenefit > 0);
-  const ratio = totalCost > 0 ? (totalBenefit / totalCost).toFixed(2) : '–';
+  const ratio = totalCost > 0 ? formatAmount(totalBenefit / totalCost) : '–';
 
   const size = 120;
   const stroke = 16;
@@ -141,12 +143,14 @@ export function RoiTotalCard({
         </div>
       </div>
 
-      <button
+      <Button
         type="button"
+        intent="onDarkGhost"
+        size="compact"
         onClick={() => setShowInfo((v) => !v)}
         aria-expanded={showInfo}
         aria-controls={infoId}
-        className="mt-3 flex cursor-pointer items-center gap-3 rounded-full font-body text-sm text-white/80 transition-colors hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-white"
+        className="mt-3 h-auto gap-3 bg-transparent px-1 py-1 font-normal"
       >
         <span className="relative flex h-7 w-7 shrink-0 items-center justify-center">
           {!reduce && !showInfo && (
@@ -174,7 +178,7 @@ export function RoiTotalCard({
         <span>
           {showInfo ? 'Ocultar informação' : 'Clique para mais informações'}
         </span>
-      </button>
+      </Button>
 
       <Collapse open={showInfo} id={infoId}>
         <p className="mt-2 rounded-card bg-white/10 px-4 py-2 font-body text-sm">

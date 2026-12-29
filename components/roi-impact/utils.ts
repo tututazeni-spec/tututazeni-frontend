@@ -1,20 +1,41 @@
 // components/roi-impact/utils.ts
-// Formatação de valores monetários (1 200 000,00 AOA) e
+// Formatação de valores monetários (1 200 000,00 Kz) e
 // mapa de nível de confiança (HIGH/MEDIUM/LOW) para label + intent do Badge
 // da fundação de design. Extraído de app/(platform)/roi-impact/page.tsx.
 
-import { formatKz } from '@/lib/format';
+import { formatAmount, formatMoney } from '@/lib/format';
+
+// Moeda definida em "Configurações" do módulo (RoiConfig.currency). A página
+// define-a ao renderizar; sem acesso à configuração fica o Kwanza ("Kz").
+let currency = 'Kz';
+
+export function setRoiCurrency(code?: string): void {
+  currency = !code || code === 'AOA' ? 'Kz' : code;
+}
+
+export function roiCurrency(): string {
+  return currency;
+}
 
 export function fmt$(val: number): string {
-  return formatKz(val);
+  return formatMoney(val, currency);
+}
+
+// Valor de benchmark: dinheiro no formato da plataforma e na moeda definida;
+// percentagens e outras unidades ficam como vêm.
+export function benchmarkValue(value: number, unit?: string | null): string {
+  return /AOA|Kz/.test(unit ?? '')
+    ? ptInsight(`${formatAmount(value)} ${unit}`)
+    : `${value}${unit ?? ''}`;
 }
 
 // Normaliza texto livre vindo do backend (insights, narrativas, alertas):
-// troca o símbolo "$" por "AOA" e a palavra "turnover" por "Rotatividade",
+// troca "$" e "AOA" pela moeda definida e a palavra "turnover" por "Rotatividade",
 // sem alterar o serviço roi-impact.
 export function ptInsight(text: string): string {
   return text
-    .replace(/\$\s?/g, 'AOA ')
+    .replace(/\$\s?/g, `${currency} `)
+    .replace(/\b(AOA|Kz)\b/g, currency)
     .replace(/turnover/gi, (m) =>
       m[0] === m[0].toUpperCase() ? 'Rotatividade' : 'rotatividade',
     );

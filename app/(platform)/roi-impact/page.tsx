@@ -8,6 +8,11 @@
 // project_innova_component_separation_audit.
 
 import { useState } from 'react';
+import { useApiQuery } from '@/hooks/useApiQuery';
+import { queryKeys } from '@/lib/queryKeys';
+import { STALE_TIME } from '@/lib/queryClient';
+import type { RoiConfigData } from '@/components/roi-impact/types';
+import { setRoiCurrency } from '@/components/roi-impact/utils';
 import {
   BarChart3,
   Briefcase,
@@ -108,6 +113,12 @@ const TABS: {
 
 export default function RoiImpactPage() {
   const [tab, setTab] = useState('executive');
+  const { data: roiConfig } = useApiQuery<RoiConfigData>(
+    queryKeys.roiImpact.config(),
+    '/roi-impact/config',
+    { staleTime: STALE_TIME.SEMI_STATIC },
+  );
+  setRoiCurrency(roiConfig?.currency);
   return (
     <div className="min-h-screen bg-canvas">
       <div className="mx-auto max-w-7xl px-6 pt-6">
