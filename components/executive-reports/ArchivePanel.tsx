@@ -151,12 +151,17 @@ export function ArchivePanel() {
                   {reportTitle(r.title)}
                 </span>
                 {r.schedule && (
-                  <Badge intent="info" dot={false}>
+                  <Badge solid intent="info" dot={false} className="text-white">
                     Agendado: {r.schedule.name}
                   </Badge>
                 )}
                 {r.confidentiality === 'RESTRICTED' && (
-                  <Badge intent="danger" dot={false}>
+                  <Badge
+                    solid
+                    intent="danger"
+                    dot={false}
+                    className="text-white"
+                  >
                     Restrito
                   </Badge>
                 )}
