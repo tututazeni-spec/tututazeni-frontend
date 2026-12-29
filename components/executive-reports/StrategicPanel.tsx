@@ -5,6 +5,7 @@
 
 'use client';
 
+import { useState } from 'react';
 import { useApiQuery } from '@/hooks/useApiQuery';
 import { queryKeys } from '@/lib/queryKeys';
 import { STALE_TIME } from '@/lib/queryClient';
@@ -100,71 +101,94 @@ export function StrategicPanel({ filters }: StrategicPanelProps) {
 function KpiStrategicCard({ kpi: k }: { kpi: ExecutiveKpi }) {
   const good = changeIsGood(k);
   const sign = k.direction === 'HIGHER_IS_BETTER' ? '<' : '>';
+  // Fórmula, limiares e origem: ocultos por predefinição, o clique mostra-os.
+  const [expanded, setExpanded] = useState(false);
+  const toggle = () => setExpanded((v) => !v);
 
   return (
-    <NavyReportCard title={k.name} state={k.state}>
-      <p className="mt-5 text-xs leading-6 text-white">{k.description}</p>
+    <div
+      role="button"
+      tabIndex={0}
+      aria-expanded={expanded}
+      title={
+        expanded
+          ? 'Ocultar fórmula, limiares e origem'
+          : 'Mostrar fórmula, limiares e origem'
+      }
+      onClick={toggle}
+      onKeyDown={(e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          toggle();
+        }
+      }}
+      className="cursor-pointer rounded-panel focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-canvas"
+    >
+      <NavyReportCard title={k.name} state={k.state}>
+        <p className="mt-5 text-xs leading-6 text-white">{k.description}</p>
 
-      <dl className="mt-4 grid grid-cols-2 gap-4 md:gap-x-0 md:grid-cols-5 md:divide-x md:divide-white/60">
-        <NavyStat
-          label="Resultado"
-          value={formatKpiValue(k.value, k.unit)}
-          first
-        />
-        <NavyStat
-          label="Comparação"
-          value={formatKpiValue(k.previousValue, k.unit)}
-        />
-        <NavyStat
-          label="Variação"
-          value={
-            k.change === null
-              ? 'Sem dados'
-              : `${k.change > 0 ? '+' : ''}${k.change.toLocaleString('pt-PT')}`
-          }
-          tone={good === null ? undefined : good ? 'good' : 'bad'}
-        />
-        <NavyStat label="Meta" value={formatKpiValue(k.target, k.unit)} />
-        <NavyStat
-          label="Desvio"
-          value={
-            k.deviation === null
-              ? '—'
-              : `${k.deviation > 0 ? '+' : ''}${k.deviation.toLocaleString('pt-PT')}`
-          }
-        />
-      </dl>
-
-      <div
-        className="mt-4 border-t pt-3 sm:pr-16"
-        style={{ borderColor: 'rgba(96,165,250,0.65)' }}
-      >
-        <div className="flex gap-3">
-          <span
-            aria-hidden
-            className="w-1 shrink-0 rounded-full"
-            style={{ background: '#12e07f' }}
+        <dl className="mt-4 grid grid-cols-2 gap-4 md:gap-x-0 md:grid-cols-5 md:divide-x md:divide-white/60">
+          <NavyStat
+            label="Resultado"
+            value={formatKpiValue(k.value, k.unit)}
+            first
           />
-          <div className="min-w-0 space-y-1 break-words text-xs text-white">
-            <p>
-              <span className="font-bold">Fórmula: </span>
-              {k.formula}
-            </p>
-            {k.target !== null && (
+          <NavyStat
+            label="Comparação"
+            value={formatKpiValue(k.previousValue, k.unit)}
+          />
+          <NavyStat
+            label="Variação"
+            value={
+              k.change === null
+                ? 'Sem dados'
+                : `${k.change > 0 ? '+' : ''}${k.change.toLocaleString('pt-PT')}`
+            }
+            tone={good === null ? undefined : good ? 'good' : 'bad'}
+          />
+          <NavyStat label="Meta" value={formatKpiValue(k.target, k.unit)} />
+          <NavyStat
+            label="Desvio"
+            value={
+              k.deviation === null
+                ? '—'
+                : `${k.deviation > 0 ? '+' : ''}${k.deviation.toLocaleString('pt-PT')}`
+            }
+          />
+        </dl>
+
+        <div
+          hidden={!expanded}
+          className="mt-4 border-t pt-3 sm:pr-16"
+          style={{ borderColor: 'rgba(96,165,250,0.65)' }}
+        >
+          <div className="flex gap-3">
+            <span
+              aria-hidden
+              className="w-1 shrink-0 rounded-full"
+              style={{ background: '#12e07f' }}
+            />
+            <div className="min-w-0 space-y-1 break-words text-xs text-white">
               <p>
-                <span className="font-bold">Limiares: </span>
-                alerta {sign} {formatKpiValue(k.warningThreshold, k.unit)} ·
-                crítico {sign} {formatKpiValue(k.criticalThreshold, k.unit)}
+                <span className="font-bold">Fórmula: </span>
+                {k.formula}
               </p>
-            )}
-            <p>
-              <span className="font-bold">Origem: </span>
-              {k.sourceModules.map(moduleLabel).join(', ')} - actualizado{' '}
-              {formatDateTime(k.lastUpdatedAt)}
-            </p>
+              {k.target !== null && (
+                <p>
+                  <span className="font-bold">Limiares: </span>
+                  alerta {sign} {formatKpiValue(k.warningThreshold, k.unit)} ·
+                  crítico {sign} {formatKpiValue(k.criticalThreshold, k.unit)}
+                </p>
+              )}
+              <p>
+                <span className="font-bold">Origem: </span>
+                {k.sourceModules.map(moduleLabel).join(', ')} - actualizado{' '}
+                {formatDateTime(k.lastUpdatedAt)}
+              </p>
+            </div>
           </div>
         </div>
-      </div>
-    </NavyReportCard>
+      </NavyReportCard>
+    </div>
   );
 }

@@ -16,12 +16,14 @@ interface DeleteReportButtonProps {
   reportId: number;
   status: string;
   onDeleted?: () => void;
+  className?: string;
 }
 
 export function DeleteReportButton({
   reportId,
   status,
   onDeleted,
+  className = 'text-ink',
 }: DeleteReportButtonProps) {
   const notify = useToast();
   const confirm = useConfirm();
@@ -59,7 +61,7 @@ export function DeleteReportButton({
         void handleClick();
       }}
       disabled={mutation.isPending}
-      className="text-ink"
+      className={className}
     >
       <Trash2 size={14} strokeWidth={1.75} />
       Eliminar

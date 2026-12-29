@@ -49,6 +49,18 @@ export const STATUS_CFG: StatusBadgeMap<ReportStatus> = {
   ARCHIVED: { label: 'Arquivado', cls: 'bg-surface-sunken text-ink-faint' },
 };
 
+// Cor do badge cheio (letras brancas) de cada estado, nos cartões.
+export const STATUS_INTENT: Record<
+  ReportStatus,
+  'success' | 'warning' | 'danger' | 'info' | 'neutral'
+> = {
+  DRAFT: 'neutral',
+  IN_REVIEW: 'warning',
+  APPROVED: 'info',
+  PUBLISHED: 'success',
+  ARCHIVED: 'danger',
+};
+
 export const KPI_STATUS: Record<
   KpiStatus,
   { color: string; bg: string; icon: LucideIcon; dot: string }

@@ -9,7 +9,12 @@ import { useToast } from '@/providers/ToastProvider';
 import { downloadReport } from './exportDownload';
 import type { ExportFormat } from './reportTypes';
 
-export function ExportButtons({ reportId }: { reportId: number }) {
+interface ExportButtonsProps {
+  reportId: number;
+  className?: string;
+}
+
+export function ExportButtons({ reportId, className }: ExportButtonsProps) {
   const notify = useToast();
   const [busy, setBusy] = useState(false);
 
@@ -30,6 +35,7 @@ export function ExportButtons({ reportId }: { reportId: number }) {
   return (
     <ExportMenu
       loading={busy}
+      className={className}
       onExport={(format) => run(format.toUpperCase() as ExportFormat)}
     />
   );

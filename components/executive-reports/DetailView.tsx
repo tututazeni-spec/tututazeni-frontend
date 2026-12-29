@@ -6,6 +6,7 @@
 'use client';
 
 import { useState } from 'react';
+import Image from 'next/image';
 import { ArrowLeft, Lock, Trash2, Calendar } from 'lucide-react';
 import { useApiMutation, useApiQuery } from '@/hooks/useApiQuery';
 import { useConfirm } from '@/providers/ConfirmProvider';
@@ -16,12 +17,12 @@ import { STALE_TIME } from '@/lib/queryClient';
 import { formatDate as fmtDate } from '@/lib/format';
 import { cn } from '@/lib/cn';
 import { Avatar } from '@/components/ui/Avatar';
+import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { Skeleton } from '@/components/ui/Skeleton';
-import { StatusBadge } from '@/components/ui/StatusBadge';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/Tabs';
-import { STATUS_CFG, TYPE_CFG } from './constants';
+import { STATUS_CFG, STATUS_INTENT } from './constants';
 import { KpiCard } from './KpiCard';
 import type { Report } from './types';
 
@@ -117,10 +118,6 @@ export function DetailView({ reportId, onBack, onDeleted }: DetailViewProps) {
       />
     );
 
-  const typeCfg = TYPE_CFG[report.type];
-  const greenKpis = report.metrics.filter((m) => m.status === 'GREEN').length;
-  const yellowKpis = report.metrics.filter((m) => m.status === 'YELLOW').length;
-  const redKpis = report.metrics.filter((m) => m.status === 'RED').length;
 
   return (
     <div>
@@ -130,52 +127,69 @@ export function DetailView({ reportId, onBack, onDeleted }: DetailViewProps) {
       </Button>
 
       {/* Header */}
-      <Card className="mb-5 p-6">
-        <div className="mb-4 flex items-start justify-between gap-4">
-          <div className="flex-1">
-            <div className="mb-2 flex flex-wrap items-center gap-2">
-              <span
-                className={cn(
-                  'rounded px-2 py-0.5 font-body text-xs font-medium',
-                  typeCfg.bg,
-                  typeCfg.color,
-                )}
-              >
-                {typeCfg.label}
-              </span>
-              <StatusBadge value={report.status} map={STATUS_CFG} />
-              <span className="flex items-center gap-1 font-body text-xs text-ink-faint">
-                <Lock size={12} strokeWidth={1.75} />{' '}
+      <Card className="mb-5 overflow-hidden rounded-panel border-brand-line bg-gradient-to-r from-surface to-brand-soft">
+        <div className="relative p-6 sm:pl-52 lg:pl-72">
+          <div
+            aria-hidden
+            className="absolute inset-y-0 left-0 hidden w-48 sm:block lg:w-64"
+          >
+            <Image
+              src="/images/agendamento-ilustracao.svg"
+              sizes="256px"
+              alt=""
+              fill
+              className="object-cover object-left"
+            />
+          </div>
+          <Badge
+            solid
+            intent={STATUS_INTENT[report.status]}
+            className="absolute right-4 top-3 text-white"
+          >
+            {STATUS_CFG[report.status].label}
+          </Badge>
+
+          <div className="border-l border-brand-muted pl-3">
+            <div className="mb-2 flex flex-wrap items-center gap-2 pr-28">
+              <span className="flex items-center gap-1 font-body text-xs text-brand-ink">
+                <Lock size={12} strokeWidth={1.75} aria-hidden />
                 {CONFIDENTIALITY_LABEL[report.confidentiality] ??
                   report.confidentiality}
               </span>
             </div>
-            <h1 className="font-display text-xl font-bold text-ink">
+            <h1 className="font-display text-xl font-bold text-brand-ink">
               {report.title}
             </h1>
             {report.subtitle && (
-              <p className="mt-0.5 font-body text-sm text-ink-muted">
+              <p className="mt-0.5 font-body text-sm text-brand-ink">
                 {report.subtitle}
               </p>
             )}
-            <div className="mt-2 flex items-center gap-4 font-body text-xs text-ink-faint">
+            <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 font-body text-xs text-brand-ink">
+              <span className="flex items-center gap-1.5">
+                <Avatar
+                  name={report.generatedBy.fullName}
+                  url={report.generatedBy.avatarUrl ?? undefined}
+                  size="sm"
+                />
+                {report.generatedBy.fullName}
+              </span>
               {report.period && (
-                <span className="inline-flex items-center gap-1">
-                  <Calendar size={12} strokeWidth={1.75} /> {report.period}
-                </span>
+                <>
+                  <span aria-hidden className="h-4 w-px bg-brand-muted" />
+                  <span className="inline-flex items-center gap-1">
+                    <Calendar size={12} strokeWidth={1.75} /> {report.period}
+                  </span>
+                </>
               )}
               {report.publishedAt && (
                 <span>Publicado: {fmtDate(report.publishedAt)}</span>
               )}
-              <span className="flex items-center gap-1">
-                <Avatar name={report.generatedBy.fullName} size="sm" />
-                {report.generatedBy.fullName}
-              </span>
             </div>
           </div>
 
           {/* Workflow buttons */}
-          <div className="flex flex-shrink-0 gap-2">
+          <div className="mt-3 flex flex-wrap justify-end gap-2">
             {report.status === 'DRAFT' && (
               <>
                 <Button
@@ -183,16 +197,16 @@ export function DetailView({ reportId, onBack, onDeleted }: DetailViewProps) {
                   size="sm"
                   onClick={handleDelete}
                   disabled={submitting || deleting}
-                  className="text-ink"
+                  className="rounded-pill border border-brand-line bg-brand-soft text-brand-ink"
                 >
                   <Trash2 size={14} strokeWidth={1.75} />
                   Eliminar
                 </Button>
                 <Button
-                  intent="warning"
                   size="sm"
                   onClick={() => handleWorkflow('submit')}
                   disabled={submitting || deleting}
+                  className="rounded-pill"
                 >
                   Submeter para revisão →
                 </Button>
@@ -204,6 +218,7 @@ export function DetailView({ reportId, onBack, onDeleted }: DetailViewProps) {
                 size="sm"
                 onClick={() => handleWorkflow('publish')}
                 disabled={submitting}
+                className="rounded-pill"
               >
                 Publicar ✓
               </Button>
@@ -211,17 +226,6 @@ export function DetailView({ reportId, onBack, onDeleted }: DetailViewProps) {
           </div>
         </div>
 
-        {/* Semáforo overview */}
-        <div className="flex items-center gap-4 rounded-control bg-surface-sunken p-3">
-          <div className="font-body text-xs font-medium text-ink-muted">
-            Estado dos KPIs:
-          </div>
-          <div className="flex gap-3 font-body text-xs text-ink">
-            <span>{greenKpis} no target</span>
-            <span>{yellowKpis} atenção</span>
-            <span>{redKpis} crítico</span>
-          </div>
-        </div>
       </Card>
 
       {/* Tabs */}
