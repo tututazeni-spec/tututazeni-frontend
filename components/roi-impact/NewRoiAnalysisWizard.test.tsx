@@ -183,4 +183,22 @@ describe('NewRoiAnalysisWizard', () => {
     await waitFor(() => expect(stepText()).toContain('Etapa 2 de 5'));
     expect(screen.queryByText('Falha de rede')).not.toBeInTheDocument();
   });
+
+  test('fator de isolamento fora de 0–1 avisa em português e não avança', async () => {
+    render(<NewRoiAnalysisWizard onClose={vi.fn()} />);
+    fillIdentification();
+    for (const etapa of ['Etapa 2 de 5', 'Etapa 3 de 5', 'Etapa 4 de 5']) {
+      fireEvent.click(screen.getByRole('button', { name: 'Continuar' }));
+      await waitFor(() => expect(stepText()).toContain(etapa));
+    }
+    fireEvent.change(screen.getByLabelText('Fator de isolamento (0–1)'), {
+      target: { value: '30' },
+    });
+    expect(
+      screen.getByText(
+        'O fator de isolamento deve estar entre 0 e 1 (ex.: 0,3 para 30%).',
+      ),
+    ).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Continuar' })).toBeDisabled();
+  });
 });

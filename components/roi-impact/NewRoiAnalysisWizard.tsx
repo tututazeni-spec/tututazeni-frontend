@@ -307,7 +307,18 @@ export function NewRoiAnalysisWizard({ onClose }: NewRoiAnalysisWizardProps) {
   const current = STEPS[step];
   const isLast = step === STEPS.length - 1;
 
+  const isolationError =
+    isolationFactor !== '' &&
+    !(Number(isolationFactor) >= 0 && Number(isolationFactor) <= 1)
+      ? 'O fator de isolamento deve estar entre 0 e 1 (ex.: 0,3 para 30%).'
+      : undefined;
+  const benefitOverrideError =
+    Number(monetaryBenefitOverride) < 0
+      ? 'O benefício monetário não pode ser negativo.'
+      : undefined;
+
   const stepIssues: string[] = (() => {
+    if (current.id === 'methodology' && isolationError) return [isolationError];
     if (current.id === 'identification') {
       const missing: string[] = [];
       if (!name.trim()) missing.push('nome');
@@ -676,7 +687,11 @@ export function NewRoiAnalysisWizard({ onClose }: NewRoiAnalysisWizardProps) {
                 className="w-full"
               />
             </FormField>
-            <FormField label="Fator de isolamento (0–1)" htmlFor="ra-isolation">
+            <FormField
+              label="Fator de isolamento (0–1)"
+              htmlFor="ra-isolation"
+              error={isolationError}
+            >
               <Input
                 id="ra-isolation"
                 type="number"
@@ -731,6 +746,7 @@ export function NewRoiAnalysisWizard({ onClose }: NewRoiAnalysisWizardProps) {
             <FormField
               label="Benefício monetário validado"
               htmlFor="ra-benefit-override"
+              error={benefitOverrideError}
             >
               <Input
                 id="ra-benefit-override"
@@ -752,6 +768,7 @@ export function NewRoiAnalysisWizard({ onClose }: NewRoiAnalysisWizardProps) {
               intent="secondary"
               onClick={compute}
               loading={busy}
+              disabled={!!benefitOverrideError}
             >
               Calcular resultado
             </Button>
