@@ -18,6 +18,7 @@ import {
   Users,
 } from 'lucide-react';
 import { NavyPanel, NavyPanelRow } from './NavyPanel';
+import { NoHover } from '@/components/executive-reports/NoHover';
 import { useApiQuery } from '@/hooks/useApiQuery';
 import { downloadFromApi } from '@/lib/download';
 import { queryKeys } from '@/lib/queryKeys';
@@ -152,88 +153,90 @@ export function ReportsTab() {
   }
 
   return (
-    <div className="space-y-4">
-      <Card>
-        <CardBody className="flex flex-wrap items-end gap-3">
-          <div className="min-w-[160px] flex-1">
-            <p className="mb-1 font-body text-xs text-ink-faint">Relatório</p>
-            <Select
-              variant="underline"
-              icon={FileText}
-              items={REPORT_ITEMS}
-              value={reportKey}
-              onValueChange={(v) => setReportKey(v as RoiReportKey)}
-              className="w-full"
-            />
-          </div>
-          <div>
-            <p className="mb-1 font-body text-xs text-ink-faint">De</p>
-            <Input
-              variant="underline"
-              type="date"
-              value={from}
-              onChange={(e) => setFrom(e.target.value)}
-              className="text-xs"
-            />
-          </div>
-          <div>
-            <p className="mb-1 font-body text-xs text-ink-faint">Até</p>
-            <Input
-              variant="underline"
-              type="date"
-              value={to}
-              onChange={(e) => setTo(e.target.value)}
-              className="text-xs"
-            />
-          </div>
-          <div className="min-w-[180px]">
-            <p className="mb-1 font-body text-xs text-ink-faint">
-              Tipo de iniciativa
-            </p>
-            <Select
-              variant="underline"
-              icon={Filter}
-              items={INITIATIVE_TYPE_ITEMS}
-              value={initiativeType}
-              onValueChange={setInitiativeType}
-              className="w-full"
-            />
-          </div>
-          {xlsxPath && (
-            <Button
-              size="sm"
-              intent="secondary"
-              loading={downloading}
-              onClick={handleExportXlsx}
-            >
-              <Download size={14} strokeWidth={1.75} className="mr-1" />
-              XLSX
-            </Button>
-          )}
-          {reportKey === 'executive-summary' && (
-            <Button
-              size="sm"
-              intent="secondary"
-              loading={downloading}
-              onClick={handleExportPdf}
-            >
-              <Download size={14} strokeWidth={1.75} className="mr-1" />
-              PDF
-            </Button>
-          )}
-        </CardBody>
-      </Card>
+    <NoHover>
+      <div className="space-y-4">
+        <Card>
+          <CardBody className="flex flex-wrap items-end gap-3">
+            <div className="min-w-[160px] flex-1">
+              <p className="mb-1 font-body text-xs text-ink-faint">Relatório</p>
+              <Select
+                variant="underline"
+                icon={FileText}
+                items={REPORT_ITEMS}
+                value={reportKey}
+                onValueChange={(v) => setReportKey(v as RoiReportKey)}
+                className="w-full"
+              />
+            </div>
+            <div>
+              <p className="mb-1 font-body text-xs text-ink-faint">De</p>
+              <Input
+                variant="underline"
+                type="date"
+                value={from}
+                onChange={(e) => setFrom(e.target.value)}
+                className="text-xs"
+              />
+            </div>
+            <div>
+              <p className="mb-1 font-body text-xs text-ink-faint">Até</p>
+              <Input
+                variant="underline"
+                type="date"
+                value={to}
+                onChange={(e) => setTo(e.target.value)}
+                className="text-xs"
+              />
+            </div>
+            <div className="min-w-[180px]">
+              <p className="mb-1 font-body text-xs text-ink-faint">
+                Tipo de iniciativa
+              </p>
+              <Select
+                variant="underline"
+                icon={Filter}
+                items={INITIATIVE_TYPE_ITEMS}
+                value={initiativeType}
+                onValueChange={setInitiativeType}
+                className="w-full"
+              />
+            </div>
+            {xlsxPath && (
+              <Button
+                size="sm"
+                intent="secondary"
+                loading={downloading}
+                onClick={handleExportXlsx}
+              >
+                <Download size={14} strokeWidth={1.75} className="mr-1" />
+                XLSX
+              </Button>
+            )}
+            {reportKey === 'executive-summary' && (
+              <Button
+                size="sm"
+                intent="secondary"
+                loading={downloading}
+                onClick={handleExportPdf}
+              >
+                <Download size={14} strokeWidth={1.75} className="mr-1" />
+                PDF
+              </Button>
+            )}
+          </CardBody>
+        </Card>
 
-      {loading ? (
-        <Skeleton
-          rows={4}
-          wrapperClassName="space-y-3"
-          itemClassName="h-14 rounded-card bg-surface-sunken"
-        />
-      ) : (
-        <ReportBody reportKey={reportKey} data={data} />
-      )}
-    </div>
+        {loading ? (
+          <Skeleton
+            rows={4}
+            wrapperClassName="space-y-3"
+            itemClassName="h-14 rounded-card bg-surface-sunken"
+          />
+        ) : (
+          <ReportBody reportKey={reportKey} data={data} />
+        )}
+      </div>
+    </NoHover>
   );
 }
 
