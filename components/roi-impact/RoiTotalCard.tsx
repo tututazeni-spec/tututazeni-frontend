@@ -47,8 +47,8 @@ export function RoiTotalCard({
   const ratio = totalCost > 0 ? formatAmount(totalBenefit / totalCost) : '–';
   const roiText = hasData ? `${Math.round(roi)}%` : '—';
 
-  const size = 120;
-  const stroke = 16;
+  const size = 100;
+  const stroke = 14;
   const r = (size - stroke) / 2;
   const circ = 2 * Math.PI * r;
   // ROI negativo mantém o anel completo mas esmaecido; positivo enche até 100%.
@@ -56,8 +56,8 @@ export function RoiTotalCard({
   const dim = roi < 0;
 
   return (
-    <div className="overflow-hidden rounded-panel bg-gradient-to-br from-brand via-brand-mid to-brand-dark p-4 text-white md:pl-12 shadow-[0_8px_24px_rgba(15,31,61,0.25)]">
-      <h3 className="mb-2 font-display text-base font-bold uppercase tracking-wide">
+    <div className="overflow-hidden rounded-panel bg-gradient-to-br from-brand via-brand-mid to-brand-dark px-4 py-3 text-white md:pl-12 shadow-[0_8px_24px_rgba(15,31,61,0.25)]">
+      <h3 className="mb-1 font-display text-base font-bold uppercase tracking-wide">
         ROI Total do Investimento em Pessoas
       </h3>
 
@@ -109,7 +109,7 @@ export function RoiTotalCard({
               />
             </svg>
           </DonutSpin>
-          <span className="absolute inset-0 flex items-center justify-center font-display text-2xl font-bold">
+          <span className="absolute inset-0 flex items-center justify-center font-display text-xl font-bold">
             <CountUp value={roiText} />
           </span>
         </motion.div>
@@ -152,7 +152,7 @@ export function RoiTotalCard({
         </div>
       </div>
 
-      <p className="mt-2 font-body text-xs text-white/70">
+      <p className="mt-1.5 font-body text-xs text-white/70">
         {!hasData
           ? 'Sem análises de ROI validadas no período.'
           : validatedAnalyses === 1
@@ -167,7 +167,7 @@ export function RoiTotalCard({
         onClick={() => setShowInfo((v) => !v)}
         aria-expanded={showInfo}
         aria-controls={infoId}
-        className="mt-3 h-auto gap-3 bg-transparent px-1 py-1 font-normal"
+        className="mt-1 h-auto gap-3 bg-transparent px-1 py-0.5 font-normal"
       >
         <span className="relative flex h-7 w-7 shrink-0 items-center justify-center">
           {!reduce && !showInfo && (
