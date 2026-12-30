@@ -115,7 +115,7 @@ export function RoiTotalCard({
         </motion.div>
 
         <div className="min-w-0 flex-1">
-          <div className="flex flex-wrap items-stretch gap-x-8 gap-y-2">
+          <div className="flex flex-wrap items-stretch gap-x-14 gap-y-2">
             <div>
               <p className="font-body text-sm text-white/70">
                 Rácio Benefício-Custo
