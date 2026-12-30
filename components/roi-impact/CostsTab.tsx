@@ -117,11 +117,6 @@ export function CostsTab() {
   return (
     <div className="space-y-4">
       <div className="flex flex-col items-end gap-3">
-        <p className="self-start font-body text-sm text-ink-muted">
-          Consolida o custo real de cada iniciativa (direto + indireto +
-          oportunidade) sem duplicar Folha de Pagamento/Formações — apenas
-          agrega.
-        </p>
         <Button size="sm" onClick={() => setModalOpen(true)}>
           <Plus size={14} strokeWidth={1.75} className="mr-1" />
           Nova Linha de Custo
