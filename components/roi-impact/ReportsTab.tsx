@@ -260,13 +260,13 @@ function ReportBody({
       return (
         <div className="grid grid-cols-2 items-start gap-4 md:grid-cols-4">
           <NavyStatCard
+            hover={false}
             icon={ClipboardList}
             tone="blue"
             label="Análises"
             value={d.totalAnalyses}
           />
           <WalletStat
-            zoom
             money="bills"
             tight
             image="/images/carteira-vermelha.png"
@@ -275,7 +275,6 @@ function ReportBody({
             tone="red"
           />
           <WalletStat
-            zoom
             money="stack"
             tight
             image="/images/carteira.png"
@@ -283,7 +282,7 @@ function ReportBody({
             value={fmt$(d.totalBenefit)}
             tone="green"
           />
-          <RoiDonutStat zoom tight label="ROI médio" roi={d.avgRoi} />
+          <RoiDonutStat tight label="ROI médio" roi={d.avgRoi} />
           <Card className="col-span-2 md:col-span-4">
             <div className="overflow-x-auto">
               <Table>
@@ -364,7 +363,6 @@ function ReportBody({
         <div className="space-y-4">
           <div className="grid grid-cols-1 items-start gap-4 md:grid-cols-3">
             <WalletStat
-              zoom
               tight
               money="stack"
               image="/images/carteira.png"
@@ -373,7 +371,6 @@ function ReportBody({
               value={fmt$(d.totalPlannedBudget)}
             />
             <WalletStat
-              zoom
               tight
               money="bills"
               image="/images/carteira-vermelha.png"
@@ -382,7 +379,6 @@ function ReportBody({
               value={fmt$(d.totalRealizedBudget)}
             />
             <RoiDonutStat
-              zoom
               tight
               label="Execução"
               roi={d.overallExecutionRatePercent}
@@ -529,7 +525,6 @@ function ReportBody({
         <div className="space-y-3">
           <div className="grid grid-cols-1 items-start gap-4 md:grid-cols-3">
             <RoiDonutStat
-              zoom
               tight
               tone="green"
               label="Onboarding concluído"
@@ -537,7 +532,6 @@ function ReportBody({
               sub={`Retenção · ${d.completedCohort.count} colaborador(es)`}
             />
             <RoiDonutStat
-              zoom
               tight
               tone="orange"
               label="Onboarding incompleto"
@@ -545,7 +539,6 @@ function ReportBody({
               sub={`Retenção · ${d.incompleteCohort.count} colaborador(es)`}
             />
             <RoiDonutStat
-              zoom
               tight
               tone="red"
               label="Onboarding abandonado"
@@ -604,13 +597,11 @@ function ReportBody({
         <div className="space-y-4">
           <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
             <RoiDonutStat
-              zoom
               tight
               label="ROI global"
               roi={validated ? d.headline?.overallRoi : undefined}
             />
             <WalletStat
-              zoom
               money="stack"
               tight
               image="/images/carteira.png"
@@ -623,7 +614,6 @@ function ReportBody({
               tone="green"
             />
             <WalletStat
-              zoom
               money="bills"
               tight
               image="/images/carteira-vermelha.png"
@@ -636,6 +626,7 @@ function ReportBody({
               tone="red"
             />
             <NavyStatCard
+              hover={false}
               icon={Users}
               tone="green"
               label="Colaboradores impactados"
