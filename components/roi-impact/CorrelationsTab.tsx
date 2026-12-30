@@ -7,7 +7,7 @@
 'use client';
 
 import { useState } from 'react';
-import { Trash2 } from 'lucide-react';
+import { MoreHorizontal, Trash2 } from 'lucide-react';
 import { useApiQuery, useApiMutation } from '@/hooks/useApiQuery';
 import { apiClient } from '@/lib/apiClient';
 import { queryKeys } from '@/lib/queryKeys';
@@ -18,6 +18,12 @@ import { AlertCard } from '@/components/ui/AlertCard';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from '@/components/ui/DropdownMenu';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { Skeleton } from '@/components/ui/Skeleton';
 import {
@@ -206,7 +212,8 @@ export function CorrelationsTab() {
                         </p>
                       </TableCell>
                       <TableCell className="text-xs">
-                        {formatDateNumeric(c.periodStart)} — {formatDateNumeric(c.periodEnd)}
+                        {formatDateNumeric(c.periodStart)} —{' '}
+                        {formatDateNumeric(c.periodEnd)}
                       </TableCell>
                       <TableCell>{c.sampleSize}</TableCell>
                       <TableCell>
@@ -234,16 +241,27 @@ export function CorrelationsTab() {
                         )}
                       </TableCell>
                       <TableCell onClick={(e) => e.stopPropagation()}>
-                        <Button
-                          size="sm"
-                          intent="secondary"
-                          aria-label={`Apagar a análise ${c.label}`}
-                          title="Apagar análise"
-                          loading={remove.isPending}
-                          onClick={() => confirmRemove(c)}
-                        >
-                          <Trash2 size={14} strokeWidth={1.75} />
-                        </Button>
+                        <DropdownMenu>
+                          <DropdownMenuTrigger
+                            aria-label={`Ações da análise ${c.label}`}
+                            className="rounded-control p-1.5 text-ink-muted outline-none focus-visible:ring-2 focus-visible:ring-brand"
+                          >
+                            <MoreHorizontal size={16} strokeWidth={1.75} />
+                          </DropdownMenuTrigger>
+                          <DropdownMenuContent align="end">
+                            <DropdownMenuItem
+                              disabled={remove.isPending}
+                              onSelect={() => confirmRemove(c)}
+                            >
+                              <Trash2
+                                size={13}
+                                strokeWidth={1.75}
+                                className="mr-2 inline"
+                              />
+                              Apagar
+                            </DropdownMenuItem>
+                          </DropdownMenuContent>
+                        </DropdownMenu>
                       </TableCell>
                     </TableRow>
                   ))}
