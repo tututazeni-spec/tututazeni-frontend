@@ -41,6 +41,8 @@ import { Skeleton } from '@/components/ui/Skeleton';
 import { DepartmentUserPicker } from '@/components/departments/DepartmentUserPicker';
 import type { DirectoryUser } from '@/components/departments/departmentFormData';
 import { INITIATIVE_TYPE_LABELS, BENEFIT_TYPE_LABELS } from './utils';
+import { BENEFIT_UNITS } from './unitValues';
+import { MoneyInput } from '@/components/recruitment/MoneyInput';
 import type { RoiConfigData } from './types';
 import { Checkbox } from '@/components/ui/Checkbox';
 
@@ -364,6 +366,33 @@ export function ConfigTab() {
                     })
                   }
                   className="w-full"
+                />
+              </FormField>
+            ))}
+          </div>
+        </ConfigCard>
+
+        <ConfigCard
+          icon={Coins}
+          title="Valor de cada unidade do indicador"
+          subtitle='Preenche o cálculo automático do benefício no assistente "Nova Análise de ROI".'
+        >
+          <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+            {BENEFIT_UNITS.map((u) => (
+              <FormField
+                key={u.value}
+                label={u.label}
+                htmlFor={`roi-cfg-unit-${u.value}`}
+              >
+                <MoneyInput
+                  id={`roi-cfg-unit-${u.value}`}
+                  value={String(form.benefitUnitValues?.[u.value] ?? '')}
+                  onChange={(v) => {
+                    const next = { ...form.benefitUnitValues };
+                    if (v) next[u.value] = Number(v);
+                    else delete next[u.value];
+                    setForm({ ...form, benefitUnitValues: next });
+                  }}
                 />
               </FormField>
             ))}

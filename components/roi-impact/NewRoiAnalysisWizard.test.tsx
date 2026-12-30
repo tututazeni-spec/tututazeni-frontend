@@ -23,7 +23,9 @@ vi.mock('@/hooks/useApiQuery', () => ({
     data:
       path === '/roi-impact/analyses/initiative-options'
         ? [{ id: 5, label: 'Curso de Liderança' }]
-        : undefined,
+        : path === '/roi-impact/config'
+          ? { benefitUnitValues: { HORA_TRABALHO: 7000 } }
+          : undefined,
   }),
 }));
 
@@ -255,5 +257,16 @@ describe('NewRoiAnalysisWizard', () => {
         expect.objectContaining({ monetaryBenefitOverride: 250000 }),
       ),
     );
+  });
+
+  test('escolher uma unidade preenche o valor definido nas Configurações', async () => {
+    await goToResult('10', '30');
+    fireEvent.change(screen.getByTestId('select-HORA_TRABALHO'), {
+      target: { value: 'HORA_TRABALHO' },
+    });
+    expect(
+      screen.getByLabelText('Valor de cada unidade do indicador'),
+    ).toHaveValue('7\u00a0000,00');
+    expect(screen.getByText(/140\s000,00/)).toBeInTheDocument();
   });
 });

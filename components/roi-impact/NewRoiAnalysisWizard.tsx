@@ -25,6 +25,7 @@ import {
 import { NavyPanel, NavyPanelRow } from './NavyPanel';
 import { CostItemsField } from './CostItemsField';
 import { computeBenefit } from './benefitValue';
+import { BENEFIT_UNITS, UNIT_OTHER, unitForMethod } from './unitValues';
 import { MoneyInput } from '@/components/recruitment/MoneyInput';
 import { formatAmount } from '@/lib/format';
 import { COST_GROUPS, EMPTY_COST_ITEMS, sumItems } from './costItems';
@@ -107,6 +108,11 @@ const BENEFIT_MODE_ITEMS = [
   { value: 'manual', label: 'Escrever manualmente' },
 ];
 
+const BENEFIT_UNIT_ITEMS = [
+  ...BENEFIT_UNITS,
+  { value: UNIT_OTHER, label: 'Outro (escrever o valor)' },
+];
+
 const PHILLIPS_MODEL_NAME = 'Phillips ROI';
 
 const ASSUMPTION_EXAMPLES = [
@@ -154,7 +160,10 @@ interface NewRoiAnalysisFormValues {
   monetaryBenefitOverride: string;
   /** Vazio = ainda não escolhido (automático se houver antes/depois). */
   benefitMode: '' | 'auto' | 'manual';
-  benefitUnitValue: string;
+  /** Vazio = unidade sugerida pela forma de conversão. */
+  benefitUnit: string;
+  /** `null` = usar o valor definido nas Configurações. */
+  benefitUnitValue: string | null;
   observations: string;
 }
 
@@ -182,7 +191,8 @@ const INITIAL_VALUES: NewRoiAnalysisFormValues = {
   assumptions: '',
   monetaryBenefitOverride: '',
   benefitMode: '',
-  benefitUnitValue: '',
+  benefitUnit: '',
+  benefitUnitValue: null,
   observations: '',
 };
 
@@ -221,6 +231,7 @@ export function NewRoiAnalysisWizard({ onClose }: NewRoiAnalysisWizardProps) {
     assumptions,
     monetaryBenefitOverride,
     benefitMode,
+    benefitUnit,
     benefitUnitValue,
     observations,
   } = form;
@@ -327,10 +338,15 @@ export function NewRoiAnalysisWizard({ onClose }: NewRoiAnalysisWizardProps) {
     !(Number(isolationFactor) >= 0 && Number(isolationFactor) <= 1)
       ? 'O fator de isolamento deve estar entre 0 e 1 (ex.: 0,3 para 30%).'
       : undefined;
+  const unitKind = benefitUnit || unitForMethod(benefitConversionNote);
+  const presetUnitValue = roiConfig?.benefitUnitValues?.[unitKind];
+  const unitValue =
+    benefitUnitValue ??
+    (presetUnitValue != null ? String(Math.round(presetUnitValue)) : '');
   const computed = computeBenefit({
     baseline: benefitBaselineValue,
     expected: benefitExpectedValue,
-    unitValue: benefitUnitValue,
+    unitValue,
     isolationFactor,
     conversionMethod: benefitConversionNote,
   });
@@ -344,7 +360,7 @@ export function NewRoiAnalysisWizard({ onClose }: NewRoiAnalysisWizardProps) {
   // No cálculo automático, a conta fica registada nas observações.
   const formula =
     mode === 'auto' && computed?.value != null
-      ? `${computed.difference} × ${formatAmount(Number(benefitUnitValue))} × ${computed.factor} = ${formatAmount(computed.value)}`
+      ? `${computed.difference} × ${formatAmount(Number(unitValue))} × ${computed.factor} = ${formatAmount(computed.value)}`
       : null;
 
   const stepIssues: string[] = (() => {
@@ -811,6 +827,17 @@ export function NewRoiAnalysisWizard({ onClose }: NewRoiAnalysisWizardProps) {
               </p>
             ) : (
               <>
+                <FormField label="Unidade do indicador" htmlFor="ra-unit-kind">
+                  <Select
+                    items={BENEFIT_UNIT_ITEMS}
+                    value={unitKind}
+                    onValueChange={(v) => {
+                      set('benefitUnit', v);
+                      set('benefitUnitValue', null);
+                    }}
+                    className="w-full"
+                  />
+                </FormField>
                 <FormField
                   label="Valor de cada unidade do indicador"
                   htmlFor="ra-benefit-unit"
@@ -818,7 +845,7 @@ export function NewRoiAnalysisWizard({ onClose }: NewRoiAnalysisWizardProps) {
                 >
                   <MoneyInput
                     id="ra-benefit-unit"
-                    value={benefitUnitValue}
+                    value={unitValue}
                     onChange={(v) => set('benefitUnitValue', v)}
                   />
                 </FormField>

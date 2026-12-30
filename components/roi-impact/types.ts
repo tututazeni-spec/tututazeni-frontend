@@ -624,6 +624,7 @@ export interface RoiConfigData {
   defaultMeasurementPeriods: number[];
   defaultBenefitValidatorIds: number[];
   benefitConversionFormulas: Record<string, string>;
+  benefitUnitValues?: Record<string, number>;
   financialAccessRoles: string[];
   operationalOnlyRoles: string[];
   alertNoMeasurementDays: number | null;
