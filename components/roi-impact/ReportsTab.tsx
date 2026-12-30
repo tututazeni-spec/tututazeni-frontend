@@ -21,6 +21,7 @@ import { queryKeys } from '@/lib/queryKeys';
 import { STALE_TIME } from '@/lib/queryClient';
 import { useToast } from '@/providers/ToastProvider';
 import { ExportMenu } from '@/components/ui/ExportMenu';
+import { AlertCard } from '@/components/ui/AlertCard';
 import { Card, CardBody } from '@/components/ui/Card';
 import { Input } from '@/components/ui/Input';
 import { RoiDonutStat, WalletStat } from './WalletStat';
@@ -515,9 +516,11 @@ function ReportBody({
             />
           </div>
           {d.note && (
-            <p className="rounded-card bg-warning-subtle p-3 text-xs text-warning-ink">
-              {d.note}
-            </p>
+            <AlertCard
+              variant="warning"
+              title="Sem planos de onboarding"
+              message={d.note}
+            />
           )}
         </div>
       );
@@ -551,9 +554,11 @@ function ReportBody({
             </div>
           </Card>
           {d.note && (
-            <p className="rounded-card bg-warning-subtle p-3 text-xs text-warning-ink">
-              {d.note}
-            </p>
+            <AlertCard
+              variant="warning"
+              title="Sem dados de engajamento"
+              message={d.note}
+            />
           )}
         </div>
       );
