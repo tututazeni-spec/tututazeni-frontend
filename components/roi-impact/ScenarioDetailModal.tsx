@@ -30,7 +30,7 @@ export function ScenarioDetailModal({ id, onClose }: ScenarioDetailModalProps) {
 
   return (
     <PlacarModal
-      uniform
+      light
       title={data?.name}
       fallbackTitle="Cenário"
       description="Cenários & Simulações"
@@ -96,7 +96,7 @@ export function ScenarioDetailModal({ id, onClose }: ScenarioDetailModalProps) {
         <div className="mt-3 overflow-x-auto">
           <table className="w-full text-sm">
             <thead>
-              <tr className="border-b border-white/15 text-left text-xs">
+              <tr className="border-b border-brand-line text-left text-xs">
                 <th className="px-3 py-2">Cenário</th>
                 <th className="px-3 py-2">Custo</th>
                 <th className="px-3 py-2">Benefício</th>
@@ -112,7 +112,7 @@ export function ScenarioDetailModal({ id, onClose }: ScenarioDetailModalProps) {
                 return (
                   <tr
                     key={k}
-                    className="border-b border-white/10 last:border-0"
+                    className="border-b border-brand-line last:border-0"
                   >
                     <td className="px-3 py-2">{SCENARIO_CASE_LABELS[k]}</td>
                     <td className="px-3 py-2">{fmt$(p.cost)}</td>

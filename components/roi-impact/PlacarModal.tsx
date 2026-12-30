@@ -28,8 +28,8 @@ export interface PlacarModalProps {
   children?: ReactNode;
   /** Notas que só aparecem ao clicar no "!". */
   info?: ReactNode;
-  /** Fundo numa só cor (sem degradé) e todas as letras brancas. */
-  uniform?: boolean;
+  /** Fundo branco liso e todas as letras em azul-marinho. */
+  light?: boolean;
   onClose: () => void;
 }
 
@@ -44,10 +44,12 @@ export function PlacarModal({
   rows,
   children,
   info,
-  uniform,
+  light,
   onClose,
 }: PlacarModalProps) {
-  const muted = uniform ? 'text-white' : 'text-white/60';
+  const muted = light ? '' : 'text-white/60';
+  const line = light ? 'border-brand-line' : 'border-white/15';
+  const divide = light ? 'divide-brand-line' : 'divide-white/15';
 
   return (
     <Modal open onOpenChange={(open) => !open && onClose()}>
@@ -57,10 +59,10 @@ export function PlacarModal({
         className={
           loading
             ? SIZE
-            : `${SIZE} rounded-[22px] border-0 text-white ${uniform ? 'bg-brand-dark' : 'bg-gradient-to-b from-brand-dark to-brand'}`
+            : `${SIZE} rounded-[22px] border-0 ${light ? 'bg-surface text-brand-dark' : 'bg-gradient-to-b from-brand-dark to-brand text-white'}`
         }
         hideHeading={!loading}
-        navyClose={!loading}
+        navyClose={!loading && !light}
       >
         {loading ? (
           <Skeleton
@@ -78,7 +80,9 @@ export function PlacarModal({
             </h3>
 
             {/* Números principais, centrados e separados por um filete */}
-            <dl className="mt-4 flex divide-x divide-white/15 border-b border-white/15 pb-4">
+            <dl
+              className={`mt-4 flex divide-x border-b pb-4 ${divide} ${line}`}
+            >
               {highlights.map((f) => (
                 <div
                   key={f.label}
@@ -97,15 +101,15 @@ export function PlacarModal({
               ))}
             </dl>
 
-            <dl className="divide-y divide-white/10 text-sm">
+            <dl
+              className={`divide-y text-sm ${light ? 'divide-brand-line' : 'divide-white/10'}`}
+            >
               {rows.map((f) => (
                 <div
                   key={f.label}
                   className="flex items-start justify-between gap-4 py-2.5"
                 >
-                  <dt
-                    className={`shrink-0 ${uniform ? 'text-white' : 'text-white/65'}`}
-                  >
+                  <dt className={`shrink-0 ${light ? '' : 'text-white/65'}`}>
                     {f.label}
                   </dt>
                   <dd className="min-w-0 break-words text-right font-semibold">
@@ -123,8 +127,8 @@ export function PlacarModal({
             {children}
 
             {info && (
-              <div className="mt-3 border-t border-white/15 pt-3">
-                <InfoToggle>{info}</InfoToggle>
+              <div className={`mt-3 border-t pt-3 ${line}`}>
+                <InfoToggle tone={light ? 'light' : 'navy'}>{info}</InfoToggle>
               </div>
             )}
           </div>
