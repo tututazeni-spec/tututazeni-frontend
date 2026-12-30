@@ -5,6 +5,7 @@
 
 import type { ReactNode } from 'react';
 import type { LucideIcon } from 'lucide-react';
+import { motion, useReducedMotion } from 'framer-motion';
 import { cn } from '@/lib/cn';
 
 /** Variantes de cor do painel (a omissa é o navy das conclusões). */
@@ -33,7 +34,7 @@ interface NavyPanelProps {
   /** Usa a paleta com 35% menos opacidade. */
   soft?: boolean;
   title: string;
-  icon: LucideIcon;
+  icon?: LucideIcon;
   /** Conteúdo à direita do cabeçalho (ex.: selo de confiança). */
   aside?: ReactNode;
   className?: string;
@@ -61,7 +62,7 @@ export function NavyPanel({
     >
       <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-3">
-          {soft ? (
+          {!Icon ? null : soft ? (
             <span className="flex h-9 w-9 items-center justify-center rounded-full bg-white/25">
               <Icon
                 className="h-6 w-6 text-white"
@@ -86,6 +87,8 @@ export interface NavyPanelRowProps {
   iconClassName?: string;
   /** Ícone branco, mais forte, dentro de um círculo. */
   iconBadge?: boolean;
+  /** Ícone com pulsação suave contínua. */
+  animated?: boolean;
   children: ReactNode;
 }
 
@@ -94,8 +97,10 @@ export function NavyPanelRow({
   icon: Icon,
   iconClassName = 'text-on-brand-accent',
   iconBadge,
+  animated,
   children,
 }: NavyPanelRowProps) {
+  const reduce = useReducedMotion();
   return (
     <li className="flex items-start gap-3 rounded-card bg-white/10 px-4 py-2.5 font-body text-sm leading-snug">
       {Icon &&
@@ -109,10 +114,17 @@ export function NavyPanelRow({
             <Icon className="h-5 w-5" strokeWidth={2.5} aria-hidden />
           </span>
         ) : (
-          <Icon
-            className={cn('mt-0.5 h-5 w-5 shrink-0', iconClassName)}
-            aria-hidden
-          />
+          <motion.span
+            className={cn('mt-0.5 flex shrink-0', iconClassName)}
+            animate={
+              animated && !reduce
+                ? { scale: [1, 1.2, 1], rotate: [0, -8, 8, 0] }
+                : undefined
+            }
+            transition={{ duration: 1.6, repeat: Infinity, repeatDelay: 0.8 }}
+          >
+            <Icon className="h-5 w-5" aria-hidden />
+          </motion.span>
         ))}
       <span className="min-w-0 flex-1">{children}</span>
     </li>

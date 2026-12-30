@@ -8,18 +8,7 @@
 
 import { useState } from 'react';
 import dynamic from 'next/dynamic';
-import {
-  BarChart3,
-  Clock,
-  Info,
-  MoreVertical,
-  Plus,
-  Trash2,
-  TrendingUp,
-  TriangleAlert,
-  Users,
-  Wallet,
-} from 'lucide-react';
+import { MoreVertical, Plus, Trash2 } from 'lucide-react';
 import { useApiQuery, useApiMutation } from '@/hooks/useApiQuery';
 import { apiClient } from '@/lib/apiClient';
 import { queryKeys } from '@/lib/queryKeys';
@@ -196,47 +185,41 @@ export function RoiAnalysisTab() {
                 .join(' - ')}
               thumbnailUrl="/images/roi.jpeg"
               imageAlt={`Análise de ROI ${a.name}`}
-              stats={[
+              fields={[
                 {
-                  icon: Users,
+                  label: 'ROI',
+                  value: a.roiPercent != null ? `${a.roiPercent}%` : '—',
+                  highlight: true,
+                },
+                {
+                  label: 'Payback',
+                  value:
+                    a.paybackMonths != null ? `${a.paybackMonths} meses` : '—',
+                  highlight: true,
+                },
+                {
+                  label: 'Custo total',
+                  value: fmt$(a.totalCost),
+                  hint:
+                    a.costPerParticipant != null
+                      ? `${fmt$(a.costPerParticipant)} por participante`
+                      : undefined,
+                },
+                {
+                  label: 'Benefício realizado',
+                  value:
+                    a.realizedBenefit != null ? fmt$(a.realizedBenefit) : '—',
+                },
+                {
                   label: 'Participantes',
                   value: String(a.participants ?? '—'),
                 },
                 {
-                  icon: BarChart3,
-                  label: 'ROI',
-                  value: a.roiPercent != null ? `${a.roiPercent}%` : '—',
-                },
-                {
-                  icon: Clock,
-                  label: 'Payback',
-                  value:
-                    a.paybackMonths != null ? `${a.paybackMonths} meses` : '—',
-                },
-                {
-                  icon:
-                    a.status === 'DADOS_INSUFICIENTES' ? TriangleAlert : Info,
                   label: 'Confiança',
                   value: a.confidenceLevel
                     ? (CONFIDENCE_LABELS[a.confidenceLevel] ??
                       a.confidenceLevel)
                     : '—',
-                },
-              ]}
-              lines={[
-                {
-                  icon: Wallet,
-                  text: `Custo total: ${fmt$(a.totalCost)}${
-                    a.costPerParticipant != null
-                      ? ` (${fmt$(a.costPerParticipant)} / partic.)`
-                      : ''
-                  }`,
-                },
-                {
-                  icon: TrendingUp,
-                  text: `Benefício realizado: ${
-                    a.realizedBenefit != null ? fmt$(a.realizedBenefit) : '—'
-                  }`,
                 },
               ]}
               menu={

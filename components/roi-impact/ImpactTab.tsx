@@ -7,18 +7,8 @@
 'use client';
 
 import { BarFill } from '@/components/ui/BarFill';
-import { SlantedCover } from '@/components/ui/SlantedCover';
 import { useState } from 'react';
-import {
-  ArrowRightLeft,
-  Database,
-  Percent,
-  Plus,
-  Target,
-  Trash2,
-  TrendingUp,
-  Users,
-} from 'lucide-react';
+import { MoreVertical, Plus, Trash2 } from 'lucide-react';
 import { useApiQuery, useApiMutation } from '@/hooks/useApiQuery';
 import { useCurrentUser } from '@/hooks/useCurrentUser';
 import { apiClient } from '@/lib/apiClient';
@@ -32,9 +22,16 @@ import { Pagination } from '@/components/ui/Pagination';
 import { Card, CardBody } from '@/components/ui/Card';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { NavyPanel, NAVY_PANEL_VARIANTS_SOFT } from './NavyPanel';
-import { PALETTE } from '@/components/onboarding/TemplateCard';
-import { EventBadge } from '@/components/events/EventBadges';
-import { Metric } from '@/components/events/EventListCard';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from '@/components/ui/DropdownMenu';
+import {
+  LiveListCard,
+  LIVE_BTN_PRIMARY,
+} from '@/components/live-classes/LiveListCard';
 import { cn } from '@/lib/cn';
 import { DonutChart } from '@/components/ui/charts/DonutChart';
 import { NewImpactRecordModal } from './NewImpactRecordModal';
@@ -218,100 +215,99 @@ export function ImpactTab() {
           description="Cria o primeiro registo para ligar uma iniciativa a um indicador de negócio real."
         />
       ) : (
-        <div className="grid grid-cols-1 gap-4">
-          {pageRows.map((r) => {
-            const palette = PALETTE[Math.abs(r.id) % PALETTE.length];
-            return (
-              <div
-                key={r.id}
-                className="relative min-w-0 overflow-hidden rounded-[24px] border border-brand-line bg-surface shadow-[0_8px_24px_rgba(21,47,89,0.10)]"
-              >
-                <SlantedCover
-                  from={palette[0]}
-                  to={palette[2]}
-                  fallback={<Target size={44} strokeWidth={1.25} />}
-                />
-
-                <div className="relative space-y-5 p-6 sm:min-h-[320px] sm:pr-[44%]">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <EventBadge color={r.validatedById ? '#16A765' : '#F28C28'}>
-                      {r.validatedById ? 'Validado' : 'Por validar'}
-                    </EventBadge>
-                  </div>
-
-                  <div className="flex items-center gap-4">
-                    <span
-                      aria-hidden
-                      className="flex h-[60px] w-[60px] shrink-0 items-center justify-center rounded-full text-white"
-                      style={{ background: palette[3] }}
-                    >
-                      <Target size={28} strokeWidth={1.75} />
-                    </span>
-                    <div className="min-w-0">
-                      <h3 className="break-words font-display text-[24px] font-bold leading-tight text-brand">
-                        {r.indicatorName}
-                      </h3>
-                      <p className="mt-0.5 break-words text-base text-brand-muted">
-                        {IMPACT_CATEGORY_LABELS[r.category] ?? r.category}
-                        {r.initiative ? ` · ${r.initiative}` : ''}
-                      </p>
-                    </div>
-                  </div>
-
-                  <div className="flex flex-wrap items-center gap-y-3 divide-x divide-brand-line">
-                    <Metric icon={Users}>
-                      Sujeito: {r.subjectLabel ?? '—'} (
-                      {IMPACT_SUBJECT_TYPE_LABELS[r.subjectType] ??
-                        r.subjectType}
-                      )
-                    </Metric>
-                    <Metric icon={ArrowRightLeft}>
-                      Antes → Depois: {r.valueBefore ?? '—'} →{' '}
-                      {r.valueAfter ?? '—'}
-                      {r.variation != null && ` (variação ${r.variation})`}
-                    </Metric>
-                  </div>
-                  <div className="flex flex-wrap items-center gap-y-3 divide-x divide-brand-line">
-                    <Metric icon={Percent}>
-                      Atribuição:{' '}
-                      {r.attributionPercent != null
-                        ? `${r.attributionPercent}%`
-                        : '—'}
-                    </Metric>
-                    <Metric icon={TrendingUp}>
-                      Impacto atribuído:{' '}
-                      {r.attributedImpact != null ? r.attributedImpact : '—'}
-                    </Metric>
-                    {r.dataSource && (
-                      <Metric icon={Database}>Fonte: {r.dataSource}</Metric>
-                    )}
-                  </div>
-
-                  <div className="flex items-center justify-end gap-2 border-t border-brand-line pt-4">
-                    {!r.validatedById && (
-                      <Button
-                        size="sm"
-                        disabled={validate.isPending}
-                        onClick={() => validate.mutate(r.id)}
-                      >
-                        Validar
-                      </Button>
-                    )}
+        <div className="grid grid-cols-1 items-start gap-4 md:grid-cols-2 xl:grid-cols-3">
+          {pageRows.map((r) => (
+            <LiveListCard
+              key={r.id}
+              fullText
+              collapsible
+              stateLabel={r.validatedById ? 'Validado' : 'Por validar'}
+              stateColor={r.validatedById ? '#16A765' : '#F28C28'}
+              title={r.indicatorName}
+              subtitle={[
+                IMPACT_CATEGORY_LABELS[r.category] ?? r.category,
+                r.initiative,
+              ]
+                .filter(Boolean)
+                .join(' - ')}
+              thumbnailUrl="/images/roi.jpeg"
+              imageAlt={`Registo de impacto ${r.indicatorName}`}
+              fields={[
+                {
+                  label: 'Antes → Depois',
+                  value: `${r.valueBefore ?? '—'} → ${r.valueAfter ?? '—'}`,
+                  hint:
+                    r.variation != null
+                      ? `Variação: ${r.variation > 0 ? '+' : ''}${r.variation}`
+                      : undefined,
+                  highlight: true,
+                },
+                {
+                  label: 'Atribuição',
+                  value:
+                    r.attributionPercent != null
+                      ? `${r.attributionPercent}%`
+                      : '—',
+                },
+                {
+                  label: 'Impacto atribuído',
+                  value: String(r.attributedImpact ?? '—'),
+                },
+                {
+                  label: 'Sujeito',
+                  value: r.subjectLabel ?? '—',
+                  hint:
+                    IMPACT_SUBJECT_TYPE_LABELS[r.subjectType] ?? r.subjectType,
+                },
+                ...(r.dataSource
+                  ? [
+                      {
+                        label: 'Fonte',
+                        value: r.dataSource,
+                      },
+                    ]
+                  : []),
+              ]}
+              menu={
+                <DropdownMenu>
+                  <DropdownMenuTrigger asChild>
                     <button
                       type="button"
-                      aria-label={`Apagar o registo ${r.indicatorName}`}
-                      title="Apagar"
-                      disabled={remove.isPending && remove.variables === r.id}
-                      onClick={() => askRemove(r.id, r.indicatorName)}
-                      className="rounded-full p-2 text-brand-muted transition-colors hover:bg-danger/10 hover:text-danger disabled:opacity-40"
+                      aria-label={`Ações do registo ${r.indicatorName}`}
+                      className="rounded-full p-2 text-white hover:bg-white/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
                     >
-                      <Trash2 size={16} strokeWidth={1.75} />
+                      <MoreVertical size={18} strokeWidth={1.75} />
                     </button>
-                  </div>
-                </div>
-              </div>
-            );
-          })}
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent align="end">
+                    <DropdownMenuItem
+                      disabled={remove.isPending && remove.variables === r.id}
+                      onSelect={() => askRemove(r.id, r.indicatorName)}
+                    >
+                      <Trash2
+                        size={13}
+                        strokeWidth={1.75}
+                        className="mr-2 inline"
+                      />
+                      Apagar
+                    </DropdownMenuItem>
+                  </DropdownMenuContent>
+                </DropdownMenu>
+              }
+              footer={
+                !r.validatedById ? (
+                  <button
+                    type="button"
+                    className={LIVE_BTN_PRIMARY}
+                    disabled={validate.isPending}
+                    onClick={() => validate.mutate(r.id)}
+                  >
+                    Validar
+                  </button>
+                ) : undefined
+              }
+            />
+          ))}
         </div>
       )}
       <Pagination

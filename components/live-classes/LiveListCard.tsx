@@ -25,6 +25,16 @@ export interface LiveCardLine {
   text: string;
 }
 
+/** Informação em linha: rótulo à esquerda, valor à direita. */
+export interface LiveCardField {
+  label: string;
+  value: string;
+  /** Detalhe secundário por baixo do valor. */
+  hint?: string;
+  /** Número principal: mostrado em grande, no topo. */
+  highlight?: boolean;
+}
+
 interface LiveListCardProps {
   /** Texto do estado (canto superior esquerdo, com ponto colorido). */
   stateLabel: string;
@@ -42,8 +52,10 @@ interface LiveListCardProps {
   chips?: string[];
   /** Linha com ícone por baixo do filete (ex.: data e hora). */
   headline?: LiveCardLine | null;
-  stats: LiveCardStat[];
-  lines: LiveCardLine[];
+  stats?: LiveCardStat[];
+  lines?: LiveCardLine[];
+  /** Destaques + linhas alinhadas; substitui a lista de `stats`/`lines`. */
+  fields?: LiveCardField[];
   /** Botões no rodapé do cartão. */
   footer?: ReactNode;
   /** Menu de ações — fica sobre a imagem. */
@@ -74,8 +86,9 @@ function LiveListCardBody({
   person,
   chips = [],
   headline,
-  stats,
-  lines,
+  stats = [],
+  lines = [],
+  fields,
   footer,
   menu,
   onSelect,
@@ -142,11 +155,59 @@ function LiveListCardBody({
       </div>
 
       <div className="relative -mt-6 flex flex-1 flex-col bg-gradient-to-b from-[#071433] to-[#0B2352] px-5 pb-5 pt-2">
+        {fields && (
+          <div id={detailsId} hidden={!showDetails} className="font-body">
+            {/* Números principais, centrados e separados por um filete */}
+            <dl className="flex divide-x divide-white/15 border-b border-white/15 pb-4">
+              {fields
+                .filter((f) => f.highlight)
+                .map((f) => (
+                  <div
+                    key={f.label}
+                    className="flex min-w-0 flex-1 flex-col items-center px-2 text-center"
+                  >
+                    <dt className="text-xs uppercase tracking-wide text-white/60">
+                      {f.label}
+                    </dt>
+                    <dd className="mt-1 break-words text-2xl font-bold leading-tight">
+                      {f.value}
+                    </dd>
+                    {f.hint && (
+                      <dd className="mt-1.5 rounded-full bg-[#1D63F0] px-2.5 py-0.5 text-xs font-semibold">
+                        {f.hint}
+                      </dd>
+                    )}
+                  </div>
+                ))}
+            </dl>
+            <dl className="divide-y divide-white/10 text-sm">
+              {fields
+                .filter((f) => !f.highlight)
+                .map((f) => (
+                  <div
+                    key={f.label}
+                    className="flex items-start justify-between gap-4 py-2.5"
+                  >
+                    <dt className="shrink-0 text-white/65">{f.label}</dt>
+                    <dd className="min-w-0 break-words text-right font-semibold">
+                      {f.value}
+                      {f.hint && (
+                        <span className="block text-xs font-normal text-white/60">
+                          {f.hint}
+                        </span>
+                      )}
+                    </dd>
+                  </div>
+                ))}
+            </dl>
+          </div>
+        )}
+
         {/* Informações com ícone, duas por fila */}
         <ul
-          id={detailsId}
-          hidden={!showDetails}
-          className={`grid-cols-1 gap-x-4 gap-y-3 font-body text-sm sm:grid-cols-2 ${showDetails ? 'grid' : ''}`}
+          id={fields ? undefined : detailsId}
+          hidden={!showDetails || Boolean(fields)}
+          className={`grid-cols-1 gap-x-4 gap-y-3 font-body text-sm sm:grid-cols-2 ${showDetails && !fields ? 'grid' : ''}`}
         >
           {items.map((it, i) => (
             <li key={i} className="flex min-w-0 items-center gap-2.5">

@@ -18,11 +18,13 @@ interface RoiTotalCardProps {
   roi: number;
   totalBenefit: number;
   totalCost: number;
+  /** Nº de análises de ROI validadas que alimentam o card; 0 = sem dados. */
+  validatedAnalyses: number;
   narrative?: string;
 }
 
-function roiStatus(roi: number, hasBenefit: boolean) {
-  if (!hasBenefit) return { label: 'Sem dados', color: '#9CA3AF' };
+function roiStatus(roi: number, hasData: boolean) {
+  if (!hasData) return { label: 'Sem dados', color: '#9CA3AF' };
   if (roi >= 100) return { label: 'Excelente', color: '#34D399' };
   if (roi >= 0) return { label: 'Atenção', color: '#FBBF24' };
   return { label: 'Crítico', color: '#F87171' };
@@ -32,21 +34,24 @@ export function RoiTotalCard({
   roi,
   totalBenefit,
   totalCost,
+  validatedAnalyses,
   narrative,
 }: RoiTotalCardProps) {
   const gid = useId();
   const reduce = useReducedMotion();
   const [showInfo, setShowInfo] = useState(false);
   const infoId = useId();
-  const status = roiStatus(roi, totalBenefit > 0);
+  const hasData = validatedAnalyses > 0;
+  const status = roiStatus(roi, hasData);
   const ratio = totalCost > 0 ? formatAmount(totalBenefit / totalCost) : '–';
+  const roiText = hasData ? `${Math.round(roi)}%` : '—';
 
   const size = 120;
   const stroke = 16;
   const r = (size - stroke) / 2;
   const circ = 2 * Math.PI * r;
   // ROI negativo mantém o anel completo mas esmaecido; positivo enche até 100%.
-  const pct = roi < 0 ? 100 : Math.min(100, roi);
+  const pct = !hasData ? 0 : roi < 0 ? 100 : Math.min(100, roi);
   const dim = roi < 0;
 
   return (
@@ -70,7 +75,7 @@ export function RoiTotalCard({
             height={size}
             viewBox={`0 0 ${size} ${size}`}
             role="img"
-            aria-label={`ROI total: ${Math.round(roi)}%`}
+            aria-label={`ROI total: ${hasData ? roiText : 'sem dados'}`}
             className="-rotate-90"
           >
             <defs>
@@ -101,7 +106,7 @@ export function RoiTotalCard({
             />
           </svg>
           <span className="absolute inset-0 flex items-center justify-center font-display text-2xl font-bold">
-            <CountUp value={`${Math.round(roi)}%`} />
+            <CountUp value={roiText} />
           </span>
         </motion.div>
 
@@ -133,15 +138,23 @@ export function RoiTotalCard({
                 Benefício / Custo
               </p>
               <p className="font-display text-xl font-bold">
-                {fmt$(totalBenefit)}
+                {hasData ? fmt$(totalBenefit) : '—'}
               </p>
               <p className="font-body text-xs text-white/70">
-                Custo: {fmt$(totalCost)}
+                Custo: {hasData ? fmt$(totalCost) : '—'}
               </p>
             </div>
           </div>
         </div>
       </div>
+
+      <p className="mt-2 font-body text-xs text-white/70">
+        {!hasData
+          ? 'Sem análises de ROI validadas no período.'
+          : validatedAnalyses === 1
+            ? 'Com base em 1 análise de ROI validada.'
+            : `Com base em ${validatedAnalyses} análises de ROI validadas.`}
+      </p>
 
       <Button
         type="button"

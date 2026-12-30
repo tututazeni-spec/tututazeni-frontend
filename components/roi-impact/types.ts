@@ -32,6 +32,7 @@ export interface TopInitiative {
 
 export interface ExecutiveData {
   headline?: {
+    validatedAnalyses?: number;
     overallRoi?: number;
     totalBenefit?: number;
     totalCost?: number;
@@ -47,7 +48,7 @@ export interface ExecutiveData {
   domains?: {
     learning?: { roi?: number; cost?: number; completions?: number };
     retention?: { savedValue?: number; turnoverRate?: number };
-    performance?: { lift?: number; benefit?: number };
+    performance?: { lift?: number | null; compared?: number };
   };
   byDepartment?: RoiBreakdown[];
   byUnit?: RoiBreakdown[];

@@ -9,7 +9,7 @@
 'use client';
 
 import { useMemo, useState } from 'react';
-import { BarChart3, Download, Filter, Info, Lightbulb } from 'lucide-react';
+import { BarChart3, Download, Filter, Info } from 'lucide-react';
 import { NavyPanel, NavyPanelRow } from './NavyPanel';
 import { useApiQuery } from '@/hooks/useApiQuery';
 import { downloadFromApi } from '@/lib/download';
@@ -558,20 +558,21 @@ function ReportBody({
     }
     case 'executive-summary': {
       const d = data as ExecutiveData;
+      const validated = (d.headline?.validatedAnalyses ?? 0) > 0;
       return (
         <div className="space-y-4">
           <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
             <RoiDonutStat
               zoom
               label="ROI global"
-              roi={d.headline?.overallRoi}
+              roi={validated ? d.headline?.overallRoi : undefined}
             />
             <WalletStat
               zoom
               money="stack"
               label="Benefício total"
               value={
-                d.headline?.totalBenefit != null
+                validated && d.headline?.totalBenefit != null
                   ? fmt$(d.headline.totalBenefit)
                   : '—'
               }
@@ -582,7 +583,9 @@ function ReportBody({
               money="bills"
               label="Custo total"
               value={
-                d.headline?.totalCost != null ? fmt$(d.headline.totalCost) : '—'
+                validated && d.headline?.totalCost != null
+                  ? fmt$(d.headline.totalCost)
+                  : '—'
               }
               tone="red"
             />
@@ -592,18 +595,15 @@ function ReportBody({
             />
           </div>
           {(d.headline?.narrative || (d.topInsights?.length ?? 0) > 0) && (
-            <NavyPanel
-              title="Principais conclusões automáticas"
-              icon={Lightbulb}
-            >
+            <NavyPanel title="Principais conclusões automáticas">
               <ul className="grid grid-cols-1 gap-2 md:grid-cols-2">
                 {d.headline?.narrative && (
-                  <NavyPanelRow icon={Info}>
+                  <NavyPanelRow animated icon={Info}>
                     {d.headline.narrative}
                   </NavyPanelRow>
                 )}
                 {(d.topInsights ?? []).map((insight, i) => (
-                  <NavyPanelRow key={i} icon={Info}>
+                  <NavyPanelRow key={i} animated icon={Info}>
                     {insight}
                   </NavyPanelRow>
                 ))}
