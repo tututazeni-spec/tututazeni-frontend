@@ -118,15 +118,41 @@ describe('NewRoiAnalysisWizard', () => {
       }),
     );
 
-    fireEvent.change(screen.getByLabelText('Custos diretos'), {
-      target: { value: '1500' },
+    fireEvent.click(
+      screen.getByRole('button', {
+        name: 'Selecionar ou escrever custos diretos',
+      }),
+    );
+    fireEvent.click(screen.getByLabelText('Material didático'));
+    const search = screen.getByPlaceholderText(
+      'Escreva para filtrar ou adicionar…',
+    );
+    fireEvent.change(search, { target: { value: 'Lanche' } });
+    fireEvent.keyDown(search, { key: 'Enter' });
+    fireEvent.keyDown(search, { key: 'Escape' });
+
+    const amount = (label: string) =>
+      screen.getByRole('textbox', { name: label, hidden: true });
+    fireEvent.change(amount('Material didático'), {
+      target: { value: '50000' },
     });
+    fireEvent.change(amount('Lanche'), { target: { value: '10000' } });
+    expect(screen.getByText(/Total: 60\s000,00/)).toBeInTheDocument();
+
     fireEvent.click(screen.getByRole('button', { name: 'Continuar' }));
 
     await waitFor(() => expect(stepText()).toContain('Etapa 3 de 5'));
     expect(patch).toHaveBeenCalledWith(
       '/roi-impact/analyses/77',
-      expect.objectContaining({ costDirect: 1500 }),
+      expect.objectContaining({
+        costDirect: 60000,
+        costIndirect: null,
+        costOpportunity: null,
+        costItems: [
+          { category: 'DIRETO', label: 'Material didático', amount: 50000 },
+          { category: 'DIRETO', label: 'Lanche', amount: 10000 },
+        ],
+      }),
     );
   });
 

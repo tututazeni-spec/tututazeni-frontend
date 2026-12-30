@@ -23,6 +23,9 @@ import {
   Wallet,
 } from 'lucide-react';
 import { NavyPanel, NavyPanelRow } from './NavyPanel';
+import { CostItemsField } from './CostItemsField';
+import { COST_GROUPS, EMPTY_COST_ITEMS, sumItems } from './costItems';
+import type { CostItem } from './costItems';
 import { useApiQuery } from '@/hooks/useApiQuery';
 import { apiClient } from '@/lib/apiClient';
 import { queryKeys } from '@/lib/queryKeys';
@@ -52,6 +55,7 @@ import type {
   RoiConfigData,
   KpiDefinitionRow,
   RoiEvaluationModelRow,
+  CostCategory,
 } from './types';
 import { Checkbox } from '@/components/ui/Checkbox';
 import { NumberedStepper } from '@/components/ui/NumberedStepper';
@@ -127,9 +131,7 @@ interface NewRoiAnalysisFormValues {
   referencePeriodStart: string;
   referencePeriodEnd: string;
   measurementPeriodDays: string;
-  costDirect: string;
-  costIndirect: string;
-  costOpportunity: string;
+  costItems: Record<CostCategory, CostItem[]>;
   benefitType: RoiBenefitType;
   benefitIndicator: string;
   benefitBaselineValue: string;
@@ -155,9 +157,7 @@ const INITIAL_VALUES: NewRoiAnalysisFormValues = {
   referencePeriodStart: '',
   referencePeriodEnd: '',
   measurementPeriodDays: '90',
-  costDirect: '',
-  costIndirect: '',
-  costOpportunity: '',
+  costItems: EMPTY_COST_ITEMS,
   benefitType: 'PRODUTIVIDADE',
   benefitIndicator: '',
   benefitBaselineValue: '',
@@ -194,9 +194,7 @@ export function NewRoiAnalysisWizard({ onClose }: NewRoiAnalysisWizardProps) {
     referencePeriodStart,
     referencePeriodEnd,
     measurementPeriodDays,
-    costDirect,
-    costIndirect,
-    costOpportunity,
+    costItems,
     benefitType,
     benefitIndicator,
     benefitBaselineValue,
@@ -345,10 +343,18 @@ export function NewRoiAnalysisWizard({ onClose }: NewRoiAnalysisWizardProps) {
   }
 
   async function saveCosts(id: number) {
+    const totals = Object.fromEntries(
+      COST_GROUPS.map((g) => [g.field, sumItems(costItems[g.category])]),
+    );
     await apiClient.patch(`/roi-impact/analyses/${id}`, {
-      costDirect: costDirect ? Number(costDirect) : undefined,
-      costIndirect: costIndirect ? Number(costIndirect) : undefined,
-      costOpportunity: costOpportunity ? Number(costOpportunity) : undefined,
+      ...totals,
+      costItems: COST_GROUPS.flatMap((g) =>
+        costItems[g.category].map((i) => ({
+          category: g.category,
+          label: i.label,
+          amount: Number(i.amount),
+        })),
+      ),
     });
   }
 
@@ -566,44 +572,21 @@ export function NewRoiAnalysisWizard({ onClose }: NewRoiAnalysisWizardProps) {
         {current.id === 'costs' && (
           <div className="space-y-4">
             <p className="text-xs text-ink-faint">
-              Custos consolidados desta iniciativa —
-              formador/material/plataforma/logística (diretos), horas
-              perdidas/cobertura/coordenação (indiretos) e produção não
-              realizada (oportunidade).
+              Escolha os itens de cada tipo de custo (ou escreva-os) e indique o
+              valor de cada um. O total é somado automaticamente.
             </p>
-            <FormField label="Custos diretos" htmlFor="ra-cost-direct">
-              <Input
-                id="ra-cost-direct"
-                type="number"
-                min={0}
-                value={costDirect}
-                onChange={(e) => set('costDirect', e.target.value)}
-                className="w-full"
+            {COST_GROUPS.map((g) => (
+              <CostItemsField
+                key={g.category}
+                id={`ra-cost-${g.category.toLowerCase()}`}
+                label={g.label}
+                suggestions={g.suggestions}
+                value={costItems[g.category]}
+                onChange={(items) =>
+                  set('costItems', { ...costItems, [g.category]: items })
+                }
               />
-            </FormField>
-            <FormField label="Custos indiretos" htmlFor="ra-cost-indirect">
-              <Input
-                id="ra-cost-indirect"
-                type="number"
-                min={0}
-                value={costIndirect}
-                onChange={(e) => set('costIndirect', e.target.value)}
-                className="w-full"
-              />
-            </FormField>
-            <FormField
-              label="Custos de oportunidade"
-              htmlFor="ra-cost-opportunity"
-            >
-              <Input
-                id="ra-cost-opportunity"
-                type="number"
-                min={0}
-                value={costOpportunity}
-                onChange={(e) => set('costOpportunity', e.target.value)}
-                className="w-full"
-              />
-            </FormField>
+            ))}
           </div>
         )}
 
