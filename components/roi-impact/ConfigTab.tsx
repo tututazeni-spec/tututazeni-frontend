@@ -15,17 +15,7 @@
 'use client';
 
 import { useEffect, useState, type ReactNode } from 'react';
-import {
-  Bell,
-  Calculator,
-  Coins,
-  Filter,
-  Ruler,
-  ShieldCheck,
-  UserCheck,
-  X,
-  type LucideIcon,
-} from 'lucide-react';
+import { X } from 'lucide-react';
 import { useApiMutation, useApiQuery } from '@/hooks/useApiQuery';
 import { apiClient } from '@/lib/apiClient';
 import { queryKeys } from '@/lib/queryKeys';
@@ -72,7 +62,6 @@ const ROLE_COLORS: Record<Role, string> = {
 };
 
 interface ConfigCardProps {
-  icon: LucideIcon;
   title: string;
   subtitle?: string;
   children: ReactNode;
@@ -80,21 +69,12 @@ interface ConfigCardProps {
 }
 
 /** Card claro das Configurações (mesmo desenho da lista de sessões dos eventos), com faixa de título azul-marinho. */
-function ConfigCard({
-  icon: Icon,
-  title,
-  subtitle,
-  children,
-  className,
-}: ConfigCardProps) {
+function ConfigCard({ title, subtitle, children, className }: ConfigCardProps) {
   return (
     <Card
       className={`flex flex-col overflow-hidden rounded-[24px] border-brand-line bg-surface shadow-[0_8px_24px_rgba(21,47,89,0.10)] ${className ?? ''}`}
     >
-      <div className="pointer-events-none flex cursor-default select-none items-center gap-3 bg-brand-dark px-5 py-4 text-white">
-        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white/15">
-          <Icon size={16} strokeWidth={1.75} />
-        </span>
+      <div className="pointer-events-none flex cursor-default select-none items-center bg-brand-dark px-5 py-4 text-white">
         <div className="min-w-0">
           <h2 className="font-display text-base font-semibold">{title}</h2>
           {subtitle && (
@@ -244,7 +224,6 @@ export function ConfigTab() {
         <div className="grid grid-cols-1 items-stretch gap-4 lg:grid-cols-2">
           <ConfigCard
             className="h-full"
-            icon={Coins}
             title="Moeda &amp; custo de capital"
             subtitle="Moeda usada nas análises e taxa de desconto aplicada aos benefícios futuros."
           >
@@ -285,7 +264,6 @@ export function ConfigTab() {
 
           <ConfigCard
             className="h-full"
-            icon={Ruler}
             title="Medição &amp; obrigatoriedade de Nível 4/5"
             subtitle="Quando medir os resultados depois da iniciativa e a partir de que custo a medição passa a ser obrigatória."
           >
@@ -328,7 +306,6 @@ export function ConfigTab() {
         </div>
 
         <ConfigCard
-          icon={Filter}
           title="Fator de isolamento padrão por tipo de iniciativa"
           subtitle='Pré-preenche a Etapa 4 (Metodologia) do assistente "Nova Análise de ROI" — quanto do resultado é atribuível à iniciativa (0–1), por omissão.'
         >
@@ -373,7 +350,6 @@ export function ConfigTab() {
         </ConfigCard>
 
         <ConfigCard
-          icon={Coins}
           title="Valor de cada unidade do indicador"
           subtitle='Preenche o cálculo automático do benefício no assistente "Nova Análise de ROI".'
         >
@@ -400,7 +376,6 @@ export function ConfigTab() {
         </ConfigCard>
 
         <ConfigCard
-          icon={Calculator}
           title="Fórmulas de conversão de benefícios não financeiros"
           subtitle='Como converter cada tipo de benefício em valor monetário — texto livre usado como guia na Etapa 3 do assistente "Nova Análise de ROI".'
         >
@@ -450,7 +425,6 @@ export function ConfigTab() {
         <div className="grid grid-cols-1 items-stretch gap-4 lg:grid-cols-2">
           <ConfigCard
             className="h-full"
-            icon={UserCheck}
             title="Responsáveis pela validação de benefícios"
             subtitle="Pessoas que confirmam os benefícios declarados numa análise de ROI."
           >
@@ -479,7 +453,6 @@ export function ConfigTab() {
 
           <ConfigCard
             className="h-full"
-            icon={Bell}
             title="Alertas &amp; notificações"
             subtitle="Avisos automáticos quando uma iniciativa fica sem medição ou o ROI fica abaixo do esperado."
           >
@@ -540,7 +513,6 @@ export function ConfigTab() {
           </p>
         </div>
         <ConfigCard
-          icon={ShieldCheck}
           title="Permissões de acesso"
           subtitle="Quem vê o ROI financeiro (valores monetários/%) vs. quem vê apenas os indicadores operacionais."
         >
