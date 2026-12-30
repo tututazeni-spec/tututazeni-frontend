@@ -24,6 +24,9 @@ import {
 } from 'lucide-react';
 import { NavyPanel, NavyPanelRow } from './NavyPanel';
 import { CostItemsField } from './CostItemsField';
+import { computeBenefit } from './benefitValue';
+import { MoneyInput } from '@/components/recruitment/MoneyInput';
+import { formatAmount } from '@/lib/format';
 import { COST_GROUPS, EMPTY_COST_ITEMS, sumItems } from './costItems';
 import type { CostItem } from './costItems';
 import { useApiQuery } from '@/hooks/useApiQuery';
@@ -99,6 +102,11 @@ const CONVERSION_METHODS = [
   'Estimativa validada por gestor ou especialista',
 ];
 
+const BENEFIT_MODE_ITEMS = [
+  { value: 'auto', label: 'Calcular automaticamente' },
+  { value: 'manual', label: 'Escrever manualmente' },
+];
+
 const PHILLIPS_MODEL_NAME = 'Phillips ROI';
 
 const ASSUMPTION_EXAMPLES = [
@@ -144,6 +152,9 @@ interface NewRoiAnalysisFormValues {
   hasControlGroup: boolean;
   assumptions: string;
   monetaryBenefitOverride: string;
+  /** Vazio = ainda não escolhido (automático se houver antes/depois). */
+  benefitMode: '' | 'auto' | 'manual';
+  benefitUnitValue: string;
   observations: string;
 }
 
@@ -170,6 +181,8 @@ const INITIAL_VALUES: NewRoiAnalysisFormValues = {
   hasControlGroup: false,
   assumptions: '',
   monetaryBenefitOverride: '',
+  benefitMode: '',
+  benefitUnitValue: '',
   observations: '',
 };
 
@@ -207,6 +220,8 @@ export function NewRoiAnalysisWizard({ onClose }: NewRoiAnalysisWizardProps) {
     hasControlGroup,
     assumptions,
     monetaryBenefitOverride,
+    benefitMode,
+    benefitUnitValue,
     observations,
   } = form;
   const [analysisId, setAnalysisId] = useState<number | null>(null);
@@ -312,10 +327,25 @@ export function NewRoiAnalysisWizard({ onClose }: NewRoiAnalysisWizardProps) {
     !(Number(isolationFactor) >= 0 && Number(isolationFactor) <= 1)
       ? 'O fator de isolamento deve estar entre 0 e 1 (ex.: 0,3 para 30%).'
       : undefined;
-  const benefitOverrideError =
-    Number(monetaryBenefitOverride) < 0
-      ? 'O benefício monetário não pode ser negativo.'
-      : undefined;
+  const computed = computeBenefit({
+    baseline: benefitBaselineValue,
+    expected: benefitExpectedValue,
+    unitValue: benefitUnitValue,
+    isolationFactor,
+    conversionMethod: benefitConversionNote,
+  });
+  const mode = benefitMode || (computed ? 'auto' : 'manual');
+  const benefitValue =
+    mode === 'auto'
+      ? (computed?.value ?? undefined)
+      : monetaryBenefitOverride
+        ? Number(monetaryBenefitOverride)
+        : undefined;
+  // No cálculo automático, a conta fica registada nas observações.
+  const formula =
+    mode === 'auto' && computed?.value != null
+      ? `${computed.difference} × ${formatAmount(Number(benefitUnitValue))} × ${computed.factor} = ${formatAmount(computed.value)}`
+      : null;
 
   const stepIssues: string[] = (() => {
     if (current.id === 'methodology' && isolationError) return [isolationError];
@@ -431,10 +461,12 @@ export function NewRoiAnalysisWizard({ onClose }: NewRoiAnalysisWizardProps) {
       const computed = await apiClient.post<ComputeResult>(
         `/roi-impact/analyses/${analysisId}/compute`,
         {
-          monetaryBenefitOverride: monetaryBenefitOverride
-            ? Number(monetaryBenefitOverride)
-            : undefined,
-          observations: observations.trim() || undefined,
+          monetaryBenefitOverride: benefitValue,
+          observations:
+            [observations.trim(), formula && `Cálculo do benefício: ${formula}`]
+              .filter(Boolean)
+              .join('\n')
+              .slice(0, 1000) || undefined,
         },
       );
       setResult(computed);
@@ -744,20 +776,60 @@ export function NewRoiAnalysisWizard({ onClose }: NewRoiAnalysisWizardProps) {
         {current.id === 'result' && (
           <div className="space-y-4">
             <FormField
-              label="Benefício monetário validado"
-              htmlFor="ra-benefit-override"
-              error={benefitOverrideError}
+              label="Como obter o benefício monetário"
+              htmlFor="ra-benefit-mode"
             >
-              <Input
-                id="ra-benefit-override"
-                type="number"
-                min={0}
-                placeholder={`Valor em ${roiCurrency()} já convertido/validado com Finanças`}
-                value={monetaryBenefitOverride}
-                onChange={(e) => set('monetaryBenefitOverride', e.target.value)}
+              <Select
+                items={BENEFIT_MODE_ITEMS}
+                value={mode}
+                onValueChange={(v) =>
+                  set('benefitMode', v as 'auto' | 'manual')
+                }
                 className="w-full"
               />
             </FormField>
+            {mode === 'manual' ? (
+              <FormField
+                label="Benefício monetário validado"
+                htmlFor="ra-benefit-override"
+              >
+                <MoneyInput
+                  id="ra-benefit-override"
+                  value={monetaryBenefitOverride}
+                  onChange={(v) => set('monetaryBenefitOverride', v)}
+                />
+              </FormField>
+            ) : !computed ? (
+              <p className="font-body text-sm text-warning-ink">
+                Para calcular, preencha o valor de referência (antes) e o valor
+                esperado (depois) na etapa Benefícios esperados.
+              </p>
+            ) : computed.difference <= 0 ? (
+              <p className="font-body text-sm text-warning-ink">
+                A diferença entre antes e depois não representa um ganho. Reveja
+                os valores ou escreva o benefício manualmente.
+              </p>
+            ) : (
+              <>
+                <FormField
+                  label="Valor de cada unidade do indicador"
+                  htmlFor="ra-benefit-unit"
+                  hint={`Diferença de ${computed.difference} × valor da unidade × fator de isolamento ${computed.factor}`}
+                >
+                  <MoneyInput
+                    id="ra-benefit-unit"
+                    value={benefitUnitValue}
+                    onChange={(v) => set('benefitUnitValue', v)}
+                  />
+                </FormField>
+                {computed.value != null && (
+                  <p className="font-body text-sm font-semibold text-ink">
+                    Benefício monetário calculado:{' '}
+                    {formatAmount(computed.value)}
+                  </p>
+                )}
+              </>
+            )}
             <p className="text-xs text-ink-faint">
               Sem um valor monetário validado, a análise fica &quot;Dados
               insuficientes&quot; em vez de apresentar um ROI como número
@@ -768,7 +840,6 @@ export function NewRoiAnalysisWizard({ onClose }: NewRoiAnalysisWizardProps) {
               intent="secondary"
               onClick={compute}
               loading={busy}
-              disabled={!!benefitOverrideError}
             >
               Calcular resultado
             </Button>

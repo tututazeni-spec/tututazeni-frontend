@@ -201,4 +201,59 @@ describe('NewRoiAnalysisWizard', () => {
     ).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Continuar' })).toBeDisabled();
   });
+
+  async function goToResult(before: string, after: string) {
+    render(<NewRoiAnalysisWizard onClose={vi.fn()} />);
+    fillIdentification();
+    const next = async (etapa: string) => {
+      fireEvent.click(screen.getByRole('button', { name: 'Continuar' }));
+      await waitFor(() => expect(stepText()).toContain(etapa));
+    };
+    await next('Etapa 2 de 5');
+    await next('Etapa 3 de 5');
+    fireEvent.change(screen.getByLabelText('Valor de referência (antes)'), {
+      target: { value: before },
+    });
+    fireEvent.change(screen.getByLabelText('Valor esperado (depois)'), {
+      target: { value: after },
+    });
+    await next('Etapa 4 de 5');
+    await next('Etapa 5 de 5');
+  }
+
+  test('calcula o benefício automaticamente a partir do valor por unidade', async () => {
+    await goToResult('10', '30');
+    fireEvent.change(
+      screen.getByLabelText('Valor de cada unidade do indicador'),
+      {
+        target: { value: '5000' },
+      },
+    );
+    expect(screen.getByText(/100\s000,00/)).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Calcular resultado' }));
+    await waitFor(() =>
+      expect(post).toHaveBeenCalledWith(
+        '/roi-impact/analyses/77/compute',
+        expect.objectContaining({ monetaryBenefitOverride: 100000 }),
+      ),
+    );
+  });
+
+  test('permite escolher escrever o benefício manualmente', async () => {
+    await goToResult('10', '30');
+    fireEvent.change(screen.getByTestId('select-auto'), {
+      target: { value: 'manual' },
+    });
+    fireEvent.change(screen.getByLabelText('Benefício monetário validado'), {
+      target: { value: '250000' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Calcular resultado' }));
+    await waitFor(() =>
+      expect(post).toHaveBeenCalledWith(
+        '/roi-impact/analyses/77/compute',
+        expect.objectContaining({ monetaryBenefitOverride: 250000 }),
+      ),
+    );
+  });
 });
