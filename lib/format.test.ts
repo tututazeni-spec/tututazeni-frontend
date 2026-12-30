@@ -3,7 +3,7 @@
 // páginas, com 3 implementações inconsistentes de Kwanza (AOA) entre si.
 // Ver memory project_innova_component_separation_audit.
 
-import { describe, expect, test } from 'vitest';
+import { afterEach, describe, expect, test } from 'vitest';
 import {
   formatBytes,
   daysAgo,
@@ -15,6 +15,7 @@ import {
   formatMoney,
   formatDateTime,
   formatKz,
+  setPlatformCurrency,
   formatTime,
   getInitials,
   timeAgo,
@@ -218,5 +219,24 @@ describe('formatDateTimeShort', () => {
   });
   test('devolve — para vazio', () => {
     expect(formatDateTimeShort(null)).toBe('—');
+  });
+});
+
+describe('moeda da plataforma', () => {
+  afterEach(() => setPlatformCurrency(null));
+
+  test('formatKz e formatMoney usam a moeda escolhida', () => {
+    setPlatformCurrency('usd');
+    expect(formatKz(1500)).toBe('1\u00a0500,00 USD');
+    expect(formatMoney(1500)).toBe('1\u00a0500,00 USD');
+    expect(formatMoney(1, 'EUR')).toBe('1,00 EUR');
+  });
+
+  test('código desconhecido ou vazio fica AOA', () => {
+    setPlatformCurrency('USD');
+    setPlatformCurrency('KZ');
+    expect(formatKz(0)).toBe('0,00 AOA');
+    setPlatformCurrency(undefined);
+    expect(formatKz(0)).toBe('0,00 AOA');
   });
 });

@@ -3,22 +3,14 @@
 // mapa de nível de confiança (HIGH/MEDIUM/LOW) para label + intent do Badge
 // da fundação de design. Extraído de app/(platform)/roi-impact/page.tsx.
 
-import { formatMoney } from '@/lib/format';
-
-// Moeda definida em "Configurações" do módulo (RoiConfig.currency). A página
-// define-a ao renderizar; sem acesso à configuração fica o Kwanza ("Kz").
-let currency = 'Kz';
-
-export function setRoiCurrency(code?: string): void {
-  currency = !code || code === 'AOA' ? 'Kz' : code;
-}
+import { formatMoney, platformCurrency } from '@/lib/format';
 
 export function roiCurrency(): string {
-  return currency;
+  return platformCurrency();
 }
 
 export function fmt$(val: number): string {
-  return formatMoney(val, currency);
+  return formatMoney(val);
 }
 
 // Valor de benchmark: dinheiro no formato da plataforma e na moeda definida;
@@ -37,6 +29,7 @@ export function benchmarkValue(value: number, unit?: string | null): string {
 // troca "$" e "AOA" pela moeda definida e a palavra "turnover" por "Rotatividade",
 // sem alterar o serviço roi-impact.
 export function ptInsight(text: string): string {
+  const currency = platformCurrency();
   return text
     .replace(/\$\s?/g, `${currency} `)
     .replace(/\b(AOA|Kz)\b/g, currency)

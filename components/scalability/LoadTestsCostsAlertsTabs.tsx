@@ -742,7 +742,7 @@ const COST_ORDER = Object.keys(COST_LABEL) as CostCategory[];
 
 function money(n: number | null, currency: string): string | null {
   if (n === null) return null;
-  return `${formatAmount(n)} ${currency === 'AOA' ? 'Kz' : currency}`;
+  return `${formatAmount(n)} ${currency}`;
 }
 
 function monthLabel(m: string): string {
