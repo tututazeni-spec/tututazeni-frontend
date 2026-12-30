@@ -11,7 +11,7 @@ import { useApiQuery } from '@/hooks/useApiQuery';
 import { API_URL as API_BASE } from '@/lib/apiClient';
 import { queryKeys } from '@/lib/queryKeys';
 import { STALE_TIME } from '@/lib/queryClient';
-import { formatDate as fmtDate, formatKz as fmtKz } from '@/lib/format';
+import { formatDate as fmtDate, formatPayroll as fmtKz } from '@/lib/format';
 import { Button, IconButton } from '@/components/ui/Button';
 import { Select } from '@/components/ui/Select';
 import { Skeleton } from '@/components/ui/Skeleton';

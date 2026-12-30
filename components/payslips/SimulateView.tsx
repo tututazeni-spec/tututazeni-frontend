@@ -32,8 +32,8 @@ import type { TaxConfig } from '@/components/payroll/insightTypes';
 import { apiClient } from '@/lib/apiClient';
 import {
   formatAmount,
-  formatKz as fmtKz,
-  platformCurrency,
+  formatPayroll as fmtKz,
+  PAYROLL_CURRENCY,
 } from '@/lib/format';
 import { cn } from '@/lib/cn';
 import {
@@ -202,7 +202,7 @@ export function SimulateView() {
                     htmlFor={`sim-${key}`}
                     className="mb-1 block font-body text-xs text-brand/70"
                   >
-                    {label} ({platformCurrency()})
+                    {label} ({PAYROLL_CURRENCY})
                   </label>
                   <div className="relative">
                     <Input
@@ -227,7 +227,7 @@ export function SimulateView() {
                       className="w-full"
                     />
                     <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 font-body text-xs text-brand/50">
-                      {platformCurrency()}
+                      {PAYROLL_CURRENCY}
                     </span>
                   </div>
                 </div>

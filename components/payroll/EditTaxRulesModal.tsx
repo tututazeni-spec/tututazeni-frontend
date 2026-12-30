@@ -3,7 +3,7 @@
 // Percentagens são digitadas em % e enviadas como fracção.
 'use client';
 
-import { platformCurrency } from '@/lib/format';
+import { PAYROLL_CURRENCY } from '@/lib/format';
 import { useState } from 'react';
 import { Plus, Trash2 } from 'lucide-react';
 import { useApiMutation } from '@/hooks/useApiQuery';
@@ -137,7 +137,7 @@ export function EditTaxRulesModal({ config, onClose }: EditTaxRulesModalProps) {
             />
           </FormField>
           <FormField
-            label={`Tecto INSS (${platformCurrency()})`}
+            label={`Tecto INSS (${PAYROLL_CURRENCY})`}
             htmlFor="tax-ceil"
             hint="Vazio = sem tecto"
           >
@@ -152,7 +152,7 @@ export function EditTaxRulesModal({ config, onClose }: EditTaxRulesModalProps) {
             />
           </FormField>
           <FormField
-            label={`Salário mínimo (${platformCurrency()})`}
+            label={`Salário mínimo (${PAYROLL_CURRENCY})`}
             htmlFor="tax-min"
           >
             <Input

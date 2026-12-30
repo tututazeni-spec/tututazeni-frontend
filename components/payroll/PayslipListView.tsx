@@ -14,7 +14,7 @@ import { apiClient, API_URL } from '@/lib/apiClient';
 import { queryKeys } from '@/lib/queryKeys';
 import { STALE_TIME } from '@/lib/queryClient';
 import { cn } from '@/lib/cn';
-import { formatKz as fmtKz, formatDate as fmtDate } from '@/lib/format';
+import { formatPayroll as fmtKz, formatDate as fmtDate } from '@/lib/format';
 import { Avatar } from '@/components/ui/Avatar';
 import { fmtPeriodNumeric } from '@/components/payslips/format';
 import {

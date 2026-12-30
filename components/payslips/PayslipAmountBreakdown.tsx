@@ -7,7 +7,7 @@
 // admin (components/payroll/AdminPayslipDetailView).
 
 import { CheckCircle2, FileText, Wallet } from 'lucide-react';
-import { formatKz as fmtKz } from '@/lib/format';
+import { formatPayroll as fmtKz } from '@/lib/format';
 import type { Payslip } from './types';
 
 export interface PayslipAmountBreakdownProps {

@@ -10,9 +10,9 @@ import { apiClient } from '@/lib/apiClient';
 import { queryKeys } from '@/lib/queryKeys';
 import { STALE_TIME } from '@/lib/queryClient';
 import {
-  formatKz as fmtKz,
+  formatPayroll as fmtKz,
   formatDate as fmtDate,
-  platformCurrency,
+  PAYROLL_CURRENCY,
 } from '@/lib/format';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
@@ -98,7 +98,7 @@ function downloadCsv(file: BankFile) {
 // O CSV mantém os cabeçalhos técnicos (formato de importação do banco); o PDF
 // leva cabeçalhos legíveis.
 const pdfHeaders = () =>
-  `Nº colaborador;Nome;NIB;Valor líquido (${platformCurrency()})`;
+  `Nº colaborador;Nome;NIB;Valor líquido (${PAYROLL_CURRENCY})`;
 
 async function downloadPdf(file: BankFile) {
   const base = file.filename.replace(/\.csv$/i, '');

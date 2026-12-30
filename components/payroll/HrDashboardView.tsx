@@ -13,7 +13,7 @@ import {
 import { useApiQuery } from '@/hooks/useApiQuery';
 import { queryKeys } from '@/lib/queryKeys';
 import { STALE_TIME } from '@/lib/queryClient';
-import { formatKz as fmtKz } from '@/lib/format';
+import { formatPayroll as fmtKz } from '@/lib/format';
 import { Input } from '@/components/ui/Input';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { WalletStat } from '@/components/roi-impact/WalletStat';

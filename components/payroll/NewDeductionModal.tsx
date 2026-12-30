@@ -3,7 +3,7 @@
 // "Por tipo de dedução" depois de publicada.
 'use client';
 
-import { platformCurrency } from '@/lib/format';
+import { PAYROLL_CURRENCY } from '@/lib/format';
 import { useState } from 'react';
 import { useApiMutation } from '@/hooks/useApiQuery';
 import { apiClient } from '@/lib/apiClient';
@@ -25,7 +25,7 @@ import {
 
 const methodItems = () => [
   { value: 'PERCENT', label: 'Percentagem do salário bruto' },
-  { value: 'FIXED', label: `Montante fixo (${platformCurrency()})` },
+  { value: 'FIXED', label: `Montante fixo (${PAYROLL_CURRENCY})` },
 ];
 
 export interface NewDeductionModalProps {
@@ -121,7 +121,7 @@ export function NewDeductionModal({ onClose }: NewDeductionModalProps) {
               label={
                 method === 'PERCENT'
                   ? 'Taxa (%) *'
-                  : `Montante (${platformCurrency()}) *`
+                  : `Montante (${PAYROLL_CURRENCY}) *`
               }
               htmlFor="ded-value"
             >

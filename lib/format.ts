@@ -208,3 +208,10 @@ export function formatDateTimeShort(
 ): string {
   return formatDateTime(value, { dateStyle: 'short', timeStyle: 'short' });
 }
+
+/** Salários e recibos: calculados pela lei angolana, sempre em AOA. */
+export const PAYROLL_CURRENCY = 'AOA';
+
+export function formatPayroll(value: number | null | undefined): string {
+  return formatMoney(value, PAYROLL_CURRENCY);
+}

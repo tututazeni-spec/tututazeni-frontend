@@ -5,7 +5,7 @@
 'use client';
 
 import { Building2, Coins, FileText, ShieldCheck, User } from 'lucide-react';
-import { formatKz as fmtKz } from '@/lib/format';
+import { formatPayroll as fmtKz } from '@/lib/format';
 import type { TaxConfig } from './insightTypes';
 
 const pct = (r: number) => `${(r * 100).toFixed(2).replace(/\.?0+$/, '')}%`;

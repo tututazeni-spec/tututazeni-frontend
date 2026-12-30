@@ -1,6 +1,6 @@
 'use client';
 
-import { platformCurrency } from '@/lib/format';
+import { PAYROLL_CURRENCY } from '@/lib/format';
 import { useState } from 'react';
 import { useApiMutation } from '@/hooks/useApiQuery';
 import { apiClient } from '@/lib/apiClient';
@@ -96,10 +96,7 @@ export function RecalcPayslipModal({
               className="w-full"
             />
           </FormField>
-          <FormField
-            label={`Bónus (${platformCurrency()})`}
-            htmlFor="rpm-bonus"
-          >
+          <FormField label={`Bónus (${PAYROLL_CURRENCY})`} htmlFor="rpm-bonus">
             <Input
               id="rpm-bonus"
               type="number"
@@ -110,7 +107,7 @@ export function RecalcPayslipModal({
             />
           </FormField>
           <FormField
-            label={`Adiantamento (${platformCurrency()})`}
+            label={`Adiantamento (${PAYROLL_CURRENCY})`}
             htmlFor="rpm-advance"
           >
             <Input

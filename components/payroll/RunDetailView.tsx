@@ -15,7 +15,10 @@ import { useApiQuery, useApiMutation } from '@/hooks/useApiQuery';
 import { apiClient } from '@/lib/apiClient';
 import { queryKeys } from '@/lib/queryKeys';
 import { STALE_TIME } from '@/lib/queryClient';
-import { formatKz as fmtKz, formatDateTime as fmtDateTime } from '@/lib/format';
+import {
+  formatPayroll as fmtKz,
+  formatDateTime as fmtDateTime,
+} from '@/lib/format';
 import { Button } from '@/components/ui/Button';
 import { Textarea } from '@/components/ui/Textarea';
 import { Skeleton } from '@/components/ui/Skeleton';
