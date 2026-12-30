@@ -9,7 +9,7 @@
 
 'use client';
 
-import { formatKz, platformCurrency } from '@/lib/format';
+import { platformCurrency, formatOfficial } from '@/lib/format';
 import { useState } from 'react';
 import { AlertCircle, Plus, Trash2 } from 'lucide-react';
 import { useApiMutation, useApiQuery } from '@/hooks/useApiQuery';
@@ -1230,7 +1230,7 @@ export function TrainingFormModal({
               <AlertCard
                 variant="danger"
                 title="Custos superiores ao orçamento previsto"
-                message={`A soma dos custos (${formatKz(costsTotal)}) excede o orçamento previsto (${formatKz(budget)}). Reduza os custos ou aumente o orçamento em Planeamento.`}
+                message={`A soma dos custos (${formatOfficial(costsTotal)}) excede o orçamento previsto (${formatOfficial(budget)}). Reduza os custos ou aumente o orçamento em Planeamento.`}
               />
             )}
             <p className="text-xs text-ink-faint">

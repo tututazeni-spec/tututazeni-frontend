@@ -6,7 +6,7 @@
 import { useState } from 'react';
 import { FileSignature } from 'lucide-react';
 import { useOffers } from '@/hooks/useRecruitment';
-import { formatDate, formatMoney } from '@/lib/format';
+import { formatDate, formatOfficial } from '@/lib/format';
 import { resolveBadge } from '@/lib/statusBadge';
 import { Button } from '@/components/ui/Button';
 import { EmptyState } from '@/components/ui/EmptyState';
@@ -111,7 +111,7 @@ export function OffersTab({ canManage }: OffersTabProps) {
                         </TableCell>
                         <TableCell>{o.positionTitle}</TableCell>
                         <TableCell>
-                          {formatMoney(Number(o.salary), o.currency)}
+                          {formatOfficial(Number(o.salary), o.currency)}
                         </TableCell>
                         <TableCell>
                           {o.validUntil ? formatDate(o.validUntil) : '—'}

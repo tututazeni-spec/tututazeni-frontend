@@ -6,7 +6,7 @@
 
 'use client';
 
-import { formatAmount } from '@/lib/format';
+import { formatMoney } from '@/lib/format';
 import { useState } from 'react';
 import { CalendarClock, CircleCheck, Gauge } from 'lucide-react';
 import { NavyStatCard } from '@/components/ui/NavyStatCard';
@@ -742,7 +742,7 @@ const COST_ORDER = Object.keys(COST_LABEL) as CostCategory[];
 
 function money(n: number | null, currency: string): string | null {
   if (n === null) return null;
-  return `${formatAmount(n)} ${currency}`;
+  return formatMoney(n, currency);
 }
 
 function monthLabel(m: string): string {

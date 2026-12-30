@@ -26,6 +26,25 @@ export function platformCurrency(): string {
   return currentCurrency;
 }
 
+export interface DisplayConversion {
+  base: string;
+  currency: string;
+  rate: number;
+  rateDate: string;
+}
+
+// Conversão só de apresentação: os dados e os campos de edição não mudam.
+let conversion: DisplayConversion | null = null;
+
+export function setDisplayConversion(next?: DisplayConversion | null): void {
+  conversion = next ?? null;
+}
+
+/** A conversão activa, se ainda corresponder à moeda da plataforma. */
+export function displayConversion(): DisplayConversion | null {
+  return conversion?.base === currentCurrency ? conversion : null;
+}
+
 const DEFAULT_DATE_OPTS: Intl.DateTimeFormatOptions = {
   day: '2-digit',
   month: 'short',
@@ -108,8 +127,7 @@ export function formatAmount(value: number): string {
  * `null`/`undefined` devolvem '—'; 0 é um valor válido e mostra "0,00 AOA".
  */
 export function formatKz(value: number | null | undefined): string {
-  if (value === null || value === undefined) return '—';
-  return `${formatAmount(value)} ${currentCurrency}`;
+  return formatMoney(value);
 }
 
 /**
@@ -199,6 +217,19 @@ export function formatMoney(
   currency = currentCurrency,
 ): string {
   if (value === null || value === undefined) return '—';
+  const active = displayConversion();
+  if (active && currency === currentCurrency) {
+    return `${formatAmount(value * active.rate)} ${active.currency}`;
+  }
+  return formatOfficial(value, currency);
+}
+
+/** Sem conversão: propostas, recibos, ficheiros bancários e mensagens de formulário. */
+export function formatOfficial(
+  value: number | null | undefined,
+  currency = currentCurrency,
+): string {
+  if (value === null || value === undefined) return '—';
   return `${formatAmount(value)} ${currency}`;
 }
 
@@ -213,5 +244,5 @@ export function formatDateTimeShort(
 export const PAYROLL_CURRENCY = 'AOA';
 
 export function formatPayroll(value: number | null | undefined): string {
-  return formatMoney(value, PAYROLL_CURRENCY);
+  return formatOfficial(value, PAYROLL_CURRENCY);
 }

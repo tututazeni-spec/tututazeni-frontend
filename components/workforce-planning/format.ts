@@ -2,7 +2,7 @@
 // Utilitários de apresentação do módulo 12. O backend serializa `Decimal` como string; a conversão
 // para número fica aqui, num único sítio, para que a apresentação seja consistente.
 
-import { formatAmount, platformCurrency } from '@/lib/format';
+import { formatMoney, platformCurrency } from '@/lib/format';
 import type { DecimalString } from './types';
 
 /** Converte um Decimal serializado (string) ou número em `number`; vazio/inválido → 0. */
@@ -17,7 +17,7 @@ export function money(
   v: DecimalString | number | null | undefined,
   currency = platformCurrency(),
 ): string {
-  return `${formatAmount(num(v))} ${currency}`;
+  return formatMoney(num(v), currency);
 }
 
 /** Valor abreviado para eixos/cartões densos (1,2 M, 340 mil). */
