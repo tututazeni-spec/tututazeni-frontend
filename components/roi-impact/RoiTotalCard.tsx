@@ -56,12 +56,12 @@ export function RoiTotalCard({
   const dim = roi < 0;
 
   return (
-    <div className="overflow-hidden rounded-panel bg-gradient-to-br from-brand via-brand-mid to-brand-dark p-4 text-center text-white shadow-[0_8px_24px_rgba(15,31,61,0.25)]">
+    <div className="overflow-hidden rounded-panel bg-gradient-to-br from-brand via-brand-mid to-brand-dark p-4 text-white shadow-[0_8px_24px_rgba(15,31,61,0.25)]">
       <h3 className="mb-2 font-display text-base font-bold uppercase tracking-wide">
         ROI Total do Investimento em Pessoas
       </h3>
 
-      <div className="flex flex-col items-center justify-center gap-4 md:flex-row md:gap-8">
+      <div className="flex flex-col items-center gap-4 md:flex-row md:gap-8">
         <motion.div
           className="relative shrink-0"
           style={{ width: size, height: size }}
@@ -114,8 +114,8 @@ export function RoiTotalCard({
           </span>
         </motion.div>
 
-        <div className="min-w-0">
-          <div className="flex flex-wrap items-stretch justify-center gap-x-8 gap-y-2">
+        <div className="min-w-0 flex-1">
+          <div className="flex flex-wrap items-stretch gap-x-8 gap-y-2">
             <div>
               <p className="font-body text-sm text-white/70">
                 Rácio Benefício-Custo
@@ -126,7 +126,7 @@ export function RoiTotalCard({
             <div>
               <p className="font-body text-sm text-white/70">Estado</p>
               <p
-                className="mt-1 flex items-center justify-center gap-2 font-display text-xl font-semibold"
+                className="mt-1 flex items-center gap-2 font-display text-xl font-semibold"
                 style={{ color: status.color }}
               >
                 <span
@@ -167,7 +167,7 @@ export function RoiTotalCard({
         onClick={() => setShowInfo((v) => !v)}
         aria-expanded={showInfo}
         aria-controls={infoId}
-        className="mx-auto mt-3 flex h-auto gap-3 bg-transparent px-1 py-1 font-normal"
+        className="mt-3 h-auto gap-3 bg-transparent px-1 py-1 font-normal"
       >
         <span className="relative flex h-7 w-7 shrink-0 items-center justify-center">
           {!reduce && !showInfo && (
