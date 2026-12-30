@@ -1,7 +1,7 @@
 // components/roi-impact/BreakdownBannerCard.tsx
 // Card de repartição do ROI (relatório por dimensão). Desenho baseado em
 // public/images/roi por departamento.jpeg, em azul-marinho: foto esbatida à
-// direita e linha verde. A altura acompanha o nº de linhas.
+// direita. A altura acompanha o nº de linhas.
 
 import Image from 'next/image';
 
@@ -37,15 +37,10 @@ export function BreakdownBannerCard({
         />
       </div>
 
-      {/* Mesmas medidas do card simples anterior; a linha verde é absoluta
-          para não acrescentar altura. */}
+      {/* Mesmas medidas do card simples anterior. */}
       <div className="relative p-card">
-        <h4 className="relative mb-2 font-body text-xs font-semibold uppercase tracking-wide">
+        <h4 className="mb-2 font-body text-xs font-semibold uppercase tracking-wide">
           {title}
-          <span
-            aria-hidden
-            className="absolute -bottom-1 left-0 h-0.5 w-12 bg-success"
-          />
         </h4>
         {rows.length === 0 ? (
           <p className="font-body text-sm text-white/80">Sem dados</p>
