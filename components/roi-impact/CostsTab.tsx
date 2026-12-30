@@ -32,6 +32,7 @@ import type {
   CostConsolidationData,
   CostConsolidationRow,
   CostEntryListData,
+  CostEntryRow,
 } from './types';
 
 export function CostsTab() {
@@ -82,6 +83,8 @@ export function CostsTab() {
         }),
     },
   );
+
+  const [entryToDelete, setEntryToDelete] = useState<CostEntryRow | null>(null);
 
   const remove = useApiMutation(
     (id: number) => apiClient.delete(`/roi-impact/costs/${id}`),
@@ -320,8 +323,9 @@ export function CostsTab() {
                     size="sm"
                     intent="ghost"
                     className="border-0 px-[8.4px] py-[2.8px] leading-none shadow-none"
+                    aria-label="Apagar linha de custo"
                     loading={remove.isPending}
-                    onClick={() => remove.mutate(e.id)}
+                    onClick={() => setEntryToDelete(e)}
                   >
                     <Trash2 size={11} strokeWidth={1.75} />
                   </Button>
@@ -343,6 +347,20 @@ export function CostsTab() {
             setToDelete(null);
           }}
           onCancel={() => setToDelete(null)}
+        />
+      )}
+
+      {entryToDelete && (
+        <ConfirmDialog
+          title="Apagar linha de custo"
+          message={`Apagar a linha «${COST_SUBCATEGORY_LABELS[entryToDelete.subCategory] ?? entryToDelete.subCategory}» no valor de ${fmt$(entryToDelete.amount)}? Esta ação não pode ser desfeita.`}
+          confirmLabel="Apagar"
+          destructive
+          onConfirm={() => {
+            remove.mutate(entryToDelete.id);
+            setEntryToDelete(null);
+          }}
+          onCancel={() => setEntryToDelete(null)}
         />
       )}
 
