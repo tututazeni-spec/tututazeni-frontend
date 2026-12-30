@@ -1,0 +1,48 @@
+// components/roi-impact/currencies.ts
+// Moedas (códigos ISO 4217) que se podem escolher nas Configurações do ROI.
+
+const CURRENCIES: [code: string, name: string][] = [
+  ['AOA', 'Kwanza angolano'],
+  ['USD', 'Dólar americano'],
+  ['EUR', 'Euro'],
+  ['GBP', 'Libra esterlina'],
+  ['ZAR', 'Rand sul-africano'],
+  ['BRL', 'Real brasileiro'],
+  ['CNY', 'Yuan chinês'],
+  ['MZN', 'Metical moçambicano'],
+  ['CVE', 'Escudo cabo-verdiano'],
+  ['STN', 'Dobra de São Tomé e Príncipe'],
+  ['XOF', 'Franco CFA da África Ocidental'],
+  ['XAF', 'Franco CFA da África Central'],
+  ['NAD', 'Dólar namibiano'],
+  ['BWP', 'Pula do Botsuana'],
+  ['ZMW', 'Kwacha zambiano'],
+  ['CDF', 'Franco congolês'],
+  ['NGN', 'Naira nigeriana'],
+  ['GHS', 'Cedi ganês'],
+  ['KES', 'Xelim queniano'],
+  ['TZS', 'Xelim tanzaniano'],
+  ['EGP', 'Libra egípcia'],
+  ['MAD', 'Dirham marroquino'],
+  ['CHF', 'Franco suíço'],
+  ['CAD', 'Dólar canadiano'],
+  ['AUD', 'Dólar australiano'],
+  ['JPY', 'Iene japonês'],
+  ['INR', 'Rupia indiana'],
+  ['AED', 'Dirham dos Emirados'],
+  ['SAR', 'Rial saudita'],
+  ['SEK', 'Coroa sueca'],
+  ['NOK', 'Coroa norueguesa'],
+  ['DKK', 'Coroa dinamarquesa'],
+  ['PLN', 'Zlóti polaco'],
+  ['TRY', 'Lira turca'],
+  ['MXN', 'Peso mexicano'],
+  ['ARS', 'Peso argentino'],
+  ['CLP', 'Peso chileno'],
+  ['COP', 'Peso colombiano'],
+];
+
+export const ROI_CURRENCY_OPTIONS = CURRENCIES.map(([value, name]) => ({
+  value,
+  label: `${value} — ${name}`,
+}));

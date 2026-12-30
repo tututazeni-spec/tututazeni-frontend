@@ -34,7 +34,7 @@ import { INITIATIVE_TYPE_LABELS, BENEFIT_TYPE_LABELS } from './utils';
 import { BENEFIT_UNITS } from './unitValues';
 import { BENEFIT_FORMULA_OPTIONS } from './benefitFormulas';
 import { Combobox } from '@/components/ui/Combobox';
-import { CURRENCY_OPTIONS } from '@/components/recruitment/vacancyOptions';
+import { ROI_CURRENCY_OPTIONS } from './currencies';
 import { MoneyInput } from '@/components/recruitment/MoneyInput';
 import type { RoiConfigData } from './types';
 import { Checkbox } from '@/components/ui/Checkbox';
@@ -53,9 +53,9 @@ const ROLE_LABELS: Record<Role, string> = {
 
 // Mantém na lista uma moeda já gravada que não esteja nas sugestões.
 function currencyItems(current: string) {
-  return !current || CURRENCY_OPTIONS.some((o) => o.value === current)
-    ? CURRENCY_OPTIONS
-    : [{ value: current, label: current }, ...CURRENCY_OPTIONS];
+  return !current || ROI_CURRENCY_OPTIONS.some((o) => o.value === current)
+    ? ROI_CURRENCY_OPTIONS
+    : [{ value: current, label: current }, ...ROI_CURRENCY_OPTIONS];
 }
 
 function formulaItems(type: string) {
