@@ -39,7 +39,12 @@ import {
   TableHeaderCell,
   TableRow,
 } from '@/components/ui/Table';
-import { fmt$, INITIATIVE_TYPE_LABELS, ROI_REPORT_LABELS } from './utils';
+import {
+  ANALYSIS_STATUS_LABELS,
+  fmt$,
+  INITIATIVE_TYPE_LABELS,
+  ROI_REPORT_LABELS,
+} from './utils';
 import type {
   ExecutiveData,
   ImpactByIndicatorData,
@@ -279,21 +284,28 @@ function ReportBody({
             tone="green"
           />
           <RoiDonutStat zoom tight label="ROI médio" roi={d.avgRoi} />
-          <div className="col-span-2 overflow-hidden rounded-panel bg-surface text-white shadow-[0_8px_24px_rgba(15,31,61,0.25)] md:col-span-4">
-            <div className="bg-brand-dark px-5 py-3">
-              <h4 className="font-display text-sm font-semibold text-white">
-                Por estado
-              </h4>
+          <Card className="col-span-2 md:col-span-4">
+            <div className="overflow-x-auto">
+              <Table>
+                <TableHead>
+                  <TableRow>
+                    <TableHeaderCell>Estado</TableHeaderCell>
+                    <TableHeaderCell>Análises</TableHeaderCell>
+                  </TableRow>
+                </TableHead>
+                <TableBody>
+                  {d.byStatus.map((row) => (
+                    <TableRow key={row.status}>
+                      <TableCell>
+                        {ANALYSIS_STATUS_LABELS[row.status] ?? row.status}
+                      </TableCell>
+                      <TableCell>{row.count}</TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
             </div>
-            <ul className="space-y-1 bg-brand p-4 text-sm text-white">
-              {d.byStatus.map((s) => (
-                <li key={s.status} className="flex justify-between">
-                  <span className="text-white">{s.status}</span>
-                  <span className="font-semibold text-white">{s.count}</span>
-                </li>
-              ))}
-            </ul>
-          </div>
+          </Card>
         </div>
       );
     }
