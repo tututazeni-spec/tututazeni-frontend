@@ -774,7 +774,6 @@ interface CostsFormProps {
 
 function CostsForm({ data, saving, onSave, onCancel }: CostsFormProps) {
   const [month, setMonth] = useState(data.month ?? currentMonth());
-  const [currency, setCurrency] = useState(data.currency);
   const [amounts, setAmounts] = useState<Record<CostCategory, string>>(
     () =>
       Object.fromEntries(
@@ -792,8 +791,7 @@ function CostsForm({ data, saving, onSave, onCancel }: CostsFormProps) {
     (e) => !Number.isFinite(e.amount) || e.amount < 0,
   );
   const validMonth = /^\d{4}-(0[1-9]|1[0-2])$/.test(month);
-  const validCurrency = /^[A-Za-z]{3}$/.test(currency.trim());
-  const ok = validMonth && validCurrency && entries.length > 0 && !invalid;
+  const ok = validMonth && entries.length > 0 && !invalid;
 
   return (
     <Card>
@@ -808,14 +806,6 @@ function CostsForm({ data, saving, onSave, onCancel }: CostsFormProps) {
               type="month"
               value={month}
               onChange={(e) => setMonth(e.target.value)}
-            />
-          </FormField>
-          <FormField label="Moeda (ISO)" htmlFor="cost-currency">
-            <Input
-              id="cost-currency"
-              value={currency}
-              maxLength={3}
-              onChange={(e) => setCurrency(e.target.value.toUpperCase())}
             />
           </FormField>
         </div>
@@ -839,11 +829,9 @@ function CostsForm({ data, saving, onSave, onCancel }: CostsFormProps) {
           <p className="font-body text-xs text-danger-ink">
             {!validMonth
               ? 'Escolha o mês'
-              : !validCurrency
-                ? 'Moeda: 3 letras (ex.: EUR)'
-                : invalid
-                  ? 'Valores têm de ser números ≥ 0'
-                  : 'Indique pelo menos um custo'}
+              : invalid
+                ? 'Valores têm de ser números ≥ 0'
+                : 'Indique pelo menos um custo'}
           </p>
         )}
         <div className="flex justify-end gap-3">
@@ -852,13 +840,7 @@ function CostsForm({ data, saving, onSave, onCancel }: CostsFormProps) {
           </Button>
           <Button
             disabled={!ok || saving}
-            onClick={() =>
-              onSave({
-                month,
-                currency: currency.trim().toUpperCase(),
-                entries,
-              })
-            }
+            onClick={() => onSave({ month, entries })}
           >
             {saving ? 'A guardar…' : 'Guardar custos'}
           </Button>

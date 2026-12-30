@@ -4,6 +4,7 @@
 // nenhuma taxa ou encargo fixo no código. Fluxo: revisão → validação (Finanças) → aprovação (Direção).
 'use client';
 
+import { platformCurrency } from '@/lib/format';
 import { useEffect, useMemo, useState } from 'react';
 import {
   Calculator,
@@ -609,7 +610,7 @@ export function HrBudgetTab() {
         <NewBudgetModal
           onClose={() => setCreating(false)}
           onCreated={setSelected}
-          baseCurrency={settings.data?.baseCurrency ?? 'AOA'}
+          baseCurrency={settings.data?.baseCurrency ?? platformCurrency()}
         />
       )}
       {reasonFor && (

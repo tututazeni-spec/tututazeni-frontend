@@ -13,9 +13,6 @@ const ALLOWED = [
   'components/roi-impact/currencies.ts',
   // Reconhecem a sigla em texto vindo do backend.
   'components/roi-impact/utils.ts',
-  // Saem na tarefa 4 (omissão de moeda dos registos).
-  'components/recruitment/VacancyFormModal.tsx',
-  'components/workforce-planning/HrBudgetTab.tsx',
 ];
 
 function sources(dir: string): string[] {

@@ -5,6 +5,7 @@
 
 'use client';
 
+import { platformCurrency } from '@/lib/format';
 import { useState } from 'react';
 import { AlertCircle, X } from 'lucide-react';
 import {
@@ -75,7 +76,7 @@ export function OfferFormModal({
   const positionItems = [...new Set(positions.options.map((p) => p.label))].map(
     (name) => ({ value: name, label: name }),
   );
-  const [currency, setCurrency] = useState(o?.currency ?? '');
+  const [currency, setCurrency] = useState(o?.currency ?? platformCurrency());
   const [salary, setSalary] = useState(o ? String(Number(o.salary)) : '');
   const [allowances, setAllowances] = useState(
     (o?.allowances ?? []).map((a) => ({
