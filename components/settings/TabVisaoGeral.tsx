@@ -6,6 +6,7 @@
 
 import { apiClient } from '@/lib/apiClient';
 import { queryKeys } from '@/lib/queryKeys';
+import { CURRENCY_ITEMS } from '@/lib/currencies';
 import { useApiMutation, useApiQuery } from '@/hooks/useApiQuery';
 import { useServerDraft } from '@/hooks/useServerDraft';
 import { useToast } from '@/providers/ToastProvider';
@@ -337,19 +338,14 @@ export function TabVisaoGeral() {
                 onValueChange={(v) => set('defaultLanguage', v)}
               />
             </FormField>
-            <FormField
-              label="Moeda"
-              htmlFor="defaultCurrency"
-              hint="Código ISO, ex.: AOA"
-            >
-              <Input
-                id="defaultCurrency"
+            <FormField label="Moeda" htmlFor="defaultCurrency">
+              <Select
                 className="w-full"
-                maxLength={3}
-                value={text('defaultCurrency')}
-                onChange={(e) =>
-                  set('defaultCurrency', e.target.value.toUpperCase())
-                }
+                label="Moeda"
+                placeholder="Selecionar moeda"
+                items={CURRENCY_ITEMS}
+                value={form.defaultCurrency}
+                onValueChange={(v) => set('defaultCurrency', v)}
               />
             </FormField>
             <FormField label="Formato de data" htmlFor="dateFormat">
