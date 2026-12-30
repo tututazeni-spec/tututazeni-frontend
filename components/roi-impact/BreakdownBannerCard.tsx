@@ -26,7 +26,7 @@ export function BreakdownBannerCard({
     <div className="relative overflow-hidden rounded-card bg-brand-dark text-white shadow-[0_8px_24px_rgba(15,31,61,0.25)]">
       <div
         aria-hidden
-        className="absolute inset-y-0 right-0 w-3/5 opacity-20 [mask-image:linear-gradient(to_right,transparent,black_60%)]"
+        className="absolute inset-y-0 right-0 w-3/5 opacity-40 [mask-image:linear-gradient(to_right,transparent,black_60%)]"
       >
         <Image
           src={image}
