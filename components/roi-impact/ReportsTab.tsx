@@ -311,7 +311,7 @@ function ReportBody({
     case 'roi-by-dimension': {
       const d = data as RoiByDimensionData;
       return (
-        <div className="grid grid-cols-1 items-start gap-4 md:grid-cols-3">
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
           <BreakdownBannerCard
             title="Por departamento"
             image="/images/predios.jpg"

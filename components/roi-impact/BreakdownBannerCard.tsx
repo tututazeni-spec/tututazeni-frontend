@@ -23,7 +23,7 @@ export function BreakdownBannerCard({
   rows,
 }: BreakdownBannerCardProps) {
   return (
-    <div className="relative flex min-h-[190px] flex-col overflow-hidden rounded-panel bg-brand-dark text-white shadow-[0_8px_24px_rgba(15,31,61,0.25)]">
+    <div className="relative overflow-hidden rounded-card bg-brand-dark text-white shadow-[0_8px_24px_rgba(15,31,61,0.25)]">
       <div
         aria-hidden
         className="absolute inset-y-0 right-0 w-3/5 opacity-20 [mask-image:linear-gradient(to_right,transparent,black_60%)]"
@@ -37,26 +37,26 @@ export function BreakdownBannerCard({
         />
       </div>
 
-      <div className="relative flex-1 p-5">
-        <h4 className="font-display text-xl font-bold leading-tight">
+      {/* Mesmas medidas do card simples anterior; a linha verde é absoluta
+          para não acrescentar altura. */}
+      <div className="relative p-card">
+        <h4 className="relative mb-2 font-body text-xs font-semibold uppercase tracking-wide">
           {title}
+          <span
+            aria-hidden
+            className="absolute -bottom-1 left-0 h-0.5 w-12 bg-success"
+          />
         </h4>
-        <span aria-hidden className="mt-3 block h-0.5 w-24 bg-success" />
         {rows.length === 0 ? (
-          <p className="mt-4 font-body text-sm text-white/80">Sem dados</p>
+          <p className="font-body text-sm text-white/80">Sem dados</p>
         ) : (
-          <ul className="mt-4 space-y-2 font-body text-sm">
+          <ul className="space-y-1 text-sm">
             {rows.map((r) => (
-              <li
-                key={String(r.key)}
-                className="flex items-baseline justify-between gap-3"
-              >
+              <li key={String(r.key)} className="flex justify-between gap-3">
                 <span className="min-w-0 break-words text-white/85">
                   {r.label}
                 </span>
-                <span className="shrink-0 font-display text-lg font-bold">
-                  {r.avgRoi}%
-                </span>
+                <span className="shrink-0 font-semibold">{r.avgRoi}%</span>
               </li>
             ))}
           </ul>
