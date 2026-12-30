@@ -32,6 +32,9 @@ import { DepartmentUserPicker } from '@/components/departments/DepartmentUserPic
 import type { DirectoryUser } from '@/components/departments/departmentFormData';
 import { INITIATIVE_TYPE_LABELS, BENEFIT_TYPE_LABELS } from './utils';
 import { BENEFIT_UNITS } from './unitValues';
+import { BENEFIT_FORMULA_OPTIONS } from './benefitFormulas';
+import { Combobox } from '@/components/ui/Combobox';
+import { CURRENCY_OPTIONS } from '@/components/recruitment/vacancyOptions';
 import { MoneyInput } from '@/components/recruitment/MoneyInput';
 import type { RoiConfigData } from './types';
 import { Checkbox } from '@/components/ui/Checkbox';
@@ -60,6 +63,23 @@ const ROLE_COLORS: Record<Role, string> = {
   INSTRUCTOR_EXTERNO: '#B8860B',
   AUDITOR: '#6E56CF',
 };
+
+// Mantém na lista uma moeda já gravada que não esteja nas sugestões.
+function currencyItems(current: string) {
+  return !current || CURRENCY_OPTIONS.some((o) => o.value === current)
+    ? CURRENCY_OPTIONS
+    : [{ value: current, label: current }, ...CURRENCY_OPTIONS];
+}
+
+function formulaItems(type: string) {
+  return [
+    { value: '', label: 'Sem fórmula' },
+    ...(BENEFIT_FORMULA_OPTIONS[type] ?? []).map((f) => ({
+      value: f,
+      label: f,
+    })),
+  ];
+}
 
 interface ConfigCardProps {
   title: string;
@@ -209,6 +229,13 @@ export function ConfigTab() {
     saveMutation.mutate({ ...form, defaultMeasurementPeriods: periods });
   };
 
+  const setFormula = (type: string, formula: string) => {
+    const next = { ...form.benefitConversionFormulas };
+    if (formula) next[type] = formula;
+    else delete next[type];
+    setForm({ ...form, benefitConversionFormulas: next });
+  };
+
   return (
     <div className="max-w-6xl space-y-8">
       <section aria-label="Metodologia de cálculo" className="space-y-3">
@@ -229,13 +256,12 @@ export function ConfigTab() {
           >
             <div className="grid grid-cols-1 gap-4">
               <FormField label="Moeda" htmlFor="roi-cfg-currency">
-                <Input
-                  id="roi-cfg-currency"
+                <Combobox
+                  label="Moeda"
+                  placeholder="Selecionar moeda"
+                  items={currencyItems(form.currency)}
                   value={form.currency}
-                  onChange={(e) =>
-                    setForm({ ...form, currency: e.target.value })
-                  }
-                  className="w-full"
+                  onValueChange={(currency) => setForm({ ...form, currency })}
                 />
               </FormField>
               <FormField
@@ -377,7 +403,7 @@ export function ConfigTab() {
 
         <ConfigCard
           title="Fórmulas de conversão de benefícios não financeiros"
-          subtitle='Como converter cada tipo de benefício em valor monetário — texto livre usado como guia na Etapa 3 do assistente "Nova Análise de ROI".'
+          subtitle='Como converter cada tipo de benefício em valor monetário — escolha uma fórmula ou escreva a sua. Serve de guia na Etapa 3 do assistente "Nova Análise de ROI".'
         >
           <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
             {Object.entries(BENEFIT_TYPE_LABELS).map(([type, label]) => (
@@ -386,26 +412,13 @@ export function ConfigTab() {
                 label={label}
                 htmlFor={`roi-cfg-formula-${type}`}
               >
-                <Input
-                  id={`roi-cfg-formula-${type}`}
-                  placeholder="ex.: output/hora × salário/hora"
-                  value={form.benefitConversionFormulas[type] ?? ''}
-                  onChange={(e) =>
-                    setForm({
-                      ...form,
-                      benefitConversionFormulas: {
-                        ...form.benefitConversionFormulas,
-                        ...(e.target.value
-                          ? { [type]: e.target.value }
-                          : Object.fromEntries(
-                              Object.entries(
-                                form.benefitConversionFormulas,
-                              ).filter(([k]) => k !== type),
-                            )),
-                      },
-                    })
-                  }
-                  className="w-full"
+                <Combobox
+                  allowCustom
+                  label={`Fórmula: ${label}`}
+                  searchPlaceholder="Filtrar ou escrever a sua fórmula…"
+                  items={formulaItems(type)}
+                  value={form.benefitConversionFormulas[type]}
+                  onValueChange={(formula) => setFormula(type, formula)}
                 />
               </FormField>
             ))}
