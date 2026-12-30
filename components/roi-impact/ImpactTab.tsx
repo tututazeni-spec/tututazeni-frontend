@@ -143,7 +143,7 @@ export function ImpactTab() {
       </div>
 
       {(byCategory?.length ?? 0) > 0 && (
-        <div className="flex flex-wrap items-stretch gap-4">
+        <div className="flex flex-wrap items-start gap-4">
           <Card className="shrink-0">
             <CardBody>
               <DonutChart
@@ -157,7 +157,7 @@ export function ImpactTab() {
               />
             </CardBody>
           </Card>
-          <div className="grid flex-1 grid-cols-[repeat(auto-fit,minmax(11rem,1fr))] gap-4">
+          <div className="grid flex-1 grid-cols-2 gap-4 md:grid-cols-4">
             {byCategory!.map((c, i) => {
               const pct =
                 c.avgAttributionPercent != null
