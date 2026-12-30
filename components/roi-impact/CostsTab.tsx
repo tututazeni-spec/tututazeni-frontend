@@ -134,37 +134,37 @@ export function CostsTab() {
             zoom
             money="bills"
             tight
-            image="/images/carteira.png"
+            image="/images/carteira-vermelha.png"
             label="Custo direto total"
             value={fmt$(grandTotal.direct)}
-            tone="blue"
+            tone="red"
           />
           <WalletStat
             zoom
             money="coins"
             tight
-            image="/images/carteira.png"
+            image="/images/carteira-vermelha.png"
             label="Custo indireto total"
             value={fmt$(grandTotal.indirect)}
-            tone="orange"
+            tone="red"
           />
           <WalletStat
             zoom
             money="stack"
             tight
-            image="/images/carteira.png"
+            image="/images/carteira-vermelha.png"
             label="Custo de oportunidade total"
             value={fmt$(grandTotal.opportunity)}
-            tone="green"
+            tone="red"
           />
           <WalletStat
             zoom
             money="fan"
             tight
-            image="/images/carteira-vermelha.png"
+            image="/images/carteira.png"
             label="Investimento total"
             value={fmt$(grandTotal.total)}
-            tone="red"
+            tone="blue"
           />
           <NavyStatCard
             icon={Layers}
