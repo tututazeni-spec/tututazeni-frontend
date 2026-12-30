@@ -101,7 +101,7 @@ export function ScenarioDetailModal({ id, onClose }: ScenarioDetailModalProps) {
                 <th className="px-3 py-2">Custo</th>
                 <th className="px-3 py-2">Benefício</th>
                 <th className="px-3 py-2">ROI</th>
-                <th className="px-3 py-2">Payback</th>
+                <th className="px-3 py-2">Prazo de retorno</th>
               </tr>
             </thead>
             <tbody>

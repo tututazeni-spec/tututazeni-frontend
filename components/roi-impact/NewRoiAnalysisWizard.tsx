@@ -899,7 +899,7 @@ export function NewRoiAnalysisWizard({ onClose }: NewRoiAnalysisWizardProps) {
                     </strong>
                   </NavyPanelRow>
                   <NavyPanelRow icon={Clock}>
-                    Payback:{' '}
+                    Prazo de retorno:{' '}
                     <strong>
                       {result.paybackMonths != null
                         ? `${result.paybackMonths} meses`

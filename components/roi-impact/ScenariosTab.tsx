@@ -179,7 +179,7 @@ export function ScenariosTab() {
                         ROI projectado
                       </TableHeaderCell>
                       <TableHeaderCell className="text-white">
-                        Payback
+                        Prazo de retorno
                       </TableHeaderCell>
                       <TableHeaderCell className="text-white" />
                     </TableRow>

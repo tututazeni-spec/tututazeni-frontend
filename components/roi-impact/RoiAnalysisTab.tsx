@@ -192,7 +192,7 @@ export function RoiAnalysisTab() {
                   highlight: true,
                 },
                 {
-                  label: 'Payback',
+                  label: 'Prazo de retorno',
                   value:
                     a.paybackMonths != null ? `${a.paybackMonths} meses` : '—',
                   highlight: true,
