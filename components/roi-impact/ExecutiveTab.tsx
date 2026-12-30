@@ -224,6 +224,7 @@ export function ExecutiveTab() {
         {cards.map((c) =>
           c.chart === 'donut' ? (
             <DonutStatCard
+              spin
               key={c.label}
               label={c.label}
               value={c.rate ?? 0}

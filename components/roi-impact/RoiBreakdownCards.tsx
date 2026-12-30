@@ -7,6 +7,8 @@
 'use client';
 
 import { RingArc } from '@/components/ui/RingArc';
+import { CountUp } from '@/components/ui/CountUp';
+import { DonutSpin } from '@/components/ui/DonutSpin';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { motion } from 'framer-motion';
 import type { ReactNode } from 'react';
@@ -297,42 +299,44 @@ export function RoiRing({ avg, label, parts }: RoiRingProps) {
 
   return (
     <div className="relative aspect-square w-full max-w-[270px]">
-      <svg
-        width="100%"
-        height="100%"
-        viewBox={`0 0 ${size} ${size}`}
-        role="img"
-        aria-label={label}
-        className="-rotate-90"
-      >
-        <circle
-          cx={c}
-          cy={c}
-          r={r}
-          fill="none"
-          stroke="#E5E7EB"
-          strokeWidth={stroke}
-        />
-        {parts.map((p, i) => (
-          <RingArc
-            replay
-            key={p.key}
+      <DonutSpin className="h-full w-full">
+        <svg
+          width="100%"
+          height="100%"
+          viewBox={`0 0 ${size} ${size}`}
+          role="img"
+          aria-label={label}
+          className="-rotate-90"
+        >
+          <circle
             cx={c}
             cy={c}
             r={r}
             fill="none"
-            stroke={p.color}
+            stroke="#E5E7EB"
             strokeWidth={stroke}
-            dash={`${lens[i]} ${circ - lens[i]}`}
-            circ={circ}
-            // soma dos comprimentos anteriores
-            strokeDashoffset={-lens.slice(0, i).reduce((s, l) => s + l, 0)}
           />
-        ))}
-      </svg>
+          {parts.map((p, i) => (
+            <RingArc
+              replay
+              key={p.key}
+              cx={c}
+              cy={c}
+              r={r}
+              fill="none"
+              stroke={p.color}
+              strokeWidth={stroke}
+              dash={`${lens[i]} ${circ - lens[i]}`}
+              circ={circ}
+              // soma dos comprimentos anteriores
+              strokeDashoffset={-lens.slice(0, i).reduce((s, l) => s + l, 0)}
+            />
+          ))}
+        </svg>
+      </DonutSpin>
       <div className="absolute inset-0 flex flex-col items-center justify-center">
         <p className="font-display text-4xl font-bold" style={{ color: NAVY }}>
-          {fmtPct(avg)}
+          <CountUp value={fmtPct(avg)} />
         </p>
         <p className="font-body text-sm text-ink-muted">ROI médio</p>
       </div>

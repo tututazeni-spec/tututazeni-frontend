@@ -9,6 +9,7 @@ import { Button } from '@/components/ui/Button';
 import { Collapse } from '@/components/ui/Collapse';
 import { CountUp } from '@/components/ui/CountUp';
 import { RingArc } from '@/components/ui/RingArc';
+import { DonutSpin } from '@/components/ui/DonutSpin';
 import { motion, useReducedMotion } from 'framer-motion';
 import { CircleAlert } from 'lucide-react';
 import { useId, useState } from 'react';
@@ -67,44 +68,47 @@ export function RoiTotalCard({
           initial={reduce ? false : { opacity: 0, scale: 0.6 }}
           whileInView={{ opacity: 1, scale: 1 }}
           whileHover={reduce ? undefined : { scale: 1.08 }}
-          viewport={{ once: true }}
+          viewport={{ once: false }}
           transition={{ type: 'spring', stiffness: 180, damping: 16 }}
         >
-          <svg
-            width={size}
-            height={size}
-            viewBox={`0 0 ${size} ${size}`}
-            role="img"
-            aria-label={`ROI total: ${hasData ? roiText : 'sem dados'}`}
-            className="-rotate-90"
-          >
-            <defs>
-              <linearGradient id={gid} x1="0" y1="0" x2="1" y2="1">
-                <stop offset="0%" stopColor="#7CC4FF" />
-                <stop offset="100%" stopColor="#2F80ED" />
-              </linearGradient>
-            </defs>
-            <circle
-              cx={size / 2}
-              cy={size / 2}
-              r={r}
-              fill="none"
-              stroke="rgba(255,255,255,0.12)"
-              strokeWidth={stroke}
-            />
-            <RingArc
-              cx={size / 2}
-              cy={size / 2}
-              r={r}
-              fill="none"
-              stroke={`url(#${gid})`}
-              strokeWidth={stroke}
-              strokeLinecap="round"
-              dash={`${(pct / 100) * circ} ${circ}`}
-              circ={circ}
-              opacity={dim ? 0.55 : 1}
-            />
-          </svg>
+          <DonutSpin>
+            <svg
+              width={size}
+              height={size}
+              viewBox={`0 0 ${size} ${size}`}
+              role="img"
+              aria-label={`ROI total: ${hasData ? roiText : 'sem dados'}`}
+              className="-rotate-90"
+            >
+              <defs>
+                <linearGradient id={gid} x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0%" stopColor="#7CC4FF" />
+                  <stop offset="100%" stopColor="#2F80ED" />
+                </linearGradient>
+              </defs>
+              <circle
+                cx={size / 2}
+                cy={size / 2}
+                r={r}
+                fill="none"
+                stroke="rgba(255,255,255,0.12)"
+                strokeWidth={stroke}
+              />
+              <RingArc
+                replay
+                cx={size / 2}
+                cy={size / 2}
+                r={r}
+                fill="none"
+                stroke={`url(#${gid})`}
+                strokeWidth={stroke}
+                strokeLinecap="round"
+                dash={`${(pct / 100) * circ} ${circ}`}
+                circ={circ}
+                opacity={dim ? 0.55 : 1}
+              />
+            </svg>
+          </DonutSpin>
           <span className="absolute inset-0 flex items-center justify-center font-display text-2xl font-bold">
             <CountUp value={roiText} />
           </span>

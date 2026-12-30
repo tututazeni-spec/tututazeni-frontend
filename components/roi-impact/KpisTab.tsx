@@ -171,6 +171,7 @@ export function KpisTab() {
                 KPIs por categoria
               </h3>
               <DonutChart
+                spin
                 size={220}
                 centerLabel="KPIs"
                 data={byCategory!.map((c) => ({
@@ -208,6 +209,7 @@ export function KpisTab() {
             rowKey={(k) => k.id}
             searchKeys={['name', 'code']}
             searchPlaceholder="Pesquisar KPI…"
+            searchVariant="underline"
             emptyLabel="Cria o primeiro KPI para começar a biblioteca central de indicadores."
             columns={[
               {

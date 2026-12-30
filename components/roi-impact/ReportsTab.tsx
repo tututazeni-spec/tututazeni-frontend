@@ -9,7 +9,14 @@
 'use client';
 
 import { useMemo, useState } from 'react';
-import { ClipboardList, Download, Filter, Info, Users } from 'lucide-react';
+import {
+  ClipboardList,
+  Download,
+  FileText,
+  Filter,
+  Info,
+  Users,
+} from 'lucide-react';
 import { NavyPanel, NavyPanelRow } from './NavyPanel';
 import { useApiQuery } from '@/hooks/useApiQuery';
 import { downloadFromApi } from '@/lib/download';
@@ -151,6 +158,8 @@ export function ReportsTab() {
           <div className="min-w-[160px] flex-1">
             <p className="mb-1 font-body text-xs text-ink-faint">Relatório</p>
             <Select
+              variant="underline"
+              icon={FileText}
               items={REPORT_ITEMS}
               value={reportKey}
               onValueChange={(v) => setReportKey(v as RoiReportKey)}
@@ -160,6 +169,7 @@ export function ReportsTab() {
           <div>
             <p className="mb-1 font-body text-xs text-ink-faint">De</p>
             <Input
+              variant="underline"
               type="date"
               value={from}
               onChange={(e) => setFrom(e.target.value)}
@@ -169,6 +179,7 @@ export function ReportsTab() {
           <div>
             <p className="mb-1 font-body text-xs text-ink-faint">Até</p>
             <Input
+              variant="underline"
               type="date"
               value={to}
               onChange={(e) => setTo(e.target.value)}

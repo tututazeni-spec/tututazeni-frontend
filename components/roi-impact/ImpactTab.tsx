@@ -147,6 +147,7 @@ export function ImpactTab() {
           <Card className="shrink-0">
             <CardBody>
               <DonutChart
+                spin
                 size={140}
                 centerLabel="Registos"
                 data={byCategory!.map((c) => ({
