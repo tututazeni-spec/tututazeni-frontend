@@ -214,7 +214,7 @@ export function NewCostEntryModal({ onClose }: NewCostEntryModalProps) {
     <Modal open onOpenChange={(open) => !open && onClose()}>
       <ModalContent
         title="Nova Linha de Custo"
-        description="Consolida o custo real de uma iniciativa — docs/roi-impact.md §5"
+        description="Consolida o custo real de uma iniciativa"
         className="max-h-[90vh] max-w-2xl overflow-y-auto overflow-x-hidden"
       >
         {error && (

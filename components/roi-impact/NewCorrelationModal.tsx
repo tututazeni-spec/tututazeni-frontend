@@ -64,7 +64,7 @@ export function NewCorrelationModal({
     <Modal open onOpenChange={(open) => !open && onClose()}>
       <ModalContent
         title="Nova Análise de Correlação"
-        description="Relações estatísticas entre desenvolvimento e resultados de negócio — docs/roi-impact.md §7"
+        description="Relações estatísticas entre desenvolvimento e resultados de negócio"
         className="max-h-[90vh] max-w-xl overflow-y-auto"
       >
         {error && (

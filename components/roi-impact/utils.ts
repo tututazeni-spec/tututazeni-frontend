@@ -3,7 +3,7 @@
 // mapa de nível de confiança (HIGH/MEDIUM/LOW) para label + intent do Badge
 // da fundação de design. Extraído de app/(platform)/roi-impact/page.tsx.
 
-import { formatAmount, formatMoney } from '@/lib/format';
+import { formatMoney } from '@/lib/format';
 
 // Moeda definida em "Configurações" do módulo (RoiConfig.currency). A página
 // define-a ao renderizar; sem acesso à configuração fica o Kwanza ("Kz").
@@ -24,9 +24,13 @@ export function fmt$(val: number): string {
 // Valor de benchmark: dinheiro no formato da plataforma e na moeda definida;
 // percentagens e outras unidades ficam como vêm.
 export function benchmarkValue(value: number, unit?: string | null): string {
+  // Formato 0 000 000: milhares separados por espaço, vírgula nas decimais.
+  const [int, dec] = String(value).split('.');
+  const grouped = int.replace(/\B(?=(\d{3})+(?!\d))/g, '\u00a0');
+  const text = dec ? `${grouped},${dec}` : grouped;
   return /AOA|Kz/.test(unit ?? '')
-    ? ptInsight(`${formatAmount(value)} ${unit}`)
-    : `${value}${unit ?? ''}`;
+    ? ptInsight(`${text} ${unit}`)
+    : `${text}${unit ?? ''}`;
 }
 
 // Normaliza texto livre vindo do backend (insights, narrativas, alertas):

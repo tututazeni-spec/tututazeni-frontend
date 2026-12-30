@@ -197,7 +197,7 @@ export function RoiEvaluationModelModal({
         title={
           model ? 'Editar Modelo de Avaliação' : 'Novo Modelo de Avaliação'
         }
-        description="Kirkpatrick (4 níveis) + extensão Phillips (5º nível, ROI) — docs/roi-impact.md §4"
+        description="Kirkpatrick (4 níveis) + extensão Phillips (5º nível, ROI)"
         className="max-h-[90vh] max-w-2xl overflow-y-auto"
       >
         {error && (

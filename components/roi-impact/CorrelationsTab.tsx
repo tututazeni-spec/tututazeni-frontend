@@ -7,12 +7,13 @@
 'use client';
 
 import { useState } from 'react';
-import { ChevronRight, Trash2 } from 'lucide-react';
+import { Trash2 } from 'lucide-react';
 import { useApiQuery, useApiMutation } from '@/hooks/useApiQuery';
 import { apiClient } from '@/lib/apiClient';
 import { queryKeys } from '@/lib/queryKeys';
 import { STALE_TIME } from '@/lib/queryClient';
 import { useToast } from '@/providers/ToastProvider';
+import { useConfirm } from '@/providers/ConfirmProvider';
 import { AlertCard } from '@/components/ui/AlertCard';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
@@ -39,8 +40,16 @@ import type {
 } from './types';
 import { formatDateNumeric } from '@/lib/format';
 
+// Cor do badge segue a mesma força que correlationStrengthLabel.
+function coefficientIntent(r: number): 'success' | 'info' | 'neutral' {
+  const strength = correlationStrengthLabel(r);
+  if (strength === 'Forte') return 'success';
+  return strength === 'Moderada' ? 'info' : 'neutral';
+}
+
 export function CorrelationsTab() {
   const notify = useToast();
+  const confirm = useConfirm();
   const [modalType, setModalType] = useState<CorrelationType | 'new' | null>(
     null,
   );
@@ -73,6 +82,16 @@ export function CorrelationsTab() {
         }),
     },
   );
+
+  const confirmRemove = async (c: CorrelationRow) => {
+    const ok = await confirm({
+      title: 'Apagar esta análise?',
+      message: `"${c.label}" sai do histórico. Esta ação não pode ser desfeita.`,
+      confirmLabel: 'Apagar',
+      destructive: true,
+    });
+    if (ok) remove.mutate(c.id);
+  };
 
   const correlations = data?.correlations ?? [];
   const latestByType = new Map<CorrelationType, CorrelationRow>();
@@ -112,7 +131,7 @@ export function CorrelationsTab() {
             itemClassName="h-12 rounded-card bg-surface-sunken"
           />
         ) : (
-          <div className="grid grid-cols-1 gap-4 p-4 md:grid-cols-2 xl:grid-cols-3">
+          <div className="grid grid-cols-1 items-start gap-4 p-4 md:grid-cols-2 xl:grid-cols-3">
             {(definitions ?? []).map((d) => (
               <CorrelationAnalysisCard
                 key={d.type}
@@ -171,8 +190,14 @@ export function CorrelationsTab() {
                   {correlations.map((c) => (
                     <TableRow
                       key={c.id}
-                      className="cursor-pointer"
+                      className="cursor-pointer hover:bg-transparent"
+                      tabIndex={0}
+                      aria-label={`Ver a análise ${c.label}`}
                       onClick={() => setDetailId(c.id)}
+                      onKeyDown={(e) => {
+                        if (e.target === e.currentTarget && e.key === 'Enter')
+                          setDetailId(c.id);
+                      }}
                     >
                       <TableCell>
                         <p className="text-ink">{c.label}</p>
@@ -186,14 +211,17 @@ export function CorrelationsTab() {
                       <TableCell>{c.sampleSize}</TableCell>
                       <TableCell>
                         {c.coefficient != null ? (
-                          <span>
-                            {c.coefficient}{' '}
-                            <span className="text-xs text-ink-faint">
-                              ({correlationStrengthLabel(c.coefficient)})
-                            </span>
-                          </span>
+                          <Badge
+                            solid
+                            intent={coefficientIntent(c.coefficient)}
+                          >
+                            {c.coefficient} (
+                            {correlationStrengthLabel(c.coefficient)})
+                          </Badge>
                         ) : (
-                          <Badge intent="warning">Dados insuficientes</Badge>
+                          <Badge solid intent="warning">
+                            Dados insuficientes
+                          </Badge>
                         )}
                       </TableCell>
                       <TableCell>
@@ -206,23 +234,16 @@ export function CorrelationsTab() {
                         )}
                       </TableCell>
                       <TableCell onClick={(e) => e.stopPropagation()}>
-                        <div className="flex items-center gap-2">
-                          <Button
-                            size="sm"
-                            intent="secondary"
-                            onClick={() => setDetailId(c.id)}
-                          >
-                            <ChevronRight size={14} strokeWidth={1.75} />
-                          </Button>
-                          <Button
-                            size="sm"
-                            intent="secondary"
-                            loading={remove.isPending}
-                            onClick={() => remove.mutate(c.id)}
-                          >
-                            <Trash2 size={14} strokeWidth={1.75} />
-                          </Button>
-                        </div>
+                        <Button
+                          size="sm"
+                          intent="secondary"
+                          aria-label={`Apagar a análise ${c.label}`}
+                          title="Apagar análise"
+                          loading={remove.isPending}
+                          onClick={() => confirmRemove(c)}
+                        >
+                          <Trash2 size={14} strokeWidth={1.75} />
+                        </Button>
                       </TableCell>
                     </TableRow>
                   ))}

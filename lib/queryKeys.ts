@@ -629,8 +629,14 @@ export const queryKeys = {
         'benchmarks-internal-comparisons',
         filter ?? {},
       ] as const,
-    benchmarkSectorComparison: () =>
-      [...queryKeys.roiImpact.all, 'benchmarks-sector-comparison'] as const,
+    benchmarkFilterOptions: () =>
+      [...queryKeys.roiImpact.all, 'benchmarks-filter-options'] as const,
+    benchmarkSectorComparison: (filter?: Record<string, unknown>) =>
+      [
+        ...queryKeys.roiImpact.all,
+        'benchmarks-sector-comparison',
+        filter ?? {},
+      ] as const,
     report: (key: string, filter?: Record<string, unknown>) =>
       [...queryKeys.roiImpact.all, 'reports', key, filter ?? {}] as const,
     config: () => [...queryKeys.roiImpact.all, 'config'] as const,

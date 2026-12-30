@@ -632,3 +632,9 @@ export interface RoiConfigData {
   alertNoMeasurementDays: number | null;
   alertRoiBelowExpectedPercent: number | null;
 }
+
+export interface BenchmarkFilterOptions {
+  departments: string[];
+  units: string[];
+  years: number[];
+}

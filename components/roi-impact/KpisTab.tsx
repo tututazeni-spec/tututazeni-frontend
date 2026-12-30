@@ -11,10 +11,10 @@ import {
   Banknote,
   Gauge,
   HeartHandshake,
+  MoreVertical,
   Plus,
   ShieldCheck,
   Smile,
-  Trash2,
   TrendingUp,
   Users,
 } from 'lucide-react';
@@ -27,6 +27,13 @@ import { useToast } from '@/providers/ToastProvider';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { Card, CardBody } from '@/components/ui/Card';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from '@/components/ui/DropdownMenu';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { DataTable } from '@/components/ui/DataTable';
 import { DonutChart } from '@/components/ui/charts/DonutChart';
@@ -164,7 +171,7 @@ export function KpisTab() {
                 KPIs por categoria
               </h3>
               <DonutChart
-                size={140}
+                size={220}
                 centerLabel="KPIs"
                 data={byCategory!.map((c) => ({
                   label: KPI_CATEGORY_LABELS[c.category] ?? c.category,
@@ -196,6 +203,7 @@ export function KpisTab() {
         <div className="mx-4 rounded-card bg-surface p-4 text-ink [&_table]:w-full [&_table]:table-fixed [&_.overflow-x-auto]:overflow-x-hidden [&_td]:break-words [&_td]:px-2 [&_th]:px-2 [&_th]:text-micro">
           <DataTable
             headerClassName="bg-brand-dark text-white"
+            rowHover={false}
             data={kpis}
             rowKey={(k) => k.id}
             searchKeys={['name', 'code']}
@@ -206,12 +214,12 @@ export function KpisTab() {
                 key: 'name',
                 header: 'Nome',
                 sortable: true,
-                className: 'w-[24%]',
+                className: 'w-[31%]',
                 render: (k) => (
                   <>
                     <p className="font-medium text-ink">{k.name}</p>
                     {k.description && (
-                      <p className="text-xs text-ink-faint">{k.description}</p>
+                      <p className="text-sm text-ink-faint">{k.description}</p>
                     )}
                   </>
                 ),
@@ -220,7 +228,7 @@ export function KpisTab() {
                 key: 'code',
                 header: 'Código',
                 sortable: true,
-                className: 'w-[12%] font-mono text-xs',
+                className: 'w-[12%]',
               },
               {
                 key: 'category',
@@ -249,7 +257,11 @@ export function KpisTab() {
                 sortable: true,
                 className: 'w-[11%]',
                 render: (k) => (
-                  <Badge intent={KPI_STATUS_INTENTS[k.status] ?? 'neutral'}>
+                  <Badge
+                    solid
+                    className="text-sm"
+                    intent={KPI_STATUS_INTENTS[k.status] ?? 'neutral'}
+                  >
                     {KPI_STATUS_LABELS[k.status] ?? k.status}
                   </Badge>
                 ),
@@ -257,41 +269,39 @@ export function KpisTab() {
               {
                 key: 'actions',
                 header: '',
-                className: 'w-[13%]',
+                className: 'w-[6%] text-right',
                 render: (k) => (
-                  <div className="flex flex-wrap gap-2">
-                    <Button
-                      size="sm"
-                      intent="secondary"
-                      onClick={() => setModalKpi(k)}
+                  <DropdownMenu modal={false}>
+                    <DropdownMenuTrigger
+                      aria-label={`Acções do KPI ${k.name}`}
+                      className="rounded-control p-1.5 text-ink-muted outline-none hover:bg-surface-sunken hover:text-ink focus-visible:ring-2 focus-visible:ring-brand"
                     >
-                      Editar
-                    </Button>
-                    <Button
-                      size="sm"
-                      intent="secondary"
-                      onClick={() => toggleStatus.mutate(k)}
-                    >
-                      {k.status === 'ACTIVO' ? 'Desativar' : 'Ativar'}
-                    </Button>
-                    <Button
-                      size="sm"
-                      intent="secondary"
-                      aria-label={`Apagar KPI ${k.name}`}
-                      title="Apagar KPI"
-                      loading={remove.isPending}
-                      onClick={() => {
-                        if (
-                          window.confirm(
-                            `Apagar o KPI "${k.name}"? Esta ação não pode ser desfeita.`,
+                      <MoreVertical size={16} strokeWidth={1.75} />
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent align="end">
+                      <DropdownMenuItem onSelect={() => setModalKpi(k)}>
+                        Editar
+                      </DropdownMenuItem>
+                      <DropdownMenuItem onSelect={() => toggleStatus.mutate(k)}>
+                        {k.status === 'ACTIVO' ? 'Desativar' : 'Ativar'}
+                      </DropdownMenuItem>
+                      <DropdownMenuSeparator />
+                      <DropdownMenuItem
+                        className="text-danger-ink"
+                        disabled={remove.isPending}
+                        onSelect={() => {
+                          if (
+                            window.confirm(
+                              `Apagar o KPI "${k.name}"? Esta ação não pode ser desfeita.`,
+                            )
                           )
-                        )
-                          remove.mutate(k.id);
-                      }}
-                    >
-                      <Trash2 size={14} strokeWidth={1.75} />
-                    </Button>
-                  </div>
+                            remove.mutate(k.id);
+                        }}
+                      >
+                        Apagar
+                      </DropdownMenuItem>
+                    </DropdownMenuContent>
+                  </DropdownMenu>
                 ),
               },
             ]}
