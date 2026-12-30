@@ -18,6 +18,7 @@ import {
   Users,
 } from 'lucide-react';
 import { NavyPanel, NavyPanelRow } from './NavyPanel';
+import { BreakdownBannerCard } from './BreakdownBannerCard';
 import { NoHover } from '@/components/executive-reports/NoHover';
 import { useApiQuery } from '@/hooks/useApiQuery';
 import { downloadFromApi } from '@/lib/download';
@@ -60,7 +61,6 @@ import type {
   TopInitiativesReportData,
   TrainingPlansExecutionData,
 } from './types';
-import { EmptyState } from '@/components/ui/EmptyState';
 
 const REPORT_ITEMS = (Object.keys(ROI_REPORT_LABELS) as RoiReportKey[]).map(
   (key) => ({
@@ -311,12 +311,21 @@ function ReportBody({
     case 'roi-by-dimension': {
       const d = data as RoiByDimensionData;
       return (
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
-          <BreakdownCard title="Por departamento" rows={d.byDepartment} />
-          <BreakdownCard title="Por unidade" rows={d.byUnit} />
-          <BreakdownCard
+        <div className="grid grid-cols-1 items-start gap-4 md:grid-cols-3">
+          <BreakdownBannerCard
+            title="Por departamento"
+            image="/images/predios.jpg"
+            rows={toBannerRows(d.byDepartment)}
+          />
+          <BreakdownBannerCard
+            title="Por unidade"
+            image="/images/predios.jpg"
+            rows={toBannerRows(d.byUnit)}
+          />
+          <BreakdownBannerCard
             title="Por tipo de iniciativa"
-            rows={d.byInitiativeType}
+            image="/images/onboarding.jpg"
+            rows={toBannerRows(d.byInitiativeType, INITIATIVE_TYPE_LABELS)}
           />
         </div>
       );
@@ -657,32 +666,13 @@ function ReportBody({
   }
 }
 
-function BreakdownCard({
-  title,
-  rows,
-}: {
-  title: string;
-  rows: { key: string | number | null; avgRoi: number; count: number }[];
-}) {
-  return (
-    <Card>
-      <CardBody>
-        <p className="mb-2 font-body text-xs font-semibold uppercase tracking-wide text-ink-muted">
-          {title}
-        </p>
-        {rows.length === 0 ? (
-          <EmptyState variant="inline" title="Sem dados" />
-        ) : (
-          <ul className="space-y-1 text-sm text-ink">
-            {rows.map((r) => (
-              <li key={String(r.key)} className="flex justify-between">
-                <span className="text-ink-faint">{r.key ?? '—'}</span>
-                <span className="font-semibold">{r.avgRoi}%</span>
-              </li>
-            ))}
-          </ul>
-        )}
-      </CardBody>
-    </Card>
-  );
+function toBannerRows(
+  rows: { key: string | number | null; avgRoi: number; count: number }[],
+  labels: Record<string, string> = {},
+) {
+  return rows.map((r) => ({
+    key: r.key,
+    avgRoi: r.avgRoi,
+    label: r.key == null ? '—' : (labels[r.key] ?? String(r.key)),
+  }));
 }
