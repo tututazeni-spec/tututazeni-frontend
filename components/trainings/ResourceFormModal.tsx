@@ -4,6 +4,7 @@
 
 'use client';
 
+import { platformCurrency } from '@/lib/format';
 import { useState } from 'react';
 import { AlertCircle } from 'lucide-react';
 import { useApiMutation, useApiQuery } from '@/hooks/useApiQuery';
@@ -316,7 +317,10 @@ export function ResourceFormModal({
                   />
                 </FormField>
               )}
-              <FormField label="Custo (AOA)" htmlFor="rf-cost">
+              <FormField
+                label={`Custo (${platformCurrency()})`}
+                htmlFor="rf-cost"
+              >
                 <Input
                   id="rf-cost"
                   type="number"

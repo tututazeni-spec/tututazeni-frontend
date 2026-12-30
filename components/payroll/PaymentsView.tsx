@@ -9,7 +9,11 @@ import { useApiQuery, useApiMutation } from '@/hooks/useApiQuery';
 import { apiClient } from '@/lib/apiClient';
 import { queryKeys } from '@/lib/queryKeys';
 import { STALE_TIME } from '@/lib/queryClient';
-import { formatKz as fmtKz, formatDate as fmtDate } from '@/lib/format';
+import {
+  formatKz as fmtKz,
+  formatDate as fmtDate,
+  platformCurrency,
+} from '@/lib/format';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
 import { Select } from '@/components/ui/Select';
@@ -93,11 +97,12 @@ function downloadCsv(file: BankFile) {
 
 // O CSV mantém os cabeçalhos técnicos (formato de importação do banco); o PDF
 // leva cabeçalhos legíveis.
-const PDF_HEADERS = 'Nº colaborador;Nome;NIB;Valor líquido (AOA)';
+const pdfHeaders = () =>
+  `Nº colaborador;Nome;NIB;Valor líquido (${platformCurrency()})`;
 
 async function downloadPdf(file: BankFile) {
   const base = file.filename.replace(/\.csv$/i, '');
-  const content = file.content.replace(/^[^\n]*/, PDF_HEADERS);
+  const content = file.content.replace(/^[^\n]*/, pdfHeaders());
   const { csvTextToPdf } = await import('@/lib/tableExport');
   await csvTextToPdf(content, 'Ficheiro bancário', base);
 }

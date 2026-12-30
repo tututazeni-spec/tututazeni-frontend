@@ -10,6 +10,7 @@
 
 'use client';
 
+import { platformCurrency } from '@/lib/format';
 import { useFormState } from '@/hooks/useFormState';
 import { AlertCircle } from 'lucide-react';
 import type { QueryKey } from '@tanstack/react-query';
@@ -540,7 +541,10 @@ export function CreateDepartmentModal({
                 />
               </FormField>
 
-              <FormField label="Orçamento anual (AOA)" htmlFor="cd-budget">
+              <FormField
+                label={`Orçamento anual (${platformCurrency()})`}
+                htmlFor="cd-budget"
+              >
                 <Input
                   id="cd-budget"
                   type="number"

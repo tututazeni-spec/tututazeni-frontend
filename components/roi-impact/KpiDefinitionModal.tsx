@@ -6,6 +6,7 @@
 
 'use client';
 
+import { platformCurrency } from '@/lib/format';
 import { useFormState } from '@/hooks/useFormState';
 import { AlertCircle } from 'lucide-react';
 import { useApiMutation } from '@/hooks/useApiQuery';
@@ -36,10 +37,10 @@ const FREQUENCY_ITEMS = Object.entries(KPI_FREQUENCY_LABELS).map(
   ([value, label]) => ({ value, label }),
 );
 
-export const UNIT_OPTIONS = [
+export const unitOptions = () => [
   '%',
-  'AOA',
-  'AOA/hora',
+  platformCurrency(),
+  `${platformCurrency()}/hora`,
   'dias',
   'horas',
   'meses',
@@ -251,7 +252,7 @@ export function KpiDefinitionModal({ kpi, onClose }: KpiDefinitionModalProps) {
               </FormField>
               <FormField label="Unidade de medida *" htmlFor="kpi-unit">
                 <Select
-                  items={toItems(UNIT_OPTIONS, kpi?.unit)}
+                  items={toItems(unitOptions(), kpi?.unit)}
                   value={unit || undefined}
                   onValueChange={(v) => setField('unit', v)}
                   placeholder="Selecionar unidade"

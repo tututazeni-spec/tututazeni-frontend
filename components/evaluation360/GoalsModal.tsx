@@ -6,6 +6,7 @@
 
 'use client';
 
+import { platformCurrency } from '@/lib/format';
 import { useState } from 'react';
 import { Target, Trash2 } from 'lucide-react';
 import { useApiMutation, useApiQuery } from '@/hooks/useApiQuery';
@@ -285,7 +286,7 @@ function NewGoalForm({
         <FormField
           label="Unidade"
           htmlFor="goal-unit"
-          hint="Ex.: %, Kz, vendas."
+          hint={`Ex.: %, ${platformCurrency()}, vendas.`}
         >
           <Input
             id="goal-unit"

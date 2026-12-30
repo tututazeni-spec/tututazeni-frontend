@@ -27,7 +27,7 @@ import { CostItemsField } from './CostItemsField';
 import { computeBenefit } from './benefitValue';
 import { BENEFIT_UNITS, UNIT_OTHER, unitForMethod } from './unitValues';
 import { MoneyInput } from '@/components/recruitment/MoneyInput';
-import { formatAmount } from '@/lib/format';
+import { formatAmount, platformCurrency } from '@/lib/format';
 import { COST_GROUPS, EMPTY_COST_ITEMS, sumItems } from './costItems';
 import type { CostItem } from './costItems';
 import { useApiQuery } from '@/hooks/useApiQuery';
@@ -115,9 +115,9 @@ const BENEFIT_UNIT_ITEMS = [
 
 const PHILLIPS_MODEL_NAME = 'Phillips ROI';
 
-const ASSUMPTION_EXAMPLES = [
+const assumptionExamples = () => [
   'Os participantes mantêm a função durante todo o período de medição.',
-  'O custo por hora médio é de X Kz, segundo a tabela salarial vigente.',
+  `O custo por hora médio é de X ${platformCurrency()}, segundo a tabela salarial vigente.`,
   '30% da melhoria observada é atribuída à formação (restante a outros fatores).',
   'A produtividade medida antes da iniciativa mantém-se estável sem intervenção.',
   'O benefício estimado foi validado pela Direção Financeira.',
@@ -781,7 +781,7 @@ export function NewRoiAnalysisWizard({ onClose }: NewRoiAnalysisWizardProps) {
                 Exemplos do que preencher:
               </p>
               <ul className="list-disc space-y-0.5 pl-4">
-                {ASSUMPTION_EXAMPLES.map((ex) => (
+                {assumptionExamples().map((ex) => (
                   <li key={ex}>{ex}</li>
                 ))}
               </ul>

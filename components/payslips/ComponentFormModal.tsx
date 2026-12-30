@@ -11,6 +11,7 @@
 // Sem filtro P2002→409 no backend: code duplicado devolve 500; mostramos cru.
 'use client';
 
+import { platformCurrency } from '@/lib/format';
 import { useFormState } from '@/hooks/useFormState';
 import { AlertCircle } from 'lucide-react';
 import { useApiMutation } from '@/hooks/useApiQuery';
@@ -138,7 +139,7 @@ export function ComponentFormModal({
 
   const condLabel =
     calcType === 'FIXED'
-      ? 'Valor fixo (AOA)'
+      ? `Valor fixo (${platformCurrency()})`
       : calcType === 'PERCENT'
         ? 'Taxa'
         : calcType === 'FORMULA'

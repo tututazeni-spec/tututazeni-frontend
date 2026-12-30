@@ -1,5 +1,6 @@
 'use client';
 
+import { platformCurrency } from '@/lib/format';
 import { useState } from 'react';
 import { useApiMutation } from '@/hooks/useApiQuery';
 import { apiClient } from '@/lib/apiClient';
@@ -95,7 +96,10 @@ export function RecalcPayslipModal({
               className="w-full"
             />
           </FormField>
-          <FormField label="Bónus (AOA)" htmlFor="rpm-bonus">
+          <FormField
+            label={`Bónus (${platformCurrency()})`}
+            htmlFor="rpm-bonus"
+          >
             <Input
               id="rpm-bonus"
               type="number"
@@ -105,7 +109,10 @@ export function RecalcPayslipModal({
               className="w-full"
             />
           </FormField>
-          <FormField label="Adiantamento (AOA)" htmlFor="rpm-advance">
+          <FormField
+            label={`Adiantamento (${platformCurrency()})`}
+            htmlFor="rpm-advance"
+          >
             <Input
               id="rpm-advance"
               type="number"

@@ -30,7 +30,11 @@ import { Button } from '@/components/ui/Button';
 import { EditTaxRulesModal } from '@/components/payroll/EditTaxRulesModal';
 import type { TaxConfig } from '@/components/payroll/insightTypes';
 import { apiClient } from '@/lib/apiClient';
-import { formatAmount, formatKz as fmtKz } from '@/lib/format';
+import {
+  formatAmount,
+  formatKz as fmtKz,
+  platformCurrency,
+} from '@/lib/format';
 import { cn } from '@/lib/cn';
 import {
   Table,
@@ -198,7 +202,7 @@ export function SimulateView() {
                     htmlFor={`sim-${key}`}
                     className="mb-1 block font-body text-xs text-brand/70"
                   >
-                    {label} (AOA)
+                    {label} ({platformCurrency()})
                   </label>
                   <div className="relative">
                     <Input
@@ -223,7 +227,7 @@ export function SimulateView() {
                       className="w-full"
                     />
                     <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 font-body text-xs text-brand/50">
-                      AOA
+                      {platformCurrency()}
                     </span>
                   </div>
                 </div>

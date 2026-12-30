@@ -4,6 +4,7 @@
 
 'use client';
 
+import { platformCurrency } from '@/lib/format';
 import { useState } from 'react';
 import { useDepartmentOptions } from '@/components/onboarding/planData';
 import {
@@ -322,7 +323,7 @@ export function RequisitionFormModal({
 
               <div className="grid gap-4 sm:grid-cols-3">
                 <FormField
-                  label="Faixa salarial prevista — mínimo (Kz)"
+                  label={`Faixa salarial prevista — mínimo (${platformCurrency()})`}
                   htmlFor="rq-smin"
                 >
                   <MoneyInput
@@ -333,7 +334,7 @@ export function RequisitionFormModal({
                   />
                 </FormField>
                 <FormField
-                  label="Faixa salarial prevista — máximo (Kz)"
+                  label={`Faixa salarial prevista — máximo (${platformCurrency()})`}
                   htmlFor="rq-smax"
                 >
                   <MoneyInput
@@ -343,7 +344,10 @@ export function RequisitionFormModal({
                     onChange={setSalaryMax}
                   />
                 </FormField>
-                <FormField label="Orçamento estimado (Kz)" htmlFor="rq-budget">
+                <FormField
+                  label={`Orçamento estimado (${platformCurrency()})`}
+                  htmlFor="rq-budget"
+                >
                   <MoneyInput
                     id="rq-budget"
                     variant="underline"
