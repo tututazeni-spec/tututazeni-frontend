@@ -65,6 +65,8 @@ interface LiveListCardProps {
   fullText?: boolean;
   /** Esconde as informações até se clicar em "ver mais", por baixo do título. */
   collapsible?: boolean;
+  /** Cor própria do cartão (topo → base); por omissão, azul-marinho. */
+  colors?: [string, string];
 }
 
 export function LiveListCard(props: ComponentProps<typeof LiveListCardBody>) {
@@ -94,6 +96,7 @@ function LiveListCardBody({
   onSelect,
   fullText = false,
   collapsible = false,
+  colors,
 }: LiveListCardProps) {
   const [expanded, setExpanded] = useState(false);
   const detailsId = useId();
@@ -107,6 +110,8 @@ function LiveListCardBody({
   ];
   return (
     <div
+      data-testid="live-card"
+      style={colors ? { backgroundColor: colors[1] } : undefined}
       role={interactive ? 'button' : undefined}
       tabIndex={interactive ? 0 : undefined}
       onClick={onSelect}
@@ -130,6 +135,13 @@ function LiveListCardBody({
         <div
           aria-hidden="true"
           className="absolute inset-0 bg-gradient-to-b from-transparent via-[#0A1B3F]/30 to-[#071433]"
+          style={
+            colors
+              ? {
+                  backgroundImage: `linear-gradient(to bottom, transparent, ${colors[0]}4D, ${colors[0]})`,
+                }
+              : undefined
+          }
         />
         <div
           role="presentation"
@@ -154,7 +166,16 @@ function LiveListCardBody({
         </div>
       </div>
 
-      <div className="relative -mt-6 flex flex-1 flex-col bg-gradient-to-b from-[#071433] to-[#0B2352] px-5 pb-5 pt-2">
+      <div
+        className="relative -mt-6 flex flex-1 flex-col bg-gradient-to-b from-[#071433] to-[#0B2352] px-5 pb-5 pt-2"
+        style={
+          colors
+            ? {
+                backgroundImage: `linear-gradient(to bottom, ${colors[0]}, ${colors[1]})`,
+              }
+            : undefined
+        }
+      >
         {fields && (
           <div id={detailsId} hidden={!showDetails} className="font-body">
             {/* Números principais, centrados e separados por um filete */}
@@ -237,7 +258,7 @@ function LiveListCardBody({
         <div className="mt-5 flex items-center gap-3">
           <span
             aria-hidden="true"
-            className="h-14 w-1 shrink-0 rounded-full bg-[#3B82F6]"
+            className={`h-14 w-1 shrink-0 rounded-full ${colors ? 'bg-white/70' : 'bg-[#3B82F6]'}`}
           />
           <div className="min-w-0 flex-1">
             <h3 className="break-words font-body text-xl font-bold leading-tight">
