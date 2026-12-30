@@ -164,6 +164,15 @@ export const COST_SUBCATEGORY_LABELS: Record<string, string> = {
   ATRASO_PROJETOS: 'Atraso de projetos associados',
 };
 
+// Nome a mostrar: o texto escrito à mão (OUTRA) ou o rótulo da lista.
+export const costSubCategoryLabel = (e: {
+  subCategory: string;
+  customSubCategory?: string | null;
+}): string =>
+  e.customSubCategory ??
+  COST_SUBCATEGORY_LABELS[e.subCategory] ??
+  e.subCategory;
+
 // Agrupa as subcategorias por categoria — usado no Select do formulário
 // "Nova Linha de Custo" para o utilizador escolher directamente a
 // subcategoria (a categoria é sempre derivada no backend).

@@ -213,7 +213,8 @@ export type CostSubCategory =
   | 'SUBSTITUICAO_COBERTURA'
   | 'COORDENACAO_GESTAO_RH'
   | 'PRODUCAO_NAO_REALIZADA'
-  | 'ATRASO_PROJETOS';
+  | 'ATRASO_PROJETOS'
+  | 'OUTRA';
 
 export interface CostEntryRow {
   id: number;
@@ -221,6 +222,7 @@ export interface CostEntryRow {
   initiativeId: number | null;
   category: CostCategory;
   subCategory: CostSubCategory;
+  customSubCategory: string | null;
   description: string | null;
   amount: number;
   source: string | null;

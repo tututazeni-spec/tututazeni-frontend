@@ -26,7 +26,7 @@ import {
   INITIATIVE_TYPE_LABELS,
   COST_CATEGORY_LABELS,
   COST_CATEGORY_INTENTS,
-  COST_SUBCATEGORY_LABELS,
+  costSubCategoryLabel,
 } from './utils';
 import type {
   CostConsolidationData,
@@ -294,8 +294,7 @@ export function CostsTab() {
               {
                 key: 'subCategory',
                 header: 'Subcategoria',
-                render: (e) =>
-                  COST_SUBCATEGORY_LABELS[e.subCategory] ?? e.subCategory,
+                render: costSubCategoryLabel,
               },
               {
                 key: 'description',
@@ -353,7 +352,7 @@ export function CostsTab() {
       {entryToDelete && (
         <ConfirmDialog
           title="Apagar linha de custo"
-          message={`Apagar a linha «${COST_SUBCATEGORY_LABELS[entryToDelete.subCategory] ?? entryToDelete.subCategory}» no valor de ${fmt$(entryToDelete.amount)}? Esta ação não pode ser desfeita.`}
+          message={`Apagar a linha «${costSubCategoryLabel(entryToDelete)}» no valor de ${fmt$(entryToDelete.amount)}? Esta ação não pode ser desfeita.`}
           confirmLabel="Apagar"
           destructive
           onConfirm={() => {

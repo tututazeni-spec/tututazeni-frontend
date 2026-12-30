@@ -1,8 +1,8 @@
 // components/roi-impact/NewCostEntryModal.tsx
 // "Nova Linha de Custo" (docs/roi-impact.md §5) — a categoria (direto/
-// indireto/oportunidade) nunca é escolhida directamente: é sempre derivada
-// no backend a partir da subcategoria seleccionada (CATEGORY_BY_COST_SUBCATEGORY
-// aqui é só para pré-visualização). Quando a subcategoria é "Horas de
+// indireto/oportunidade) é derivada no backend a partir da subcategoria
+// seleccionada (CATEGORY_BY_COST_SUBCATEGORY aqui é só para pré-visualização);
+// só é escolhida à mão quando a subcategoria é escrita manualmente. Quando a subcategoria é "Horas de
 // trabalho perdidas", mostra um atalho para estimar o valor a partir do
 // salário/hora em Payroll (Fontes §5) — o valor sugerido nunca é guardado
 // sozinho, só pré-preenche o campo para o RH confirmar.
@@ -31,6 +31,7 @@ import {
   roiCurrency,
 } from './utils';
 import type {
+  CostCategory,
   CostSubCategory,
   InitiativeOption,
   LaborCostEstimateData,
@@ -49,11 +50,15 @@ const INITIATIVE_TYPE_ITEMS = Object.entries(INITIATIVE_TYPE_LABELS).map(
     label,
   }),
 );
-const SUBCATEGORY_ITEMS = Object.entries(COST_SUBCATEGORY_LABELS).map(
-  ([value, label]) => ({
+const SUBCATEGORY_ITEMS = [
+  ...Object.entries(COST_SUBCATEGORY_LABELS).map(([value, label]) => ({
     value,
     label: `${label} (${COST_CATEGORY_LABELS[CATEGORY_BY_COST_SUBCATEGORY[value]]})`,
-  }),
+  })),
+  { value: 'OUTRA', label: 'Escrever manualmente…' },
+];
+const CATEGORY_ITEMS = Object.entries(COST_CATEGORY_LABELS).map(
+  ([value, label]) => ({ value, label }),
 );
 
 const SOURCE_BLANK = '__blank';
@@ -80,6 +85,8 @@ interface NewCostEntryModalFormValues {
   initiativeType: RoiInitiativeType;
   initiativeId: string;
   subCategory: CostSubCategory;
+  customSubCategory: string;
+  customCategory: CostCategory;
   description: string;
   amount: string;
   source: string;
@@ -99,6 +106,8 @@ export function NewCostEntryModal({ onClose }: NewCostEntryModalProps) {
       initiativeType: 'FORMACAO',
       initiativeId: '',
       subCategory: 'FORMADOR_CONSULTOR',
+      customSubCategory: '',
+      customCategory: 'DIRETO',
       description: '',
       amount: '',
       source: '',
@@ -112,6 +121,8 @@ export function NewCostEntryModal({ onClose }: NewCostEntryModalProps) {
     initiativeType,
     initiativeId,
     subCategory,
+    customSubCategory,
+    customCategory,
     description,
     amount,
     source,
@@ -164,6 +175,12 @@ export function NewCostEntryModal({ onClose }: NewCostEntryModalProps) {
         initiativeType,
         initiativeId: initiativeId ? Number(initiativeId) : undefined,
         subCategory,
+        ...(subCategory === 'OUTRA'
+          ? {
+              customSubCategory: customSubCategory.trim(),
+              category: customCategory,
+            }
+          : {}),
         description: description.trim() || undefined,
         amount: Number(amount),
         source: source.trim() || undefined,
@@ -187,7 +204,10 @@ export function NewCostEntryModal({ onClose }: NewCostEntryModalProps) {
     subCategory === 'HORAS_TRABALHO_PERDIDAS' &&
     !!estimateUser &&
     Number(estimateHours) > 0;
-  const canSave = amount !== '' && Number(amount) >= 0;
+  const canSave =
+    amount !== '' &&
+    Number(amount) >= 0 &&
+    (subCategory !== 'OUTRA' || customSubCategory.trim() !== '');
 
   const stepper = useStepper(NEW_COST_ENTRY_MODAL_STEPS);
   return (
@@ -243,6 +263,37 @@ export function NewCostEntryModal({ onClose }: NewCostEntryModalProps) {
                 className="w-full"
               />
             </FormField>
+
+            {subCategory === 'OUTRA' && (
+              <div className="grid grid-cols-2 gap-3 [&>*]:min-w-0">
+                <FormField
+                  label="Nome da subcategoria *"
+                  htmlFor="ce-custom-subcategory"
+                >
+                  <Input
+                    id="ce-custom-subcategory"
+                    required
+                    maxLength={120}
+                    placeholder="Escrever a subcategoria…"
+                    value={customSubCategory}
+                    onChange={(e) =>
+                      setField('customSubCategory', e.target.value)
+                    }
+                    className="w-full"
+                  />
+                </FormField>
+                <FormField label="Categoria *" htmlFor="ce-custom-category">
+                  <Select
+                    items={CATEGORY_ITEMS}
+                    value={customCategory}
+                    onValueChange={(v) =>
+                      setField('customCategory', v as CostCategory)
+                    }
+                    className="w-full"
+                  />
+                </FormField>
+              </div>
+            )}
 
             {subCategory === 'HORAS_TRABALHO_PERDIDAS' && (
               <div className="space-y-3 rounded-card border border-dashed border-border p-3">
