@@ -10,8 +10,8 @@
 import { Lift } from '@/components/ui/Lift';
 import type { ComponentProps } from 'react';
 
-import type { ReactNode } from 'react';
-import { ChevronRight, User, type LucideIcon } from 'lucide-react';
+import { useId, useState, type ReactNode } from 'react';
+import { ChevronRight, CircleAlert, User, type LucideIcon } from 'lucide-react';
 import { CourseThumbnail } from '@/components/courses/CourseThumbnail';
 
 export interface LiveCardStat {
@@ -36,8 +36,8 @@ interface LiveListCardProps {
   subtitle?: string | null;
   thumbnailUrl?: string | null;
   imageAlt: string;
-  /** Pessoa em destaque (formador). */
-  person: string;
+  /** Pessoa em destaque (formador); omitida onde não se aplica. */
+  person?: string;
   /** Pílulas ao lado da pessoa (ex.: tipo, modalidade). */
   chips?: string[];
   /** Linha com ícone por baixo do filete (ex.: data e hora). */
@@ -49,6 +49,10 @@ interface LiveListCardProps {
   /** Menu de ações — fica sobre a imagem. */
   menu?: ReactNode;
   onSelect?: () => void;
+  /** Mostra todo o texto em várias linhas, sem cortar com reticências. */
+  fullText?: boolean;
+  /** Esconde as informações até se clicar em "ver mais", por baixo do título. */
+  collapsible?: boolean;
 }
 
 export function LiveListCard(props: ComponentProps<typeof LiveListCardBody>) {
@@ -75,12 +79,17 @@ function LiveListCardBody({
   footer,
   menu,
   onSelect,
+  fullText = false,
+  collapsible = false,
 }: LiveListCardProps) {
+  const [expanded, setExpanded] = useState(false);
+  const detailsId = useId();
+  const showDetails = !collapsible || expanded;
   const interactive = Boolean(onSelect) && !menu;
   const items: { icon: LucideIcon; text: string }[] = [
     ...(headline ? [headline] : []),
     ...stats.map((s) => ({ icon: s.icon, text: `${s.label}: ${s.value}` })),
-    { icon: User, text: person },
+    ...(person ? [{ icon: User, text: person }] : []),
     ...lines,
   ];
   return (
@@ -95,7 +104,7 @@ function LiveListCardBody({
           onSelect();
         }
       }}
-      className={`relative flex h-full min-h-[26rem] flex-col overflow-hidden rounded-[22px] bg-[#071433] text-white shadow-[0_8px_24px_rgba(15,31,61,0.25)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0D6EFD]/50 ${onSelect ? 'cursor-pointer' : ''}`}
+      className={`relative flex h-full ${collapsible ? '' : 'min-h-[26rem]'} flex-col overflow-hidden rounded-[22px] bg-[#071433] text-white shadow-[0_8px_24px_rgba(15,31,61,0.25)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0D6EFD]/50 ${onSelect ? 'cursor-pointer' : ''}`}
     >
       {/* Imagem no topo, a esbater para o azul-marinho */}
       <div className="relative h-48 shrink-0 overflow-hidden bg-white/10">
@@ -122,7 +131,7 @@ function LiveListCardBody({
               className="h-2 w-2 rounded-full"
               style={{ backgroundColor: stateColor }}
             />
-            <span className="line-clamp-1">{stateLabel}</span>
+            <span className={fullText ? '' : 'line-clamp-1'}>{stateLabel}</span>
           </span>
           {menu && (
             <span className="inline-flex items-center rounded-full bg-[#0F1F3D] shadow-md">
@@ -134,11 +143,17 @@ function LiveListCardBody({
 
       <div className="relative -mt-6 flex flex-1 flex-col bg-gradient-to-b from-[#071433] to-[#0B2352] px-5 pb-5 pt-2">
         {/* Informações com ícone, duas por fila */}
-        <ul className="grid grid-cols-1 gap-x-4 gap-y-3 font-body text-sm sm:grid-cols-2">
+        <ul
+          id={detailsId}
+          hidden={!showDetails}
+          className={`grid-cols-1 gap-x-4 gap-y-3 font-body text-sm sm:grid-cols-2 ${showDetails ? 'grid' : ''}`}
+        >
           {items.map((it, i) => (
             <li key={i} className="flex min-w-0 items-center gap-2.5">
               <it.icon size={20} strokeWidth={1.5} className="shrink-0" />
-              <span className="line-clamp-1 min-w-0 break-words">
+              <span
+                className={`min-w-0 break-words ${fullText ? '' : 'line-clamp-1'}`}
+              >
                 {it.text}
               </span>
             </li>
@@ -168,7 +183,9 @@ function LiveListCardBody({
               {title}
             </h3>
             {subtitle && (
-              <p className="mt-1 line-clamp-2 font-body text-sm text-white/70">
+              <p
+                className={`mt-1 break-words font-body text-sm text-white/70 ${fullText ? '' : 'line-clamp-2'}`}
+              >
                 {subtitle}
               </p>
             )}
@@ -182,6 +199,29 @@ function LiveListCardBody({
             </span>
           )}
         </div>
+
+        {collapsible && (
+          <button
+            type="button"
+            aria-expanded={expanded}
+            aria-controls={detailsId}
+            onClick={(ev) => {
+              ev.stopPropagation();
+              setExpanded((v) => !v);
+            }}
+            className="mt-4 flex w-full items-center justify-center gap-2 rounded-full bg-white/10 px-4 py-2 font-body text-sm font-semibold hover:bg-white/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+          >
+            <CircleAlert
+              size={20}
+              strokeWidth={2}
+              aria-hidden="true"
+              className="shrink-0 animate-bounce motion-reduce:animate-none"
+            />
+            {expanded
+              ? 'Clique para ocultar as informações'
+              : 'Clique para ver mais informações'}
+          </button>
+        )}
 
         {footer && (
           <div

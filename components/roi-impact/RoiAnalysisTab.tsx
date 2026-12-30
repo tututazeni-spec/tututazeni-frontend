@@ -6,14 +6,13 @@
 
 'use client';
 
-import { SlantedCover } from '@/components/ui/SlantedCover';
 import { useState } from 'react';
 import dynamic from 'next/dynamic';
 import {
   BarChart3,
   Clock,
   Info,
-  Lightbulb,
+  MoreVertical,
   Plus,
   Trash2,
   TrendingUp,
@@ -32,9 +31,16 @@ import { Skeleton } from '@/components/ui/Skeleton';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { Input } from '@/components/ui/Input';
 import { Pagination } from '@/components/ui/Pagination';
-import { PALETTE } from '@/components/onboarding/TemplateCard';
-import { EventBadge } from '@/components/events/EventBadges';
-import { Metric } from '@/components/events/EventListCard';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from '@/components/ui/DropdownMenu';
+import {
+  LiveListCard,
+  LIVE_BTN_PRIMARY,
+} from '@/components/live-classes/LiveListCard';
 import {
   fmt$,
   INITIATIVE_TYPE_LABELS,
@@ -47,7 +53,7 @@ const NewRoiAnalysisWizard = dynamic(() =>
   import('./NewRoiAnalysisWizard').then((m) => m.NewRoiAnalysisWizard),
 );
 
-// Cor sólida da etiqueta de estado da análise.
+// Cor do ponto no selo de estado da análise.
 const STATUS_COLOR: Record<string, string> = {
   VALIDADO: '#16A765',
   CALCULADO: '#1267B8',
@@ -173,113 +179,106 @@ export function RoiAnalysisTab() {
           description="Cria a primeira análise para começar a medir o retorno de uma iniciativa."
         />
       ) : (
-        <div className="grid grid-cols-1 gap-4">
-          {pageRows.map((a) => {
-            const insufficient = a.status === 'DADOS_INSUFICIENTES';
-            const palette = PALETTE[Math.abs(a.id) % PALETTE.length];
-            return (
-              <div
-                key={a.id}
-                className="relative overflow-hidden rounded-[24px] border border-brand-line bg-surface shadow-[0_8px_24px_rgba(21,47,89,0.10)]"
-              >
-                <SlantedCover
-                  from={palette[0]}
-                  to={palette[2]}
-                  fallback={<TrendingUp size={44} strokeWidth={1.25} />}
-                />
-
-                <div className="relative space-y-5 p-6 sm:min-h-[320px] sm:pr-[44%]">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <EventBadge color={STATUS_COLOR[a.status] ?? '#64748B'}>
-                      {ANALYSIS_STATUS_LABELS[a.status] ?? a.status}
-                    </EventBadge>
-                  </div>
-
-                  <div className="flex items-center gap-4">
-                    <span
-                      aria-hidden
-                      className="flex h-[60px] w-[60px] shrink-0 items-center justify-center rounded-full text-white"
-                      style={{ background: palette[3] }}
-                    >
-                      <Lightbulb size={28} strokeWidth={1.75} />
-                    </span>
-                    <div className="min-w-0">
-                      <h3 className="break-words font-display text-[24px] font-bold leading-tight text-brand">
-                        {a.name}
-                      </h3>
-                      <p className="mt-0.5 break-words text-base text-brand-muted">
-                        {INITIATIVE_TYPE_LABELS[a.initiativeType] ??
-                          a.initiativeType}
-                        {a.initiative ? ` · ${a.initiative}` : ''}
-                      </p>
-                    </div>
-                  </div>
-
-                  <div className="flex flex-wrap items-center gap-y-3 divide-x divide-brand-line">
-                    <Metric icon={Users}>
-                      Participantes: {a.participants ?? '—'}
-                    </Metric>
-                    <Metric icon={Wallet}>
-                      Custo total: {fmt$(a.totalCost)}
-                      {a.costPerParticipant != null &&
-                        ` (${fmt$(a.costPerParticipant)} / partic.)`}
-                    </Metric>
-                    <Metric icon={TrendingUp}>
-                      Benefício realizado:{' '}
-                      {a.realizedBenefit != null
-                        ? fmt$(a.realizedBenefit)
-                        : '—'}
-                    </Metric>
-                  </div>
-                  <div className="flex flex-wrap items-center gap-y-3 divide-x divide-brand-line">
-                    <Metric icon={BarChart3}>
-                      ROI: {a.roiPercent != null ? `${a.roiPercent}%` : '—'}
-                    </Metric>
-                    <Metric icon={Clock}>
-                      Payback:{' '}
-                      {a.paybackMonths != null
-                        ? `${a.paybackMonths} meses`
-                        : '—'}
-                    </Metric>
-                    <Metric
-                      icon={insufficient ? TriangleAlert : Info}
-                      iconClassName={
-                        insufficient ? 'text-danger' : 'text-brand-muted'
-                      }
-                    >
-                      Confiança:{' '}
-                      {a.confidenceLevel
-                        ? (CONFIDENCE_LABELS[a.confidenceLevel] ??
-                          a.confidenceLevel)
-                        : '—'}
-                    </Metric>
-                  </div>
-
-                  <div className="flex items-center justify-end gap-2 border-t border-brand-line pt-4">
-                    {a.status === 'CALCULADO' ? (
-                      <Button
-                        size="sm"
-                        disabled={approve.isPending}
-                        onClick={() => approve.mutate(a.id)}
-                      >
-                        Validar
-                      </Button>
-                    ) : null}
+        <div className="grid grid-cols-1 items-start gap-4 md:grid-cols-2 xl:grid-cols-3">
+          {pageRows.map((a) => (
+            <LiveListCard
+              key={a.id}
+              fullText
+              collapsible
+              stateLabel={ANALYSIS_STATUS_LABELS[a.status] ?? a.status}
+              stateColor={STATUS_COLOR[a.status] ?? '#94A3B8'}
+              title={a.name}
+              subtitle={[
+                INITIATIVE_TYPE_LABELS[a.initiativeType] ?? a.initiativeType,
+                a.initiative,
+              ]
+                .filter(Boolean)
+                .join(' - ')}
+              thumbnailUrl="/images/roi.jpeg"
+              imageAlt={`Análise de ROI ${a.name}`}
+              stats={[
+                {
+                  icon: Users,
+                  label: 'Participantes',
+                  value: String(a.participants ?? '—'),
+                },
+                {
+                  icon: BarChart3,
+                  label: 'ROI',
+                  value: a.roiPercent != null ? `${a.roiPercent}%` : '—',
+                },
+                {
+                  icon: Clock,
+                  label: 'Payback',
+                  value:
+                    a.paybackMonths != null ? `${a.paybackMonths} meses` : '—',
+                },
+                {
+                  icon:
+                    a.status === 'DADOS_INSUFICIENTES' ? TriangleAlert : Info,
+                  label: 'Confiança',
+                  value: a.confidenceLevel
+                    ? (CONFIDENCE_LABELS[a.confidenceLevel] ??
+                      a.confidenceLevel)
+                    : '—',
+                },
+              ]}
+              lines={[
+                {
+                  icon: Wallet,
+                  text: `Custo total: ${fmt$(a.totalCost)}${
+                    a.costPerParticipant != null
+                      ? ` (${fmt$(a.costPerParticipant)} / partic.)`
+                      : ''
+                  }`,
+                },
+                {
+                  icon: TrendingUp,
+                  text: `Benefício realizado: ${
+                    a.realizedBenefit != null ? fmt$(a.realizedBenefit) : '—'
+                  }`,
+                },
+              ]}
+              menu={
+                <DropdownMenu>
+                  <DropdownMenuTrigger asChild>
                     <button
                       type="button"
-                      aria-label={`Apagar a análise ${a.name}`}
-                      title="Apagar"
-                      disabled={remove.isPending && remove.variables === a.id}
-                      onClick={() => askRemove(a.id, a.name)}
-                      className="rounded-full p-2 text-brand-muted transition-colors hover:bg-danger/10 hover:text-danger disabled:opacity-40"
+                      aria-label={`Ações da análise ${a.name}`}
+                      className="rounded-full p-2 text-white hover:bg-white/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
                     >
-                      <Trash2 size={16} strokeWidth={1.75} />
+                      <MoreVertical size={18} strokeWidth={1.75} />
                     </button>
-                  </div>
-                </div>
-              </div>
-            );
-          })}
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent align="end">
+                    <DropdownMenuItem
+                      disabled={remove.isPending && remove.variables === a.id}
+                      onSelect={() => askRemove(a.id, a.name)}
+                    >
+                      <Trash2
+                        size={13}
+                        strokeWidth={1.75}
+                        className="mr-2 inline"
+                      />
+                      Apagar
+                    </DropdownMenuItem>
+                  </DropdownMenuContent>
+                </DropdownMenu>
+              }
+              footer={
+                a.status === 'CALCULADO' ? (
+                  <button
+                    type="button"
+                    className={LIVE_BTN_PRIMARY}
+                    disabled={approve.isPending}
+                    onClick={() => approve.mutate(a.id)}
+                  >
+                    Validar
+                  </button>
+                ) : undefined
+              }
+            />
+          ))}
         </div>
       )}
       <Pagination
