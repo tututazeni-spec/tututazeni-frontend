@@ -65,6 +65,8 @@ interface LiveListCardProps {
   fullText?: boolean;
   /** Esconde as informações até se clicar em "ver mais", por baixo do título. */
   collapsible?: boolean;
+  /** Com `collapsible`, o subtítulo também só aparece em "ver mais". */
+  collapseSubtitle?: boolean;
   /** Cor própria do cartão (topo → base); por omissão, azul-marinho. */
   colors?: [string, string];
 }
@@ -96,6 +98,7 @@ function LiveListCardBody({
   onSelect,
   fullText = false,
   collapsible = false,
+  collapseSubtitle = false,
   colors,
 }: LiveListCardProps) {
   const [expanded, setExpanded] = useState(false);
@@ -264,7 +267,7 @@ function LiveListCardBody({
             <h3 className="break-words font-body text-xl font-bold leading-tight">
               {title}
             </h3>
-            {subtitle && (
+            {subtitle && (showDetails || !collapseSubtitle) && (
               <p
                 className={`mt-1 break-words font-body text-sm text-white/70 ${fullText ? '' : 'line-clamp-2'}`}
               >

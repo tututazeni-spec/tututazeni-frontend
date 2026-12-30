@@ -133,6 +133,7 @@ export function EvaluationModelsTab() {
                 key={m.id}
                 fullText
                 collapsible
+                collapseSubtitle
                 colors={[from, to]}
                 stateLabel={ROI_MODEL_STATUS_LABELS[m.status] ?? m.status}
                 stateColor={m.status === 'ACTIVO' ? '#34D399' : '#CBD5E1'}
