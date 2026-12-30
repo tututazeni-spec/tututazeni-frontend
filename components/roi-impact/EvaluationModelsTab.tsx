@@ -138,7 +138,7 @@ export function EvaluationModelsTab() {
                 stateColor={m.status === 'ACTIVO' ? '#34D399' : '#CBD5E1'}
                 title={m.name}
                 subtitle={m.description}
-                thumbnailUrl="/images/roi.jpeg"
+                thumbnailUrl="/images/kirkpatrick.jpeg"
                 imageAlt={`Modelo de avaliação ${m.name}`}
                 fields={[
                   {
