@@ -31,6 +31,7 @@ export function CorrelationDetailModal({
 
   return (
     <PlacarModal
+      light
       title={data?.label}
       fallbackTitle="Correlação"
       description="Correlações"
@@ -85,7 +86,7 @@ export function CorrelationDetailModal({
     >
       {data &&
         (data.dataPoints.length > 0 ? (
-          <div className="mt-3 rounded-card bg-surface p-3 text-ink">
+          <div className="mt-3">
             <ScatterPlot
               points={data.dataPoints}
               xLabel={data.xLabel}
@@ -93,7 +94,7 @@ export function CorrelationDetailModal({
             />
           </div>
         ) : (
-          <p className="mt-3 rounded-card bg-white/10 px-3 py-2 text-center text-sm">
+          <p className="mt-3 px-3 py-2 text-center text-sm">
             Não há pontos para desenhar o gráfico neste período. Experimenta um
             período mais alargado.
           </p>
