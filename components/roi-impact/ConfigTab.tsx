@@ -51,19 +51,6 @@ const ROLE_LABELS: Record<Role, string> = {
   AUDITOR: 'Auditor',
 };
 
-// Uma cor por perfil (as mesmas do Audit): contorno identifica, preenchimento marca activo.
-const ROLE_COLORS: Record<Role, string> = {
-  ADMIN: '#E5484D',
-  RH: '#8E4EC6',
-  GESTOR: '#E99A16',
-  DIRECTOR: '#3E8EF7',
-  LIDER: '#12A594',
-  COLABORADOR: '#30A46C',
-  INSTRUCTOR: '#D6409F',
-  INSTRUCTOR_EXTERNO: '#B8860B',
-  AUDITOR: '#6E56CF',
-};
-
 // Mantém na lista uma moeda já gravada que não esteja nas sugestões.
 function currencyItems(current: string) {
   return !current || CURRENCY_OPTIONS.some((o) => o.value === current)
@@ -122,26 +109,19 @@ function RoleCheckboxGroup({
     );
   };
   return (
-    <div className="flex flex-wrap gap-2">
-      {AUTHENTICATED_ROLES.map((role) => {
-        const on = selected.includes(role);
-        return (
-          <label
-            key={role}
-            style={{
-              borderColor: ROLE_COLORS[role],
-              backgroundColor: on
-                ? ROLE_COLORS[role]
-                : `${ROLE_COLORS[role]}1A`,
-              color: on ? '#fff' : 'var(--color-brand-ink)',
-            }}
-            className="flex cursor-pointer items-center rounded-full border px-3 py-1 text-xs font-medium transition-colors hover:brightness-95 focus-within:ring-2 focus-within:ring-brand/40"
-          >
-            <Checkbox checked={on} onChange={() => toggle(role)} />
-            {ROLE_LABELS[role]}
-          </label>
-        );
-      })}
+    <div className="flex flex-wrap gap-x-5 gap-y-2">
+      {AUTHENTICATED_ROLES.map((role) => (
+        <label
+          key={role}
+          className="flex cursor-pointer items-center font-body text-sm text-ink"
+        >
+          <Checkbox
+            checked={selected.includes(role)}
+            onChange={() => toggle(role)}
+          />
+          {ROLE_LABELS[role]}
+        </label>
+      ))}
     </div>
   );
 }
