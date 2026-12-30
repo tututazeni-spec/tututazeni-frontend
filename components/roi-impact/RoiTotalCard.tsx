@@ -56,7 +56,7 @@ export function RoiTotalCard({
   const dim = roi < 0;
 
   return (
-    <div className="overflow-hidden rounded-panel bg-gradient-to-br from-brand via-brand-mid to-brand-dark p-4 text-white shadow-[0_8px_24px_rgba(15,31,61,0.25)]">
+    <div className="overflow-hidden rounded-panel bg-gradient-to-br from-brand via-brand-mid to-brand-dark p-4 text-white md:pl-12 shadow-[0_8px_24px_rgba(15,31,61,0.25)]">
       <h3 className="mb-2 font-display text-base font-bold uppercase tracking-wide">
         ROI Total do Investimento em Pessoas
       </h3>
