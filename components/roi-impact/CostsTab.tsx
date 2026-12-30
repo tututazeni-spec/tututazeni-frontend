@@ -7,7 +7,7 @@
 'use client';
 
 import { useState } from 'react';
-import { Plus, Trash2 } from 'lucide-react';
+import { Layers, Plus, Trash2 } from 'lucide-react';
 import { useApiQuery, useApiMutation } from '@/hooks/useApiQuery';
 import { apiClient } from '@/lib/apiClient';
 import { queryKeys } from '@/lib/queryKeys';
@@ -18,6 +18,7 @@ import { Button } from '@/components/ui/Button';
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { DataTable } from '@/components/ui/DataTable';
+import { NavyStatCard } from '@/components/ui/NavyStatCard';
 import { WalletStat } from './WalletStat';
 import { NewCostEntryModal } from './NewCostEntryModal';
 import {
@@ -132,6 +133,8 @@ export function CostsTab() {
           <WalletStat
             zoom
             money="bills"
+            tight
+            image="/images/carteira.png"
             label="Custo direto total"
             value={fmt$(grandTotal.direct)}
             tone="blue"
@@ -139,6 +142,8 @@ export function CostsTab() {
           <WalletStat
             zoom
             money="coins"
+            tight
+            image="/images/carteira.png"
             label="Custo indireto total"
             value={fmt$(grandTotal.indirect)}
             tone="orange"
@@ -146,6 +151,8 @@ export function CostsTab() {
           <WalletStat
             zoom
             money="stack"
+            tight
+            image="/images/carteira.png"
             label="Custo de oportunidade total"
             value={fmt$(grandTotal.opportunity)}
             tone="green"
@@ -153,13 +160,14 @@ export function CostsTab() {
           <WalletStat
             zoom
             money="fan"
+            tight
+            image="/images/carteira-vermelha.png"
             label="Investimento total"
             value={fmt$(grandTotal.total)}
             tone="red"
           />
-          <WalletStat
-            zoom
-            money="mixed"
+          <NavyStatCard
+            icon={Layers}
             label="Iniciativas"
             value={rows.length}
             tone="blue"
@@ -176,6 +184,7 @@ export function CostsTab() {
         <div className="p-5 text-ink [&_.overflow-x-auto]:overflow-x-hidden [&_td]:break-words [&_td]:px-2 [&_th]:px-2 [&_th]:text-micro">
           <DataTable
             headerClassName="bg-brand-dark text-white"
+            rowHover={false}
             data={rows}
             rowKey={(r) => `${r.initiativeType}:${r.initiativeId}`}
             emptyLabel="Regista a primeira linha de custo para começar a consolidar o investimento por iniciativa."
@@ -260,6 +269,7 @@ export function CostsTab() {
         <div className="p-5 text-ink [&_.overflow-x-auto]:overflow-x-hidden [&_td]:break-words [&_td]:px-2 [&_th]:px-2 [&_th]:text-micro">
           <DataTable
             headerClassName="bg-brand-dark text-white"
+            rowHover={false}
             data={entries}
             rowKey={(e) => e.id}
             emptyLabel="As linhas de custo aparecem aqui à medida que forem registadas."
@@ -275,7 +285,10 @@ export function CostsTab() {
                 header: 'Categoria',
                 sortable: true,
                 render: (e) => (
-                  <Badge intent={COST_CATEGORY_INTENTS[e.category] ?? 'info'}>
+                  <Badge
+                    solid
+                    intent={COST_CATEGORY_INTENTS[e.category] ?? 'info'}
+                  >
                     {COST_CATEGORY_LABELS[e.category] ?? e.category}
                   </Badge>
                 ),
