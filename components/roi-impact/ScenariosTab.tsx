@@ -8,12 +8,7 @@
 'use client';
 
 import { useState } from 'react';
-import {
-  ChevronRight,
-  GitCompareArrows,
-  MoreHorizontal,
-  Trash2,
-} from 'lucide-react';
+import { GitCompareArrows, MoreHorizontal, Trash2 } from 'lucide-react';
 import { useApiQuery, useApiMutation } from '@/hooks/useApiQuery';
 import { apiClient } from '@/lib/apiClient';
 import { queryKeys } from '@/lib/queryKeys';
@@ -194,7 +189,13 @@ export function ScenariosTab() {
                       <TableRow
                         key={s.id}
                         className="cursor-pointer"
+                        tabIndex={0}
+                        aria-label={`Ver o cenário ${s.name}`}
                         onClick={() => setDetailId(s.id)}
+                        onKeyDown={(e) => {
+                          if (e.target === e.currentTarget && e.key === 'Enter')
+                            setDetailId(s.id);
+                        }}
                       >
                         <TableCell onClick={(e) => e.stopPropagation()}>
                           <Checkbox
@@ -233,13 +234,6 @@ export function ScenariosTab() {
                         </TableCell>
                         <TableCell onClick={(e) => e.stopPropagation()}>
                           <div className="flex items-center gap-2">
-                            <Button
-                              size="sm"
-                              intent="secondary"
-                              onClick={() => setDetailId(s.id)}
-                            >
-                              <ChevronRight size={14} strokeWidth={1.75} />
-                            </Button>
                             <DropdownMenu>
                               <DropdownMenuTrigger
                                 aria-label={`Ações do cenário ${s.name}`}
