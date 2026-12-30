@@ -9,23 +9,18 @@
 'use client';
 
 import { useMemo, useState } from 'react';
-import {
-  ClipboardList,
-  Download,
-  FileText,
-  Filter,
-  Info,
-  Users,
-} from 'lucide-react';
+import { ClipboardList, FileText, Filter, Info, Users } from 'lucide-react';
 import { NavyPanel, NavyPanelRow } from './NavyPanel';
 import { BreakdownBannerCard } from './BreakdownBannerCard';
+import { buildReportTable } from './reportExport';
 import { NoHover } from '@/components/executive-reports/NoHover';
 import { useApiQuery } from '@/hooks/useApiQuery';
 import { downloadFromApi } from '@/lib/download';
+import { exportTable, type ExportFormat } from '@/lib/tableExport';
 import { queryKeys } from '@/lib/queryKeys';
 import { STALE_TIME } from '@/lib/queryClient';
 import { useToast } from '@/providers/ToastProvider';
-import { Button } from '@/components/ui/Button';
+import { ExportMenu } from '@/components/ui/ExportMenu';
 import { Card, CardBody } from '@/components/ui/Card';
 import { Input } from '@/components/ui/Input';
 import { RoiDonutStat, WalletStat } from './WalletStat';
@@ -77,19 +72,6 @@ const INITIATIVE_TYPE_ITEMS = [
   })),
 ];
 
-const XLSX_REPORTS: Partial<Record<RoiReportKey, string>> = {
-  'roi-by-dimension': 'roi-by-dimension/export/xlsx',
-  'budget-execution': 'budget-execution/export/xlsx',
-  'top-initiatives': 'top-initiatives/export/xlsx',
-};
-
-function downloadReportFile(path: string, filename: string): Promise<void> {
-  return downloadFromApi(`/roi-impact/reports/${path}`, {
-    filename,
-    errorMessage: 'Erro ao gerar o ficheiro',
-  });
-}
-
 export function ReportsTab() {
   const notify = useToast();
   const [reportKey, setReportKey] = useState<RoiReportKey>('roi-consolidated');
@@ -121,31 +103,25 @@ export function ReportsTab() {
     },
   );
 
-  const xlsxPath = XLSX_REPORTS[reportKey];
-
-  async function handleExportXlsx() {
-    if (!xlsxPath) return;
+  async function handleExport(format: ExportFormat) {
     setDownloading(true);
     try {
-      await downloadReportFile(xlsxPath, `${reportKey}.xlsx`);
-    } catch (e) {
-      notify({
-        title: 'Erro ao exportar',
-        description: (e as Error).message,
-        intent: 'danger',
-      });
-    } finally {
-      setDownloading(false);
-    }
-  }
-
-  async function handleExportPdf() {
-    setDownloading(true);
-    try {
-      await downloadReportFile(
-        'executive-summary/export/pdf',
-        'relatorio-executivo-roi-impacto.pdf',
-      );
+      // O PDF da síntese executiva é gerado no servidor (inclui os alertas).
+      if (format === 'pdf' && reportKey === 'executive-summary') {
+        await downloadFromApi(
+          '/roi-impact/reports/executive-summary/export/pdf',
+          {
+            filename: 'relatorio-executivo-roi-impacto.pdf',
+            errorMessage: 'Erro ao gerar o ficheiro',
+          },
+        );
+      } else {
+        await exportTable(format, {
+          ...buildReportTable(reportKey, data),
+          title: ROI_REPORT_LABELS[reportKey],
+          filename: `roi-${reportKey}`,
+        });
+      }
     } catch (e) {
       notify({
         title: 'Erro ao exportar',
@@ -206,28 +182,11 @@ export function ReportsTab() {
                 className="w-full"
               />
             </div>
-            {xlsxPath && (
-              <Button
-                size="sm"
-                intent="secondary"
-                loading={downloading}
-                onClick={handleExportXlsx}
-              >
-                <Download size={14} strokeWidth={1.75} className="mr-1" />
-                XLSX
-              </Button>
-            )}
-            {reportKey === 'executive-summary' && (
-              <Button
-                size="sm"
-                intent="secondary"
-                loading={downloading}
-                onClick={handleExportPdf}
-              >
-                <Download size={14} strokeWidth={1.75} className="mr-1" />
-                PDF
-              </Button>
-            )}
+            <ExportMenu
+              onExport={handleExport}
+              loading={downloading}
+              disabled={loading || !data}
+            />
           </CardBody>
         </Card>
 
