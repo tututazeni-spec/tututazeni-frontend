@@ -9,7 +9,7 @@
 'use client';
 
 import { useMemo, useState } from 'react';
-import { BarChart3, Download, Filter, Info } from 'lucide-react';
+import { ClipboardList, Download, Filter, Info, Users } from 'lucide-react';
 import { NavyPanel, NavyPanelRow } from './NavyPanel';
 import { useApiQuery } from '@/hooks/useApiQuery';
 import { downloadFromApi } from '@/lib/download';
@@ -240,10 +240,17 @@ function ReportBody({
       const d = data as RoiConsolidatedData;
       return (
         <div className="grid grid-cols-2 items-start gap-4 md:grid-cols-4">
-          <StatCard label="Análises" value={String(d.totalAnalyses)} />
+          <NavyStatCard
+            icon={ClipboardList}
+            tone="blue"
+            label="Análises"
+            value={d.totalAnalyses}
+          />
           <WalletStat
             zoom
             money="bills"
+            tight
+            image="/images/carteira-vermelha.png"
             label="Custo total"
             value={fmt$(d.totalCost)}
             tone="red"
@@ -251,11 +258,13 @@ function ReportBody({
           <WalletStat
             zoom
             money="stack"
+            tight
+            image="/images/carteira.png"
             label="Benefício total"
             value={fmt$(d.totalBenefit)}
             tone="green"
           />
-          <RoiDonutStat zoom label="ROI médio" roi={d.avgRoi} />
+          <RoiDonutStat zoom tight label="ROI médio" roi={d.avgRoi} />
           <div className="col-span-2 overflow-hidden rounded-panel bg-surface text-white shadow-[0_8px_24px_rgba(15,31,61,0.25)] md:col-span-4">
             <div className="bg-brand-dark px-5 py-3">
               <h4 className="font-display text-sm font-semibold text-white">
@@ -327,22 +336,31 @@ function ReportBody({
       const d = data as TrainingPlansExecutionData;
       return (
         <div className="space-y-4">
-          <div className="grid grid-cols-3 gap-4">
-            <StatCard
+          <div className="grid grid-cols-1 items-start gap-4 md:grid-cols-3">
+            <WalletStat
+              zoom
+              tight
+              money="stack"
+              image="/images/carteira.png"
+              tone="blue"
               label="Orçamento planeado"
               value={fmt$(d.totalPlannedBudget)}
             />
-            <StatCard
+            <WalletStat
+              zoom
+              tight
+              money="bills"
+              image="/images/carteira-vermelha.png"
+              tone="red"
               label="Custo realizado"
               value={fmt$(d.totalRealizedBudget)}
             />
-            <StatCard
+            <RoiDonutStat
+              zoom
+              tight
               label="Execução"
-              value={
-                d.overallExecutionRatePercent != null
-                  ? `${d.overallExecutionRatePercent}%`
-                  : '—'
-              }
+              roi={d.overallExecutionRatePercent}
+              tone={(d.overallExecutionRatePercent ?? 0) > 100 ? 'red' : 'blue'}
             />
           </div>
           <Card>
@@ -483,33 +501,30 @@ function ReportBody({
       const d = data as OnboardingRetentionReportData;
       return (
         <div className="space-y-3">
-          <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
-            <StatCard
+          <div className="grid grid-cols-1 items-start gap-4 md:grid-cols-3">
+            <RoiDonutStat
+              zoom
+              tight
+              tone="green"
               label="Onboarding concluído"
-              value={
-                d.completedCohort.retentionRatePercent != null
-                  ? `${d.completedCohort.retentionRatePercent}% retenção`
-                  : '—'
-              }
-              hint={`${d.completedCohort.count} colaborador(es)`}
+              roi={d.completedCohort.retentionRatePercent}
+              sub={`Retenção · ${d.completedCohort.count} colaborador(es)`}
             />
-            <StatCard
+            <RoiDonutStat
+              zoom
+              tight
+              tone="orange"
               label="Onboarding incompleto"
-              value={
-                d.incompleteCohort.retentionRatePercent != null
-                  ? `${d.incompleteCohort.retentionRatePercent}% retenção`
-                  : '—'
-              }
-              hint={`${d.incompleteCohort.count} colaborador(es)`}
+              roi={d.incompleteCohort.retentionRatePercent}
+              sub={`Retenção · ${d.incompleteCohort.count} colaborador(es)`}
             />
-            <StatCard
+            <RoiDonutStat
+              zoom
+              tight
+              tone="red"
               label="Onboarding abandonado"
-              value={
-                d.abandonedCohort.retentionRatePercent != null
-                  ? `${d.abandonedCohort.retentionRatePercent}% retenção`
-                  : '—'
-              }
-              hint={`${d.abandonedCohort.count} colaborador(es)`}
+              roi={d.abandonedCohort.retentionRatePercent}
+              sub={`Retenção · ${d.abandonedCohort.count} colaborador(es)`}
             />
           </div>
           {d.note && (
@@ -564,12 +579,15 @@ function ReportBody({
           <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
             <RoiDonutStat
               zoom
+              tight
               label="ROI global"
               roi={validated ? d.headline?.overallRoi : undefined}
             />
             <WalletStat
               zoom
               money="stack"
+              tight
+              image="/images/carteira.png"
               label="Benefício total"
               value={
                 validated && d.headline?.totalBenefit != null
@@ -581,6 +599,8 @@ function ReportBody({
             <WalletStat
               zoom
               money="bills"
+              tight
+              image="/images/carteira-vermelha.png"
               label="Custo total"
               value={
                 validated && d.headline?.totalCost != null
@@ -589,9 +609,11 @@ function ReportBody({
               }
               tone="red"
             />
-            <StatCard
+            <NavyStatCard
+              icon={Users}
+              tone="green"
               label="Colaboradores impactados"
-              value={String(d.headline?.impactedEmployees ?? '—')}
+              value={d.headline?.impactedEmployees ?? '—'}
             />
           </div>
           {(d.headline?.narrative || (d.topInsights?.length ?? 0) > 0) && (
@@ -616,24 +638,6 @@ function ReportBody({
     default:
       return null;
   }
-}
-
-interface StatCardProps {
-  label: string;
-  value: string;
-  hint?: string;
-}
-
-function StatCard({ label, value, hint }: StatCardProps) {
-  return (
-    <NavyStatCard
-      icon={BarChart3}
-      tone="blue"
-      label={label}
-      value={value}
-      sub={hint}
-    />
-  );
 }
 
 function BreakdownCard({
