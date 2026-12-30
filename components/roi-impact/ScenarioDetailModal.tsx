@@ -8,14 +8,8 @@
 import { useApiQuery } from '@/hooks/useApiQuery';
 import { queryKeys } from '@/lib/queryKeys';
 import { STALE_TIME } from '@/lib/queryClient';
-import { Badge } from '@/components/ui/Badge';
 import { PlacarModal } from './PlacarModal';
-import {
-  fmt$,
-  INITIATIVE_TYPE_LABELS,
-  SCENARIO_CASE_INTENTS,
-  SCENARIO_CASE_LABELS,
-} from './utils';
+import { fmt$, INITIATIVE_TYPE_LABELS, SCENARIO_CASE_LABELS } from './utils';
 import type { ScenarioDetail, ScenarioProjections } from './types';
 
 export interface ScenarioDetailModalProps {
@@ -36,6 +30,7 @@ export function ScenarioDetailModal({ id, onClose }: ScenarioDetailModalProps) {
 
   return (
     <PlacarModal
+      uniform
       title={data?.name}
       fallbackTitle="Cenário"
       description="Cenários & Simulações"
@@ -98,10 +93,10 @@ export function ScenarioDetailModal({ id, onClose }: ScenarioDetailModalProps) {
       }
     >
       {data?.projections ? (
-        <div className="mt-3 overflow-x-auto rounded-card bg-surface text-ink">
+        <div className="mt-3 overflow-x-auto">
           <table className="w-full text-sm">
             <thead>
-              <tr className="border-b border-border text-left text-xs text-ink-muted">
+              <tr className="border-b border-white/15 text-left text-xs">
                 <th className="px-3 py-2">Cenário</th>
                 <th className="px-3 py-2">Custo</th>
                 <th className="px-3 py-2">Benefício</th>
@@ -115,12 +110,11 @@ export function ScenarioDetailModal({ id, onClose }: ScenarioDetailModalProps) {
               ).map((k) => {
                 const p = data.projections![k];
                 return (
-                  <tr key={k} className="border-b border-border last:border-0">
-                    <td className="px-3 py-2">
-                      <Badge solid intent={SCENARIO_CASE_INTENTS[k]}>
-                        {SCENARIO_CASE_LABELS[k]}
-                      </Badge>
-                    </td>
+                  <tr
+                    key={k}
+                    className="border-b border-white/10 last:border-0"
+                  >
+                    <td className="px-3 py-2">{SCENARIO_CASE_LABELS[k]}</td>
                     <td className="px-3 py-2">{fmt$(p.cost)}</td>
                     <td className="px-3 py-2">{fmt$(p.benefit)}</td>
                     <td className="px-3 py-2 font-semibold">{p.roiPercent}%</td>
@@ -136,7 +130,7 @@ export function ScenarioDetailModal({ id, onClose }: ScenarioDetailModalProps) {
           </table>
         </div>
       ) : (
-        <p className="mt-3 rounded-card bg-white/10 px-3 py-2 text-center text-sm">
+        <p className="mt-3 px-3 py-2 text-center text-sm">
           Sem projecção calculada — falta benefício esperado.
         </p>
       )}

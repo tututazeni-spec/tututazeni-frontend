@@ -28,6 +28,8 @@ export interface PlacarModalProps {
   children?: ReactNode;
   /** Notas que só aparecem ao clicar no "!". */
   info?: ReactNode;
+  /** Fundo numa só cor (sem degradé) e todas as letras brancas. */
+  uniform?: boolean;
   onClose: () => void;
 }
 
@@ -42,8 +44,11 @@ export function PlacarModal({
   rows,
   children,
   info,
+  uniform,
   onClose,
 }: PlacarModalProps) {
+  const muted = uniform ? 'text-white' : 'text-white/60';
+
   return (
     <Modal open onOpenChange={(open) => !open && onClose()}>
       <ModalContent
@@ -52,7 +57,7 @@ export function PlacarModal({
         className={
           loading
             ? SIZE
-            : `${SIZE} rounded-[22px] border-0 bg-gradient-to-b from-brand-dark to-brand text-white`
+            : `${SIZE} rounded-[22px] border-0 text-white ${uniform ? 'bg-brand-dark' : 'bg-gradient-to-b from-brand-dark to-brand'}`
         }
         hideHeading={!loading}
         navyClose={!loading}
@@ -79,14 +84,14 @@ export function PlacarModal({
                   key={f.label}
                   className="flex min-w-0 flex-1 flex-col items-center px-2 text-center"
                 >
-                  <dt className="text-xs uppercase tracking-wide text-white/60">
+                  <dt className={`text-xs uppercase tracking-wide ${muted}`}>
                     {f.label}
                   </dt>
                   <dd className="mt-1 break-words text-2xl font-bold leading-tight">
                     {f.value}
                   </dd>
                   {f.hint && (
-                    <dd className="mt-1 text-xs text-white/60">{f.hint}</dd>
+                    <dd className={`mt-1 text-xs ${muted}`}>{f.hint}</dd>
                   )}
                 </div>
               ))}
@@ -98,11 +103,15 @@ export function PlacarModal({
                   key={f.label}
                   className="flex items-start justify-between gap-4 py-2.5"
                 >
-                  <dt className="shrink-0 text-white/65">{f.label}</dt>
+                  <dt
+                    className={`shrink-0 ${uniform ? 'text-white' : 'text-white/65'}`}
+                  >
+                    {f.label}
+                  </dt>
                   <dd className="min-w-0 break-words text-right font-semibold">
                     {f.value}
                     {f.hint && (
-                      <span className="block text-xs font-normal text-white/60">
+                      <span className={`block text-xs font-normal ${muted}`}>
                         {f.hint}
                       </span>
                     )}
