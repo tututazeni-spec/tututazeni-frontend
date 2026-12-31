@@ -7,7 +7,17 @@
 
 'use client';
 
+import { formatAmount } from '@/lib/format';
 import { useMemo, useState } from 'react';
+
+// Só o eixo do investimento é dinheiro (ver correlation.service.ts).
+const isMoney = (label: string) => label.startsWith('Investimento');
+const point = (v: number, label: string) =>
+  isMoney(label) ? formatAmount(v) : String(v);
+const tick = (v: number, label: string) => {
+  if (isMoney(label)) return formatAmount(v);
+  return Number.isInteger(v) ? String(v) : v.toFixed(1);
+};
 
 export interface ScatterPlotPoint {
   x: number;
@@ -93,7 +103,7 @@ export function ScatterPlot({
                 textAnchor="end"
                 className="fill-ink-faint text-micro"
               >
-                {Number.isInteger(v) ? v : v.toFixed(1)}
+                {tick(v, yLabel)}
               </text>
             </g>
           );
@@ -109,7 +119,7 @@ export function ScatterPlot({
                 textAnchor="middle"
                 className="fill-ink-faint text-micro"
               >
-                {Number.isInteger(v) ? v : v.toFixed(1)}
+                {tick(v, xLabel)}
               </text>
             </g>
           );
@@ -185,7 +195,8 @@ export function ScatterPlot({
             <p className="font-medium">{hover.point.label}</p>
           )}
           <p>
-            {xLabel}: {hover.point.x} · {yLabel}: {hover.point.y}
+            {xLabel}: {point(hover.point.x, xLabel)} · {yLabel}:{' '}
+            {point(hover.point.y, yLabel)}
           </p>
         </div>
       )}

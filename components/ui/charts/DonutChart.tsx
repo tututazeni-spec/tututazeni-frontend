@@ -6,13 +6,14 @@
 'use client';
 
 import { HoverFx } from '../HoverFx';
-import { useEffect, useMemo, useContext, useState } from 'react';
+import { Fragment, useEffect, useMemo, useContext, useState } from 'react';
 import { AnimatePresence, animate } from 'framer-motion';
 import { cn } from '@/lib/cn';
 import { ChartTooltip } from './ChartTooltip';
 import { ChartLegend } from './ChartLegend';
 import { useChartReveal } from './useChartReveal';
 import { CountUp } from '../CountUp';
+import { DonutSpin } from '../DonutSpin';
 import {
   CATEGORICAL,
   CATEGORICAL_OTHER_COLOR,
@@ -35,6 +36,8 @@ export interface DonutChartProps {
   hideLegend?: boolean;
   valueFormat?: (v: number) => string;
   className?: string;
+  /** O anel entra a rodar e a crescer (ver ui/DonutSpin). */
+  spin?: boolean;
 }
 
 const MAX_SLICES = 4;
@@ -75,7 +78,9 @@ export function DonutChart({
   hideLegend,
   valueFormat = String,
   className,
+  spin,
 }: DonutChartProps) {
+  const Ring = spin ? DonutSpin : Fragment;
   const [hover, setHover] = useState<number | null>(null);
   const hoverFx = useContext(HoverFx);
   const { ref, seen, reduce } = useChartReveal();
@@ -139,44 +144,47 @@ export function DonutChart({
   return (
     <div className={cn('flex flex-col items-center gap-3', className)}>
       <div className="relative" ref={ref}>
-        <svg
-          width={size}
-          height={size}
-          viewBox={`0 0 ${size} ${size}`}
-          role="img"
-          aria-label={centerLabel ?? 'Distribuição'}
-        >
-          {withAngles.map((d, i) => {
-            const hasGap = withAngles.length > 1;
-            const start = hasGap ? d.startDeg + GAP_DEG / 2 : d.startDeg;
-            const fullEnd = hasGap ? d.endDeg - GAP_DEG / 2 : d.endDeg;
-            const end = Math.min(fullEnd, sweep * 360);
-            if (end - start <= 0.01) return null;
-            return (
-              <path
-                key={d.label}
-                d={donutSlicePath(
-                  cx,
-                  cy,
-                  rOuter,
-                  rInner,
-                  start,
-                  // 360° exactos dão um arco degenerado (início = fim) e a fatia
-                  // única desaparece — fica a 359.99°.
-                  Math.min(start + 359.99, Math.max(start, end)),
-                )}
-                fill={d.color}
-                style={{
-                  transformOrigin: `${cx}px ${cy}px`,
-                  transform: hoverFx && hover === i ? 'scale(1.04)' : undefined,
-                  transition: 'transform 0.15s ease-out',
-                }}
-                onMouseEnter={() => setHover(i)}
-                onMouseLeave={() => setHover(null)}
-              />
-            );
-          })}
-        </svg>
+        <Ring>
+          <svg
+            width={size}
+            height={size}
+            viewBox={`0 0 ${size} ${size}`}
+            role="img"
+            aria-label={centerLabel ?? 'Distribuição'}
+          >
+            {withAngles.map((d, i) => {
+              const hasGap = withAngles.length > 1;
+              const start = hasGap ? d.startDeg + GAP_DEG / 2 : d.startDeg;
+              const fullEnd = hasGap ? d.endDeg - GAP_DEG / 2 : d.endDeg;
+              const end = Math.min(fullEnd, sweep * 360);
+              if (end - start <= 0.01) return null;
+              return (
+                <path
+                  key={d.label}
+                  d={donutSlicePath(
+                    cx,
+                    cy,
+                    rOuter,
+                    rInner,
+                    start,
+                    // 360° exactos dão um arco degenerado (início = fim) e a fatia
+                    // única desaparece — fica a 359.99°.
+                    Math.min(start + 359.99, Math.max(start, end)),
+                  )}
+                  fill={d.color}
+                  style={{
+                    transformOrigin: `${cx}px ${cy}px`,
+                    transform:
+                      hoverFx && hover === i ? 'scale(1.04)' : undefined,
+                    transition: 'transform 0.15s ease-out',
+                  }}
+                  onMouseEnter={() => setHover(i)}
+                  onMouseLeave={() => setHover(null)}
+                />
+              );
+            })}
+          </svg>
+        </Ring>
         <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
           <p className="font-display text-xl font-bold text-ink">
             <CountUp value={centerValue ?? valueFormat(total)} />

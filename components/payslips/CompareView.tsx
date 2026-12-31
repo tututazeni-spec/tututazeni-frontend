@@ -8,7 +8,7 @@ import { useState } from 'react';
 import { TrendingDown, TrendingUp } from 'lucide-react';
 import { useApiMutation } from '@/hooks/useApiQuery';
 import { apiClient } from '@/lib/apiClient';
-import { formatKz as fmtKz } from '@/lib/format';
+import { formatPayroll as fmtKz } from '@/lib/format';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
 import { fmtPeriod } from './format';

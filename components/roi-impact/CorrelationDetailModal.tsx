@@ -8,9 +8,7 @@
 import { useApiQuery } from '@/hooks/useApiQuery';
 import { queryKeys } from '@/lib/queryKeys';
 import { STALE_TIME } from '@/lib/queryClient';
-import { Badge } from '@/components/ui/Badge';
-import { Modal, ModalContent } from '@/components/ui/Modal';
-import { Skeleton } from '@/components/ui/Skeleton';
+import { PlacarModal } from './PlacarModal';
 import { ScatterPlot } from './ScatterPlot';
 import { correlationStrengthLabel } from './utils';
 import type { CorrelationDetail } from './types';
@@ -32,93 +30,75 @@ export function CorrelationDetailModal({
   );
 
   return (
-    <Modal open onOpenChange={(open) => !open && onClose()}>
-      <ModalContent
-        title={data?.label ?? 'Correlação'}
-        description="docs/roi-impact.md §7 — Correlações"
-        className="max-h-[90vh] max-w-2xl overflow-y-auto"
-      >
-        {isLoading || !data ? (
-          <Skeleton
-            rows={4}
-            wrapperClassName="space-y-3"
-            itemClassName="h-10 rounded-card bg-surface-sunken"
-          />
-        ) : (
-          <div className="space-y-4">
-            <div className="grid grid-cols-2 gap-3 text-sm md:grid-cols-4">
-              <div>
-                <p className="text-ink-faint text-micro">Período</p>
-                <p className="text-ink">
-                  {formatDateNumeric(data.periodStart)} — {formatDateNumeric(data.periodEnd)}
-                </p>
-              </div>
-              <div>
-                <p className="text-ink-faint text-micro">Amostra</p>
-                <p className="text-ink">{data.sampleSize}</p>
-              </div>
-              <div>
-                <p className="text-ink-faint text-micro">Coeficiente</p>
-                <p className="text-ink">
-                  {data.coefficient != null ? (
-                    <>
-                      {data.coefficient}{' '}
-                      <span className="text-ink-faint">
-                        ({correlationStrengthLabel(data.coefficient)})
-                      </span>
-                    </>
-                  ) : (
-                    '—'
-                  )}
-                </p>
-              </div>
-              <div>
-                <p className="text-ink-faint text-micro">Significância</p>
-                <p className="text-ink">
-                  {data.pValue != null ? (
-                    <Badge intent={data.significant ? 'success' : 'warning'}>
-                      p = {data.pValue}{' '}
-                      {data.significant
-                        ? '(significativo)'
-                        : '(não significativo)'}
-                    </Badge>
-                  ) : (
-                    '—'
-                  )}
-                </p>
-              </div>
-            </div>
-
-            <div className="grid grid-cols-2 gap-3 text-xs text-ink-faint">
-              <p>Variável X: {data.xLabel}</p>
-              <p>Variável Y: {data.yLabel}</p>
-            </div>
-
-            {data.dataPoints.length > 0 ? (
-              <ScatterPlot
-                points={data.dataPoints}
-                xLabel={data.xLabel}
-                yLabel={data.yLabel}
-              />
-            ) : (
-              <p className="rounded-card bg-surface-sunken p-4 text-center text-sm text-ink-faint">
-                Sem pontos suficientes para desenhar o gráfico de dispersão.
-              </p>
-            )}
-
-            {data.note && (
-              <p className="rounded-card bg-surface-sunken p-3 font-body text-xs text-ink-faint">
-                {data.note}
-              </p>
-            )}
-
-            <p className="rounded-card bg-warning-subtle p-3 font-body text-xs text-warning-ink">
-              Correlação não implica causalidade — leitura interpretativa, nunca
-              automática.
-            </p>
+    <PlacarModal
+      light
+      title={data?.label}
+      fallbackTitle="Correlação"
+      description="Correlações"
+      loading={isLoading || !data}
+      onClose={onClose}
+      highlights={
+        data
+          ? [
+              {
+                label: 'Coeficiente',
+                value: data.coefficient ?? '—',
+                hint:
+                  data.coefficient != null
+                    ? `Correlação ${correlationStrengthLabel(data.coefficient)}`
+                    : null,
+              },
+              { label: 'Amostra', value: data.sampleSize },
+            ]
+          : []
+      }
+      rows={
+        data
+          ? [
+              { label: 'Variável X', value: data.xLabel },
+              { label: 'Variável Y', value: data.yLabel },
+              {
+                label: 'Período',
+                value: `${formatDateNumeric(data.periodStart)} a ${formatDateNumeric(data.periodEnd)}`,
+              },
+              {
+                label: 'Significância',
+                value: data.pValue != null ? `p = ${data.pValue}` : 'Sem dados',
+                hint:
+                  data.pValue != null
+                    ? data.significant
+                      ? 'Significativo'
+                      : 'Não significativo'
+                    : null,
+              },
+            ]
+          : []
+      }
+      info={
+        <>
+          {data?.note && <p>{data.note}</p>}
+          <p>
+            Correlação não implica causalidade — leitura interpretativa, nunca
+            automática.
+          </p>
+        </>
+      }
+    >
+      {data &&
+        (data.dataPoints.length > 0 ? (
+          <div className="mt-3">
+            <ScatterPlot
+              points={data.dataPoints}
+              xLabel={data.xLabel}
+              yLabel={data.yLabel}
+            />
           </div>
-        )}
-      </ModalContent>
-    </Modal>
+        ) : (
+          <p className="mt-3 px-3 py-2 text-center text-sm">
+            Não há pontos para desenhar o gráfico neste período. Experimenta um
+            período mais alargado.
+          </p>
+        ))}
+    </PlacarModal>
   );
 }

@@ -6,6 +6,7 @@
 
 'use client';
 
+import { formatAmount } from '@/lib/format';
 import { useMemo } from 'react';
 import { useFormState } from '@/hooks/useFormState';
 import { AlertCircle, BarChart3, Clock, Lightbulb } from 'lucide-react';
@@ -27,7 +28,12 @@ import {
 } from '@/components/ui/Stepper';
 import { Select } from '@/components/ui/Select';
 import { Textarea } from '@/components/ui/Textarea';
-import { fmt$, INITIATIVE_TYPE_LABELS, SCENARIO_CASE_LABELS } from './utils';
+import {
+  fmt$,
+  INITIATIVE_TYPE_LABELS,
+  SCENARIO_CASE_LABELS,
+  roiCurrency,
+} from './utils';
 import type {
   RoiAnalysisListData,
   RoiInitiativeType,
@@ -249,7 +255,10 @@ export function NewScenarioModal({ onClose }: NewScenarioModalProps) {
                     className="w-full"
                   />
                 </FormField>
-                <FormField label="Custo estimado (AOA) *" htmlFor="sc-cost">
+                <FormField
+                  label={`Custo estimado (${roiCurrency()}) *`}
+                  htmlFor="sc-cost"
+                >
                   <Input
                     id="sc-cost"
                     type="number"
@@ -305,7 +314,7 @@ export function NewScenarioModal({ onClose }: NewScenarioModalProps) {
 
                 {benefitSource === 'manual' ? (
                   <FormField
-                    label="Benefício esperado (AOA, em 12 meses)"
+                    label={`Benefício esperado (${roiCurrency()}, em 12 meses)`}
                     htmlFor="sc-benefit"
                   >
                     <Input
@@ -329,7 +338,7 @@ export function NewScenarioModal({ onClose }: NewScenarioModalProps) {
                         value: String(a.id),
                         label: `${a.name} — BCR ${
                           a.totalCost > 0
-                            ? (a.realizedBenefit! / a.totalCost).toFixed(2)
+                            ? formatAmount(a.realizedBenefit! / a.totalCost)
                             : '—'
                         }`,
                       }))}
@@ -379,7 +388,7 @@ export function NewScenarioModal({ onClose }: NewScenarioModalProps) {
                   </strong>
                 </NavyPanelRow>
                 <NavyPanelRow icon={Clock}>
-                  Payback projectado:{' '}
+                  Prazo de retorno projectado:{' '}
                   <strong>
                     {preview.paybackMonths != null
                       ? `${preview.paybackMonths} meses`
@@ -398,7 +407,7 @@ export function NewScenarioModal({ onClose }: NewScenarioModalProps) {
                       <th className="px-3 py-2">Custo</th>
                       <th className="px-3 py-2">Benefício</th>
                       <th className="px-3 py-2">ROI</th>
-                      <th className="px-3 py-2">Payback</th>
+                      <th className="px-3 py-2">Prazo de retorno</th>
                     </tr>
                   </thead>
                   <tbody>

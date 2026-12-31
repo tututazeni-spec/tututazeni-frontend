@@ -7,7 +7,7 @@
 'use client';
 
 import { useState } from 'react';
-import { Plus, Trash2 } from 'lucide-react';
+import { Layers, Plus, Trash2 } from 'lucide-react';
 import { useApiQuery, useApiMutation } from '@/hooks/useApiQuery';
 import { apiClient } from '@/lib/apiClient';
 import { queryKeys } from '@/lib/queryKeys';
@@ -18,6 +18,7 @@ import { Button } from '@/components/ui/Button';
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { DataTable } from '@/components/ui/DataTable';
+import { NavyStatCard } from '@/components/ui/NavyStatCard';
 import { WalletStat } from './WalletStat';
 import { NewCostEntryModal } from './NewCostEntryModal';
 import {
@@ -25,12 +26,13 @@ import {
   INITIATIVE_TYPE_LABELS,
   COST_CATEGORY_LABELS,
   COST_CATEGORY_INTENTS,
-  COST_SUBCATEGORY_LABELS,
+  costSubCategoryLabel,
 } from './utils';
 import type {
   CostConsolidationData,
   CostConsolidationRow,
   CostEntryListData,
+  CostEntryRow,
 } from './types';
 
 export function CostsTab() {
@@ -82,6 +84,8 @@ export function CostsTab() {
     },
   );
 
+  const [entryToDelete, setEntryToDelete] = useState<CostEntryRow | null>(null);
+
   const remove = useApiMutation(
     (id: number) => apiClient.delete(`/roi-impact/costs/${id}`),
     {
@@ -116,11 +120,6 @@ export function CostsTab() {
   return (
     <div className="space-y-4">
       <div className="flex flex-col items-end gap-3">
-        <p className="self-start font-body text-sm text-ink-muted">
-          Consolida o custo real de cada iniciativa (direto + indireto +
-          oportunidade) sem duplicar Folha de Pagamento/Formações — apenas
-          agrega.
-        </p>
         <Button size="sm" onClick={() => setModalOpen(true)}>
           <Plus size={14} strokeWidth={1.75} className="mr-1" />
           Nova Linha de Custo
@@ -132,34 +131,41 @@ export function CostsTab() {
           <WalletStat
             zoom
             money="bills"
+            tight
+            image="/images/carteira-vermelha.png"
             label="Custo direto total"
             value={fmt$(grandTotal.direct)}
-            tone="blue"
-          />
-          <WalletStat
-            zoom
-            money="coins"
-            label="Custo indireto total"
-            value={fmt$(grandTotal.indirect)}
-            tone="orange"
-          />
-          <WalletStat
-            zoom
-            money="stack"
-            label="Custo de oportunidade total"
-            value={fmt$(grandTotal.opportunity)}
-            tone="green"
-          />
-          <WalletStat
-            zoom
-            money="fan"
-            label="Investimento total"
-            value={fmt$(grandTotal.total)}
             tone="red"
           />
           <WalletStat
             zoom
-            money="mixed"
+            money="coins"
+            tight
+            image="/images/carteira-vermelha.png"
+            label="Custo indireto total"
+            value={fmt$(grandTotal.indirect)}
+            tone="red"
+          />
+          <WalletStat
+            zoom
+            money="stack"
+            tight
+            image="/images/carteira-vermelha.png"
+            label="Custo de oportunidade total"
+            value={fmt$(grandTotal.opportunity)}
+            tone="red"
+          />
+          <WalletStat
+            zoom
+            money="fan"
+            tight
+            image="/images/carteira.png"
+            label="Investimento total"
+            value={fmt$(grandTotal.total)}
+            tone="blue"
+          />
+          <NavyStatCard
+            icon={Layers}
             label="Iniciativas"
             value={rows.length}
             tone="blue"
@@ -176,6 +182,7 @@ export function CostsTab() {
         <div className="p-5 text-ink [&_.overflow-x-auto]:overflow-x-hidden [&_td]:break-words [&_td]:px-2 [&_th]:px-2 [&_th]:text-micro">
           <DataTable
             headerClassName="bg-brand-dark text-white"
+            rowHover={false}
             data={rows}
             rowKey={(r) => `${r.initiativeType}:${r.initiativeId}`}
             emptyLabel="Regista a primeira linha de custo para começar a consolidar o investimento por iniciativa."
@@ -260,6 +267,7 @@ export function CostsTab() {
         <div className="p-5 text-ink [&_.overflow-x-auto]:overflow-x-hidden [&_td]:break-words [&_td]:px-2 [&_th]:px-2 [&_th]:text-micro">
           <DataTable
             headerClassName="bg-brand-dark text-white"
+            rowHover={false}
             data={entries}
             rowKey={(e) => e.id}
             emptyLabel="As linhas de custo aparecem aqui à medida que forem registadas."
@@ -275,7 +283,10 @@ export function CostsTab() {
                 header: 'Categoria',
                 sortable: true,
                 render: (e) => (
-                  <Badge intent={COST_CATEGORY_INTENTS[e.category] ?? 'info'}>
+                  <Badge
+                    solid
+                    intent={COST_CATEGORY_INTENTS[e.category] ?? 'info'}
+                  >
                     {COST_CATEGORY_LABELS[e.category] ?? e.category}
                   </Badge>
                 ),
@@ -283,8 +294,7 @@ export function CostsTab() {
               {
                 key: 'subCategory',
                 header: 'Subcategoria',
-                render: (e) =>
-                  COST_SUBCATEGORY_LABELS[e.subCategory] ?? e.subCategory,
+                render: costSubCategoryLabel,
               },
               {
                 key: 'description',
@@ -312,8 +322,9 @@ export function CostsTab() {
                     size="sm"
                     intent="ghost"
                     className="border-0 px-[8.4px] py-[2.8px] leading-none shadow-none"
+                    aria-label="Apagar linha de custo"
                     loading={remove.isPending}
-                    onClick={() => remove.mutate(e.id)}
+                    onClick={() => setEntryToDelete(e)}
                   >
                     <Trash2 size={11} strokeWidth={1.75} />
                   </Button>
@@ -335,6 +346,20 @@ export function CostsTab() {
             setToDelete(null);
           }}
           onCancel={() => setToDelete(null)}
+        />
+      )}
+
+      {entryToDelete && (
+        <ConfirmDialog
+          title="Apagar linha de custo"
+          message={`Apagar a linha «${costSubCategoryLabel(entryToDelete)}» no valor de ${fmt$(entryToDelete.amount)}? Esta ação não pode ser desfeita.`}
+          confirmLabel="Apagar"
+          destructive
+          onConfirm={() => {
+            remove.mutate(entryToDelete.id);
+            setEntryToDelete(null);
+          }}
+          onCancel={() => setEntryToDelete(null)}
         />
       )}
 

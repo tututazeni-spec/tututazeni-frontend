@@ -32,6 +32,7 @@ export interface TopInitiative {
 
 export interface ExecutiveData {
   headline?: {
+    validatedAnalyses?: number;
     overallRoi?: number;
     totalBenefit?: number;
     totalCost?: number;
@@ -47,7 +48,7 @@ export interface ExecutiveData {
   domains?: {
     learning?: { roi?: number; cost?: number; completions?: number };
     retention?: { savedValue?: number; turnoverRate?: number };
-    performance?: { lift?: number; benefit?: number };
+    performance?: { lift?: number | null; compared?: number };
   };
   byDepartment?: RoiBreakdown[];
   byUnit?: RoiBreakdown[];
@@ -212,7 +213,8 @@ export type CostSubCategory =
   | 'SUBSTITUICAO_COBERTURA'
   | 'COORDENACAO_GESTAO_RH'
   | 'PRODUCAO_NAO_REALIZADA'
-  | 'ATRASO_PROJETOS';
+  | 'ATRASO_PROJETOS'
+  | 'OUTRA';
 
 export interface CostEntryRow {
   id: number;
@@ -220,6 +222,7 @@ export interface CostEntryRow {
   initiativeId: number | null;
   category: CostCategory;
   subCategory: CostSubCategory;
+  customSubCategory: string | null;
   description: string | null;
   amount: number;
   source: string | null;
@@ -623,8 +626,15 @@ export interface RoiConfigData {
   defaultMeasurementPeriods: number[];
   defaultBenefitValidatorIds: number[];
   benefitConversionFormulas: Record<string, string>;
+  benefitUnitValues?: Record<string, number>;
   financialAccessRoles: string[];
   operationalOnlyRoles: string[];
   alertNoMeasurementDays: number | null;
   alertRoiBelowExpectedPercent: number | null;
+}
+
+export interface BenchmarkFilterOptions {
+  departments: string[];
+  units: string[];
+  years: number[];
 }

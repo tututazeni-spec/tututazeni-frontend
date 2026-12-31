@@ -11,6 +11,7 @@ import { NpsSurvey } from '../../components/product/NpsSurvey';
 import { LegalGate } from '../../components/legal/LegalGate';
 import { FrontendPerfReporter } from '../../components/scalability/FrontendPerfReporter';
 import { NotForExternal } from '../../components/NotForExternal';
+import { CurrencyProvider } from '../../providers/CurrencyProvider';
 
 export default function PlatformLayout({
   children,
@@ -53,7 +54,7 @@ export default function PlatformLayout({
           }}
         >
           <OfflineBanner />
-          {children}
+          <CurrencyProvider>{children}</CurrencyProvider>
         </main>
         <NotForExternal>
           <NpsSurvey />

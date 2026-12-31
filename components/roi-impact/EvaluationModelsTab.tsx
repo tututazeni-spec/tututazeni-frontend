@@ -7,10 +7,9 @@
 
 'use client';
 
-import { formatKz } from '@/lib/format';
-import { SlantedCover } from '@/components/ui/SlantedCover';
+import { fmt$ } from './utils';
 import { useState } from 'react';
-import { ClipboardCheck, Plus } from 'lucide-react';
+import { Plus } from 'lucide-react';
 import { useApiQuery, useApiMutation } from '@/hooks/useApiQuery';
 import { apiClient } from '@/lib/apiClient';
 import { queryKeys } from '@/lib/queryKeys';
@@ -20,9 +19,12 @@ import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { Skeleton } from '@/components/ui/Skeleton';
-import { cn } from '@/lib/cn';
 import { PALETTE } from '@/components/onboarding/TemplateCard';
-import { EventBadge } from '@/components/events/EventBadges';
+import {
+  LiveListCard,
+  LIVE_BTN_PRIMARY,
+  LIVE_BTN_SECONDARY,
+} from '@/components/live-classes/LiveListCard';
 import { RoiEvaluationModelModal } from './RoiEvaluationModelModal';
 import { INITIATIVE_TYPE_LABELS, ROI_MODEL_STATUS_LABELS } from './utils';
 import type { RoiEvaluationModelRow } from './types';
@@ -82,6 +84,12 @@ export function EvaluationModelsTab() {
     );
 
   const rows = models ?? [];
+  const colorIndex = new Map(
+    rows
+      .map((m) => m.id)
+      .sort((x, y) => x - y)
+      .map((id, i) => [id, i]),
+  );
 
   return (
     <div className="space-y-4">
@@ -105,100 +113,75 @@ export function EvaluationModelsTab() {
           />
         </Card>
       ) : (
-        <div className="grid grid-cols-1 gap-4">
+        <div className="grid grid-cols-1 items-start gap-4 sm:grid-cols-2 xl:grid-cols-3">
           {rows.map((m) => {
-            const palette = PALETTE[Math.abs(m.id) % PALETTE.length];
+            // Pela ordem de criação, para não repetir cores (até 8 modelos).
+            const [, from, to] =
+              PALETTE[colorIndex.get(m.id)! % PALETTE.length];
+            const a = m.applicability;
+            const applies = [
+              a?.initiativeTypes
+                ?.map((t) => INITIATIVE_TYPE_LABELS[t] ?? t)
+                .join(', '),
+              a?.criticality?.join(', '),
+              a?.minCost != null ? `custo ≥ ${fmt$(a.minCost)}` : null,
+            ]
+              .filter(Boolean)
+              .join(' · ');
             return (
-              <div
+              <LiveListCard
                 key={m.id}
-                className="relative min-w-0 overflow-hidden rounded-[24px] border border-brand-line bg-surface shadow-[0_8px_24px_rgba(21,47,89,0.10)]"
-              >
-                <SlantedCover
-                  from={palette[0]}
-                  to={palette[2]}
-                  fallback={<ClipboardCheck size={44} strokeWidth={1.25} />}
-                />
-
-                <div className="relative space-y-5 p-6 sm:min-h-[320px] sm:pr-[44%]">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <EventBadge
-                      color={m.status === 'ACTIVO' ? '#16A765' : '#64748B'}
-                    >
-                      {ROI_MODEL_STATUS_LABELS[m.status] ?? m.status}
-                    </EventBadge>
-                  </div>
-
-                  <div className="flex items-center gap-4">
-                    <span
-                      aria-hidden
-                      className="flex h-[60px] w-[60px] shrink-0 items-center justify-center rounded-full text-white"
-                      style={{ background: palette[3] }}
-                    >
-                      <ClipboardCheck size={28} strokeWidth={1.75} />
-                    </span>
-                    <div className="min-w-0">
-                      <h3 className="break-words font-display text-[24px] font-bold leading-tight text-brand">
-                        {m.name}
-                      </h3>
-                      {m.description && (
-                        <p className="mt-0.5 break-words text-base text-brand-muted">
-                          {m.description}
-                        </p>
-                      )}
-                    </div>
-                  </div>
-
-                  <ul className="flex flex-wrap gap-2">
-                    {m.levels.map((l) => (
-                      <li
-                        key={l.level}
-                        className={cn(
-                          'rounded-full border px-3 py-1 font-body text-xs font-semibold',
-                          l.mandatory
-                            ? 'border-brand bg-brand text-white'
-                            : 'border-brand-line bg-surface text-brand',
-                        )}
-                      >
-                        L{l.level} {l.name} ({l.weight}%)
-                      </li>
-                    ))}
-                  </ul>
-
-                  {m.applicability && (
-                    <p className="font-body text-xs text-brand-muted">
-                      Aplicável a:{' '}
-                      {[
-                        m.applicability.initiativeTypes
-                          ?.map((t) => INITIATIVE_TYPE_LABELS[t] ?? t)
-                          .join(', '),
-                        m.applicability.criticality?.join(', '),
-                        m.applicability.minCost != null
-                          ? `custo ≥ ${formatKz(m.applicability.minCost)}`
-                          : null,
-                      ]
-                        .filter(Boolean)
-                        .join(' · ') || 'todas as iniciativas'}
-                    </p>
-                  )}
-
-                  <div className="flex items-center justify-end gap-2 border-t border-brand-line pt-4">
-                    <Button
-                      size="sm"
-                      intent="secondary"
+                fullText
+                collapsible
+                collapseSubtitle
+                colors={[from, to]}
+                stateLabel={ROI_MODEL_STATUS_LABELS[m.status] ?? m.status}
+                stateColor={m.status === 'ACTIVO' ? '#34D399' : '#CBD5E1'}
+                title={m.name}
+                subtitle={m.description}
+                thumbnailUrl="/images/kirkpatrick.jpeg"
+                imageAlt={`Modelo de avaliação ${m.name}`}
+                fields={[
+                  {
+                    label: 'Níveis',
+                    value: String(m.levels.length),
+                    highlight: true,
+                  },
+                  {
+                    label: 'Obrigatórios',
+                    value: String(m.levels.filter((l) => l.mandatory).length),
+                    highlight: true,
+                  },
+                  ...m.levels.map((l) => ({
+                    label: `L${l.level} ${l.name}`,
+                    value: `${l.weight}%`,
+                    hint: l.mandatory ? 'Obrigatório' : 'Opcional',
+                  })),
+                  {
+                    label: 'Aplicável a',
+                    value: applies || 'Todas as iniciativas',
+                  },
+                ]}
+                footer={
+                  <>
+                    <button
+                      type="button"
+                      className={LIVE_BTN_PRIMARY}
                       onClick={() => setModalModel(m)}
                     >
                       Editar
-                    </Button>
-                    <Button
-                      size="sm"
+                    </button>
+                    <button
+                      type="button"
+                      className={LIVE_BTN_SECONDARY}
                       disabled={toggleStatus.isPending}
                       onClick={() => toggleStatus.mutate(m)}
                     >
                       {m.status === 'ACTIVO' ? 'Desativar' : 'Ativar'}
-                    </Button>
-                  </div>
-                </div>
-              </div>
+                    </button>
+                  </>
+                }
+              />
             );
           })}
         </div>

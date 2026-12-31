@@ -20,7 +20,7 @@ import { Input } from '@/components/ui/Input';
 import { Modal, ModalContent } from '@/components/ui/Modal';
 import { Select } from '@/components/ui/Select';
 import { Textarea } from '@/components/ui/Textarea';
-import { UNIT_OPTIONS } from './KpiDefinitionModal';
+import { unitOptions } from './KpiDefinitionModal';
 import { BENCHMARK_TYPE_LABELS } from './utils';
 import type {
   BenchmarkRow,
@@ -263,7 +263,7 @@ export function BenchmarkModal({ benchmark, onClose }: BenchmarkModalProps) {
                   id="bm-unit"
                   value={unit}
                   onChange={setUnit}
-                  options={UNIT_OPTIONS}
+                  options={unitOptions()}
                   placeholder="Selecionar unidade"
                   manualPlaceholder="ex.: pontos percentuais"
                 />

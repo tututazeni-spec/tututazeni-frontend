@@ -5,6 +5,7 @@
 
 'use client';
 
+import { platformCurrency } from '@/lib/format';
 import { useState } from 'react';
 import { AlertCircle } from 'lucide-react';
 import { useDepartmentOptions } from '@/components/onboarding/planData';
@@ -163,7 +164,7 @@ export function VacancyFormModal({
   const [extraBenefits, setExtraBenefits] = useState(
     list(v?.additionalBenefits),
   );
-  const [currency, setCurrency] = useState(v?.currency ?? 'AOA');
+  const [currency, setCurrency] = useState(v?.currency ?? platformCurrency());
   const [benefits, setBenefits] = useState(v?.benefits ?? '');
   const [salaryMin, setSalaryMin] = useState(
     toDigits(v?.salaryMin ?? req?.salaryMin),

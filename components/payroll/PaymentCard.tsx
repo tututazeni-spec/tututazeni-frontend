@@ -16,7 +16,7 @@ import {
   Landmark,
   UserRound,
 } from 'lucide-react';
-import { formatKz as fmtKz, formatDate as fmtDate } from '@/lib/format';
+import { formatPayroll as fmtKz, formatDate as fmtDate } from '@/lib/format';
 import { fmtPeriodNumeric } from '@/components/payslips/format';
 import { PAYMENT_STATUS_MAP, type PayrollPayment } from './insightTypes';
 

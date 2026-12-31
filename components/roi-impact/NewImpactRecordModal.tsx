@@ -223,7 +223,7 @@ export function NewImpactRecordModal({ onClose }: NewImpactRecordModalProps) {
     <Modal open onOpenChange={(open) => !open && onClose()}>
       <ModalContent
         title="Novo Registo de Impacto"
-        description="Liga uma iniciativa a um indicador de negócio real (docs/roi-impact.md §3)"
+        description="Liga uma iniciativa a um indicador de negócio real"
         className="max-h-[90vh] max-w-2xl overflow-y-auto overflow-x-hidden"
       >
         {error && (

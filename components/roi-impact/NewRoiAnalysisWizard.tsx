@@ -23,6 +23,13 @@ import {
   Wallet,
 } from 'lucide-react';
 import { NavyPanel, NavyPanelRow } from './NavyPanel';
+import { CostItemsField } from './CostItemsField';
+import { computeBenefit } from './benefitValue';
+import { BENEFIT_UNITS, UNIT_OTHER, unitForMethod } from './unitValues';
+import { MoneyInput } from '@/components/recruitment/MoneyInput';
+import { formatAmount, platformCurrency } from '@/lib/format';
+import { COST_GROUPS, EMPTY_COST_ITEMS, sumItems } from './costItems';
+import type { CostItem } from './costItems';
 import { useApiQuery } from '@/hooks/useApiQuery';
 import { apiClient } from '@/lib/apiClient';
 import { queryKeys } from '@/lib/queryKeys';
@@ -37,7 +44,7 @@ import { Select } from '@/components/ui/Select';
 import { Textarea } from '@/components/ui/Textarea';
 import { DepartmentUserPicker } from '@/components/departments/DepartmentUserPicker';
 import type { DirectoryUser } from '@/components/departments/departmentFormData';
-import { fmt$ } from './utils';
+import { fmt$, roiCurrency } from './utils';
 import {
   INITIATIVE_TYPE_LABELS,
   BENEFIT_TYPE_LABELS,
@@ -52,6 +59,7 @@ import type {
   RoiConfigData,
   KpiDefinitionRow,
   RoiEvaluationModelRow,
+  CostCategory,
 } from './types';
 import { Checkbox } from '@/components/ui/Checkbox';
 import { NumberedStepper } from '@/components/ui/NumberedStepper';
@@ -95,11 +103,21 @@ const CONVERSION_METHODS = [
   'Estimativa validada por gestor ou especialista',
 ];
 
+const BENEFIT_MODE_ITEMS = [
+  { value: 'auto', label: 'Calcular automaticamente' },
+  { value: 'manual', label: 'Escrever manualmente' },
+];
+
+const BENEFIT_UNIT_ITEMS = [
+  ...BENEFIT_UNITS,
+  { value: UNIT_OTHER, label: 'Outro (escrever o valor)' },
+];
+
 const PHILLIPS_MODEL_NAME = 'Phillips ROI';
 
-const ASSUMPTION_EXAMPLES = [
+const assumptionExamples = () => [
   'Os participantes mantêm a função durante todo o período de medição.',
-  'O custo por hora médio é de X AOA, segundo a tabela salarial vigente.',
+  `O custo por hora médio é de X ${platformCurrency()}, segundo a tabela salarial vigente.`,
   '30% da melhoria observada é atribuída à formação (restante a outros fatores).',
   'A produtividade medida antes da iniciativa mantém-se estável sem intervenção.',
   'O benefício estimado foi validado pela Direção Financeira.',
@@ -127,9 +145,7 @@ interface NewRoiAnalysisFormValues {
   referencePeriodStart: string;
   referencePeriodEnd: string;
   measurementPeriodDays: string;
-  costDirect: string;
-  costIndirect: string;
-  costOpportunity: string;
+  costItems: Record<CostCategory, CostItem[]>;
   benefitType: RoiBenefitType;
   benefitIndicator: string;
   benefitBaselineValue: string;
@@ -142,6 +158,12 @@ interface NewRoiAnalysisFormValues {
   hasControlGroup: boolean;
   assumptions: string;
   monetaryBenefitOverride: string;
+  /** Vazio = ainda não escolhido (automático se houver antes/depois). */
+  benefitMode: '' | 'auto' | 'manual';
+  /** Vazio = unidade sugerida pela forma de conversão. */
+  benefitUnit: string;
+  /** `null` = usar o valor definido nas Configurações. */
+  benefitUnitValue: string | null;
   observations: string;
 }
 
@@ -155,9 +177,7 @@ const INITIAL_VALUES: NewRoiAnalysisFormValues = {
   referencePeriodStart: '',
   referencePeriodEnd: '',
   measurementPeriodDays: '90',
-  costDirect: '',
-  costIndirect: '',
-  costOpportunity: '',
+  costItems: EMPTY_COST_ITEMS,
   benefitType: 'PRODUTIVIDADE',
   benefitIndicator: '',
   benefitBaselineValue: '',
@@ -170,6 +190,9 @@ const INITIAL_VALUES: NewRoiAnalysisFormValues = {
   hasControlGroup: false,
   assumptions: '',
   monetaryBenefitOverride: '',
+  benefitMode: '',
+  benefitUnit: '',
+  benefitUnitValue: null,
   observations: '',
 };
 
@@ -194,9 +217,7 @@ export function NewRoiAnalysisWizard({ onClose }: NewRoiAnalysisWizardProps) {
     referencePeriodStart,
     referencePeriodEnd,
     measurementPeriodDays,
-    costDirect,
-    costIndirect,
-    costOpportunity,
+    costItems,
     benefitType,
     benefitIndicator,
     benefitBaselineValue,
@@ -209,6 +230,9 @@ export function NewRoiAnalysisWizard({ onClose }: NewRoiAnalysisWizardProps) {
     hasControlGroup,
     assumptions,
     monetaryBenefitOverride,
+    benefitMode,
+    benefitUnit,
+    benefitUnitValue,
     observations,
   } = form;
   const [analysisId, setAnalysisId] = useState<number | null>(null);
@@ -309,7 +333,38 @@ export function NewRoiAnalysisWizard({ onClose }: NewRoiAnalysisWizardProps) {
   const current = STEPS[step];
   const isLast = step === STEPS.length - 1;
 
+  const isolationError =
+    isolationFactor !== '' &&
+    !(Number(isolationFactor) >= 0 && Number(isolationFactor) <= 1)
+      ? 'O fator de isolamento deve estar entre 0 e 1 (ex.: 0,3 para 30%).'
+      : undefined;
+  const unitKind = benefitUnit || unitForMethod(benefitConversionNote);
+  const presetUnitValue = roiConfig?.benefitUnitValues?.[unitKind];
+  const unitValue =
+    benefitUnitValue ??
+    (presetUnitValue != null ? String(Math.round(presetUnitValue)) : '');
+  const computed = computeBenefit({
+    baseline: benefitBaselineValue,
+    expected: benefitExpectedValue,
+    unitValue,
+    isolationFactor,
+    conversionMethod: benefitConversionNote,
+  });
+  const mode = benefitMode || (computed ? 'auto' : 'manual');
+  const benefitValue =
+    mode === 'auto'
+      ? (computed?.value ?? undefined)
+      : monetaryBenefitOverride
+        ? Number(monetaryBenefitOverride)
+        : undefined;
+  // No cálculo automático, a conta fica registada nas observações.
+  const formula =
+    mode === 'auto' && computed?.value != null
+      ? `${computed.difference} × ${formatAmount(Number(unitValue))} × ${computed.factor} = ${formatAmount(computed.value)}`
+      : null;
+
   const stepIssues: string[] = (() => {
+    if (current.id === 'methodology' && isolationError) return [isolationError];
     if (current.id === 'identification') {
       const missing: string[] = [];
       if (!name.trim()) missing.push('nome');
@@ -345,10 +400,18 @@ export function NewRoiAnalysisWizard({ onClose }: NewRoiAnalysisWizardProps) {
   }
 
   async function saveCosts(id: number) {
+    const totals = Object.fromEntries(
+      COST_GROUPS.map((g) => [g.field, sumItems(costItems[g.category])]),
+    );
     await apiClient.patch(`/roi-impact/analyses/${id}`, {
-      costDirect: costDirect ? Number(costDirect) : undefined,
-      costIndirect: costIndirect ? Number(costIndirect) : undefined,
-      costOpportunity: costOpportunity ? Number(costOpportunity) : undefined,
+      ...totals,
+      costItems: COST_GROUPS.flatMap((g) =>
+        costItems[g.category].map((i) => ({
+          category: g.category,
+          label: i.label,
+          amount: Number(i.amount),
+        })),
+      ),
     });
   }
 
@@ -414,10 +477,12 @@ export function NewRoiAnalysisWizard({ onClose }: NewRoiAnalysisWizardProps) {
       const computed = await apiClient.post<ComputeResult>(
         `/roi-impact/analyses/${analysisId}/compute`,
         {
-          monetaryBenefitOverride: monetaryBenefitOverride
-            ? Number(monetaryBenefitOverride)
-            : undefined,
-          observations: observations.trim() || undefined,
+          monetaryBenefitOverride: benefitValue,
+          observations:
+            [observations.trim(), formula && `Cálculo do benefício: ${formula}`]
+              .filter(Boolean)
+              .join('\n')
+              .slice(0, 1000) || undefined,
         },
       );
       setResult(computed);
@@ -566,44 +631,21 @@ export function NewRoiAnalysisWizard({ onClose }: NewRoiAnalysisWizardProps) {
         {current.id === 'costs' && (
           <div className="space-y-4">
             <p className="text-xs text-ink-faint">
-              Custos consolidados desta iniciativa —
-              formador/material/plataforma/logística (diretos), horas
-              perdidas/cobertura/coordenação (indiretos) e produção não
-              realizada (oportunidade).
+              Escolha os itens de cada tipo de custo (ou escreva-os) e indique o
+              valor de cada um. O total é somado automaticamente.
             </p>
-            <FormField label="Custos diretos" htmlFor="ra-cost-direct">
-              <Input
-                id="ra-cost-direct"
-                type="number"
-                min={0}
-                value={costDirect}
-                onChange={(e) => set('costDirect', e.target.value)}
-                className="w-full"
+            {COST_GROUPS.map((g) => (
+              <CostItemsField
+                key={g.category}
+                id={`ra-cost-${g.category.toLowerCase()}`}
+                label={g.label}
+                suggestions={g.suggestions}
+                value={costItems[g.category]}
+                onChange={(items) =>
+                  set('costItems', { ...costItems, [g.category]: items })
+                }
               />
-            </FormField>
-            <FormField label="Custos indiretos" htmlFor="ra-cost-indirect">
-              <Input
-                id="ra-cost-indirect"
-                type="number"
-                min={0}
-                value={costIndirect}
-                onChange={(e) => set('costIndirect', e.target.value)}
-                className="w-full"
-              />
-            </FormField>
-            <FormField
-              label="Custos de oportunidade"
-              htmlFor="ra-cost-opportunity"
-            >
-              <Input
-                id="ra-cost-opportunity"
-                type="number"
-                min={0}
-                value={costOpportunity}
-                onChange={(e) => set('costOpportunity', e.target.value)}
-                className="w-full"
-              />
-            </FormField>
+            ))}
           </div>
         )}
 
@@ -693,7 +735,11 @@ export function NewRoiAnalysisWizard({ onClose }: NewRoiAnalysisWizardProps) {
                 className="w-full"
               />
             </FormField>
-            <FormField label="Fator de isolamento (0–1)" htmlFor="ra-isolation">
+            <FormField
+              label="Fator de isolamento (0–1)"
+              htmlFor="ra-isolation"
+              error={isolationError}
+            >
               <Input
                 id="ra-isolation"
                 type="number"
@@ -735,7 +781,7 @@ export function NewRoiAnalysisWizard({ onClose }: NewRoiAnalysisWizardProps) {
                 Exemplos do que preencher:
               </p>
               <ul className="list-disc space-y-0.5 pl-4">
-                {ASSUMPTION_EXAMPLES.map((ex) => (
+                {assumptionExamples().map((ex) => (
                   <li key={ex}>{ex}</li>
                 ))}
               </ul>
@@ -746,19 +792,71 @@ export function NewRoiAnalysisWizard({ onClose }: NewRoiAnalysisWizardProps) {
         {current.id === 'result' && (
           <div className="space-y-4">
             <FormField
-              label="Benefício monetário validado"
-              htmlFor="ra-benefit-override"
+              label="Como obter o benefício monetário"
+              htmlFor="ra-benefit-mode"
             >
-              <Input
-                id="ra-benefit-override"
-                type="number"
-                min={0}
-                placeholder="Valor em AOA já convertido/validado com Finanças"
-                value={monetaryBenefitOverride}
-                onChange={(e) => set('monetaryBenefitOverride', e.target.value)}
+              <Select
+                items={BENEFIT_MODE_ITEMS}
+                value={mode}
+                onValueChange={(v) =>
+                  set('benefitMode', v as 'auto' | 'manual')
+                }
                 className="w-full"
               />
             </FormField>
+            {mode === 'manual' ? (
+              <FormField
+                label="Benefício monetário validado"
+                htmlFor="ra-benefit-override"
+              >
+                <MoneyInput
+                  id="ra-benefit-override"
+                  value={monetaryBenefitOverride}
+                  onChange={(v) => set('monetaryBenefitOverride', v)}
+                />
+              </FormField>
+            ) : !computed ? (
+              <p className="font-body text-sm text-warning-ink">
+                Para calcular, preencha o valor de referência (antes) e o valor
+                esperado (depois) na etapa Benefícios esperados.
+              </p>
+            ) : computed.difference <= 0 ? (
+              <p className="font-body text-sm text-warning-ink">
+                A diferença entre antes e depois não representa um ganho. Reveja
+                os valores ou escreva o benefício manualmente.
+              </p>
+            ) : (
+              <>
+                <FormField label="Unidade do indicador" htmlFor="ra-unit-kind">
+                  <Select
+                    items={BENEFIT_UNIT_ITEMS}
+                    value={unitKind}
+                    onValueChange={(v) => {
+                      set('benefitUnit', v);
+                      set('benefitUnitValue', null);
+                    }}
+                    className="w-full"
+                  />
+                </FormField>
+                <FormField
+                  label="Valor de cada unidade do indicador"
+                  htmlFor="ra-benefit-unit"
+                  hint={`Diferença de ${computed.difference} × valor da unidade × fator de isolamento ${computed.factor}`}
+                >
+                  <MoneyInput
+                    id="ra-benefit-unit"
+                    value={unitValue}
+                    onChange={(v) => set('benefitUnitValue', v)}
+                  />
+                </FormField>
+                {computed.value != null && (
+                  <p className="font-body text-sm font-semibold text-ink">
+                    Benefício monetário calculado:{' '}
+                    {formatAmount(computed.value)}
+                  </p>
+                )}
+              </>
+            )}
             <p className="text-xs text-ink-faint">
               Sem um valor monetário validado, a análise fica &quot;Dados
               insuficientes&quot; em vez de apresentar um ROI como número
@@ -801,7 +899,7 @@ export function NewRoiAnalysisWizard({ onClose }: NewRoiAnalysisWizardProps) {
                     </strong>
                   </NavyPanelRow>
                   <NavyPanelRow icon={Clock}>
-                    Payback:{' '}
+                    Prazo de retorno:{' '}
                     <strong>
                       {result.paybackMonths != null
                         ? `${result.paybackMonths} meses`

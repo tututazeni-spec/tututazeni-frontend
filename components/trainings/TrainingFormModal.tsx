@@ -9,7 +9,7 @@
 
 'use client';
 
-import { formatKz } from '@/lib/format';
+import { platformCurrency, formatOfficial } from '@/lib/format';
 import { useState } from 'react';
 import { AlertCircle, Plus, Trash2 } from 'lucide-react';
 import { useApiMutation, useApiQuery } from '@/hooks/useApiQuery';
@@ -861,7 +861,7 @@ export function TrainingFormModal({
             </FormField>
 
             <FormField
-              label="Orçamento previsto (AOA)"
+              label={`Orçamento previsto (${platformCurrency()})`}
               htmlFor="tf-plannedBudget"
             >
               <Input
@@ -1106,7 +1106,7 @@ export function TrainingFormModal({
           <StepPanel stepper={stepper} index={4}>
             <div className="grid grid-cols-2 gap-3">
               <FormField
-                label="Custo do formador (AOA)"
+                label={`Custo do formador (${platformCurrency()})`}
                 htmlFor="tf-instructorCost"
               >
                 <Input
@@ -1118,7 +1118,10 @@ export function TrainingFormModal({
                   className="w-full"
                 />
               </FormField>
-              <FormField label="Material (AOA)" htmlFor="tf-materialCost">
+              <FormField
+                label={`Material (${platformCurrency()})`}
+                htmlFor="tf-materialCost"
+              >
                 <Input
                   id="tf-materialCost"
                   type="number"
@@ -1128,7 +1131,10 @@ export function TrainingFormModal({
                   className="w-full"
                 />
               </FormField>
-              <FormField label="Transporte (AOA)" htmlFor="tf-transportCost">
+              <FormField
+                label={`Transporte (${platformCurrency()})`}
+                htmlFor="tf-transportCost"
+              >
                 <Input
                   id="tf-transportCost"
                   type="number"
@@ -1138,7 +1144,10 @@ export function TrainingFormModal({
                   className="w-full"
                 />
               </FormField>
-              <FormField label="Alimentação (AOA)" htmlFor="tf-foodCost">
+              <FormField
+                label={`Alimentação (${platformCurrency()})`}
+                htmlFor="tf-foodCost"
+              >
                 <Input
                   id="tf-foodCost"
                   type="number"
@@ -1148,7 +1157,10 @@ export function TrainingFormModal({
                   className="w-full"
                 />
               </FormField>
-              <FormField label="Alojamento (AOA)" htmlFor="tf-lodgingCost">
+              <FormField
+                label={`Alojamento (${platformCurrency()})`}
+                htmlFor="tf-lodgingCost"
+              >
                 <Input
                   id="tf-lodgingCost"
                   type="number"
@@ -1161,7 +1173,7 @@ export function TrainingFormModal({
             </div>
             <div className="space-y-2">
               <p className="font-body text-xs text-brand-muted">
-                Outros custos (AOA)
+                Outros custos ({platformCurrency()})
               </p>
               {otherCostItems.map((it, idx) => (
                 <div key={idx} className="flex items-center gap-2">
@@ -1179,7 +1191,7 @@ export function TrainingFormModal({
                     className="min-w-0 flex-1"
                   />
                   <Input
-                    aria-label="Valor do custo (AOA)"
+                    aria-label={`Valor do custo (${platformCurrency()})`}
                     type="number"
                     min={0}
                     placeholder="Valor"
@@ -1218,7 +1230,7 @@ export function TrainingFormModal({
               <AlertCard
                 variant="danger"
                 title="Custos superiores ao orçamento previsto"
-                message={`A soma dos custos (${formatKz(costsTotal)}) excede o orçamento previsto (${formatKz(budget)}). Reduza os custos ou aumente o orçamento em Planeamento.`}
+                message={`A soma dos custos (${formatOfficial(costsTotal)}) excede o orçamento previsto (${formatOfficial(budget)}). Reduza os custos ou aumente o orçamento em Planeamento.`}
               />
             )}
             <p className="text-xs text-ink-faint">

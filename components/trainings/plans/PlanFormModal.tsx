@@ -5,6 +5,7 @@
 
 'use client';
 
+import { platformCurrency } from '@/lib/format';
 import { useState } from 'react';
 import { AlertCircle } from 'lucide-react';
 import { useApiMutation, useApiQuery } from '@/hooks/useApiQuery';
@@ -437,7 +438,7 @@ export function PlanFormModal({
                 />
               </FormField>
               <FormField
-                label="Orçamento previsto (AOA)"
+                label={`Orçamento previsto (${platformCurrency()})`}
                 htmlFor="pf-plannedBudget"
               >
                 <Input

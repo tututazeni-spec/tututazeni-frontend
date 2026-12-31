@@ -1,20 +1,38 @@
 // components/roi-impact/utils.ts
-// Formatação de valores monetários (1 200 000,00 AOA) e
+// Formatação de valores monetários (1 200 000,00 Kz) e
 // mapa de nível de confiança (HIGH/MEDIUM/LOW) para label + intent do Badge
 // da fundação de design. Extraído de app/(platform)/roi-impact/page.tsx.
 
-import { formatKz } from '@/lib/format';
+import { formatMoney, platformCurrency } from '@/lib/format';
+
+export function roiCurrency(): string {
+  return platformCurrency();
+}
 
 export function fmt$(val: number): string {
-  return formatKz(val);
+  return formatMoney(val);
+}
+
+// Valor de benchmark: dinheiro no formato da plataforma e na moeda definida;
+// percentagens e outras unidades ficam como vêm.
+export function benchmarkValue(value: number, unit?: string | null): string {
+  // Formato 0 000 000: milhares separados por espaço, vírgula nas decimais.
+  const [int, dec] = String(value).split('.');
+  const grouped = int.replace(/\B(?=(\d{3})+(?!\d))/g, '\u00a0');
+  const text = dec ? `${grouped},${dec}` : grouped;
+  return /AOA|Kz/.test(unit ?? '')
+    ? ptInsight(`${text} ${unit}`)
+    : `${text}${unit ?? ''}`;
 }
 
 // Normaliza texto livre vindo do backend (insights, narrativas, alertas):
-// troca o símbolo "$" por "AOA" e a palavra "turnover" por "Rotatividade",
+// troca "$" e "AOA" pela moeda definida e a palavra "turnover" por "Rotatividade",
 // sem alterar o serviço roi-impact.
 export function ptInsight(text: string): string {
+  const currency = platformCurrency();
   return text
-    .replace(/\$\s?/g, 'AOA ')
+    .replace(/\$\s?/g, `${currency} `)
+    .replace(/\b(AOA|Kz)\b/g, currency)
     .replace(/turnover/gi, (m) =>
       m[0] === m[0].toUpperCase() ? 'Rotatividade' : 'rotatividade',
     );
@@ -142,6 +160,15 @@ export const COST_SUBCATEGORY_LABELS: Record<string, string> = {
   PRODUCAO_NAO_REALIZADA: 'Produção não realizada',
   ATRASO_PROJETOS: 'Atraso de projetos associados',
 };
+
+// Nome a mostrar: o texto escrito à mão (OUTRA) ou o rótulo da lista.
+export const costSubCategoryLabel = (e: {
+  subCategory: string;
+  customSubCategory?: string | null;
+}): string =>
+  e.customSubCategory ??
+  COST_SUBCATEGORY_LABELS[e.subCategory] ??
+  e.subCategory;
 
 // Agrupa as subcategorias por categoria — usado no Select do formulário
 // "Nova Linha de Custo" para o utilizador escolher directamente a

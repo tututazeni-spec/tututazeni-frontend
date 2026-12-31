@@ -15,16 +15,24 @@ export interface RingArcProps extends Omit<
   circ: number;
   /** opacidade final (por omissão 1) */
   opacity?: number;
+  /** volta a desenhar sempre que reentra no ecrã (subir ou descer a página) */
+  replay?: boolean;
 }
 
-export function RingArc({ dash, circ, opacity = 1, ...rest }: RingArcProps) {
+export function RingArc({
+  dash,
+  circ,
+  opacity = 1,
+  replay = false,
+  ...rest
+}: RingArcProps) {
   return (
     <motion.circle
       {...rest}
       // opacity 0 no início evita o ponto da ponta redonda com comprimento 0
       initial={{ strokeDasharray: `0 ${circ}`, opacity: 0 }}
       whileInView={{ strokeDasharray: dash, opacity }}
-      viewport={{ once: true }}
+      viewport={{ once: !replay }}
       transition={{ duration: 1, ease: [0.22, 1, 0.36, 1] }}
     />
   );

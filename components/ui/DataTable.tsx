@@ -37,6 +37,8 @@ export interface DataTableProps<T> {
   rowKey: (row: T) => string | number;
   pageSize?: number;
   searchPlaceholder?: string;
+  /** `underline` = design dos filtros (ver SearchInput). */
+  searchVariant?: 'capsule' | 'underline';
   /** chaves de `T` pesquisadas pelo campo de filtro; omitido = sem filtro */
   searchKeys?: (keyof T)[];
   emptyLabel?: string;
@@ -53,6 +55,7 @@ export function DataTable<T>({
   rowKey,
   pageSize = 10,
   searchPlaceholder,
+  searchVariant,
   searchKeys,
   emptyLabel = 'Não há registos para mostrar.',
   className,
@@ -119,6 +122,7 @@ export function DataTable<T>({
     <div className={cn('space-y-3', className)}>
       {searchKeys && searchKeys.length > 0 && (
         <Input
+          variant={searchVariant}
           value={query}
           onChange={(e) => {
             setQuery(e.target.value);

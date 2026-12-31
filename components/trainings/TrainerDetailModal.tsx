@@ -5,7 +5,7 @@
 
 'use client';
 
-import { formatAmount } from '@/lib/format';
+import { formatAmount, platformCurrency } from '@/lib/format';
 import type { ReactNode } from 'react';
 import { Building2, Contact, Mail, Phone, type LucideIcon } from 'lucide-react';
 import { Modal, ModalContent } from '@/components/ui/Modal';
@@ -217,7 +217,7 @@ export function TrainerDetailModal({
           <InfoPanel label="Observações">
             <span className="whitespace-pre-wrap">{t.notes || '—'}</span>
           </InfoPanel>
-          <InfoPanel label="Custo/hora (AOA)">
+          <InfoPanel label={`Custo/hora (${platformCurrency()})`}>
             {t.hourlyCost != null ? formatAmount(t.hourlyCost) : '—'}
           </InfoPanel>
           <InfoPanel label="Disponibilidade">{t.availability || '—'}</InfoPanel>

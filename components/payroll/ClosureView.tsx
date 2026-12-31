@@ -8,7 +8,7 @@ import { useApiQuery, useApiMutation } from '@/hooks/useApiQuery';
 import { apiClient } from '@/lib/apiClient';
 import { queryKeys } from '@/lib/queryKeys';
 import { STALE_TIME } from '@/lib/queryClient';
-import { formatKz as fmtKz, formatDate as fmtDate } from '@/lib/format';
+import { formatPayroll as fmtKz, formatDate as fmtDate } from '@/lib/format';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { EmptyState } from '@/components/ui/EmptyState';
 import {
@@ -260,7 +260,9 @@ export function ClosureView() {
                   icon={Landmark}
                   label="Validação financeira"
                   info={data.financeValidation}
-                  pending={act.isPending && act.variables === 'validate-finance'}
+                  pending={
+                    act.isPending && act.variables === 'validate-finance'
+                  }
                   disabled={data.closed || act.isPending}
                   onValidate={() => act.mutate('validate-finance')}
                 />
@@ -333,17 +335,57 @@ export function ClosureView() {
                 aria-hidden="true"
                 className="hidden shrink-0 md:block"
               >
-                <rect x="20" y="22" width="96" height="124" rx="12" fill="#3B6FE0" />
-                <rect x="30" y="34" width="76" height="102" rx="6" fill="#F4F8FF" />
-                <rect x="48" y="12" width="40" height="18" rx="9" fill="#2A55B8" />
-                <circle cx="68" cy="8" r="6" fill="none" stroke="#2A55B8" strokeWidth="3" />
-                <g stroke="#3B6FE0" strokeWidth="4" strokeLinecap="round" fill="none">
+                <rect
+                  x="20"
+                  y="22"
+                  width="96"
+                  height="124"
+                  rx="12"
+                  fill="#3B6FE0"
+                />
+                <rect
+                  x="30"
+                  y="34"
+                  width="76"
+                  height="102"
+                  rx="6"
+                  fill="#F4F8FF"
+                />
+                <rect
+                  x="48"
+                  y="12"
+                  width="40"
+                  height="18"
+                  rx="9"
+                  fill="#2A55B8"
+                />
+                <circle
+                  cx="68"
+                  cy="8"
+                  r="6"
+                  fill="none"
+                  stroke="#2A55B8"
+                  strokeWidth="3"
+                />
+                <g
+                  stroke="#3B6FE0"
+                  strokeWidth="4"
+                  strokeLinecap="round"
+                  fill="none"
+                >
                   <path d="M38 58l5 5 8-9M38 86l5 5 8-9M38 114l5 5 8-9" />
                 </g>
                 <g stroke="#7FA2EE" strokeWidth="5" strokeLinecap="round">
                   <path d="M60 60h36M60 88h36M60 116h22" />
                 </g>
-                <circle cx="108" cy="124" r="26" fill="#2F66DB" stroke="#fff" strokeWidth="4" />
+                <circle
+                  cx="108"
+                  cy="124"
+                  r="26"
+                  fill="#2F66DB"
+                  stroke="#fff"
+                  strokeWidth="4"
+                />
                 <path
                   d="M96 124l8 8 14-16"
                   fill="none"

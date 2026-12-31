@@ -27,6 +27,10 @@ export interface MultiComboboxProps {
   allLabel?: string;
   allSelected?: boolean;
   onToggleAll?: () => void;
+  /** Se definido, permite escrever um item que não está na lista. */
+  onCreate?: (label: string) => void;
+  /** Número máximo de itens marcados. */
+  max?: number;
   className?: string;
 }
 
@@ -48,6 +52,8 @@ export function MultiCombobox({
   allLabel,
   allSelected = false,
   onToggleAll,
+  onCreate,
+  max,
   className,
 }: MultiComboboxProps) {
   const [open, setOpen] = useState(false);
@@ -70,13 +76,31 @@ export function MultiCombobox({
             .join(', ')
         : `${value.length} selecionados`;
 
-  const toggle = (v: string) =>
-    onValueChange(
-      value.includes(v) ? value.filter((x) => x !== v) : [...value, v],
-    );
+  const full = max !== undefined && value.length >= max;
+
+  const toggle = (v: string) => {
+    if (value.includes(v)) onValueChange(value.filter((x) => x !== v));
+    else if (!full) onValueChange([...value, v]);
+  };
+
+  const typed = query.trim();
+  const existing = items.find((i) => normalize(i.label) === normalize(typed));
+  const canCreate = !!onCreate && !!typed && !existing && !full;
+
+  const submit = () => {
+    if (!onCreate || !typed) return;
+    if (existing) {
+      if (!value.includes(existing.value)) toggle(existing.value);
+    } else if (canCreate) {
+      onCreate(typed);
+    } else return;
+    setQuery('');
+  };
 
   return (
     <Popover.Root
+      // Dentro de um modal, só assim a roda do rato percorre a lista.
+      modal={!!onCreate}
       open={open}
       onOpenChange={(next) => {
         setOpen(next);
@@ -136,6 +160,10 @@ export function MultiCombobox({
               className="w-full bg-transparent font-body text-sm text-field-ink outline-none placeholder:text-ink-muted"
               onKeyDown={(e) => {
                 if (e.key === 'Escape') setOpen(false);
+                if (e.key === 'Enter') {
+                  e.preventDefault();
+                  submit();
+                }
               }}
             />
           </div>
@@ -154,11 +182,26 @@ export function MultiCombobox({
                 <Checkbox
                   checked={allSelected || value.includes(i.value)}
                   onChange={() => toggle(i.value)}
+                  disabled={full && !value.includes(i.value)}
                 />
                 {i.label}
               </label>
             ))}
-            {filtered.length === 0 && (
+            {canCreate && (
+              <button
+                type="button"
+                onClick={submit}
+                className="w-full rounded-control px-3 py-2 text-left font-body text-sm font-semibold text-brand hover:bg-field-soft"
+              >
+                Adicionar «{typed}»
+              </button>
+            )}
+            {full && (
+              <div className="px-3 py-2 font-body text-xs text-ink-muted">
+                Máximo de {max} itens.
+              </div>
+            )}
+            {filtered.length === 0 && !canCreate && (
               <div className="px-3 py-2 font-body text-sm text-ink-muted">
                 {emptyText}
               </div>

@@ -110,7 +110,9 @@ export function ScenarioCompareModal({
                     </span>
                   </div>
                   <div className="flex justify-between">
-                    <span className="text-ink-faint">Payback projectado</span>
+                    <span className="text-ink-faint">
+                      Prazo de retorno projectado
+                    </span>
                     <span className="text-ink">
                       {s.paybackMonths != null
                         ? `${s.paybackMonths} meses`

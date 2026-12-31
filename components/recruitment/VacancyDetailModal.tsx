@@ -16,7 +16,7 @@ import {
 import { useCurrentUser } from '@/hooks/useCurrentUser';
 import { useCurrentRole } from '@/hooks/useCurrentRole';
 import { useToast } from '@/providers/ToastProvider';
-import { formatDate, formatMoney } from '@/lib/format';
+import { formatDate, formatMoney, platformCurrency } from '@/lib/format';
 import { resolveBadge } from '@/lib/statusBadge';
 import { Button, IconButton } from '@/components/ui/Button';
 import { FormField } from '@/components/ui/FormField';
@@ -448,7 +448,10 @@ function Body({
                   onChange={(e) => setChName(e.target.value)}
                 />
               </FormField>
-              <FormField label="Custo (Kz)" htmlFor="ch-cost">
+              <FormField
+                label={`Custo (${platformCurrency()})`}
+                htmlFor="ch-cost"
+              >
                 <Input
                   variant="underline"
                   id="ch-cost"

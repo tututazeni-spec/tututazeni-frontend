@@ -8,7 +8,7 @@ import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { AlertCircle, CheckCircle2, Lock } from 'lucide-react';
 import { careersFetch } from '@/lib/careersApi';
-import { formatDate, formatMoney } from '@/lib/format';
+import { formatDate, formatOfficial } from '@/lib/format';
 import { CONTRACT_LABEL } from '@/components/recruitment/constants';
 import { PublicShell } from '@/components/recruitment/public/PublicShell';
 import type { PublicOffer } from '@/components/recruitment/types';
@@ -108,7 +108,7 @@ export default function CandidateOfferPage() {
                 Remuneração base
               </dt>
               <dd className="text-lg font-bold">
-                {formatMoney(Number(o.salary), o.currency)}
+                {formatOfficial(Number(o.salary), o.currency)}
               </dd>
             </div>
             <div>
@@ -137,7 +137,8 @@ export default function CandidateOfferPage() {
                 <dd>
                   {o.allowances
                     ?.map(
-                      (a) => `${a.name}: ${formatMoney(a.amount, o.currency)}`,
+                      (a) =>
+                        `${a.name}: ${formatOfficial(a.amount, o.currency)}`,
                     )
                     .join(' · ')}
                 </dd>
@@ -168,7 +169,7 @@ export default function CandidateOfferPage() {
                   <strong>{n.party === 'COMPANY' ? 'Empresa' : 'Você'}</strong>{' '}
                   · {formatDate(n.at)}
                   {n.salary
-                    ? ` · ${formatMoney(Number(n.salary), o.currency)}`
+                    ? ` · ${formatOfficial(Number(n.salary), o.currency)}`
                     : ''}
                   {n.message ? ` — ${n.message}` : ''}
                 </li>

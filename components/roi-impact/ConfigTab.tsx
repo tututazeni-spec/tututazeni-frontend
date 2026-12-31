@@ -15,17 +15,7 @@
 'use client';
 
 import { useEffect, useState, type ReactNode } from 'react';
-import {
-  Bell,
-  Calculator,
-  Coins,
-  Filter,
-  Ruler,
-  ShieldCheck,
-  UserCheck,
-  X,
-  type LucideIcon,
-} from 'lucide-react';
+import { X } from 'lucide-react';
 import { useApiMutation, useApiQuery } from '@/hooks/useApiQuery';
 import { apiClient } from '@/lib/apiClient';
 import { queryKeys } from '@/lib/queryKeys';
@@ -41,6 +31,12 @@ import { Skeleton } from '@/components/ui/Skeleton';
 import { DepartmentUserPicker } from '@/components/departments/DepartmentUserPicker';
 import type { DirectoryUser } from '@/components/departments/departmentFormData';
 import { INITIATIVE_TYPE_LABELS, BENEFIT_TYPE_LABELS } from './utils';
+import { BENEFIT_UNITS } from './unitValues';
+import { BENEFIT_FORMULA_OPTIONS } from './benefitFormulas';
+import { Combobox } from '@/components/ui/Combobox';
+import { NoHover } from '@/components/executive-reports/NoHover';
+import { ROI_CURRENCY_OPTIONS } from './currencies';
+import { MoneyInput } from '@/components/recruitment/MoneyInput';
 import type { RoiConfigData } from './types';
 import { Checkbox } from '@/components/ui/Checkbox';
 
@@ -56,21 +52,24 @@ const ROLE_LABELS: Record<Role, string> = {
   AUDITOR: 'Auditor',
 };
 
-// Uma cor por perfil (as mesmas do Audit): contorno identifica, preenchimento marca activo.
-const ROLE_COLORS: Record<Role, string> = {
-  ADMIN: '#E5484D',
-  RH: '#8E4EC6',
-  GESTOR: '#E99A16',
-  DIRECTOR: '#3E8EF7',
-  LIDER: '#12A594',
-  COLABORADOR: '#30A46C',
-  INSTRUCTOR: '#D6409F',
-  INSTRUCTOR_EXTERNO: '#B8860B',
-  AUDITOR: '#6E56CF',
-};
+// Mantém na lista uma moeda já gravada que não esteja nas sugestões.
+function currencyItems(current: string) {
+  return !current || ROI_CURRENCY_OPTIONS.some((o) => o.value === current)
+    ? ROI_CURRENCY_OPTIONS
+    : [{ value: current, label: current }, ...ROI_CURRENCY_OPTIONS];
+}
+
+function formulaItems(type: string) {
+  return [
+    { value: '', label: 'Sem fórmula' },
+    ...(BENEFIT_FORMULA_OPTIONS[type] ?? []).map((f) => ({
+      value: f,
+      label: f,
+    })),
+  ];
+}
 
 interface ConfigCardProps {
-  icon: LucideIcon;
   title: string;
   subtitle?: string;
   children: ReactNode;
@@ -78,21 +77,12 @@ interface ConfigCardProps {
 }
 
 /** Card claro das Configurações (mesmo desenho da lista de sessões dos eventos), com faixa de título azul-marinho. */
-function ConfigCard({
-  icon: Icon,
-  title,
-  subtitle,
-  children,
-  className,
-}: ConfigCardProps) {
+function ConfigCard({ title, subtitle, children, className }: ConfigCardProps) {
   return (
     <Card
       className={`flex flex-col overflow-hidden rounded-[24px] border-brand-line bg-surface shadow-[0_8px_24px_rgba(21,47,89,0.10)] ${className ?? ''}`}
     >
-      <div className="pointer-events-none flex cursor-default select-none items-center gap-3 bg-brand-dark px-5 py-4 text-white">
-        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white/15">
-          <Icon size={16} strokeWidth={1.75} />
-        </span>
+      <div className="pointer-events-none flex cursor-default select-none items-center bg-brand-dark px-5 py-4 text-white">
         <div className="min-w-0">
           <h2 className="font-display text-base font-semibold">{title}</h2>
           {subtitle && (
@@ -120,26 +110,19 @@ function RoleCheckboxGroup({
     );
   };
   return (
-    <div className="flex flex-wrap gap-2">
-      {AUTHENTICATED_ROLES.map((role) => {
-        const on = selected.includes(role);
-        return (
-          <label
-            key={role}
-            style={{
-              borderColor: ROLE_COLORS[role],
-              backgroundColor: on
-                ? ROLE_COLORS[role]
-                : `${ROLE_COLORS[role]}1A`,
-              color: on ? '#fff' : 'var(--color-brand-ink)',
-            }}
-            className="flex cursor-pointer items-center rounded-full border px-3 py-1 text-xs font-medium transition-colors hover:brightness-95 focus-within:ring-2 focus-within:ring-brand/40"
-          >
-            <Checkbox checked={on} onChange={() => toggle(role)} />
-            {ROLE_LABELS[role]}
-          </label>
-        );
-      })}
+    <div className="flex flex-wrap gap-x-5 gap-y-2">
+      {AUTHENTICATED_ROLES.map((role) => (
+        <label
+          key={role}
+          className="flex cursor-pointer items-center font-body text-sm text-ink"
+        >
+          <Checkbox
+            checked={selected.includes(role)}
+            onChange={() => toggle(role)}
+          />
+          {ROLE_LABELS[role]}
+        </label>
+      ))}
     </div>
   );
 }
@@ -227,329 +210,345 @@ export function ConfigTab() {
     saveMutation.mutate({ ...form, defaultMeasurementPeriods: periods });
   };
 
+  const setFormula = (type: string, formula: string) => {
+    const next = { ...form.benefitConversionFormulas };
+    if (formula) next[type] = formula;
+    else delete next[type];
+    setForm({ ...form, benefitConversionFormulas: next });
+  };
+
   return (
-    <div className="max-w-6xl space-y-8">
-      <section aria-label="Metodologia de cálculo" className="space-y-3">
-        <div className="pointer-events-none cursor-default select-none rounded-card bg-brand-dark px-5 py-3">
-          <h3 className="font-display text-sm font-semibold text-white">
-            Metodologia de cálculo
-          </h3>
-          <p className="font-body text-xs text-white">
-            Valores por omissão que o assistente «Nova Análise de ROI» usa em
-            cada análise.
-          </p>
-        </div>
-        <div className="grid grid-cols-1 items-stretch gap-4 lg:grid-cols-2">
-          <ConfigCard
-            className="h-full"
-            icon={Coins}
-            title="Moeda &amp; custo de capital"
-            subtitle="Moeda usada nas análises e taxa de desconto aplicada aos benefícios futuros."
-          >
-            <div className="grid grid-cols-1 gap-4">
-              <FormField label="Moeda" htmlFor="roi-cfg-currency">
-                <Input
-                  id="roi-cfg-currency"
-                  value={form.currency}
-                  onChange={(e) =>
-                    setForm({ ...form, currency: e.target.value })
-                  }
-                  className="w-full"
-                />
-              </FormField>
-              <FormField
-                label="Taxa de desconto / custo de capital (%)"
-                htmlFor="roi-cfg-discount"
-              >
-                <Input
-                  id="roi-cfg-discount"
-                  type="number"
-                  step={0.1}
-                  placeholder="Não aplicável"
-                  value={form.discountRatePercent ?? ''}
-                  onChange={(e) =>
-                    setForm({
-                      ...form,
-                      discountRatePercent: e.target.value
-                        ? Number(e.target.value)
-                        : null,
-                    })
-                  }
-                  className="w-full"
-                />
-              </FormField>
-            </div>
-          </ConfigCard>
-
-          <ConfigCard
-            className="h-full"
-            icon={Ruler}
-            title="Medição &amp; obrigatoriedade de Nível 4/5"
-            subtitle="Quando medir os resultados depois da iniciativa e a partir de que custo a medição passa a ser obrigatória."
-          >
-            <div className="grid grid-cols-1 gap-4">
-              <FormField
-                label="Períodos de medição pós-iniciativa (dias, separados por vírgula)"
-                htmlFor="roi-cfg-periods"
-              >
-                <Input
-                  id="roi-cfg-periods"
-                  value={periodsText}
-                  onChange={(e) => setPeriodsText(e.target.value)}
-                  placeholder="30, 60, 90, 180"
-                  className="w-full"
-                />
-              </FormField>
-              <FormField
-                label="Limiar de custo que obriga medição de Nível 4/5"
-                htmlFor="roi-cfg-threshold"
-              >
-                <Input
-                  id="roi-cfg-threshold"
-                  type="number"
-                  min={0}
-                  placeholder="Sem limiar"
-                  value={form.level45CostThreshold ?? ''}
-                  onChange={(e) =>
-                    setForm({
-                      ...form,
-                      level45CostThreshold: e.target.value
-                        ? Number(e.target.value)
-                        : null,
-                    })
-                  }
-                  className="w-full"
-                />
-              </FormField>
-            </div>
-          </ConfigCard>
-        </div>
-
-        <ConfigCard
-          icon={Filter}
-          title="Fator de isolamento padrão por tipo de iniciativa"
-          subtitle='Pré-preenche a Etapa 4 (Metodologia) do assistente "Nova Análise de ROI" — quanto do resultado é atribuível à iniciativa (0–1), por omissão.'
-        >
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
-            {Object.entries(INITIATIVE_TYPE_LABELS).map(([type, label]) => (
-              <FormField
-                key={type}
-                label={label}
-                htmlFor={`roi-cfg-iso-${type}`}
-              >
-                <Input
-                  id={`roi-cfg-iso-${type}`}
-                  type="number"
-                  min={0}
-                  max={1}
-                  step={0.05}
-                  placeholder="—"
-                  value={form.defaultIsolationFactors[type] ?? ''}
-                  onChange={(e) =>
-                    setForm({
-                      ...form,
-                      defaultIsolationFactors: {
-                        ...form.defaultIsolationFactors,
-                        ...(e.target.value
-                          ? { [type]: Number(e.target.value) }
-                          : {}),
-                        ...(e.target.value
-                          ? {}
-                          : Object.fromEntries(
-                              Object.entries(
-                                form.defaultIsolationFactors,
-                              ).filter(([k]) => k !== type),
-                            )),
-                      },
-                    })
-                  }
-                  className="w-full"
-                />
-              </FormField>
-            ))}
+    <NoHover>
+      <div className="max-w-6xl space-y-8">
+        <section aria-label="Metodologia de cálculo" className="space-y-3">
+          <div className="pointer-events-none cursor-default select-none rounded-card bg-brand-dark px-5 py-3">
+            <h3 className="font-display text-sm font-semibold text-white">
+              Metodologia de cálculo
+            </h3>
+            <p className="font-body text-xs text-white">
+              Valores por omissão que o assistente «Nova Análise de ROI» usa em
+              cada análise.
+            </p>
           </div>
-        </ConfigCard>
+          <div className="grid grid-cols-1 items-stretch gap-4 lg:grid-cols-2">
+            <ConfigCard
+              className="h-full"
+              title="Moeda &amp; custo de capital"
+              subtitle="Moeda usada nas análises e taxa de desconto aplicada aos benefícios futuros."
+            >
+              <div className="grid grid-cols-1 gap-4">
+                <FormField label="Moeda" htmlFor="roi-cfg-currency">
+                  <Combobox
+                    label="Moeda"
+                    placeholder="Selecionar moeda"
+                    items={currencyItems(form.currency)}
+                    value={form.currency}
+                    onValueChange={(currency) => setForm({ ...form, currency })}
+                  />
+                </FormField>
+                <FormField
+                  label="Taxa de desconto / custo de capital (%)"
+                  htmlFor="roi-cfg-discount"
+                >
+                  <Input
+                    id="roi-cfg-discount"
+                    type="number"
+                    step={0.1}
+                    placeholder="Não aplicável"
+                    value={form.discountRatePercent ?? ''}
+                    onChange={(e) =>
+                      setForm({
+                        ...form,
+                        discountRatePercent: e.target.value
+                          ? Number(e.target.value)
+                          : null,
+                      })
+                    }
+                    className="w-full"
+                  />
+                </FormField>
+              </div>
+            </ConfigCard>
 
-        <ConfigCard
-          icon={Calculator}
-          title="Fórmulas de conversão de benefícios não financeiros"
-          subtitle='Como converter cada tipo de benefício em valor monetário — texto livre usado como guia na Etapa 3 do assistente "Nova Análise de ROI".'
-        >
-          <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
-            {Object.entries(BENEFIT_TYPE_LABELS).map(([type, label]) => (
-              <FormField
-                key={type}
-                label={label}
-                htmlFor={`roi-cfg-formula-${type}`}
-              >
-                <Input
-                  id={`roi-cfg-formula-${type}`}
-                  placeholder="ex.: output/hora × salário/hora"
-                  value={form.benefitConversionFormulas[type] ?? ''}
-                  onChange={(e) =>
-                    setForm({
-                      ...form,
-                      benefitConversionFormulas: {
-                        ...form.benefitConversionFormulas,
-                        ...(e.target.value
-                          ? { [type]: e.target.value }
-                          : Object.fromEntries(
-                              Object.entries(
-                                form.benefitConversionFormulas,
-                              ).filter(([k]) => k !== type),
-                            )),
-                      },
-                    })
-                  }
-                  className="w-full"
-                />
-              </FormField>
-            ))}
+            <ConfigCard
+              className="h-full"
+              title="Medição &amp; obrigatoriedade de Nível 4/5"
+              subtitle="Quando medir os resultados depois da iniciativa e a partir de que custo a medição passa a ser obrigatória."
+            >
+              <div className="grid grid-cols-1 gap-4">
+                <FormField
+                  label="Períodos de medição pós-iniciativa (dias, separados por vírgula)"
+                  htmlFor="roi-cfg-periods"
+                >
+                  <Input
+                    id="roi-cfg-periods"
+                    value={periodsText}
+                    onChange={(e) => setPeriodsText(e.target.value)}
+                    placeholder="30, 60, 90, 180"
+                    className="w-full"
+                  />
+                </FormField>
+                <FormField
+                  label="Limiar de custo que obriga medição de Nível 4/5"
+                  htmlFor="roi-cfg-threshold"
+                >
+                  <Input
+                    id="roi-cfg-threshold"
+                    type="number"
+                    min={0}
+                    placeholder="Sem limiar"
+                    value={form.level45CostThreshold ?? ''}
+                    onChange={(e) =>
+                      setForm({
+                        ...form,
+                        level45CostThreshold: e.target.value
+                          ? Number(e.target.value)
+                          : null,
+                      })
+                    }
+                    className="w-full"
+                  />
+                </FormField>
+              </div>
+            </ConfigCard>
           </div>
-        </ConfigCard>
-      </section>
 
-      <section aria-label="Validação e avisos" className="space-y-3">
-        <div className="pointer-events-none cursor-default select-none rounded-card bg-brand-dark px-5 py-3">
-          <h3 className="font-display text-sm font-semibold text-white">
-            Validação e avisos
-          </h3>
-          <p className="font-body text-xs text-white">
-            Quem confirma os benefícios e quando o sistema avisa o RH.
-          </p>
-        </div>
-        <div className="grid grid-cols-1 items-stretch gap-4 lg:grid-cols-2">
           <ConfigCard
-            className="h-full"
-            icon={UserCheck}
-            title="Responsáveis pela validação de benefícios"
-            subtitle="Pessoas que confirmam os benefícios declarados numa análise de ROI."
+            title="Fator de isolamento padrão por tipo de iniciativa"
+            subtitle='Pré-preenche a Etapa 4 (Metodologia) do assistente "Nova Análise de ROI" — quanto do resultado é atribuível à iniciativa (0–1), por omissão.'
           >
-            <div className="mb-3 flex flex-wrap gap-2">
-              {form.defaultBenefitValidatorIds.map((id) => (
-                <ValidatorChip
-                  key={id}
-                  id={id}
-                  onRemove={() =>
-                    setForm({
-                      ...form,
-                      defaultBenefitValidatorIds:
-                        form.defaultBenefitValidatorIds.filter((v) => v !== id),
-                    })
-                  }
-                />
+            <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
+              {Object.entries(INITIATIVE_TYPE_LABELS).map(([type, label]) => (
+                <FormField
+                  key={type}
+                  label={label}
+                  htmlFor={`roi-cfg-iso-${type}`}
+                >
+                  <Input
+                    id={`roi-cfg-iso-${type}`}
+                    type="number"
+                    min={0}
+                    max={1}
+                    step={0.05}
+                    placeholder="—"
+                    value={form.defaultIsolationFactors[type] ?? ''}
+                    onChange={(e) =>
+                      setForm({
+                        ...form,
+                        defaultIsolationFactors: {
+                          ...form.defaultIsolationFactors,
+                          ...(e.target.value
+                            ? { [type]: Number(e.target.value) }
+                            : {}),
+                          ...(e.target.value
+                            ? {}
+                            : Object.fromEntries(
+                                Object.entries(
+                                  form.defaultIsolationFactors,
+                                ).filter(([k]) => k !== type),
+                              )),
+                        },
+                      })
+                    }
+                    className="w-full"
+                  />
+                </FormField>
               ))}
             </div>
-            <DepartmentUserPicker
-              label="Adicionar responsável"
-              htmlFor="roi-cfg-add-validator"
-              value={null}
-              onChange={addValidator}
-            />
           </ConfigCard>
 
           <ConfigCard
-            className="h-full"
-            icon={Bell}
-            title="Alertas &amp; notificações"
-            subtitle="Avisos automáticos quando uma iniciativa fica sem medição ou o ROI fica abaixo do esperado."
+            title="Valor de cada unidade do indicador"
+            subtitle='Preenche o cálculo automático do benefício no assistente "Nova Análise de ROI".'
           >
-            <div className="grid grid-cols-1 gap-4">
-              <FormField
-                label="Iniciativa sem medição há X dias"
-                htmlFor="roi-cfg-alert-days"
-              >
-                <Input
-                  id="roi-cfg-alert-days"
-                  type="number"
-                  min={1}
-                  placeholder="Desactivado"
-                  value={form.alertNoMeasurementDays ?? ''}
-                  onChange={(e) =>
-                    setForm({
-                      ...form,
-                      alertNoMeasurementDays: e.target.value
-                        ? Number(e.target.value)
-                        : null,
-                    })
-                  }
-                  className="w-full"
-                />
-              </FormField>
-              <FormField
-                label="ROI abaixo do esperado (%)"
-                htmlFor="roi-cfg-alert-roi"
-              >
-                <Input
-                  id="roi-cfg-alert-roi"
-                  type="number"
-                  placeholder="Desactivado"
-                  value={form.alertRoiBelowExpectedPercent ?? ''}
-                  onChange={(e) =>
-                    setForm({
-                      ...form,
-                      alertRoiBelowExpectedPercent: e.target.value
-                        ? Number(e.target.value)
-                        : null,
-                    })
-                  }
-                  className="w-full"
-                />
-              </FormField>
+            <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+              {BENEFIT_UNITS.map((u) => (
+                <FormField
+                  key={u.value}
+                  label={u.label}
+                  htmlFor={`roi-cfg-unit-${u.value}`}
+                >
+                  <MoneyInput
+                    id={`roi-cfg-unit-${u.value}`}
+                    value={String(form.benefitUnitValues?.[u.value] ?? '')}
+                    onChange={(v) => {
+                      const next = { ...form.benefitUnitValues };
+                      if (v) next[u.value] = Number(v);
+                      else delete next[u.value];
+                      setForm({ ...form, benefitUnitValues: next });
+                    }}
+                  />
+                </FormField>
+              ))}
             </div>
           </ConfigCard>
-        </div>
-      </section>
 
-      <section aria-label="Acesso" className="space-y-3">
-        <div className="pointer-events-none cursor-default select-none rounded-card bg-brand-dark px-5 py-3">
-          <h3 className="font-display text-sm font-semibold text-white">
-            Acesso
-          </h3>
-          <p className="font-body text-xs text-white">
-            Define quem vê os valores financeiros do módulo.
-          </p>
-        </div>
-        <ConfigCard
-          icon={ShieldCheck}
-          title="Permissões de acesso"
-          subtitle="Quem vê o ROI financeiro (valores monetários/%) vs. quem vê apenas os indicadores operacionais."
-        >
-          <div className="grid gap-5 md:grid-cols-2 md:gap-0 md:divide-x md:divide-brand-line">
-            <div className="md:pr-6">
-              <div className="mb-2 font-body text-xs font-medium text-brand-muted">
-                Vê o ROI financeiro
-              </div>
-              <RoleCheckboxGroup
-                selected={form.financialAccessRoles}
-                onChange={(roles) =>
-                  setForm({ ...form, financialAccessRoles: roles })
-                }
-              />
+          <ConfigCard
+            title="Fórmulas de conversão de benefícios não financeiros"
+            subtitle='Como converter cada tipo de benefício em valor monetário — escolha uma fórmula ou escreva a sua. Serve de guia na Etapa 3 do assistente "Nova Análise de ROI".'
+          >
+            <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+              {Object.entries(BENEFIT_TYPE_LABELS).map(([type, label]) => (
+                <FormField
+                  key={type}
+                  label={label}
+                  htmlFor={`roi-cfg-formula-${type}`}
+                >
+                  <Combobox
+                    allowCustom
+                    label={`Fórmula: ${label}`}
+                    searchPlaceholder="Filtrar ou escrever a sua fórmula…"
+                    items={formulaItems(type)}
+                    value={form.benefitConversionFormulas[type]}
+                    onValueChange={(formula) => setFormula(type, formula)}
+                  />
+                </FormField>
+              ))}
             </div>
-            <div className="md:pl-6">
-              <div className="mb-2 font-body text-xs font-medium text-brand-muted">
-                Vê apenas indicadores operacionais
-              </div>
-              <RoleCheckboxGroup
-                selected={form.operationalOnlyRoles}
-                onChange={(roles) =>
-                  setForm({ ...form, operationalOnlyRoles: roles })
-                }
-              />
-            </div>
+          </ConfigCard>
+        </section>
+
+        <section aria-label="Validação e avisos" className="space-y-3">
+          <div className="pointer-events-none cursor-default select-none rounded-card bg-brand-dark px-5 py-3">
+            <h3 className="font-display text-sm font-semibold text-white">
+              Validação e avisos
+            </h3>
+            <p className="font-body text-xs text-white">
+              Quem confirma os benefícios e quando o sistema avisa o RH.
+            </p>
           </div>
-        </ConfigCard>
-      </section>
+          <div className="grid grid-cols-1 items-stretch gap-4 lg:grid-cols-2">
+            <ConfigCard
+              className="h-full"
+              title="Responsáveis pela validação de benefícios"
+              subtitle="Pessoas que confirmam os benefícios declarados numa análise de ROI."
+            >
+              <div className="mb-3 flex flex-wrap gap-2">
+                {form.defaultBenefitValidatorIds.map((id) => (
+                  <ValidatorChip
+                    key={id}
+                    id={id}
+                    onRemove={() =>
+                      setForm({
+                        ...form,
+                        defaultBenefitValidatorIds:
+                          form.defaultBenefitValidatorIds.filter(
+                            (v) => v !== id,
+                          ),
+                      })
+                    }
+                  />
+                ))}
+              </div>
+              <DepartmentUserPicker
+                label="Adicionar responsável"
+                htmlFor="roi-cfg-add-validator"
+                value={null}
+                onChange={addValidator}
+              />
+            </ConfigCard>
 
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-[24px] border border-brand-line bg-surface px-6 py-4 shadow-[0_8px_24px_rgba(21,47,89,0.10)]">
-        <p className="font-body text-xs text-brand-muted">
-          As alterações só se aplicam depois de guardar.
-        </p>
-        <Button onClick={handleSave} loading={saveMutation.isPending}>
-          Guardar configurações
-        </Button>
+            <ConfigCard
+              className="h-full"
+              title="Alertas &amp; notificações"
+              subtitle="Avisos automáticos quando uma iniciativa fica sem medição ou o ROI fica abaixo do esperado."
+            >
+              <div className="grid grid-cols-1 gap-4">
+                <FormField
+                  label="Iniciativa sem medição há X dias"
+                  htmlFor="roi-cfg-alert-days"
+                >
+                  <Input
+                    id="roi-cfg-alert-days"
+                    type="number"
+                    min={1}
+                    placeholder="Desactivado"
+                    value={form.alertNoMeasurementDays ?? ''}
+                    onChange={(e) =>
+                      setForm({
+                        ...form,
+                        alertNoMeasurementDays: e.target.value
+                          ? Number(e.target.value)
+                          : null,
+                      })
+                    }
+                    className="w-full"
+                  />
+                </FormField>
+                <FormField
+                  label="ROI abaixo do esperado (%)"
+                  htmlFor="roi-cfg-alert-roi"
+                >
+                  <Input
+                    id="roi-cfg-alert-roi"
+                    type="number"
+                    placeholder="Desactivado"
+                    value={form.alertRoiBelowExpectedPercent ?? ''}
+                    onChange={(e) =>
+                      setForm({
+                        ...form,
+                        alertRoiBelowExpectedPercent: e.target.value
+                          ? Number(e.target.value)
+                          : null,
+                      })
+                    }
+                    className="w-full"
+                  />
+                </FormField>
+              </div>
+            </ConfigCard>
+          </div>
+        </section>
+
+        <section aria-label="Acesso" className="space-y-3">
+          <div className="pointer-events-none cursor-default select-none rounded-card bg-brand-dark px-5 py-3">
+            <h3 className="font-display text-sm font-semibold text-white">
+              Acesso
+            </h3>
+            <p className="font-body text-xs text-white">
+              Define quem vê os valores financeiros do módulo.
+            </p>
+          </div>
+          <ConfigCard
+            title="Permissões de acesso"
+            subtitle="Quem vê o ROI financeiro (valores monetários/%) vs. quem vê apenas os indicadores operacionais."
+          >
+            <div className="grid gap-5 md:grid-cols-2 md:gap-0 md:divide-x md:divide-brand-line">
+              <div className="md:pr-6">
+                <div className="mb-2 font-body text-xs font-medium text-brand-muted">
+                  Vê o ROI financeiro
+                </div>
+                <RoleCheckboxGroup
+                  selected={form.financialAccessRoles}
+                  onChange={(roles) =>
+                    setForm({ ...form, financialAccessRoles: roles })
+                  }
+                />
+              </div>
+              <div className="md:pl-6">
+                <div className="mb-2 font-body text-xs font-medium text-brand-muted">
+                  Vê apenas indicadores operacionais
+                </div>
+                <RoleCheckboxGroup
+                  selected={form.operationalOnlyRoles}
+                  onChange={(roles) =>
+                    setForm({ ...form, operationalOnlyRoles: roles })
+                  }
+                />
+              </div>
+            </div>
+          </ConfigCard>
+        </section>
+
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-[24px] border border-brand-line bg-surface px-6 py-4 shadow-[0_8px_24px_rgba(21,47,89,0.10)]">
+          <p className="font-body text-xs text-brand-muted">
+            As alterações só se aplicam depois de guardar.
+          </p>
+          <Button onClick={handleSave} loading={saveMutation.isPending}>
+            Guardar configurações
+          </Button>
+        </div>
       </div>
-    </div>
+    </NoHover>
   );
 }

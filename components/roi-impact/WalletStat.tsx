@@ -3,6 +3,8 @@
 // volta): rótulo por cima, carteira ao centro e valor por baixo.
 
 import { RingArc } from '@/components/ui/RingArc';
+import { CountUp } from '@/components/ui/CountUp';
+import { DonutSpin } from '@/components/ui/DonutSpin';
 import Image from 'next/image';
 
 type WalletTone = 'blue' | 'green' | 'orange' | 'red';
@@ -225,63 +227,90 @@ export interface RoiDonutStatProps {
   label: string;
   roi: number | null | undefined;
   zoom?: boolean;
+  /** Cor fixa do arco e do valor (omisso: azul; vermelho se negativo). */
+  tone?: WalletTone;
+  /** Linha secundária opcional (contexto do valor). */
+  sub?: string;
+  /** Aproxima o título do donut (alinha com carteiras `tight`). */
+  tight?: boolean;
 }
 
-/** Donut com a percentagem de ROI ao centro; mesmo esqueleto do WalletStat. */
-export function RoiDonutStat({ label, roi, zoom = false }: RoiDonutStatProps) {
+/** Donut com uma percentagem (ex.: ROI); mesmo esqueleto do WalletStat. */
+export function RoiDonutStat({
+  label,
+  roi,
+  zoom = false,
+  tone,
+  sub,
+  tight = false,
+}: RoiDonutStatProps) {
   const size = 100;
   const stroke = 14;
   const r = (size - stroke) / 2;
   const circ = 2 * Math.PI * r;
   const has = roi != null;
   const pct = !has ? 0 : roi < 0 ? 100 : Math.min(100, roi);
-  const color = !has ? '#9CA3AF' : roi < 0 ? '#EF4657' : '#1877F2';
+  const color = !has
+    ? '#9CA3AF'
+    : tone
+      ? TONES[tone].body
+      : roi < 0
+        ? '#EF4657'
+        : '#1877F2';
 
   return (
     <div
       className={`flex flex-col items-center gap-1 text-center ${zoom ? ZOOM : ''}`}
     >
-      <h3 className="min-h-[2.5rem] font-body text-sm font-semibold leading-tight text-brand-ink">
+      <h3
+        className={`min-h-[2.5rem] font-body text-sm font-semibold leading-tight text-brand-ink ${tight ? 'flex items-end justify-center' : ''}`}
+      >
         {label}
       </h3>
       <div className="relative" style={{ width: size, height: 100 }}>
-        <svg
-          width={size}
-          height={size}
-          viewBox={`0 0 ${size} ${size}`}
-          role="img"
-          aria-label={has ? `${label}: ${roi}%` : `${label}: sem dados`}
-          className="-rotate-90"
-        >
-          <circle
-            cx={size / 2}
-            cy={size / 2}
-            r={r}
-            fill="none"
-            stroke="#E5ECF6"
-            strokeWidth={stroke}
-          />
-          {pct > 0 && (
-            <RingArc
+        <DonutSpin>
+          <svg
+            width={size}
+            height={size}
+            viewBox={`0 0 ${size} ${size}`}
+            role="img"
+            aria-label={has ? `${label}: ${roi}%` : `${label}: sem dados`}
+            className="-rotate-90"
+          >
+            <circle
               cx={size / 2}
               cy={size / 2}
               r={r}
               fill="none"
-              stroke={color}
+              stroke="#E5ECF6"
               strokeWidth={stroke}
-              strokeLinecap="round"
-              dash={`${(pct / 100) * circ} ${circ}`}
-              circ={circ}
             />
-          )}
-        </svg>
+            {pct > 0 && (
+              <RingArc
+                replay
+                cx={size / 2}
+                cy={size / 2}
+                r={r}
+                fill="none"
+                stroke={color}
+                strokeWidth={stroke}
+                strokeLinecap="round"
+                dash={`${(pct / 100) * circ} ${circ}`}
+                circ={circ}
+              />
+            )}
+          </svg>
+        </DonutSpin>
       </div>
       <p
         className="font-display text-2xl font-bold leading-none"
         style={{ color }}
       >
-        {has ? `${roi}%` : '—'}
+        {has ? <CountUp value={`${roi}%`} /> : '—'}
       </p>
+      {sub && (
+        <p className="font-body text-xs leading-tight text-ink-muted">{sub}</p>
+      )}
     </div>
   );
 }

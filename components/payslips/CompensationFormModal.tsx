@@ -7,6 +7,7 @@
 // IBAN em claro é intencional (mesma política dos endpoints current/history).
 'use client';
 
+import { PAYROLL_CURRENCY } from '@/lib/format';
 import { useFormState } from '@/hooks/useFormState';
 import { AlertCircle, X } from 'lucide-react';
 import { useApiMutation } from '@/hooks/useApiQuery';
@@ -260,7 +261,10 @@ export function CompensationFormModal({
             )}
 
             <div className="grid grid-cols-2 gap-3">
-              <FormField label="Salário base (AOA) *" htmlFor="cfm-base">
+              <FormField
+                label={`Salário base (${PAYROLL_CURRENCY}) *`}
+                htmlFor="cfm-base"
+              >
                 <Input
                   id="cfm-base"
                   type="number"

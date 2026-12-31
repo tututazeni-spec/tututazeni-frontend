@@ -7,9 +7,10 @@
 'use client';
 
 import { RingArc } from '@/components/ui/RingArc';
+import { CountUp } from '@/components/ui/CountUp';
+import { DonutSpin } from '@/components/ui/DonutSpin';
 import { EmptyState } from '@/components/ui/EmptyState';
-import { Building2, CalendarDays, Users } from 'lucide-react';
-import type { LucideIcon } from 'lucide-react';
+import { motion } from 'framer-motion';
 import type { ReactNode } from 'react';
 import { Card, CardBody } from '@/components/ui/Card';
 import type { BenchmarkGroupAvg } from './types';
@@ -37,35 +38,39 @@ function weightedAvg(rows: BenchmarkGroupAvg[]): number | null {
 }
 
 interface CardShellProps {
-  icon: LucideIcon;
   title: string;
   children: ReactNode;
 }
 
-function CardShell({ icon: Icon, title, children }: CardShellProps) {
+export function CardShell({ title, children }: CardShellProps) {
   return (
-    <Card className="transition-transform duration-200 ease-out hover:scale-[1.06] motion-reduce:hover:scale-100">
-      <CardBody>
-        <div className="mb-4 flex items-center gap-3">
-          <Icon
-            className="h-6 w-6 shrink-0"
-            style={{ color: NAVY }}
-            strokeWidth={1.8}
-            aria-hidden
-          />
-          <h4 className="font-display text-sm font-semibold text-ink">
-            {title}
-          </h4>
-        </div>
-        {children}
-      </CardBody>
+    <Card className="flex h-full flex-col overflow-hidden transition-transform duration-200 ease-out hover:scale-[1.06] motion-reduce:hover:scale-100">
+      <div className="bg-brand-dark px-5 py-3">
+        <h4 className="font-display text-sm font-semibold text-white">
+          {title}
+        </h4>
+      </div>
+      <CardBody className="flex flex-1 flex-col py-3">{children}</CardBody>
     </Card>
   );
 }
 
-function Legend({ rows }: { rows: BenchmarkGroupAvg[] }) {
+interface LegendProps {
+  rows: BenchmarkGroupAvg[];
+  /** Legenda centrada por baixo do gráfico; com um só grupo omite o valor,
+   * que já está no centro do gráfico. */
+  centered?: boolean;
+}
+
+function Legend({ rows, centered = false }: LegendProps) {
   return (
-    <ul className="min-w-0 flex-1 space-y-2">
+    <ul
+      className={
+        centered
+          ? 'flex flex-col items-center gap-2'
+          : 'min-w-0 flex-1 space-y-2'
+      }
+    >
       {rows.map((r, i) => (
         <li
           key={String(r.key)}
@@ -78,9 +83,11 @@ function Legend({ rows }: { rows: BenchmarkGroupAvg[] }) {
             />
             <span className="truncate">{String(r.key ?? '—')}</span>
           </span>
-          <span className="font-semibold" style={{ color: NAVY }}>
-            {fmtPct(r.avgValue)}
-          </span>
+          {!(centered && rows.length === 1) && (
+            <span className="font-semibold" style={{ color: NAVY }}>
+              {fmtPct(r.avgValue)}
+            </span>
+          )}
         </li>
       ))}
     </ul>
@@ -103,7 +110,7 @@ export function RoiByDepartmentCard({ rows }: { rows: BenchmarkGroupAvg[] }) {
   const ticks = [3, 2, 1, 0].map((i) => i * step);
 
   return (
-    <CardShell icon={Users} title="ROI médio por departamento">
+    <CardShell title="ROI médio por departamento">
       {avg == null ? (
         <Empty />
       ) : (
@@ -117,19 +124,20 @@ export function RoiByDepartmentCard({ rows }: { rows: BenchmarkGroupAvg[] }) {
           <p className="mb-3 font-body text-xs text-ink-faint">
             média de {rows.reduce((s, r) => s + r.count, 0)} análise(s)
           </p>
-          <div className="flex gap-2">
-            <div className="flex h-40 flex-col justify-between text-right font-body text-xs text-ink-faint">
+          <div className="flex min-h-40 flex-1 gap-2">
+            {/* mb-5 = altura dos rótulos por baixo das barras */}
+            <div className="mb-5 flex flex-col justify-between text-right font-body text-xs text-ink-faint">
               {ticks.map((t) => (
                 <span key={t}>{t}%</span>
               ))}
             </div>
-            <div className="relative min-w-0 flex-1">
-              <div className="pointer-events-none absolute inset-x-0 top-0 flex h-40 flex-col justify-between">
+            <div className="relative flex min-w-0 flex-1 flex-col">
+              <div className="pointer-events-none absolute inset-x-0 bottom-5 top-0 flex flex-col justify-between">
                 {ticks.map((t) => (
                   <div key={t} className="border-t border-border/70" />
                 ))}
               </div>
-              <div className="relative flex h-40 items-end justify-around gap-2">
+              <div className="relative flex flex-1 items-end justify-around gap-2">
                 {rows.map((r) => (
                   <div
                     key={String(r.key)}
@@ -141,8 +149,12 @@ export function RoiByDepartmentCard({ rows }: { rows: BenchmarkGroupAvg[] }) {
                     >
                       {fmtPct(r.avgValue)}
                     </span>
-                    <div
-                      className="w-full max-w-[44px] rounded-t-control bg-gradient-to-b from-[#3B8EF0] to-[#1D63D6]"
+                    <motion.div
+                      initial={{ scaleY: 0 }}
+                      whileInView={{ scaleY: 1 }}
+                      viewport={{ once: false }}
+                      transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1] }}
+                      className="w-full max-w-[44px] origin-bottom rounded-t-control bg-gradient-to-b from-[#3B8EF0] to-[#1D63D6]"
                       style={{
                         height: `${Math.max(0, Math.min(100, (r.avgValue / axisMax) * 100)) * 0.85}%`,
                       }}
@@ -197,7 +209,7 @@ export function RoiByUnitCard({ rows }: { rows: BenchmarkGroupAvg[] }) {
   const sweep = 270;
 
   return (
-    <CardShell icon={Building2} title="ROI médio por unidade">
+    <CardShell title="ROI médio por unidade">
       {avg == null ? (
         <Empty />
       ) : (
@@ -221,7 +233,11 @@ export function RoiByUnitCard({ rows }: { rows: BenchmarkGroupAvg[] }) {
                 strokeLinecap="round"
               />
               {pct > 0 && (
-                <path
+                <motion.path
+                  initial={{ pathLength: 0 }}
+                  whileInView={{ pathLength: 1 }}
+                  viewport={{ once: false }}
+                  transition={{ duration: 1, ease: [0.22, 1, 0.36, 1] }}
                   d={arcPath(c, c, r, start, start + sweep * pct)}
                   fill="none"
                   stroke="#0F8B83"
@@ -253,79 +269,101 @@ export function RoiByUnitCard({ rows }: { rows: BenchmarkGroupAvg[] }) {
   );
 }
 
-// ── Ciclo/ano: anel + legenda ────────────────────────────────────
+// ── Anel de ROI (ciclo/ano e Academia) ───────────────────────────
 
-export function RoiByCycleCard({ rows }: { rows: BenchmarkGroupAvg[] }) {
-  const avg = weightedAvg(rows);
+export interface RoiRingPart {
+  key: string;
+  weight: number;
+  color: string;
+}
+
+interface RoiRingProps {
+  avg: number;
+  /** Nome acessível do gráfico. */
+  label: string;
+  parts: RoiRingPart[];
+}
+
+/** Ocupa a largura do cartão (até 270px). O anel enche até ao ROI (máx. 100%)
+ * e as partes repartem esse preenchimento conforme o peso. */
+export function RoiRing({ avg, label, parts }: RoiRingProps) {
   const size = 180;
   const c = size / 2;
   const r = 66;
   const stroke = 34;
   const circ = 2 * Math.PI * r;
-  const weights = rows.map((x) => Math.max(0, x.avgValue));
+  const filled = (Math.max(0, Math.min(100, avg)) / 100) * circ;
+  const weights = parts.map((p) => Math.max(0, p.weight));
   const total = weights.reduce((s, w) => s + w, 0);
-
-  const lens = weights.map((w) => (total > 0 ? (w / total) * circ : 0));
-  const segments = rows.map((row, i) => ({
-    key: String(row.key),
-    len: lens[i],
-    // offset = soma dos comprimentos anteriores (sem reatribuir variáveis)
-    offset: lens.slice(0, i).reduce((s, l) => s + l, 0),
-    color: PALETTE[i % PALETTE.length],
-  }));
+  const lens = weights.map((w) => (total > 0 ? (w / total) * filled : 0));
 
   return (
-    <CardShell icon={CalendarDays} title="ROI médio por ciclo/ano">
+    <div className="relative aspect-square w-full max-w-[270px]">
+      <DonutSpin className="h-full w-full">
+        <svg
+          width="100%"
+          height="100%"
+          viewBox={`0 0 ${size} ${size}`}
+          role="img"
+          aria-label={label}
+          className="-rotate-90"
+        >
+          <circle
+            cx={c}
+            cy={c}
+            r={r}
+            fill="none"
+            stroke="#E5E7EB"
+            strokeWidth={stroke}
+          />
+          {parts.map((p, i) => (
+            <RingArc
+              replay
+              key={p.key}
+              cx={c}
+              cy={c}
+              r={r}
+              fill="none"
+              stroke={p.color}
+              strokeWidth={stroke}
+              dash={`${lens[i]} ${circ - lens[i]}`}
+              circ={circ}
+              // soma dos comprimentos anteriores
+              strokeDashoffset={-lens.slice(0, i).reduce((s, l) => s + l, 0)}
+            />
+          ))}
+        </svg>
+      </DonutSpin>
+      <div className="absolute inset-0 flex flex-col items-center justify-center">
+        <p className="font-display text-4xl font-bold" style={{ color: NAVY }}>
+          <CountUp value={fmtPct(avg)} />
+        </p>
+        <p className="font-body text-sm text-ink-muted">ROI médio</p>
+      </div>
+    </div>
+  );
+}
+
+// ── Ciclo/ano: anel + legenda ────────────────────────────────────
+
+export function RoiByCycleCard({ rows }: { rows: BenchmarkGroupAvg[] }) {
+  const avg = weightedAvg(rows);
+  return (
+    <CardShell title="ROI médio por ciclo/ano">
       {avg == null ? (
         <Empty />
       ) : (
-        <div className="flex flex-col items-center gap-4 sm:flex-row">
-          <div
-            className="relative shrink-0"
-            style={{ width: size, height: size }}
-          >
-            <svg
-              width={size}
-              height={size}
-              viewBox={`0 0 ${size} ${size}`}
-              role="img"
-              aria-label={`ROI médio por ciclo: ${fmtPct(avg)}`}
-              className="-rotate-90"
-            >
-              <circle
-                cx={c}
-                cy={c}
-                r={r}
-                fill="none"
-                stroke="#E5E7EB"
-                strokeWidth={stroke}
-              />
-              {segments.map((s) => (
-                <RingArc
-                  key={s.key}
-                  cx={c}
-                  cy={c}
-                  r={r}
-                  fill="none"
-                  stroke={s.color}
-                  strokeWidth={stroke}
-                  dash={`${s.len} ${circ - s.len}`}
-                  circ={circ}
-                  strokeDashoffset={-s.offset}
-                />
-              ))}
-            </svg>
-            <div className="absolute inset-0 flex flex-col items-center justify-center">
-              <p
-                className="font-display text-2xl font-bold"
-                style={{ color: NAVY }}
-              >
-                {fmtPct(avg)}
-              </p>
-              <p className="font-body text-xs text-ink-muted">ROI médio</p>
-            </div>
-          </div>
-          <Legend rows={rows} />
+        <div className="flex flex-col items-center gap-2">
+          <RoiRing
+            avg={avg}
+            label={`ROI médio por ciclo: ${fmtPct(avg)}`}
+            parts={rows.map((row, i) => ({
+              key: String(row.key),
+              weight: row.avgValue,
+              color: PALETTE[i % PALETTE.length],
+            }))}
+          />
+          <Legend rows={rows} centered />
         </div>
       )}
     </CardShell>

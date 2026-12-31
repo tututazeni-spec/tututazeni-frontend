@@ -3,6 +3,7 @@
 // "Por tipo de dedução" depois de publicada.
 'use client';
 
+import { PAYROLL_CURRENCY } from '@/lib/format';
 import { useState } from 'react';
 import { useApiMutation } from '@/hooks/useApiQuery';
 import { apiClient } from '@/lib/apiClient';
@@ -22,9 +23,9 @@ import {
   useStepper,
 } from '@/components/ui/Stepper';
 
-const METHOD_ITEMS = [
+const methodItems = () => [
   { value: 'PERCENT', label: 'Percentagem do salário bruto' },
-  { value: 'FIXED', label: 'Montante fixo (AOA)' },
+  { value: 'FIXED', label: `Montante fixo (${PAYROLL_CURRENCY})` },
 ];
 
 export interface NewDeductionModalProps {
@@ -110,14 +111,18 @@ export function NewDeductionModal({ onClose }: NewDeductionModalProps) {
           <StepPanel stepper={stepper} index={1}>
             <FormField label="Tipo de cálculo *" htmlFor="ded-method">
               <Select
-                items={METHOD_ITEMS}
+                items={methodItems()}
                 value={method}
                 onValueChange={(v) => setMethod(v as 'PERCENT' | 'FIXED')}
                 className="w-full"
               />
             </FormField>
             <FormField
-              label={method === 'PERCENT' ? 'Taxa (%) *' : 'Montante (AOA) *'}
+              label={
+                method === 'PERCENT'
+                  ? 'Taxa (%) *'
+                  : `Montante (${PAYROLL_CURRENCY}) *`
+              }
               htmlFor="ded-value"
             >
               <Input

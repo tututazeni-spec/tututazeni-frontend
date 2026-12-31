@@ -266,6 +266,7 @@ export const queryKeys = {
     all: ['settings'] as const,
     organization: () => [...queryKeys.settings.all, 'organization'] as const,
     branding: () => [...queryKeys.settings.all, 'branding'] as const,
+    exchangeRates: () => [...queryKeys.settings.all, 'exchange-rates'] as const,
     userPolicy: () => [...queryKeys.settings.all, 'user-policy'] as const,
     usersOverview: () => [...queryKeys.settings.all, 'users-overview'] as const,
     inactiveUsers: (days?: number) =>
@@ -629,8 +630,14 @@ export const queryKeys = {
         'benchmarks-internal-comparisons',
         filter ?? {},
       ] as const,
-    benchmarkSectorComparison: () =>
-      [...queryKeys.roiImpact.all, 'benchmarks-sector-comparison'] as const,
+    benchmarkFilterOptions: () =>
+      [...queryKeys.roiImpact.all, 'benchmarks-filter-options'] as const,
+    benchmarkSectorComparison: (filter?: Record<string, unknown>) =>
+      [
+        ...queryKeys.roiImpact.all,
+        'benchmarks-sector-comparison',
+        filter ?? {},
+      ] as const,
     report: (key: string, filter?: Record<string, unknown>) =>
       [...queryKeys.roiImpact.all, 'reports', key, filter ?? {}] as const,
     config: () => [...queryKeys.roiImpact.all, 'config'] as const,

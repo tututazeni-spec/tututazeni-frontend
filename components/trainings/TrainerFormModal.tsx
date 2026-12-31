@@ -4,6 +4,7 @@
 
 'use client';
 
+import { platformCurrency } from '@/lib/format';
 import { useState } from 'react';
 import { AlertCircle } from 'lucide-react';
 import { useApiMutation, useApiQuery } from '@/hooks/useApiQuery';
@@ -455,7 +456,10 @@ export function TrainerFormModal({
             </FormField>
 
             <div className="grid grid-cols-2 gap-3">
-              <FormField label="Custo/hora (AOA)" htmlFor="tf-hourlyCost">
+              <FormField
+                label={`Custo/hora (${platformCurrency()})`}
+                htmlFor="tf-hourlyCost"
+              >
                 <Input
                   id="tf-hourlyCost"
                   type="number"

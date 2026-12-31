@@ -7,7 +7,43 @@
 // organization vs crm/funders mostravam o mesmo valor de forma diferente).
 // Ver memory project_innova_component_separation_audit.
 
+import { CURRENCY_ITEMS } from './currencies';
+
 const LOCALE = 'pt-AO';
+
+// Moeda da plataforma (Definições › Visão Geral). O CurrencyProvider define-a
+// no browser; até lá, e para códigos desconhecidos, vale o AOA.
+let currentCurrency = 'AOA';
+
+export function setPlatformCurrency(code?: string | null): void {
+  const next = code?.trim().toUpperCase();
+  currentCurrency = CURRENCY_ITEMS.some((c) => c.value === next)
+    ? (next as string)
+    : 'AOA';
+}
+
+export function platformCurrency(): string {
+  return currentCurrency;
+}
+
+export interface DisplayConversion {
+  base: string;
+  currency: string;
+  rate: number;
+  rateDate: string;
+}
+
+// Conversão só de apresentação: os dados e os campos de edição não mudam.
+let conversion: DisplayConversion | null = null;
+
+export function setDisplayConversion(next?: DisplayConversion | null): void {
+  conversion = next ?? null;
+}
+
+/** A conversão activa, se ainda corresponder à moeda da plataforma. */
+export function displayConversion(): DisplayConversion | null {
+  return conversion?.base === currentCurrency ? conversion : null;
+}
 
 const DEFAULT_DATE_OPTS: Intl.DateTimeFormatOptions = {
   day: '2-digit',
@@ -87,12 +123,11 @@ export function formatAmount(value: number): string {
 }
 
 /**
- * Formata um valor em Kwanza — ex: 150000 → "150 000,00 AOA". `null`/`undefined`
- * devolvem '—'; 0 é um valor válido e mostra "0,00 AOA".
+ * Formata um valor na moeda da plataforma — ex: 150000 → "150 000,00 AOA".
+ * `null`/`undefined` devolvem '—'; 0 é um valor válido e mostra "0,00 AOA".
  */
 export function formatKz(value: number | null | undefined): string {
-  if (value === null || value === undefined) return '—';
-  return `${formatAmount(value)} AOA`;
+  return formatMoney(value);
 }
 
 /**
@@ -174,12 +209,25 @@ export function formatIsoDay(iso: string | null | undefined): string {
 
 /**
  * Valor monetário numa moeda arbitrária — ex: (1500, 'USD') → "1 500,00 USD".
- * Em Kwanza (omissão) segue o mesmo formato de {@link formatKz}.
+ * Sem moeda indicada usa a da plataforma, como {@link formatKz}.
  * `null`/`undefined` devolvem '—'.
  */
 export function formatMoney(
   value: number | null | undefined,
-  currency = 'AOA',
+  currency = currentCurrency,
+): string {
+  if (value === null || value === undefined) return '—';
+  const active = displayConversion();
+  if (active && currency === currentCurrency) {
+    return `${formatAmount(value * active.rate)} ${active.currency}`;
+  }
+  return formatOfficial(value, currency);
+}
+
+/** Sem conversão: propostas, recibos, ficheiros bancários e mensagens de formulário. */
+export function formatOfficial(
+  value: number | null | undefined,
+  currency = currentCurrency,
 ): string {
   if (value === null || value === undefined) return '—';
   return `${formatAmount(value)} ${currency}`;
@@ -190,4 +238,11 @@ export function formatDateTimeShort(
   value: string | Date | null | undefined,
 ): string {
   return formatDateTime(value, { dateStyle: 'short', timeStyle: 'short' });
+}
+
+/** Salários e recibos: calculados pela lei angolana, sempre em AOA. */
+export const PAYROLL_CURRENCY = 'AOA';
+
+export function formatPayroll(value: number | null | undefined): string {
+  return formatOfficial(value, PAYROLL_CURRENCY);
 }

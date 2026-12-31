@@ -16,7 +16,7 @@ import { useCurrentRole } from '@/hooks/useCurrentRole';
 import { useCurrentUser } from '@/hooks/useCurrentUser';
 import { useToast } from '@/providers/ToastProvider';
 import { downloadFromApi } from '@/lib/download';
-import { formatDate, formatMoney } from '@/lib/format';
+import { formatDate, formatOfficial } from '@/lib/format';
 import { resolveBadge } from '@/lib/statusBadge';
 import { Avatar } from '@/components/ui/Avatar';
 import { Button } from '@/components/ui/Button';
@@ -153,7 +153,7 @@ function Body({
         <dl className="mt-5 grid grid-cols-2 gap-3 md:grid-cols-4">
           <Stat
             label="Salário base"
-            value={formatMoney(Number(o.salary), o.currency)}
+            value={formatOfficial(Number(o.salary), o.currency)}
             small
           />
           <Stat
@@ -174,7 +174,7 @@ function Body({
                 <Field
                   key={a.name}
                   label={a.name}
-                  value={formatMoney(a.amount, o.currency)}
+                  value={formatOfficial(a.amount, o.currency)}
                 />
               ))}
             </Panel>
@@ -236,7 +236,7 @@ function Body({
                   </strong>{' '}
                   · {formatDate(n.createdAt)}
                   {n.salary
-                    ? ` · ${formatMoney(Number(n.salary), o.currency)}`
+                    ? ` · ${formatOfficial(Number(n.salary), o.currency)}`
                     : ''}
                   {n.message ? ` — ${n.message}` : ''}
                 </li>

@@ -23,7 +23,9 @@ vi.mock('@/hooks/useApiQuery', () => ({
     data:
       path === '/roi-impact/analyses/initiative-options'
         ? [{ id: 5, label: 'Curso de Liderança' }]
-        : undefined,
+        : path === '/roi-impact/config'
+          ? { benefitUnitValues: { HORA_TRABALHO: 7000 } }
+          : undefined,
   }),
 }));
 
@@ -118,15 +120,41 @@ describe('NewRoiAnalysisWizard', () => {
       }),
     );
 
-    fireEvent.change(screen.getByLabelText('Custos diretos'), {
-      target: { value: '1500' },
+    fireEvent.click(
+      screen.getByRole('button', {
+        name: 'Selecionar ou escrever custos diretos',
+      }),
+    );
+    fireEvent.click(screen.getByLabelText('Material didático'));
+    const search = screen.getByPlaceholderText(
+      'Escreva para filtrar ou adicionar…',
+    );
+    fireEvent.change(search, { target: { value: 'Lanche' } });
+    fireEvent.keyDown(search, { key: 'Enter' });
+    fireEvent.keyDown(search, { key: 'Escape' });
+
+    const amount = (label: string) =>
+      screen.getByRole('textbox', { name: label, hidden: true });
+    fireEvent.change(amount('Material didático'), {
+      target: { value: '50000' },
     });
+    fireEvent.change(amount('Lanche'), { target: { value: '10000' } });
+    expect(screen.getByText(/Total: 60\s000,00/)).toBeInTheDocument();
+
     fireEvent.click(screen.getByRole('button', { name: 'Continuar' }));
 
     await waitFor(() => expect(stepText()).toContain('Etapa 3 de 5'));
     expect(patch).toHaveBeenCalledWith(
       '/roi-impact/analyses/77',
-      expect.objectContaining({ costDirect: 1500 }),
+      expect.objectContaining({
+        costDirect: 60000,
+        costIndirect: null,
+        costOpportunity: null,
+        costItems: [
+          { category: 'DIRETO', label: 'Material didático', amount: 50000 },
+          { category: 'DIRETO', label: 'Lanche', amount: 10000 },
+        ],
+      }),
     );
   });
 
@@ -156,5 +184,89 @@ describe('NewRoiAnalysisWizard', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Continuar' }));
     await waitFor(() => expect(stepText()).toContain('Etapa 2 de 5'));
     expect(screen.queryByText('Falha de rede')).not.toBeInTheDocument();
+  });
+
+  test('fator de isolamento fora de 0–1 avisa em português e não avança', async () => {
+    render(<NewRoiAnalysisWizard onClose={vi.fn()} />);
+    fillIdentification();
+    for (const etapa of ['Etapa 2 de 5', 'Etapa 3 de 5', 'Etapa 4 de 5']) {
+      fireEvent.click(screen.getByRole('button', { name: 'Continuar' }));
+      await waitFor(() => expect(stepText()).toContain(etapa));
+    }
+    fireEvent.change(screen.getByLabelText('Fator de isolamento (0–1)'), {
+      target: { value: '30' },
+    });
+    expect(
+      screen.getByText(
+        'O fator de isolamento deve estar entre 0 e 1 (ex.: 0,3 para 30%).',
+      ),
+    ).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Continuar' })).toBeDisabled();
+  });
+
+  async function goToResult(before: string, after: string) {
+    render(<NewRoiAnalysisWizard onClose={vi.fn()} />);
+    fillIdentification();
+    const next = async (etapa: string) => {
+      fireEvent.click(screen.getByRole('button', { name: 'Continuar' }));
+      await waitFor(() => expect(stepText()).toContain(etapa));
+    };
+    await next('Etapa 2 de 5');
+    await next('Etapa 3 de 5');
+    fireEvent.change(screen.getByLabelText('Valor de referência (antes)'), {
+      target: { value: before },
+    });
+    fireEvent.change(screen.getByLabelText('Valor esperado (depois)'), {
+      target: { value: after },
+    });
+    await next('Etapa 4 de 5');
+    await next('Etapa 5 de 5');
+  }
+
+  test('calcula o benefício automaticamente a partir do valor por unidade', async () => {
+    await goToResult('10', '30');
+    fireEvent.change(
+      screen.getByLabelText('Valor de cada unidade do indicador'),
+      {
+        target: { value: '5000' },
+      },
+    );
+    expect(screen.getByText(/100\s000,00/)).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Calcular resultado' }));
+    await waitFor(() =>
+      expect(post).toHaveBeenCalledWith(
+        '/roi-impact/analyses/77/compute',
+        expect.objectContaining({ monetaryBenefitOverride: 100000 }),
+      ),
+    );
+  });
+
+  test('permite escolher escrever o benefício manualmente', async () => {
+    await goToResult('10', '30');
+    fireEvent.change(screen.getByTestId('select-auto'), {
+      target: { value: 'manual' },
+    });
+    fireEvent.change(screen.getByLabelText('Benefício monetário validado'), {
+      target: { value: '250000' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Calcular resultado' }));
+    await waitFor(() =>
+      expect(post).toHaveBeenCalledWith(
+        '/roi-impact/analyses/77/compute',
+        expect.objectContaining({ monetaryBenefitOverride: 250000 }),
+      ),
+    );
+  });
+
+  test('escolher uma unidade preenche o valor definido nas Configurações', async () => {
+    await goToResult('10', '30');
+    fireEvent.change(screen.getByTestId('select-HORA_TRABALHO'), {
+      target: { value: 'HORA_TRABALHO' },
+    });
+    expect(
+      screen.getByLabelText('Valor de cada unidade do indicador'),
+    ).toHaveValue('7\u00a0000,00');
+    expect(screen.getByText(/140\s000,00/)).toBeInTheDocument();
   });
 });

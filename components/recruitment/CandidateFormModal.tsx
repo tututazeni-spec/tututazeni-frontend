@@ -7,6 +7,7 @@
 
 'use client';
 
+import { platformCurrency } from '@/lib/format';
 import { useRef, useState, type ChangeEvent } from 'react';
 import { FileText, Sparkles, Trash2, Upload } from 'lucide-react';
 import {
@@ -702,7 +703,10 @@ export function CandidateFormModal({ onClose }: CandidateFormModalProps) {
                 />
               </FormField>
               <div className="grid gap-4 sm:grid-cols-3">
-                <FormField label="Pretensão salarial (Kz)" htmlFor="cd-sal">
+                <FormField
+                  label={`Pretensão salarial (${platformCurrency()})`}
+                  htmlFor="cd-sal"
+                >
                   <MoneyInput
                     variant="underline"
                     id="cd-sal"
